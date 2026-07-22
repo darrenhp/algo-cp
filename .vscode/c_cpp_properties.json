@@ -1,11 +1,11 @@
 {
   "configurations": [
     {
-      "name": "Mac",
-      "compilerPath": "/opt/homebrew/bin/g++-16",
-      "cStandard": "c17",
-      "cppStandard": "c++23",
-      "intelliSenseMode": "macos-gcc-arm64",
+      "name": "macos-clang-arm64",
+      "compilerPath": "/usr/bin/clang",
+      "cStandard": "${default}",
+      "cppStandard": "${default}",
+      "intelliSenseMode": "macos-clang-arm64",
       "includePath": [
         "${workspaceFolder}/**"
       ],
