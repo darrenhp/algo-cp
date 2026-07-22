@@ -1,4 +1,8 @@
 *.bin
+tpl/
 /*.cpp
 /*.txt
 /*.bin
+/*.log
+.codebuddy/
+.cph/
