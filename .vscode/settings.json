@@ -7,5 +7,8 @@
   "cph.general.useShortAtCoderName": false,
   "cph.language.cpp.Args": "-std=c++23 -O1",
   "compro-snippet-from-file.snippetDirectory": "/Users/darrenhp/algo-cp/tpl",
-  "compro-snippet-from-file.addRegion": true
+  "compro-snippet-from-file.addRegion": true,
+  "C_Cpp.default.compileCommands": [
+    ""
+  ]
 }
