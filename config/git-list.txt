@@ -4,3 +4,4 @@ https://github.com/hitonanode/cplib-cpp
 https://github.com/ei1333/library
 https://github.com/atcoder/ac-library
 https://github.com/darrenhp/ex
+https://github.com/SSRS-cp/cp_library
