@@ -1,8 +1,1 @@
-*.bin
-tpl/
-/*.cpp
-/*.txt
-/*.bin
-/*.log
-.codebuddy/
-.cph/
+sync_repos.log
