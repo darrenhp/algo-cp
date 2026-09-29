@@ -1,2 +1,4 @@
 sync_repos.log
 tpl/
+.cph/
+.cph-ng/
