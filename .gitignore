@@ -1,4 +1,5 @@
+.cph/*
+tpl/*
+.cph-ng/*
 sync_repos.log
-tpl/
-.cph/
-.cph-ng/
+*.bin
