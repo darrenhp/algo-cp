@@ -706,92 +706,104 @@ inline double solve_zero_sum_matrix_game(const std::vector<std::vector<double>> 
       </div>
       <h1 id="main-heading" tabindex="-1">ACL / hitonanode 风格 C++20 博弈论模板库</h1>
       <p>
-        本站所有代码均已整理为独立头文件存放于仓库 <code>cpp/</code> 目录中，遵循 <strong>AtCoder Library (ACL)</strong> 与 <strong>hitonanode/cplib-cpp</strong> 命名规范（无宏污染、标准库容器、<code>constexpr</code> 友好），并由 <code>cpp/test_all.cpp</code> 全部编译验证通过。
+        本站所有代码均已整理为独立头文件存放于仓库 <code>cpp/</code> 目录中，遵循 <strong>AtCoder Library (ACL)</strong> 与 <strong>hitonanode/cplib-cpp</strong> 命名规范（无宏污染、标准库容器、<code>constexpr</code> 友好），并由 <code>cpp/test_all.cpp</code> 全部编译验证通过。点击下方任意文件名即可<strong>弹窗查看完整源码与一键复制</strong>。
       </p>
+      <div class="download-banner">
+        <div>
+          <strong>完整源码压缩包下载</strong>
+          <p style="color:var(--text-secondary)">包含全部 15 个头文件与 <code>test_all.cpp</code> 单元测试（<code>cp_game_cpp.zip</code> · 21 KB）</p>
+        </div>
+        <a class="btn primary" href="./assets/cp_game_cpp.zip" download="cp_game_cpp.zip">⬇ 打包下载全部 C++20 代码 (.zip)</a>
+      </div>
       <table>
-        <caption>表 10.1：仓库头文件与核心复杂度清单</caption>
+        <caption>表 14.1：仓库头文件与核心复杂度清单（点击文件名弹窗查看源码）</caption>
         <thead>
           <tr>
-            <th scope="col">头文件</th>
+            <th scope="col">头文件 / 源码（点击弹窗）</th>
             <th scope="col">核心算法 / 数据结构</th>
             <th scope="col">时间复杂度</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td><a href="./cpp/take_break_sg.hpp"><code>cpp/take_break_sg.hpp</code></a></td>
+            <td><button type="button" class="code-modal-trigger" data-cpp="cpp/take_break_sg.hpp">cpp/take_break_sg.hpp</button></td>
             <td>Take-and-Break SG 计算与 Anti-ICG SJ 定理判定</td>
             <td>$O(N^2)$ / $O(N)$</td>
           </tr>
           <tr>
-            <td><a href="./cpp/wythoff_fibonacci.hpp"><code>cpp/wythoff_fibonacci.hpp</code></a></td>
+            <td><button type="button" class="code-modal-trigger" data-cpp="cpp/wythoff_fibonacci.hpp">cpp/wythoff_fibonacci.hpp</button></td>
             <td>$64$-bit 精确 Wythoff、$k$-Wythoff 与 Fibonacci Nim</td>
             <td>$O(1)$ / $O(\\log N)$</td>
           </tr>
           <tr>
-            <td><a href="./cpp/nimber.hpp"><code>cpp/nimber.hpp</code></a></td>
+            <td><button type="button" class="code-modal-trigger" data-cpp="cpp/nimber.hpp">cpp/nimber.hpp</button></td>
             <td>$\\mathbb{F}_{2^{64}}$ <code>Nimber64</code>、$O(1)$ 乘法、逆元、开方、$x^2+x=a$</td>
             <td>构造 $O(2^{16})$，乘法 $O(1)$</td>
           </tr>
           <tr>
-            <td><a href="./cpp/nimber_log.hpp"><code>cpp/nimber_log.hpp</code></a></td>
+            <td><button type="button" class="code-modal-trigger" data-cpp="cpp/nimber_log.hpp">cpp/nimber_log.hpp</button></td>
             <td>$\\mathbb{F}_{2^{64}}^\\times$ Pohlig–Hellman + BSGS + CRT 离散对数</td>
             <td>$O(\\sqrt{p_{\\max}})$</td>
           </tr>
           <tr>
-            <td><a href="./cpp/moore_nim.hpp"><code>cpp/moore_nim.hpp</code></a></td>
+            <td><button type="button" class="code-modal-trigger" data-cpp="cpp/moore_nim.hpp">cpp/moore_nim.hpp</button></td>
             <td>Moore $\\text{Nim}_k$、Welter's Game（Conway 配对）、Silver Dollar</td>
             <td>$O(n^2)$ / $O(n\\log n)$</td>
           </tr>
           <tr>
-            <td><a href="./cpp/game_counting.hpp"><code>cpp/game_counting.hpp</code></a></td>
+            <td><button type="button" class="code-modal-trigger" data-cpp="cpp/game_counting.hpp">cpp/game_counting.hpp</button></td>
             <td>FWT 异或卷积博弈计数与 SG 最终周期探测</td>
             <td>$O(V \\log V)$ / $O(N^2)$</td>
           </tr>
           <tr>
-            <td><a href="./cpp/stochastic_game.hpp"><code>cpp/stochastic_game.hpp</code></a></td>
+            <td><button type="button" class="code-modal-trigger" data-cpp="cpp/stochastic_game.hpp">cpp/stochastic_game.hpp</button></td>
             <td>有环随机/期望博弈高斯消元线性求解器</td>
             <td>$O(N^3)$</td>
           </tr>
           <tr>
-            <td><a href="./cpp/dyadic_rational.hpp"><code>cpp/dyadic_rational.hpp</code></a></td>
+            <td><button type="button" class="code-modal-trigger" data-cpp="cpp/dyadic_rational.hpp">cpp/dyadic_rational.hpp</button></td>
             <td>$63$-bit 定点二进有理数、位运算 $O(1)$ 最简数 $\\{l\\mid r\\}$</td>
             <td>$O(1)$</td>
           </tr>
           <tr>
-            <td><a href="./cpp/partizan_solver.hpp"><code>cpp/partizan_solver.hpp</code></a></td>
+            <td><button type="button" class="code-modal-trigger" data-cpp="cpp/partizan_solver.hpp">cpp/partizan_solver.hpp</button></td>
             <td><code>NumberAndStar</code> ($a + *b$) 与 DAG 不平等博弈记忆化求解器</td>
             <td>$O(|V| + |E|)$</td>
           </tr>
           <tr>
-            <td><a href="./cpp/graph_game.hpp"><code>cpp/graph_game.hpp</code></a></td>
+            <td><button type="button" class="code-modal-trigger" data-cpp="cpp/graph_game.hpp">cpp/graph_game.hpp</button></td>
             <td>一般有向含环图逆推（胜负平、最短胜/最长败步数、最优策略）</td>
             <td>$O(V + E)$</td>
           </tr>
           <tr>
-            <td><a href="./cpp/cat_mouse_game.hpp"><code>cpp/cat_mouse_game.hpp</code></a></td>
+            <td><button type="button" class="code-modal-trigger" data-cpp="cpp/cat_mouse_game.hpp">cpp/cat_mouse_game.hpp</button></td>
             <td>乘积图 $(m,c,t)$ 猫鼠追逐通用求解器</td>
             <td>$O(NM)$</td>
           </tr>
           <tr>
-            <td><a href="./cpp/weighted_graph_game.hpp"><code>cpp/weighted_graph_game.hpp</code></a></td>
+            <td><button type="button" class="code-modal-trigger" data-cpp="cpp/weighted_graph_game.hpp">cpp/weighted_graph_game.hpp</button></td>
             <td>带边权 Min-Max Dijkstra 逆推（ABC261 Ex 范式）</td>
             <td>$O((V + E)\\log V)$</td>
           </tr>
           <tr>
-            <td><a href="./cpp/graph_path_game.hpp"><code>cpp/graph_path_game.hpp</code></a></td>
+            <td><button type="button" class="code-modal-trigger" data-cpp="cpp/graph_path_game.hpp">cpp/graph_path_game.hpp</button></td>
             <td>多重访问二分图路径博弈（Dinic + 残余网络可达性）</td>
             <td>$O(M\\sqrt{N})$</td>
           </tr>
           <tr>
-            <td><a href="./cpp/green_hackenbush.hpp"><code>cpp/green_hackenbush.hpp</code></a></td>
+            <td><button type="button" class="code-modal-trigger" data-cpp="cpp/green_hackenbush.hpp">cpp/green_hackenbush.hpp</button></td>
             <td>Tarjan 边双缩环（Fusion Principle）+ 树上 Colon Principle</td>
             <td>$O(V + E)$</td>
           </tr>
           <tr>
-            <td><a href="./cpp/matrix_game_simplex.hpp"><code>cpp/matrix_game_simplex.hpp</code></a></td>
+            <td><button type="button" class="code-modal-trigger" data-cpp="cpp/matrix_game_simplex.hpp">cpp/matrix_game_simplex.hpp</button></td>
             <td>两人零和矩阵博弈（对偶线性规划单纯形法求解）</td>
             <td>Simplex</td>
+          </tr>
+          <tr>
+            <td><button type="button" class="code-modal-trigger" data-cpp="cpp/test_all.cpp">cpp/test_all.cpp</button></td>
+            <td>全部 15 个头文件的单元测试套件（已过 <code>-Werror</code>）</td>
+            <td>本地实测套件</td>
           </tr>
         </tbody>
       </table>

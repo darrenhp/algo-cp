@@ -2,6 +2,7 @@ import { ICG_CHAPTERS } from "./chapters-icg.js";
 import { ADVANCED_CHAPTERS } from "./chapters-advanced.js";
 import { EXTENDED_CHAPTERS } from "./chapters-extended.js";
 import { initLabs } from "./lab-interactive.js";
+import { highlightCpp, escapeHtml } from "./utils.js";
 
 // Order chapters cleanly: 00-08, then 09-12 (extended), then 13 (interactive-lab) & 14 (cpp-library)
 const CHAPTERS = [
@@ -145,6 +146,7 @@ function renderChapter(id) {
   });
 
   bindCopyButtons();
+  bindCodeModalTriggers();
   buildOutline();
   renderMath();
 
@@ -232,6 +234,72 @@ document.addEventListener("keydown", (ev) => {
     searchInput.focus();
   }
 });
+
+// Native <dialog> code modal viewer
+const codeModal = document.getElementById("code-modal");
+const codeModalTitle = document.getElementById("code-modal-title");
+const codeModalMeta = document.getElementById("code-modal-meta");
+const codeModalContent = document.getElementById("code-modal-content");
+const codeModalCopy = document.getElementById("code-modal-copy");
+const codeModalDl = document.getElementById("code-modal-dl");
+const cppCache = new Map();
+let activeRawCode = "";
+
+if (codeModal) {
+  // Light-dismiss fallback for browsers without closedby="any"
+  if (!("closedBy" in HTMLDialogElement.prototype)) {
+    codeModal.addEventListener("click", (ev) => {
+      if (ev.target === codeModal) codeModal.close();
+    });
+  }
+  codeModalCopy?.addEventListener("click", async () => {
+    if (!activeRawCode) return;
+    try {
+      await navigator.clipboard.writeText(activeRawCode);
+      const orig = codeModalCopy.textContent;
+      codeModalCopy.textContent = "已复制 ✓";
+      setTimeout(() => { codeModalCopy.textContent = orig; }, 1600);
+    } catch {
+      codeModalCopy.textContent = "复制失败";
+    }
+  });
+}
+
+async function openCodeModal(path) {
+  if (!codeModal) return;
+  const filename = path.split("/").pop();
+  codeModalTitle.textContent = path;
+  codeModalMeta.textContent = "加载中...";
+  codeModalContent.textContent = "正在读取源码...";
+  codeModalDl.href = `./${path}`;
+  codeModalDl.setAttribute("download", filename);
+  activeRawCode = "";
+  codeModal.showModal();
+
+  try {
+    let text = cppCache.get(path);
+    if (text === undefined) {
+      const resp = await fetch(`./${path}`);
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      text = await resp.text();
+      cppCache.set(path, text);
+    }
+    activeRawCode = text;
+    const lines = text.split("\n").length;
+    const bytes = new Blob([text]).size;
+    codeModalMeta.textContent = `${lines} 行 · ${(bytes / 1024).toFixed(1)} KB`;
+    codeModalContent.innerHTML = highlightCpp(text);
+  } catch (err) {
+    codeModalMeta.textContent = "读取失败";
+    codeModalContent.innerHTML = escapeHtml(`无法加载 ${path} (${err.message})，请尝试直接点击右上角「下载文件」或下载完整 zip 压缩包。`);
+  }
+}
+
+function bindCodeModalTriggers() {
+  contentRoot.querySelectorAll(".code-modal-trigger").forEach((btn) => {
+    btn.addEventListener("click", () => openCodeModal(btn.dataset.cpp));
+  });
+}
 
 buildToc();
 renderChapter(currentRouteId());

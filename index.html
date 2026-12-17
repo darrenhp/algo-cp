@@ -89,6 +89,27 @@
     </aside>
   </div>
 
+  <dialog id="code-modal" class="code-modal" closedby="any" aria-labelledby="code-modal-title">
+    <div class="code-modal-shell">
+      <header class="code-modal-header">
+        <div class="code-modal-heading">
+          <h2 id="code-modal-title" class="code-modal-title mono"></h2>
+          <span id="code-modal-meta" class="code-modal-meta"></span>
+        </div>
+        <div class="code-modal-actions">
+          <button type="button" id="code-modal-copy" class="copy-btn">复制代码</button>
+          <a id="code-modal-dl" class="copy-btn" href="#" download>下载文件</a>
+          <form method="dialog" style="display:inline">
+            <button type="submit" class="copy-btn" autofocus>关闭 (Esc)</button>
+          </form>
+        </div>
+      </header>
+      <div class="code-modal-body">
+        <pre><code id="code-modal-content"></code></pre>
+      </div>
+    </div>
+  </dialog>
+
   <script src="./vendor/katex/katex.min.js"></script>
   <script src="./vendor/katex/auto-render.min.js"></script>
   <script type="module" src="./js/app.js"></script>
