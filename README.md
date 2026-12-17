@@ -5,7 +5,7 @@
 保留点的成员运算，把涉及多个对象的算法写成 `geo` 命名空间下的自由函数。
 可包含 `geometry/geometry.hpp` 或只包含需要的模块。
 
-**[完整模块速查与组合示例](MODULES.md)** · [公开题目验证](verify/) · [本地测试](tests/)
+**[完整模块速查与组合示例](MODULES.md)** · [公开题目验证](verify/) · [本地测试](tests/) · [开发计划](ROADMAP.md)
 
 | 题型 | 推荐入口 |
 | --- | --- |
@@ -16,6 +16,12 @@
 | 动态凸包、最近邻、曼哈顿 MST | [dynamic_hull](geometry/dynamic_hull.hpp)、[kd_tree](geometry/kd_tree.hpp)、[manhattan](geometry/manhattan.hpp) |
 | Delaunay、Voronoi、几何优化 | [delaunay](geometry/delaunay.hpp)、[optimization](geometry/optimization.hpp) |
 | 空间直线、球、三维凸包 | [space](geometry/space.hpp)、[polyhedron](geometry/polyhedron.hpp) |
+
+## 开发计划
+
+下一阶段优先用 Codeforces 历史题验证已有模块，补充退化输入测试，再优化大规模点集算法和动态查询。当前动态凸包在删除后首次查询时重建，欧氏最小生成树采用 O(n²) 的 Prim 算法。更快的实现、几何与 DP 的组合、精确计算等任务已列入[开发路线图](ROADMAP.md)。
+
+路线图中的 CF 分段用于选题和安排验证顺序。目前尚未系统统计各分段的题目覆盖率。现有接口、复杂度和适用条件请查阅[模块速查](MODULES.md)。
 
 ## 旋转卡壳
 
