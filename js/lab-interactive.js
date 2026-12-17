@@ -1,0 +1,659 @@
+// Interactive Game Theory Labs:
+// 1. Cat & Mouse Retrograde Analysis Sandbox
+// 2. Nimber F_{2^64} Calculator & Turning Corners Table
+// 3. Surreal Number {L | R} & Blue-Red-Green Hackenbush Tree Evaluator
+
+export function initLabs() {
+  initCatMouseLab();
+  initNimberLab();
+  initHackenbushLab();
+}
+
+/* ============================================================
+ * LAB 1: Cat & Mouse Retrograde Analysis
+ * ============================================================ */
+function initCatMouseLab() {
+  const svg = document.getElementById("cm-svg");
+  if (!svg) return;
+
+  const PRESETS = {
+    lc913: {
+      nodes: [
+        { id: 0, x: 75, y: 150, label: "0 (Hole)" },
+        { id: 1, x: 405, y: 150, label: "1" },
+        { id: 2, x: 240, y: 65, label: "2" },
+        { id: 3, x: 330, y: 235, label: "3" },
+        { id: 4, x: 210, y: 235, label: "4" },
+        { id: 5, x: 150, y: 150, label: "5" }
+      ],
+      edges: [[0,2],[0,5],[1,3],[2,4],[2,5],[3,4],[3,5],[4,2]],
+      defaultM: 1,
+      defaultC: 2
+    },
+    trap: {
+      nodes: [
+        { id: 0, x: 70, y: 150, label: "0 (Hole)" },
+        { id: 1, x: 180, y: 75, label: "1" },
+        { id: 2, x: 180, y: 225, label: "2" },
+        { id: 3, x: 310, y: 75, label: "3" },
+        { id: 4, x: 310, y: 225, label: "4" },
+        { id: 5, x: 415, y: 150, label: "5" }
+      ],
+      edges: [[0,1],[1,2],[1,3],[2,4],[3,4],[3,5],[4,5]],
+      defaultM: 5,
+      defaultC: 1
+    },
+    line: {
+      nodes: [
+        { id: 0, x: 60, y: 150, label: "0 (Hole)" },
+        { id: 1, x: 150, y: 150, label: "1" },
+        { id: 2, x: 240, y: 150, label: "2" },
+        { id: 3, x: 330, y: 150, label: "3" },
+        { id: 4, x: 420, y: 150, label: "4" }
+      ],
+      edges: [[0,1],[1,2],[2,3],[3,4]],
+      defaultM: 2,
+      defaultC: 4
+    }
+  };
+
+  let currentKey = "lc913";
+  let mousePos = 1;
+  let catPos = 2;
+  let placeTarget = "mouse";
+  let sim = null;
+
+  const presetSel = document.getElementById("cm-preset");
+  const turnSel = document.getElementById("cm-turn");
+  const stepBtn = document.getElementById("cm-step");
+  const runBtn = document.getElementById("cm-run");
+  const resetBtn = document.getElementById("cm-reset");
+  const inspector = document.getElementById("cm-inspector");
+
+  function buildSim(preset) {
+    const n = preset.nodes.length;
+    const g = Array.from({ length: n }, () => []);
+    for (const [u, v] of preset.edges) {
+      g[u].push(v);
+      g[v].push(u);
+    }
+    const S = 2 * n * n;
+    const adj = Array.from({ length: S }, () => []);
+    const radj = Array.from({ length: S }, () => []);
+    const outdeg = new Int32Array(S);
+    const outcome = new Int8Array(S); // 0=Draw, 1=Win (for current player), -1=Lose
+    const endTurn = new Int32Array(S).fill(-1);
+    const bestNext = new Int32Array(S).fill(-1);
+    const queue = [];
+
+    const sid = (m, c, t) => ((m * n + c) << 1) | t;
+
+    for (let m = 0; m < n; m++) {
+      for (let c = 0; c < n; c++) {
+        for (let t = 0; t < 2; t++) {
+          const s = sid(m, c, t);
+          if (m === 0) {
+            outcome[s] = t === 0 ? 1 : -1;
+            endTurn[s] = 0;
+            queue.push(s);
+          } else if (m === c) {
+            outcome[s] = t === 1 ? 1 : -1;
+            endTurn[s] = 0;
+            queue.push(s);
+          } else if (t === 0) {
+            for (const nm of g[m]) {
+              const ns = sid(nm, c, 1);
+              adj[s].push(ns);
+              radj[ns].push(s);
+            }
+          } else {
+            for (const nc of g[c]) {
+              if (nc === 0) continue;
+              const ns = sid(m, nc, 0);
+              adj[s].push(ns);
+              radj[ns].push(s);
+            }
+          }
+          outdeg[s] = adj[s].length;
+        }
+      }
+    }
+
+    return {
+      n, g, S, adj, radj, outdeg, outcome, endTurn, bestNext,
+      queue, qHead: 0, stepsDone: 0, lastEvent: "已初始化终局状态（Mouse 到洞 / Cat 抓到 Mouse）"
+    };
+  }
+
+  function stepOne() {
+    if (!sim || sim.qHead >= sim.queue.length) return false;
+    const v = sim.queue[sim.qHead++];
+    sim.stepsDone++;
+    let newlyFixed = 0;
+    for (const p of sim.radj[v]) {
+      if (sim.outcome[p] !== 0) continue;
+      if (sim.outcome[v] === -1) {
+        sim.outcome[p] = 1;
+        sim.endTurn[p] = sim.endTurn[v] + 1;
+        sim.bestNext[p] = v;
+        sim.queue.push(p);
+        newlyFixed++;
+      } else {
+        sim.outdeg[p]--;
+        if (sim.outdeg[p] === 0) {
+          sim.outcome[p] = -1;
+          let mx = -1;
+          for (const to of sim.adj[p]) {
+            if (sim.endTurn[to] + 1 > mx) {
+              mx = sim.endTurn[to] + 1;
+              sim.bestNext[p] = to;
+            }
+          }
+          sim.endTurn[p] = mx;
+          sim.queue.push(p);
+          newlyFixed++;
+        }
+      }
+    }
+    const { m, c, t } = decodeState(v, sim.n);
+    const label = sim.outcome[v] === 1 ? "WIN" : "LOSE";
+    sim.lastEvent = `弹出 (M=${m}, C=${c}, t=${t}) [${label}]，新定型前驱 ${newlyFixed} 个`;
+    return true;
+  }
+
+  function decodeState(s, n) {
+    const t = s & 1;
+    const mc = s >> 1;
+    return { m: Math.floor(mc / n), c: mc % n, t };
+  }
+
+  function render() {
+    const preset = PRESETS[currentKey];
+    const t = Number(turnSel.value);
+    const sid = ((mousePos * sim.n + catPos) << 1) | t;
+    const out = sim.outcome[sid];
+    const best = sim.bestNext[sid];
+    let bestTargetNode = -1;
+    if (best !== -1) {
+      const dec = decodeState(best, sim.n);
+      bestTargetNode = t === 0 ? dec.m : dec.c;
+    }
+
+    // Render SVG
+    const edgeHtml = preset.edges.map(([u, v]) => {
+      const nu = preset.nodes[u], nv = preset.nodes[v];
+      const isBest =
+        bestTargetNode !== -1 &&
+        ((t === 0 && ((u === mousePos && v === bestTargetNode) || (v === mousePos && u === bestTargetNode))) ||
+         (t === 1 && ((u === catPos && v === bestTargetNode) || (v === catPos && u === bestTargetNode))));
+      return `<line x1="${nu.x}" y1="${nu.y}" x2="${nv.x}" y2="${nv.y}"
+        stroke="${isBest ? "var(--win)" : "var(--border-subtle)"}"
+        stroke-width="${isBest ? 4 : 2.2}"
+        stroke-dasharray="${isBest ? "6 3" : "none"}" />`;
+    }).join("");
+
+    const nodeHtml = preset.nodes.map((nd) => {
+      const hasM = nd.id === mousePos;
+      const hasC = nd.id === catPos;
+      let fill = "var(--bg-surface)";
+      let stroke = nd.id === 0 ? "var(--win)" : "var(--text-secondary)";
+      if (hasM && hasC) fill = "var(--lose-bg)";
+      else if (hasM) fill = "var(--accent-soft)";
+      else if (hasC) fill = "var(--draw-bg)";
+
+      return `
+        <g class="cm-node" data-id="${nd.id}" style="cursor:pointer" tabindex="0" role="button" aria-label="节点 ${nd.label}">
+          <circle cx="${nd.x}" cy="${nd.y}" r="22" fill="${fill}" stroke="${stroke}" stroke-width="${nd.id === 0 ? 3 : 2}" />
+          <text x="${nd.x}" y="${nd.y + 4}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text-primary)">${nd.id}</text>
+          ${nd.id === 0 ? `<text x="${nd.x}" y="${nd.y - 28}" text-anchor="middle" font-size="11" fill="var(--win)" font-weight="700">HOLE</text>` : ""}
+          ${hasM ? `<text x="${nd.x - 16}" y="${nd.y + 36}" font-size="12" font-weight="700" fill="var(--accent)">🐭M</text>` : ""}
+          ${hasC ? `<text x="${nd.x + 8}" y="${nd.y + 36}" font-size="12" font-weight="700" fill="var(--lose)">🐱C</text>` : ""}
+        </g>
+      `;
+    }).join("");
+
+    svg.innerHTML = edgeHtml + nodeHtml;
+
+    svg.querySelectorAll(".cm-node").forEach((el) => {
+      const handleSelect = (ev) => {
+        const id = Number(el.dataset.id);
+        if (ev.shiftKey || placeTarget === "cat") {
+          if (id !== 0) catPos = id;
+        } else {
+          mousePos = id;
+        }
+        render();
+      };
+      el.addEventListener("click", handleSelect);
+      el.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          handleSelect(ev);
+        }
+      });
+    });
+
+    // Outcome badge from absolute Mouse vs Cat perspective
+    let badgeHtml = `<span class="badge state-draw">⏳ DRAW / 未确定或成环平局</span>`;
+    if (out !== 0) {
+      const mouseWins = (t === 0 && out === 1) || (t === 1 && out === -1);
+      badgeHtml = mouseWins
+        ? `<span class="badge state-win">✓ MOUSE WIN (老鼠胜)</span>`
+        : `<span class="badge state-lose">✕ CAT WIN (猫胜)</span>`;
+    }
+
+    const fixedCount = sim.outcome.reduce((acc, v) => acc + (v !== 0 ? 1 : 0), 0);
+    const finished = sim.qHead >= sim.queue.length;
+    stepBtn.disabled = finished;
+    runBtn.disabled = finished;
+
+    inspector.innerHTML = `
+      <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-block-end:0.7rem;">
+        <button type="button" class="btn ${placeTarget === "mouse" ? "primary" : ""}" id="cm-pick-m">点击放置：🐭 Mouse</button>
+        <button type="button" class="btn ${placeTarget === "cat" ? "primary" : ""}" id="cm-pick-c">点击放置：🐱 Cat</button>
+      </div>
+      <p><strong>当前观察状态：</strong> <code>(M=${mousePos}, C=${catPos}, turn=${t === 0 ? "Mouse" : "Cat"})</code></p>
+      <p>${badgeHtml}</p>
+      <p><strong>剩余出度 outdeg：</strong> <code>${sim.outdeg[sid]}</code> ·
+         <strong>最优终局步数 end_turn：</strong> <code>${sim.endTurn[sid] >= 0 ? sim.endTurn[sid] : "∞ (Draw)"}</code></p>
+      <p><strong>最优下一步 best_strategy：</strong> <code>${bestTargetNode >= 0 ? (t === 0 ? `Mouse → ${bestTargetNode}` : `Cat → ${bestTargetNode}`) : "无（终局或兜圈）"}</code></p>
+      <hr style="border:0;border-block-start:1px solid var(--border-subtle);margin-block:0.65rem;">
+      <p style="font-size:0.83rem;color:var(--text-secondary);">
+        <strong>逆推进度：</strong> 已弹出 ${sim.stepsDone} / 队列共 ${sim.queue.length} · 已定型状态 ${fixedCount} / ${sim.S} ${finished ? "<strong>（已全部收敛！）</strong>" : ""}<br>
+        ${sim.lastEvent}
+      </p>
+    `;
+
+    document.getElementById("cm-pick-m")?.addEventListener("click", () => { placeTarget = "mouse"; render(); });
+    document.getElementById("cm-pick-c")?.addEventListener("click", () => { placeTarget = "cat"; render(); });
+  }
+
+  function resetAll() {
+    const preset = PRESETS[currentKey];
+    mousePos = preset.defaultM;
+    catPos = preset.defaultC;
+    sim = buildSim(preset);
+    render();
+  }
+
+  presetSel.addEventListener("change", () => { currentKey = presetSel.value; resetAll(); });
+  turnSel.addEventListener("change", render);
+  stepBtn.addEventListener("click", () => { stepOne(); render(); });
+  runBtn.addEventListener("click", () => { while (stepOne()) {} render(); });
+  resetBtn.addEventListener("click", resetAll);
+
+  resetAll();
+}
+
+/* ============================================================
+ * LAB 2: Nimber F_{2^64} Field Calculator & Turning Corners
+ * ============================================================ */
+function initNimberLab() {
+  const calcBtn = document.getElementById("nim-calc");
+  const outEl = document.getElementById("nim-output");
+  const tableWrap = document.getElementById("nim-table-wrap");
+  if (!calcBtn || !outEl || !tableWrap) return;
+
+  const small = Array.from({ length: 256 }, () => new BigUint64Array(256));
+  const precalc = Array.from({ length: 8 }, () =>
+    Array.from({ length: 8 }, () => new BigUint64Array(256))
+  );
+
+  function recMul(x, y) {
+    if (x === 0n || y === 0n) return 0n;
+    if (x < y) [x, y] = [y, x];
+    if (y === 1n) return x;
+    for (let shift = 32n; ; shift >>= 1n) {
+      const mask = (1n << shift) - 1n;
+      if (y >> shift) {
+        const v00 = recMul(x & mask, y & mask);
+        const v01 = recMul(x & mask, y >> shift);
+        const v10 = recMul(x >> shift, y & mask);
+        const v11 = recMul(x >> shift, y >> shift);
+        return v00 ^ ((v01 ^ v10 ^ v11) << shift) ^ recMul(v11, 1n << (shift - 1n));
+      } else if (x >> shift) {
+        return (recMul(x >> shift, y) << shift) ^ recMul(x & mask, y);
+      }
+    }
+  }
+
+  for (let i = 0; i < 256; i++) {
+    for (let j = 0; j < 256; j++) small[i][j] = recMul(BigInt(i), BigInt(j));
+  }
+  for (let d = 0; d < 8; d++) {
+    for (let e = 0; e < 8; e++) {
+      const p = recMul(1n << BigInt(8 * d), 1n << BigInt(8 * e));
+      for (let i = 0; i < 256; i++) precalc[d][e][i] = recMul(p, BigInt(i));
+    }
+  }
+
+  function nimMul(x, y) {
+    let ret = 0n;
+    for (let d = 0; d < 8; d++) {
+      const a = Number((x >> BigInt(d * 8)) & 255n);
+      if (!a) continue;
+      for (let e = 0; e < 8; e++) {
+        const b = Number((y >> BigInt(e * 8)) & 255n);
+        if (!b) continue;
+        ret ^= precalc[d][e][Number(small[a][b])];
+      }
+    }
+    return ret;
+  }
+
+  function nimPow(base, exp) {
+    let res = 1n, b = base;
+    while (exp > 0n) {
+      if (exp & 1n) res = nimMul(res, b);
+      b = nimMul(b, b);
+      exp >>= 1n;
+    }
+    return res;
+  }
+
+  // Linear basis for x^2 + x = a
+  const basisX = new BigUint64Array(63);
+  const basisWay = new BigUint64Array(63);
+  for (let i = 0; i < 63; i++) {
+    const w = 1n << BigInt(i + 1);
+    let val = nimMul(w, w) ^ w;
+    let way = w;
+    for (let b = 62; b >= 0; b--) {
+      if (!((val >> BigInt(b)) & 1n)) continue;
+      if (basisX[b] !== 0n) {
+        val ^= basisX[b];
+        way ^= basisWay[b];
+      } else {
+        basisX[b] = val;
+        basisWay[b] = way;
+        break;
+      }
+    }
+  }
+
+  function solveQuad(a) {
+    if ((a >> 63n) & 1n) return null;
+    let rem = a, x = 0n;
+    for (let b = 62; b >= 0; b--) {
+      if ((rem >> BigInt(b)) & 1n) {
+        rem ^= basisX[b];
+        x ^= basisWay[b];
+      }
+    }
+    return [x, x ^ 1n];
+  }
+
+  function parseBig(str) {
+    const s = str.trim();
+    const v = BigInt(s);
+    if (v < 0n || v >= (1n << 64n)) throw new Error("需在 [0, 2^64 - 1] 范围内");
+    return v;
+  }
+
+  function compute() {
+    try {
+      const a = parseBig(document.getElementById("nim-a").value);
+      const b = parseBig(document.getElementById("nim-b").value);
+      const sum = a ^ b;
+      const prod = nimMul(a, b);
+      const invA = a === 0n ? "不存在 (a=0)" : nimPow(a, (1n << 64n) - 2n).toString();
+      const sqrtA = nimPow(a, 1n << 63n);
+      const q = solveQuad(a);
+      const qStr = q ? `{ ${q[0]}, ${q[1]} }` : "无解（topbit(a) = 1，Trace ≠ 0）";
+
+      outEl.innerHTML = `
+        <p><code>a ⊕ b</code> = <code>${sum}</code> &nbsp;|&nbsp; <code>a ⊗ b</code> = <code>${prod}</code></p>
+        <p><code>a⁻¹</code> = <code>${invA}</code> &nbsp;|&nbsp; <code>√a</code> = <code>${sqrtA}</code></p>
+        <p>方程 <code>x² ⊕ x = a</code> 的解：<code>${qStr}</code></p>
+      `;
+    } catch (e) {
+      outEl.innerHTML = `<span class="badge state-lose">输入错误：${e.message}</span>`;
+    }
+  }
+
+  // Render 16x16 Turning Corners SG matrix
+  let gridHtml = `<div class="matrix-grid" style="grid-template-columns: repeat(17, minmax(2.1rem, 1fr));">`;
+  gridHtml += `<div class="matrix-cell" style="font-weight:700;background:var(--bg-elevated)">⊗</div>`;
+  for (let j = 0; j < 16; j++) {
+    gridHtml += `<div class="matrix-cell" style="font-weight:700;background:var(--bg-elevated)">${j}</div>`;
+  }
+  for (let i = 0; i < 16; i++) {
+    gridHtml += `<div class="matrix-cell" style="font-weight:700;background:var(--bg-elevated)">${i}</div>`;
+    for (let j = 0; j < 16; j++) {
+      const val = Number(small[i][j]);
+      const bg = val === 0 ? "var(--lose-bg)" : "var(--bg-surface)";
+      gridHtml += `<div class="matrix-cell" style="background:${bg}">${val}</div>`;
+    }
+  }
+  gridHtml += `</div>`;
+  tableWrap.innerHTML = gridHtml;
+
+  calcBtn.addEventListener("click", compute);
+  compute();
+}
+
+/* ============================================================
+ * LAB 3: Surreal Numbers {L | R} & Hackenbush Interactive Tree
+ * ============================================================ */
+function initHackenbushLab() {
+  const evalBtn = document.getElementById("sur-eval");
+  const surOut = document.getElementById("sur-output");
+  const hbSvg = document.getElementById("hb-svg");
+  const hbReset = document.getElementById("hb-reset");
+  const hbStatus = document.getElementById("hb-status");
+  if (!evalBtn || !hbSvg) return;
+
+  function parseFrac(token) {
+    const s = token.trim();
+    if (!s) return null;
+    if (s.includes("/")) {
+      const [p, q] = s.split("/").map(Number);
+      if (!Number.isFinite(p) || !Number.isFinite(q) || q === 0) throw new Error(`非法分数: ${s}`);
+      return p / q;
+    }
+    const v = Number(s);
+    if (!Number.isFinite(v)) throw new Error(`非法数字: ${s}`);
+    return v;
+  }
+
+  function simplestBetween(l, r) {
+    if (l === -Infinity && r === Infinity) return { num: 0, den: 1, str: "0" };
+    // Try integers first closest to 0
+    const loInt = l === -Infinity ? -1e9 : Math.floor(l) + 1;
+    const hiInt = r === Infinity ? 1e9 : Math.ceil(r) - 1;
+    if (loInt <= hiInt) {
+      let best = 0;
+      if (loInt <= 0 && 0 <= hiInt) best = 0;
+      else if (loInt > 0) best = loInt;
+      else best = hiInt;
+      return { num: best, den: 1, str: `${best}` };
+    }
+    // Search smallest power of 2 denominator
+    for (let k = 1; k <= 20; k++) {
+      const den = 1 << k;
+      const mMin = Math.floor(l * den) + 1;
+      const mMax = Math.ceil(r * den) - 1;
+      if (mMin <= mMax) {
+        return { num: mMin, den, str: `${mMin}/${den}` };
+      }
+    }
+    return { num: (l + r) / 2, den: 1, str: ((l + r) / 2).toFixed(4) };
+  }
+
+  function evalSurreal() {
+    try {
+      const lList = document.getElementById("sur-l").value.split(",").map(parseFrac).filter((x) => x !== null);
+      const rList = document.getElementById("sur-r").value.split(",").map(parseFrac).filter((x) => x !== null);
+      const L = lList.length ? Math.max(...lList) : -Infinity;
+      const R = rList.length ? Math.min(...rList) : Infinity;
+
+      if (L < R) {
+        const s = simplestBetween(L, R);
+        const cls = s.num > 0 ? "L (Left 必胜)" : s.num < 0 ? "R (Right 必胜)" : "P (后手必胜)";
+        surOut.innerHTML = `
+          <p><strong>Simplicity Rule 结果：</strong> <code>${s.str}</code>（≈ ${s.num / s.den}）</p>
+          <p><strong>结局类：</strong> <span class="badge level-adv">${cls}</span></p>
+        `;
+      } else if (L === R) {
+        surOut.innerHTML = `
+          <p><strong>相等边界 ($L = R = ${L}$)：</strong> 生成带 $*$ 项：<code>${L === 0 ? "*" : `${L} + *`}</code></p>
+          <p><strong>结局类：</strong> <span class="badge state-draw">${L > 0 ? "L (Left 必胜)" : L < 0 ? "R (Right 必胜)" : "N (先手必胜)"}</span></p>
+        `;
+      } else {
+        const mean = (L + R) / 2;
+        const temp = (L - R) / 2;
+        surOut.innerHTML = `
+          <p><strong>热博弈 Switch：</strong> <code>{ ${L} | ${R} } = ${mean} ± ${temp}</code></p>
+          <p><strong>均值 $u$：</strong> <code>${mean}</code> · <strong>温度 $t(G)$：</strong> <code>${temp}</code>（多个开关并存时优先抢高温）</p>
+        `;
+      }
+    } catch (e) {
+      surOut.innerHTML = `<span class="badge state-lose">${e.message}</span>`;
+    }
+  }
+  evalBtn.addEventListener("click", evalSurreal);
+  evalSurreal();
+
+  // Interactive Blue-Red-Green Hackenbush Tree
+  const DEFAULT_NODES = [
+    { id: 0, x: 240, y: 215, ground: true },
+    { id: 1, x: 140, y: 145 },
+    { id: 2, x: 340, y: 145 },
+    { id: 3, x: 95,  y: 75 },
+    { id: 4, x: 185, y: 75 },
+    { id: 5, x: 300, y: 75 },
+    { id: 6, x: 385, y: 75 }
+  ];
+  const DEFAULT_EDGES = [
+    { id: 0, u: 0, v: 1, color: "L" }, // Blue
+    { id: 1, u: 1, v: 3, color: "R" }, // Red -> 1 + (-1/2)? Wait: Blue-then-Red is 1/2!
+    { id: 2, u: 1, v: 4, color: "G" }, // Green
+    { id: 3, u: 0, v: 2, color: "R" }, // Red
+    { id: 4, u: 2, v: 5, color: "L" }, // Blue
+    { id: 5, u: 2, v: 6, color: "G" }  // Green
+  ];
+
+  let activeEdges = [];
+
+  function pruneDisconnected(edges) {
+    const adj = new Map();
+    for (const e of edges) {
+      if (!adj.has(e.u)) adj.set(e.u, []);
+      if (!adj.has(e.v)) adj.set(e.v, []);
+      adj.get(e.u).push(e.v);
+      adj.get(e.v).push(e.u);
+    }
+    const vis = new Set([0]);
+    const q = [0];
+    while (q.length) {
+      const u = q.shift();
+      for (const v of (adj.get(u) || [])) {
+        if (!vis.has(v)) { vis.add(v); q.push(v); }
+      }
+    }
+    return edges.filter((e) => vis.has(e.u) && vis.has(e.v));
+  }
+
+  // Exact recursive evaluator for small Hackenbush (Number + Star + Switch)
+  const memo = new Map();
+  function solveHB(edges) {
+    const key = edges.map((e) => e.id).sort((a, b) => a - b).join(",");
+    if (memo.has(key)) return memo.get(key);
+    if (edges.length === 0) return { val: 0, star: 0, text: "0", cls: "P (后手必胜)" };
+
+    const leftOps = [], rightOps = [];
+    for (let i = 0; i < edges.length; i++) {
+      const e = edges[i];
+      const next = pruneDisconnected(edges.filter((_, idx) => idx !== i));
+      const res = solveHB(next);
+      if (e.color === "L" || e.color === "G") leftOps.push(res);
+      if (e.color === "R" || e.color === "G") rightOps.push(res);
+    }
+
+    // Try NumberAndStar exact evaluation
+    let xl = -Infinity, xr = Infinity;
+    let lb = [], rb = [];
+    for (const t of leftOps) {
+      if (t.val === null) { xl = null; break; }
+      if (t.val > xl) { xl = t.val; lb = []; }
+      if (t.val === xl) lb.push(t.star);
+    }
+    for (const t of rightOps) {
+      if (t.val === null) { xr = null; break; }
+      if (t.val < xr) { xr = t.val; rb = []; }
+      if (t.val === xr) rb.push(t.star);
+    }
+    const mex = (arr) => {
+      const s = new Set(arr);
+      let m = 0;
+      while (s.has(m)) m++;
+      return m;
+    };
+
+    let ans;
+    if (xl !== null && xr !== null && xl < xr) {
+      const s = simplestBetween(xl, xr);
+      const v = s.num / s.den;
+      const cls = v > 0 ? "L (Left 必胜)" : v < 0 ? "R (Right 必胜)" : "P (后手必胜)";
+      ans = { val: v, star: 0, text: s.str, cls };
+    } else if (xl !== null && xr !== null && xl === xr && mex(lb) === mex(rb)) {
+      const st = mex(lb);
+      const str = xl === 0 ? (st ? `*${st}` : "0") : (st ? `${xl} + *${st}` : `${xl}`);
+      const cls = xl > 0 ? "L (Left 必胜)" : xl < 0 ? "R (Right 必胜)" : (st ? "N (先手必胜)" : "P (后手必胜)");
+      ans = { val: xl, star: st, text: str, cls };
+    } else {
+      // Exact minimax outcome check
+      const lWins = leftOps.some((o) => o.cls.startsWith("L") || o.cls.startsWith("P"));
+      const rWins = rightOps.some((o) => o.cls.startsWith("R") || o.cls.startsWith("P"));
+      const cls = lWins && rWins ? "N (先手必胜)" : lWins ? "L (Left 必胜)" : rWins ? "R (Right 必胜)" : "P (后手必胜)";
+      ans = { val: null, star: 0, text: "Switch / 复合温度局", cls };
+    }
+    memo.set(key, ans);
+    return ans;
+  }
+
+  function renderHB() {
+    const colorMap = { L: "#2563eb", R: "#dc2626", G: "#059669" };
+    const labelMap = { L: "蓝(L)", R: "红(R)", G: "绿(L/R)" };
+    const groundLine = `<line x1="40" y1="215" x2="440" y2="215" stroke="var(--text-secondary)" stroke-width="4" stroke-dasharray="8 4" />`;
+
+    const edgesHtml = activeEdges.map((e) => {
+      const u = DEFAULT_NODES[e.u], v = DEFAULT_NODES[e.v];
+      const mx = (u.x + v.x) / 2, my = (u.y + v.y) / 2;
+      return `
+        <g class="hb-edge" data-eid="${e.id}" style="cursor:pointer" tabindex="0" role="button" aria-label="删除${labelMap[e.color]}边">
+          <line x1="${u.x}" y1="${u.y}" x2="${v.x}" y2="${v.y}" stroke="${colorMap[e.color]}" stroke-width="6" stroke-linecap="round" />
+          <circle cx="${mx}" cy="${my}" r="10" fill="var(--bg-surface)" stroke="${colorMap[e.color]}" stroke-width="2" />
+          <text x="${mx}" y="${my + 3.5}" text-anchor="middle" font-size="10" font-weight="700" fill="${colorMap[e.color]}">${e.color}</text>
+        </g>
+      `;
+    }).join("");
+
+    const nodesHtml = DEFAULT_NODES.map((nd) => `
+      <circle cx="${nd.x}" cy="${nd.y}" r="${nd.ground ? 9 : 6}" fill="${nd.ground ? "var(--text-primary)" : "var(--bg-surface)"}" stroke="var(--text-primary)" stroke-width="2" />
+    `).join("");
+
+    hbSvg.innerHTML = groundLine + edgesHtml + nodesHtml;
+    hbSvg.querySelectorAll(".hb-edge").forEach((el) => {
+      const del = () => {
+        const eid = Number(el.dataset.eid);
+        activeEdges = pruneDisconnected(activeEdges.filter((e) => e.id !== eid));
+        renderHB();
+      };
+      el.addEventListener("click", del);
+      el.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); del(); }
+      });
+    });
+
+    const res = solveHB(activeEdges);
+    hbStatus.textContent = `当前局面值: ${res.text} ｜ 结局类: ${res.cls}`;
+  }
+
+  hbReset.addEventListener("click", () => {
+    activeEdges = DEFAULT_EDGES.map((e) => ({ ...e }));
+    renderHB();
+  });
+  activeEdges = DEFAULT_EDGES.map((e) => ({ ...e }));
+  renderHB();
+}
