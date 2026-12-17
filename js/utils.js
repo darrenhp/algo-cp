@@ -6,22 +6,30 @@ export function escapeHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
+// Single-pass C++ syntax highlighter: never double-matches emitted HTML attributes
+const CPP_TOKEN_RE = new RegExp(
+  [
+    "(\\/\\/[^\\n]*)",                                       // 1: line comment
+    "(&quot;[^&]*?&quot;)",                                   // 2: string literal
+    "(^#(?:pragma|include)\\b|#(?:pragma|include)\\b)",       // 3: preprocessor
+    "\\b(template|typename|class|struct|enum|namespace|using|static|constexpr|inline|explicit|friend|operator|const|noexcept|return|if|else|for|while|auto|true|false|break|continue|switch|case|void|public|private)\\b", // 4: keyword
+    "\\b(int|long|unsigned|double|bool|char|ull|uint64_t|__int128|std|vector|array|queue|priority_queue|map|pair|string|limits|numeric_limits|Outcome|Nimber64|DyadicRational|NumberAndStar|GraphGame|CatAndMouseGame|WeightedGraphGame|GraphPathGame|GreenHackenbush)\\b", // 5: type
+    "\\b(0x[0-9a-fA-F]+|\\d+(?:\\.\\d+)?(?:ULL|LL|U|L)?)\\b" // 6: number
+  ].join("|"),
+  "gm"
+);
+
 export function highlightCpp(code) {
   const escaped = escapeHtml(code.trim());
-  const tokens = [];
-  const mask = (cls, text) => {
-    const id = `\u0000TOK${tokens.length}\u0000`;
-    tokens.push(`<span class="${cls}">${text}</span>`);
-    return id;
-  };
-  let out = escaped
-    .replace(/(\/\/[^\n]*)/g, (_, m) => mask("tok-cmt", m))
-    .replace(/(&quot;[^&]*?&quot;)/g, (_, m) => mask("tok-str", m))
-    .replace(/\b(template|typename|class|struct|enum|namespace|using|static|constexpr|inline|explicit|friend|operator|const|noexcept|return|if|else|for|while|auto|true|false|break|continue|switch|case|void|public|private|pragma)\b/g, '<span class="tok-kw">$1</span>')
-    .replace(/\b(int|long|unsigned|double|bool|char|ull|uint64_t|__int128|std|vector|array|queue|priority_queue|map|pair|string|limits|numeric_limits|Outcome|Nimber64|DyadicRational|NumberAndStar|GraphGame|CatAndMouseGame|WeightedGraphGame|GraphPathGame|GreenHackenbush)\b/g, '<span class="tok-type">$1</span>')
-    .replace(/\b(0x[0-9a-fA-F]+|\d+(?:\.\d+)?(?:ULL|LL|U|L)?)\b/g, '<span class="tok-num">$1</span>');
-  out = out.replace(/\u0000TOK(\d+)\u0000/g, (_, idx) => tokens[Number(idx)]);
-  return out;
+  return escaped.replace(CPP_TOKEN_RE, (m, cmt, str, pp, kw, ty, num) => {
+    if (cmt) return `<span class="tok-cmt">${cmt}</span>`;
+    if (str) return `<span class="tok-str">${str}</span>`;
+    if (pp) return `<span class="tok-kw">${pp}</span>`;
+    if (kw) return `<span class="tok-kw">${kw}</span>`;
+    if (ty) return `<span class="tok-type">${ty}</span>`;
+    if (num) return `<span class="tok-num">${num}</span>`;
+    return m;
+  });
 }
 
 export function renderCodeBlock(title, code) {

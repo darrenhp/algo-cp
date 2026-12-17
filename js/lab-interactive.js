@@ -248,17 +248,19 @@ function initCatMouseLab() {
     runBtn.disabled = finished;
 
     inspector.innerHTML = `
-      <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-block-end:0.7rem;">
+      <div class="btn-group" style="margin-block-end:0.75rem;">
         <button type="button" class="btn ${placeTarget === "mouse" ? "primary" : ""}" id="cm-pick-m">点击放置：🐭 Mouse</button>
         <button type="button" class="btn ${placeTarget === "cat" ? "primary" : ""}" id="cm-pick-c">点击放置：🐱 Cat</button>
       </div>
-      <p><strong>当前观察状态：</strong> <code>(M=${mousePos}, C=${catPos}, turn=${t === 0 ? "Mouse" : "Cat"})</code></p>
-      <p>${badgeHtml}</p>
-      <p><strong>剩余出度 outdeg：</strong> <code>${sim.outdeg[sid]}</code> ·
-         <strong>最优终局步数 end_turn：</strong> <code>${sim.endTurn[sid] >= 0 ? sim.endTurn[sid] : "∞ (Draw)"}</code></p>
-      <p><strong>最优下一步 best_strategy：</strong> <code>${bestTargetNode >= 0 ? (t === 0 ? `Mouse → ${bestTargetNode}` : `Cat → ${bestTargetNode}`) : "无（终局或兜圈）"}</code></p>
-      <hr style="border:0;border-block-start:1px solid var(--border-subtle);margin-block:0.65rem;">
-      <p style="font-size:0.83rem;color:var(--text-secondary);">
+      <div style="margin-block-end:0.55rem;">${badgeHtml}</div>
+      <dl class="metric-grid">
+        <dt>观察状态</dt><dd><code>(M=${mousePos}, C=${catPos}, turn=${t === 0 ? "Mouse" : "Cat"})</code></dd>
+        <dt>剩余出度</dt><dd><code>outdeg = ${sim.outdeg[sid]}</code></dd>
+        <dt>终局步数</dt><dd><code>end_turn = ${sim.endTurn[sid] >= 0 ? sim.endTurn[sid] : "∞ (Draw)"}</code></dd>
+        <dt>最优策略</dt><dd><code>${bestTargetNode >= 0 ? (t === 0 ? `Mouse → ${bestTargetNode}` : `Cat → ${bestTargetNode}`) : "无（终局或兜圈）"}</code></dd>
+      </dl>
+      <hr style="border:0;border-block-start:1px solid var(--border-subtle);margin-block:0.75rem;">
+      <p style="font-size:0.83rem;color:var(--text-secondary);margin:0;">
         <strong>逆推进度：</strong> 已弹出 ${sim.stepsDone} / 队列共 ${sim.queue.length} · 已定型状态 ${fixedCount} / ${sim.S} ${finished ? "<strong>（已全部收敛！）</strong>" : ""}<br>
         ${sim.lastEvent}
       </p>

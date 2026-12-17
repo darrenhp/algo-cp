@@ -76,7 +76,7 @@ export const ADVANCED_CHAPTERS = [
         典型应用题：<strong>AtCoder ABC229 H - Advance or Eat</strong>（棋盘每列独立，且不存在先手必胜态 $\\mathscr{N}$，故每列的值严格为二进有理数，直接相加判正负）。
       </p>
 
-      <h2>6.3 <code>NumberAndStar</code> ($a + *b$)、Switches 与温度理论</h2>
+      <h2>6.3 <code>NumberAndStar</code> 与 Switches 温度理论</h2>
       <p>
         当 $L = R$ 时（例如带有绿边的混合 Hackenbush 或 <code>Cherries</code> / <code>Push</code> 棋盘），情况扩展为 $a + *b$（其中 $a$ 为二进有理数，$*b$ 为 Nimber）：
         <code>maspypy::Number_And_Star</code> 统一处理了 $x_L &lt; x_R$（退化为最简数，注意若 $L_m=0$ 需允许取边界 $x_L$ 邻域！）与 $x_L = x_R,\\ L_m = R_m$（得 $x_L + *L_m$）两类核心情形。
@@ -177,7 +177,9 @@ struct NumberAndStar {
       <h2>7.1 状态乘积图（Product State Graph）建模</h2>
       <p>
         以经典的猫鼠追逐（如 LeetCode 913 / 网格或一般图追捕）为例，任何单点信息都不足以描述局面，必须将博弈映射到<strong>乘积状态图</strong>上：
-        $$\\text{State} = (m,\\ c,\\ t), \\qquad m \\in V_{\\text{mouse}},\\quad c \\in V_{\\text{cat}},\\quad t \\in \\{0\\text{ (Mouse)},\\ 1\\text{ (Cat)}\\}$$
+      </p>
+      $$\\text{State} = (m,\\ c,\\ t), \\qquad m \\in V_{\\text{mouse}},\\quad c \\in V_{\\text{cat}},\\quad t \\in \\{0\\text{ (Mouse)},\\ 1\\text{ (Cat)}\\}$$
+      <p>
         状态总数 $S = 2N^2$，转移边数 $E_{\\text{state}} = O(NM)$：
       </p>
       <ul>
@@ -574,26 +576,32 @@ inline double solve_zero_sum_matrix_game(const std::vector<std::vector<double>> 
       <h2>Lab 1：猫鼠追逐逆推模拟器（Retrograde Analysis）</h2>
       <div class="lab-panel" id="cat-mouse-lab">
         <div class="lab-controls">
-          <label for="cm-preset">预设图：</label>
-          <select id="cm-preset" class="lab-select">
-            <option value="lc913">经典 LeetCode 913 图（含 Draw 环）</option>
-            <option value="trap">双环陷阱图（Cat 防守成环）</option>
-            <option value="line">树形通道 0-1-2-3-4（无环必分胜负）</option>
-          </select>
-          <button type="button" class="btn primary" id="cm-step">单步逆推 Step</button>
-          <button type="button" class="btn" id="cm-run">运行至收敛 Finish</button>
-          <button type="button" class="btn" id="cm-reset">重置 Reset</button>
-          <label for="cm-turn">查看回合：</label>
-          <select id="cm-turn" class="lab-select">
-            <option value="0">Mouse 回合 (t=0)</option>
-            <option value="1">Cat 回合 (t=1)</option>
-          </select>
+          <span class="control-pair">
+            <label for="cm-preset">预设图：</label>
+            <select id="cm-preset" class="lab-select">
+              <option value="lc913">经典 LeetCode 913 图（含 Draw 环）</option>
+              <option value="trap">双环陷阱图（Cat 防守成环）</option>
+              <option value="line">树形通道 0-1-2-3-4（无环必分胜负）</option>
+            </select>
+          </span>
+          <span class="control-pair">
+            <label for="cm-turn">查看回合：</label>
+            <select id="cm-turn" class="lab-select">
+              <option value="0">Mouse 回合 (t=0)</option>
+              <option value="1">Cat 回合 (t=1)</option>
+            </select>
+          </span>
+          <div class="btn-group">
+            <button type="button" class="btn primary" id="cm-step">单步逆推 Step</button>
+            <button type="button" class="btn" id="cm-run">运行至收敛 Finish</button>
+            <button type="button" class="btn" id="cm-reset">重置 Reset</button>
+          </div>
         </div>
         <div class="lab-split">
           <div>
             <svg id="cm-svg" class="svg-stage" viewBox="0 0 480 300" role="img" aria-label="猫鼠追逐图与节点选择画布"></svg>
             <p style="margin-block-start:0.5rem;font-size:0.84rem;color:var(--text-secondary)">
-              交互提示：点击图中节点切换 <strong>Mouse (M)</strong> 与 <strong>Cat (C)</strong> 位置（Shift+点击设 Cat，普通点击设 Mouse）；顶点 <strong>0</strong> 为鼠洞（Hole）。
+              交互提示：点击图中节点切换 <strong>Mouse (M)</strong> 与 <strong>Cat (C)</strong> 位置（Shift+点击或右侧按钮切换目标）；顶点 <strong>0</strong> 为鼠洞（Hole）。
             </p>
           </div>
           <div class="state-inspector" id="cm-inspector" aria-live="polite"></div>
@@ -603,11 +611,15 @@ inline double solve_zero_sum_matrix_game(const std::vector<std::vector<double>> 
       <h2>Lab 2：Nimber $\\mathbb{F}_{2^{64}}$ 运算器与 Turning Corners 表</h2>
       <div class="lab-panel" id="nimber-lab">
         <div class="lab-controls">
-          <label for="nim-a">a =</label>
-          <input type="text" id="nim-a" class="lab-input mono" value="256" size="14">
-          <label for="nim-b">b =</label>
-          <input type="text" id="nim-b" class="lab-input mono" value="256" size="14">
-          <button type="button" class="btn primary" id="nim-calc">计算 $\\oplus, \\otimes, a^{-1}, \\sqrt{a}, x^2+x=a$</button>
+          <span class="control-pair">
+            <label for="nim-a">a =</label>
+            <input type="text" id="nim-a" class="lab-input mono" value="256" size="14">
+          </span>
+          <span class="control-pair">
+            <label for="nim-b">b =</label>
+            <input type="text" id="nim-b" class="lab-input mono" value="256" size="14">
+          </span>
+          <button type="button" class="btn primary" id="nim-calc">计算 a⊕b · a⊗b · a⁻¹ · √a · x²+x=a</button>
         </div>
         <div id="nim-output" class="state-inspector" aria-live="polite"></div>
         <h3 style="margin-block-start:1rem">Turning Corners SG 值表 $g(x,y) = x \\otimes y$（$0 \\le x,y &lt; 16$）</h3>
@@ -662,44 +674,59 @@ inline double solve_zero_sum_matrix_game(const std::vector<std::vector<double>> 
         </thead>
         <tbody>
           <tr>
-            <td><code>cpp/nimber.hpp</code></td>
+            <td><a href="./cpp/take_break_sg.hpp"><code>cpp/take_break_sg.hpp</code></a></td>
+            <td>Take-and-Break SG 计算与 Anti-ICG SJ 定理判定</td>
+            <td>$O(N^2)$ / $O(N)$</td>
+          </tr>
+          <tr>
+            <td><a href="./cpp/wythoff_fibonacci.hpp"><code>cpp/wythoff_fibonacci.hpp</code></a></td>
+            <td>$64$-bit 精确 Wythoff、$k$-Wythoff 与 Fibonacci Nim</td>
+            <td>$O(1)$ / $O(\\log N)$</td>
+          </tr>
+          <tr>
+            <td><a href="./cpp/nimber.hpp"><code>cpp/nimber.hpp</code></a></td>
             <td>$\\mathbb{F}_{2^{64}}$ <code>Nimber64</code>、$O(1)$ 乘法、逆元、开方、$x^2+x=a$</td>
             <td>构造 $O(2^{16})$，乘法 $O(1)$</td>
           </tr>
           <tr>
-            <td><code>cpp/dyadic_rational.hpp</code></td>
+            <td><a href="./cpp/dyadic_rational.hpp"><code>cpp/dyadic_rational.hpp</code></a></td>
             <td>$63$-bit 定点二进有理数、位运算 $O(1)$ 最简数 $\\{l\\mid r\\}$</td>
             <td>$O(1)$</td>
           </tr>
           <tr>
-            <td><code>cpp/partizan_solver.hpp</code></td>
+            <td><a href="./cpp/partizan_solver.hpp"><code>cpp/partizan_solver.hpp</code></a></td>
             <td><code>NumberAndStar</code> ($a + *b$) 与 DAG 不平等博弈记忆化求解器</td>
             <td>$O(|V| + |E|)$</td>
           </tr>
           <tr>
-            <td><code>cpp/graph_game.hpp</code></td>
+            <td><a href="./cpp/graph_game.hpp"><code>cpp/graph_game.hpp</code></a></td>
             <td>一般有向含环图逆推（胜负平、最短胜/最长败步数、最优策略）</td>
             <td>$O(V + E)$</td>
           </tr>
           <tr>
-            <td><code>cpp/cat_mouse_game.hpp</code></td>
+            <td><a href="./cpp/cat_mouse_game.hpp"><code>cpp/cat_mouse_game.hpp</code></a></td>
             <td>乘积图 $(m,c,t)$ 猫鼠追逐通用求解器</td>
             <td>$O(NM)$</td>
           </tr>
           <tr>
-            <td><code>cpp/weighted_graph_game.hpp</code></td>
+            <td><a href="./cpp/weighted_graph_game.hpp"><code>cpp/weighted_graph_game.hpp</code></a></td>
             <td>带边权 Min-Max Dijkstra 逆推（ABC261 Ex 范式）</td>
             <td>$O((V + E)\\log V)$</td>
           </tr>
           <tr>
-            <td><code>cpp/graph_path_game.hpp</code></td>
+            <td><a href="./cpp/graph_path_game.hpp"><code>cpp/graph_path_game.hpp</code></a></td>
             <td>多重访问二分图路径博弈（Dinic + 残余网络可达性）</td>
             <td>$O(M\\sqrt{N})$</td>
           </tr>
           <tr>
-            <td><code>cpp/green_hackenbush.hpp</code></td>
+            <td><a href="./cpp/green_hackenbush.hpp"><code>cpp/green_hackenbush.hpp</code></a></td>
             <td>Tarjan 边双缩环（Fusion Principle）+ 树上 Colon Principle</td>
             <td>$O(V + E)$</td>
+          </tr>
+          <tr>
+            <td><a href="./cpp/matrix_game_simplex.hpp"><code>cpp/matrix_game_simplex.hpp</code></a></td>
+            <td>两人零和矩阵博弈（对偶线性规划单纯形法求解）</td>
+            <td>Simplex</td>
           </tr>
         </tbody>
       </table>

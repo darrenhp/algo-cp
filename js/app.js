@@ -6,10 +6,14 @@ const CHAPTERS = [...ICG_CHAPTERS, ...ADVANCED_CHAPTERS];
 
 const tocList = document.getElementById("toc-list");
 const contentRoot = document.getElementById("content-root");
+const outlineList = document.getElementById("outline-list");
+const pageOutline = document.getElementById("page-outline");
 const sidebar = document.getElementById("sidebar");
 const menuToggle = document.getElementById("menu-toggle");
 const searchInput = document.getElementById("topic-search");
 const searchResults = document.getElementById("search-results");
+
+let outlineObserver = null;
 
 function buildToc() {
   tocList.innerHTML = CHAPTERS.map(
@@ -24,6 +28,60 @@ function buildToc() {
   ).join("");
 }
 
+function buildOutline() {
+  if (outlineObserver) {
+    outlineObserver.disconnect();
+    outlineObserver = null;
+  }
+  const headings = [...contentRoot.querySelectorAll("h2, h3")].filter(
+    (h) => !h.closest(".topic-card")
+  );
+  if (headings.length === 0) {
+    outlineList.innerHTML = "";
+    pageOutline.style.visibility = "hidden";
+    return;
+  }
+  pageOutline.style.visibility = "visible";
+
+  outlineList.innerHTML = headings
+    .map((h, i) => {
+      const id = `sec-${i}`;
+      h.id = id;
+      const isSub = h.tagName === "H3";
+      return `
+        <li>
+          <a class="outline-link ${isSub ? "is-sub" : ""}" href="#${id}" data-sec="${id}">
+            ${h.innerHTML}
+          </a>
+        </li>
+      `;
+    })
+    .join("");
+
+  outlineList.querySelectorAll(".outline-link").forEach((link) => {
+    link.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      const target = document.getElementById(link.dataset.sec);
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+
+  outlineObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          outlineList.querySelectorAll(".outline-link").forEach((a) => {
+            a.classList.toggle("is-active", a.dataset.sec === entry.target.id);
+          });
+          break;
+        }
+      }
+    },
+    { rootMargin: "-20% 0px -65% 0px" }
+  );
+  headings.forEach((h) => outlineObserver.observe(h));
+}
+
 function renderMath() {
   if (typeof window.renderMathInElement === "function") {
     window.renderMathInElement(contentRoot, {
@@ -31,6 +89,11 @@ function renderMath() {
         { left: "$$", right: "$$", display: true },
         { left: "$", right: "$", display: false }
       ],
+      throwOnError: false
+    });
+    // Also render inline math inside the right-hand outline
+    window.renderMathInElement(outlineList, {
+      delimiters: [{ left: "$", right: "$", display: false }],
       throwOnError: false
     });
   }
@@ -75,13 +138,14 @@ function renderChapter(id) {
   });
 
   bindCopyButtons();
+  buildOutline();
   renderMath();
+
   if (ch.id === "interactive-lab") {
     initLabs();
     renderMath();
   }
 
-  // Close mobile drawer on navigate
   sidebar.classList.remove("is-open");
   menuToggle.setAttribute("aria-expanded", "false");
   window.scrollTo({ top: 0, behavior: "instant" });
@@ -92,9 +156,13 @@ function currentRouteId() {
   return hash || "overview";
 }
 
-window.addEventListener("hashchange", () => renderChapter(currentRouteId()));
+window.addEventListener("hashchange", () => {
+  const id = currentRouteId();
+  if (CHAPTERS.some((c) => c.id === id) || id === "overview") {
+    renderChapter(id);
+  }
+});
 
-// Mobile drawer toggle
 menuToggle.addEventListener("click", () => {
   const open = sidebar.classList.toggle("is-open");
   menuToggle.setAttribute("aria-expanded", String(open));
@@ -158,7 +226,5 @@ document.addEventListener("keydown", (ev) => {
   }
 });
 
-// Boot
 buildToc();
 renderChapter(currentRouteId());
-window.addEventListener("load", renderMath);
