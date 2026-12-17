@@ -1,4 +1,5 @@
 import { renderCodeBlock } from "./utils.js";
+import { DIAGRAMS } from "./diagrams.js";
 
 export const ADVANCED_CHAPTERS = [
   {
@@ -70,6 +71,7 @@ export const ADVANCED_CHAPTERS = [
           若 $G^L$ 与 $G^R$ 均为超现实数且满足 $\\max G^L &lt; \\min G^R$（即不存在模糊反转），则 $G = \\{L \\mid R\\}$ 等于严格夹在区间 $(L, R)$ 之间<strong>生日最早（分母为最小的 $2$ 的幂，若有整数则为绝对值最小的整数）</strong>的二进有理数！
         </p>
       </div>
+      ${DIAGRAMS.surrealTree()}
       <p>
         例如：$\\{0 \\mid 1\\} = \\frac{1}{2}$，$\\{\\frac{1}{4} \\mid \\frac{3}{4}\\} = \\frac{1}{2}$，$\\{1 \\mid 3\\} = 2$，$\\{-3 \\mid 2\\} = 0$。
         <strong>hitonanode</strong>（<code>number/dyadic_rational.hpp</code>）和 <strong>maspypy</strong>（<code>game/dyadic_rational.hpp</code>）均使用整数部分 <code>integ</code> 与定点小数分子 <code>frac / 2^M</code> 精确表示二进有理数，并在 $O(1)$ 或位运算级别直接求出 $\\text{simplest}(l, r)$！
@@ -210,6 +212,7 @@ struct NumberAndStar {
         <strong>为什么环会自动收敛为 Draw？</strong><br>
         如果双方都能在某个环上维持平衡（自己都有一条不走向对手必胜态的出边），那么该环上节点的 <code>outdeg</code> 永远无法清零，也等不到一个 <code>Lose</code> 后继让它短路。BFS 队列清空后，所有残余节点天然就是数学严格意义下的 <strong>Draw（平局）</strong>！
       </p>
+      ${DIAGRAMS.catMouseRetrograde()}
 
       <h2>7.3 <code>maspypy::Graph_Game</code> 的精髓：<code>end_turn</code> 与 <code>best_strategy</code></h2>
       <p>
@@ -483,6 +486,7 @@ struct WeightedGraphGame {
       <p>
         <strong>快速降维技巧（竞赛常见）</strong>：
       </p>
+      ${DIAGRAMS.zeroSumEnvelope()}
       <ul>
         <li><strong>严格/弱支配策略消去</strong>：若行 $i$ 处处不优于另一行（或凸组合）$i'$，则可直接删除行 $i$；迭代消去后常可退化为 $2 \\times 2$ 或对角矩阵。</li>
         <li><strong>$2 \\times 2$ 解析公式</strong>：若无鞍点，最优混合策略必定使对手两个纯策略收益无差异（Indifference Principle）：

@@ -740,6 +740,37 @@
     margin-block-end: 0;
   }
 
+  /* Inline SVG Diagrams */
+  .diagram-figure {
+    margin-block: 1.35rem;
+    padding: 0.9rem 1rem 0.75rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+  }
+
+  .diagram-scroll {
+    overflow-x: auto;
+  }
+
+  .diagram-svg {
+    display: block;
+    width: 100%;
+    min-inline-size: 32rem;
+    height: auto;
+    margin-inline: auto;
+    font-family: var(--font-sans);
+  }
+
+  .diagram-figure figcaption {
+    margin-block-start: 0.65rem;
+    padding-block-start: 0.5rem;
+    border-block-start: 1px dashed var(--border-subtle);
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    text-align: center;
+  }
+
   /* Overview Topic Cards */
   .topic-grid {
     display: grid;

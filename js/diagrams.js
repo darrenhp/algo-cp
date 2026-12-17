@@ -1,0 +1,513 @@
+// Clean, theme-aware inline SVG diagrams for Chapters 00–08.
+// Uses CSS custom properties so diagrams adapt cleanly to Light & Dark modes.
+
+function wrapFigure(svgContent, caption, ariaLabel) {
+  return `
+    <figure class="diagram-figure">
+      <div class="diagram-scroll">
+        <svg class="diagram-svg" viewBox="0 0 680 250" role="img" aria-label="${ariaLabel}">
+          <defs>
+            <marker id="arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--text-secondary)" />
+            </marker>
+            <marker id="arrow-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+            </marker>
+            <marker id="arrow-win" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--win)" />
+            </marker>
+            <marker id="arrow-lose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--lose)" />
+            </marker>
+          </defs>
+          ${svgContent}
+        </svg>
+      </div>
+      <figcaption>${caption}</figcaption>
+    </figure>
+  `;
+}
+
+export const DIAGRAMS = {
+  // 00: Taxonomy Flowchart
+  overviewTaxonomy: () => wrapFigure(`
+    <rect x="240" y="14" width="200" height="36" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8"/>
+    <text x="340" y="37" text-anchor="middle" font-size="13" font-weight="700" fill="var(--accent)">双人完全信息 / 零和博弈</text>
+
+    <line x1="340" y1="50" x2="155" y2="92" stroke="var(--text-secondary)" stroke-width="1.5" marker-end="url(#arrow-muted)"/>
+    <line x1="340" y1="50" x2="340" y2="92" stroke="var(--text-secondary)" stroke-width="1.5" marker-end="url(#arrow-muted)"/>
+    <line x1="340" y1="50" x2="525" y2="92" stroke="var(--text-secondary)" stroke-width="1.5" marker-end="url(#arrow-muted)"/>
+
+    <rect x="45" y="95" width="220" height="40" rx="8" fill="var(--win-bg)" stroke="var(--win)" stroke-width="1.5"/>
+    <text x="155" y="113" text-anchor="middle" font-size="12" font-weight="700" fill="var(--win)">1. 对称 + 无环 (ICG / DAG)</text>
+    <text x="155" y="128" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">SG 定理 / Nim 积 / Hackenbush</text>
+
+    <rect x="280" y="95" width="120" height="40" rx="8" fill="var(--draw-bg)" stroke="var(--draw)" stroke-width="1.5"/>
+    <text x="340" y="113" text-anchor="middle" font-size="12" font-weight="700" fill="var(--draw)">2. 含环 / 追逐</text>
+    <text x="340" y="128" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">Retrograde / Draw</text>
+
+    <rect x="420" y="95" width="220" height="40" rx="8" fill="var(--lose-bg)" stroke="var(--lose)" stroke-width="1.5"/>
+    <text x="530" y="113" text-anchor="middle" font-size="12" font-weight="700" fill="var(--lose)">3. 不平等 / 同时决策</text>
+    <text x="530" y="128" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">Partizan 超现实数 / Minimax LP</text>
+
+    <line x1="95" y1="135" x2="70" y2="175" stroke="var(--text-secondary)" stroke-width="1.3" marker-end="url(#arrow-muted)"/>
+    <line x1="205" y1="135" x2="225" y2="175" stroke="var(--text-secondary)" stroke-width="1.3" marker-end="url(#arrow-muted)"/>
+    <line x1="340" y1="135" x2="340" y2="175" stroke="var(--text-secondary)" stroke-width="1.3" marker-end="url(#arrow-muted)"/>
+    <line x1="485" y1="135" x2="465" y2="175" stroke="var(--text-secondary)" stroke-width="1.3" marker-end="url(#arrow-muted)"/>
+    <line x1="575" y1="135" x2="600" y2="175" stroke="var(--text-secondary)" stroke-width="1.3" marker-end="url(#arrow-muted)"/>
+
+    <rect x="14" y="178" width="114" height="52" rx="6" fill="var(--bg-elevated)" stroke="var(--border-subtle)"/>
+    <text x="71" y="199" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text-primary)">⊕ 异或和 / 缩环</text>
+    <text x="71" y="216" text-anchor="middle" font-size="10" fill="var(--text-secondary)">01-SG · 05-Fusion</text>
+
+    <rect x="142" y="178" width="132" height="52" rx="6" fill="var(--bg-elevated)" stroke="var(--border-subtle)"/>
+    <text x="208" y="199" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text-primary)">⊗ 域 / 匹配必经点</text>
+    <text x="208" y="216" text-anchor="middle" font-size="10" fill="var(--text-secondary)">04-Nimber · 03-MaxFlow</text>
+
+    <rect x="288" y="178" width="112" height="52" rx="6" fill="var(--bg-elevated)" stroke="var(--border-subtle)"/>
+    <text x="344" y="199" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text-primary)">三色逆推专题</text>
+    <text x="344" y="216" text-anchor="middle" font-size="10" fill="var(--text-secondary)">07-Cat &amp; Mouse</text>
+
+    <rect x="414" y="178" width="122" height="52" rx="6" fill="var(--bg-elevated)" stroke="var(--border-subtle)"/>
+    <text x="475" y="199" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text-primary)">{L | R} · a+*b</text>
+    <text x="475" y="216" text-anchor="middle" font-size="10" fill="var(--text-secondary)">06-超现实数 &amp; 温度</text>
+
+    <rect x="548" y="178" width="118" height="52" rx="6" fill="var(--bg-elevated)" stroke="var(--border-subtle)"/>
+    <text x="607" y="199" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text-primary)">混合纳什均衡</text>
+    <text x="607" y="216" text-anchor="middle" font-size="10" fill="var(--text-secondary)">08-Simplex LP</text>
+  `, "图 0.1：按状态结构与操作对称性快速定位算法竞赛博弈模型与对应章节", "博弈论模型分类决策树"),
+
+  // 01: Staircase Nim Tree + Strategy Stealing Chomp
+  staircaseAndChomp: () => wrapFigure(`
+    <!-- Left panel: Tree Staircase Nim -->
+    <text x="165" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">树上阶梯 Nim：奇偶层配对抵消</text>
+    <line x1="20" y1="62" x2="310" y2="62" stroke="var(--border-subtle)" stroke-dasharray="4 4"/>
+    <line x1="20" y1="125" x2="310" y2="125" stroke="var(--border-subtle)" stroke-dasharray="4 4"/>
+    <line x1="20" y1="190" x2="310" y2="190" stroke="var(--border-subtle)" stroke-dasharray="4 4"/>
+    <text x="16" y="56" font-size="10" fill="var(--text-secondary)">d=0 根(弃置池)</text>
+    <text x="16" y="119" font-size="10" font-weight="700" fill="var(--accent)">d=1 奇层(有效)</text>
+    <text x="16" y="184" font-size="10" fill="var(--text-secondary)">d=2 偶层(缓冲)</text>
+
+    <line x1="195" y1="62" x2="155" y2="125" stroke="var(--text-secondary)" stroke-width="2"/>
+    <line x1="195" y1="62" x2="255" y2="125" stroke="var(--text-secondary)" stroke-width="2"/>
+    <line x1="155" y1="125" x2="132" y2="190" stroke="var(--draw)" stroke-width="2" stroke-dasharray="4 2"/>
+    <line x1="155" y1="125" x2="188" y2="190" stroke="var(--text-secondary)" stroke-width="2"/>
+    <line x1="255" y1="125" x2="255" y2="190" stroke="var(--text-secondary)" stroke-width="2"/>
+
+    <!-- Mirror arrows -->
+    <path d="M 118 182 Q 108 152 136 131" fill="none" stroke="var(--draw)" stroke-width="2" marker-end="url(#arrow-lose)"/>
+    <path d="M 160 112 Q 162 86 182 70" fill="none" stroke="var(--win)" stroke-width="2" marker-end="url(#arrow-win)"/>
+    <text x="72" y="158" font-size="10" fill="var(--draw)" font-weight="700">对手移k</text>
+    <text x="206" y="88" font-size="10" fill="var(--win)" font-weight="700">再移k抵消</text>
+
+    <circle cx="195" cy="62" r="14" fill="var(--bg-elevated)" stroke="var(--text-secondary)" stroke-width="2"/>
+    <text x="195" y="66" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text-primary)">0</text>
+    <circle cx="155" cy="125" r="15" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.2"/>
+    <text x="155" y="129" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent)">a₁</text>
+    <circle cx="255" cy="125" r="15" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.2"/>
+    <text x="255" y="129" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent)">a₂</text>
+    <circle cx="132" cy="190" r="13" fill="var(--bg-surface)" stroke="var(--border-subtle)" stroke-width="2"/>
+    <text x="132" y="194" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">b₁</text>
+    <circle cx="188" cy="190" r="13" fill="var(--bg-surface)" stroke="var(--border-subtle)" stroke-width="2"/>
+    <text x="188" y="194" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">b₂</text>
+    <circle cx="255" cy="190" r="13" fill="var(--bg-surface)" stroke="var(--border-subtle)" stroke-width="2"/>
+    <text x="255" y="194" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">b₃</text>
+
+    <line x1="340" y1="15" x2="340" y2="235" stroke="var(--border-subtle)" stroke-width="1.2"/>
+
+    <!-- Right panel: Chomp Strategy Stealing -->
+    <text x="510" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">Chomp! 策略窃取（反证法几何）</text>
+    <g transform="translate(385, 45)">
+      <!-- Grid 5x4 -->
+      <rect x="0" y="0" width="240" height="144" rx="4" fill="var(--bg-elevated)" stroke="var(--border-subtle)" stroke-width="1.5"/>
+      <!-- Poison cell (1,1) -->
+      <rect x="0" y="0" width="48" height="36" fill="var(--lose-bg)" stroke="var(--lose)" stroke-width="1.5"/>
+      <text x="24" y="22" text-anchor="middle" font-size="11" font-weight="700" fill="var(--lose)">☠(1,1)</text>
+      <!-- Eaten region from (x0, y0) = (3, 2) -->
+      <rect x="96" y="36" width="144" height="108" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8" opacity="0.85"/>
+      <text x="168" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent)">直接窃取 (x₀,y₀)</text>
+      <text x="168" y="105" text-anchor="middle" font-size="10" fill="var(--accent)">剩余区域完全相同！</text>
+      <!-- Corner (n,m) -->
+      <rect x="192" y="108" width="48" height="36" fill="var(--draw-bg)" stroke="var(--draw)" stroke-width="1.8"/>
+      <text x="216" y="130" text-anchor="middle" font-size="10" font-weight="700" fill="var(--draw)">(n,m)</text>
+    </g>
+    <text x="510" y="213" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">若先吃右下角 (n,m) 后对手有必胜招 (x₀,y₀)，</text>
+    <text x="510" y="230" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">因 (x₀,y₀) 吃掉范围已包含 (n,m)，先手直接开局抢走即可！</text>
+  `, "图 1.1：左为树上阶梯 Nim 的奇偶层抵消机制；右为 Chomp! 策略窃取（Strategy Stealing）反证示意图", "树上阶梯 Nim 与 Chomp 策略窃取图解"),
+
+  // 02: Wythoff Beatty Rays & Fibonacci Zeckendorf
+  wythoffAndFib: () => wrapFigure(`
+    <!-- Left: Wythoff (a_k, b_k) plane -->
+    <text x="165" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">Wythoff 平面 P-态与 Beatty 射线</text>
+    <line x1="45" y1="205" x2="295" y2="205" stroke="var(--text-secondary)" stroke-width="1.5" marker-end="url(#arrow-muted)"/>
+    <line x1="45" y1="205" x2="45" y2="38" stroke="var(--text-secondary)" stroke-width="1.5" marker-end="url(#arrow-muted)"/>
+    <text x="300" y="209" font-size="11" fill="var(--text-secondary)">a</text>
+    <text x="41" y="34" font-size="11" fill="var(--text-secondary)">b</text>
+
+    <!-- Rays b = phi * a and b = a / phi -->
+    <line x1="45" y1="205" x2="180" y2="42" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="5 3"/>
+    <line x1="45" y1="205" x2="280" y2="115" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="5 3"/>
+    <text x="172" y="56" font-size="10.5" fill="var(--accent)" font-weight="700">y = φ·x</text>
+    <text x="242" y="112" font-size="10.5" fill="var(--accent)" font-weight="700">y = x/φ</text>
+
+    <!-- P-positions: (0,0), (1,2), (3,5), (4,7) + symmetric -->
+    <circle cx="45" cy="205" r="4.5" fill="var(--lose)"/>
+    <circle cx="65" cy="165" r="4.5" fill="var(--lose)"/><text x="53" y="158" font-size="9.5" fill="var(--lose)">(1,2)</text>
+    <circle cx="105" cy="105" r="4.5" fill="var(--lose)"/><text x="86" y="96" font-size="9.5" fill="var(--lose)">(3,5)</text>
+    <circle cx="125" cy="65" r="4.5" fill="var(--lose)"/><text x="108" y="57" font-size="9.5" fill="var(--lose)">(4,7)</text>
+    <circle cx="85" cy="185" r="4.5" fill="var(--lose)"/><text x="88" y="196" font-size="9.5" fill="var(--lose)">(2,1)</text>
+    <circle cx="145" cy="145" r="4.5" fill="var(--lose)"/><text x="148" y="156" font-size="9.5" fill="var(--lose)">(5,3)</text>
+    <circle cx="185" cy="125" r="4.5" fill="var(--lose)"/><text x="188" y="136" font-size="9.5" fill="var(--lose)">(7,4)</text>
+
+    <!-- Winning move arrows from N-state (4,5) -->
+    <circle cx="125" cy="105" r="5" fill="var(--win)"/>
+    <text x="134" y="102" font-size="10" font-weight="700" fill="var(--win)">N=(4,5)</text>
+    <line x1="125" y1="105" x2="108" y2="105" stroke="var(--win)" stroke-width="1.8" marker-end="url(#arrow-win)"/>
+
+    <line x1="340" y1="15" x2="340" y2="235" stroke="var(--border-subtle)" stroke-width="1.2"/>
+
+    <!-- Right: Zeckendorf Fibonacci Nim -->
+    <text x="510" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">Fibonacci Nim：Zeckendorf 隔离块</text>
+    <text x="510" y="48" text-anchor="middle" font-size="11" fill="var(--text-secondary)">例：n = 12 = F₅(8) + F₃(3) + F₁(1)</text>
+
+    <rect x="370" y="70" width="160" height="38" rx="6" fill="var(--bg-elevated)" stroke="var(--text-secondary)" stroke-width="1.5"/>
+    <text x="450" y="94" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">F₅ = 8 颗</text>
+
+    <rect x="536" y="70" width="76" height="38" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+    <text x="574" y="94" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent)">F₃ = 3 颗</text>
+
+    <rect x="618" y="70" width="42" height="38" rx="6" fill="var(--win-bg)" stroke="var(--win)" stroke-width="2"/>
+    <text x="639" y="94" text-anchor="middle" font-size="12" font-weight="700" fill="var(--win)">1</text>
+
+    <path d="M 639 114 L 639 144" stroke="var(--win)" stroke-width="2" marker-end="url(#arrow-win)"/>
+    <text x="615" y="160" text-anchor="middle" font-size="11" font-weight="700" fill="var(--win)">先手拿走最小块 F₁=1</text>
+
+    <rect x="380" y="175" width="265" height="46" rx="8" fill="var(--bg-surface)" stroke="var(--border-subtle)"/>
+    <text x="512" y="195" text-anchor="middle" font-size="11" fill="var(--text-primary)">由于下标不相邻：F₃ = 3 &gt; 2 × F₁</text>
+    <text x="512" y="212" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">对手下一步最多取 2 颗，无法跨块清空 F₃！</text>
+  `, "图 2.1：左为 Wythoff P-态沿 Beatty 互补射线的分布；右为 Fibonacci Nim 中 Zeckendorf 块隔离原理", "Wythoff 平面与 Fibonacci Zeckendorf 分解图解"),
+
+  // 03: Bipartite Matching & GraphPathGame MaxFlow
+  bipartiteMaxFlow: () => wrapFigure(`
+    <!-- Left: Alternating path in classic bipartite matching -->
+    <text x="165" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">经典二分图博弈：最大匹配必经点</text>
+    <circle cx="80" cy="75" r="16" fill="var(--win-bg)" stroke="var(--win)" stroke-width="2.2"/>
+    <text x="80" y="79" text-anchor="middle" font-size="12" font-weight="700" fill="var(--win)">s</text>
+    <circle cx="80" cy="145" r="15" fill="var(--bg-surface)" stroke="var(--text-secondary)" stroke-width="1.8"/>
+    <text x="80" y="149" text-anchor="middle" font-size="11" fill="var(--text-primary)">u₂</text>
+    <circle cx="80" cy="208" r="15" fill="var(--bg-surface)" stroke="var(--text-secondary)" stroke-width="1.8"/>
+    <text x="80" y="212" text-anchor="middle" font-size="11" fill="var(--text-primary)">u₃</text>
+
+    <circle cx="240" cy="75" r="15" fill="var(--bg-surface)" stroke="var(--accent)" stroke-width="2"/>
+    <text x="240" y="79" text-anchor="middle" font-size="11" fill="var(--accent)">v₁</text>
+    <circle cx="240" cy="145" r="15" fill="var(--bg-surface)" stroke="var(--accent)" stroke-width="2"/>
+    <text x="240" y="149" text-anchor="middle" font-size="11" fill="var(--accent)">v₂</text>
+    <circle cx="240" cy="208" r="15" fill="var(--bg-surface)" stroke="var(--border-subtle)" stroke-width="1.8"/>
+    <text x="240" y="212" text-anchor="middle" font-size="11" fill="var(--text-secondary)">v₃</text>
+
+    <!-- Matching edges (thick win/accent) & non-matching (dashed) -->
+    <line x1="96" y1="75" x2="225" y2="75" stroke="var(--win)" stroke-width="3.2"/>
+    <line x1="225" y1="84" x2="95" y2="138" stroke="var(--text-secondary)" stroke-width="1.6" stroke-dasharray="5 3"/>
+    <line x1="95" y1="145" x2="225" y2="145" stroke="var(--win)" stroke-width="3.2"/>
+    <line x1="95" y1="208" x2="225" y2="208" stroke="var(--win)" stroke-width="3.2"/>
+    <line x1="225" y1="154" x2="95" y2="200" stroke="var(--text-secondary)" stroke-width="1.6" stroke-dasharray="5 3"/>
+
+    <text x="160" y="66" text-anchor="middle" font-size="10" font-weight="700" fill="var(--win)">先手走匹配边 M</text>
+    <text x="165" y="238" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">实线=匹配边(先手必有)，虚线=非匹配边(后手)</text>
+
+    <line x1="340" y1="15" x2="340" y2="235" stroke="var(--border-subtle)" stroke-width="1.2"/>
+
+    <!-- Right: GraphPathGame Residual Network -->
+    <text x="510" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">GraphPathGame：流网络与残余可达性</text>
+    <circle cx="385" cy="130" r="17" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+    <text x="385" y="134" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent)">S</text>
+
+    <circle cx="475" cy="82" r="15" fill="var(--lose-bg)" stroke="var(--lose)" stroke-width="2"/>
+    <text x="475" y="86" text-anchor="middle" font-size="11" font-weight="700" fill="var(--lose)">L₁</text>
+    <circle cx="475" cy="175" r="15" fill="var(--win-bg)" stroke="var(--win)" stroke-width="2"/>
+    <text x="475" y="179" text-anchor="middle" font-size="11" font-weight="700" fill="var(--win)">L₂</text>
+
+    <circle cx="565" cy="82" r="15" fill="var(--bg-surface)" stroke="var(--text-secondary)" stroke-width="1.8"/>
+    <text x="565" y="86" text-anchor="middle" font-size="11" fill="var(--text-primary)">R₁</text>
+    <circle cx="565" cy="175" r="15" fill="var(--bg-surface)" stroke="var(--text-secondary)" stroke-width="1.8"/>
+    <text x="565" y="179" text-anchor="middle" font-size="11" fill="var(--text-primary)">R₂</text>
+
+    <circle cx="645" cy="130" r="17" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+    <text x="645" y="134" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent)">T</text>
+
+    <line x1="400" y1="120" x2="460" y2="88" stroke="var(--lose)" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arrow-lose)"/>
+    <text x="415" y="92" font-size="9.5" fill="var(--lose)">余量&gt;0</text>
+    <line x1="400" y1="140" x2="460" y2="168" stroke="var(--win)" stroke-width="2.4" marker-end="url(#arrow-win)"/>
+    <text x="413" y="172" font-size="9.5" fill="var(--win)">满流A[v]</text>
+
+    <line x1="490" y1="82" x2="550" y2="82" stroke="var(--text-secondary)" stroke-width="1.8" marker-end="url(#arrow-muted)"/>
+    <line x1="490" y1="175" x2="550" y2="175" stroke="var(--text-secondary)" stroke-width="1.8" marker-end="url(#arrow-muted)"/>
+    <line x1="580" y1="88" x2="630" y2="120" stroke="var(--text-secondary)" stroke-width="1.8" marker-end="url(#arrow-muted)"/>
+    <line x1="580" y1="168" x2="630" y2="140" stroke="var(--text-secondary)" stroke-width="1.8" marker-end="url(#arrow-muted)"/>
+
+    <text x="515" y="218" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">残余网络中 S 可达的 L₁ 可被绕过（必败）；</text>
+    <text x="515" y="234" text-anchor="middle" font-size="10.5" fill="var(--win)">不可达的 L₂ 在所有最大流中必饱和（先手必胜）</text>
+  `, "图 3.1：左为经典二分图最大匹配交错路；右为多重容量 GraphPathGame 残余网络可达性判定", "二分图博弈与最大流残余网络图解"),
+
+  // 04: Turning Corners & Nimber Fermat 2-power
+  turningCorners: () => wrapFigure(`
+    <!-- Left: Turning Corners 2D rectangle -->
+    <text x="165" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">Turning Corners：矩形四角同时翻转</text>
+    <g transform="translate(55, 42)">
+      <!-- 5x4 grid -->
+      <rect x="0" y="0" width="220" height="160" fill="var(--bg-elevated)" stroke="var(--border-subtle)"/>
+      <line x1="44" y1="0" x2="44" y2="160" stroke="var(--border-subtle)"/>
+      <line x1="88" y1="0" x2="88" y2="160" stroke="var(--border-subtle)"/>
+      <line x1="132" y1="0" x2="132" y2="160" stroke="var(--border-subtle)"/>
+      <line x1="176" y1="0" x2="176" y2="160" stroke="var(--border-subtle)"/>
+      <line x1="0" y1="40" x2="220" y2="40" stroke="var(--border-subtle)"/>
+      <line x1="0" y1="80" x2="220" y2="80" stroke="var(--border-subtle)"/>
+      <line x1="0" y1="120" x2="220" y2="120" stroke="var(--border-subtle)"/>
+
+      <!-- Selected rectangle between (a,b)=(1,1) and (x,y)=(4,3) -->
+      <rect x="66" y="60" width="132" height="80" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="5 3"/>
+
+      <!-- 4 corners -->
+      <circle cx="66" cy="60" r="13" fill="var(--bg-surface)" stroke="var(--accent)" stroke-width="2"/>
+      <text x="66" y="64" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent)">(a,b)</text>
+      <circle cx="198" cy="60" r="13" fill="var(--bg-surface)" stroke="var(--accent)" stroke-width="2"/>
+      <text x="198" y="64" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent)">(x,b)</text>
+      <circle cx="66" cy="140" r="13" fill="var(--bg-surface)" stroke="var(--accent)" stroke-width="2"/>
+      <text x="66" y="144" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent)">(a,y)</text>
+      <circle cx="198" cy="140" r="14" fill="var(--win-bg)" stroke="var(--win)" stroke-width="2.2"/>
+      <text x="198" y="144" text-anchor="middle" font-size="10" font-weight="700" fill="var(--win)">H(x,y)</text>
+    </g>
+    <text x="165" y="226" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">要求右下角 (x,y) 必须从 H → T，等价 g(x,y) = x ⊗ y</text>
+
+    <line x1="340" y1="15" x2="340" y2="235" stroke="var(--border-subtle)" stroke-width="1.2"/>
+
+    <!-- Right: 64-bit byte split in hitonanode/nimber.hpp -->
+    <text x="510" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">hitonanode 64-bit 字节分块 O(1) 乘法</text>
+    <rect x="355" y="48" width="312" height="32" rx="5" fill="var(--accent-soft)" stroke="var(--accent)"/>
+    <text x="511" y="68" text-anchor="middle" font-size="9.8" font-family="var(--font-mono)" fill="var(--accent)">x = x₇|x₆|x₅|x₄|x₃|x₂|x₁|x₀ (8×8 bit)</text>
+
+    <line x1="510" y1="80" x2="510" y2="112" stroke="var(--text-secondary)" stroke-width="1.5" marker-end="url(#arrow-muted)"/>
+    <text x="598" y="100" font-size="10" fill="var(--text-secondary)">分配律展开</text>
+
+    <rect x="366" y="116" width="288" height="54" rx="8" fill="var(--bg-elevated)" stroke="var(--border-subtle)"/>
+    <text x="510" y="138" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text-primary)">x ⊗ y = ⨁_{d,e &lt; 8} precalc[d][e][ small[x_d][y_e] ]</text>
+    <text x="510" y="157" text-anchor="middle" font-size="10" fill="var(--text-secondary)">small[256][256] 与 precalc[8][8][256] 均在编译/启动期算好</text>
+
+    <rect x="385" y="185" width="250" height="40" rx="6" fill="var(--win-bg)" stroke="var(--win)"/>
+    <text x="510" y="203" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--win)">费马 2-幂 Fₙ = 2^(2ⁿ) 降阶</text>
+    <text x="510" y="218" text-anchor="middle" font-size="10" fill="var(--text-secondary)">x &lt; Fₙ ⇒ x⊗Fₙ = x·Fₙ ； Fₙ⊗Fₙ = 3/2 Fₙ</text>
+  `, "图 4.1：Turning Corners 二维矩形翻转对应 Nim 积定义，及 64 位字节拆表加速结构", "Turning Corners 与 Nimber 乘法图解"),
+
+  // 05: Green Hackenbush Colon & Fusion Principle
+  hackenbushFusion: () => wrapFigure(`
+    <!-- Step 1: Original rooted graph with odd & even cycles -->
+    <text x="115" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">① 原图（含 3-环与 4-环）</text>
+    <line x1="35" y1="205" x2="195" y2="205" stroke="var(--text-secondary)" stroke-width="3.5" stroke-dasharray="6 3"/>
+    <text x="115" y="225" text-anchor="middle" font-size="10" fill="var(--text-secondary)">Ground (根)</text>
+    <!-- 4-cycle (square) on ground -->
+    <line x1="75" y1="205" x2="75" y2="145" stroke="var(--win)" stroke-width="3"/>
+    <line x1="155" y1="205" x2="155" y2="145" stroke="var(--win)" stroke-width="3"/>
+    <line x1="75" y1="145" x2="155" y2="145" stroke="var(--win)" stroke-width="3"/>
+    <!-- 3-cycle roof on top -->
+    <line x1="75" y1="145" x2="115" y2="85" stroke="var(--win)" stroke-width="3"/>
+    <line x1="155" y1="145" x2="115" y2="85" stroke="var(--win)" stroke-width="3"/>
+    <line x1="115" y1="85" x2="115" y2="48" stroke="var(--win)" stroke-width="3"/>
+    <!-- nodes -->
+    <circle cx="75" cy="205" r="5" fill="var(--text-primary)"/>
+    <circle cx="155" cy="205" r="5" fill="var(--text-primary)"/>
+    <circle cx="75" cy="145" r="5" fill="var(--bg-surface)" stroke="var(--text-primary)" stroke-width="2"/>
+    <circle cx="155" cy="145" r="5" fill="var(--bg-surface)" stroke="var(--text-primary)" stroke-width="2"/>
+    <circle cx="115" cy="85" r="5" fill="var(--bg-surface)" stroke="var(--text-primary)" stroke-width="2"/>
+    <circle cx="115" cy="48" r="5" fill="var(--bg-surface)" stroke="var(--text-primary)" stroke-width="2"/>
+
+    <!-- Arrow 1 -> 2 -->
+    <line x1="208" y1="130" x2="244" y2="130" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow-accent)"/>
+    <text x="226" y="118" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent)">Fusion</text>
+
+    <!-- Step 2: 2-ECC Fused into self-loops -->
+    <text x="345" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">② Tarjan 边双缩点变自环</text>
+    <line x1="265" y1="205" x2="425" y2="205" stroke="var(--text-secondary)" stroke-width="3.5" stroke-dasharray="6 3"/>
+    <circle cx="345" cy="205" r="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+    <text x="345" y="225" text-anchor="middle" font-size="10" fill="var(--accent)">5条内部边(奇)</text>
+    <!-- Self loop representing 5 internal edges -> parity 1 -->
+    <path d="M 339 199 C 288 155 342 150 344 197" fill="none" stroke="var(--win)" stroke-width="2.5"/>
+    <line x1="345" y1="197" x2="345" y2="120" stroke="var(--win)" stroke-width="3"/>
+    <circle cx="345" cy="120" r="5" fill="var(--bg-surface)" stroke="var(--text-primary)" stroke-width="2"/>
+    <text x="394" y="168" font-size="10" fill="var(--win)" font-weight="700">奇数边=1叶</text>
+
+    <!-- Arrow 2 -> 3 -->
+    <line x1="440" y1="130" x2="476" y2="130" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow-accent)"/>
+    <text x="458" y="118" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent)">Colon</text>
+
+    <!-- Step 3: Equivalent Nim piles -->
+    <text x="575" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">③ 等价竹竿 XOR 求和</text>
+    <line x1="495" y1="205" x2="655" y2="205" stroke="var(--text-secondary)" stroke-width="3.5" stroke-dasharray="6 3"/>
+    <line x1="545" y1="205" x2="545" y2="155" stroke="var(--win)" stroke-width="3.5"/>
+    <text x="545" y="142" text-anchor="middle" font-size="11" font-weight="700" fill="var(--win)">1</text>
+    <line x1="605" y1="205" x2="605" y2="155" stroke="var(--win)" stroke-width="3.5"/>
+    <text x="605" y="142" text-anchor="middle" font-size="11" font-weight="700" fill="var(--win)">1</text>
+    <circle cx="545" cy="205" r="5" fill="var(--text-primary)"/>
+    <circle cx="605" cy="205" r="5" fill="var(--text-primary)"/>
+    <text x="575" y="225" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent)">SG = 1 ⊕ 1 = 0</text>
+  `, "图 5.1：一般含环 Green Hackenbush 经 Fusion 边双缩环（内部边奇偶决定 1/0 自环）与 Colon 树形化简流程", "Green Hackenbush Fusion 缩环图解"),
+
+  // 06: Surreal Number Tree & Switch Temperature
+  surrealTree: () => wrapFigure(`
+    <!-- Left: Conway Surreal Birthdays Tree -->
+    <text x="175" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">超现实数生日树（Simplicity Rule 几何）</text>
+    <!-- Edges -->
+    <line x1="175" y1="52" x2="95" y2="105" stroke="var(--text-secondary)" stroke-width="1.6"/>
+    <line x1="175" y1="52" x2="255" y2="105" stroke="var(--text-secondary)" stroke-width="1.6"/>
+    <line x1="95" y1="105" x2="55" y2="160" stroke="var(--text-secondary)" stroke-width="1.5"/>
+    <line x1="95" y1="105" x2="135" y2="160" stroke="var(--text-secondary)" stroke-width="1.5"/>
+    <line x1="255" y1="105" x2="215" y2="160" stroke="var(--text-secondary)" stroke-width="1.5"/>
+    <line x1="255" y1="105" x2="295" y2="160" stroke="var(--text-secondary)" stroke-width="1.5"/>
+    <!-- Day labels -->
+    <text x="14" y="56" font-size="9.5" fill="var(--text-secondary)">Day 0</text>
+    <text x="14" y="109" font-size="9.5" fill="var(--text-secondary)">Day 1</text>
+    <text x="14" y="164" font-size="9.5" fill="var(--text-secondary)">Day 2</text>
+
+    <!-- Nodes -->
+    <circle cx="175" cy="52" r="16" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+    <text x="175" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent)">0</text>
+
+    <circle cx="95" cy="105" r="15" fill="var(--lose-bg)" stroke="var(--lose)" stroke-width="1.8"/>
+    <text x="95" y="109" text-anchor="middle" font-size="11" font-weight="700" fill="var(--lose)">-1</text>
+    <circle cx="255" cy="105" r="15" fill="var(--win-bg)" stroke="var(--win)" stroke-width="1.8"/>
+    <text x="255" y="109" text-anchor="middle" font-size="11" font-weight="700" fill="var(--win)">1</text>
+
+    <circle cx="55" cy="160" r="15" fill="var(--bg-surface)" stroke="var(--lose)"/>
+    <text x="55" y="164" text-anchor="middle" font-size="10.5" fill="var(--lose)">-2</text>
+    <circle cx="135" cy="160" r="15" fill="var(--bg-surface)" stroke="var(--lose)"/>
+    <text x="135" y="164" text-anchor="middle" font-size="10.5" fill="var(--lose)">-½</text>
+    <circle cx="215" cy="160" r="15" fill="var(--bg-surface)" stroke="var(--win)"/>
+    <text x="215" y="164" text-anchor="middle" font-size="10.5" fill="var(--win)">½</text>
+    <circle cx="295" cy="160" r="15" fill="var(--bg-surface)" stroke="var(--win)"/>
+    <text x="295" y="164" text-anchor="middle" font-size="10.5" fill="var(--win)">2</text>
+
+    <text x="175" y="205" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">{L | R} 取严格落在 (L, R) 中层级最浅（生日最早）的节点</text>
+    <text x="175" y="222" text-anchor="middle" font-size="10.5" fill="var(--accent)">例如 {0 | 1} = ½ ，{-1 | 1} = 0</text>
+
+    <line x1="345" y1="15" x2="345" y2="235" stroke="var(--border-subtle)" stroke-width="1.2"/>
+
+    <!-- Right: Switch {x | y} and Temperature -->
+    <text x="515" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">热博弈 Switch {x | y} (x ≥ y) 与温度</text>
+    <!-- Number line -->
+    <line x1="380" y1="130" x2="650" y2="130" stroke="var(--text-secondary)" stroke-width="2"/>
+    <circle cx="435" cy="130" r="5" fill="var(--lose)"/>
+    <text x="435" y="152" text-anchor="middle" font-size="11" font-weight="700" fill="var(--lose)">y (Right 走)</text>
+    <circle cx="595" cy="130" r="5" fill="var(--win)"/>
+    <text x="595" y="152" text-anchor="middle" font-size="11" font-weight="700" fill="var(--win)">x (Left 走)</text>
+    <circle cx="515" cy="130" r="5" fill="var(--draw)"/>
+    <text x="515" y="152" text-anchor="middle" font-size="11" font-weight="700" fill="var(--draw)">均值 u=(x+y)/2</text>
+
+    <!-- Brace / temperature interval -->
+    <line x1="515" y1="90" x2="595" y2="90" stroke="var(--draw)" stroke-width="2.5"/>
+    <line x1="515" y1="84" x2="515" y2="96" stroke="var(--draw)" stroke-width="2"/>
+    <line x1="595" y1="84" x2="595" y2="96" stroke="var(--draw)" stroke-width="2"/>
+    <text x="555" y="78" text-anchor="middle" font-size="11" font-weight="700" fill="var(--draw)">温度 v = (x-y)/2</text>
+
+    <rect x="380" y="176" width="270" height="46" rx="6" fill="var(--bg-elevated)" stroke="var(--border-subtle)"/>
+    <text x="515" y="196" text-anchor="middle" font-size="10.5" fill="var(--text-primary)">先抢者多得 2v 相对优势，故多个开关并存时</text>
+    <text x="515" y="213" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--accent)">按温度 v 从大到小交替抢占（Thermography）</text>
+  `, "图 6.1：左为 Conway 超现实数生日树及 Simplicity Rule；右为 Switch 热博弈的均值与温度区间", "超现实数生日树与开关温度图解"),
+
+  // 07: Cat & Mouse Product Graph & Retrograde Wavefront
+  catMouseRetrograde: () => wrapFigure(`
+    <!-- Product Graph Layers & Retrograde Wave -->
+    <text x="165" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">状态乘积图展开 (t=0 鼠层 ⇄ t=1 猫层)</text>
+
+    <rect x="30" y="42" width="115" height="175" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-dasharray="4 3"/>
+    <text x="87" y="60" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent)">t=0 Mouse 回合</text>
+    <rect x="185" y="42" width="115" height="175" rx="8" fill="var(--draw-bg)" stroke="var(--draw)" stroke-dasharray="4 3"/>
+    <text x="242" y="60" text-anchor="middle" font-size="11" font-weight="700" fill="var(--draw)">t=1 Cat 回合</text>
+
+    <!-- Nodes in layers -->
+    <circle cx="87" cy="95" r="19" fill="var(--win-bg)" stroke="var(--win)" stroke-width="2"/>
+    <text x="87" y="99" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--win)">(0,c,0)</text>
+    <circle cx="87" cy="148" r="19" fill="var(--bg-surface)" stroke="var(--text-secondary)" stroke-width="1.8"/>
+    <text x="87" y="152" text-anchor="middle" font-size="9.5" fill="var(--text-primary)">(m,c,0)</text>
+    <circle cx="87" cy="196" r="19" fill="var(--lose-bg)" stroke="var(--lose)" stroke-width="2"/>
+    <text x="87" y="200" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--lose)">(c,c,0)</text>
+
+    <circle cx="242" cy="95" r="19" fill="var(--lose-bg)" stroke="var(--lose)" stroke-width="2"/>
+    <text x="242" y="99" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--lose)">(0,c,1)</text>
+    <circle cx="242" cy="148" r="19" fill="var(--bg-surface)" stroke="var(--text-secondary)" stroke-width="1.8"/>
+    <text x="242" y="152" text-anchor="middle" font-size="9.5" fill="var(--text-primary)">(m',c,1)</text>
+    <circle cx="242" cy="196" r="19" fill="var(--win-bg)" stroke="var(--win)" stroke-width="2"/>
+    <text x="242" y="200" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--win)">(c,c,1)</text>
+
+    <line x1="106" y1="142" x2="222" y2="100" stroke="var(--win)" stroke-width="2" marker-end="url(#arrow-win)"/>
+    <line x1="106" y1="150" x2="222" y2="150" stroke="var(--text-secondary)" stroke-width="1.6" marker-end="url(#arrow-muted)"/>
+    <line x1="222" y1="156" x2="106" y2="190" stroke="var(--lose)" stroke-width="1.8" marker-end="url(#arrow-lose)"/>
+
+    <text x="165" y="236" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">每走一步切换 t∈{0,1}，绿=当前必胜，红=当前必败</text>
+
+    <line x1="340" y1="15" x2="340" y2="235" stroke="var(--border-subtle)" stroke-width="1.2"/>
+
+    <!-- Right: Retrograde BFS 3-color propagation & cycle draw -->
+    <text x="510" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">三色逆推传播与平局环自然收敛</text>
+
+    <!-- Rule A: Existential Win -->
+    <circle cx="400" cy="76" r="19" fill="var(--win-bg)" stroke="var(--win)" stroke-width="2"/>
+    <text x="400" y="80" text-anchor="middle" font-size="10" font-weight="700" fill="var(--win)">p Win</text>
+    <circle cx="495" cy="76" r="19" fill="var(--lose-bg)" stroke="var(--lose)" stroke-width="2"/>
+    <text x="495" y="80" text-anchor="middle" font-size="10" font-weight="700" fill="var(--lose)">v Lose</text>
+    <line x1="419" y1="76" x2="473" y2="76" stroke="var(--text-secondary)" stroke-width="1.6" marker-end="url(#arrow-muted)"/>
+    <path d="M 477 59 Q 448 42 419 59" fill="none" stroke="var(--win)" stroke-width="2" stroke-dasharray="4 2" marker-end="url(#arrow-win)"/>
+    <text x="595" y="73" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--win)">任一后继 Lose</text>
+    <text x="595" y="88" text-anchor="middle" font-size="10" fill="var(--text-secondary)">立刻短路定性 Win</text>
+
+    <!-- Rule B: Universal Lose -->
+    <circle cx="400" cy="145" r="19" fill="var(--lose-bg)" stroke="var(--lose)" stroke-width="2"/>
+    <text x="400" y="149" text-anchor="middle" font-size="10" font-weight="700" fill="var(--lose)">p Lose</text>
+    <circle cx="495" cy="126" r="14" fill="var(--win-bg)" stroke="var(--win)" stroke-width="1.8"/>
+    <text x="495" y="130" text-anchor="middle" font-size="9.5" fill="var(--win)">Win</text>
+    <circle cx="495" cy="164" r="14" fill="var(--win-bg)" stroke="var(--win)" stroke-width="1.8"/>
+    <text x="495" y="168" text-anchor="middle" font-size="9.5" fill="var(--win)">Win</text>
+    <line x1="419" y1="139" x2="479" y2="128" stroke="var(--text-secondary)" stroke-width="1.5" marker-end="url(#arrow-muted)"/>
+    <line x1="419" y1="151" x2="479" y2="162" stroke="var(--text-secondary)" stroke-width="1.5" marker-end="url(#arrow-muted)"/>
+    <text x="595" y="141" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--lose)">outdeg[p] 减至 0</text>
+    <text x="595" y="156" text-anchor="middle" font-size="10" fill="var(--text-secondary)">全部出边皆败 ⇒ Lose</text>
+
+    <!-- Rule C: Cycle remains Draw -->
+    <circle cx="410" cy="206" r="15" fill="var(--draw-bg)" stroke="var(--draw)" stroke-width="2"/>
+    <text x="410" y="210" text-anchor="middle" font-size="10" font-weight="700" fill="var(--draw)">D₁</text>
+    <circle cx="485" cy="206" r="15" fill="var(--draw-bg)" stroke="var(--draw)" stroke-width="2"/>
+    <text x="485" y="210" text-anchor="middle" font-size="10" font-weight="700" fill="var(--draw)">D₂</text>
+    <path d="M 425 198 Q 447 186 470 198" fill="none" stroke="var(--draw)" stroke-width="1.8" marker-end="url(#arrow-muted)"/>
+    <path d="M 470 214 Q 447 226 425 214" fill="none" stroke="var(--draw)" stroke-width="1.8" marker-end="url(#arrow-muted)"/>
+    <text x="595" y="203" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--draw)">队列空后残余环</text>
+    <text x="595" y="218" text-anchor="middle" font-size="10" fill="var(--text-secondary)">出度永不清零 ⇒ DRAW</text>
+  `, "图 7.1：左为双人交替的乘积状态图展开；右为三色逆推短路定胜、全灭定败与平局环收敛机制", "猫鼠追逐乘积图与三色逆推图解"),
+
+  // 08: Zero-sum 2xN Upper/Lower Envelope
+  zeroSumEnvelope: () => wrapFigure(`
+    <text x="340" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">2 × n 矩阵博弈的几何包络线求解（Indifference 交点即最优混合策略）</text>
+
+    <!-- Axes -->
+    <line x1="120" y1="195" x2="560" y2="195" stroke="var(--text-secondary)" stroke-width="1.8"/>
+    <line x1="160" y1="45" x2="160" y2="210" stroke="var(--text-secondary)" stroke-width="1.6"/>
+    <line x1="500" y1="45" x2="500" y2="210" stroke="var(--text-secondary)" stroke-width="1.6"/>
+    <text x="160" y="226" text-anchor="middle" font-size="11" fill="var(--text-secondary)">p₁ = 0 (纯策略 II)</text>
+    <text x="500" y="226" text-anchor="middle" font-size="11" fill="var(--text-secondary)">p₁ = 1 (纯策略 I)</text>
+
+    <!-- Pure strategy lines for opponent columns j=1,2,3 -->
+    <line x1="160" y1="65" x2="500" y2="178" stroke="var(--lose)" stroke-width="2" opacity="0.75"/>
+    <text x="510" y="182" font-size="10.5" fill="var(--lose)">列 j₁ 收益</text>
+
+    <line x1="160" y1="175" x2="500" y2="62" stroke="var(--accent)" stroke-width="2" opacity="0.75"/>
+    <text x="510" y="66" font-size="10.5" fill="var(--accent)">列 j₂ 收益</text>
+
+    <line x1="160" y1="138" x2="500" y2="112" stroke="var(--text-secondary)" stroke-width="1.6" stroke-dasharray="5 3"/>
+    <text x="510" y="116" font-size="10.5" fill="var(--text-secondary)">列 j₃ (被包络支配)</text>
+
+    <!-- Lower envelope highlight -->
+    <polyline points="160,175 292,131 330,121 500,178" fill="none" stroke="var(--win)" stroke-width="3.6"/>
+    <!-- Wait: intersection of (160,175)-(500,62) and (160,65)-(500,178) is at x=330, y=121.5! -->
+    <circle cx="330" cy="121" r="6" fill="var(--win)" stroke="var(--bg-surface)" stroke-width="2"/>
+    <line x1="330" y1="121" x2="330" y2="195" stroke="var(--win)" stroke-dasharray="4 3" stroke-width="1.6"/>
+    <text x="330" y="92" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--win)">Minimax 最优值 V* (下包络线极大值)</text>
+    <text x="330" y="211" text-anchor="middle" font-size="11" font-weight="700" fill="var(--win)">p₁* = ½</text>
+  `, "图 8.1：行玩家混合概率 p₁ 确定时，对手总选各列直线的最小下包络线；极大化下包络线即得纳什均衡", "零和矩阵博弈下包络线几何图解")
+};

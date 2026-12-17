@@ -1,4 +1,5 @@
 import { renderCodeBlock } from "./utils.js";
+import { DIAGRAMS } from "./diagrams.js";
 
 export const ICG_CHAPTERS = [
   {
@@ -29,6 +30,7 @@ export const ICG_CHAPTERS = [
       </div>
 
       <h2>核心专题速览</h2>
+      ${DIAGRAMS.overviewTaxonomy()}
       <div class="topic-grid">
         <article class="topic-card">
           <h3>1. SG 代数与进阶 ICG</h3>
@@ -161,6 +163,7 @@ export const ICG_CHAPTERS = [
       <p>
         <strong>核心直觉（配对模仿策略）</strong>：若对手移动偶数层石子到奇数层，则胜者立刻把同一批石子再向下移动一层到偶数层（因为总能移向根方向，直到入根 $0$），使所有奇数层石子分布保持完全不变。因此偶数层成为“透明缓冲区”。
       </p>
+      ${DIAGRAMS.staircaseAndChomp()}
       <p>
         <strong>高阶变体（倍增跳跃 / 取 $k$ 个单位）</strong>：若从 $i$ 移动到 $i-1$ 时每次最多移动 $c$ 个，只需将每堆奇数层石子对 $(c+1)$ 取模即可；若可以在 DAG 上移向任意后继，需用拓扑序先做基础 SG，再看是否构成“石子数量不减反降的配对”。典型例题：<strong>[HNOI2007] 分裂游戏</strong>、<strong>POJ 1704 Georgia and Bob</strong>（差分构造阶梯）、<strong>CF1458C / 树上移石子</strong>。
       </p>
@@ -289,6 +292,7 @@ inline bool anti_icg_first_wins(const std::vector<int> &g) {
       <p>
         取 $\\alpha = \\phi = \\frac{1+\\sqrt{5}}{2}$ 与 $\\beta = \\phi^2 = \\phi + 1$，因 $\\frac{1}{\\phi} + \\frac{1}{\\phi^2} = 1$ 且 $\\lfloor k\\phi^2 \\rfloor - \\lfloor k\\phi \\rfloor = k$，由数学归纳法即证 $(a_k, b_k) = (\\lfloor k\\phi \\rfloor, \\lfloor k\\phi^2 \\rfloor)$！
       </p>
+      ${DIAGRAMS.wythoffAndFib()}
       <p>
         <strong>精度提醒（竞赛防坑）</strong>：当 $n \\le 10^{18}$ 时，<code>double</code>（53 bit 尾数）求 $\\lfloor k\\phi \\rfloor$ 会出现浮点精度误差！工程上应使用 <code>long double</code>（或 <code>__int128</code> 配合精确有理逼近 / <code>sqrtl</code> 并检查相邻 $k\\pm 1$）。
       </p>
@@ -420,6 +424,7 @@ inline long long fibonacci_nim_winning_move(long long n) {
           相比对每个起点 $s$ 暴力删点重跑匹配（$O(N \\cdot M\\sqrt{N})$），一次 Dinic 加上两次 BFS 遍历残余网络即可在 $O(M\\sqrt{N})$ 内判定全部 $N$ 个点是否为必胜起点。常见应用场景：网格黑白染色棋盘（如马走日、多米诺移动）、密码锁状态翻转（<strong>2020 CCPC 长春 H</strong>）。
         </p>
       </div>
+      ${DIAGRAMS.bipartiteMaxFlow()}
 
       ${renderCodeBlock("cpp/graph_path_game.hpp (ACL / hitonanode style)", `
 #pragma once
@@ -592,6 +597,7 @@ struct GraphPathGame {
           2. 对任意非负整数，在 $(\\oplus, \\otimes)$ 下构成特征 $2$ 的代数闭域（称为 On2）；任意截断到 $P_{F_n} = [0, 2^{2^n})$ 都同构于有限域 $\\mathbb{F}_{2^{2^n}}$！
         </p>
       </div>
+      ${DIAGRAMS.turningCorners()}
 
       <h2>4.3 费马 $2$-幂法则与 $O(1)$ 快速计算</h2>
       <p>
@@ -728,6 +734,7 @@ struct Nimber64 {
       <p>
         总时间复杂度仅 $O(V + E)$！这一结论极其适合结合例题思考：例如<strong>正方形</strong>（$4$-环 $\\implies 0$）、<strong>三角形</strong>（$3$-环 $\\implies 1$）、<strong>带屋顶和烟囱的房子</strong>等经典图（Ferguson Fig 6.5）。
       </p>
+      ${DIAGRAMS.hackenbushFusion()}
 
       ${renderCodeBlock("cpp/green_hackenbush.hpp (Tarjan BCC + Colon Principle)", `
 #pragma once
