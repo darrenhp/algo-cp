@@ -7,6 +7,7 @@ export function initLabs() {
   initCatMouseLab();
   initNimberLab();
   initHackenbushLab();
+  initSgMooreLab();
 }
 
 /* ============================================================
@@ -43,6 +44,19 @@ function initCatMouseLab() {
       defaultM: 5,
       defaultC: 1
     },
+    grid6: {
+      nodes: [
+        { id: 0, x: 70,  y: 80,  label: "0 (Hole)" },
+        { id: 1, x: 205, y: 80,  label: "1" },
+        { id: 2, x: 345, y: 80,  label: "2" },
+        { id: 3, x: 70,  y: 215, label: "3" },
+        { id: 4, x: 205, y: 215, label: "4" },
+        { id: 5, x: 345, y: 215, label: "5" }
+      ],
+      edges: [[0,1],[1,2],[0,3],[1,4],[2,5],[3,4],[4,5]],
+      defaultM: 5,
+      defaultC: 1
+    },
     line: {
       nodes: [
         { id: 0, x: 60, y: 150, label: "0 (Hole)" },
@@ -66,9 +80,19 @@ function initCatMouseLab() {
   const presetSel = document.getElementById("cm-preset");
   const turnSel = document.getElementById("cm-turn");
   const stepBtn = document.getElementById("cm-step");
+  const playBtn = document.getElementById("cm-play");
   const runBtn = document.getElementById("cm-run");
   const resetBtn = document.getElementById("cm-reset");
   const inspector = document.getElementById("cm-inspector");
+  let playTimer = null;
+
+  function stopPlay() {
+    if (playTimer) {
+      clearInterval(playTimer);
+      playTimer = null;
+    }
+    if (playBtn) playBtn.textContent = "自动演示 ▶";
+  }
 
   function buildSim(preset) {
     const n = preset.nodes.length;
@@ -246,6 +270,8 @@ function initCatMouseLab() {
     const finished = sim.qHead >= sim.queue.length;
     stepBtn.disabled = finished;
     runBtn.disabled = finished;
+    if (playBtn) playBtn.disabled = finished;
+    if (finished) stopPlay();
 
     inspector.innerHTML = `
       <div class="btn-group" style="margin-block-end:0.75rem;">
@@ -271,6 +297,7 @@ function initCatMouseLab() {
   }
 
   function resetAll() {
+    stopPlay();
     const preset = PRESETS[currentKey];
     mousePos = preset.defaultM;
     catPos = preset.defaultC;
@@ -280,8 +307,21 @@ function initCatMouseLab() {
 
   presetSel.addEventListener("change", () => { currentKey = presetSel.value; resetAll(); });
   turnSel.addEventListener("change", render);
-  stepBtn.addEventListener("click", () => { stepOne(); render(); });
-  runBtn.addEventListener("click", () => { while (stepOne()) {} render(); });
+  stepBtn.addEventListener("click", () => { stopPlay(); stepOne(); render(); });
+  playBtn?.addEventListener("click", () => {
+    if (playTimer) {
+      stopPlay();
+      return;
+    }
+    playBtn.textContent = "暂停 ⏸";
+    playTimer = setInterval(() => {
+      if (!document.getElementById("cm-svg")) { stopPlay(); return; }
+      const ok = stepOne();
+      render();
+      if (!ok) stopPlay();
+    }, 180);
+  });
+  runBtn.addEventListener("click", () => { stopPlay(); while (stepOne()) {} render(); });
   resetBtn.addEventListener("click", resetAll);
 
   resetAll();
@@ -658,4 +698,108 @@ function initHackenbushLab() {
   });
   activeEdges = DEFAULT_EDGES.map((e) => ({ ...e }));
   renderHB();
+}
+
+/* ============================================================
+ * LAB 4: SG Period Detector & Moore's Nim_k Checker
+ * ============================================================ */
+function initSgMooreLab() {
+  const sgBtn = document.getElementById("sg-detect-btn");
+  const sgOut = document.getElementById("sg-period-out");
+  const mooreBtn = document.getElementById("moore-check-btn");
+  const mooreOut = document.getElementById("moore-out");
+  if (!sgBtn || !mooreBtn) return;
+
+  function runSgPeriod() {
+    try {
+      const moves = document
+        .getElementById("sg-sub-set")
+        .value.split(",")
+        .map((x) => parseInt(x.trim(), 10))
+        .filter((x) => Number.isInteger(x) && x > 0);
+      if (moves.length === 0) throw new Error("请输入至少一个正整数步长");
+
+      const N = 48;
+      const sg = new Array(N).fill(0);
+      for (let i = 1; i < N; i++) {
+        const s = new Set();
+        for (const d of moves) if (i >= d) s.add(sg[i - d]);
+        let m = 0;
+        while (s.has(m)) m++;
+        sg[i] = m;
+      }
+
+      // Detect period
+      let mu = N, lam = 0;
+      const checkLen = 12;
+      for (let p = 1; p <= Math.floor(N / 2); p++) {
+        let ok = true;
+        for (let i = N - 1; i >= N - checkLen - p && i - p >= 0; i--) {
+          if (sg[i] !== sg[i - p]) { ok = false; break; }
+        }
+        if (ok) {
+          mu = N - p;
+          while (mu > 0 && sg[mu - 1] === sg[mu - 1 + p]) mu--;
+          lam = p;
+          break;
+        }
+      }
+
+      const cells = sg
+        .slice(0, 28)
+        .map((v, i) => {
+          const isZero = v === 0;
+          const bg = isZero ? "var(--lose-bg)" : "var(--bg-surface)";
+          const fg = isZero ? "var(--lose)" : "var(--text-primary)";
+          return `<div class="matrix-cell" style="background:${bg};color:${fg}" title="n=${i}">${v}</div>`;
+        })
+        .join("");
+
+      sgOut.innerHTML = `
+        <p><strong>探测结果：</strong> ${lam > 0 ? `起始前周期 <code>μ = ${mu}</code>，最小周期 <code>λ = ${lam}</code>` : "前 48 项暂未发现稳定周期"}</p>
+        <p style="font-size:0.84rem;color:var(--text-secondary)">前 28 项 SG(0..27)（红底表示 P-态 SG=0）：</p>
+        <div class="matrix-grid" style="grid-template-columns: repeat(14, minmax(1.9rem, 1fr));">${cells}</div>
+      `;
+    } catch (e) {
+      sgOut.innerHTML = `<span class="badge state-lose">${e.message}</span>`;
+    }
+  }
+
+  function runMooreCheck() {
+    try {
+      const piles = document
+        .getElementById("moore-piles")
+        .value.split(",")
+        .map((x) => parseInt(x.trim(), 10))
+        .filter((x) => Number.isInteger(x) && x >= 0);
+      const k = parseInt(document.getElementById("moore-k").value, 10);
+      if (piles.length === 0) throw new Error("请输入至少一个石子堆");
+      if (!Number.isInteger(k) || k < 1) throw new Error("k 必须为正整数");
+
+      const maxVal = Math.max(1, ...piles);
+      const bits = Math.max(4, Math.floor(Math.log2(maxVal)) + 1);
+      const colSums = new Array(bits).fill(0);
+      for (const x of piles) {
+        for (let b = 0; b < bits; b++) {
+          if ((x >> b) & 1) colSums[b]++;
+        }
+      }
+      const isLosing = colSums.every((c) => c % (k + 1) === 0);
+      const modStr = [...colSums].reverse().map((c) => c % (k + 1)).join(" ");
+      const sumStr = [...colSums].reverse().join(" ");
+
+      mooreOut.innerHTML = `
+        <p>${isLosing ? `<span class="badge state-lose">P-态（先手必败）</span>` : `<span class="badge state-win">N-态（先手必胜）</span>`}</p>
+        <p><strong>二进制各列 1 的个数（高位→低位）：</strong> <code>${sumStr}</code></p>
+        <p><strong>模 k+1 (${k + 1}) 余数：</strong> <code>${modStr}</code></p>
+      `;
+    } catch (e) {
+      mooreOut.innerHTML = `<span class="badge state-lose">${e.message}</span>`;
+    }
+  }
+
+  sgBtn.addEventListener("click", runSgPeriod);
+  mooreBtn.addEventListener("click", runMooreCheck);
+  runSgPeriod();
+  runMooreCheck();
 }

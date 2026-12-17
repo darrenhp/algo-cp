@@ -9,6 +9,10 @@
 #include "take_break_sg.hpp"
 #include "wythoff_fibonacci.hpp"
 #include "matrix_game_simplex.hpp"
+#include "nimber_log.hpp"
+#include "moore_nim.hpp"
+#include "game_counting.hpp"
+#include "stochastic_game.hpp"
 
 #include <cassert>
 #include <cmath>
@@ -149,6 +153,52 @@ int main() {
         // Rock-Paper-Scissors value = 0
         double v = solve_zero_sum_matrix_game({{0, -1, 1}, {1, 0, -1}, {-1, 1, 0}});
         assert(std::abs(v) < 1e-7);
+    }
+
+    // 8. Test NimberLog (GF(2^64)^x discrete log), Moore's Nim_k, Welter, FWT, Stochastic
+    {
+        Nimber64 g(NimberLog::ROOT_64);
+        unsigned long long e = 123456789012345ULL;
+        Nimber64 y = g.pow(e);
+        assert(NimberLog::discrete_log(g, y) == e);
+        assert(NimberLog::discrete_log(Nimber64(3), Nimber64(3).pow(2)) == 2);
+        Nimber64 base(42), target = base.pow(777);
+        unsigned long long dlog = NimberLog::discrete_log(base, target);
+        assert(base.pow(dlog) == target);
+
+        // Moore's Nim_2: three equal piles (5, 5, 5) -> bit counts are 3 or 0, divisible by 2+1=3 -> losing!
+        assert(is_moore_nim_k_losing({5, 5, 5}, 2) == true);
+        assert(is_moore_nim_k_losing({5, 5, 4}, 2) == false);
+
+        // Welter's Game: (0,1)->0, (1,2)->2, (2,3)->0, (1,3,5)->mex check
+        assert(welter_grundy({0, 1}) == 0);
+        assert(welter_grundy({1, 2}) == 2);
+        assert(welter_grundy({2, 3}) == 0);
+        // Silver Dollar (no jumping): (1, 2) -> 0
+        assert(silver_dollar_grundy({1, 2}) == 0);
+        assert(silver_dollar_grundy({0, 2}) == 1);
+
+        // FWT XOR convolution: [1, 1, 0, 0] * [1, 0, 1, 0] -> [1, 1, 1, 1]
+        std::vector<long long> A = {1, 1, 0, 0}, B = {1, 0, 1, 0};
+        fwt_xor(A, false);
+        fwt_xor(B, false);
+        for (int i = 0; i < 4; ++i) A[i] = A[i] * B[i] % 998244353LL;
+        fwt_xor(A, true);
+        assert((A == std::vector<long long>{1, 1, 1, 1}));
+
+        // SG Period detection on Dawson's Kayles / Subtraction {1, 3, 4} (period 7: 0,1,0,1,2,3,2)
+        std::vector<int> sub(60, 0);
+        for (int i = 1; i < 60; ++i) {
+            bool vis[5] = {};
+            for (int d : {1, 3, 4}) if (i >= d) vis[sub[i - d]] = true;
+            while (vis[sub[i]]) ++sub[i];
+        }
+        auto [mu, lam] = detect_sg_period(sub);
+        assert(lam == 7 && mu == 0);
+
+        // Stochastic cyclic game: p0 = 0.5 * 1 + 0.5 * p1, p1 = 0.5 * 0 + 0.5 * p0 -> p0 = 2/3, p1 = 1/3
+        auto sol = solve_linear_system({{1.0, -0.5}, {-0.5, 1.0}}, {0.5, 0.0});
+        assert(std::abs(sol[0] - 2.0 / 3.0) < 1e-9 && std::abs(sol[1] - 1.0 / 3.0) < 1e-9);
     }
 
     std::cout << "All C++20 game theory tests passed!\n";

@@ -13,7 +13,7 @@ const CPP_TOKEN_RE = new RegExp(
     "(&quot;[^&]*?&quot;)",                                   // 2: string literal
     "(^#(?:pragma|include)\\b|#(?:pragma|include)\\b)",       // 3: preprocessor
     "\\b(template|typename|class|struct|enum|namespace|using|static|constexpr|inline|explicit|friend|operator|const|noexcept|return|if|else|for|while|auto|true|false|break|continue|switch|case|void|public|private)\\b", // 4: keyword
-    "\\b(int|long|unsigned|double|bool|char|ull|uint64_t|__int128|std|vector|array|queue|priority_queue|map|pair|string|limits|numeric_limits|Outcome|Nimber64|DyadicRational|NumberAndStar|GraphGame|CatAndMouseGame|WeightedGraphGame|GraphPathGame|GreenHackenbush)\\b", // 5: type
+    "\\b(int|long|unsigned|double|bool|char|ull|uint64_t|uint32_t|uint16_t|__int128|std|vector|array|queue|priority_queue|map|unordered_map|pair|string|limits|numeric_limits|Outcome|Nimber64|NimberLog|DyadicRational|NumberAndStar|GraphGame|CatAndMouseGame|WeightedGraphGame|GraphPathGame|GreenHackenbush)\\b", // 5: type
     "\\b(0x[0-9a-fA-F]+|\\d+(?:\\.\\d+)?(?:ULL|LL|U|L)?)\\b" // 6: number
   ].join("|"),
   "gm"

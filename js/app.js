@@ -1,8 +1,15 @@
 import { ICG_CHAPTERS } from "./chapters-icg.js";
 import { ADVANCED_CHAPTERS } from "./chapters-advanced.js";
+import { EXTENDED_CHAPTERS } from "./chapters-extended.js";
 import { initLabs } from "./lab-interactive.js";
 
-const CHAPTERS = [...ICG_CHAPTERS, ...ADVANCED_CHAPTERS];
+// Order chapters cleanly: 00-08, then 09-12 (extended), then 13 (interactive-lab) & 14 (cpp-library)
+const CHAPTERS = [
+  ...ICG_CHAPTERS,
+  ...ADVANCED_CHAPTERS.filter((c) => c.id !== "interactive-lab" && c.id !== "cpp-library"),
+  ...EXTENDED_CHAPTERS,
+  ...ADVANCED_CHAPTERS.filter((c) => c.id === "interactive-lab" || c.id === "cpp-library")
+];
 
 const tocList = document.getElementById("toc-list");
 const contentRoot = document.getElementById("content-root");

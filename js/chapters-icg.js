@@ -68,8 +68,23 @@ export const ICG_CHAPTERS = [
           <a class="card-action" href="#cat-and-mouse">进入专题 →</a>
         </article>
         <article class="topic-card">
-          <h3>8. 零和矩阵与交互实验室</h3>
-          <p>Von Neumann Minimax、对偶线性规划 (LP) 求解混合策略，以及猫鼠逆推 / Nimber / Hackenbush 交互沙盒。</p>
+          <h3>8. 零和矩阵与非零和博弈</h3>
+          <p>Von Neumann Minimax 与对偶单纯形法、有环随机期望消元、Kuhn 树非零和及去博弈化构造。</p>
+          <a class="card-action" href="#zero-sum-lp">进入专题 →</a>
+        </article>
+        <article class="topic-card">
+          <h3>9. Moore Nimₖ、Welter 与点格棋</h3>
+          <p>一次动 k 堆的 (k+1) 进制平衡、跳子配对定理、Double-Cross 控制权与一般 Misère。</p>
+          <a class="card-action" href="#moore-welter-misere">进入专题 →</a>
+        </article>
+        <article class="topic-card">
+          <h3>10. Nimber 对数、FWT 计数与构造</h3>
+          <p>Pohlig–Hellman 离散对数、SG 周期探测、FWT 方案计数，以及对称模仿/自适应交互对抗。</p>
+          <a class="card-action" href="#algebraic-counting">进入专题 →</a>
+        </article>
+        <article class="topic-card">
+          <h3>11. 交互式博弈实验室</h3>
+          <p>猫鼠逆推动画沙盒、Nimber F₂₆₄ 运算器、超现实数 Hackenbush 交互树与 SG 周期验证器。</p>
           <a class="card-action" href="#interactive-lab">打开实验室 →</a>
         </article>
       </div>

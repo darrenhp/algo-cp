@@ -86,8 +86,17 @@ export const ADVANCED_CHAPTERS = [
       <p>
         若出现 $x_L &gt; x_R$（双方抢着先走都能获得巨大收益），则产生<strong>开关游戏（Switch）</strong> $G = \\{x \\mid y\\}\\ (x \\ge y)$，记为：
         $$\\{x \\mid y\\} = u + \\{v \\mid -v\\} = u \\pm v, \\qquad u = \\frac{x+y}{2},\\quad t(G) = v = \\frac{x-y}{2}$$
-        其中 $t(G)$ 称为<strong>温度（Temperature）</strong>。多个开关并存时，双方最优策略是<strong>按温度从高到低交替抢占最热的 Switch</strong>（Thermography 理论）！杜瑜皓论文中给出的经典模型包括：
+        其中 $t(G)$ 称为<strong>温度（Temperature）</strong>。多个开关并存时，双方最优策略是<strong>按温度从高到低交替抢占最热的 Switch</strong>（Thermography 理论）！
       </p>
+      ${DIAGRAMS.thermographDiagram()}
+      <div class="callout insight">
+        <div class="callout-title">避数定理（Number Avoidance Theorem）与正则化简</div>
+        <p>
+          1. <strong>避数定理</strong>：当局面 $G + x$ 中既包含非数字的热博弈分量 $G$ 又包含纯数字分量 $x$ 时，如果存在能动 $G$ 的合法必胜走法，最优玩家<strong>绝不会先动纯数字 $x$</strong>。<br>
+          2. <strong>正则形式（Canonical Form）</strong>：任何有限不平等博弈均可通过「删去被更优选项支配的劣选项」与「绕过可被对手立即反制的可逆步（Reversible Moves）」唯一化简为最简代表元。
+        </p>
+      </div>
+      <p>杜瑜皓论文中给出的经典模型包括：</p>
       <ul>
         <li><strong>Dominoes（棋盘多米诺）</strong>：Left 只能竖放，Right 只能横放。$2 \\times 2$ 盘面为 $\\{1 \\mid -1\\} = \\pm 1$，$2 \\times 3$ 盘面为 $\\{2 \\mid -\\frac{1}{2}\\}$。</li>
         <li><strong>无穷小量（Infinitesimals）$\\uparrow = \\{0 \\mid *\\}$</strong>：满足 $\\forall n \\ge 1,\\ 0 &lt; \\uparrow &lt; \\frac{1}{2^n}$，但 $\\uparrow + \\uparrow + *$ 中 Left 依然优势；判断跳蛤（Toads-and-Frogs）子集和胜负时常需比较整数项、$\\uparrow$ 个数与 $*$ 奇偶性。</li>
@@ -233,6 +242,7 @@ struct NumberAndStar {
         <strong>常见陷阱（为什么要写两套代码）</strong>：<br>
         如果边权<strong>不再是 $1$</strong>（例如 <strong>AtCoder ABC261 Ex - Game on Graph</strong>：每条有向边带非负权 $w$，先手最小化总权、后手最大化总权且若能无限循环则输出 <code>INFINITY</code>），单调队列性质失效！此时必须把 <code>queue</code> 换成<strong>优先队列（Min-Max Dijkstra）</strong>：对 <code>Min</code> 节点一旦找到更小候选值就松弛入堆，对 <code>Max</code> 节点则只在 <code>--rem_out == 0</code> 时以所有出边最大值入堆（详见下面第二份代码 <code>WeightedGraphGame</code>）。
       </p>
+      ${DIAGRAMS.weightedAndChordal()}
 
       <h2>7.4 经典猫鼠 / 追逐与图博弈题单</h2>
       <table>
@@ -564,18 +574,18 @@ inline double solve_zero_sum_matrix_game(const std::vector<std::vector<double>> 
 
   {
     id: "interactive-lab",
-    num: "09",
+    num: "13",
     title: "交互式博弈论实验室",
     badge: "可视化沙盒",
-    summary: "三个可直接在浏览器运行的高阶交互实验室：猫鼠追逐逆推模拟器、Nimber F_{2^64} 计算器与 Turning Corners 表、Green Hackenbush & 超现实数评估器。",
-    keywords: ["交互", "模拟器", "猫鼠", "逆推可视化", "Nimber计算器", "Hackenbush", "超现实数计算器"],
+    summary: "四个可直接在浏览器运行的高阶交互实验室：猫鼠追逐自动逆推模拟器、Nimber F_{2^64} 计算器、超现实数 & Hackenbush 交互树、以及 SG 周期探测与 Moore Nim_k 验证器。",
+    keywords: ["交互", "模拟器", "猫鼠", "逆推可视化", "Nimber计算器", "Hackenbush", "超现实数计算器", "Moore Nim", "SG周期"],
     html: () => `
       <div class="chapter-meta">
         <span class="badge level-adv">交互式实验室</span>
         <span class="badge">纯客户端实时计算 · 零延迟</span>
       </div>
       <h1 id="main-heading" tabindex="-1">交互式博弈论实验室</h1>
-      <p>通过三个实时模拟器直观验证前文所有核心理论：逐步观察有环猫鼠图逆推如何收敛出平局环，直接演算 $64$-bit Nimber 域与 $x^2+x=a$，并交互式拆解 Hackenbush 边观察超现实数变化。</p>
+      <p>通过四个实时模拟器直观验证前文核心理论：动画观察有环猫鼠图逆推如何波前传播并收敛出平局环，直接演算 $64$-bit Nimber 域与 $x^2+x=a$，交互式拆解 Hackenbush 边观察超现实数变化，以及探测 Take-and-Break SG 周期与 Moore's $\\text{Nim}_k$。</p>
 
       <h2>Lab 1：猫鼠追逐逆推模拟器（Retrograde Analysis）</h2>
       <div class="lab-panel" id="cat-mouse-lab">
@@ -585,6 +595,7 @@ inline double solve_zero_sum_matrix_game(const std::vector<std::vector<double>> 
             <select id="cm-preset" class="lab-select">
               <option value="lc913">经典 LeetCode 913 图（含 Draw 环）</option>
               <option value="trap">双环陷阱图（Cat 防守成环）</option>
+              <option value="grid6">多分支网格陷阱（6 点环网）</option>
               <option value="line">树形通道 0-1-2-3-4（无环必分胜负）</option>
             </select>
           </span>
@@ -596,16 +607,17 @@ inline double solve_zero_sum_matrix_game(const std::vector<std::vector<double>> 
             </select>
           </span>
           <div class="btn-group">
-            <button type="button" class="btn primary" id="cm-step">单步逆推 Step</button>
-            <button type="button" class="btn" id="cm-run">运行至收敛 Finish</button>
-            <button type="button" class="btn" id="cm-reset">重置 Reset</button>
+            <button type="button" class="btn primary" id="cm-step">单步逆推</button>
+            <button type="button" class="btn" id="cm-play">自动演示 ▶</button>
+            <button type="button" class="btn" id="cm-run">运行至收敛</button>
+            <button type="button" class="btn" id="cm-reset">重置</button>
           </div>
         </div>
         <div class="lab-split">
           <div>
             <svg id="cm-svg" class="svg-stage" viewBox="0 0 480 300" role="img" aria-label="猫鼠追逐图与节点选择画布"></svg>
             <p style="margin-block-start:0.5rem;font-size:0.84rem;color:var(--text-secondary)">
-              交互提示：点击图中节点切换 <strong>Mouse (M)</strong> 与 <strong>Cat (C)</strong> 位置（Shift+点击或右侧按钮切换目标）；顶点 <strong>0</strong> 为鼠洞（Hole）。
+              交互提示：点击图中节点切换 <strong>Mouse (M)</strong> 与 <strong>Cat (C)</strong> 位置（Shift+点击或右侧按钮切换目标）；绿圈 <strong>0</strong> 为鼠洞，绿色虚线边为 <code>best_strategy</code>。
             </p>
           </div>
           <div class="state-inspector" id="cm-inspector" aria-live="polite"></div>
@@ -633,10 +645,14 @@ inline double solve_zero_sum_matrix_game(const std::vector<std::vector<double>> 
       <h2>Lab 3：超现实数 $\\{L \\mid R\\}$ 与 Blue-Red-Green Hackenbush</h2>
       <div class="lab-panel" id="hackenbush-lab">
         <div class="lab-controls">
-          <label for="sur-l">Left 集合 $L$（逗号分隔小数或整数）：</label>
-          <input type="text" id="sur-l" class="lab-input mono" value="0, 0.5" size="14">
-          <label for="sur-r">Right 集合 $R$：</label>
-          <input type="text" id="sur-r" class="lab-input mono" value="1" size="14">
+          <span class="control-pair">
+            <label for="sur-l">Left 集合 $L$：</label>
+            <input type="text" id="sur-l" class="lab-input mono" value="0, 0.5" size="12">
+          </span>
+          <span class="control-pair">
+            <label for="sur-r">Right 集合 $R$：</label>
+            <input type="text" id="sur-r" class="lab-input mono" value="1" size="12">
+          </span>
           <button type="button" class="btn primary" id="sur-eval">求 $\\{L \\mid R\\}$ 值与温度</button>
         </div>
         <div id="sur-output" class="state-inspector" aria-live="polite"></div>
@@ -648,12 +664,37 @@ inline double solve_zero_sum_matrix_game(const std::vector<std::vector<double>> 
         </div>
         <svg id="hb-svg" class="svg-stage" viewBox="0 0 480 240" role="img" aria-label="交互式 Hackenbush 树画布"></svg>
       </div>
+
+      <h2>Lab 4：SG 周期探测与 Moore's $\\text{Nim}_k$ 进制平衡验证器</h2>
+      <div class="lab-panel" id="sg-moore-lab">
+        <div class="lab-controls">
+          <span class="control-pair">
+            <label for="sg-sub-set">可取石子集合 S：</label>
+            <input type="text" id="sg-sub-set" class="lab-input mono" value="1, 3, 4" size="14">
+          </span>
+          <button type="button" class="btn primary" id="sg-detect-btn">计算前 48 项并探测 SG 周期</button>
+        </div>
+        <div id="sg-period-out" class="state-inspector" aria-live="polite"></div>
+
+        <div class="lab-controls" style="margin-block-start:1.1rem">
+          <span class="control-pair">
+            <label for="moore-piles">石子堆：</label>
+            <input type="text" id="moore-piles" class="lab-input mono" value="5, 5, 5" size="14">
+          </span>
+          <span class="control-pair">
+            <label for="moore-k">最多同时选 k =</label>
+            <input type="number" id="moore-k" class="lab-input mono" value="2" min="1" max="10" style="inline-size:4.5rem">
+          </span>
+          <button type="button" class="btn primary" id="moore-check-btn">检验 Moore Nimₖ</button>
+        </div>
+        <div id="moore-out" class="state-inspector" aria-live="polite"></div>
+      </div>
     `
   },
 
   {
     id: "cpp-library",
-    num: "10",
+    num: "14",
     title: "C++20 模板库总览（ACL / hitonanode 风格）",
     badge: "完整可编译库",
     summary: "本仓库 cpp/ 目录下所有经 clang++ -std=c++20 -Wall -Wextra 编译并通过单元测试的博弈论头文件索引。",
@@ -691,6 +732,26 @@ inline double solve_zero_sum_matrix_game(const std::vector<std::vector<double>> 
             <td><a href="./cpp/nimber.hpp"><code>cpp/nimber.hpp</code></a></td>
             <td>$\\mathbb{F}_{2^{64}}$ <code>Nimber64</code>、$O(1)$ 乘法、逆元、开方、$x^2+x=a$</td>
             <td>构造 $O(2^{16})$，乘法 $O(1)$</td>
+          </tr>
+          <tr>
+            <td><a href="./cpp/nimber_log.hpp"><code>cpp/nimber_log.hpp</code></a></td>
+            <td>$\\mathbb{F}_{2^{64}}^\\times$ Pohlig–Hellman + BSGS + CRT 离散对数</td>
+            <td>$O(\\sqrt{p_{\\max}})$</td>
+          </tr>
+          <tr>
+            <td><a href="./cpp/moore_nim.hpp"><code>cpp/moore_nim.hpp</code></a></td>
+            <td>Moore $\\text{Nim}_k$、Welter's Game（Conway 配对）、Silver Dollar</td>
+            <td>$O(n^2)$ / $O(n\\log n)$</td>
+          </tr>
+          <tr>
+            <td><a href="./cpp/game_counting.hpp"><code>cpp/game_counting.hpp</code></a></td>
+            <td>FWT 异或卷积博弈计数与 SG 最终周期探测</td>
+            <td>$O(V \\log V)$ / $O(N^2)$</td>
+          </tr>
+          <tr>
+            <td><a href="./cpp/stochastic_game.hpp"><code>cpp/stochastic_game.hpp</code></a></td>
+            <td>有环随机/期望博弈高斯消元线性求解器</td>
+            <td>$O(N^3)$</td>
           </tr>
           <tr>
             <td><a href="./cpp/dyadic_rational.hpp"><code>cpp/dyadic_rational.hpp</code></a></td>
