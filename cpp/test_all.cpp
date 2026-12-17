@@ -13,6 +13,12 @@
 #include "moore_nim.hpp"
 #include "game_counting.hpp"
 #include "stochastic_game.hpp"
+#include "partizan_thermograph.hpp"
+#include "misere_loopy_octal.hpp"
+#include "zero_sum_complete.hpp"
+#include "general_sum_coalitional.hpp"
+#include "puzzles_solitaire.hpp"
+#include "cp_advanced_games.hpp"
 
 #include <cassert>
 #include <cmath>
@@ -199,6 +205,134 @@ int main() {
         // Stochastic cyclic game: p0 = 0.5 * 1 + 0.5 * p1, p1 = 0.5 * 0 + 0.5 * p0 -> p0 = 2/3, p1 = 1/3
         auto sol = solve_linear_system({{1.0, -0.5}, {-0.5, 1.0}}, {0.5, 0.0});
         assert(std::abs(sol[0] - 2.0 / 3.0) < 1e-9 && std::abs(sol[1] - 1.0 / 3.0) < 1e-9);
+    }
+
+    // 9. Test PartizanArena, Thermograph, Cooling/Heating, Atomic Weight (Winning Ways I-II)
+    {
+        PartizanArena A;
+        int one = A.integer(1), two = A.integer(2), half = A.dyadic(1, 1);
+        assert(A.equiv(A.make_canonical({A.ZERO}, {A.make_canonical({one}, {A.ZERO})}), one));
+        assert(A.equiv(A.make_canonical({A.ZERO}, {A.make_canonical({half}, {A.integer(-1)})}), half));
+        assert(A.as_number(A.make_canonical({A.dyadic(1, 3)}, {A.dyadic(3, 2)})).second == Rational(1, 2)); // {1/8 | 3/4} = 1/2
+        assert(A.outcome(A.UP) == PartizanArena::Outcome::L);
+        assert(A.outcome(A.add(A.UP, A.STAR)) == PartizanArena::Outcome::N);
+        assert(A.outcome(A.add(A.add(A.UP, A.UP), A.STAR)) == PartizanArena::Outcome::L);
+
+        int pm1 = A.make_canonical({one}, {A.integer(-1)});
+        int g2pm1 = A.make_canonical({two}, {pm1});
+        auto tg2pm = A.thermograph(g2pm1);
+        assert(tg2pm.mean == Rational(1) && tg2pm.temperature == Rational(1));
+
+        int sw = A.make_canonical({two}, {A.integer(-1)});
+        assert(A.equiv(A.cool(sw, Rational(3, 2)), A.add(half, A.STAR)));
+        assert(A.equiv(A.cool(sw, Rational(2)), half));
+        assert(A.equiv(A.add(half, A.heat(A.STAR, Rational(3, 2))), sw));
+
+        assert(A.as_integer(A.atomic_weight(A.STAR)).second == 0);
+        assert(A.as_integer(A.atomic_weight(A.UP)).second == 1);
+        assert(A.as_integer(A.atomic_weight(A.DOWN)).second == -1);
+        int down2 = A.make_canonical({A.add(A.DOWN, A.STAR)}, {A.ZERO});
+        assert(A.as_integer(A.atomic_weight(down2)).second == -2);
+
+        auto td23 = A.thermograph(A.domineering(2, 3));
+        assert(td23.mean == Rational(3, 4) && td23.temperature == Rational(5, 4));
+        auto [cidx, nxt] = A.thermostrat_move({pm1, sw}, true);
+        assert(cidx == 1 && A.equiv(nxt, two));
+    }
+
+    // 10. Test Octal Arithmetic Period, Smith Loopy SG, Misere Quotient, Nimstring
+    {
+        auto kayles = OctalGameSolver::compute_sg("0.77", 140);
+        assert(OctalGameSolver::detect_arithmetic_period(kayles).period == 12);
+        auto dawson = OctalGameSolver::compute_sg("0.137", 140);
+        assert(OctalGameSolver::detect_arithmetic_period(dawson).period == 34);
+
+        SmithLoopySG sm(4);
+        sm.add_edge(0, 1); sm.add_edge(1, 0);
+        sm.add_edge(0, 2); sm.add_edge(1, 2);
+        sm.add_edge(3, 2);
+        sm.solve();
+        assert(sm.sg[2] == 0 && sm.sg[3] == 1 && sm.sg[0] == -1);
+        assert(sm.outcome_single(0) == 1 && sm.outcome_sum({0, 3}) == 0);
+
+        MisereQuotientSolver mq(8, [](int h) {
+            std::vector<std::vector<int>> res;
+            for (int k : {1, 2}) {
+                if (h < k) continue;
+                int rem = h - k;
+                if (rem == 0) res.push_back({});
+                else {
+                    res.push_back({rem});
+                    for (int a = 1; a * 2 <= rem; ++a) res.push_back({a, rem - a});
+                }
+            }
+            return res;
+        });
+        assert(mq.first_wins_misere({1}) == false && mq.first_wins_misere({2}) == true);
+
+        NimstringSolver ns1(1);
+        for (int i = 0; i < 4; ++i) ns1.add_string(0, -1);
+        auto [d1, s1] = ns1.solve_exact_dp();
+        assert(d1 == -1 && s1 == 0);
+    }
+
+    // 11. Test Ferguson II-IV, Puzzles, and CP Contest Advanced Games
+    {
+        std::vector<std::vector<double>> A = {{3, 0, 1}, {1, 4, 2}, {2, 2, 3}};
+        auto msol = solve_matrix_game_full(A);
+        for (int j = 0; j < 3; ++j) {
+            double colv = 0;
+            for (int i = 0; i < 3; ++i) colv += msol.p[i] * A[i][j];
+            assert(colv >= msol.value - 1e-6);
+        }
+        assert(std::abs(solve_2xn_envelope({3, -1, 2, 0}, {-2, 4, 1, 5}).value -
+                        solve_matrix_game_full({{3, -1, 2, 0}, {-2, 4, 1, 5}}).value) < 1e-6);
+        assert(std::abs(fictitious_play({{0, -1, 1}, {1, 0, -1}, {-1, 1, 0}}, 5000).value) < 0.05);
+
+        ShapleyStochasticGame shg(2);
+        shg.set_state(0, {{1, -1}, {-1, 1}}, {{{0.5, 0.0}, {0.2, 0.3}}, {{0.1, 0.4}, {0.3, 0.2}}});
+        shg.set_state(1, {{2, 0}, {1, 3}}, {{{0.3, 0.2}, {0.4, 0.1}}, {{0.2, 0.3}, {0.1, 0.4}}});
+        auto [sv, spols] = shg.solve();
+        assert(sv[1] > sv[0]);
+        (void)spols;
+
+        auto eqs = bimatrix_mixed_nash({{2, 0}, {0, 1}}, {{1, 0}, {0, 2}});
+        assert(eqs.size() == 3);
+        CoalitionalGame cg(3);
+        cg.v[0b011] = cg.v[0b101] = cg.v[0b111] = 1.0;
+        assert(std::abs(cg.shapley_value()[0] - 2.0 / 3.0) < 1e-9);
+        assert(std::abs(cg.nucleolus(80)[0] - 1.0) < 1e-4);
+
+        ShannonSwitchingGame sh_k4(4);
+        for (int u = 0; u < 4; ++u) for (int v = u + 1; v < 4; ++v) sh_k4.add_edge(u, v);
+        assert(sh_k4.short_wins_second(0, 3));
+
+        PegSolitaireSolver peg({{0, 0}, {0, 1}, {0, 2}, {0, 3}});
+        assert(peg.solve((1ULL << 0) | (1ULL << 1), (1ULL << 2)).size() == 1);
+        ExactCoverDLX dlx(4);
+        dlx.add_row(0, {0, 1}); dlx.add_row(1, {2}); dlx.add_row(2, {3});
+        assert(dlx.search());
+        GameOfLifeGrid gol(5, 5, false);
+        gol.set(2, 1); gol.set(2, 2); gol.set(2, 3);
+        assert(gol.detect_cycle(20) == std::make_pair(0, 2));
+
+        XorTrieSG<4> trie;
+        int rt = -1;
+        rt = trie.insert(rt, 0); rt = trie.insert(rt, 1); rt = trie.insert(rt, 3);
+        assert(trie.global_mex(rt) == 2);
+        trie.apply_xor(rt, 2);
+        assert(trie.global_mex(rt) == 0);
+
+        assert(!pocky_game_first_wins({2, 2}) && pocky_game_first_wins({3, 2}));
+        assert(solve_deque_peaks_diff({10, 2, 0}) == -8);
+        assert(euclid_game_first_wins(25, 7));
+        assert(xor_basis_zero_wins({3ULL, 3ULL}, {1, 0}));
+        assert(candy_piles_first_wins({2}) && !candy_piles_first_wins({1}));
+        assert(tree_tag_alice_wins({{1}, {0, 2}, {1, 3}, {2}}, 0, 3, 1, 2));
+        assert(tree_has_perfect_matching({{1}, {0}}));
+        assert(mousetrap_min_ops({{1}, {0, 2, 3}, {1}, {1}}, 0, 3) == 1);
+        assert(contour_minimax_dp({{5, 1}}, {{1, 3}}) == 2);
+        assert(count_moore_nim_p_states(4, 2, 1) == 3);
     }
 
     std::cout << "All C++20 game theory tests passed!\n";

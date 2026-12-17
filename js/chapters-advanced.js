@@ -574,10 +574,10 @@ inline double solve_zero_sum_matrix_game(const std::vector<std::vector<double>> 
 
   {
     id: "interactive-lab",
-    num: "13",
+    num: "18",
     title: "交互式博弈论实验室",
     badge: "可视化沙盒",
-    summary: "四个可直接在浏览器运行的高阶交互实验室：猫鼠追逐自动逆推模拟器、Nimber F_{2^64} 计算器、超现实数 & Hackenbush 交互树、以及 SG 周期探测与 Moore Nim_k 验证器。",
+    summary: "五个可直接在浏览器运行的高阶交互实验室：猫鼠追逐自动逆推模拟器、Nimber F_{2^64} 计算器、超现实数 & Hackenbush 交互树、SG 周期 & Moore Nim_k 验证器，以及双矩阵 Nash & Shapley Core 计算器。",
     keywords: ["交互", "模拟器", "猫鼠", "逆推可视化", "Nimber计算器", "Hackenbush", "超现实数计算器", "Moore Nim", "SG周期"],
     html: () => `
       <div class="chapter-meta">
@@ -585,7 +585,7 @@ inline double solve_zero_sum_matrix_game(const std::vector<std::vector<double>> 
         <span class="badge">纯客户端实时计算 · 零延迟</span>
       </div>
       <h1 id="main-heading" tabindex="-1">交互式博弈论实验室</h1>
-      <p>通过四个实时模拟器直观验证前文核心理论：动画观察有环猫鼠图逆推如何波前传播并收敛出平局环，直接演算 $64$-bit Nimber 域与 $x^2+x=a$，交互式拆解 Hackenbush 边观察超现实数变化，以及探测 Take-and-Break SG 周期与 Moore's $\\text{Nim}_k$。</p>
+      <p>通过五个实时模拟器直观验证全书核心理论：动画观察有环猫鼠图逆推如何波前传播并收敛出平局环，直接演算 $64$-bit Nimber 域与 $x^2+x=a$，交互式拆解 Hackenbush 边观察超现实数变化，探测 Take-and-Break SG 周期与 Moore's $\\text{Nim}_k$，以及在线求解一般和双矩阵 Nash 均衡与三人联盟 Shapley Value / Core。</p>
 
       <h2>Lab 1：猫鼠追逐逆推模拟器（Retrograde Analysis）</h2>
       <div class="lab-panel" id="cat-mouse-lab">
@@ -689,29 +689,85 @@ inline double solve_zero_sum_matrix_game(const std::vector<std::vector<double>> 
         </div>
         <div id="moore-out" class="state-inspector" aria-live="polite"></div>
       </div>
+
+      <h2>Lab 5：一般和双矩阵 Nash 均衡与联盟 Shapley / Core 计算器</h2>
+      <div class="lab-panel" id="nash-shapley-lab">
+        <div class="lab-controls">
+          <span class="control-pair">
+            <label for="nash-preset">双矩阵预设：</label>
+            <select id="nash-preset" class="lab-select">
+              <option value="bos">性别之战 (2,1 / 0,0 / 0,0 / 1,2)</option>
+              <option value="pd">囚徒困境 (3,3 / 0,5 / 5,0 / 1,1)</option>
+              <option value="chicken">胆小鬼博弈 (0,0 / -1,1 / 1,-1 / -5,-5)</option>
+            </select>
+          </span>
+          <span class="control-pair">
+            <label>(R1,C1):</label>
+            <input type="number" id="n-a00" class="lab-input mono" value="2" style="inline-size:3.2rem">
+            <input type="number" id="n-b00" class="lab-input mono" value="1" style="inline-size:3.2rem">
+          </span>
+          <span class="control-pair">
+            <label>(R1,C2):</label>
+            <input type="number" id="n-a01" class="lab-input mono" value="0" style="inline-size:3.2rem">
+            <input type="number" id="n-b01" class="lab-input mono" value="0" style="inline-size:3.2rem">
+          </span>
+          <span class="control-pair">
+            <label>(R2,C1):</label>
+            <input type="number" id="n-a10" class="lab-input mono" value="0" style="inline-size:3.2rem">
+            <input type="number" id="n-b10" class="lab-input mono" value="0" style="inline-size:3.2rem">
+          </span>
+          <span class="control-pair">
+            <label>(R2,C2):</label>
+            <input type="number" id="n-a11" class="lab-input mono" value="1" style="inline-size:3.2rem">
+            <input type="number" id="n-b11" class="lab-input mono" value="2" style="inline-size:3.2rem">
+          </span>
+          <button type="button" class="btn primary" id="nash-solve-btn">求安全水平与全部 Nash 均衡</button>
+        </div>
+        <div id="nash-out" class="state-inspector" aria-live="polite"></div>
+
+        <div class="lab-controls" style="margin-block-start:1.1rem">
+          <span class="control-pair">
+            <label for="shapley-preset">三人联盟预设：</label>
+            <select id="shapley-preset" class="lab-select">
+              <option value="glove">手套博弈 (1左手 vs 2,3右手)</option>
+              <option value="majority">多数表决简单博弈</option>
+              <option value="airport">合作航道 / 核心非空算例</option>
+            </select>
+          </span>
+          <span class="control-pair"><label>v(1)=</label><input type="number" id="sh-1" class="lab-input mono" value="0" style="inline-size:3.2rem"></span>
+          <span class="control-pair"><label>v(2)=</label><input type="number" id="sh-2" class="lab-input mono" value="0" style="inline-size:3.2rem"></span>
+          <span class="control-pair"><label>v(3)=</label><input type="number" id="sh-3" class="lab-input mono" value="0" style="inline-size:3.2rem"></span>
+          <span class="control-pair"><label>v(12)=</label><input type="number" id="sh-12" class="lab-input mono" value="1" style="inline-size:3.2rem"></span>
+          <span class="control-pair"><label>v(13)=</label><input type="number" id="sh-13" class="lab-input mono" value="1" style="inline-size:3.2rem"></span>
+          <span class="control-pair"><label>v(23)=</label><input type="number" id="sh-23" class="lab-input mono" value="0" style="inline-size:3.2rem"></span>
+          <span class="control-pair"><label>v(123)=</label><input type="number" id="sh-123" class="lab-input mono" value="1" style="inline-size:3.2rem"></span>
+          <button type="button" class="btn primary" id="shapley-solve-btn">算 Shapley Value 与 Core</button>
+        </div>
+        <div id="shapley-out" class="state-inspector" aria-live="polite"></div>
+      </div>
     `
   },
 
   {
     id: "cpp-library",
-    num: "14",
+    num: "19",
     title: "C++20 模板库总览（ACL / hitonanode 风格）",
     badge: "完整可编译库",
-    summary: "本仓库 cpp/ 目录下所有经 clang++ -std=c++20 -Wall -Wextra 编译并通过单元测试的博弈论头文件索引。",
+    summary: "本仓库 cpp/ 目录下全部 21 个经 clang++ -std=c++20 -Wall -Wextra -Werror 编译并通过单元测试的博弈论头文件索引。",
     keywords: ["C++20", "ACL", "hitonanode", "maspypy", "头文件", "模板", "编译验证"],
     html: () => `
       <div class="chapter-meta">
-        <span class="badge level-adv">已通过 clang++ -std=c++20 实测</span>
-        <span class="badge">目录：<code>/cpp/</code></span>
+        <span class="badge level-adv">已通过 clang++ -std=c++20 -Werror 实测</span>
+        <span class="badge">目录：<code>/cpp/</code> · 共 21 头文件 + 测试</span>
       </div>
       <h1 id="main-heading" tabindex="-1">ACL / hitonanode 风格 C++20 博弈论模板库</h1>
       <p>
-        本站所有代码均已整理为独立头文件存放于仓库 <code>cpp/</code> 目录中，遵循 <strong>AtCoder Library (ACL)</strong> 与 <strong>hitonanode/cplib-cpp</strong> 命名规范（无宏污染、标准库容器、<code>constexpr</code> 友好），并由 <code>cpp/test_all.cpp</code> 全部编译验证通过。点击下方任意文件名即可<strong>弹窗查看完整源码与一键复制</strong>。
+        本站所有代码均已整理为独立头文件存放于仓库 <code>cpp/</code> 目录中，遵循 <strong>AtCoder Library (ACL)</strong> 与 <strong>hitonanode/cplib-cpp</strong> 命名规范（无宏污染、标准库容器、<code>constexpr</code> 友好），涵盖 <em>Winning Ways</em> 全四卷、<em>Thomas S. Ferguson</em> 四部分及 CF/AtCoder/洛谷高阶竞赛题型，并由 <code>cpp/test_all.cpp</code> 全部编译验证通过。点击下方任意文件名即可<strong>弹窗查看完整源码与一键复制</strong>。
       </p>
       <div class="download-banner">
         <div>
           <strong>完整源码压缩包下载</strong>
-          <p style="color:var(--text-secondary)">包含全部 15 个头文件与 <code>test_all.cpp</code> 单元测试（<code>cp_game_cpp.zip</code> · 21 KB）</p>
+          <p style="color:var(--text-secondary)">包含全部 21 个 C++20 头文件与 <code>test_all.cpp</code> 单元测试（<code>cp_game_cpp.zip</code>）</p>
         </div>
         <a class="btn primary" href="./assets/cp_game_cpp.zip" download="cp_game_cpp.zip">⬇ 打包下载全部 C++20 代码 (.zip)</a>
       </div>
@@ -801,8 +857,38 @@ inline double solve_zero_sum_matrix_game(const std::vector<std::vector<double>> 
             <td>Simplex</td>
           </tr>
           <tr>
+            <td><button type="button" class="code-modal-trigger" data-cpp="cpp/partizan_thermograph.hpp">cpp/partizan_thermograph.hpp</button></td>
+            <td>Partizan 唯一正则化简、Thermograph、Cooling/Heating、Thermostrat 与原子权</td>
+            <td>状态树精确化简</td>
+          </tr>
+          <tr>
+            <td><button type="button" class="code-modal-trigger" data-cpp="cpp/misere_loopy_octal.hpp">cpp/misere_loopy_octal.hpp</button></td>
+            <td>Octal 算术周期、Smith 有环 $\\infty(S)$、Plambeck–Siegel 商结构与 Nimstring 求解</td>
+            <td>$O(V(V+E))$ / 状态搜索</td>
+          </tr>
+          <tr>
+            <td><button type="button" class="code-modal-trigger" data-cpp="cpp/zero_sum_complete.hpp">cpp/zero_sum_complete.hpp</button></td>
+            <td>原对偶 Simplex $(p^*,q^*)$、$2\\times n$ 包络、Fictitious Play、Shapley 随机与 Kuhn 树</td>
+            <td>Simplex / 值迭代</td>
+          </tr>
+          <tr>
+            <td><button type="button" class="code-modal-trigger" data-cpp="cpp/general_sum_coalitional.hpp">cpp/general_sum_coalitional.hpp</button></td>
+            <td>IESDS、混合 Nash 支撑集枚举、寡头/谈判、Core、Shapley ($O(n2^n)$) 与 Nucleolus</td>
+            <td>$O(n 2^n)$ / 枚举</td>
+          </tr>
+          <tr>
+            <td><button type="button" class="code-modal-trigger" data-cpp="cpp/puzzles_solitaire.hpp">cpp/puzzles_solitaire.hpp</button></td>
+            <td>Shannon 双生成树开关博弈、Pagoda 钻石棋、DLX 精确覆盖、Game of Life 与 Chomp</td>
+            <td>多项式拟阵 / DLX</td>
+          </tr>
+          <tr>
+            <td><button type="button" class="code-modal-trigger" data-cpp="cpp/cp_advanced_games.hpp">cpp/cp_advanced_games.hpp</button></td>
+            <td>Every-SG、CF455B、<code>XorTrieSG</code>、P3210、AGC048D、P4363、Mousetrap、P2490 等 14 合 1</td>
+            <td>$O(n \\log n)$ / $O(2^{n+m})$</td>
+          </tr>
+          <tr>
             <td><button type="button" class="code-modal-trigger" data-cpp="cpp/test_all.cpp">cpp/test_all.cpp</button></td>
-            <td>全部 15 个头文件的单元测试套件（已过 <code>-Werror</code>）</td>
+            <td>全部 21 个头文件的单元测试套件（已过 <code>-Werror</code> 与随机对拍）</td>
             <td>本地实测套件</td>
           </tr>
         </tbody>

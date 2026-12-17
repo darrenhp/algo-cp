@@ -8,6 +8,7 @@ export function initLabs() {
   initNimberLab();
   initHackenbushLab();
   initSgMooreLab();
+  initNashShapleyLab();
 }
 
 /* ============================================================
@@ -802,4 +803,152 @@ function initSgMooreLab() {
   mooreBtn.addEventListener("click", runMooreCheck);
   runSgPeriod();
   runMooreCheck();
+}
+
+/* ============================================================
+ * LAB 5: 2x2 Bimatrix Nash & 3-Player Shapley / Core Explorer
+ * ============================================================ */
+function initNashShapleyLab() {
+  const nashBtn = document.getElementById("nash-solve-btn");
+  const nashPreset = document.getElementById("nash-preset");
+  const nashOut = document.getElementById("nash-out");
+  const shapBtn = document.getElementById("shapley-solve-btn");
+  const shapPreset = document.getElementById("shapley-preset");
+  const shapOut = document.getElementById("shapley-out");
+  if (!nashBtn || !shapBtn) return;
+
+  const BIMATRIX_PRESETS = {
+    bos: [2, 1, 0, 0, 0, 0, 1, 2],      // Battle of Sexes
+    pd: [3, 3, 0, 5, 5, 0, 1, 1],       // Prisoner's Dilemma
+    chicken: [0, 0, -1, 1, 1, -1, -5, -5]
+  };
+  const SHAPLEY_PRESETS = {
+    glove: [0, 0, 0, 1, 1, 0, 1],       // P1 left, P2/P3 right
+    airport: [1, 2, 3, 2, 3, 3, 3],     // Cost / value dual or runway
+    majority: [0, 0, 0, 1, 1, 1, 1]     // Simple 3-way majority vote
+  };
+
+  const setN = (id, v) => { const el = document.getElementById(id); if (el) el.value = String(v); };
+  const getN = (id) => parseFloat(document.getElementById(id)?.value ?? "0");
+
+  nashPreset?.addEventListener("change", () => {
+    const arr = BIMATRIX_PRESETS[nashPreset.value];
+    if (!arr) return;
+    ["n-a00", "n-b00", "n-a01", "n-b01", "n-a10", "n-b10", "n-a11", "n-b11"].forEach((id, i) => setN(id, arr[i]));
+    runNash();
+  });
+
+  shapPreset?.addEventListener("change", () => {
+    const arr = SHAPLEY_PRESETS[shapPreset.value];
+    if (!arr) return;
+    ["sh-1", "sh-2", "sh-3", "sh-12", "sh-13", "sh-23", "sh-123"].forEach((id, i) => setN(id, arr[i]));
+    runShapley();
+  });
+
+  function solve2x2ZeroSum(m) {
+    const [[a, b], [c, d]] = m;
+    // Saddle check
+    const r0 = Math.min(a, b), r1 = Math.min(c, d);
+    const c0 = Math.max(a, c), c1 = Math.max(b, d);
+    if (Math.max(r0, r1) >= Math.min(c0, c1) - 1e-9) return Math.max(r0, r1);
+    const den = a - b - c + d;
+    if (Math.abs(den) < 1e-12) return Math.max(r0, r1);
+    return (a * d - b * c) / den;
+  }
+
+  function runNash() {
+    try {
+      const A = [[getN("n-a00"), getN("n-a01")], [getN("n-a10"), getN("n-a11")]];
+      const B = [[getN("n-b00"), getN("n-b01")], [getN("n-b10"), getN("n-b11")]];
+      const eps = 1e-9;
+      const pse = [];
+      for (let i = 0; i < 2; i++) {
+        for (let j = 0; j < 2; j++) {
+          if (A[i][j] + eps >= A[1 - i][j] && B[i][j] + eps >= B[i][1 - j]) {
+            pse.push(`(行${i + 1}, 列${j + 1}) → (${A[i][j]}, ${B[i][j]})`);
+          }
+        }
+      }
+      const s1 = solve2x2ZeroSum(A);
+      const s2 = solve2x2ZeroSum([[B[0][0], B[1][0]], [B[0][1], B[1][1]]]);
+
+      // Strict mixed equilibrium via indifference on B for p, on A for q
+      let mixedStr = "无内部完全混合均衡";
+      const dB = B[0][0] - B[0][1] - B[1][0] + B[1][1];
+      const dA = A[0][0] - A[1][0] - A[0][1] + A[1][1];
+      if (Math.abs(dB) > 1e-9 && Math.abs(dA) > 1e-9) {
+        const p0 = (B[1][1] - B[1][0]) / dB;
+        const q0 = (A[1][1] - A[0][1]) / dA;
+        if (p0 > eps && p0 < 1 - eps && q0 > eps && q0 < 1 - eps) {
+          const u1 = p0 * (q0 * A[0][0] + (1 - q0) * A[0][1]) + (1 - p0) * (q0 * A[1][0] + (1 - q0) * A[1][1]);
+          const u2 = p0 * (q0 * B[0][0] + (1 - q0) * B[0][1]) + (1 - p0) * (q0 * B[1][0] + (1 - q0) * B[1][1]);
+          mixedStr = `p=(${p0.toFixed(3)}, ${(1 - p0).toFixed(3)}), q=(${q0.toFixed(3)}, ${(1 - q0).toFixed(3)}), 收益=(${u1.toFixed(3)}, ${u2.toFixed(3)})`;
+        }
+      }
+      nashOut.innerHTML = `
+        <p><strong>安全水平（Maximin）：</strong> 玩家1 = <code>${s1.toFixed(3)}</code>，玩家2 = <code>${s2.toFixed(3)}</code></p>
+        <p><strong>纯策略 Nash 均衡 (PSE)：</strong> ${pse.length ? pse.map((x) => `<code>${x}</code>`).join(" , ") : "无纯策略均衡"}</p>
+        <p><strong>非退化混合 Nash 均衡：</strong> <code>${mixedStr}</code></p>
+      `;
+    } catch (e) {
+      nashOut.innerHTML = `<span class="badge state-lose">${e.message}</span>`;
+    }
+  }
+
+  function runShapley() {
+    try {
+      const v = {
+        0: 0,
+        1: getN("sh-1"),
+        2: getN("sh-2"),
+        4: getN("sh-3"),
+        3: getN("sh-12"),
+        5: getN("sh-13"),
+        6: getN("sh-23"),
+        7: getN("sh-123")
+      };
+      const fact = [1, 1, 2, 6];
+      const phi = [0, 0, 0];
+      for (let mask = 0; mask < 8; mask++) {
+        let sz = 0;
+        for (let b = 0; b < 3; b++) if ((mask >> b) & 1) sz++;
+        const w = (fact[sz] * fact[2 - sz]) / fact[3];
+        for (let i = 0; i < 3; i++) {
+          if ((mask >> i) & 1) continue;
+          phi[i] += w * (v[mask | (1 << i)] - v[mask]);
+        }
+      }
+      const inCorePhi =
+        phi[0] + 1e-7 >= v[1] &&
+        phi[1] + 1e-7 >= v[2] &&
+        phi[2] + 1e-7 >= v[4] &&
+        phi[0] + phi[1] + 1e-7 >= v[3] &&
+        phi[0] + phi[2] + 1e-7 >= v[5] &&
+        phi[1] + phi[2] + 1e-7 >= v[6];
+      // Bondareva-Shapley 3-player Core non-emptiness check:
+      // sum v({i}) <= v(N), v({i})+v(N\i) <= v(N), and 0.5*(v(12)+v(13)+v(23)) <= v(N)
+      const coreNonEmpty =
+        v[1] + v[2] + v[4] <= v[7] + 1e-7 &&
+        v[1] + v[6] <= v[7] + 1e-7 &&
+        v[2] + v[5] <= v[7] + 1e-7 &&
+        v[4] + v[3] <= v[7] + 1e-7 &&
+        0.5 * (v[3] + v[5] + v[6]) <= v[7] + 1e-7;
+
+      shapOut.innerHTML = `
+        <p><strong>Shapley Value 分配：</strong> <code>(${phi.map((x) => x.toFixed(4)).join(", ")})</code>（总和 = <code>${(phi[0] + phi[1] + phi[2]).toFixed(3)}</code>）</p>
+        <p><strong>Core 非空性（Bondareva–Shapley）：</strong> ${
+          coreNonEmpty
+            ? `<span class="badge state-win">Core 非空</span>`
+            : `<span class="badge state-lose">Core 为空（必有联盟想反叛）</span>`
+        } &nbsp; Shapley 点是否在 Core 内：<code>${inCorePhi ? "是" : "否"}</code></p>
+      `;
+    } catch (e) {
+      shapOut.innerHTML = `<span class="badge state-lose">${e.message}</span>`;
+    }
+  }
+
+  nashBtn.addEventListener("click", runNash);
+  shapBtn.addEventListener("click", runShapley);
+  runNash();
+  runShapley();
 }

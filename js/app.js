@@ -1,14 +1,16 @@
 import { ICG_CHAPTERS } from "./chapters-icg.js";
 import { ADVANCED_CHAPTERS } from "./chapters-advanced.js";
 import { EXTENDED_CHAPTERS } from "./chapters-extended.js";
+import { COMPLETE_CHAPTERS } from "./chapters-complete.js";
 import { initLabs } from "./lab-interactive.js";
 import { highlightCpp, escapeHtml } from "./utils.js";
 
-// Order chapters cleanly: 00-08, then 09-12 (extended), then 13 (interactive-lab) & 14 (cpp-library)
+// Order chapters cleanly: 00-08, then 09-12 (extended), then 13-17 (complete), then 18 (interactive-lab) & 19 (cpp-library)
 const CHAPTERS = [
   ...ICG_CHAPTERS,
   ...ADVANCED_CHAPTERS.filter((c) => c.id !== "interactive-lab" && c.id !== "cpp-library"),
   ...EXTENDED_CHAPTERS,
+  ...COMPLETE_CHAPTERS,
   ...ADVANCED_CHAPTERS.filter((c) => c.id === "interactive-lab" || c.id === "cpp-library")
 ];
 

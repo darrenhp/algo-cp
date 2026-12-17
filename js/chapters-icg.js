@@ -83,15 +83,30 @@ export const ICG_CHAPTERS = [
           <a class="card-action" href="#algebraic-counting">进入专题 →</a>
         </article>
         <article class="topic-card">
-          <h3>11. 交互式博弈实验室</h3>
-          <p>猫鼠逆推动画沙盒、Nimber F₂₆₄ 运算器、超现实数 Hackenbush 交互树与 SG 周期验证器。</p>
+          <h3>11. 交互式博弈实验室 (Lab 1–5)</h3>
+          <p>猫鼠逆推、Nimber F₂₆₄、Hackenbush 交互树、Moore Nimₖ、一般和 Nash &amp; Shapley 核心计算器。</p>
           <a class="card-action" href="#interactive-lab">打开实验室 →</a>
+        </article>
+        <article class="topic-card">
+          <h3>13–14. 热图冷却 · 原子权 · Smith 有环与商结构</h3>
+          <p>Partizan 正则化简、Thermostrat、Heating/Cooling、All-Small 原子权；Octal 算术周期、Smith $\\infty(S)$ 与 Nimstring。</p>
+          <a class="card-action" href="#thermography-canonical">进入完全体 CGT →</a>
+        </article>
+        <article class="topic-card">
+          <h3>15–16. Ferguson 完全体与 <em>Winning Ways</em> 谜题</h3>
+          <p>原对偶策略 $(p^*,q^*)$、Kuhn 行为策略、Shapley 随机收缩；Nash 支持集枚举、Core / Shapley / Nucleolus、Shannon 双树与 Pagoda。</p>
+          <a class="card-action" href="#ferguson-zero-sum-complete">进入完全体矩阵/联盟 →</a>
+        </article>
+        <article class="topic-card">
+          <h3>17. CF / AtCoder / 洛谷实战大满贯</h3>
+          <p>Every-SG、CF455B、01-Trie 全局异或 MEX、AGC048D、P3210 消峰、P4363 轮廓线、Mousetrap 堵边与 P2490 数位 DP。</p>
+          <a class="card-action" href="#cp-contest-advanced">进入竞赛专题 →</a>
         </article>
       </div>
 
-      <h2>博弈问题分类决策树（竞赛实战视角）</h2>
+      <h2>博弈问题分类决策树（完全体全景速查）</h2>
       <table>
-        <caption>表 0.1：按游戏规则特征快速定位算法模型</caption>
+        <caption>表 0.1：按游戏规则特征快速定位算法模型与模板头文件</caption>
         <thead>
           <tr>
             <th scope="col">游戏特征</th>
@@ -102,38 +117,58 @@ export const ICG_CHAPTERS = [
         <tbody>
           <tr>
             <td>双人规则对称 + 无环 (DAG) + 正常规则</td>
-            <td>Sprague–Grundy 定理：$g(G_1+G_2) = g(G_1) \\oplus g(G_2)$</td>
-            <td>Nim, S-Nim, HNOI2007 分裂游戏</td>
+            <td>Sprague–Grundy 定理：$g(G_1+G_2) = g(G_1) \\oplus g(G_2)$；分裂走 Octal 算术周期</td>
+            <td>Nim, HNOI2007, Kayles <code>0.77</code></td>
           </tr>
           <tr>
             <td>双人规则对称 + 反常规则 (Misère)</td>
-            <td>SJ 定理（独立单堆可归约；复合一般需 Misère Quotient）</td>
-            <td>Anti-Nim, HDU 2509</td>
+            <td>独立单堆用 SJ 定理；允许分裂用 Plambeck–Siegel Misère Quotient 商幺半群</td>
+            <td>Anti-Nim, <code>misere_loopy_octal.hpp</code></td>
+          </tr>
+          <tr>
+            <td>双人规则对称 + 含环平局多分量求和</td>
+            <td>C.A.B. Smith 广义 SG $\\infty(S)$ + 分层核不动点</td>
+            <td><code>SmithLoopySG</code></td>
           </tr>
           <tr>
             <td>硬币翻转 / 多维直积（二维矩形翻）</td>
-            <td>Tartan 定理 + Nimber 域 $(\\mathbb{F}_{2^{2^n}}, \\oplus, \\otimes)$</td>
-            <td>Turning Corners, HDU 6173, <code>Nimber64</code></td>
+            <td>Tartan 定理 + Nimber 域 $(\\mathbb{F}_{2^{2^n}}, \\oplus, \\otimes)$ + 离散对数</td>
+            <td>Turning Corners, HDU 6173, <code>nimber.hpp</code></td>
           </tr>
           <tr>
             <td>无向含环图删边（不与地连通即消失）</td>
             <td>Colon Principle + Fusion Principle (Tarjan BCC 缩奇偶环)</td>
-            <td>AGC017 D, <code>GreenHackenbush</code></td>
+            <td>AGC017 D, <code>green_hackenbush.hpp</code></td>
           </tr>
           <tr>
             <td>棋盘/图上行走不重复（含多重容量）</td>
-            <td>二分图最大匹配必经点 / Dinic 残余网络可达性</td>
-            <td>CCPC 长春 H, <code>GraphPathGame</code></td>
+            <td>二分图最大匹配必经点 / Dinic 残余网络可达性 / Shannon 双生成树</td>
+            <td>CCPC 长春 H, <code>graph_path_game.hpp</code>, <code>ShannonSwitchingGame</code></td>
           </tr>
           <tr>
-            <td>双人合法操作集不对称（Partizan）</td>
-            <td>Conway $\\{L \\mid R\\}$、二进有理数、$a+*b$、温度 Switches</td>
-            <td>ABC229 H, <code>DyadicRational</code>, <code>NumberAndStar</code></td>
+            <td>双人合法操作集不对称（Partizan 热/全小）</td>
+            <td>Conway $\\{L \\mid R\\}$ 正则化简、Thermography / Cooling / Heating、All-Small 原子权</td>
+            <td>ABC229 H, Domineering, <code>partizan_thermograph.hpp</code></td>
           </tr>
           <tr>
             <td>状态图含环 / 追逐逃逸（存在平局）</td>
-            <td>乘积图逆推分析（Retrograde BFS）/ 带权 Min-Max Dijkstra</td>
-            <td>LeetCode 913, ABC261 Ex, <code>CatAndMouseGame</code></td>
+            <td>乘积图三色逆推（Retrograde BFS）/ 带权 Min-Max Dijkstra / 树上堵边二分</td>
+            <td>LeetCode 913, ABC261 Ex, CEOI2017 Mousetrap</td>
+          </tr>
+          <tr>
+            <td>零和同时矩阵 / 不完全信息扩展树 / 随机转移</td>
+            <td>原对偶 Simplex、$2\\times n$ 包络、Kuhn 行为策略、Shapley Bellman 压缩迭代</td>
+            <td><code>zero_sum_complete.hpp</code></td>
+          </tr>
+          <tr>
+            <td>一般和 Nash 均衡 / 寡头 / 多人联盟合作</td>
+            <td>IESDS、支持集枚举 Nash、Cournot/Stackelberg、Core 核心、Shapley Value、Nucleolus</td>
+            <td><code>general_sum_coalitional.hpp</code></td>
+          </tr>
+          <tr>
+            <td>CF / AtCoder / 省选树与区间结构博弈</td>
+            <td>Every-SG、<code>01-Trie</code> MEX、P3210 山峰消去、P4363 轮廓线、AGC045A 线性基</td>
+            <td><code>cp_advanced_games.hpp</code></td>
           </tr>
         </tbody>
       </table>

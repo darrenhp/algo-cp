@@ -789,5 +789,209 @@ export const DIAGRAMS = {
     <rect x="368" y="182" width="284" height="42" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/>
     <text x="510" y="200" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--accent)">询问者目标：选查询 Q 最小化 max(|S₁|, |S₂|)</text>
     <text x="510" y="216" text-anchor="middle" font-size="10" fill="var(--text-secondary)">势能 Φ = log |S| 每步保证稳定收缩</text>
-  `, "图 12.1：左为中心对称模仿必胜构造；右为交互题自适应评测机的势能压缩对抗模型", "对称模仿与自适应交互对抗图解")
+  `, "图 12.1：左为中心对称模仿必胜构造；右为交互题自适应评测机的势能压缩对抗模型", "对称模仿与自适应交互对抗图解"),
+
+  // 13: Cooling, Heating, Thermostrat & Atomic Weight
+  coolingAndAtomic: () => wrapFigure(`
+    <!-- Left: Compound Thermograph & Thermostrat -->
+    <text x="165" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">多分量热图宽度 W_i(t) 与 Thermostrat</text>
+    <line x1="40" y1="192" x2="305" y2="192" stroke="var(--text-secondary)" stroke-width="1.4"/>
+    <line x1="170" y1="45" x2="170" y2="198" stroke="var(--border-subtle)" stroke-width="1.2" stroke-dasharray="3 3"/>
+    <!-- Hot switch triangle -->
+    <polygon points="88,192 252,192 170,74" fill="var(--accent-soft)" fill-opacity="0.55" stroke="var(--accent)" stroke-width="2"/>
+    <line x1="170" y1="74" x2="170" y2="46" stroke="var(--accent)" stroke-width="2.4"/>
+    <!-- Inner steeper curve -->
+    <path d="M 118 192 L 155 128 L 155 46" fill="none" stroke="var(--win)" stroke-width="2"/>
+    <!-- Ambient temperature T line -->
+    <line x1="56" y1="128" x2="288" y2="128" stroke="var(--lose)" stroke-width="1.8" stroke-dasharray="5 3"/>
+    <text x="285" y="122" text-anchor="end" font-size="10" font-weight="700" fill="var(--lose)">环境温度 T</text>
+    <text x="170" y="210" text-anchor="middle" font-size="10" fill="var(--text-secondary)">左壁 L(t) vs 右壁 R(t)，W(t)=max W_i(t)</text>
+    <text x="170" y="228" text-anchor="middle" font-size="10.2" font-weight="700" fill="var(--accent)">误差 ≤ max t(G_i)，优先抢最宽热点！</text>
+
+    <line x1="340" y1="15" x2="340" y2="235" stroke="var(--border-subtle)" stroke-width="1.2"/>
+
+    <!-- Right: Norton Atomic Weight Calculus -->
+    <text x="510" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">All-Small 原子权（Uppitiness）与远程星</text>
+    <rect x="366" y="46" width="288" height="44" rx="7" fill="var(--win-bg)" stroke="var(--win)" stroke-width="1.5"/>
+    <text x="510" y="65" text-anchor="middle" font-size="11" font-weight="700" fill="var(--win)">aw(↑) = 1，aw(*) = 0，aw(↓) = -1，aw(↓↓) = -2</text>
+    <text x="510" y="81" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">G₀ = { aw(G^L) - 2 | aw(G^R) + 2 }（±2 冷却偏置）</text>
+
+    <line x1="510" y1="90" x2="510" y2="120" stroke="var(--text-secondary)" stroke-width="1.6" marker-end="url(#arrow-muted)"/>
+
+    <rect x="366" y="122" width="288" height="46" rx="7" fill="var(--draw-bg)" stroke="var(--draw)" stroke-width="1.5"/>
+    <text x="510" y="142" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--draw)">整数偏心检查：对比远程星 ★ = *M</text>
+    <text x="510" y="158" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">若 g &gt; ★ 取最大 &lt; R+2；若 g &lt; ★ 取最小 &gt; L-2</text>
+
+    <rect x="366" y="182" width="288" height="42" rx="7" fill="var(--accent-soft)" stroke="var(--accent)"/>
+    <text x="510" y="200" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--accent)">aw(G) ≥ 2 ⇒ G &gt; 0 必胜；aw(G) ≥ 1 ⇒ g + ★ ≥ 0</text>
+    <text x="510" y="216" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">全小博弈彻底摆脱 Nim 杂音的精确上/下界度量</text>
+  `, "图 13.1：左为多分量热图复合宽度与 Thermostrat 策略；右为 All-Small 博弈原子权偏移与远程星判定", "Thermostrat 与原子权图解"),
+
+  // 14: Smith Loopy SG & Misere Quotient
+  smithLoopyAndQuotient: () => wrapFigure(`
+    <!-- Left: C.A.B. Smith Loopy SG -->
+    <text x="165" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">Smith 有环广义 SG：∞(S) 与求和规则</text>
+    <circle cx="95" cy="95" r="20" fill="var(--draw-bg)" stroke="var(--draw)" stroke-width="2"/>
+    <text x="95" y="99" text-anchor="middle" font-size="11" font-weight="700" fill="var(--draw)">∞({0})</text>
+    <circle cx="220" cy="95" r="20" fill="var(--draw-bg)" stroke="var(--draw)" stroke-width="2"/>
+    <text x="220" y="99" text-anchor="middle" font-size="11" font-weight="700" fill="var(--draw)">∞({0})</text>
+    <path d="M 113 82 Q 158 58 202 82" fill="none" stroke="var(--draw)" stroke-width="1.8" marker-end="url(#arrow-muted)"/>
+    <path d="M 202 108 Q 158 132 113 108" fill="none" stroke="var(--draw)" stroke-width="1.8" marker-end="url(#arrow-muted)"/>
+
+    <circle cx="158" cy="175" r="18" fill="var(--lose-bg)" stroke="var(--lose)" stroke-width="2"/>
+    <text x="158" y="179" text-anchor="middle" font-size="11" font-weight="700" fill="var(--lose)">g=0</text>
+    <line x1="108" y1="112" x2="146" y2="160" stroke="var(--win)" stroke-width="1.8" marker-end="url(#arrow-win)"/>
+    <line x1="208" y1="112" x2="170" y2="160" stroke="var(--win)" stroke-width="1.8" marker-end="url(#arrow-win)"/>
+
+    <text x="165" y="213" text-anchor="middle" font-size="10.2" font-weight="700" fill="var(--accent)">∞(S) + *k = 胜 iff k ∈ S，否则平局</text>
+    <text x="165" y="230" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">∞(S₁) + ∞(S₂) 恒平局（谁进有限 k∈S 对手必胜）</text>
+
+    <line x1="340" y1="15" x2="340" y2="235" stroke="var(--border-subtle)" stroke-width="1.2"/>
+
+    <!-- Right: Octal & Misere Quotient -->
+    <text x="510" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">Octal 八进制掩码 &amp; Misère 商幺半群</text>
+    <rect x="366" y="46" width="288" height="58" rx="7" fill="var(--bg-elevated)" stroke="var(--border-subtle)"/>
+    <text x="510" y="65" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent)">八进制编码 d₀ . d₁ d₂ d₃ ...</text>
+    <text x="510" y="83" text-anchor="middle" font-size="10" fill="var(--text-secondary)">d_k 第 j 位 = 取走 k 颗后允许分裂成 j 非空堆</text>
+    <text x="510" y="97" text-anchor="middle" font-size="9.5" fill="var(--win)">例：0.137 (Dawson 周期34) · 0.77 (Kayles 周期12)</text>
+
+    <rect x="366" y="120" width="288" height="104" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
+    <text x="510" y="140" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent)">Plambeck–Siegel Misère 商结构 Q(G)</text>
+    <text x="510" y="160" text-anchor="middle" font-size="10" fill="var(--text-primary)">X ≡ Y  ⟺  ∀ 上下文 Z，o⁻(X + Z) = o⁻(Y + Z)</text>
+    <text x="510" y="180" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">把无限分裂反常局面压缩成有限可交换幺半群 + 必败核 P</text>
+    <text x="510" y="200" text-anchor="middle" font-size="9.8" fill="var(--lose)">彻底解决 Take-and-Break 中 SJ 定理失效难题</text>
+  `, "图 14.1：左为 Smith 有环广义 SG 与无限平局态求和规律；右为 Octal 编码及 Plambeck–Siegel 反常商同态", "Smith 广义 SG 与 Misere 商图解"),
+
+  // 15: Ferguson Part II Complete
+  fergusonShapleyBehavioral: () => wrapFigure(`
+    <!-- Left: Shapley Bellman Contraction & 2xN Lower Envelope -->
+    <text x="165" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">Shapley 随机博弈 Bellman 压缩算子</text>
+    <rect x="42" y="48" width="246" height="44" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+    <text x="165" y="67" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent)">状态 k 局部收益阵 M_k(v)</text>
+    <text x="165" y="83" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">m_ij = r_ij^(k) + ∑ P_ij^(k)(ℓ) · v_ℓ</text>
+
+    <line x1="165" y1="92" x2="165" y2="120" stroke="var(--win)" stroke-width="2" marker-end="url(#arrow-win)"/>
+
+    <rect x="42" y="122" width="246" height="44" rx="7" fill="var(--win-bg)" stroke="var(--win)" stroke-width="1.5"/>
+    <text x="165" y="141" text-anchor="middle" font-size="11" font-weight="700" fill="var(--win)">值迭代 v_k^(t+1) ← Val(M_k(v^(t)))</text>
+    <text x="165" y="157" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">停机概率 s &gt; 0 ⇒ 压缩因子 (1 - s) &lt; 1</text>
+
+    <text x="165" y="192" text-anchor="middle" font-size="10.2" fill="var(--text-primary)">Banach 不动点定理保证唯一稳态最优策略 (p*, q*)</text>
+    <text x="165" y="212" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">亦涵盖 2×n 下包络与 Brown–Robinson 虚拟对弈</text>
+
+    <line x1="340" y1="15" x2="340" y2="235" stroke="var(--border-subtle)" stroke-width="1.2"/>
+
+    <!-- Right: Kuhn Information Set & Behavioral Strategy -->
+    <text x="510" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">不完全信息 Kuhn 树与信息集 (Poker)</text>
+    <circle cx="510" cy="48" r="14" fill="var(--draw-bg)" stroke="var(--draw)" stroke-width="1.8"/>
+    <text x="510" y="52" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--draw)">自然</text>
+    <line x1="498" y1="59" x2="430" y2="96" stroke="var(--text-secondary)" stroke-width="1.5"/>
+    <text x="454" y="75" font-size="9.5" fill="var(--win)">1/4 好牌</text>
+    <line x1="522" y1="59" x2="590" y2="96" stroke="var(--text-secondary)" stroke-width="1.5"/>
+    <text x="566" y="75" font-size="9.5" fill="var(--lose)">3/4 差牌</text>
+
+    <circle cx="430" cy="108" r="14" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8"/>
+    <text x="430" y="112" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent)">P1</text>
+    <circle cx="590" cy="108" r="14" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8"/>
+    <text x="590" y="112" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent)">P1</text>
+
+    <line x1="430" y1="122" x2="430" y2="152" stroke="var(--accent)" stroke-width="1.8"/>
+    <line x1="590" y1="122" x2="590" y2="152" stroke="var(--accent)" stroke-width="1.8"/>
+
+    <!-- Shared Information Set dashed oval -->
+    <rect x="394" y="146" width="232" height="36" rx="18" fill="var(--bg-elevated)" stroke="var(--lose)" stroke-width="1.8" stroke-dasharray="5 3"/>
+    <circle cx="430" cy="164" r="12" fill="var(--lose-bg)" stroke="var(--lose)"/>
+    <text x="430" y="168" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--lose)">P2</text>
+    <circle cx="590" cy="164" r="12" fill="var(--lose-bg)" stroke="var(--lose)"/>
+    <text x="590" y="168" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--lose)">P2</text>
+    <text x="510" y="168" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--lose)">P2 同一信息集 (不知手牌)</text>
+
+    <text x="510" y="206" text-anchor="middle" font-size="10" fill="var(--text-secondary)">P1 差牌按概率诈唬（Bluff），P2 用行为策略混选跟/弃</text>
+    <text x="510" y="224" text-anchor="middle" font-size="9.8" fill="var(--accent)">完美记忆 ⇒ 行为策略与全局混合策略严格等价</text>
+  `, "图 15.1：左为 Shapley 随机博弈压缩不动点；右为扑克终局的 Kuhn 树共享信息集与行为策略", "随机博弈与信息集行为策略图解"),
+
+  // 16: Nash Equilibrium, Coalitional Core & Shannon Switching
+  nashCoalitionShapley: () => wrapFigure(`
+    <!-- Left: TU Coalitional Core & Nucleolus vs Nash -->
+    <text x="165" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">多人联盟博弈：分配单纯形、核心与核仁</text>
+    <polygon points="165,48 68,188 262,188" fill="var(--bg-elevated)" stroke="var(--border-subtle)" stroke-width="1.8"/>
+    <!-- Core polyhedron inside imputation simplex -->
+    <polygon points="165,92 118,162 212,162" fill="var(--win-bg)" stroke="var(--win)" stroke-width="2"/>
+    <circle cx="165" cy="138" r="5.5" fill="var(--accent)"/>
+    <text x="165" y="128" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent)">Nucleolus</text>
+    <text x="165" y="153" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--win)">Core 核心</text>
+    <text x="165" y="42" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">v({1})</text>
+    <text x="64" y="202" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">v({2})</text>
+    <text x="266" y="202" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">v({3})</text>
+    <text x="165" y="224" text-anchor="middle" font-size="10" fill="var(--text-primary)">∀S: x(S) ≥ v(S)；Nucleolus 字典序极小化最大不满</text>
+
+    <line x1="340" y1="15" x2="340" y2="235" stroke="var(--border-subtle)" stroke-width="1.2"/>
+
+    <!-- Right: Shannon Switching Two Edge-Disjoint Trees -->
+    <text x="510" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">Shannon 开关博弈：双边不交生成树 (K₄)</text>
+    <!-- K4 with blue tree T1 and red tree T2 -->
+    <circle cx="430" cy="76" r="14" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+    <text x="430" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent)">s</text>
+    <circle cx="590" cy="76" r="14" fill="var(--win-bg)" stroke="var(--win)" stroke-width="2"/>
+    <text x="590" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="var(--win)">t</text>
+    <circle cx="430" cy="166" r="13" fill="var(--bg-elevated)" stroke="var(--border-subtle)" stroke-width="1.8"/>
+    <text x="430" y="170" text-anchor="middle" font-size="10.5" fill="var(--text-primary)">u</text>
+    <circle cx="590" cy="166" r="13" fill="var(--bg-elevated)" stroke="var(--border-subtle)" stroke-width="1.8"/>
+    <text x="590" y="170" text-anchor="middle" font-size="10.5" fill="var(--text-primary)">v</text>
+
+    <!-- Tree 1 (accent solid): s-u-v-t -->
+    <line x1="430" y1="90" x2="430" y2="153" stroke="var(--accent)" stroke-width="2.5"/>
+    <line x1="443" y1="166" x2="577" y2="166" stroke="var(--accent)" stroke-width="2.5"/>
+    <line x1="590" y1="153" x2="590" y2="90" stroke="var(--accent)" stroke-width="2.5"/>
+    <!-- Tree 2 (win dashed): u-t, s-t, s-v -->
+    <line x1="444" y1="76" x2="576" y2="76" stroke="var(--win)" stroke-width="2.2" stroke-dasharray="5 3"/>
+    <line x1="441" y1="86" x2="579" y2="158" stroke="var(--win)" stroke-width="2.2" stroke-dasharray="5 3"/>
+    <line x1="441" y1="158" x2="579" y2="86" stroke="var(--win)" stroke-width="2.2" stroke-dasharray="5 3"/>
+
+    <text x="510" y="204" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent)">实线 T₁ 与虚线 T₂ 边不交 ⇒ 后手 Short 必胜</text>
+    <text x="510" y="224" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">Edmonds 拟阵交增广对偶检测 2-树连通块 (Clump)</text>
+  `, "图 16.1：左为三人博弈核心多面体与唯一核仁；右为 Lehman 定理下的双生成树边不交分解", "核心核仁与 Shannon 开关图解"),
+
+  // 17: CP Contest Advanced Tricks (01-Trie XOR+MEX & Contour DP)
+  cpAdvancedVisuals: () => wrapFigure(`
+    <!-- Left: 01-Trie XOR Lazy Tag & Global MEX -->
+    <text x="165" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">01-Trie 全局异或 Tag + O(log V) MEX</text>
+    <circle cx="165" cy="52" r="14" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8"/>
+    <text x="165" y="56" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent)">根</text>
+    <text x="235" y="56" font-size="9.5" font-weight="700" fill="var(--lose)">lazy ^= tag (交换左右子树)</text>
+
+    <line x1="154" y1="62" x2="105" y2="104" stroke="var(--win)" stroke-width="2"/>
+    <line x1="176" y1="62" x2="225" y2="104" stroke="var(--text-secondary)" stroke-width="1.6"/>
+    <rect x="65" y="104" width="80" height="34" rx="6" fill="var(--win-bg)" stroke="var(--win)"/>
+    <text x="105" y="125" text-anchor="middle" font-size="10" font-weight="700" fill="var(--win)">满子树 cnt=2^b</text>
+    <rect x="185" y="104" width="80" height="34" rx="6" fill="var(--lose-bg)" stroke="var(--lose)"/>
+    <text x="225" y="125" text-anchor="middle" font-size="10" font-weight="700" fill="var(--lose)">未满 → 进右找 mex</text>
+
+    <text x="165" y="166" text-anchor="middle" font-size="10" fill="var(--text-primary)">子树 SG 合并时兄弟异或和整体下传 lazy 标记</text>
+    <text x="165" y="185" text-anchor="middle" font-size="9.8" fill="var(--accent)">左满进右、左缺进左：直接得出全局 mex</text>
+    <text x="165" y="216" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">P6665 [清华集训2016] · 复杂度 O(n log V)</text>
+
+    <line x1="340" y1="15" x2="340" y2="235" stroke="var(--border-subtle)" stroke-width="1.2"/>
+
+    <!-- Right: Contour Staircase Mask 01 -> 10 (P4363) -->
+    <text x="510" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">轮廓线 Minimax DP：阶梯位掩码 01 → 10</text>
+    <!-- 4x3 grid outline -->
+    <rect x="420" y="50" width="44" height="34" fill="var(--win-bg)" stroke="var(--border-subtle)"/>
+    <rect x="464" y="50" width="44" height="34" fill="var(--win-bg)" stroke="var(--border-subtle)"/>
+    <rect x="508" y="50" width="44" height="34" fill="var(--bg-elevated)" stroke="var(--border-subtle)"/>
+    <rect x="420" y="84" width="44" height="34" fill="var(--win-bg)" stroke="var(--border-subtle)"/>
+    <rect x="464" y="84" width="44" height="34" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 2"/>
+    <text x="486" y="105" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent)">可落子!</text>
+    <rect x="508" y="84" width="44" height="34" fill="var(--bg-elevated)" stroke="var(--border-subtle)"/>
+    <rect x="420" y="118" width="44" height="34" fill="var(--bg-elevated)" stroke="var(--border-subtle)"/>
+    <rect x="464" y="118" width="44" height="34" fill="var(--bg-elevated)" stroke="var(--border-subtle)"/>
+    <rect x="508" y="118" width="44" height="34" fill="var(--bg-elevated)" stroke="var(--border-subtle)"/>
+
+    <!-- Staircase polyline: bottom-left (420,152) -> up to (420,118) -> right (464,118) -> up (464,84) -> right (508,84) -> up (508,50) -> right (552,50) -->
+    <polyline points="420,152 420,118 464,118 464,84 508,84 508,50 552,50"
+              fill="none" stroke="var(--lose)" stroke-width="3"/>
+    <text x="510" y="176" text-anchor="middle" font-size="10.2" font-weight="700" fill="var(--lose)">轮廓位串 = 0(上) 1(右) 0(上) 1(右) 0(上) 1(右)</text>
+    <text x="510" y="196" text-anchor="middle" font-size="9.8" fill="var(--text-primary)">填入 (1,1) 即把凹角 "01" 翻转为 "10"（状态数 C(n+m,n)）</text>
+    <text x="510" y="216" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">同期亦适 AGC002E Young 图表行走不变量</text>
+  `, "图 17.1：左为 01-Trie 全局异或懒标记合并求 mex；右为阶梯轮廓线状压 Minimax（一双木棋 / Young 图）", "竞赛高阶 01-Trie 与轮廓线 DP 图解")
 };
