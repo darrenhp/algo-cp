@@ -25,14 +25,56 @@ const CHAPTERS = [
 
 const tocList = document.getElementById("toc-list");
 const contentRoot = document.getElementById("content-root");
-const outlineList = document.getElementById("outline-list");
-const pageOutline = document.getElementById("page-outline");
 const sidebar = document.getElementById("sidebar");
+const drawerBackdrop = document.getElementById("drawer-backdrop");
+const drawerClose = document.getElementById("drawer-close");
 const menuToggle = document.getElementById("menu-toggle");
 const searchInput = document.getElementById("topic-search");
 const searchResults = document.getElementById("search-results");
+const topNavLinks = [...document.querySelectorAll(".top-nav a[data-nav]")];
 
-let outlineObserver = null;
+const CHAPTER_GROUPS = {
+  overview: "算法库总览",
+  "sg-algebra": "I. ICG · SG 代数与图路径",
+  "classic-models": "I. ICG · SG 代数与图路径",
+  "bipartite-path": "I. ICG · SG 代数与图路径",
+  "nimber-field": "I. ICG · SG 代数与图路径",
+  "green-hackenbush": "I. ICG · SG 代数与图路径",
+  "moore-welter-misere": "I. ICG · SG 代数与图路径",
+  "algebraic-counting": "I. ICG · SG 代数与图路径",
+  "smith-octal-nimstring": "I. ICG · SG 代数与图路径",
+  "cat-and-mouse": "II. 猫鼠追逐与有环追逃",
+  "surreal-partizan": "III. 超现实数与不平等",
+  "thermography-canonical": "III. 超现实数与不平等",
+  "mixed-hackenbush-tartan-loopy": "III. 超现实数与不平等",
+  "du-surreal-trees-cutcake": "III. 超现实数与不平等",
+  "zero-sum-lp": "IV. 零和 · 一般和 · 合作",
+  "stochastic-nonzerosum": "IV. 零和 · 一般和 · 合作",
+  "ferguson-zero-sum-complete": "IV. 零和 · 一般和 · 合作",
+  "nash-coalitional-solitaire": "IV. 零和 · 一般和 · 合作",
+  "sequence-lemke-everett": "IV. 零和 · 一般和 · 合作",
+  "ferguson-duels-bargaining-penney": "IV. 零和 · 一般和 · 合作",
+  "constructive-modeling": "V. 竞赛实战与原著终章",
+  "cp-contest-advanced": "V. 竞赛实战与原著终章",
+  "cp-ultimate-dp-positional": "V. 竞赛实战与原著终章",
+  "cp-omnibus-complement-ulam": "V. 竞赛实战与原著终章",
+  "onag-ww-ferguson-epilogue": "V. 竞赛实战与原著终章",
+  "interactive-lab": "交互实验室",
+  "problem-index": "真题矩阵索引",
+  "cpp-library": "C++20 模板库"
+};
+
+let lastReadingId = "sg-algebra";
+
+function setDrawerOpen(open) {
+  if (!sidebar) return;
+  sidebar.hidden = !open;
+  if (drawerBackdrop) drawerBackdrop.hidden = !open;
+  menuToggle?.setAttribute("aria-expanded", String(open));
+  if (open) {
+    sidebar.querySelector(".toc-link[aria-current='page']")?.focus({ preventScroll: true });
+  }
+}
 
 function buildToc() {
   tocList.innerHTML = CHAPTERS.map(
@@ -47,58 +89,32 @@ function buildToc() {
   ).join("");
 }
 
-function buildOutline() {
-  if (outlineObserver) {
-    outlineObserver.disconnect();
-    outlineObserver = null;
-  }
-  const headings = [...contentRoot.querySelectorAll("h2, h3")].filter(
-    (h) => !h.closest(".topic-card")
-  );
-  if (headings.length === 0) {
-    outlineList.innerHTML = "";
-    pageOutline.style.visibility = "hidden";
-    return;
-  }
-  pageOutline.style.visibility = "visible";
+function buildInlineOutline(ch) {
+  if (ch.id === "overview") return;
+  const headings = [...contentRoot.querySelectorAll("h2")];
+  if (headings.length < 2) return;
+  const headingItems = headings.map((h, i) => {
+    const secId = `sec-${i}`;
+    h.id = secId;
+    return `<a class="inline-outline-link" href="#${secId}" data-sec="${secId}">${h.innerHTML}</a>`;
+  }).join("");
 
-  outlineList.innerHTML = headings
-    .map((h, i) => {
-      const id = `sec-${i}`;
-      h.id = id;
-      const isSub = h.tagName === "H3";
-      return `
-        <li>
-          <a class="outline-link ${isSub ? "is-sub" : ""}" href="#${id}" data-sec="${id}">
-            ${h.innerHTML}
-          </a>
-        </li>
-      `;
-    })
-    .join("");
-
-  outlineList.querySelectorAll(".outline-link").forEach((link) => {
+  const details = document.createElement("details");
+  details.className = "inline-outline";
+  details.innerHTML = `
+    <summary>本页小节目录 · ${headings.length} 节</summary>
+    <div class="inline-outline-list">${headingItems}</div>
+  `;
+  const h1 = contentRoot.querySelector("#main-heading");
+  if (h1 && h1.nextSibling) {
+    h1.parentNode.insertBefore(details, h1.nextSibling);
+  }
+  details.querySelectorAll(".inline-outline-link").forEach((link) => {
     link.addEventListener("click", (ev) => {
       ev.preventDefault();
-      const target = document.getElementById(link.dataset.sec);
-      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      document.getElementById(link.dataset.sec)?.scrollIntoView({ behavior: "smooth", block: "start" });
     });
   });
-
-  outlineObserver = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          outlineList.querySelectorAll(".outline-link").forEach((a) => {
-            a.classList.toggle("is-active", a.dataset.sec === entry.target.id);
-          });
-          break;
-        }
-      }
-    },
-    { rootMargin: "-20% 0px -65% 0px" }
-  );
-  headings.forEach((h) => outlineObserver.observe(h));
 }
 
 function renderMath() {
@@ -108,11 +124,6 @@ function renderMath() {
         { left: "$$", right: "$$", display: true },
         { left: "$", right: "$", display: false }
       ],
-      throwOnError: false
-    });
-    // Also render inline math inside the right-hand outline
-    window.renderMathInElement(outlineList, {
-      delimiters: [{ left: "$", right: "$", display: false }],
       throwOnError: false
     });
   }
@@ -134,34 +145,121 @@ function bindCopyButtons() {
   });
 }
 
+function initOverviewCatalog() {
+  const aside = contentRoot.querySelector(".catalog-aside");
+  const catBtns = [...contentRoot.querySelectorAll(".catalog-aside button[data-cat]")];
+  const groups = [...contentRoot.querySelectorAll(".cat-group")];
+  const rows = [...contentRoot.querySelectorAll(".cat-row")];
+  const searchEl = contentRoot.querySelector("#cat-search");
+  const tierEl = contentRoot.querySelector("#cat-tier");
+  const emptyEl = contentRoot.querySelector("#cat-empty");
+  if (!aside || !groups.length) return;
+
+  const chMap = Object.fromEntries(CHAPTERS.map((c) => [c.id, c]));
+  rows.forEach((r) => {
+    const cid = r.getAttribute("href")?.slice(1);
+    const ch = chMap[cid];
+    r.dataset.search = `${r.textContent} ${ch?.summary || ""} ${(ch?.keywords || []).join(" ")}`.toLowerCase();
+  });
+
+  let activeCat = -1;
+  function applyCatalogFilter() {
+    const q = (searchEl?.value || "").trim().toLowerCase();
+    const tier = Number(tierEl?.value || 0);
+    const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+    let totalVisible = 0;
+
+    groups.forEach((grp) => {
+      const gi = Number(grp.dataset.group);
+      const grpMatch = activeCat === -1 || activeCat === gi;
+      let grpVis = 0;
+      grp.querySelectorAll(".cat-row").forEach((row) => {
+        const tierOk = !tier || Number(row.dataset.tier) === tier;
+        const kwOk = tokens.every((tk) => (row.dataset.search || "").includes(tk));
+        const show = grpMatch && tierOk && kwOk;
+        row.hidden = !show;
+        if (show) { grpVis++; totalVisible++; }
+      });
+      grp.hidden = grpVis === 0;
+      const small = grp.querySelector("h2 small");
+      if (small) small.textContent = String(grpVis);
+    });
+    if (emptyEl) emptyEl.hidden = totalVisible > 0;
+  }
+
+  catBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeCat = Number(btn.dataset.cat);
+      catBtns.forEach((b) => b.classList.toggle("active", b === btn));
+      applyCatalogFilter();
+    });
+  });
+  searchEl?.addEventListener("input", applyCatalogFilter);
+  tierEl?.addEventListener("change", applyCatalogFilter);
+}
+
+function updateTopNav(chId) {
+  const isSpecial = ["overview", "interactive-lab", "problem-index", "cpp-library"].includes(chId);
+  if (!isSpecial) lastReadingId = chId;
+  const readingNav = topNavLinks.find((a) => a.dataset.nav === "reading");
+  if (readingNav) readingNav.href = `#${lastReadingId}`;
+
+  topNavLinks.forEach((a) => {
+    const navKey = a.dataset.nav;
+    const isCurrent = navKey === chId || (navKey === "reading" && !isSpecial);
+    a.classList.toggle("current", isCurrent);
+  });
+}
+
 function renderChapter(id) {
   const idx = CHAPTERS.findIndex((c) => c.id === id);
   const currentIdx = idx >= 0 ? idx : 0;
   const ch = CHAPTERS[currentIdx];
+  const isOverview = ch.id === "overview";
+
+  contentRoot.classList.toggle("is-catalog", isOverview);
+  contentRoot.classList.toggle("reading-sheet", !isOverview);
 
   const prev = currentIdx > 0 ? CHAPTERS[currentIdx - 1] : null;
   const next = currentIdx < CHAPTERS.length - 1 ? CHAPTERS[currentIdx + 1] : null;
 
-  const pagerHtml = `
+  const crumbHtml = isOverview ? "" : `
+    <div class="crumb">
+      <a href="#overview">算法库</a>
+      <span aria-hidden="true">›</span>
+      <span>${CHAPTER_GROUPS[ch.id] || "专题正文"}</span>
+      <span aria-hidden="true">›</span>
+      <span class="crumb-cur">第 ${ch.num} 章</span>
+      <button type="button" class="crumb-toc-btn" id="crumb-toc-btn">切换章节 ▾</button>
+    </div>
+  `;
+
+  const pagerHtml = isOverview ? "" : `
     <nav class="chapter-pager" aria-label="章节翻页">
       ${prev ? `<a class="pager-link" href="#${prev.id}">← ${prev.num}. ${prev.title}</a>` : `<span></span>`}
       ${next ? `<a class="pager-link" href="#${next.id}">${next.num}. ${next.title} →</a>` : `<span></span>`}
     </nav>
   `;
 
-  contentRoot.innerHTML = ch.html() + pagerHtml;
+  contentRoot.innerHTML = crumbHtml + ch.html() + pagerHtml;
 
   tocList.querySelectorAll(".toc-link").forEach((a) => {
     if (a.dataset.id === ch.id) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   });
+  updateTopNav(ch.id);
 
+  contentRoot.querySelector("#crumb-toc-btn")?.addEventListener("click", () => setDrawerOpen(sidebar.hidden));
+
+  buildInlineOutline(ch);
   bindCopyButtons();
   bindCodeModalTriggers();
-  buildOutline();
   renderMath();
 
-  if (ch.id === "interactive-lab") {
+  if (ch.id === "overview") {
+    initOverviewCatalog();
+    renderMath();
+  } else if (ch.id === "interactive-lab") {
     initLabs();
     renderMath();
   } else if (ch.id === "problem-index") {
@@ -169,8 +267,7 @@ function renderChapter(id) {
     renderMath();
   }
 
-  sidebar.classList.remove("is-open");
-  menuToggle.setAttribute("aria-expanded", "false");
+  setDrawerOpen(false);
   window.scrollTo({ top: 0, behavior: "instant" });
 }
 
@@ -186,9 +283,11 @@ window.addEventListener("hashchange", () => {
   }
 });
 
-menuToggle.addEventListener("click", () => {
-  const open = sidebar.classList.toggle("is-open");
-  menuToggle.setAttribute("aria-expanded", String(open));
+menuToggle?.addEventListener("click", () => setDrawerOpen(sidebar.hidden));
+drawerClose?.addEventListener("click", () => setDrawerOpen(false));
+drawerBackdrop?.addEventListener("click", () => setDrawerOpen(false));
+document.addEventListener("keydown", (ev) => {
+  if (ev.key === "Escape" && sidebar && !sidebar.hidden) setDrawerOpen(false);
 });
 
 // Theme switcher

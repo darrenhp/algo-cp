@@ -10,126 +10,136 @@ export const ICG_CHAPTERS = [
     summary: "从经典 ICG 到 Nimber 域、超现实数、二分图最大流与有环图逆推（猫鼠追逐）的中高阶算法竞赛博弈体系。",
     keywords: ["OI Wiki", "hitonanode", "maspypy", "Ferguson", "Conway", "杜瑜皓", "谱系"],
     html: () => `
-      <div class="chapter-meta">
-        <span class="badge level-adv">中高阶路线</span>
-        <span class="badge">OI Wiki · Codeforces · maspypy · hitonanode</span>
-      </div>
-      <h1 id="main-heading" tabindex="-1">算法竞赛中的博弈论：中高阶全景图谱</h1>
-      <p>
-        在信息学竞赛（OI / ICPC / AtCoder / Codeforces）中，博弈论问题远不止“背结论的 Bash / Nim”。真正决定高分段区分度的，是对<strong>代数结构</strong>（如 $\\mathbb{F}_{2^{64}}$ Nim 积域、二进有理数与超现实数）、<strong>图论对偶</strong>（二分图匹配必经点、最大流残余网络、有向图逆推与平局环收敛）以及<strong>组合构造</strong>（Colon / Fusion 缩环原则、Strategy Stealing）的深刻把握。
-      </p>
-
-      <div class="callout theorem">
-        <div class="callout-title">体系参考来源与文献谱系</div>
-        <ul>
-          <li><strong>OI Wiki &amp; 洛谷高阶专栏</strong>：公平组合游戏、SG 函数、阶梯 Nim、Anti-Nim (SJ 定理)、树上删边博弈。</li>
-          <li><strong>maspypy/library</strong>：<code>game/graph_game.hpp</code>（一般有向图逆推与最优步数）、<code>game/graph_path_game.hpp</code>（多重访问二分图路径博弈）、<code>game/solve_partizan_game.hpp</code>（$a + *b$ 不平等博弈求解器）、<code>nt/nimber/</code>（$64$-bit Nimber 域、离散对数、二次方程）。</li>
-          <li><strong>hitonanode/cplib-cpp</strong>：<code>number/nimber.hpp</code>（$8$-bit 拆分 $O(1)$ Nim 积）、<code>number/dyadic_rational.hpp</code>（二进有理数与最简超现实数 $\\{l \\mid r\\}$）。</li>
-          <li><strong>经典教材与集训队论文</strong>：Conway《On Numbers and Games》、Berlekamp-Conway-Guy《Winning Ways》、Thomas S. Ferguson《Game Theory》（Part I–IV）、杜瑜皓《OI 中的超现实数和不平等博弈问题》。</li>
-        </ul>
+      <div class="hero">
+        <h1 id="main-heading" tabindex="-1">算法竞赛博弈论算法库</h1>
+        <p>面向 OI / ICPC / Codeforces / AtCoder 的中高阶博弈论体系讲解与 ACL / hitonanode 风格 C++20 模板</p>
+        <div class="stats">
+          <span>24 篇专题精讲</span>
+          <span>28 个 C++20 模板</span>
+          <span>79 道全解真题</span>
+          <span>7 大交互沙盒</span>
+        </div>
       </div>
 
-      <h2>核心专题速览</h2>
-      ${DIAGRAMS.overviewTaxonomy()}
-      <div class="topic-grid">
-        <article class="topic-card">
-          <h3>1. SG 代数与进阶 ICG</h3>
-          <p>阶梯 Nim 及其树上推广、Anti-Nim (SJ 定理)、Take-and-Break 分裂模型（HNOI2007）、策略窃取与偏序集 Chomp!。</p>
-          <a class="card-action" href="#sg-algebra">进入专题 →</a>
-        </article>
-        <article class="topic-card">
-          <h3>2. Wythoff / Beatty / Fibonacci</h3>
-          <p>Zeckendorf 唯一分解与 Fibonacci Nim、Rayleigh 定理与 Beatty 互补划分、$k$-Wythoff 推广与构造。</p>
-          <a class="card-action" href="#classic-models">进入专题 →</a>
-        </article>
-        <article class="topic-card">
-          <h3>3. 二分图与多重路径博弈</h3>
-          <p>经典二分图博弈充要条件（最大匹配必经点）与 <code>maspypy::graph_path_game</code> 多重容量最大流残余网络模型。</p>
-          <a class="card-action" href="#bipartite-path">进入专题 →</a>
-        </article>
-        <article class="topic-card">
-          <h3>4. 翻硬币与 Nimber 域 $\\mathbb{F}_{2^{64}}$</h3>
-          <p>Tartan 定理与 Turning Corners、费马 $2$-幂 $F_n = 2^{2^n}$ 性质、$O(1)$ Nim 积、Nimber 离散对数与 $x^2+x=a$。</p>
-          <a class="card-action" href="#nimber-field">进入专题 →</a>
-        </article>
-        <article class="topic-card">
-          <h3>5. Green Hackenbush 缩环</h3>
-          <p>Colon 原则（树上删边）与 <strong>Fusion 原则</strong>（一般有向/无向含环图用 Tarjan 边双缩点化简）。</p>
-          <a class="card-action" href="#green-hackenbush">进入专题 →</a>
-        </article>
-        <article class="topic-card">
-          <h3>6. 超现实数与不平等博弈</h3>
-          <p>Conway $\\{G^L \\mid G^R\\}$、Simplicity Rule、<code>DyadicRational</code>、<code>NumberAndStar</code>、Switches 温度与 $\\omega$ 序数。</p>
-          <a class="card-action" href="#surreal-partizan">进入专题 →</a>
-        </article>
-        <article class="topic-card">
-          <h3>7. 专题：猫鼠追逐与有环图</h3>
-          <p>状态乘积图 $(m,c,t)$、三色逆推与平局环收敛、胜者最短/败者最长步数、带权 Min-Max Dijkstra 与 Cops &amp; Robbers。</p>
-          <a class="card-action" href="#cat-and-mouse">进入专题 →</a>
-        </article>
-        <article class="topic-card">
-          <h3>8. 零和矩阵与非零和博弈</h3>
-          <p>Von Neumann Minimax 与对偶单纯形法、有环随机期望消元、Kuhn 树非零和及去博弈化构造。</p>
-          <a class="card-action" href="#zero-sum-lp">进入专题 →</a>
-        </article>
-        <article class="topic-card">
-          <h3>9. Moore Nimₖ、Welter 与点格棋</h3>
-          <p>一次动 k 堆的 (k+1) 进制平衡、跳子配对定理、Double-Cross 控制权与一般 Misère。</p>
-          <a class="card-action" href="#moore-welter-misere">进入专题 →</a>
-        </article>
-        <article class="topic-card">
-          <h3>10. Nimber 对数、FWT 计数与构造</h3>
-          <p>Pohlig–Hellman 离散对数、SG 周期探测、FWT 方案计数，以及对称模仿/自适应交互对抗。</p>
-          <a class="card-action" href="#algebraic-counting">进入专题 →</a>
-        </article>
-        <article class="topic-card">
-          <h3>21. 交互式博弈实验室 (Lab 1–6)</h3>
-          <p>猫鼠逆推、Nimber F₂₆₄、Hackenbush 交互树、Moore Nimₖ、Nash/Core 计算器与人机最优 AI 对弈。</p>
-          <a class="card-action" href="#interactive-lab">打开实验室 →</a>
-        </article>
-        <article class="topic-card">
-          <h3>13–14. 热图冷却 · 原子权 · Smith 有环与商结构</h3>
-          <p>Partizan 正则化简、Thermostrat、Heating/Cooling、All-Small 原子权；Octal 算术周期、Smith $\\infty(S)$ 与 Nimstring。</p>
-          <a class="card-action" href="#thermography-canonical">进入完全体 CGT →</a>
-        </article>
-        <article class="topic-card">
-          <h3>15–16. Ferguson 完全体与 <em>Winning Ways</em> 谜题</h3>
-          <p>原对偶策略 $(p^*,q^*)$、Kuhn 行为策略、Shapley 随机收缩；Nash 支持集枚举、Core / Shapley / Nucleolus、Shannon 双树与 Pagoda。</p>
-          <a class="card-action" href="#ferguson-zero-sum-complete">进入完全体矩阵/联盟 →</a>
-        </article>
-        <article class="topic-card">
-          <h3>17. CF / AtCoder / 洛谷实战大满贯</h3>
-          <p>Every-SG、CF455B、01-Trie 全局异或 MEX、AGC048D、P3210 消峰、P4363 轮廓线、Mousetrap 堵边与 P2490 数位 DP。</p>
-          <a class="card-action" href="#cp-contest-advanced">进入竞赛专题 →</a>
-        </article>
-        <article class="topic-card">
-          <h3>18–19. 序列 LP · Lemke–Howson · 混合博弈全书</h3>
-          <p>Sequence Form 序列型 LP、Everett 无贴现递归、连续扑克、BRG Hackenbush、过热算子、Col/Snort、Tartan 翻币与 Sidling。</p>
-          <a class="card-action" href="#sequence-lemke-everett">进入终极 DLC →</a>
-        </article>
-        <article class="topic-card">
-          <h3>20 · 21. DP 套博弈 · 万级树 Hackenbush · 超限括号串</h3>
-          <p>博弈状态自动机、Maker–Breaker 势能、<code>DyadicSparseVal</code> 万级蓝红树归并、<code>u(v)w</code> 三阶超限值、Cutcake 与纸带双格 Col。</p>
-          <a class="card-action" href="#du-surreal-trees-cutcake">进入 21 章扩展 →</a>
-        </article>
-        <article class="topic-card">
-          <h3>22–23. 决斗 / 相关均衡 / 谎言 / 多警察追逃收官</h3>
-          <p>Ferguson 有声静默决斗、Blotto、CE 相关均衡、议价与 Penney 领数；补图 DAG 线性 SG、CF1149E、GDOI2022、Spencer 谎言二分与 k-Cops。</p>
-          <a class="card-action" href="#cp-omnibus-complement-ulam">进入 Omnibus 终章 →</a>
-        </article>
-        <article class="topic-card">
-          <h3>24. ONAG 复合微小数 · WW3 · Ferguson 终局</h3>
-          <p>Steinhaus Remoteness / Suspense、Tiny +_x 非阿基米德序；Mock Turtles、Acrostic Twins、Fox &amp; Geese、Magic 15、Lewthwaite、TU/NTU λ-Transfer 与 All-In 扑克终局。</p>
-          <a class="card-action" href="#onag-ww-ferguson-epilogue">阅读补遗终章 →</a>
-        </article>
-        <article class="topic-card">
-          <h3>25 · 26 · 27. 7 大交互沙盒 · 79 题全代码 · 28 头文件</h3>
-          <p>七个浏览器实时交互实验室（含 Penney / Ulam / k-Cops）、79/79 全覆盖源码弹窗真题矩阵，以及全部 28 个 C++20 模板文件与 zip 下载。</p>
-          <a class="card-action" href="#problem-index">浏览真题与模板 →</a>
-        </article>
+      <div class="catalog-layout">
+        <aside class="catalog-aside" aria-label="专题分类筛选">
+          <h3>知识分类</h3>
+          <button type="button" class="active" data-cat="-1">全部专题<span>24</span></button>
+          <button type="button" class="cat-btn" data-cat="0">I. ICG 与代数不变量<span>8</span></button>
+          <button type="button" class="cat-btn" data-cat="1">II. 猫鼠与有环追逃<span>1</span></button>
+          <button type="button" class="cat-btn" data-cat="2">III. 超现实与不平等<span>4</span></button>
+          <button type="button" class="cat-btn" data-cat="3">IV. 零和 · 均衡与合作<span>6</span></button>
+          <button type="button" class="cat-btn" data-cat="4">V. 竞赛实战与终章<span>5</span></button>
+          <hr>
+          <h3>实战与代码</h3>
+          <a class="aside-link" href="#interactive-lab">交互式实验室 (7)<span>25</span></a>
+          <a class="aside-link" href="#problem-index">高阶真题矩阵 (79)<span>26</span></a>
+          <a class="aside-link" href="#cpp-library">C++20 模板库 (28)<span>27</span></a>
+        </aside>
+
+        <div class="catalog-main">
+          <div class="catalog-filters">
+            <label class="cat-search-box">
+              <span aria-hidden="true">⌕</span>
+              <input type="search" id="cat-search" aria-label="过滤专题" placeholder="搜索专题、定理、模板或题号…" autocomplete="off">
+            </label>
+            <label class="cat-select-box">
+              <select id="cat-tier" aria-label="按进阶层级筛选">
+                <option value="0">全部层级</option>
+                <option value="1">基础核心</option>
+                <option value="2">中高阶进阶</option>
+                <option value="3">原著 / 前沿完全体</option>
+              </select>
+            </label>
+          </div>
+
+          <div id="cat-results">
+            ${[
+              {
+                title: "I. 公平组合游戏 · Nimber 域与 SG 代数",
+                items: [
+                  ["sg-algebra", "01. 公平组合游戏与 SG 代数进阶", "take_break_sg.hpp", "SG / Anti-Nim / Octal", 1, "基础核心"],
+                  ["classic-models", "02. Wythoff、Beatty 序列与 Fibonacci Nim", "wythoff_fibonacci.hpp", "O(1) / O(log N)", 1, "基础核心"],
+                  ["bipartite-path", "03. 二分图博弈与多重路径博弈", "graph_path_game.hpp", "Dinic O(M√N)", 2, "中高阶"],
+                  ["nimber-field", "04. 翻硬币游戏与 Nimber 域 F(2^64)", "nimber.hpp", "O(1) Nim 积", 2, "中高阶"],
+                  ["green-hackenbush", "05. 删边博弈：Green Hackenbush 与缩环", "green_hackenbush.hpp", "Fusion O(V+E)", 2, "中高阶"],
+                  ["moore-welter-misere", "09. Moore Nim_k、Welter、点格棋与一般 Misère", "moore_nim.hpp", "(k+1) 进制", 2, "中高阶"],
+                  ["algebraic-counting", "10. Nimber 离散对数、SG 周期与 FWT 计数", "nimber_log.hpp", "BSGS + FWT", 2, "中高阶"],
+                  ["smith-octal-nimstring", "14. 广义无偏：Smith 有环、八进制与 Misère 商", "misere_loopy_octal.hpp", "Smith / 商幺半群", 3, "原著拓展"]
+                ]
+              },
+              {
+                title: "II. 猫鼠追逐与有环图逆推专题",
+                items: [
+                  ["cat-and-mouse", "07. 专题：猫鼠追逐与有环图逆推 (Cat & Mouse)", "cat_mouse_game.hpp", "O(NM) 三色 BFS", 2, "中高阶"]
+                ]
+              },
+              {
+                title: "III. 不平等博弈与超现实数",
+                items: [
+                  ["surreal-partizan", "06. 不平等博弈与超现实数 (Partizan & Surreal)", "partizan_solver.hpp", "O(1) Dyadic", 2, "中高阶"],
+                  ["thermography-canonical", "13. 热图、降温与原子权：Partizan 正则全书", "partizan_thermograph.hpp", "Thermostrat", 3, "原著拓展"],
+                  ["mixed-hackenbush-tartan-loopy", "19. 混合 Hackenbush、过热算子、Tartan 与 Sidling", "loopy_partizan_tartan_hackenbush.hpp", "BRG / d 维积", 3, "原著拓展"],
+                  ["du-surreal-trees-cutcake", "21. 万级树上超现实数、超限括号串、Cutcake 与 Col", "surreal_tree_duels_bargaining.hpp", "O(N log^2 N)", 3, "原著拓展"]
+                ]
+              },
+              {
+                title: "IV. 零和 · 一般和 · 合作理论与随机博弈",
+                items: [
+                  ["zero-sum-lp", "08. 零和矩阵博弈、混合策略与线性规划", "matrix_game_simplex.hpp", "Dual Simplex", 2, "中高阶"],
+                  ["stochastic-nonzerosum", "11. 随机期望博弈、非零和双矩阵与树形对抗 DP", "stochastic_game.hpp", "O(N^3) Gauss", 2, "中高阶"],
+                  ["ferguson-zero-sum-complete", "15. 完全矩阵、行为策略与随机递归博弈 (Ferguson II)", "zero_sum_complete.hpp", "Kuhn / Shapley", 3, "原著拓展"],
+                  ["nash-coalitional-solitaire", "16. 一般和均衡、寡头、Core / Shapley 与谜题", "general_sum_coalitional.hpp", "O(n2^n) / DLX", 3, "原著拓展"],
+                  ["sequence-lemke-everett", "18. 序列型 LP、Lemke–Howson、Everett 递归与扑克", "sequence_lemke_recursive.hpp", "Sequence LP", 3, "原著拓展"],
+                  ["ferguson-duels-bargaining-penney", "22. Timing 决斗、Blotto、CE 相关均衡、议价与 Penney", "surreal_tree_duels_bargaining.hpp", "决斗 / 领数", 3, "原著拓展"]
+                ]
+              },
+              {
+                title: "V. 竞赛实战模型 · 原著补遗终章",
+                items: [
+                  ["constructive-modeling", "12. 去博弈化构造：对称模仿、不变量与交互对抗", "cp_matrix_solutions.hpp", "构造 / 不变量", 1, "基础核心"],
+                  ["cp-contest-advanced", "17. CF / AtCoder / 洛谷竞赛高阶实战模型全录", "cp_advanced_games.hpp", "Trie / 轮廓线", 2, "中高阶"],
+                  ["cp-ultimate-dp-positional", "20. DP 套博弈计数、Maker–Breaker 势能与数据结构 Nim", "cp_ultimate_ext.hpp", "DFA / SegTree", 3, "原著拓展"],
+                  ["cp-omnibus-complement-ulam", "23. 补图 DAG、层级 XOR、Nimber 消元与 Spencer 谎言 / k-Cops", "cp_omnibus_algebra_search.hpp", "O(N+M) / BFS", 3, "原著拓展"],
+                  ["onag-ww-ferguson-epilogue", "24. ONAG 复合微小数 · WW3 硬币棋盘 · Ferguson 终局", "onag_ww_ferguson_epilogue.hpp", "Remoteness / NTU", 3, "原著拓展"]
+                ]
+              }
+            ].map((grp, gi) => `
+              <section class="cat-group" data-group="${gi}">
+                <h2>${grp.title} <small>${grp.items.length}</small></h2>
+                <div class="rows">
+                  ${grp.items.map(([id, label, file, time, tier, tierText]) => `
+                    <a class="cat-row" href="#${id}" data-group="${gi}" data-tier="${tier}">
+                      <b>${label}</b>
+                      <code>${file}</code>
+                      <span class="cat-time">${time}</span>
+                      <span class="tier-pill l${tier}">${tierText}</span>
+                    </a>
+                  `).join("")}
+                </div>
+              </section>
+            `).join("")}
+            <div class="cat-empty" id="cat-empty" hidden>未找到匹配的博弈专题，请调整分类或清空搜索词。</div>
+          </div>
+        </div>
       </div>
 
-      <h2>博弈问题分类决策树（完全体全景速查）</h2>
+      <article class="reading-sheet catalog-ref-sheet">
+        <h2>全景知识谱系与规则决策树</h2>
+        <p>
+          在信息学竞赛（OI / ICPC / AtCoder / Codeforces）中，高阶博弈区分度体现在对<strong>代数结构</strong>（$\\mathbb{F}_{2^{64}}$、超现实数）、<strong>图论对偶</strong>（匹配必经点、残余网络、有环图三色逆推）与<strong>经典博弈理论</strong>（ONAG、Winning Ways、Ferguson Part I–IV）的贯通把握。
+        </p>
+        ${DIAGRAMS.overviewTaxonomy()}
+        <details class="ref-sources-details">
+          <summary>体系参考来源与文献谱系（OI Wiki · maspypy · hitonanode · 原著教材）</summary>
+          <ul>
+            <li><strong>OI Wiki &amp; 洛谷高阶专栏</strong>：公平组合游戏、SG 函数、阶梯 Nim、Anti-Nim (SJ 定理)、树上删边博弈。</li>
+            <li><strong>maspypy/library</strong>：<code>game/graph_game.hpp</code>（一般有向图逆推）、<code>game/graph_path_game.hpp</code>（多重访问二分图路径）、<code>game/solve_partizan_game.hpp</code>（$a + *b$ 不平等博弈）、<code>nt/nimber/</code>（$64$-bit Nimber 域与离散对数）。</li>
+            <li><strong>hitonanode/cplib-cpp</strong>：<code>number/nimber.hpp</code>（$8$-bit 拆分 $O(1)$ Nim 积）、<code>number/dyadic_rational.hpp</code>（二进有理数 $\\{l \\mid r\\}$）。</li>
+            <li><strong>经典教材与集训队论文</strong>：Conway《On Numbers and Games》、Berlekamp-Conway-Guy《Winning Ways Vol.1–4》、Thomas S. Ferguson《Game Theory》（Part I–IV）、杜瑜皓《OI 中的超现实数和不平等博弈问题》。</li>
+          </ul>
+        </details>
+      <div class="table-wrap">
       <table>
         <caption>表 0.1：按游戏规则特征快速定位算法模型与模板头文件</caption>
         <thead>
@@ -232,6 +242,8 @@ export const ICG_CHAPTERS = [
           </tr>
         </tbody>
       </table>
+      </div>
+      </article>
     `
   },
 
