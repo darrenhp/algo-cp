@@ -10,6 +10,6 @@ int main() {
         for (int k = 0; k <= n; ++k) std::cout << (k ? " " : "") << row[k];
         std::cout << std::endl;
     };
-    print(Sequences<>::binomial(a, true, true));
+    print(Sequences<>::upper_inverse(a));
     print(Sequences<>::at_least(a));
 }

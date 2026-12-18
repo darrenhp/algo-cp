@@ -28,18 +28,28 @@ template <class M = mint> struct NTT {
             j ^= b;
             if (i < j) std::swap(a[i], a[j]);
         }
+        // Stage h uses roots[h+j] = omega_(2h)^j. Inversion uses the
+        // same forward transform, with frequency indices negated.
+        static thread_local V roots{0,1};
+        while (int(roots.size()) < n) {
+            int h = int(roots.size());
+            M w = M::primitive_root().pow((M::mod()-1)/(2*h));
+            roots.resize(2*h);
+            for (int j = h; j < 2*h; j += 2) {
+                roots[j] = roots[j/2];
+                roots[j+1] = roots[j/2]*w;
+            }
+        }
         for (int h = 1; h < n; h *= 2) {
-            M w = M::primitive_root().pow((M::mod() - 1) / (2 * h));
-            if (inverse) w = w.inv();
             for (int i = 0; i < n; i += 2 * h) {
-                M t = 1;
-                for (int j = i; j < i + h; ++j, t *= w) {
-                    M x = a[j], y = t * a[j + h];
+                for (int j = i; j < i + h; ++j) {
+                    M x = a[j], y = roots[h+j-i] * a[j + h];
                     a[j] = x + y; a[j + h] = x - y;
                 }
             }
         }
         if (inverse) {
+            std::reverse(a.begin()+1,a.end());
             M scale = M(n).inv();
             for (M &x : a) x *= scale;
         }
@@ -70,8 +80,14 @@ template <class M = mint> struct NTT {
             return V(c.begin(),c.end());
         }
         a.resize(n); b.resize(n);
-        transform(a); transform(b);
-        for (int i = 0; i < n; ++i) a[i] *= b[i];
+        if (a == b) {
+            V().swap(b);
+            transform(a);
+            for (M &x : a) x *= x;
+        } else {
+            transform(a); transform(b);
+            for (int i = 0; i < n; ++i) a[i] *= b[i];
+        }
         transform(a, true);
         a.resize(len);
         return a;

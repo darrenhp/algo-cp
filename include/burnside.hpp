@@ -60,5 +60,24 @@ template <class M = mint> struct Burnside {
         dfs(dfs,n,1,0,1,0);
         return r;
     }
+    // Rotations only, prescribed counts for distinguishable colors.
+    static M inventory(const std::vector<int> &counts) {
+        int n = 0;
+        for (int c : counts) {
+            assert(c >= 0 && c < M::mod()-n);
+            n += c;
+        }
+        if (!n) return 1;
+        M ans = 0;
+        for (auto [d,phi] : rotations(n)) {
+            M t = M::fac(n/d);
+            for (int c : counts) {
+                if (c%d) { t = 0; break; }
+                t *= M::ifac(c/d);
+            }
+            ans += t*phi;
+        }
+        return ans/n;
+    }
 };
 } // namespace comb

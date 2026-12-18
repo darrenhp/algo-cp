@@ -1,5 +1,5 @@
 #pragma once
-#include "modint.hpp"
+#include "dp.hpp"
 
 namespace comb {
 template <class M = mint> struct Counting {
@@ -132,6 +132,49 @@ template <class M = mint> struct Counting {
         if (!k) return 1;
         long long limit = n-1LL*(gap-1)*(k-1);
         return limit < k ? M(0) : M::C(int(limit),k);
+    }
+    // Prime modulus. Remove fixed variables before comparing work estimates.
+    static M ranges_auto(long long s, const std::vector<int> &lo, const std::vector<int> &hi) {
+        if (lo.size() != hi.size()) throw std::invalid_argument("ranges: size mismatch");
+        std::vector<long long> caps;
+        long long l = 0, h = 0;
+        for (std::size_t i = 0; i < lo.size(); ++i) {
+            if (lo[i] > hi[i]) return 0;
+            l += lo[i];
+            h += hi[i];
+            if (lo[i] != hi[i]) caps.push_back(1LL*hi[i]-lo[i]);
+        }
+        if (s < l || s > h) return 0;
+        long long d = std::min(s-l,h-s);
+        int n = int(caps.size());
+        if (d == 0 || n == 1) return 1;
+        if (n < M::mod()) {
+            auto mm = std::minmax_element(caps.begin(),caps.end());
+            if (*mm.first >= d) return M::C_large(d+n-1,n-1);
+            if (*mm.first == *mm.second) {
+                M r = 0;
+                long long w = caps[0]+1;
+                for (int j = 0; j <= d/w; ++j) {
+                    long long u = d-j*w+n-1;
+                    M t = M::C(n,j)*(u < std::min(2000000,M::mod()) ? M::C(int(u),n-1) : M::C_large(u,n-1));
+                    r += j%2 ? -t : t;
+                }
+                return r;
+            }
+            if (n < 31 && (1LL<<n) <= d) return ranges_large(d,caps);
+        }
+        return DP<M>::ranges(s,lo,hi);
+    }
+    // Raney numbers, with p-ary trees and r ordered roots.
+    static M raney(int n, int p, int r = 1) {
+        assert(n >= 0 && p >= 1 && r >= 1 && 1LL*p*n+r < M::mod());
+        return M::C(p*n+r,n)*r/(p*n+r);
+    }
+    // Sum of all subarray sums.
+    static M interval_sum(const std::vector<M> &a) {
+        M ans = 0;
+        for (int i = 0; i < int(a.size()); ++i) ans += a[i]*(i+1)*(int(a.size())-i);
+        return ans;
     }
 };
 } // namespace comb

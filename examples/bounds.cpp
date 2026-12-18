@@ -1,4 +1,4 @@
-#include "dp.hpp"
+#include "counting.hpp"
 using namespace comb;
 
 int main() {
@@ -8,5 +8,5 @@ int main() {
     std::vector<int> lo(n), hi(n);
     for (int &x : lo) std::cin >> x;
     for (int &x : hi) std::cin >> x;
-    std::cout << DP<>::ranges(s, lo, hi) << std::endl;
+    std::cout << Counting<>::ranges_auto(s, lo, hi) << std::endl;
 }

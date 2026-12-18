@@ -92,6 +92,34 @@ template <class M = mint> struct Sets {
         }
         return r;
     }
+    // Store only ranks 0..popcount(mask) in the two zeta tables.
+    static V subset_compact(const V &a, const V &b) {
+        if (a.size() != b.size()) throw std::invalid_argument("Sets: size mismatch");
+        int k = bits(a.size()), n = int(a.size());
+        std::vector<std::size_t> off(n+1);
+        for (int s = 0; s < n; ++s) off[s+1] = off[s]+1+__builtin_popcount(s);
+        V x(off[n]), y(off[n]), z(n), ans(n);
+        for (int s = 0; s < n; ++s) {
+            x[off[s+1]-1] = a[s];
+            y[off[s+1]-1] = b[s];
+        }
+        for (int h = 1; h < n; h *= 2)
+            for (int s = 0; s < n; ++s) if (s&h) {
+                auto i = off[s], j = off[s-h];
+                for (; j < off[s-h+1]; ++i, ++j) x[i] += x[j], y[i] += y[j];
+            }
+        for (int d = 0; d <= k; ++d) {
+            for (int s = 0; s < n; ++s) {
+                int m = __builtin_popcount(s);
+                z[s] = 0;
+                for (int j = std::max(0,d-m); j <= std::min(d,m); ++j)
+                    z[s] += x[off[s]+j]*y[off[s]+d-j];
+            }
+            subset_mobius(z);
+            for (int s = 0; s < n; ++s) if (__builtin_popcount(s)==d) ans[s] = z[s];
+        }
+        return ans;
+    }
     // Split by highest bit: exp(a + t*b) = exp(a) * (1+t*b), t^2=0.
     static V exp(const V &a) {
         bits(a.size());

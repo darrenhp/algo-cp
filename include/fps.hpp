@@ -28,7 +28,15 @@ template <class M = mint> struct FPS : std::vector<M> {
         for (int i = 0; i < b.len(); ++i) a[i] -= b[i];
         return a;
     }
-    friend FPS operator*(const FPS &a, const FPS &b) { return NTT<M>::multiply(a, b); }
+    friend FPS operator*(FPS a, FPS b) { return NTT<M>::multiply(std::move(a), std::move(b)); }
+    FPS mul_pre(const FPS &b, int n) const {
+        assert(n >= 0);
+        if (!n) return {};
+        V r = NTT<M>::multiply(V(this->begin(),this->begin()+std::min(n,len())),
+                               V(b.begin(),b.begin()+std::min(n,b.len())));
+        r.resize(n);
+        return FPS(std::move(r));
+    }
     friend FPS operator*(FPS a, M c) { for (M &x : a) x *= c; return a; }
     FPS diff() const {
         FPS r(std::max(0, len() - 1));
@@ -46,21 +54,21 @@ template <class M = mint> struct FPS : std::vector<M> {
         FPS g{(*this)[0].inv()};
         while (g.len() < n) {
             int m = std::min(n, 2 * g.len());
-            g = (g * (FPS{2} - (pre(m) * g).pre(m))).pre(m);
+            g = g.mul_pre(FPS{2} - mul_pre(g,m),m);
         }
         return g.pre(n);
     }
     FPS log(int n) const {
         assert(at_or_zero(0) == 1);
         if (!n) return {};
-        return (pre(n).diff() * inv(n)).pre(n - 1).integral();
+        return pre(n).diff().mul_pre(inv(n-1),n-1).integral();
     }
     FPS exp(int n) const {
         assert(!at_or_zero(0));
         FPS g{1};
         while (g.len() < n) {
             int m = std::min(n, 2 * g.len());
-            g = (g * (FPS{1} + pre(m) - g.log(m))).pre(m);
+            g = g.mul_pre(FPS{1} + pre(m) - g.log(m),m);
         }
         return g.pre(n);
     }

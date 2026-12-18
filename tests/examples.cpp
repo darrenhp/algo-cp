@@ -1,6 +1,7 @@
 #include "../snippets/arithmetic.hpp"
 #include "../snippets/burnside.hpp"
 #include "../snippets/classic.hpp"
+#include "../snippets/coefficients.hpp"
 #include "../snippets/composition.hpp"
 #include "../snippets/convolution.hpp"
 #include "../snippets/counting.hpp"
@@ -21,9 +22,11 @@
 #include "../snippets/prime_power.hpp"
 #include "../snippets/probability.hpp"
 #include "../snippets/recurrence.hpp"
+#include "../snippets/runtime_mod.hpp"
 #include "../snippets/sequences.hpp"
 #include "../snippets/series.hpp"
 #include "../snippets/sets.hpp"
+#include "../snippets/structures.hpp"
 #include "../snippets/trees.hpp"
 using namespace comb;
 int main(){
@@ -139,7 +142,7 @@ int main(){
     assert(([] { BinomialMod b(72); return b.C(10,4)==66 && b.C(1000000000000000000LL,1)==64; }()));
     assert((Arithmetic::lattice<int>({0,1,1,1},{0,1,1,1},true) == std::vector<int>({0,7,1,1})));
     assert((Arithmetic::lattice<int>({0,1,1,1},{0,1,1,1},false) == std::vector<int>({0,1,3,3})));
-    assert((Sequences<>::binomial({1,1,1,1}) == Poly({1,2,4,8})));
+    assert((Sequences<>::binomial_transform({1,1,1,1}) == Poly({1,2,4,8})));
     assert((Sequences<>::at_least({24,24,12,4,1}) == Poly({24,15,7,1,1})));
     assert((DP<>::distinct({1,2,1}) == 6));
     assert((Sequences<>::subset_sum({0,1,1,2},4) == Poly({2,4,4,4,2})));
@@ -153,4 +156,36 @@ int main(){
     assert((Sets<>::project({0,1,1,1},{0,0,0,1},4)==Sets<>::V({0,1,2,0})));
     assert((DP<>::ranges(2999999998LL,{0,0,0},{1000000000,1000000000,1000000000}) == 6));
     assert((DP<>::inequalities("<><") == 5));
+    assert((Counting<>::interval_sum({1,2,3}) == 20));
+    assert((mint::falling(4,2)*mint(2).pow(2) == 48));
+    assert((mint::batch_inv({2,3})[1]*3==1 && mint::binomial_range(5,2,6)==std::vector<mint>({10,10,5,1,0})));
+    assert((Counting<>::ranges_auto(6,{1,0,2},{3,2,4})==7));
+    assert((Structures<>::hits({3,2,4})==1));
+    assert((Structures<>::records(3,2,2)==2));
+    assert((Structures<>::separated({2,2,1})==12));
+    assert((Coefficients<>::increasing_runs({0,1,1},3)[3]==5));
+    assert((Structures<>::cluster(4,2,"00")[4]==8));
+    assert((Sets<>::subset_compact({1,1,1,1},{1,1,1,1})[3]==4));
+    assert((Structures<>::runs(3,2,{1,2})[3]==6));
+    assert((Counting<>::raney(2,3,2)==7));
+    assert((Structures<>::dyck(Structures<>::parents("(()())"))=="(()())"));
+    assert((Paths<>::corridor(2,{0,0,0},{0,1,2})==2));
+    assert(((RuntimeMod<1>::set_mod(12),RuntimeMod<1>(5).pow(-1)==5 && !RuntimeMod<1>(6).try_inv())));
+    assert((mint::generalized(-2,3)/mint::generalized(-3,3)==mint(2)/5));
+    assert((mint(5).pow(2)==mint(3).pow(2)+2*mint(2)*2+mint(2)*4));
+    assert((mint::generalized(4,2)+mint(2)*mint::generalized(2,1)+mint::generalized(5,1)==mint::C(6,2)));
+    assert((Classic<>::eulerian(3)[1]*mint::C(3,3)+mint::C(4,3)==8));
+    assert((Burnside<>::inventory({2,2,2})==16));
+    assert((Structures<>::rooted(5)[5]==9));
+    assert((Structures<>::unrooted(6)[6]==6));
+    assert((Paths<>::lgv({{0,0},{1,0}},{{1,1},{2,1}})==1));
+    assert((Coefficients<>::cycle({0,1},5)[4]*mint::fac(4)==6));
+    assert((Coefficients<>::riordan({1,1,1,1,1},{0,1,1,1,1},4,2)==6));
+    assert((Coefficients<>::diagonal({{1,-1},{-1}},4)[4]==70));
+    assert((Coefficients<>::macmahon({{1,2},{3,4}},{1,1})==10));
+    assert((Coefficients<>::good({1,1},{1,1},3,2,1,0)==1));
+    assert((Poly({1,2,3}).mul_pre({1,2,3},3)==Poly({1,4,10})));
+    assert((Probability<>::exit_moments({{mint(1)/2}},2)[2][0]==6));
+    assert((Structures<>::occurrence(3,2,"00",true)==std::vector<mint>({5,1,2,0})));
+    assert((Trees<>::pencil({{1,0},{0,2}},{{1,0},{0,0}})==std::vector<mint>({2,2,0})));
 }

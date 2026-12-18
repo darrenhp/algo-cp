@@ -50,6 +50,10 @@ template <class M = mint> struct Sequences {
         for (int i = 0; i < n; ++i) c[i] *= M::fac(i);
         return c;
     }
+    static F binomial_transform(F a) { return binomial(std::move(a)); }
+    static F binomial_inverse(F a) { return binomial(std::move(a),true); }
+    static F upper_transform(F a) { return binomial(std::move(a),false,true); }
+    static F upper_inverse(F a) { return binomial(std::move(a),true,true); }
     // Product of (1+x^w) for indexed items. Zero weights contribute a factor 2.
     static F subset_sum(const std::vector<int> &weights, int limit) {
         assert(0 <= limit && limit < M::mod());
@@ -69,7 +73,7 @@ template <class M = mint> struct Sequences {
     }
     // All k: sum_{j>=k} (-1)^(j-k) C(j-1,k-1) a[j], with a[0] = universe size.
     static F at_least(F a) {
-        F r = binomial(a,true,true);
+        F r = upper_inverse(std::move(a));
         for (int i = r.len()-2; i >= 0; --i) r[i] += r[i+1];
         return r;
     }

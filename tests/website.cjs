@@ -14,7 +14,7 @@ async function check(browser) {
     await page.waitForSelector('.rows')
     const routes = await page.evaluate(() => [
         ...data.topics.map(t => t.id), 'guide', 'roadmap', 'model',
-        ...data.models.map((_,i) => 'model-' + i), 'practice', 'transforms', 'fixed-lab', 'set-lab', 'experiment'
+        ...data.models.map((_,i) => 'model-' + i), 'decide', ...data.decisions.map((_,i) => 'decide-' + i), 'practice', 'transforms', 'fixed-lab', 'set-lab', 'experiment'
     ])
     for (const id of routes) {
         await page.evaluate(id => {
@@ -81,6 +81,11 @@ async function check(browser) {
     assert.equal(await page.locator('.task').count(),await page.evaluate(()=>data.problems.filter(p=>p.cases).length))
     await page.selectOption('#platform','cf')
     assert(await page.locator('.task').count() > 0)
+    await page.click('nav a[href="#model"]')
+    await page.click('.tabs a[href="#decide"]')
+    await page.fill('[aria-label="搜索决策索引"]','禁位排列')
+    await page.locator('.direction a[href="#rook"]').first().click()
+    await page.waitForSelector('[data-copy="structures"]')
     await page.click('nav a[href="#model"]')
     await page.fill('[aria-label="搜索建模案例"]','技能')
     await page.selectOption('[aria-label="按思考方法筛选"]','集合与覆盖')

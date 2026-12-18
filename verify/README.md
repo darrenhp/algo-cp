@@ -29,8 +29,9 @@
 | [Log Of Set Power Series](https://judge.yosupo.jp/problem/log_of_set_power_series) | Sets::log | 12 |
 | [Polynomial Composite Set Power Series](https://judge.yosupo.jp/problem/polynomial_composite_set_power_series) | Sets::compose | 18 |
 | [Power Projection Of Set Power Series](https://judge.yosupo.jp/problem/power_projection_of_set_power_series) | Sets::project | 30 |
+| [Characteristic Polynomial](https://judge.yosupo.jp/problem/characteristic_polynomial) | Trees::pencil | 28 |
 
-合计 24 题、568 组。记录只说明本地输出与参考解一致，未向 OJ 提交。单个数据文件的本地超时设为 60 秒，没有模拟线上时间和内存限制。
+合计 25 题、596 组。记录只说明本地输出与参考解一致，未向 OJ 提交。单个数据文件的本地超时设为 60 秒，没有模拟线上时间和内存限制。
 
 ## 复现
 

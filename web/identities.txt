@@ -27,3 +27,8 @@
 按实际满足数标记条件|upper-binomial|A_j=\sum_{t\ge j}\binom tj B_t\iff A(x)=B(1+x)|整行反演只要向负方向平移 1，再做后缀和就得到普通至少数。若只求一个下标则直接交错求和。
 任选部分位置放结构|lower-binomial|b_i=\sum_{j=0}^i\binom ij a_j\iff B_{\rm EGF}(x)=e^x A_{\rm EGF}(x)|这里的 i 是可用位置总数。按有标号的空位置集合拆分，逆变换乘 exp(−x)。
 同一模数下批量查询|runtime-binomial|\binom nk\bmod m=\operatorname{CRT}\left(\binom nk\bmod p_i^{e_i}\right)|多次询问共享素数幂表。先检查每个素数幂的大小。若有很大的素数因子且 k 很小，优先使用小下标乘积法处理该因子。
+上升阶乘比与交错和|chu|\sum_k(-1)^k\binom nk b^{\overline{k}}/c^{\overline{k}}=(c-b)^{\overline n}/c^{\overline n}|Chu–Vandermonde，分母不能为零。
+稳定排序与普通幂|worpitzky|x^n=\sum_d A(n,d)\binom{x+n-1-d}{n}|A(n,d) 表示 d 个下降位置的排列数。
+移位幂底一增一减|abel|\sum_k\binom nk x(x+kz)^{k-1}(y-kz)^{n-k}=(x+y)^n|k=0 的 x 因子连同负幂视为 1。
+上标反向线性平移|rothe|\sum_k\frac{a}{a+bk}\binom{a+bk}k\binom{c-bk}{n-k}=\binom{a+c}n|分母为零时用吸收恒等式处理，零次项单列。
+多叉树的有序森林|raney|[x^n]T^r=\frac{r}{pn+r}\binom{pn+r}n|T=1+xTᵖ，r 正，检查分母。

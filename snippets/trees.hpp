@@ -56,6 +56,27 @@ public:
         if (a != 1) return std::nullopt;
         return M(x);
     }
+    // One inversion of the total product. All entries must be units.
+    static std::vector<M> batch_inv(const std::vector<M> &a) {
+        std::vector<M> r(a.size());
+        M p = 1;
+        for (std::size_t i = 0; i < a.size(); ++i) r[i] = p, p *= a[i];
+        p = p.inv();
+        for (std::size_t i = a.size(); i--;) r[i] *= p, p *= a[i];
+        return r;
+    }
+    // C(n,l),...,C(n,r), including zero padding past n. Prime P, r < P.
+    static std::vector<M> binomial_range(ll n, int l, int r) {
+        if (l > r) return {};
+        assert(n >= 0 && l >= 0 && r < P);
+        std::vector<M> row(r-l+1);
+        if (l <= n) {
+            reserve(r);
+            row[0] = C_large(n,l);
+            for (int k = l; k < r && k < n; ++k) row[k+1-l] = row[k-l]*(n-k)/(k+1);
+        }
+        return row;
+    }
     M inv() const {
         if (v && v < int(f.size())) return f[v - 1] * g[v];
         return try_inv().value();
@@ -227,23 +248,79 @@ template <class M = mint> struct Trees {
         }
         return sum == int(d.size()) - 2 ? M::multinomial(d) : M(0);
     }
-    // Count by degree of the last vertex. Interpolate n evaluations at 0..n-1.
-    static std::vector<M> degree_distribution(int n, const std::vector<std::pair<int,int>> &edges) {
-        assert(n > 0 && n < M::mod());
-        std::vector<M> y(n), ans(n), basis{1};
-        for (int x = 0; x < n; ++x) {
-            Trees g(n);
-            for (auto [i,j] : edges) g.edge(i,j,(i == n-1 || j == n-1) ? x : 1);
-            y[x] = g.count();
-        }
+    // det(A+xB). Normalize the leading matrix one row at a time.
+    static std::vector<M> pencil(Matrix a, Matrix b) {
+        int n = int(a.size()), shift = 0;
+        assert(int(b.size()) == n);
+        M scale = 1;
         for (int i = 0; i < n; ++i) {
-            for (int j = 0; j <= i; ++j) ans[j] += basis[j]*y[i];
-            for (int j = n-1; j > i; --j) y[j] -= y[j-1];
-            basis.push_back(0);
-            for (int j = i+1; j >= 0; --j)
-                basis[j] = ((j ? basis[j-1] : M(0))-i*basis[j])/M(i+1);
+            for (;;) {
+                for (int j = 0; j < i; ++j) if (M t = b[i][j]) {
+                    for (int l = 0; l < n; ++l) {
+                        a[i][l] -= t*a[j][l];
+                        b[i][l] -= t*b[j][l];
+                    }
+                }
+                int col = i;
+                while (col < n && !b[i][col]) ++col;
+                if (col == n) {
+                    // Multiplying this constant row by x adds one known factor.
+                    if (++shift > n) return std::vector<M>(n+1);
+                    a[i].swap(b[i]);
+                    continue;
+                }
+                if (col != i) {
+                    scale = -scale;
+                    for (auto *m : {&a,&b})
+                        for (auto &row : *m) std::swap(row[i],row[col]);
+                }
+                scale *= b[i][i];
+                M inv = b[i][i].inv();
+                for (int j = 0; j < n; ++j) a[i][j] *= inv, b[i][j] *= inv;
+                break;
+            }
         }
-        return ans;
+        for (int i = n-1; i >= 0; --i)
+            for (int j = 0; j < i; ++j)
+                for (int l = 0; l < n; ++l) a[j][l] -= b[j][i]*a[i][l];
+        // Similarity reductions preserve det(xI+A). Zero below the subdiagonal.
+        for (int i = 1; i < n; ++i) {
+            int p = i;
+            while (p < n && !a[p][i-1]) ++p;
+            if (p == n) continue;
+            if (p != i) {
+                a[p].swap(a[i]);
+                for (auto &row : a) std::swap(row[p],row[i]);
+            }
+            M inv = a[i][i-1].inv();
+            for (int j = i+1; j < n; ++j) {
+                M t = a[j][i-1]*inv;
+                for (int l = i-1; l < n; ++l) a[j][l] -= t*a[i][l];
+                for (auto &row : a) row[i] += t*row[j];
+            }
+        }
+        // Expand the last column of each leading principal minor.
+        Matrix f(n+1);
+        f[0] = {scale};
+        for (int i = 0; i < n; ++i) {
+            f[i+1].resize(i+2);
+            for (int j = 0; j <= i; ++j) f[i+1][j+1] = f[i][j];
+            M prod = 1;
+            for (int j = i; j >= 0; --j) {
+                M t = prod*a[j][i];
+                for (int k = 0; k <= j; ++k) f[i+1][k] += t*f[j][k];
+                if (j) prod *= -a[j][j-1];
+            }
+        }
+        auto &r = f.back();
+        r.erase(r.begin(),r.begin()+shift);
+        r.resize(n+1);
+        return r;
+    }
+    static std::vector<M> degree_distribution(int n, const std::vector<std::pair<int,int>> &edges) {
+        Trees a(n), b(n);
+        for (auto [i,j] : edges) (i == n-1 || j == n-1 ? b : a).edge(i,j);
+        return pencil(std::move(a.minor),std::move(b.minor));
     }
 };
 } // namespace comb

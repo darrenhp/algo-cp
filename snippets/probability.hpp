@@ -1,5 +1,6 @@
 #ifndef CP_COMB_PROBABILITY_HPP
 #define CP_COMB_PROBABILITY_HPP
+#include <stdexcept>
 #ifndef CP_COMB_MODINT_HPP
 #define CP_COMB_MODINT_HPP
 #include <algorithm>
@@ -55,6 +56,27 @@ public:
         }
         if (a != 1) return std::nullopt;
         return M(x);
+    }
+    // One inversion of the total product. All entries must be units.
+    static std::vector<M> batch_inv(const std::vector<M> &a) {
+        std::vector<M> r(a.size());
+        M p = 1;
+        for (std::size_t i = 0; i < a.size(); ++i) r[i] = p, p *= a[i];
+        p = p.inv();
+        for (std::size_t i = a.size(); i--;) r[i] *= p, p *= a[i];
+        return r;
+    }
+    // C(n,l),...,C(n,r), including zero padding past n. Prime P, r < P.
+    static std::vector<M> binomial_range(ll n, int l, int r) {
+        if (l > r) return {};
+        assert(n >= 0 && l >= 0 && r < P);
+        std::vector<M> row(r-l+1);
+        if (l <= n) {
+            reserve(r);
+            row[0] = C_large(n,l);
+            for (int k = l; k < r && k < n; ++k) row[k+1-l] = row[k-l]*(n-k)/(k+1);
+        }
+        return row;
     }
     M inv() const {
         if (v && v < int(f.size())) return f[v - 1] * g[v];
@@ -227,6 +249,54 @@ template <class M = mint> struct Probability {
         M r = (1-p)/p;
         M hit = (1-r.pow(i))/(1-r.pow(n));
         return {hit,(n*hit-i)/(p+p-1)};
+    }
+    static M moment(const V &p, int k) {
+        assert(k >= 0);
+        M r = 0;
+        for (int i = 0; i < int(p.size()); ++i) r += p[i]*M(i).pow(k);
+        return r;
+    }
+    static M variance(const V &p) {
+        M m = mean(p);
+        return moment(p,2)-m*m;
+    }
+    // Q contains only transitions between transient states. Missing mass exits.
+    // Return E[T^k] for k=0..order. Invert I-Q once.
+    static std::vector<V> exit_moments(std::vector<V> q, int order) {
+        int n = int(q.size());
+        assert(order >= 0 && order < M::mod());
+        std::vector<V> inv(n,V(n)), f(order+1,V(n));
+        for (int i = 0; i < n; ++i) {
+            if (int(q[i].size()) != n) throw std::invalid_argument("expected square Q");
+            for (int j = 0; j < n; ++j) q[i][j] = M(i==j)-q[i][j];
+            inv[i][i] = f[0][i] = 1;
+        }
+        for (int i = 0; i < n; ++i) {
+            int p = i;
+            while (p < n && !q[p][i]) ++p;
+            if (p == n) throw std::domain_error("singular I-Q");
+            q[i].swap(q[p]); inv[i].swap(inv[p]);
+            M t = q[i][i].inv();
+            for (int j = 0; j < n; ++j) q[i][j] *= t, inv[i][j] *= t;
+            for (int j = 0; j < n; ++j) if (i != j) {
+                M v = q[j][i];
+                for (int l = 0; l < n; ++l) {
+                    q[j][l] -= v*q[i][l];
+                    inv[j][l] -= v*inv[i][l];
+                }
+            }
+        }
+        // Q f[k] = f[k] - rhs[k].
+        std::vector<V> rhs(order+1,V(n,1));
+        for (int k = 1; k <= order; ++k) {
+            for (int j = 1; j < k; ++j) {
+                M c = M::C(k,j);
+                for (int i = 0; i < n; ++i) rhs[k][i] += c*(f[j][i]-rhs[j][i]);
+            }
+            for (int i = 0; i < n; ++i)
+                for (int j = 0; j < n; ++j) f[k][i] += inv[i][j]*rhs[k][j];
+        }
+        return f;
     }
 };
 } // namespace comb

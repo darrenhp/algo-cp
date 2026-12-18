@@ -1,3 +1,4 @@
+#include "../include/trees.hpp"
 #include "../include/sequences.hpp"
 #include "../include/sets.hpp"
 #include "../include/min25.hpp"
@@ -65,7 +66,14 @@ int main(int argc, char **argv) {
         for (int i = 0; i < c.len(); ++i) std::cout << c[i] << (i+1 == c.len() ? '\n' : ' ');
         return 0;
     }
-    if (task == "subset_convolution") {
+    if (task == "characteristic_polynomial") {
+        Trees<>::Matrix x(n,std::vector<mint>(n)), identity = x;
+        for (int i = 0; i < n; ++i) {
+            identity[i][i] = 1;
+            for (auto &v : x[i]) { std::cin >> v; v = -v; }
+        }
+        a = Trees<>::pencil(std::move(x),std::move(identity));
+    } else if (task == "subset_convolution") {
         auto x = read(1<<n);
         a = Sets<>::subset(x,read(1<<n));
     } else if (task == "exp_of_set_power_series") a = Sets<>::exp(read(1<<n));

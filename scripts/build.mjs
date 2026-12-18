@@ -63,9 +63,14 @@ for(const {model,file,format,input,output} of JSON.parse(read('examples/cases.js
     models[model].demo={file,format,input,output,header:header[1],body,source:highlight(src)}
 }
 if(models.some(m=>!m.demo)) throw Error("Missing case program")
+const decisions=rows('decisions').map(([family,signal,baseline,method,trap,ids,model],i)=>{
+    if(!models[model] || !trap || !baseline || !method) throw Error('Invalid decision '+i)
+    return {family,signal,baseline,method,trap,links:refs(ids),model:Number(model)}
+})
+for(const t of topics) if(!decisions.some(d=>d.links.includes(t.id))) throw Error('No decision for '+t.id)
 const identities=rows('identities').map(([signal,id,formula,note])=>
     ({signal,id:refs(id)[0],formula:math(formula),note}))
-write('dist/data.js','const data='+JSON.stringify({groups,topics,files,icons,problems,models,identities}))
+write('dist/data.js','const data='+JSON.stringify({groups,topics,files,icons,problems,models,identities,decisions}))
 for(const f of ['index.html','style.css','app.js','grid.svg']) cpSync('web/'+f,'dist/'+f)
 cpSync('node_modules/katex/dist/katex.min.css','dist/katex.min.css')
 cpSync('node_modules/katex/dist/fonts','dist/fonts',{recursive:true})

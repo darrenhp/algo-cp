@@ -1,5 +1,7 @@
 #ifndef CP_COMB_PATHS_HPP
 #define CP_COMB_PATHS_HPP
+#ifndef CP_COMB_TREES_HPP
+#define CP_COMB_TREES_HPP
 #ifndef CP_COMB_MODINT_HPP
 #define CP_COMB_MODINT_HPP
 #include <algorithm>
@@ -55,6 +57,27 @@ public:
         }
         if (a != 1) return std::nullopt;
         return M(x);
+    }
+    // One inversion of the total product. All entries must be units.
+    static std::vector<M> batch_inv(const std::vector<M> &a) {
+        std::vector<M> r(a.size());
+        M p = 1;
+        for (std::size_t i = 0; i < a.size(); ++i) r[i] = p, p *= a[i];
+        p = p.inv();
+        for (std::size_t i = a.size(); i--;) r[i] *= p, p *= a[i];
+        return r;
+    }
+    // C(n,l),...,C(n,r), including zero padding past n. Prime P, r < P.
+    static std::vector<M> binomial_range(ll n, int l, int r) {
+        if (l > r) return {};
+        assert(n >= 0 && l >= 0 && r < P);
+        std::vector<M> row(r-l+1);
+        if (l <= n) {
+            reserve(r);
+            row[0] = C_large(n,l);
+            for (int k = l; k < r && k < n; ++k) row[k+1-l] = row[k-l]*(n-k)/(k+1);
+        }
+        return row;
     }
     M inv() const {
         if (v && v < int(f.size())) return f[v - 1] * g[v];
@@ -185,6 +208,128 @@ using mint = ModInt<>;
 #include <utility>
 
 namespace comb {
+template <class M = mint> struct Trees {
+    using Matrix = std::vector<std::vector<M>>;
+    Matrix minor;
+    explicit Trees(int n) {
+        assert(n >= 1);
+        minor.assign(n-1, std::vector<M>(n-1));
+    }
+    void edge(int i, int j, M w = 1) {
+        int last = int(minor.size());
+        assert(0 <= i && i <= last && 0 <= j && j <= last);
+        if (i != last) minor[i][i] += w;
+        if (j != last) minor[j][j] += w;
+        if (i != last && j != last) minor[i][j] -= w, minor[j][i] -= w;
+    }
+    static M det(Matrix a) {
+        int n = int(a.size());
+        M ans = 1;
+        for (int i = 0; i < n; ++i) {
+            int j = i;
+            while (j < n && !a[j][i]) ++j;
+            if (j == n) return 0;
+            if (i != j) std::swap(a[i], a[j]), ans = -ans;
+            ans *= a[i][i];
+            M inv = a[i][i].inv();
+            for (int r = i+1; r < n; ++r) {
+                M t = a[r][i] * inv;
+                for (int c = i; c < n; ++c) a[r][c] -= a[i][c] * t;
+            }
+        }
+        return ans;
+    }
+    M count() const { return det(minor); }
+    static M cayley(int n) { return n == 1 ? M(1) : M(n).pow(n-2); }
+    static M degrees(std::vector<int> d) {
+        if (d.size() == 1) return d[0] == 0;
+        long long sum = 0;
+        for (int &v : d) {
+            if (v < 1) return 0;
+            sum += --v;
+        }
+        return sum == int(d.size()) - 2 ? M::multinomial(d) : M(0);
+    }
+    // det(A+xB). Normalize the leading matrix one row at a time.
+    static std::vector<M> pencil(Matrix a, Matrix b) {
+        int n = int(a.size()), shift = 0;
+        assert(int(b.size()) == n);
+        M scale = 1;
+        for (int i = 0; i < n; ++i) {
+            for (;;) {
+                for (int j = 0; j < i; ++j) if (M t = b[i][j]) {
+                    for (int l = 0; l < n; ++l) {
+                        a[i][l] -= t*a[j][l];
+                        b[i][l] -= t*b[j][l];
+                    }
+                }
+                int col = i;
+                while (col < n && !b[i][col]) ++col;
+                if (col == n) {
+                    // Multiplying this constant row by x adds one known factor.
+                    if (++shift > n) return std::vector<M>(n+1);
+                    a[i].swap(b[i]);
+                    continue;
+                }
+                if (col != i) {
+                    scale = -scale;
+                    for (auto *m : {&a,&b})
+                        for (auto &row : *m) std::swap(row[i],row[col]);
+                }
+                scale *= b[i][i];
+                M inv = b[i][i].inv();
+                for (int j = 0; j < n; ++j) a[i][j] *= inv, b[i][j] *= inv;
+                break;
+            }
+        }
+        for (int i = n-1; i >= 0; --i)
+            for (int j = 0; j < i; ++j)
+                for (int l = 0; l < n; ++l) a[j][l] -= b[j][i]*a[i][l];
+        // Similarity reductions preserve det(xI+A). Zero below the subdiagonal.
+        for (int i = 1; i < n; ++i) {
+            int p = i;
+            while (p < n && !a[p][i-1]) ++p;
+            if (p == n) continue;
+            if (p != i) {
+                a[p].swap(a[i]);
+                for (auto &row : a) std::swap(row[p],row[i]);
+            }
+            M inv = a[i][i-1].inv();
+            for (int j = i+1; j < n; ++j) {
+                M t = a[j][i-1]*inv;
+                for (int l = i-1; l < n; ++l) a[j][l] -= t*a[i][l];
+                for (auto &row : a) row[i] += t*row[j];
+            }
+        }
+        // Expand the last column of each leading principal minor.
+        Matrix f(n+1);
+        f[0] = {scale};
+        for (int i = 0; i < n; ++i) {
+            f[i+1].resize(i+2);
+            for (int j = 0; j <= i; ++j) f[i+1][j+1] = f[i][j];
+            M prod = 1;
+            for (int j = i; j >= 0; --j) {
+                M t = prod*a[j][i];
+                for (int k = 0; k <= j; ++k) f[i+1][k] += t*f[j][k];
+                if (j) prod *= -a[j][j-1];
+            }
+        }
+        auto &r = f.back();
+        r.erase(r.begin(),r.begin()+shift);
+        r.resize(n+1);
+        return r;
+    }
+    static std::vector<M> degree_distribution(int n, const std::vector<std::pair<int,int>> &edges) {
+        Trees a(n), b(n);
+        for (auto [i,j] : edges) (i == n-1 || j == n-1 ? b : a).edge(i,j);
+        return pencil(std::move(a.minor),std::move(b.minor));
+    }
+};
+} // namespace comb
+#endif
+#include <utility>
+
+namespace comb {
 template <class M = mint> struct Paths {
     using Point = std::pair<int,int>;
     static M ways(Point a, Point b) {
@@ -205,6 +350,32 @@ template <class M = mint> struct Paths {
             dp.push_back(r);
         }
         return dp.back();
+    }
+    // lo[x] <= y <= hi[x] in column x; steps right or up.
+    static M corridor(int height, const std::vector<int> &lo, const std::vector<int> &hi) {
+        assert(height >= 0 && !lo.empty() && lo.size()==hi.size());
+        std::vector<M> f(height+1);
+        f[0] = 1;
+        for (std::size_t x = 0; x < lo.size(); ++x)
+            for (int y = 0; y <= height; ++y) {
+                if (y < lo[x] || y > hi[x]) f[y] = 0;
+                else if (y) f[y] += f[y-1];
+            }
+        return f.back();
+    }
+    // LGV gives the signed sum. To count directly require compatible endpoints.
+    static M lgv(const std::vector<Point> &from, const std::vector<Point> &to,
+                 const std::vector<Point> &blocked = {}) {
+        assert(from.size()==to.size());
+        int n = int(from.size());
+        typename Trees<M>::Matrix a(n,std::vector<M>(n));
+        for (int i = 0; i < n; ++i) {
+            auto translate = [&](Point p) { return Point{p.first-from[i].first,p.second-from[i].second}; };
+            std::vector<Point> obs;
+            for (auto p : blocked) obs.push_back(translate(p));
+            for (int j = 0; j < n; ++j) a[i][j] = avoid(translate(to[j]),obs);
+        }
+        return Trees<M>::det(std::move(a));
     }
 };
 } // namespace comb

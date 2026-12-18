@@ -68,3 +68,4 @@ lc|number_of_subsequences|Number of Subsequences|distinct|不同下标取出相�
 lc|bernoulli_number|Bernoulli Number|bernoulli|注意 B₁ 的符号约定。|11
 lc|polynomial_composite_set_power_series|Polynomial Composite Set Power Series|set-compose|输入的第一个长度是普通多项式的系数个数。|18
 lc|power_projection_of_set_power_series|Power Projection of Set Power Series|set-project|先读变量数，再读需要的幂次个数。|30
+lc|characteristic_polynomial|Characteristic Polynomial|pencil degree kirchhoff|将一次矩阵设为 xI−A，注意输出从常数项开始。|28

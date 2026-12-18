@@ -1,4 +1,4 @@
-const {topics,groups,icons,files,models,identities,problems}=data
+const {topics,groups,icons,files,models,identities,problems,decisions}=data
 const $=selector=>document.querySelector(selector)
 const main=$('main')
 const symbols=['sigma','chart-spline','blocks','braces','shuffle','network','hash','binary','layers','boxes','triangle']
@@ -53,7 +53,7 @@ function filter(){
 function library(){
     main.innerHTML=`<div class="hero">
     <h1>组合数学算法库</h1>
-    <p>面向算法竞赛的组合数学讲解与 C++ 模板</p>
+    <p>面向算法竞赛的组合数学讲解与 C++ 模板 · <a class="entry" href="#decide">按题面选算法 →</a></p>
     <div class="stats"><span>${icons['book-open']}${topics.length} 篇讲解</span><span>${icons['file-code-2']}${Object.keys(files).length} 个模板</span><span>${icons['code-xml']}C++17</span></div>
     </div>
     <div class="layout"><aside></aside><div class="catalog">
@@ -70,6 +70,16 @@ function library(){
 function actions(t){
     return `<div class="actions"><a class="secondary" href="snippets/${t.file}.hpp" download>${icons.download}下载</a><button class="primary" data-copy="${t.file}">${icons.copy}复制完整模板</button></div>`
 }
+const readings={
+    'run-transform':['Zhuang · The Run Theorem and Its Applications','https://www.people.brandeis.edu/~gessel/homepage/students/zhuangthesis.pdf#page=51'],
+    macmahon:['An Invitation to Formal Power Series · §9','https://link.springer.com/article/10.1365/s13291-022-00256-6'],
+    cluster:['Goulden–Jackson 簇方法及其扩展','https://sites.math.rutgers.edu/~zeilberg/mamarim/mamarimhtml/kadosh/cgj.html'],
+    good:['Lagrange–Good inversion · §II.3','https://emis.de/ft/13586#page=8'],
+    dissymmetry:['Combinatorial Species and Tree-like Structures','https://bergeron.math.uqam.ca/wp-content/uploads/2013/11/book.pdf'],
+    rothe:['U. Abel · A Binomial Identity','https://www.math.bas.bg/mathmod/Proceedings_CTF/CTF-2013/files_CTF-2013/05-Abel.pdf']
+}
+readings.abel=readings.rothe
+readings.species=readings.dissymmetry
 function article(t){
     const others=topics.filter(x=>x.file===t.file&&x!==t)
     main.innerHTML=`<article><div class="crumb"><a href="#library">算法库</a>${icons['chevron-right']}<a href="#library" data-group="${t.group}">${groups[t.group]}</a></div>
@@ -78,8 +88,11 @@ function article(t){
     <div class="quick-actions">${actions(t)}<button class="secondary" data-run="${t.file}">${icons['code-xml']}复制可运行示例</button></div>
     <p class="lead">${t.problem}</p><h2>思路与推导</h2><p>${t.idea}</p><div class="formula">${t.formula}</div><p>${t.proof}</p>
     <h2>适用条件与复杂度</h2><p>${t.limit}</p>
+    <h2>从题面选方法</h2>
+    ${decisions.map((d,i)=>d.links.includes(t.id)?'<details class="direction"><summary>'+d.signal+'</summary>'+decisionCard(d)+'<a href="#decide-'+i+'">比较相近题面</a></details>':'').join('')}
     <h2>调用示例</h2><pre><code id="example"></code></pre><p>${t.result}</p>
     ${related(t)}
+    ${readings[t.id]?'<p>延伸阅读 · <a href="'+readings[t.id][1]+'">'+readings[t.id][0]+'</a></p>':''}
     <h2>C++17 模板</h2>
     <p class="note">下方展示模块源码，复制或下载会自动展开全部本地依赖。请在全局作用域插入。</p>
     <pre><code>${files[t.file].src}</code></pre>
@@ -150,9 +163,44 @@ function related(t){
         (cases.length?'<h2>建模案例</h2>'+cases.map(m=>`<p><a href="#model-${models.indexOf(m)}">${m.title}</a></p>`).join(''):'')+
         (tasks.length?'<h2>配套练习</h2>'+practiceRows(tasks):'')
 }
+function decisionCard(d) {
+    return '<div class="reason"><p><b>先做小规模</b>'+d.baseline+'</p><p><b>如何提速</b>'+d.method+
+        '</p><p><b>换个条件</b>'+d.trap+'</p></div>'+links(d.links)+
+        '<p><a href="#model-'+d.model+'">关联案例 · '+models[d.model].title+'</a></p>'
+}
+function decisionsPage(box,id){
+    const selected=decisions[Number(id.split('-')[1])]
+    if(selected){
+        document.title=selected.signal+' · CP Comb'
+        box.innerHTML='<p><a href="#decide">全部题面</a> / '+selected.family+'</p><h2>'+selected.signal+'</h2>'+
+            decisionCard(selected)+'<h2>相近题面</h2>'+decisions.map((d,i)=>d!==selected&&d.family===selected.family?
+                '<p><a href="#decide-'+i+'">'+d.signal+'</a></p>':'').join('')
+        return
+    }
+    const families=[...new Set(decisions.map(d=>d.family))]
+    box.innerHTML='<h2>题目里哪个条件最关键？</h2><div class="case-filter"><label class="search">'+icons.search+
+        '<input type="search" aria-label="搜索决策索引" placeholder="跨类别搜索禁位、连续段、反演…"></label>'+
+        '<div class="picker"><select aria-label="选择题面">'+families.map(f=>'<option>'+f+'</option>').join('')+
+        '</select></div></div><div id="directions"></div>'
+    const input=box.querySelector('input'), select=box.querySelector('select')
+    function update(){
+        const q=input.value.trim().toLowerCase()
+        select.parentElement.hidden=!!q
+        const matches=decisions.flatMap((d,i)=>{
+            const text=[d.family,d.signal,d.method,d.trap,d.baseline,...d.links.map(x=>topicById[x].title+' '+topicById[x].tags)].join(' ').toLowerCase()
+            if(q ? !q.split(/\s+/).every(w=>text.includes(w)) : d.family!==select.value)return []
+            return ['<details class="direction"><summary>'+d.signal+'</summary>'+decisionCard(d)+
+                '<a class="note" href="#decide-'+i+'">打开此条决策</a></details>']
+        })
+        $('#directions').innerHTML=matches.join('')||'<p>没有匹配的题面，试试更短的关键词。</p>'
+        if(matches.length===1) $('#directions details').open=true
+    }
+    input.oninput=select.onchange=update
+    update()
+}
 function caseIndex(box){
     const families=[...new Set(models.map(m=>m.family))]
-    box.innerHTML=`<h2>拿到题先问什么？</h2>
+    box.innerHTML=`<p><a href="#decide">打开决策索引</a>，从限制条件选择方法，对照朴素解和容易出错的变式。</p><h2>拿到题先问什么？</h2>
     <ol class="questions">
     <li><b>什么算同一个方案？</b> 把两个对象交换一次。若答案不变，检查是否需要去重、除去标号或按轨道计数。</li>
     <li><b>哪里让选择互相牵制？</b> 先去掉一个限制。若剩下的选择彼此独立，再考虑如何用差分、反演或首个违规点把限制加回来。</li>
@@ -245,10 +293,11 @@ std::cout &lt;&lt; ans[${target}];  // ${exact[target]}</code></pre>
 }
 
 function modeling(id){
-    const tab=['transforms','experiment','fixed-lab','set-lab'].includes(id)?id:'model'
+    const tab=id.startsWith('decide')?'decide':['transforms','experiment','fixed-lab','set-lab'].includes(id)?id:'model'
     main.innerHTML=`<article><h1>建模与转换</h1><p>先定义什么算一个方案，再找唯一的拆分方式。最后检查边界、规模与取模条件。</p>
-    <div class="tabs">${[['model','题面识别'],['transforms','组合数变形'],['experiment','分配实验'],['fixed-lab','二项式反演'],['set-lab','集合反演']].map(([key,label])=>`<a class="${key===tab?'active':''}" href="#${key}">${label}</a>`).join('')}</div><div id="lesson"></div></article>`
+    <div class="tabs">${[['model','建模案例'],['decide','决策索引'],['transforms','组合数变形'],['experiment','分配实验'],['fixed-lab','二项式反演'],['set-lab','集合反演']].map(([key,label])=>`<a class="${key===tab?'active':''}" href="#${key}">${label}</a>`).join('')}</div><div id="lesson"></div></article>`
     const box=$('#lesson')
+    if(tab==='decide'){decisionsPage(box,id);return}
     if(tab==='set-lab'){setLab(box);return}
     if(tab==='fixed-lab'){fixedPointLab(box);return}
     if(tab==='experiment'){experiment(box);return}
@@ -383,7 +432,7 @@ let savedY=0
 function render(){
     const id=location.hash.slice(1)||'library'
     const t=topics.find(t=>t.id===id)
-    const page=['guide','roadmap','practice'].includes(id)?id:/^(model(-[0-9]+)?|transforms|experiment|fixed-lab|set-lab)$/.test(id)?'model':'library'
+    const page=['guide','roadmap','practice'].includes(id)?id:/^(model(-[0-9]+)?|decide(-[0-9]+)?|transforms|experiment|fixed-lab|set-lab)$/.test(id)?'model':'library'
     document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('current',a.hash==='#'+page))
     document.title=(t?.title||$('.current').textContent)+' · CP Comb'
     if(t)article(t)

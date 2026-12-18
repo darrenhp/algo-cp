@@ -56,6 +56,27 @@ public:
         if (a != 1) return std::nullopt;
         return M(x);
     }
+    // One inversion of the total product. All entries must be units.
+    static std::vector<M> batch_inv(const std::vector<M> &a) {
+        std::vector<M> r(a.size());
+        M p = 1;
+        for (std::size_t i = 0; i < a.size(); ++i) r[i] = p, p *= a[i];
+        p = p.inv();
+        for (std::size_t i = a.size(); i--;) r[i] *= p, p *= a[i];
+        return r;
+    }
+    // C(n,l),...,C(n,r), including zero padding past n. Prime P, r < P.
+    static std::vector<M> binomial_range(ll n, int l, int r) {
+        if (l > r) return {};
+        assert(n >= 0 && l >= 0 && r < P);
+        std::vector<M> row(r-l+1);
+        if (l <= n) {
+            reserve(r);
+            row[0] = C_large(n,l);
+            for (int k = l; k < r && k < n; ++k) row[k+1-l] = row[k-l]*(n-k)/(k+1);
+        }
+        return row;
+    }
     M inv() const {
         if (v && v < int(f.size())) return f[v - 1] * g[v];
         return try_inv().value();
@@ -241,6 +262,25 @@ template <class M = mint> struct Burnside {
         };
         dfs(dfs,n,1,0,1,0);
         return r;
+    }
+    // Rotations only, prescribed counts for distinguishable colors.
+    static M inventory(const std::vector<int> &counts) {
+        int n = 0;
+        for (int c : counts) {
+            assert(c >= 0 && c < M::mod()-n);
+            n += c;
+        }
+        if (!n) return 1;
+        M ans = 0;
+        for (auto [d,phi] : rotations(n)) {
+            M t = M::fac(n/d);
+            for (int c : counts) {
+                if (c%d) { t = 0; break; }
+                t *= M::ifac(c/d);
+            }
+            ans += t*phi;
+        }
+        return ans/n;
     }
 };
 } // namespace comb

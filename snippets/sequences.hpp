@@ -60,6 +60,27 @@ public:
         if (a != 1) return std::nullopt;
         return M(x);
     }
+    // One inversion of the total product. All entries must be units.
+    static std::vector<M> batch_inv(const std::vector<M> &a) {
+        std::vector<M> r(a.size());
+        M p = 1;
+        for (std::size_t i = 0; i < a.size(); ++i) r[i] = p, p *= a[i];
+        p = p.inv();
+        for (std::size_t i = a.size(); i--;) r[i] *= p, p *= a[i];
+        return r;
+    }
+    // C(n,l),...,C(n,r), including zero padding past n. Prime P, r < P.
+    static std::vector<M> binomial_range(ll n, int l, int r) {
+        if (l > r) return {};
+        assert(n >= 0 && l >= 0 && r < P);
+        std::vector<M> row(r-l+1);
+        if (l <= n) {
+            reserve(r);
+            row[0] = C_large(n,l);
+            for (int k = l; k < r && k < n; ++k) row[k+1-l] = row[k-l]*(n-k)/(k+1);
+        }
+        return row;
+    }
     M inv() const {
         if (v && v < int(f.size())) return f[v - 1] * g[v];
         return try_inv().value();
@@ -214,18 +235,28 @@ template <class M = mint> struct NTT {
             j ^= b;
             if (i < j) std::swap(a[i], a[j]);
         }
+        // Stage h uses roots[h+j] = omega_(2h)^j. Inversion uses the
+        // same forward transform, with frequency indices negated.
+        static thread_local V roots{0,1};
+        while (int(roots.size()) < n) {
+            int h = int(roots.size());
+            M w = M::primitive_root().pow((M::mod()-1)/(2*h));
+            roots.resize(2*h);
+            for (int j = h; j < 2*h; j += 2) {
+                roots[j] = roots[j/2];
+                roots[j+1] = roots[j/2]*w;
+            }
+        }
         for (int h = 1; h < n; h *= 2) {
-            M w = M::primitive_root().pow((M::mod() - 1) / (2 * h));
-            if (inverse) w = w.inv();
             for (int i = 0; i < n; i += 2 * h) {
-                M t = 1;
-                for (int j = i; j < i + h; ++j, t *= w) {
-                    M x = a[j], y = t * a[j + h];
+                for (int j = i; j < i + h; ++j) {
+                    M x = a[j], y = roots[h+j-i] * a[j + h];
                     a[j] = x + y; a[j + h] = x - y;
                 }
             }
         }
         if (inverse) {
+            std::reverse(a.begin()+1,a.end());
             M scale = M(n).inv();
             for (M &x : a) x *= scale;
         }
@@ -256,8 +287,14 @@ template <class M = mint> struct NTT {
             return V(c.begin(),c.end());
         }
         a.resize(n); b.resize(n);
-        transform(a); transform(b);
-        for (int i = 0; i < n; ++i) a[i] *= b[i];
+        if (a == b) {
+            V().swap(b);
+            transform(a);
+            for (M &x : a) x *= x;
+        } else {
+            transform(a); transform(b);
+            for (int i = 0; i < n; ++i) a[i] *= b[i];
+        }
         transform(a, true);
         a.resize(len);
         return a;
@@ -325,7 +362,15 @@ template <class M = mint> struct FPS : std::vector<M> {
         for (int i = 0; i < b.len(); ++i) a[i] -= b[i];
         return a;
     }
-    friend FPS operator*(const FPS &a, const FPS &b) { return NTT<M>::multiply(a, b); }
+    friend FPS operator*(FPS a, FPS b) { return NTT<M>::multiply(std::move(a), std::move(b)); }
+    FPS mul_pre(const FPS &b, int n) const {
+        assert(n >= 0);
+        if (!n) return {};
+        V r = NTT<M>::multiply(V(this->begin(),this->begin()+std::min(n,len())),
+                               V(b.begin(),b.begin()+std::min(n,b.len())));
+        r.resize(n);
+        return FPS(std::move(r));
+    }
     friend FPS operator*(FPS a, M c) { for (M &x : a) x *= c; return a; }
     FPS diff() const {
         FPS r(std::max(0, len() - 1));
@@ -343,21 +388,21 @@ template <class M = mint> struct FPS : std::vector<M> {
         FPS g{(*this)[0].inv()};
         while (g.len() < n) {
             int m = std::min(n, 2 * g.len());
-            g = (g * (FPS{2} - (pre(m) * g).pre(m))).pre(m);
+            g = g.mul_pre(FPS{2} - mul_pre(g,m),m);
         }
         return g.pre(n);
     }
     FPS log(int n) const {
         assert(at_or_zero(0) == 1);
         if (!n) return {};
-        return (pre(n).diff() * inv(n)).pre(n - 1).integral();
+        return pre(n).diff().mul_pre(inv(n-1),n-1).integral();
     }
     FPS exp(int n) const {
         assert(!at_or_zero(0));
         FPS g{1};
         while (g.len() < n) {
             int m = std::min(n, 2 * g.len());
-            g = (g * (FPS{1} + pre(m) - g.log(m))).pre(m);
+            g = g.mul_pre(FPS{1} + pre(m) - g.log(m),m);
         }
         return g.pre(n);
     }
@@ -467,6 +512,10 @@ template <class M = mint> struct Sequences {
         for (int i = 0; i < n; ++i) c[i] *= M::fac(i);
         return c;
     }
+    static F binomial_transform(F a) { return binomial(std::move(a)); }
+    static F binomial_inverse(F a) { return binomial(std::move(a),true); }
+    static F upper_transform(F a) { return binomial(std::move(a),false,true); }
+    static F upper_inverse(F a) { return binomial(std::move(a),true,true); }
     // Product of (1+x^w) for indexed items. Zero weights contribute a factor 2.
     static F subset_sum(const std::vector<int> &weights, int limit) {
         assert(0 <= limit && limit < M::mod());
@@ -486,7 +535,7 @@ template <class M = mint> struct Sequences {
     }
     // All k: sum_{j>=k} (-1)^(j-k) C(j-1,k-1) a[j], with a[0] = universe size.
     static F at_least(F a) {
-        F r = binomial(a,true,true);
+        F r = upper_inverse(std::move(a));
         for (int i = r.len()-2; i >= 0; --i) r[i] += r[i+1];
         return r;
     }
