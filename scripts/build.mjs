@@ -1,0 +1,49 @@
+import { readFileSync, writeFileSync, mkdirSync, cpSync, readdirSync, rmSync } from 'node:fs'
+import katex from 'katex'
+import hljs from 'highlight.js/lib/core'
+import cpp from 'highlight.js/lib/languages/cpp'
+hljs.registerLanguage('cpp',cpp)
+const read = path => readFileSync(path,'utf8')
+const write = writeFileSync
+const math = tex => katex.renderToString(tex,{output:'htmlAndMathml'})
+const highlight = code => hljs.highlight(code,{language:'cpp'}).value
+const files = {}
+mkdirSync('snippets',{recursive:true})
+rmSync('dist',{recursive:true,force:true})
+mkdirSync('dist')
+for(const name of readdirSync('include').filter(n=>n.endsWith('.hpp'))){
+    const id = name.slice(0,-4)
+    const src = read('include/'+name).replace('#pragma once\n','')
+    function expand(dep){
+        return read('include/'+dep+'.hpp').replace('#pragma once\n','')
+            .replace(/#include "(.+).hpp"\n/g,(_,child)=>expand(child))
+            .replace(/^([\s\S]*)$/,(_,body)=>`#ifndef CP_COMB_${dep.toUpperCase()}_HPP\n#define CP_COMB_${dep.toUpperCase()}_HPP\n${body}#endif\n`)
+    }
+    const full = expand(id)
+    files[id] = {code:full,src:highlight(src)}
+    write('snippets/'+name,full)
+}
+const groups = [], topics = []
+let checks = Object.keys(files).map(id=>'#include "../snippets/'+id+'.hpp"').join('\n')+'\nusing namespace comb;\nint main(){\n'
+for(const line of read('web/topics.txt').trim().split('\n')){
+    if(line.startsWith('# ')){groups.push(line.slice(2));continue}
+    const [id,file,title,level,time,problem,idea,formula,proof,limit,example,result,tags] = line.split('|')
+    if(!tags || !files[file] || topics.some(t=>t.id===id)) throw Error(line)
+    topics.push({id,file,title,level:+level,time:math(time),problem,idea,formula:math(formula),proof,limit,example,result,tags,group:groups.length-1})
+    checks+='    assert(('+example+'));\n'
+}
+write('tests/examples.cpp',checks+'}\n')
+const icons={}
+for(const i of 'layers library-big book-open route moon sun search bookmark menu x network chart-spline blocks braces triangle hash sigma boxes binary shuffle grid-2x2 copy check chevron-down chevron-right download folder file-code-2 code-xml panel-left list-filter external-link corner-down-left star'.split(' ')){
+    icons[i]=read('node_modules/lucide-static/icons/'+i+'.svg').replace(/<!--.*?-->/gs,'')
+}
+write('dist/data.js','const data='+JSON.stringify({groups,topics,files,icons}))
+for(const f of ['index.html','style.css','app.js','grid.svg']) cpSync('web/'+f,'dist/'+f)
+cpSync('node_modules/katex/dist/katex.min.css','dist/katex.min.css')
+cpSync('node_modules/katex/dist/fonts','dist/fonts',{recursive:true})
+cpSync('snippets','dist/snippets',{recursive:true})
+for(const pkg of ['katex','highlight.js','lucide-static']){
+    const base='node_modules/'+pkg+'/'
+    cpSync(base+readdirSync(base).find(n=>/^LICENSE/i.test(n)),'dist/'+pkg+'-LICENSE.txt')
+}
+console.log(topics.length+' topics, '+Object.keys(files).length+' headers')

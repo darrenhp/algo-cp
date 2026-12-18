@@ -1,0 +1,31 @@
+#ifndef CP_COMB_MOBIUS_HPP
+#define CP_COMB_MOBIUS_HPP
+#include <algorithm>
+#include <cassert>
+#include <vector>
+
+namespace comb {
+struct Mobius {
+    std::vector<int> mu, prefix;
+    explicit Mobius(int n) : mu(n+1), prefix(n+1) {
+        if (n) mu[1] = 1;
+        for (int i = 1; i <= n; ++i) {
+            for (long long j = 2LL*i; j <= n; j += i) mu[j] -= mu[i];
+            prefix[i] = prefix[i-1] + mu[i];
+        }
+    }
+    // 1 <= x <= a, 1 <= y <= b, gcd(x,y) = g
+    long long pairs(int a, int b, int g = 1) const {
+        assert(g > 0 && a >= 0 && b >= 0);
+        a /= g; b /= g;
+        assert(std::min(a,b) < int(prefix.size()));
+        long long ans = 0;
+        for (int l = 1, r; l <= std::min(a,b); l = r+1) {
+            r = std::min(a/(a/l), b/(b/l));
+            ans += 1LL * (prefix[r]-prefix[l-1]) * (a/l) * (b/l);
+        }
+        return ans;
+    }
+};
+} // namespace comb
+#endif
