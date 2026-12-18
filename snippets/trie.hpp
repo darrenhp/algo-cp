@@ -57,6 +57,19 @@ template <int Sigma = 26, int Base = 'a'> struct Trie {
     --t[v].end;
     return true;
   }
+
+  // 后序处理仍在集合中的边，c 为字符编号。初值可按 end 或 pass 设置。
+  template <class T, class Merge>
+  void tree_dp(std::vector<T> &f, Merge merge) const {
+    assert(f.size() == t.size());
+    for (int v = (int)t.size() - 1; v >= 0; --v) {
+      for (int c = 0; c < Sigma; ++c) {
+        int u = t[v].next[c];
+        if (u && t[u].pass)
+          merge(v, c, u, f[v], f[u]);
+      }
+    }
+  }
 };
 
 } // namespace cp

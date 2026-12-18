@@ -7,12 +7,13 @@
       name="description"
       content="按 Codeforces 难度学习字符串算法。中文推导、C++17 模板与竞赛训练题单。"
     />
-    <title>String Lab · 字符串算法图谱</title>
-    <link rel="stylesheet" href="style.css" />
-    <script defer src="topics.js"></script>
+    <title>CP String · 字符串算法库</title>
+    <link rel="stylesheet" href="style.css?v=3" />
+    <script defer src="topics.js?v=3"></script>
     <script defer src="problems.js"></script>
-    <script defer src="examples.js?v=2"></script>
-    <script defer src="app.js?v=2"></script>
+    <script defer src="examples.js?v=3"></script>
+    <script defer src="dp.js?v=3"></script>
+    <script defer src="app.js?v=3"></script>
   </head>
   <body>
     <header>
@@ -29,11 +30,11 @@
             />
             <circle cx="24" cy="10" r="2.9" fill="#a4f4cc" />
             <circle cx="10" cy="24" r="2.9" fill="#a4f4cc" /></svg
-          >String Lab</a
+          >CP String</a
         >
         <nav>
-          <a href="#map">算法图谱</a><a href="#code">模板库</a
-          ><a href="#practice">训练题单</a>
+          <a href="#map">算法库</a><a href="#dp">DP 专题</a
+          ><a href="#code">模板库</a><a href="#practice">训练题单</a>
         </nav>
         <div class="tools">
           <a
@@ -57,7 +58,7 @@
       <section class="intro">
         <div>
           <div class="eyebrow">COMPETITIVE PROGRAMMING</div>
-          <h1>字符串算法图谱</h1>
+          <h1>字符串算法库</h1>
           <p id="tagline"></p>
           <div id="stats"></div>
         </div>
@@ -65,16 +66,15 @@
       </section>
       <div class="layout">
         <aside>
-          <div class="legend">难度分档 <small>CF RATING</small></div>
+          <div class="legend">目录</div>
           <div id="tiers"></div>
           <div class="progress">
             <div>学习进度 <span id="ratio"></span></div>
-            <progress value="0" max="48"></progress>
+            <progress value="0" max="49"></progress>
           </div>
         </aside>
         <section class="content">
           <div class="bar">
-            <h2 id="heading"></h2>
             <label class="search"
               ><span id="magnify"></span
               ><input
@@ -83,13 +83,15 @@
                 placeholder="搜索算法、标签或题号"
               /><kbd>/</kbd></label
             >
+            <select aria-label="筛选难度" id="rating"></select>
           </div>
           <div id="info"></div>
           <div id="list"></div>
         </section>
       </div>
+      <section id="reader"></section>
       <footer>
-        String Lab · 学习分档仅供参考，题目评分来自
+        CP String · 学习分档仅供参考，题目评分来自
         <a href="https://codeforces.com/apiHelp">Codeforces API</a
         >（2026-12-19）。
         <div>

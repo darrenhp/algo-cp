@@ -10,15 +10,6 @@ const tiers = [
   "2900+",
   "全部分档",
 ];
-const names = [
-  "字符串基本功",
-  "入门算法",
-  "核心工具",
-  "核心数据结构",
-  "进阶组合",
-  "专题拓展",
-  "全部专题",
-];
 const colors = [
   "#929eaa",
   "#49ac74",
@@ -107,9 +98,36 @@ function problem(k) {
   const [name, rating] = problems[k];
   return `<div class="row"><button data-solve="${k}" aria-label="标记 ${k} 完成" aria-pressed="${solved.has(k)}">${solved.has(k) ? "☑" : "☐"}</button><a target="_blank" rel="noopener" href="https://codeforces.com/problemset/problem/${k.replace(/(\d+)([A-Z].*)/, "$1/$2")}">${k} · ${esc(name)} ↗</a><b style="color:${colors[tierOf(k)]}">${rating}</b></div>`;
 }
-function card(t, index) {
-  const { title, alias, summary, file, id, time } = t;
-  return `<div class="card" data-open="${id}"><div class="cardtitle"><div class="symbol">${icon(["array", "tree", "pal", "graph"][index % 4], 25)}</div><div><a href="#${page}/${id}"><strong>${title}${done.has(title) ? " ✓" : ""}</strong></a><small>${alias}</small></div><div class="arrow">${icon("arrow")}</div></div><p>${summary}</p><div class="meta"><span>${icon("clock", 15)}${time}</span>${file ? `<button data-code="${id}">${icon("code", 16)} C++ 模板</button>` : "<span>理论专题</span>"}</div></div>`;
+const groups = [
+  ["基础与构造", [0, 1, 2, 3, 4, 5, 12, 13]],
+  ["前缀、匹配与周期", [6, 7, 15, 48, 16, 52, 20, 30, 36, 39]],
+  ["哈希与位运算", [8, 26, 27, 35]],
+  ["字典树与 AC 自动机", [9, 49, 18, 24, 28, 34, 38, 50, 53]],
+  ["序列与编辑距离", [10, 11, 43]],
+  ["回文与划分", [14, 19, 23, 33]],
+  ["后缀数组与后缀树", [21, 31, 37, 41, 45]],
+  ["后缀自动机", [22, 47, 25, 29, 32, 40, 51]],
+  ["组合与压缩", [17, 44, 46, 42]],
+];
+const favorites = new Set(
+  JSON.parse(localStorage.getItem("favorites") || "[]"),
+);
+let category = "all",
+  current = null,
+  listScroll = 0;
+const titles = {
+  map: "字符串算法库",
+  dp: "字符串 DP",
+  code: "C++ 模板库",
+  practice: "字符串训练题单",
+};
+const favorite = (t) =>
+  `<button class="star" data-fav="${t.id}" aria-label="收藏${t.title}" aria-pressed="${favorites.has(t.title)}"><svg width="18" height="20" viewBox="0 0 20 20" stroke="currentColor" fill="${favorites.has(t.title) ? "currentColor" : "none"}" stroke-width="1.6"><path d="M4 3q0-1 1-1h10q1 0 1 1v15l-6-4-6 4Z"/></svg></button>`;
+function entry(t) {
+  const dp = page === "dp";
+  return `<div class="entry"><a class="entryTitle" href="#${page}/${t.id}">${t.title}${done.has(t.title) ? " ✓" : ""}${dp ? `<small>${esc(lessons[t.title].question)}</small>` : ""}</a>
+ ${dp ? `<span class="kind">${dpExamples[t.title] ? "含 DP 代码" : "推导"}</span>` : `<span class="filename">${t.file ? `<a href="#${page}/${t.id}/source">${t.file}.hpp</a>` : "理论"}</span><span class="runtime">${t.time}</span>`}
+ <span class="rating tier${t.tier}">${tiers[t.tier]}</span>${favorite(t)}</div>`;
 }
 function render() {
   const q = input.value
@@ -117,67 +135,113 @@ function render() {
     .toLowerCase()
     .replace(/^cf(?=\d)/, "");
   const practice = page === "practice",
-    code = page === "code";
+    code = page === "code",
+    library = !practice && !code;
   const all = practice ? ids : code ? book : topics;
   const level = (t) => (practice ? tierOf(t) : t.tier);
-  const filtered = all.filter((t) =>
-    q
-      ? (practice
-          ? [
-              t,
-              ...problems[t],
-              ...topics
-                .filter((x) => x.problems.includes(t))
-                .map((x) => x.title + x.alias),
-            ]
-          : [t.title, t.alias, t.file, t.summary, ...t.problems]
+  const filtered = all.filter((t) => {
+    const keys = practice
+      ? [
+          t,
+          ...problems[t],
+          ...topics
+            .filter((x) => x.problems.includes(t))
+            .map((x) => x.title + x.alias),
+        ]
+      : [
+          t.title,
+          t.alias,
+          t.file,
+          t.summary,
+          t.id === 48 ? "board 树" : "",
+          ...t.problems,
+          ...Object.values(lessons[t.title]),
+          dpExamples[t.title],
+          examples[t.file],
+        ];
+    return (
+      (tier === 6 || level(t) === tier) &&
+      keys.join(" ").toLowerCase().includes(q)
+    );
+  });
+  const count = practice ? solved.size : done.size,
+    total = practice ? ids.length : topics.length;
+  $("#ratio").textContent = count + " / " + total;
+  $("progress").max = total;
+  $("progress").value = count;
+  $("#rating").hidden = !library;
+  $("#rating").value = tier;
+  const catBtn = (key, name, n) =>
+    `<button data-cat="${key}" class="${key === category ? "active" : ""}">${name}<small>${n}</small></button>`;
+  $("#tiers").innerHTML = library
+    ? catBtn("all", "全部专题", filtered.length) +
+      catBtn(
+        "fav",
+        "我的收藏",
+        filtered.filter((t) => favorites.has(t.title)).length,
+      ) +
+      '<div class="sectionLabel">知识分类</div>' +
+      groups
+        .map(([name, keys], i) =>
+          catBtn(
+            String(i),
+            name,
+            keys.filter((id) => filtered.includes(topics[id])).length,
+          ),
         )
-          .join(" ")
-          .toLowerCase()
-          .includes(q)
-      : tier === 6 || level(t) === tier,
-  );
-  $("#tiers").innerHTML = [6, 0, 1, 2, 3, 4, 5]
-    .map(
-      (i) =>
-        `<button data-tier="${i}" class="${!q && tier === i ? "active" : ""}"><i style="--color:${colors[i]}"></i>${tiers[i]}<small>${i === 6 ? all.length : all.filter((t) => level(t) === i).length}</small></button>`,
-    )
-    .join("");
-  const n = practice ? solved.size : done.size,
-    m = practice ? ids.length : topics.length;
-  $("#ratio").textContent = n + " / " + m;
-  $("progress").max = m;
-  $("progress").value = n;
-  $("#heading").innerHTML =
-    (q
-      ? "搜索结果"
-      : tier === 6
-        ? ["全部专题", "全部模板", "全部练习"][
-            ["map", "code", "practice"].indexOf(page)
-          ]
-        : tiers[tier]) +
-    `<small>${q || tier === 6 || page !== "map" ? filtered.length + (practice ? " 道题" : code ? " 份模板" : " 个专题") : names[tier]}</small>`;
+        .join("")
+    : [6, 0, 1, 2, 3, 4, 5]
+        .map(
+          (i) =>
+            `<button data-tier="${i}" class="${tier === i ? "active" : ""}"><i style="--color:${colors[i]}"></i>${tiers[i]}<small>${i === 6 ? all.length : all.filter((t) => level(t) === i).length}</small></button>`,
+        )
+        .join("");
   $("#info").innerHTML = practice
     ? '按题目实际评分分档，勾选记录保存在当前浏览器。<button class="route-link" data-road>2100 → 3000 训练路线 ↗</button>'
     : code
-      ? 'C++17 · <a href="https://github.com/darrenhp/cp_string/tree/main/snippets">snippets/ ↗</a>　<button style="display:inline" data-config>配置 Compro Snippet</button>'
-      : "";
+      ? 'C++17 · <a href="https://github.com/darrenhp/cp_string/tree/main/snippets">snippets/ ↗</a>　<button class="route-link" data-config>配置 Compro Snippet</button>'
+      : page === "dp"
+        ? '<details class="guide" open><summary>先确定依赖方向，再选转移顺序</summary><p>沿树边聚合子树信息，用子节点在前的顺序。继承祖先信息时反过来。SAM 字符边严格增加长度，可以逆拓扑计算；AC 和 KMP 的补全转移会成环，需要再加已读长度这一维。</p><p>计数从空方案 1 开始，不可达为 0。求最大值时不可达设为 −∞，最小值则用 +∞。先判断可达再加代价。下方难度沿用所属专题的学习分档。</p></details>'
+        : "";
   $("#list").innerHTML =
-    filtered
-      .map((t, i) =>
-        practice
-          ? problem(t)
-          : code
-            ? `<div class="row"><a href="#code/${t.id}/source"><b>${t.file}.hpp</b><br><small>${t.title} · ${t.time}</small></a><button data-copy="${t.file}">${icon("copy")} 复制</button></div>`
-            : card(t, i),
-      )
-      .join("") ||
-    '<div class="row">没有匹配项，试试其他关键词。<button data-tier="6">显示全部</button></div>';
+    (library
+      ? groups
+          .map(([name, keys], i) => {
+            if (!["all", "fav", String(i)].includes(category)) return "";
+            const items = keys
+              .map((id) => topics[id])
+              .filter(
+                (t) =>
+                  filtered.includes(t) &&
+                  (category !== "fav" || favorites.has(t.title)),
+              );
+            return items.length
+              ? `<section class="group"><h2>${icon(["array", "graph", "code", "tree", "list", "pal", "tree", "graph", "book"][i], 21)}${name}<small>${items.length}</small></h2><div class="entries">${items.map(entry).join("")}</div></section>`
+              : "";
+          })
+          .join("")
+      : filtered
+          .map((t) =>
+            practice
+              ? problem(t)
+              : `<div class="row"><a href="#code/${t.id}/source"><b>${t.file}.hpp</b><br><small>${t.title} · ${t.time}</small></a><button data-copy="${t.file}">${icon("copy")} 复制</button></div>`,
+          )
+          .join("")) ||
+    '<div class="row">暂无匹配项<button data-tier="6">重置筛选</button></div>';
 }
+$("#rating").innerHTML = [6, 0, 1, 2, 3, 4, 5]
+  .map(
+    (i) => `<option value="${i}">${i === 6 ? "全部难度" : tiers[i]}</option>`,
+  )
+  .join("");
+$("#rating").onchange = (e) => {
+  tier = +e.target.value;
+  render();
+};
 const cache = {};
 function source(file) {
   if (!cache[file])
-    cache[file] = fetch("snippets/" + file + ".hpp?v=2")
+    cache[file] = fetch("snippets/" + file + ".hpp?v=3")
       .then((r) => {
         if (!r.ok) throw Error();
         return r.text();
@@ -190,23 +254,96 @@ function source(file) {
 }
 function show(crumb, html) {
   $("#crumb").textContent = crumb;
-  $("article").innerHTML = html;
+  $("dialog article").innerHTML = html;
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
 }
-async function detail(t, code) {
-  const { title, summary, idea, note, file, id } = t;
-  const base = `<h2>${title}</h2><p>${t.alias} · ${t.time}</p>`;
-  const btn = `<button class="primary" data-done="${id}">${done.has(title) ? "✓ 已掌握" : "标记为已掌握"}</button>`;
-  const link = file
-    ? `<a class="pill" href="#${page}/${id}/source">查看 ${file}.hpp</a>`
-    : "";
+const extraHeaders = { sam_lct_hook: "sam", runs: "suffix_array" };
+const dependency = (t) =>
+  t.title === "SAM 与 AC 的乘积图" ? "aho_corasick" : extraHeaders[t.file];
+async function runnable(t) {
+  const deps = [dependency(t), t.file].filter(Boolean);
+  const headers = await Promise.all(deps.map(source));
+  const body = dpExamples[t.title] || examples[t.file];
+  return (
+    "#include <cassert>\n#include <functional>\n#include <string>\n#include <algorithm>\n" +
+    headers.map((x) => x.replace(/^#pragma once\s*/m, "")).join("\n") +
+    "\nint main() {\n" +
+    body
+      .split("\n")
+      .map((x) => "    " + x)
+      .join("\n") +
+    "\n}\n"
+  );
+}
+// 展示层只给受控的 C++ 词法片段着色；复制始终使用未修改的源码。
+function highlightCpp(code) {
+  const tokens =
+    /(\/\/[^\n]*)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|\b(auto|bool|char|class|const|constexpr|else|explicit|for|if|int|long|namespace|private|public|return|static|struct|template|typename|using|void|while)\b|\b\d+\b/g;
+  let html = "",
+    start = 0;
+  for (const m of code.matchAll(tokens)) {
+    const type = m[1]
+      ? "comment"
+      : m[2]
+        ? "string"
+        : m[3]
+          ? "keyword"
+          : "number";
+    html +=
+      esc(code.slice(start, m.index)) +
+      `<span class="cpp-${type}">${esc(m[0])}</span>`;
+    start = m.index + m[0].length;
+  }
+  return html + esc(code.slice(start));
+}
+function borderTrace(step) {
+  const parent = [0, 0, 0, 1, 2, 3],
+    f = parent.map(() => 1);
+  const coords = [
+    [45, 86],
+    [150, 42],
+    [150, 130],
+    [255, 42],
+    [255, 130],
+    [360, 42],
+  ];
+  let from, to;
+  for (let i = 5; i > 5 - step; --i) {
+    from = i;
+    to = parent[i];
+    f[to] += f[i];
+  }
+  const edges = coords
+    .map(([x, y], i) => {
+      if (i === 0) return "";
+      const [px, py] = coords[parent[i]];
+      return `<line x1="${x}" x2="${px}" y1="${y}" y2="${py}" stroke="${i === from ? "#dc8f4e" : "#80b7aa"}" stroke-width="${i === from ? 4 : 2}"/>`;
+    })
+    .join("");
+  const nodes = coords
+    .map(
+      ([x, y], i) =>
+        `<g transform="translate(${x} ${y})"><circle r="21" fill="${i === from ? "#ba6226" : i === to ? "#087c68" : "var(--paper)"}" stroke="var(--accent)"/><text y="5" fill="${i === from || i === to ? "white" : "var(--ink)"}">${i}</text><text y="39" fill="var(--sub)">f=${f[i]}</text></g>`,
+    )
+    .join("");
+  return `<div class="trace"><strong>ababa · 从长前缀向上汇总</strong>
+ <svg viewBox="0 0 410 185" role="img" aria-label="Border 树，节点表示前缀长度，当前计数 ${f.join("、")}">${edges}${nodes}</svg>
+ <output aria-live="polite">${step ? `f[${to}] += f[${from}]　→　f[${to}] = ${f[to]}` : "初始时，每个前缀在自身末尾出现一次。"}</output>
+ <div class="options"><button class="pill" data-step="${step - 1}" ${step ? "" : "disabled"}>上一步</button><span>${step} / 5</span><button class="primary" data-step="${(step + 1) % 6}">${step === 5 ? "重新演示" : "下一步"}</button></div></div>`;
+}
+
+function detail(t, mode) {
+  const { title, file, id } = t;
+  const lesson = lessons[title],
+    demo = dpExamples[title] || examples[file];
   const ref = {
     suffix_array: "sa",
     sam: "sam",
     sam_lct_hook: "sam",
     eertree: "pam",
     aho_corasick: "ac-automaton",
+    border_tree: "kmp",
     kmp: "kmp",
     kmp_dfa: "kmp",
     z_function: "z-func",
@@ -214,66 +351,79 @@ async function detail(t, code) {
     manacher: "manacher",
     rolling_hash: "hash",
   }[file];
-  const more = ref
-    ? `<a href="https://oi-wiki.org/string/${ref}/" target="_blank" rel="noopener">OI Wiki ↗</a>`
+  const siblings = groups.find(([, keys]) => keys.includes(id));
+  const intro = `<section id="principle"><h3>思路与推导</h3><p>${esc(t.idea)}</p><h3>适用条件与边界</h3><p>${esc(t.note)}</p></section>`;
+  const dp = `<section id="method"><h3>如何做 DP</h3><p class="callout">${esc(lesson.question)}</p><h4>01　状态与初始化</h4><p>${esc(lesson.state)}</p><h4>02　转移</h4><div class="formula">${esc(lesson.transition)}</div>${file === "border_tree" ? borderTrace(0) : ""}<h4>03　顺序、答案与复杂度</h4><p>${esc(lesson.order)}</p><h4>04　手算与易错点</h4><p>${esc(lesson.example)}</p></section>`;
+  const tools = file
+    ? `<button class="primary" data-copy="${file}">${icon("copy", 16)} 复制完整模板</button><button class="pill" data-run="${id}">复制可运行示例</button><a class="pill" href="snippets/${file}.hpp" download>下载</a>`
     : "";
-  const sample = file
-    ? `<h3>调用示例 · ${file}.hpp</h3><pre>${esc(examples[file])}</pre>`
+  const side = file
+    ? `<section class="codePanel"><div class="codeNav"><button data-tab="demo">${dpExamples[title] ? "DP 示例" : "模板示例"}</button><button data-tab="source">${file}.hpp</button></div>
+ <pre id="demo">${highlightCpp(demo)}</pre><pre id="source">加载中…</pre><div class="options">${tools}</div>
+ <small>${dpExamples[title] ? "示例对应本页 DP 任务。" : "示例演示基础接口，DP 部分给出转移推导。"}${dependency(t) ? "另需 " + dependency(t) + ".hpp。" : ""}可运行示例含全部依赖，使用 GNU C++17。断言通过时无输出。</small></section>`
     : "";
-  if (code && file) {
-    show(
-      file + ".hpp",
-      base +
-        `<div class="options"><button class="primary" data-copy="${file}">复制头文件</button><a class="pill" href="snippets/${file}.hpp" download>下载</a><a href="#${page}/${id}">返回讲解</a></div>` +
-        sample +
-        '<h3>完整实现</h3><pre id="source">加载中…</pre>',
-    );
+  $("#reader").className = file ? "" : "theory";
+  $("#reader").innerHTML =
+    `<div class="toc"><a class="back" href="#${page}">← 返回${titles[page]}</a><div class="sectionLabel">${siblings[0]}</div>${siblings[1].map((k) => `<a class="${id === k ? "active" : ""}" href="#${page}/${k}">${topics[k].title}</a>`).join("")}</div>
+ <article class="paper"><div class="crumb"><a href="#${page}">${titles[page]}</a>　/　${siblings[0]}</div>
+ <div class="articleTitle"><h2>${title}</h2>${favorite(t)}</div>
+ <div class="tags"><span class="rating tier${t.tier}">${tiers[t.tier]}</span><span>${t.time}</span>${file ? `<button data-tab="source">${file}.hpp ↗</button>` : ""}</div>
+ <div class="options"><button class="pill" data-done="${id}">${done.has(title) ? "✓ 已掌握" : "标记为已掌握"}</button><button class="pill" data-jump="method">DP 推导 ↓</button>${file ? '<button class="pill" data-tab="demo">代码示例 ↓</button>' : ""}${ref ? `<a href="https://oi-wiki.org/string/${ref}/" target="_blank" rel="noopener">OI Wiki ↗</a>` : ""}</div>
+ <p class="callout">${esc(t.summary)}</p>${page === "dp" ? dp + intro : intro + dp}
+ <h3>相关练习与拓展</h3>${t.problems.map(problem).join("")}</article>${side}`;
+  if (file) {
     const block = $("#source");
-    try {
-      block.textContent = await source(file);
-    } catch {
-      block.textContent = "读取失败，请通过 HTTP 打开网站或重试。";
-    }
-  } else
-    show(
-      tiers[t.tier] + " · " + names[t.tier],
-      base +
-        `<div class="options">${btn}${link}${more}</div><p>${summary}</p><h3>核心思路</h3><p>${idea}</p><h3>推导与边界</h3><p>${note}</p>${sample}<h3>相关练习与拓展</h3>${t.problems.map(problem).join("")}`,
-    );
+    source(file)
+      .then((x) => (block.innerHTML = highlightCpp(x)))
+      .catch(() => (block.textContent = "加载失败，请刷新重试。"));
+    setTab(mode === "source" ? "source" : "demo", mode === "source");
+  }
+}
+function setTab(tab, jump) {
+  for (const k of ["demo", "source"]) $("#" + k).hidden = tab !== k;
+  document
+    .querySelectorAll(".codeNav button")
+    .forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+  if (jump && matchMedia("(max-width: 1399px)").matches)
+    $(".codePanel").scrollIntoView();
 }
 function route() {
   let [p, id, mode] = location.hash.slice(1).split("/");
-  if (!["map", "code", "practice"].includes(p)) p = "map";
-  if (p !== page) {
+  if (!Object.hasOwn(titles, p)) p = "map";
+  const previous = current,
+    changed = p !== page;
+  if (changed) {
     page = p;
-    tier = p === "map" ? 3 : 6;
+    tier = 6;
+    category = "all";
     input.value = "";
-    window.scrollTo(0, 0);
+    listScroll = 0;
   }
+  current = /^\d+$/.test(id) && topics[id] ? topics[id] : null;
+  if (!previous && current && !changed) listScroll = window.scrollY;
   document
     .querySelectorAll("nav a")
     .forEach((a) => a.classList.toggle("on", a.hash === "#" + page));
-  $("h1").textContent = {
-    map: "字符串算法图谱",
-    code: "C++ 模板库",
-    practice: "字符串训练题单",
-  }[page];
+  $("h1").textContent = titles[page];
+  document.title = (current?.title || titles[page]) + " · CP String";
   $("#tagline").textContent = {
-    map: "按 Codeforces 难度分档，从字符串基础到高阶专题。",
+    map: "面向算法竞赛的字符串讲解、DP 推导与 C++17 模板",
+    dp: "从状态设计到转移实现，按结构学习动态规划。",
     code: "独立头文件、调用示例与可直接复制的竞赛代码。",
     practice: "从 2100 走向 3000，按实际题分选择下一场练习。",
   }[page];
-  render();
-  if (!input.value && window.innerWidth <= 800) {
-    const tab = $("#tiers .active");
-    if (tab) $("#tiers").scrollLeft = tab.offsetLeft - 100;
+  document.body.classList.toggle("reading", !!current);
+  dialog.close();
+  window.scrollTo(0, 0);
+  if (current) detail(current, mode);
+  else {
+    $("#reader").innerHTML = "";
+    render();
+    if (previous && !changed) window.scrollTo(0, listScroll);
   }
-  if (topics[id] && /^\d+$/.test(id)) detail(topics[id], mode === "source");
-  else dialog.close();
 }
 function closeDialog() {
   dialog.close();
-  history.replaceState(null, "", "#" + page);
 }
 $("#close").onclick = closeDialog;
 dialog.oncancel = closeDialog;
@@ -283,7 +433,13 @@ dialog.onclick = (e) => {
 window.onhashchange = route;
 input.oninput = render;
 document.onkeydown = (e) => {
-  if (e.key === "/" && !dialog.open && document.activeElement !== input) {
+  if (e.key === "Escape" && current && !dialog.open) location.hash = page;
+  if (
+    !current &&
+    e.key === "/" &&
+    !dialog.open &&
+    document.activeElement !== input
+  ) {
     e.preventDefault();
     input.focus();
   }
@@ -292,22 +448,37 @@ let timer;
 document.addEventListener("click", async (e) => {
   const b = e.target.closest("button");
   if (!b) {
-    const c = e.target.closest(".card");
-    if (c && !e.target.closest("a"))
-      location.hash = page + "/" + c.dataset.open;
+    const row = e.target.closest(".entry");
+    if (row && !e.target.closest("a")) row.querySelector(".entryTitle").click();
     return;
   }
   const d = b.dataset;
+  if (d.step) {
+    const trace = b.closest(".trace");
+    trace.outerHTML = borderTrace(+d.step);
+    $(".trace .primary").focus({ preventScroll: true });
+  }
+  if (d.cat) {
+    category = d.cat;
+    render();
+    $(".layout").scrollIntoView({ block: "start" });
+  }
+  if (d.fav) {
+    const title = topics[d.fav].title;
+    if (favorites.has(title)) favorites.delete(title);
+    else favorites.add(title);
+    localStorage.setItem("favorites", JSON.stringify([...favorites]));
+    if (current) b.outerHTML = favorite(current);
+    else render();
+  }
+  if (d.tab) setTab(d.tab, true);
+  if (d.jump) $("#" + d.jump).scrollIntoView();
   if (d.tier) {
     tier = +d.tier;
+    category = "all";
     input.value = "";
     render();
-    $("#tiers .active")?.scrollIntoView({
-      block: "nearest",
-      inline: "nearest",
-    });
   }
-  if (d.code) location.hash = page + "/" + d.code + "/source";
   if (d.done || d.solve) {
     const set = d.done ? done : solved,
       key = d.done ? topics[d.done].title : d.solve;
@@ -319,17 +490,19 @@ document.addEventListener("click", async (e) => {
     );
     render();
     if (d.done) b.textContent = set.has(key) ? "✓ 已掌握" : "标记为已掌握";
-    else if (dialog.open) b.parentElement.outerHTML = problem(key);
+    else if (dialog.open || current) b.parentElement.outerHTML = problem(key);
   }
-  if (d.copy) {
+  if (d.copy || d.run) {
+    let code = "";
     try {
-      await navigator.clipboard.writeText(await source(d.copy));
-      $("#notice").textContent = "已复制 " + d.copy + ".hpp";
+      code = d.run ? await runnable(topics[d.run]) : await source(d.copy);
+      await navigator.clipboard.writeText(code);
+      $("#notice").textContent = d.run
+        ? "已复制可运行示例"
+        : "已复制 " + d.copy + ".hpp";
     } catch {
       show("手动复制", "<pre></pre>");
-      $("article pre").textContent = await source(d.copy).catch(
-        () => "文件读取失败，请重试。",
-      );
+      $("dialog article pre").textContent = code || "文件读取失败，请重试。";
     }
     (dialog.open ? dialog : document.body).append($("#notice"));
     clearTimeout(timer);

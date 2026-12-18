@@ -1,0 +1,124 @@
+#pragma once
+#include <algorithm>
+#include <cassert>
+#include <functional>
+#include <string_view>
+#include <vector>
+
+namespace cp {
+// 顶点 i 表示前缀 [0,i)，空前缀为根。静态树，默认不建倍增表。
+struct BorderTree {
+  int n;
+  std::vector<int> parent, depth;
+  std::vector<std::vector<int>> up;
+
+  explicit BorderTree(std::string_view s, bool lifting = false)
+      : n(s.size()), parent(n + 1), depth(n + 1) {
+    for (int i = 1; i < n; ++i) {
+      int j = parent[i];
+      while (j && s[i] != s[j])
+        j = parent[j];
+      parent[i + 1] = j + (s[i] == s[j]);
+    }
+    finish(lifting);
+  }
+  // 复用已经算出的零下标 pi，适用于任意字符类型。
+  explicit BorderTree(const std::vector<int> &pi, bool lifting = false)
+      : n(pi.size()), parent(n + 1), depth(n + 1) {
+    std::copy(pi.begin(), pi.end(), parent.begin() + 1);
+    finish(lifting);
+  }
+  std::vector<std::vector<int>> children() const {
+    std::vector<std::vector<int>> g(n + 1);
+    for (int i = 1; i <= n; ++i)
+      g[parent[i]].push_back(i);
+    return g;
+  }
+  // 默认枚举所有非空真 border，从长到短。
+  std::vector<int> borders(int v, bool include_self = false) const {
+    check(v);
+    std::vector<int> ans;
+    for (int i = include_self ? v : parent[v]; i; i = parent[i])
+      ans.push_back(i);
+    return ans;
+  }
+  template <class T, class Op> void fold_up(std::vector<T> &f, Op op) const {
+    assert((int)f.size() == n + 1);
+    for (int i = n; i > 0; --i)
+      f[parent[i]] = op(f[parent[i]], f[i]);
+  }
+  template <class T, class Op> void fold_down(std::vector<T> &f, Op op) const {
+    assert((int)f.size() == n + 1);
+    for (int i = 1; i <= n; ++i)
+      f[i] = op(f[parent[i]], f[i]);
+  }
+  std::vector<int> counts() const {
+    std::vector<int> f(n + 1, 1);
+    fold_up(f, std::plus<int>());
+    return f;
+  }
+  void build_lifting() {
+    up = {parent};
+    for (long long d = 2; d <= n; d *= 2) {
+      std::vector<int> row(n + 1);
+      for (int i = 1; i <= n; ++i)
+        row[i] = up.back()[up.back()[i]];
+      up.push_back(std::move(row));
+    }
+  }
+  // 未建倍增表时自动沿父指针回退。越过根时停在 0。
+  int jump(int v, int k) const {
+    check(v);
+    assert(k >= 0);
+    if (k >= depth[v])
+      return 0;
+    if (up.empty()) {
+      while (k--)
+        v = parent[v];
+      return v;
+    }
+    for (int j = 0; k; k >>= 1, ++j)
+      if (k & 1)
+        v = up[j][v];
+    return v;
+  }
+  int lca(int a, int b) const {
+    check(a);
+    check(b);
+    if (depth[a] < depth[b])
+      std::swap(a, b);
+    a = jump(a, depth[a] - depth[b]);
+    if (a == b)
+      return a;
+    if (up.empty()) {
+      while (a != b) {
+        a = parent[a];
+        b = parent[b];
+      }
+      return a;
+    }
+    for (int j = (int)up.size() - 1; j >= 0; --j)
+      if (up[j][a] != up[j][b]) {
+        a = up[j][a];
+        b = up[j][b];
+      }
+    return parent[a];
+  }
+  // 默认要求对两个前缀都是真 border。不存在时返回 0。
+  int common_border(int a, int b, bool proper = true) const {
+    int u = lca(a, b);
+    return proper && (u == a || u == b) ? parent[u] : u;
+  }
+
+private:
+  void check(int i) const { assert(0 <= i && i <= n); }
+  void finish(bool lifting) {
+    for (int i = 1; i <= n; ++i) {
+      assert(0 <= parent[i] && parent[i] < i);
+      depth[i] = depth[parent[i]] + 1;
+    }
+    if (lifting)
+      build_lifting();
+  }
+};
+} // namespace cp

@@ -1,7 +1,9 @@
 #pragma once
+#include <algorithm>
 #include <array>
 #include <cassert>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace cp {
@@ -70,6 +72,57 @@ template <int Sigma = 26, int Base = 'a'> struct AhoCorasick {
     for (int i = 1; i < (int)t.size(); ++i)
       g[t[i].fail].push_back(i);
     return g;
+  }
+
+  // 按 fail 树向父节点汇总，或向子节点继承。
+  template <class T, class Op> void fold_up(std::vector<T> &f, Op op) const {
+    assert(f.size() == t.size() && order.size() == t.size());
+    for (int i = (int)t.size() - 1; i; --i) {
+      int v = order[i], p = t[v].fail;
+      f[p] = op(f[p], f[v]);
+    }
+  }
+  template <class T, class Op> void fold_down(std::vector<T> &f, Op op) const {
+    assert(f.size() == t.size() && order.size() == t.size());
+    for (int v : order)
+      if (v)
+        f[v] = op(f[t[v].fail], f[v]);
+  }
+  // f 是第 0 层。relax(i,v,c,u,from,to) 负责合并，c 为字符编号。
+  template <class T, class Relax>
+  std::vector<T> layers(int n, std::vector<T> f, T zero, Relax relax) const {
+    assert(n >= 0 && f.size() == t.size() && order.size() == t.size());
+    std::vector<T> g(f.size());
+    for (int i = 0; i < n; ++i) {
+      std::fill(g.begin(), g.end(), zero);
+      for (int v : order)
+        for (int c = 0; c < Sigma; ++c) {
+          int u = t[v].go[c];
+          relax(i, v, c, u, f[v], g[u]);
+        }
+      f.swap(g);
+    }
+    return f;
+  }
+  // 统计不含任何禁词的定长串。输入 insert 返回的终点列表。
+  int count_avoiding(int n, const std::vector<int> &terminals,
+                     int mod = 1000000007) const {
+    assert(mod > 0);
+    std::vector<int> bad(t.size()), f(t.size());
+    for (int v : terminals) {
+      assert(0 <= v && v < (int)t.size());
+      bad[v] = 1;
+    }
+    fold_down(bad, [](int a, int b) { return a | b; });
+    f[0] = bad[0] ? 0 : 1 % mod;
+    f = layers(n, std::move(f), 0, [&](int, int, int, int u, int x, int &y) {
+      if (!bad[u])
+        y = (y + 0LL + x) % mod;
+    });
+    long long ans = 0;
+    for (int x : f)
+      ans = (ans + x) % mod;
+    return ans;
   }
 };
 

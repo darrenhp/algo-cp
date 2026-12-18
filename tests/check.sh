@@ -10,15 +10,6 @@ for source in tests/*.cpp; do
   "${CXX:-g++}" -std=c++17 -O2 -Isnippets "$source" -o "$tmp/test"
   "$tmp/test"
 done
-node - <<'JS' > "$tmp/examples.cpp"
-const fs = require('fs')
-eval(fs.readFileSync('examples.js','utf8') + `
-console.log('#include <bits/stdc++.h>')
-for(const file of Object.keys(examples)) console.log('#include "' + file + '.hpp"')
-console.log('int main(){')
-for(const code of Object.values(examples)) console.log('{',code,'\\n}')
-console.log('}')
-`)
-JS
+node tests/examples.js > "$tmp/examples.cpp"
 "${CXX:-g++}" -std=c++17 -Isnippets "$tmp/examples.cpp" -o "$tmp/examples"
 "$tmp/examples"

@@ -61,6 +61,19 @@ public:
   // 返回原序列长度
   int size() const { return _n; }
 
+  // 每种下一字符只选最早一次出现。返回不同子序列数，默认不计空串。
+  int distinct_count(int mod = 1000000007, bool include_empty = false) const {
+    assert(mod > 0);
+    std::vector<int> f(_n + 2);
+    for (int i = _n; i >= 0; --i) {
+      long long x = 1;
+      for (int u : _nxt[i])
+        x = (x + f[u]) % mod;
+      f[i] = x % mod;
+    }
+    return (f[0] + 0LL + mod - !include_empty) % mod;
+  }
+
 private:
   int _n;
   std::vector<std::array<int, Sigma>> _nxt;

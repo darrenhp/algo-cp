@@ -1,8 +1,22 @@
-# String Lab · 字符串算法图谱
+# CP String · 字符串算法库
 
 [打开 GitHub Pages](https://darrenhp.github.io/cp_string/) · [C++17 模板目录](snippets/)
 
-图谱按学习阶段分为六档，默认打开 2100–2400。题单采用 Codeforces problemset.problems 在 2026-12-19 返回的评分。相关练习也包含前置题和拓展题。进度只保存在本地浏览器。
+按知识分类浏览，也可按六个学习阶段筛选。题单采用 Codeforces problemset.problems 在 2026-12-19 返回的评分。相关练习也包含前置题和拓展题。收藏与进度只保存在本地浏览器。
+
+## [DP 专题](https://darrenhp.github.io/cp_string/#dp)
+
+每篇给出一个建模任务、初始状态、转移、依赖顺序与边界样例。标有「含 DP 代码」的文章提供对应实现，其他文章的模板示例仅演示基础接口。「复制可运行示例」将依赖和 main 合成一个文件，断言通过时没有输出。
+
+| 结构 | 接口 | 遍历方向 |
+| --- | --- | --- |
+| [Border 树](https://darrenhp.github.io/cp_string/#dp/48) | `fold_up`、`fold_down`、`jump`、`common_border` | 前缀长度倒序汇总，正序继承 |
+| [Trie](https://darrenhp.github.io/cp_string/#dp/49) | `tree_dp` | 倒序合并有效子树，可传背包数组 |
+| [SAM](https://darrenhp.github.io/cp_string/#dp/47) | `dag_dp`、`link_tree::fold_up` | 分清字符边和后缀链接 |
+| [AC 自动机](https://darrenhp.github.io/cp_string/#dp/24) | `fold_up`、`fold_down`、`layers`、`count_avoiding` | 失配树按 BFS 序处理，补全字符边后按读入长度分层 |
+| [KMP](https://darrenhp.github.io/cp_string/#dp/16) | `max_matches` | 保留接受态的出边，允许重叠 |
+| [子序列自动机](https://darrenhp.github.io/cp_string/#dp/10) | `distinct_count` | 每个字符只选最早的可用位置 |
+| [回文划分](https://darrenhp.github.io/cp_string/#dp/33) | `partition_dp`、`min_parts`、`count_parts` | 任意段代价用 Manacher，加一段的统一转移用 Eertree |
 
 ## 从 2100 到 3000
 
@@ -31,7 +45,7 @@ python3 -m http.server 8000
 CXX=g++ sh tests/check.sh
 ```
 
-用浏览器访问 http://localhost:8000/ 。测试需要 Node.js 和 GCC，包括独立头文件语法检查、小串随机对拍、SAM 组件测试和网站调用示例。页面直接加载 snippets 下的源文件，无需构建。topics.js 以追加顺序分配链接编号，新增专题请追加至末尾。发布时将通过测试的版本推送至 gh-pages 分支根目录。
+用浏览器访问 http://localhost:8000/ 。测试需要 Node.js 和 GCC，包括独立头文件语法检查、小串随机对拍、SAM 组件测试和网站调用示例。页面直接加载 snippets 下的源文件，无需构建。topics.js 以追加顺序分配链接编号，新增专题请追加至末尾，在 dp.js 提供同名讲解，并在 app.js 的 groups 登记编号。发布时将通过测试的版本推送至 gh-pages 分支根目录。
 
 ## 参考与来源
 

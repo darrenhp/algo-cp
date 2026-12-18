@@ -1,4 +1,13 @@
 const examples = {
+  border_tree: `cp::BorderTree t("ababa", true);
+assert(t.lca(3, 5) == 3);
+assert(t.common_border(3, 5) == 1);
+assert(t.jump(5, 2) == 1);
+assert(t.borders(5) == std::vector<int>({3, 1}));
+assert(t.counts()[3] == 2);
+std::vector<long long> weight{0, 1, 2, 3, 4, 5};
+t.fold_up(weight, std::plus<long long>());
+assert(weight[3] == 8); // 结束位置 3、5（从 1 开始）`,
   suffix_array: `cp::SuffixArray sa("banana", true); // 建立 RMQ
 assert(sa.lcp(1, 3) == 3);
 assert(sa.distinct() == 15);`,

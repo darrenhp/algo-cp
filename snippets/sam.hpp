@@ -4,50 +4,29 @@
 // ============================================================================
 //  samlib —— AtCoder Library 风格的可组合 (广义) 后缀自动机工具箱   (C++17)
 //
-//  设计原则：核心 SAM 只管 "len / link /
-//  next"，其余功能全部是【独立的小组件】， 按需从 SAM 构造出来，互相之间通过
-//  "节点编号 + 并行数组" 组合，不用就不构造、
-//  不用就整段删掉，没有任何隐藏成本。
+//  suffix_automaton 负责广义构建、匹配与按长度拓扑排序。
+//  根为 0，link(0) = -1，无转移也返回 -1。next 接受字符编号，go 接受字符。
+//  每次 insert 从根开始。保存所有返回的前缀编号，再按需构建静态组件。
 //
-//   组件                      作用                                        开销
-//   ------------------------  ------------------------------------------
-//   --------- suffix_automaton<..>      (广义) SAM 本体、match、按 len 拓扑序
-//   2n*SIGMA link_tree                 后缀链接树: dfs 序 / 子树区间 / HLD / 8n
-//   int
-//                             lca / 路径分解 / locate(子串定位) /
-//                             fold_up、fold_down (树上 dp 通用骨架)
-//   binary_lifting            倍增 (可选，替代 HLD 的 locate) n*logn
-//   merge_segtree<S,op,e>     可合并动态线段树 (endpos 集合) O(nlogn) Hook
-//   (sam_no_hook,        在线事件钩子：new_node / clone_node /        0
-//    sam_node_array,          set_link —— 用来挂 LCT、随 clone 复制的
-//    sam_hooks<...>)          节点数据等 "必须在线维护" 的东西
+//  字符边 DAG：dag_dp 逆拓扑合并，substring_order 查询第 k 小子串。
+//  后缀链接树：link_tree 提供重链剖分、LCA、子串定位与双向树 DP。
+//  binary_lifting 可替代重链剖分做定位。merge_segtree 用于合并结束位置集合。
+//  在线维护使用第三个模板参数 Hook，监听创建、克隆及父边变化。
 //
-//  约定
-//   * 根节点 = 0，link[0] = -1，不存在的转移 = -1，len[0] = 0。
-//   * 广义 SAM：每个字符串从根开始 insert (trie 式)，insert
-//   返回每个前缀所在节点。
-//     单串 SAM 是它的特例，所以只有这一套代码。
-//   * 节点数 <= 2 * (总长度) + 1。
-//   * 所有 "附加信息" 都是以节点编号为下标的 vector，由你自己持有。
-//
-//  典型用法
-//     samlib::suffix_automaton<26,'a'> sa;
-//     auto ids = sa.insert(s);                    // ids[i] = s[0..i]
-//     的前缀节点 samlib::link_tree T(sa);                    // 链接树 / dfs 序
-//     / HLD std::vector<int> cnt(sa.size());            // 出现次数: 先打标记,
-//     再向上累加 for (int v : ids) cnt[v]++; T.fold_up(cnt, std::plus<int>());
-//     int v = T.locate(sa, ids[r-1], r-l);        // 子串 s[l,r) 所在节点
-//
-//     // endpos 线段树:
-//     std::vector<int> rt(sa.size());
-//     for (int i = 0; i < n; i++) seg.set(rt[ids[i]], i, 1);
-//     T.fold_up(rt, [&](int x, int y){ return seg.merge(x, y); });
-// ============================================================================
+//  samlib::suffix_automaton<> sam;
+//  auto ids = sam.insert(s);
+//  samlib::link_tree tree(sam);
+//  std::vector<int> cnt(sam.size());
+//  for (int v : ids) ++cnt[v];
+//  tree.fold_up(cnt, std::plus<int>());
+//  int v = tree.locate(sam, ids[r-1], r-l);  // 非空子串 [l,r)
+//  // cnt[v] 即该子串的出现次数。
 
 #include <algorithm>
 #include <array>
 #include <cassert>
 #include <cstddef>
+#include <functional>
 #include <string>
 #include <tuple>
 #include <utility>
@@ -215,6 +194,22 @@ public:
       res.emplace_back(p, l);
     }
     return res;
+  }
+
+  // next 边构成 DAG。按 len 降序计算每个点，访问后继时其答案已就绪。
+  // combine(v,c,u,f[v],f[u]) 原地更新 f[v]，c 是从 0 开始的字符编号。
+  template <class T, class Combine>
+  void dag_dp(std::vector<T> &f, Combine combine) const {
+    assert((int)f.size() == size());
+    auto ord = order();
+    for (auto it = ord.rbegin(); it != ord.rend(); ++it) {
+      int v = *it;
+      for (int c = 0; c < SIGMA; ++c) {
+        int u = next(v, c);
+        if (u != -1)
+          combine(v, c, u, f[v], f[u]);
+      }
+    }
   }
 
 private:

@@ -1,0 +1,358 @@
+// 主题、建模任务、状态与初值、转移、顺序与答案、例子与边界
+const lessons = Object.fromEntries(
+  `
+字符统计与模拟|给定每种字母的数量上限，能拼出多少个长 k 的不同字符串？|处理完前 i 种字母后，f[j] 记录长 j 的串数。开始只有 f[0]=1。|g[j+t] += f[j] × C(j+t,t)，0 ≤ t ≤ min(cnt[i], k−j)|选择新字母占据的 t 个位置，剩下的位置按原顺序填入。每种字母用一张新表，最后取 f[k]。预处理组合数后 O(σk²)。|两枚 a 和一枚 b 拼长 2 的串得到 aa、ab、ba。若再乘 t!，会把相同字母重复计数。
+游程编码|每次删除一个连续同字符段，最少几次删空？|先做 RLE，只保留各段字符 a。f[l,r] 为删空闭区间的最小次数，空段为 0。|f[l,r] = min(1+f[l+1,r], minₖ(f[l+1,k−1]+f[k,r]))，其中 l<k≤r 且 a[l]=a[k]|按段数递增。单删左端，或先消掉中间，让左端与 k 一起删。m 段的答案为 f[0,m−1]，O(m³) 时间、O(m²) 空间。|aaabbaa 先删 bb 再删合并后的 a，只需 2 次。若得分依赖段长，必须保留合并过来的数量。
+子串与子序列|统计 t 在 s 中有多少组下标不同的子序列匹配。|f[j] 表示已读文本中匹配 t 的前 j 位的方法数。f[0]=1，其余为 0。|若 s[i]=t[j−1]，则 f[j] += f[j−1]|每读一个字符，从 m 到 1 倒序更新。答案 f[m]，时间 O(nm)，空间 O(m)。|aaa 选 aa 有 3 种。正序会让同一个下标被选两次。按字符串内容去重时改用子序列自动机。
+区间字符统计|每段最多含 k 个坏字符，求整个串的切分方案数。|f[r] 表示前 r 位的切分数，f[0]=1。P 为坏字符数前缀和。|f[r] = Σ f[l]，其中 0 ≤ l < r 且 P[l] ≥ P[r]−k|右端 r 递增，最小合法 l 只会右移。再维护 f 的前缀和，O(1) 取整段转移，答案 f[n]，总时间 O(n)。|k=0 且当前字符坏时，左端会等于 r，此时应该取空和 0，不能保留上一轮的值。
+回文与字典序|允许在任意位置插入字符，最少几次可以得到回文？|f[l,r] 是闭区间所需最少插入次数，空串与单字符均为 0。|两端相同取 f[l+1,r−1]；否则取 1 + min(f[l+1,r], f[l,r−1])|按长度递增，答案为整段状态。时间和表空间 O(n²)。构造时从外向内回溯，代价相同优先选择较小的外侧字符。|ab 的两种最优解是 aba 和 bab，字典序最小的是 aba。空串直接返回 0。
+括号匹配|把问号替换为左右括号，统计合法补全数。|f[i,b] 表示合法前缀长 i、未闭合数 b 的方案数。f[0,0]=1。|左括号转到 g[b+1]，右括号仅在 b>0 时转到 g[b−1]，两者都累加 f[b]|逐位滚动，问号尝试两种字符。若 b 超过剩余位置，已经无法闭合。答案 f[n,0]，O(n²) 时间、O(n) 空间。|???? 只有 (()) 和 ()()。已有括号摘要适合确定串的区间合并，问号补全要保留各个余额。
+前缀函数与 KMP|选若干互不重叠的模式出现位置，最多能选多少个？|设非空模式长度 m。f[r] 为文本前 r 个字符可选的最大数量，f[0]=0。|f[r] = max(f[r−1], f[r−m]+1)；第二项仅限 r 处结束一次匹配|用 step 逐字扫描并同步更新 f。选择一段后，之前的可用文本正好是前 r−m 位。答案 f[n]，总时间 O(n+m)。|ababa 中 aba 命中两次，但最多选 1 次。给每个命中不同权重时，把加一改成加该位置的权重。
+Z 函数|将文本分成模式 P 的若干非空前缀，求方案数。|在 P + 分隔符 + T 上算 Z，得到从 i 出发最长可取长度 L[i]。f[0]=1。|对 j ∈ [i+1,i+L[i]]，执行 f[j] += f[i]|按 i 递增，用差分数组维护所有未来位置上的贡献。在 i+1 加，在 i+L[i]+1 减。答案 f[n]，O(n+m)。|P=ab，T=aba，可取 ab 和 a。起点的初值只属于 0，不能让它作为差分一直延续。
+滚动哈希|按字典切分文本，求最少单词数。|f[r] 表示恰好覆盖前 r 位的最小代价。f[0]=0，其余为 ∞。字典按词长分桶。|若 (d,H[r−d,r)) 在字典中，f[r] 取 min(f[r],f[r−d]+1)|从左到右枚举 r 和不同词长 d≤r。D 种词长，哈希查询平均 O(1) 时 DP 为 O(nD)，答案为 f[n]。|相同词长只查一次。需要完全确定的结果时，命中后校验原串或用 Trie 枚举可行边。
+字典树|先手从根走，每步沿一个字符走向孩子，无法走者输。|win[v] 表示轮到当前玩家在 v 行动能否获胜。叶子没有出边，初值 false。|win[v] = OR₍v→u₎ ¬win[u]|Trie 的父亲先创建，按编号倒序处理即可。根的值是先手胜负。稠密表有 V 个节点，O(Vσ) 时间、O(V) 额外空间。|字典 a、ab 若允许经过单词终点，则从根只能走两步，先手输。终点强制结束时要截断该点的出边。多局博弈还要另算相反终局条件。
+子序列自动机|按内容去重，有多少个不同的非空子序列？|f[i] 表示消费前 i 位后还能拼出的不同串数，允许立即停止，所以 f[n]=1。死状态 n+1 的值为 0。|f[i] = 1 + Σ_c f[next(i,c)]|枚举下一字符时只取最早可用下标，其他更晚匹配能接的后缀已包含在内。所有活边都指向更大的 i，倒序计算，答案 f[0]−1，O(nσ)。|aba 的不同非空子序列是 a、b、aa、ab、ba、aba，共 6 个。按下标计数则有 7 个。
+序列动态规划|求两串的最长公共子序列，并还原一种方案。|f[i,j] 表示前 i 和前 j 位的 LCS 长度，任一前缀为空时为 0。|相同取 f[i−1,j−1]+1；不同取 max(f[i−1,j], f[i,j−1])|按行正序，长度答案为 f[n,m]。还原时相同就收下该字符并向左上走，否则走向等值前驱，最后反转。全表 O(nm) 时间与空间。|只求长度用一行，更新前保存旧左上角。若再要求不含某个模式，可加 KMP 状态并枚举跳过或匹配。
+窗口与状态压缩|统计有多少子串能通过重排变成回文。|mask 记录各字母出现次数的奇偶性，freq[0]=1 表示空前缀。|mask ^= 1<<c；ans += freq[mask] + Σ_b freq[mask xor (1<<b)]|每步先查询再登记当前前缀。两个前缀异或至多一位为 1 即可。这里用前缀状态计数即可，时间 O(nσ)，稀疏存储 O(n)。|aaa 的 6 个非空子串都合法。若先登记当前状态，每个位置会额外计入空串。
+字典与去重|统计不同非空子序列，字符集很大时如何省掉整张转移表？|f[i] 为前 i 位能生成的不同子序列数，含空串。f[0]=1，last[c] 保存字符上次出现前的方案数，初始 0。|f[i] = 2f[i−1] − last[c]，随后 last[c] = f[i−1]|追加和不追加分成两组，重复的恰是此前已经以 c 结尾的串。哈希表平均 O(n)，最终减掉空串。|aa 的 f 依次为 1、2、3。模数下做减法后记得规范到非负区间。
+Manacher 算法|每段必须是回文，切一段的费用为 cost(l,r)，求最小总费用。|f[r] 是覆盖 [0,r) 的最小费用。f[0]=0，其余为 ∞。|f[r] = minₗ { f[l] + cost(l,r) }，要求 l<r 且 is_pal(l,r)|按右端点递增枚举前驱，Manacher 使每次判断 O(1)。费用查询 O(1) 时总时间 O(n²)，额外空间 O(n)，答案 f[n]。|abba 按长度平方计费时，整段费用 16，四个单字符只需 4。依赖段长的费用不能直接套等差链的同权合并。
+Border 与周期|求每个前缀的所有非空真 Border 长度之和。|设 p[i]=pi[i−1]。f[i] 为前缀 i 的答案，f[0]=0。|f[i] = p[i] + f[p[i]]|最长真 Border 之外的所有候选恰好组成父亲的真 Border 链。长度从小到大，O(n) 得到所有前缀的答案，求和用 64 位。|ababa 的链为 5→3→1→0，故 f[5]=4。要同时查询两个前缀，可进一步在 Border 树上做 LCA。
+KMP 自动机与 DP|替换文本中的问号，让一个模式的出现次数最大，允许重叠。|f[i,j] 为填完 i 位、匹配长度为 j 的最大得分。只有 f[0,0]=0 可达，其余设为 −∞。|u = go[j][c]，g[u] = max(g[u], f[j] + [u=m])|逐位置清空下一层。固定位只走一条边，问号枚举 σ 个字符。答案为最后一层最大值。q 个问号，转移 O((n+qσ)m)，额外空间 O(m)。|a?a?a 填成 ababa 时，模式 aba 在第 3、5 位各完成一次。保留接受态的后续转移，直接回到 0 会漏掉重叠。
+最小表示与 Lyndon 分解|多个环串可任意旋转后拼接，依固定顺序最少删掉几个环串，使剩余的最小表示非降？|先用 min_rotation 规范化每个串。f[i] 为以第 i 个规范串结尾的最长非降子序列长度，初值 1。|f[i] = max(1, 1 + max₍j<i 且 key[j]≤key[i]₎ f[j])|用有序排名替代字符串比较，再用树状数组查前缀最大值。得到排名后 O(m log m)，答案 m−max f，空输入返回 0。|abc 和 bca 排名相同，非降允许相等。规范化本身是线性算法，DP 用来处理后续选择约束。
+可持久化 01-Trie|给定一组 32 位数，选择 x 最小化 maxᵢ(aᵢ xor x)。|D(v,b) 只考虑节点下低 b+1 位，b<0 时为 0。|单支直接递归；双支取 2ᵇ + min(D(left,b−1),D(right,b−1))|两支都在时必有一支最高位异或为 1，它决定最大值。枚举让哪一支承担高位。按位递归，访问节点总数 O(32n)，根即答案。|区间查询时同步带两个版本，计数差为零的分支视为空。数值 0、3 可取 x=1，最大异或值为 2。
+回文区间 DP|预处理每个区间内的回文子串出现次数。|闭区间 P[l,r] 为是否回文，F[l,r] 为出现总数。空段计 0，单字符计 1。|F[l,r]=F[l+1,r]+F[l,r−1]−F[l+1,r−1]+[P[l,r]]|按长度递增。两侧子区间都包含中间部分，减一次；整段则要另算。预处理 O(n²) 时间空间，每次直接读取 F。|aaa 得到 3+3−1+1=6。若按字符串内容去重，区间容斥无法这样合并。
+多串拼接与重叠|给定 m 个串，求包含所有串的最短超级串长度。|去重并移除被别人包含的串。f[S,i] 为已经拼完集合 S、最后一个串为 i 的最小长度。单元素初值为其长度。|f[S∪{j},j] 取 min(f[S,i]+len[j]−overlap[i,j])，j 不在 S 中|用 Z 或 KMP 求两两最大后缀前缀重合。按集合大小递增，答案取全集所有终点最小值。DP 时间 O(2ᵐm²)，空间 O(2ᵐm)。|ab、bc、ca 可以拼成 abca。若没有去除内部包含串，要求它成为某一步的后缀会抬高答案。
+后缀数组|每种不同子串按出现次数平方计分，总分是多少？|令 f[r] 为所有左端 l<r 的 LCP(sa[l],sa[r]) 之和，f[0]=0。h=height，p 为 r 左侧最近的严格更小值下标，没有时取 0。|f[r] = f[p] + (r−p) × h[r]；总分 = n(n+1)/2 + 2Σ f[r]|排名差对应一段 h 的最小值。左端在 [p,r) 时最小值统一为 h[r]，更早的部分复用 f[p]。按 r 递增，用单调栈弹掉大于等于当前值的项，建表后 O(n)。|aaa 的三种子串频次为 3、2、1，平方和 14。对角线贡献 6，两两 LCP 之和 4，每对有两个方向。注意答案量级可能到 n³。
+后缀自动机|在所有重复子串中最大化 len × occ，要求至少出现两次。|每个状态 v 维护结束位置数 occ[v]。每读入一个真实前缀就在返回的 ids[i] 加一，其余点从 0 开始。|occ[link[v]] += occ[v]；若 occ[v]≥2，用 len[v] × occ[v] 更新最大值|先建完整个 SAM，再按 len 从大到小汇总，父亲代表更短的后缀。一个状态内出现次数相同，只需看最长长度。根跳过，无重复时返回 0。建好后 O(V)。|ababa 中 a 出现 3 次得 3 分，aba 出现 2 次得 6 分。克隆不额外打点。若要枚举不同子串，改沿 next 做 DAG DP，见第 k 小子串。
+回文自动机|对每个前缀统计以当前位置结尾的回文数量，再求所有回文出现总数。|cnt[v] 是 v 对应回文有多少个非空回文后缀，含自身。两个虚根 cnt[0]=cnt[1]=0。|cnt[v]=1+cnt[link[v]]，每次 push 后 ans += cnt[last]|link 总指向更早创建的短回文，新节点出现时就能算好 cnt。固定字母表下总时间 O(n)，无需每次跳完整条链。|ababa 各位置贡献 1、1、2、2、3，共 9 次。问每种回文各出现几次，要把 hits 沿 link 反向相加，方向相反。
+AC 自动机|给定若干禁词，统计长度 n 且不包含任何禁词的字符串数。|先标记禁词终点。BFS 正序做 bad[v] |= bad[fail[v]]。f[i,v] 记录合法前缀长 i、当前状态 v 的方案数。仅当根合法时 f[0,0]=1。|对每个字符 c 令 u=go[v][c]，若 !bad[u] 则 g[u] += f[v]，结果对 M 取模|补全的 go 可能有环，但每次读一个字符，位置增一，因此逐层滚动。最终对所有状态求和。V 个节点，时间 O(nVσ)，额外空间 O(V)。|二元长度 3 禁 aa，合法串是 aba、abb、bab、bba、bbb。禁词本身是某个状态的后缀时也要拦截。若求最高得分，改为累加 fail 链权重并取最大值。
+广义后缀自动机|最多 64 篇文档中，求至少被 k 篇包含的最长子串。|mask[v] 是出现过该状态的文档集合。对第 d 篇返回的每个前缀状态打上第 d 位，新增克隆不单独贡献。|mask[link[v]] |= mask[v]；popcount(mask[v]) ≥ k 时用 len[v] 更新答案|全部插入后按 len 降序做按位或，根忽略，无解返回 0。构建后 O(S+V)，S 为总长。更多文档改用分块位集或集合合并。|文档 aaa 与 ba 中，a 出现 4 次但只属于 2 篇。若用加法代替按位或，重复出现会造成误判。
+动态字符串哈希|单点改字符后，重新求最少回文划分时，哪些 DP 状态可以复用？|f[r] 是前 r 位最少回文段数，f[0]=0。修改下标 p 后，f[0..p] 仍有效。|f[r] = 1 + min₍l<r 且 H正(l,r)=H反(l,r)₎ f[l]|修改线段树后按 r=p+1 到 n 重算，每个状态先重置为 ∞。答案 f[n]，最坏 O(n² log n)。单次哈希更新的对数复杂度不适用于整个 DP。|aba 改成 abc，f[3] 从 1 变成 3。若每次都查询完整答案，直接重建回文树通常更快，且避免哈希碰撞。
+位集匹配|允许至多 k 次替换，找模式的所有匹配终点。|D[e] 的第 j 位表示已读文本的某个后缀能否匹配模式前 j+1 位，至多错 e 位。全部初值 0。B[c] 标出模式中等于 c 的位。|新 D[e] = ((旧 D[e] << 1) OR 1) AND B[c]，若 e>0 再 OR ((旧 D[e−1] << 1) OR 1)|每读字符按 e 降序更新，截到模式长度 m，D[k] 的最高有效位给出是否命中。时间 O(n(k+1)⌈m/w⌉)。|模式 abc 在 axc 上 k=1 可命中。这里的位对应模式位置，模板 match 的位对应文本起点，两种索引不要混用。
+失配树上的动态查询|给每个模式一个权值，求每个文本前缀结尾处所有匹配模式的总权。|w[v] 是恰好以 v 为终点的模式权重之和，重复词先相加。根为 0，假设模式非空。|score[v]=w[v]+score[fail[v]]|BFS 正序继承，文本走到 v 即输出 score[v]。静态建表后 O(V+n)。动态增量 Δ 会影响整个 fail 子树，DFS 序区间加，单点查询 O(log V)。|he 权 2，she 权 3，读完 she 得 5。若问题改为求每个词在文本出现次数，记录到访次数后逆 BFS 向父节点汇总。
+最长公共子串|在最短串上建 SAM，求所有文本都包含的最长连续片段。|best[v] 初始为 len[v]。每处理一个其他串，清空 cur，调用 match，按返回的 (v,l) 对 cur[v] 取最大值。|cur[p] = max(cur[p], min(cur[v], len[p]))，p=link[v]；随后 best[v]=min(best[v],cur[v])|每篇扫描完都先按长度降序向父节点传播，之后才对各篇取交。最终 max best 即答案。固定字母表下 O(Σ长度 + 文档数 × V)。|abcd、xbc、bcy 的答案为 bc。匹配落在一个状态时可能只匹配了它代表的较短长度，不能总用 len[v]。
+周期分组与可撤销 KMP|所有长度等差的一组可行末段，怎样快速统计切分方案？|f[i] 为覆盖前 i 位的方案数，f[0]=1。固定正步长 d，预处理 S[i]=f[i]+S[i−d]，负下标为 0。|末段长度为 a,a+d,…,b 时，整组贡献为 S[i−a]−S[i−b−d]|从小到大算完 f[i] 再登记 S[i]。每个固定 d 需要 O(n) 空间和维护时间，组和查询 O(1)。答案 f[n]。|i=10，长度 2、4、6 贡献 f[8]+f[6]+f[4]。若步长种类多，不能盲目为每个 d 开整张表。撤销时按版本恢复。
+Height 全局统计|求每一对不同后缀的 LCP 之和，也可把贡献换成 LCP 的函数。|令 g[r] 为以排名 r 收尾的所有非空 height 区间最小值经过函数 F 后的总和。g[0]=0，忽略 h[0]。|g[r]=g[p]+(r−p)F(h[r])，p 是左侧最近严格更小项，不存在取 0|顺序扫描，栈中每组保存最小值和可选左端点数。弹出旧组时扣掉旧贡献，再加合并后的新贡献。答案 Σg[r]，O(n)。|取 F(x)=x 得模板 lcp_sum。取 F(x)=[x≥k] 则统计 LCP 至少为 k 的后缀对。相同高度合并时要累加组大小。
+SAM 子串定位与合并|找最长出现两次且两次不重叠的子串。|对每个真实前缀终点存结束位置 i。lo 初始 +∞，hi 初始 −∞，克隆不打点。|向 link 父节点合并 min(lo)、max(hi)。候选 L=min(len[v],hi[v]−lo[v])|按 len 降序。若 L>len[link[v]]，则在该状态的长度区间内可行，取全局最大值。否则更短的候选留给祖先。固定字母表总时间 O(n)。|aaaa 最长可取 aa，两次结束下标 1、3。若只需极值，无需合并整棵位置线段树。
+回文划分优化|把逐个枚举回文后缀的划分 DP 加速到 O(n log n)。|f[0]=0。对每个回文后缀长度 L，朴素方案取 f[i−L]+1。令 d[v]=len[v]−len[link[v]]，series 跳到下一组。|best[v]=f[i−len[series[v]]−d[v]]；若 d[v]=d[link[v]]，再与 best[link[v]] 取 min。f[i]=1+min best[v]|按 i 从小到大，沿 series 访问每组最长点。首项对应组内最短长度。其余项把回文长度和右端同时减 d，前驱下标不变，因此沿用旧缓存。答案 f[n]，空间 O(n)。|aaa 处理到 i=3 时，首项取 f[2]，旧 best[aa] 覆盖 f[1]、f[0]。不要清空 best。计数改用加法、空串 1、无贡献 0，最后不再加一。
+在线多模式集合|模式动态插入或删除，查询一段文本中所有活跃模式的出现次数。|每个二进制桶独立建 AC。终点权 w 为重数，根权 0，删除桶使用负贡献。|score[v]=w[v]+score[fail[v]]；每消费一个字符，将各桶当前 score 加入答案|重建时 BFS 一次做完树 DP，查询只需逐桶扫描，文本长 n 时 O(n log Q)。每个字符参与 O(log Q) 次重建，Q 为更新次数。|两个 a 和一个 aa 在 aaa 中总计 8 次，删除一个 a 后为 5。若题意是集合，则先去掉重复插入。
+卷积字符串匹配|每次选择一个与模式至多错 k 位的片段，求不重叠选择的最大总收益。|卷积求所有起点的 Hamming 距离 err[l]。f[r] 为前 r 位最高收益，f[0]=0，可跳过字符。|f[r]=max(f[r−1], f[r−m]+w[r−m])，取段分支要求 r≥m 且 err[r−m]≤k|按 r 递增。卷积先批量判断哪些边存在，再做 O(n) 前缀 DP，答案 f[n]。多种长度时分别加入候选边。|即使所有位置都能匹配，权重不同时贪心选最早位置也可能失败。允许不选时负收益自然被跳过。
+周期引理与平方串|最少分成多少段，每段必须是单字符或相邻两份完全相同的串？|f[0]=0。默认在 r 前取一个字符，给出上界 f[r−1]+1。|若 LCE(r−2p,r−p)≥p，则 f[r] 取 min(f[r], f[r−2p]+1)|按 r 递增枚举 1≤p≤r/2，常数时间 LCE 下基线 O(n²)，答案 f[n]。对固定 p，合法终点可压成区间。|abab 是一个平方串，aba 只能拆成 3 个单字符。压缩枚举得到的是合法边集合，仍要考虑怎样聚合 f 的转移。
+反串与后缀树|求每个后缀和其他所有后缀的 LCP 之和。|在反串 SAM 的链接树上，给每个原串后缀对应的前缀状态打点。cnt[v] 是子树打点数，根路径贡献 D[root]=0。|D[v]=D[p]+(len[v]−len[p])×cnt[v]，p=link[v]|先降序合并 cnt，再升序传播 D。每段边长都被子树内所有后缀共享。后缀 i 的答案为 D[ids[n−1−i]]−(n−i)，减去自身。两趟均为 O(V)。|aaa 的三个后缀答案是 3、3、2。终点可能落在内部节点，仅给叶子打点会漏计。
+自动机计数与期望|从根开始独立均匀输入字符，求首次命中任一禁词的期望步数。|先沿 fail 传播终止标记。命中状态 E[v]=0，其余 E[v] 表示还需输入的期望字符数。|E[v] − Σ_c P(c) E[go[v][c]] = 1|go 有环且没有固定步数层，不能按 BFS 直接算 E。先检查从根可达的非吸收态都能经正概率边到达吸收态，再解线性方程，答案 E[0]。稠密消元 O(V³)。|公平二元流等 aa，E₀=1+(E₀+E₁)/2，E₁=1+E₀/2，得 E₀=6。若只问前 n 步存活率，用概率滚动 DP。
+极大周期段|从所有完整 run 中选互不重叠的一组，使覆盖长度最大。|按开右端点 r 给每个 run [l,r) 分桶，f[r] 为前 r 位最多覆盖多少字符，f[0]=0。|f[r]=max(f[r−1], max₍l,r₎(f[l]+r−l))|按 r 从小到大处理同一终点的候选，答案 f[n]。得到 R 个 runs 后用桶 O(n+R) 时间，分数可替换为自定义权重。|允许任意截短 run 时，合法区间就不止枚举出的极大段，直接运行此转移会漏解。
+在线后缀自动机|追加字符后随时查询一个非空模式出现次数，怎样动态维护静态树 DP？|静态 occ[v] 为链接子树的真实前缀数，初始根为 0。新前缀恰好对自身和祖先各贡献 1。|追加后 add_to_root(last,1)；查询模式路径终点 v 的 value(v)|拆点时先复制旧状态的当前点值，再改父边，最后给新路径加一。单次 LCT 树操作摊还 O(log V)，模式还需 O(m) 走边。|追加到 ababa 后查询 aba 得 2。普通状态的历史贡献不会自动搬到克隆上，漏掉继承就会少算。
+串内模式匹配|固定非空模式 P 是文本中的一个子串，在指定区间内选最多个不相交出现。|将合法出现起点排为 x₁ 到 xₖ。f[i] 是前 i 个候选能选的最大数，f[0]=0。|f[i]=max(f[i−1], f[p(i)]+1)，p(i) 为最后一个满足 xⱼ+m≤xᵢ 的前驱，缺省 0|索引过滤起点后要按文本位置排序。等长区间用双指针维护 p，排序后 O(k) 求出 f[k]。加权时将 1 换成收益。|P=aa 在 aaaa 中起点 0、1、2，可选 0 和 2。按后缀排名处理会破坏先后顺序。
+压缩与全文索引|文字与回溯引用有不同编码费用，如何最小化压缩长度？|f[i] 为编码完前 i 个字符的最小比特数。f[0]=0，其余为 ∞。索引提供从 i 开始的合法引用。|字面量更新 f[i+1]；引用 (距离 d,长度 L) 更新 f[i+L] 取 min(f[i+L],f[i]+cost(d,L))|以文本位置为 DAG 顶点，正序松弛所有编码边。答案 f[n]。已给 E 条引用时 O(n+E)，索引查询开销另计。|最长匹配不一定最省比特。禁止重叠引用时必须有 L≤d。若码本随解析方案变化，还要把码本状态纳入 DP。
+近似匹配|判断两串的编辑距离是否不超过 k。|f[i,j] 表示两前缀的编辑距离。f[i,0]=i，f[0,j]=j，带外填 k+1。|f[i,j]=min(f[i−1,j]+1, f[i,j−1]+1, f[i−1,j−1]+[aᵢ≠bⱼ])|长度差超过 k 直接失败。只算满足 −k≤i−j≤k 的单元，因为每次插删最多改变一条对角线。答案检查 f[n,m]≤k，时间 O(n(k+1))，滚动空间 O(k+1)。|这是容易实现的带状 DP。Landau–Vishkin 进一步按编辑次数分层，每条对角线只保留最远可达点。
+组合生成与项链计数|统计旋转等价的二元项链，要求环上相邻位置不能同时为 1。|先固定首位 a，f[i,b] 记录长度 i、末位 b 的合法路径数。f[1,a]=1，其他为 0。|g[0]=f[0]+f[1]，g[1]=f[0]。末位与首位兼容的计数之和记为 C(i)|每个长度保存首尾闭合的答案。旋转 d 位固定的串由长度 gcd(n,d) 的环重复得到。对 d=0…n−1 的 C(gcd(n,d)) 求和后除 n。|n=3 得 000 与 001 两类。周期 1 重复时首尾相邻，单个 1 不可选。仅生成 de Bruijn 序列不需要此 DP。
+在线后缀树与线性建表|已建好显式后缀树，求至少出现 k 次的最长子串。|每条后缀末尾加唯一终止符对应一个后缀叶，叶子 cnt=1，内部点初值 0。depth 用路径字符总长度。|cnt[v]=Σ cnt[child]；cnt[v]≥k 时以 depth[v] 更新答案|对带唯一终止符的文本建树后做后序遍历。k≥2 时，边内所有隐式点与下端点共享叶集，检查显式点就足够。k=1 返回原串长。遍历 O(V)。|banana 中 ana 出现两次。建树算法负责生成索引，统计应在树完整可见时运行。
+自相关与生成函数|公平字符流中，求模式 P 首次在第 n 步结束的概率。|f[i,j] 表示读完 i 位还没有命中、匹配长度 j 的概率。非空模式从 f[0,0]=1 开始。|对每个字符 c，若 go[j][c]=m，将 f[i,j]/σ 累加进 hit[i+1]，否则累加进下一层对应状态|按位置滚动，已命中的质量不再回流。答案 hit[n]，O(nmσ) 时间、O(m) 工作空间。前 n 步命中概率等于 1 减第 n 层存活概率。|二元流中 aa 首次在第 3 步命中只有 baa，概率 1/8。aaa 在第 2 步已命中，不能重复算。
+第 k 小子串|沿 SAM 的字符边计算每个字典序分支能容纳多少个答案。|w[root]=0。其余状态去重时 w=1，保留重复时 w=occ。ways[v] 初值 w[v]，表示在此停下。|ways[v] = w[v] + Σ₍v→u₎ ways[u]|每条 next 边都增加 len，按长度降序计算。若 k 超过 ways[root] 则无解。按字符升序枚举出边，跳过整块就扣 ways[u]，进入块后先消费 w[u]。预处理 O(Vσ)。|aaa 的三个非根权重按出现次数为 3、2、1，逆推 ways 为 6、3、1。第 4 个是 aa。不能沿 link 当成字符边转移。
+Border 树|对每个前缀，统计它在整串中作为子串出现的次数，允许重叠。|节点 i 表示长度 i 的前缀。把每个结束位置的贡献 1 放在对应的前缀节点上。根也放 1，代表开头的空串。|从 n 到 1 执行 f[parent[i]] += f[i]；反向做路径和时改为 f[i] += f[parent[i]]|所有祖先恰是该前缀的后缀中同时为整串前缀的串。父编号严格更小，倒序即可把子树全部收齐。f[i] 是长度 i 的答案，f[0]=n+1。O(n) 时间空间。|ababa 的父数组为 0、0、0、1、2、3，逆序得 f=[6,3,2,2,1,1]。若每个终点有权，将初值改成该位置的权即可；求最早结束位置则用 min。
+Trie 树上背包|如何把任意两词间的 LCP 贡献变成一条树边的局部费用？|f[v,j] 为在 v 的子树选 j 个词，仅统计 v 以下边能产生的最大总分。对 0≤j≤end[v] 初始化为 0，其余为 −∞。|合并孩子 u 时，g[i+j] 取 max(g[i+j], f[v,i]+f[u,j]+j(j−1)/2)|从叶子到根，逐个加入孩子，每次写入新表，跳过不可达状态。数对在公共路径的每条边上恰好贡献一次。答案 f[root,k]，若仍为 −∞ 则词数不足。|aa、ab、b 中选 2 个，选 aa、ab 在根到 a 的边上贡献 1。若将选择数正序原地更新，同一个孩子可能被使用多次。
+AC 自动机与状压|如何记住已经满足的模式，同时允许多个模式重叠出现？|out[v] 是终点集合，先执行 out[v] OR= out[fail[v]]。f[0,root,out[root]]=1，其他为 0。|u=go[v][c]，g[u,S OR out[u]] += f[v,S]|每步清空下一层，枚举状态、字符和集合，最后把全集掩码下所有点的值相加。时间 O(nVσ2ᵏ)，空间 O(V2ᵏ)。|二元串长 3，要求同时含 a 和 ba，共 4 种，即 aba、baa、bab、bba。读完 ba 时同时命中 a，少做一次 fail 传播会漏掉 bab。
+SAM 与 AC 的乘积图|AC 的字符转移有环，为什么这里可以不加长度维度？|f[v,q] 表示从 SAM 节点 v 和安全 AC 状态 q 出发的合法续串数。初始化为 1，代表立即停止。|f[v,q] += f[u,p]，其中 u=next[v][c] 存在，p=go[q][c] 且 !bad[p]|按 SAM 的 len 降序处理 v，同一层内 q 任意。每个字符转移都令 SAM 长度严格增加，子问题已就绪。若根安全，取 f[0,0]−1 去空串，否则答案为 0。|ababa 有 9 个不同非空子串，禁 ab 后只剩 a、b、ba。不要用全局 visited 去重路径，同一状态的续串应为不同前缀分别贡献答案。
+线段树维护自动机 DP|如何把原本每次 O(n) 的逐位递推改成可合并的区间信息？|M[i,j] 表示从状态 i 读完整段到 j 的最大命中数。叶子对每个允许字符 c 令 j=go[i][c]，写入 [j 为接受态]，无边设为 −∞。|C[i,j]=maxₖ(A[i,k]+B[k,j])，A 是左段，B 是右段|先建叶子，再从下往上合并。修改只需重算祖先，答案为根矩阵第 0 行最大值。排除不可达项再相加。交换左右会改变字符串。|模式 aa，文本 a?a 最多命中 2 次，中间改成 b 后为 0。只保存每段独立最优值无法处理越过区间边界的命中。
+数位 DP 与禁串|如何处理前导零、上界和整数 0？|f[v,t,s] 是当前位数下的方案数，t 表示与上界前缀相等，s 表示出现过非零位。初始 f[root,1,0]=1。|枚举 d≤(t ? R[i] : 9)，令 t′=t 且 d=R[i]，s′=s 或 d≠0。若 s′，沿 d 转移并跳过 bad；否则留在根。|从最高位到最低位滚动。最终将 s=1 的计数求和，若单个 0 合法再加 1。σ=10，空间 O(V)。|R=12，禁词 0，合法正数是 1 到 9、11、12，共 11 个。若把 1 写成 01 再送入自动机，就会误删它。
+`
+    .trim()
+    .split("\n")
+    .map((line) => {
+      const [title, question, state, transition, order, example] =
+        line.split("|");
+      return [title, { question, state, transition, order, example }];
+    }),
+);
+
+// 对应专题的调用示例，由 tests/check.sh 与页面共用。
+const dpExamples = {
+  "Trie 树上背包": `cp::Trie<> tr;
+for(auto s:{"aa","ab","b"}) tr.insert(s);
+int k=2;
+using Row=std::vector<long long>;
+std::vector<Row> f(tr.t.size(),Row(k+1,-1));
+for(int v=0;v<int(f.size());++v)
+    for(int j=0;j<=std::min(k,tr.t[v].end);++j)
+        f[v][j]=0;
+tr.tree_dp(f,[&](int,int,int,Row& a,const Row& b){
+    Row g(k+1,-1);
+    for(int i=0;i<=k;++i) if(a[i]>=0)
+        for(int j=0;i+j<=k;++j) if(b[j]>=0)
+            g[i+j]=std::max(g[i+j],
+                a[i]+b[j]+1LL*j*(j-1)/2);
+    a.swap(g);
+});
+assert(f[0][k]==1);`,
+  "AC 自动机与状压": `cp::AhoCorasick<2> ac;
+int a=ac.insert("a"), ba=ac.insert("ba");
+ac.build();
+std::vector<int> out(ac.t.size());
+out[a]|=1; out[ba]|=2;
+ac.fold_down(out,std::bit_or<>());
+using Row=std::array<int,4>;
+std::vector<Row> init(ac.t.size());
+init[0][out[0]]=1;
+auto f=ac.layers(3,init,Row{},
+    [&](int,int,int,int u,const Row& x,Row& y){
+        for(int s=0;s<4;++s){
+            auto& z=y[s|out[u]];
+            z=(z+x[s])%998244353;
+        }
+    });
+long long ans=0;
+for(auto& x:f) ans+=x[3];
+assert(ans%998244353==4);`,
+  "SAM 与 AC 的乘积图": `// 同时引入 aho_corasick.hpp
+samlib::suffix_automaton<2> sam;
+sam.insert("ababa");
+cp::AhoCorasick<2> ac;
+int ab=ac.insert("ab");
+ac.build();
+std::vector<int> bad(ac.t.size());
+bad[ab]=1;
+ac.fold_down(bad,std::bit_or<>());
+using Row=std::vector<long long>;
+std::vector<Row> f(sam.size(),Row(ac.t.size(),1));
+sam.dag_dp(f,[&](int,int c,int,Row& a,const Row& b){
+    for(int q:ac.order){
+        int p=ac.t[q].go[c];
+        if(!bad[p]) a[q]+=b[p];
+    }
+});
+long long ans=bad[0]?0:f[0][0]-1;
+assert(ans==3);`,
+  "线段树维护自动机 DP": `cp::KmpDfa<2> dfa("aa");
+constexpr int m=3, neg=-1000000000;
+using Mat=std::array<std::array<int,m>,m>;
+auto blank=[](){
+    Mat a{};
+    for(auto& row:a) row.fill(-1000000000);
+    return a;
+};
+auto join=[&](const Mat& a,const Mat& b){
+    auto c=blank();
+    for(int i=0;i<m;++i) for(int k=0;k<m;++k)
+        for(int j=0;j<m;++j)
+            if(a[i][k]!=neg && b[k][j]!=neg)
+                c[i][j]=std::max(c[i][j],
+                    a[i][k]+b[k][j]);
+    return c;
+};
+auto unit=blank();
+for(int i=0;i<m;++i) unit[i][i]=0;
+std::vector<Mat> t(8,unit); // 4 个叶子
+auto set=[&](int pos,char ch){
+    int v=pos+4;
+    t[v]=blank();
+    for(int i=0;i<m;++i)
+        for(char c:{'a','b'}) if(ch=='?'||c==ch){
+            int j=dfa.step(i,c);
+            t[v][i][j]=(j==m-1);
+        }
+    while(v/=2) t[v]=join(t[2*v],t[2*v+1]);
+};
+auto ans=[&](){return *std::max_element(
+    t[1][0].begin(),t[1][0].end());};
+set(0,'a');set(1,'?');set(2,'a');
+assert(ans()==2);
+set(1,'b');
+assert(ans()==0);`,
+  "数位 DP 与禁串": `cp::AhoCorasick<10,'0'> ac;
+int zero=ac.insert("0");
+ac.build();
+std::vector<int> bad(ac.t.size());
+bad[zero]=1;
+ac.fold_down(bad,std::bit_or<>());
+std::string R="12";
+constexpr int mod=998244353;
+using Row=std::array<std::array<int,2>,2>;
+std::vector<Row> f(ac.t.size());
+f[0][1][0]=1;
+for(char ch:R){
+    std::vector<Row> g(f.size());
+    for(int v:ac.order) for(int t:{0,1})
+        for(int s:{0,1})
+            for(int d=0;d<=(t?ch-'0':9);++d){
+                bool start=s||d;
+                int u=start?ac.t[v].go[d]:0;
+                if(bad[u]) continue;
+                auto& x=g[u][t&&d==ch-'0'][start];
+                x=(x+f[v][t][s])%mod;
+            }
+    f.swap(g);
+}
+int ans=!bad[ac.step(0,'0')];
+for(auto& row:f) for(int t:{0,1})
+    ans=(ans+row[t][1])%mod;
+assert(ans==11);`,
+
+  "Border 树": examples.border_tree,
+  "Border 与周期": `cp::KMP k("ababa");
+std::vector<long long> f(k.pi.size()+1);
+for (int i=1; i<(int)f.size(); ++i) {
+    int p = k.pi[i-1];
+    f[i] = p + f[p];
+}
+assert(f[5] == 4);`,
+  "前缀函数与 KMP": `std::string s="ababa";
+cp::KMP k("aba");
+int m=k.pattern.size(), j=0;
+std::vector<int> f(s.size()+1);
+for (int r=1; r<=int(s.size()); ++r) {
+    j=k.step(j,s[r-1]);
+    f[r]=f[r-1];
+    if (j==m) f[r]=std::max(f[r],f[r-m]+1);
+}
+assert(f.back()==1);`,
+  字典树: `cp::Trie<> t;
+t.insert("a"); t.insert("ab");
+std::vector<int> win(t.t.size());
+t.tree_dp(win, [](int v, int c, int u,
+                  int& parent, int child) {
+    parent |= !child;
+});
+assert(!win[0]);`,
+  子序列自动机: `subsequence_automaton<> a("aba");
+assert(a.distinct_count() == 6);
+assert(a.distinct_count(998244353, true) == 7);`,
+  "KMP 自动机与 DP": `cp::KmpDfa<2> dfa("aba"); // a、b
+assert(dfa.max_matches("a?a?a") == 2);
+assert(dfa.max_matches("a*a*a", '*') == 2);`,
+  后缀自动机: `samlib::suffix_automaton<> sam;
+auto ids = sam.insert("ababa");
+samlib::link_tree tree(sam);
+std::vector<long long> occ(sam.size());
+for (int v : ids) ++occ[v];
+tree.fold_up(occ, std::plus<long long>());
+long long ans=0;
+for (int v=1; v<sam.size(); ++v)
+    if (occ[v]>=2)
+        ans=std::max(ans, occ[v]*sam.len(v));
+assert(ans==6);`,
+  "第 k 小子串": `samlib::suffix_automaton<> sam;
+auto ids=sam.insert("aaa");
+std::vector<long long> ways(sam.size(),1);
+ways[0]=0; // 根不表示非空子串
+sam.dag_dp(ways, [](int v, int c, int u,
+                    long long& x, long long y){
+    x+=y;
+});
+assert(ways[0]==3);
+samlib::substring_order ranked(sam,ids);
+assert(ranked.size()==6 && ranked.kth(4)=="aa");`,
+  广义后缀自动机: `samlib::suffix_automaton<> sam;
+auto a=sam.insert("aaa");
+auto b=sam.insert("ba");
+std::vector<unsigned long long> mask(sam.size());
+for(int v:a) mask[v] |= 1ULL;
+for(int v:b) mask[v] |= 2ULL;
+samlib::link_tree tree(sam);
+tree.fold_up(mask, std::bit_or<>());
+int ans=0;
+for(int v=1; v<sam.size(); ++v)
+    if(__builtin_popcountll(mask[v])>=2)
+        ans=std::max(ans,sam.len(v));
+assert(ans==1);`,
+  最长公共子串: `samlib::suffix_automaton<> sam;
+sam.insert("abc");
+auto order=sam.order(), best=sam.lens();
+for(std::string s: {"xab","aby"}) {
+    std::vector<int> cur(sam.size());
+    for(auto [v,l]:sam.match(s))
+        cur[v]=std::max(cur[v],l);
+    for(int i=sam.size()-1;i>0;--i){
+        int v=order[i], p=sam.link(v);
+        cur[p]=std::max(cur[p],
+            std::min(cur[v],sam.len(p)));
+        best[v]=std::min(best[v],cur[v]);
+    }
+}
+assert(*std::max_element(best.begin(),best.end())==2);`,
+  "SAM 子串定位与合并": `samlib::suffix_automaton<> sam;
+auto ids=sam.insert("aaaa");
+samlib::link_tree tree(sam);
+std::vector<int> lo(sam.size(),ids.size());
+std::vector<int> hi(sam.size(),-1);
+for(int i=0;i<int(ids.size());++i)
+    lo[ids[i]]=hi[ids[i]]=i;
+tree.fold_up(lo,[](int a,int b){return std::min(a,b);});
+tree.fold_up(hi,[](int a,int b){return std::max(a,b);});
+int ans=0;
+for(int v=1;v<sam.size();++v){
+    int len=std::min(sam.len(v),hi[v]-lo[v]);
+    if(len>sam.len(sam.link(v))) ans=std::max(ans,len);
+}
+assert(ans==2);`,
+  "AC 自动机": `cp::AhoCorasick<2> ac;
+int aa=ac.insert("aa");
+ac.build();
+assert(ac.count_avoiding(3,{aa},998244353)==5);
+// 自定义转移，统计所有长 3 的串中最多命中几次
+std::vector<int> init(ac.t.size(),-1);
+init[0]=0;
+auto f=ac.layers(3,init,-1,
+    [aa](int i,int v,int c,int u,int x,int& y){
+        if(x>=0) y=std::max(y,x+(u==aa));
+    });
+assert(*std::max_element(f.begin(),f.end())==2);`,
+  失配树上的动态查询: `cp::AhoCorasick<> ac;
+int a=ac.insert("he"), b=ac.insert("she");
+ac.build();
+std::vector<long long> w(ac.t.size());
+w[a]=2; w[b]=3;
+ac.fold_down(w,std::plus<long long>());
+assert(w[b]==5);
+std::vector<int> hits(ac.t.size());
+hits[b]=1;
+ac.fold_up(hits,std::plus<int>());
+assert(hits[a]==1);`,
+  回文自动机: `cp::Eertree<> pam;
+std::vector<int> cnt(2);
+long long ans=0;
+for(char c:std::string("ababa")){
+    int v=pam.push(c);
+    if(v==int(cnt.size()))
+        cnt.push_back(1+cnt[pam.t[v].link]);
+    ans+=cnt[v];
+}
+assert(ans==9);`,
+  "Manacher 算法": `cp::Manacher m("abba");
+auto f=m.partition_dp(0LL, (1LL<<60),
+    [](int l,int r,long long x,long long& y){
+        y=std::min(y,x+1LL*(r-l)*(r-l));
+    });
+assert(f.back()==4);`,
+  回文划分优化: `using PAM=cp::Eertree<>;
+assert(PAM::min_parts("aaa")==1);
+assert(PAM::count_parts("aaa",998244353)==4);
+// 求所有前缀的最少段数
+auto f=PAM::partition_dp("abac",0,100,
+    [](int a,int b){return std::min(a,b);},
+    [](int x,int i){return x+1;});
+assert(f==std::vector<int>({0,1,2,1,2}));`,
+  后缀数组: `cp::SuffixArray sa("aaa");
+std::vector<int> st{0};
+std::vector<long long> f(sa.n);
+long long ans=1LL*sa.n*(sa.n+1)/2;
+for(int r=1;r<sa.n;++r){
+    int h=sa.height[r];
+    while(st.size()>1 && sa.height[st.back()]>=h)
+        st.pop_back();
+    int p=st.back(); st.push_back(r);
+    f[r]=f[p]+1LL*(r-p)*h;
+    ans+=2*f[r];
+}
+assert(ans==14);`,
+  反串与后缀树: `std::string s="ababa";
+samlib::suffix_automaton<> sam;
+auto ids=sam.insert(std::string(s.rbegin(),s.rend()));
+samlib::link_tree tree(sam);
+std::vector<long long> cnt(sam.size()),d(sam.size());
+for(int v:ids) ++cnt[v];
+tree.fold_up(cnt,std::plus<long long>());
+for(int v=1;v<sam.size();++v)
+    d[v]=cnt[v]*(sam.len(v)-sam.len(sam.link(v)));
+tree.fold_down(d,std::plus<long long>());
+assert(d[ids.back()]-5==4); // 与 aba、a 分别共享 3、1 位`,
+};
