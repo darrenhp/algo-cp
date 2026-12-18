@@ -1221,5 +1221,38 @@ export const DIAGRAMS = {
     <text x="510" y="173" text-anchor="middle" font-size="9.4" fill="var(--text-primary)">轮次 d 同步展开防 0/1 环干扰，精确给出最少抓捕步数</text>
     <text x="510" y="192" text-anchor="middle" font-size="9.4" fill="var(--win)">树图 c=1 · 圈图 C_5 c=2 · Petersen 围长5正则图 c=3</text>
     <text x="510" y="212" text-anchor="middle" font-size="9.2" fill="var(--text-secondary)">统一覆盖 CF1527B2 回文不变量 (4094 全串穷举校验)</text>
-  `, "图 23.1：左为补图 DAG、层级 XOR 构造、矩形 lowbit 与 Nimber 消元；右为 Spencer k-谎言筹码平衡与 k-警察追逃", "竞赛代数、谎言搜索与图追逃综合图解")
+  `, "图 23.1：左为补图 DAG、层级 XOR 构造、矩形 lowbit 与 Nimber 消元；右为 Spencer k-谎言筹码平衡与 k-警察追逃", "竞赛代数、谎言搜索与图追逃综合图解"),
+
+  // 24: Epilogue — ONAG Compound/Tiny, WW3 Coin/Board & Ferguson NTU
+  epilogueCompoundAndBoards: () => wrapFigure(`
+    <!-- Left: ONAG Ch.14-15 Compound & Infinitesimals -->
+    <text x="170" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">ONAG 复合和 &amp; 微小数 (+_x / -_x)</text>
+    <rect x="24" y="38" width="292" height="84" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/>
+    <text x="170" y="57" text-anchor="middle" font-size="10.4" font-weight="700" fill="var(--accent)">Remoteness R(G) vs Suspense S(G)</text>
+    <text x="170" y="76" text-anchor="middle" font-size="8.8" fill="var(--text-primary)">Conjunctive: min(R₁, R₂) 奇胜 · Continued: max(S₁, S₂) 奇胜</text>
+    <text x="170" y="95" text-anchor="middle" font-size="9.0" fill="var(--text-primary)">Selective: 子集多选 ≡ 存在单分量 Rᵢ 为奇</text>
+    <text x="170" y="113" text-anchor="middle" font-size="8.8" fill="var(--text-secondary)">单次逆拓扑同时导出 Normal 与 Misere 四张不变量表</text>
+
+    <rect x="24" y="136" width="292" height="92" rx="6" fill="var(--win-bg)" stroke="var(--win)"/>
+    <text x="170" y="156" text-anchor="middle" font-size="10.4" font-weight="700" fill="var(--win)">Tiny +_x = {0 | {0 | -x}} 非阿基米德序</text>
+    <text x="170" y="176" text-anchor="middle" font-size="9.1" fill="var(--text-primary)">0 &lt; x &lt; y ⇒ k·(+_y) ≪ +_x ≪ ↑ ≪ 2^(-n)</text>
+    <text x="170" y="195" text-anchor="middle" font-size="9.0" fill="var(--text-secondary)">线性组合 ∑ cᵢ (+_{xᵢ}) 胜负 = 最小索引净系数正负</text>
+    <text x="170" y="214" text-anchor="middle" font-size="8.8" fill="var(--win)">PartizanArena 实测：+_1 - 2·(+_2) ∈ L，+_{1/2} - 3·(+_1) ∈ L</text>
+
+    <line x1="340" y1="15" x2="340" y2="235" stroke="var(--border-subtle)" stroke-width="1.2"/>
+
+    <!-- Right: WW3 Coin/Board & Ferguson TU / NTU -->
+    <text x="510" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">WW3 硬币棋盘 &amp; Ferguson TU/NTU</text>
+    <rect x="364" y="38" width="292" height="84" rx="6" fill="var(--draw-bg)" stroke="var(--draw)"/>
+    <text x="510" y="57" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--draw)">Mock Turtles · Acrostic · 棋盘经典</text>
+    <text x="510" y="76" text-anchor="middle" font-size="9.3" fill="var(--text-primary)">Mock Turtles: Odious(2n, 2n+1) · Acrostic: r ⊕ c</text>
+    <text x="510" y="95" text-anchor="middle" font-size="9.3" fill="var(--text-primary)">Fox &amp; Geese 6×6 极小极大 · Magic 15 ≡ 井字棋和局</text>
+    <text x="510" y="113" text-anchor="middle" font-size="9.0" fill="var(--text-secondary)">Lewthwaite n×n：偶盘先手胜；奇盘 (r+c) 偶则完美匹配后手胜</text>
+
+    <rect x="364" y="136" width="292" height="92" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/>
+    <text x="510" y="156" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--accent)">Latin 方 · TU 与 Shapley λ-Transfer NTU</text>
+    <text x="510" y="176" text-anchor="middle" font-size="9.3" fill="var(--text-primary)">Latin 方 v = avg(行)；TU φ* = ((σ+δ)/2, (σ-δ)/2)</text>
+    <text x="510" y="195" text-anchor="middle" font-size="9.3" fill="var(--text-primary)">帕累托斜边 + 顶点二分定位 λ* ⇒ φ(λ*) ∈ conv(S)</text>
+    <text x="510" y="214" text-anchor="middle" font-size="9.0" fill="var(--text-secondary)">All-In 扑克终局 (100,10,0.1)：(10,90) 跃升至 (65/6, 535/6)</text>
+  `, "图 24.1：左为 ONAG 三大复合和与微小数非阿基米德序；右为 WW 卷三硬币棋盘与 Ferguson TU/NTU λ-Transfer 终局", "原著补遗终章全景图解")
 };

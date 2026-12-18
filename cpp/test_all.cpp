@@ -25,6 +25,7 @@
 #include "surreal_tree_duels_bargaining.hpp"
 #include "cp_omnibus_algebra_search.hpp"
 #include "cp_matrix_solutions.hpp"
+#include "onag_ww_ferguson_epilogue.hpp"
 
 #include <cassert>
 #include <cmath>
@@ -472,10 +473,18 @@ int main() {
     // 15. Test Surreal Trees, Ordinal Hackenbush, Cutcake, Duels, Blotto, CE, Bargaining, ESS, Voting, Matching, Richman, Penney, Soldiers
     {
         assert(cutcake_value(1, 2) == -1 && cutcake_value(2, 1) == 1 && cutcake_value(2, 4) == -1);
-        SeatingCouplesSolver sc;
+        SeatingCouplesSolver sc, sc_ww;
         sc.precompute(6, false);
         assert(sc.arena.equiv(sc.RnR[5], sc.arena.dyadic(1, 1)));
         assert(sc.arena.equiv(sc.LnR[3], sc.arena.STAR));
+        sc_ww.precompute(8, true);
+        assert(sc_ww.arena.equiv(sc_ww.LnR[2], sc_ww.arena.integer(1)));
+        assert(sc_ww.arena.equiv(sc_ww.RnL[2], sc_ww.arena.integer(-1)));
+        assert(sc_ww.arena.equiv(sc_ww.LnL[3], sc_ww.arena.STAR));
+        assert(sc_ww.arena.equiv(sc_ww.LnR[5], sc_ww.arena.dyadic(1, 1)));
+        assert(sc_ww.arena.equiv(sc_ww.RnL[5], sc_ww.arena.dyadic(-1, 1)));
+        assert(sc_ww.arena.equiv(sc_ww.LnL[7], sc_ww.arena.ZERO));
+        assert(sc_ww.arena.equiv(sc_ww.LnR[7], sc_ww.arena.ZERO));
 
         BlueRedTreeHackenbush bt(10000);
         for (int i = 1; i < 10000; ++i) bt.add_edge(i - 1, i, (i & 1) ? 'L' : 'R');
@@ -576,6 +585,50 @@ int main() {
         assert(!poj1704_georgia_bob({1, 2, 3}) && poj1704_georgia_bob({1, 2, 4}));
     }
 
-    std::cout << "All 27 C++20 game theory header tests passed!\n";
+    // 18. Test Epilogue Header (ONAG Remoteness/Suspense/Tiny, WW3 Mock Turtles/Acrostic/Fox/Magic15/Lewthwaite, Ferguson Latin/TU/NTU/All-In)
+    {
+        CompoundGameEngine ce(7);
+        ce.add_edge(0, 1);
+        ce.add_edge(1, 2); // comp A at node 0: path len 2 -> R_N=2, R_M=2, S_N=2
+        ce.add_edge(3, 4);
+        ce.add_edge(3, 5);
+        ce.add_edge(5, 6); // comp B at node 3: fork len 1 or 2 -> R_N=1, S_N=2? Wait leaf 4 gives R_N=0 so R_N[3]=1; S_N[3]=1+max_bad/good: even leaf -> 1+0=1? check R_M[3]=1+1=2!
+        ce.build();
+        assert(ce.rem_norm[0] == 2 && ce.rem_norm[3] == 1);
+        assert(ce.rem_mis[0] == 2 && ce.rem_mis[3] == 2);
+        assert(ce.conjunctive_normal_wins({0, 3}));
+        assert(ce.conjunctive_misere_wins({0, 3}));
+        assert(ce.continued_normal_wins({0, 3}) == ((std::max(ce.susp_norm[0], ce.susp_norm[3]) & 1) == 1));
+        assert(ce.selective_normal_wins({0, 3}));
+
+        PartizanArena tiny_ar;
+        int th = make_tiny(tiny_ar, tiny_ar.dyadic(1, 1));
+        int t1 = make_tiny(tiny_ar, tiny_ar.integer(1));
+        int t2 = make_tiny(tiny_ar, tiny_ar.integer(2));
+        assert(tiny_ar.outcome(tiny_ar.sub(t1, tiny_ar.add(t2, t2))) == PartizanArena::Outcome::L);
+        assert(tiny_ar.outcome(tiny_ar.sub(th, tiny_ar.add(t1, t1))) == PartizanArena::Outcome::L);
+        assert(tiny_miny_sum_outcome({{Rational(1), 1}, {Rational(2), -3}}) == +1);
+        assert(tiny_miny_sum_outcome({{Rational(2), 1}, {Rational(1), -1}}) == -1);
+        assert(tiny_miny_sum_outcome({{Rational(1, 2), 2}, {Rational(1, 2), -2}}) == 0);
+
+        assert(mock_turtles_sg(0) == 1 && mock_turtles_sg(1) == 2 && mock_turtles_sg(2) == 4 && mock_turtles_sg(3) == 7);
+        assert(mock_turtles_first_wins({0, 1}) && !mock_turtles_first_wins({0, 1, 2, 3})); // 1^2=3, 1^2^4^7=0!
+        assert(acrostic_twins_sg(2, 3) == 1);
+
+        FoxAndGeeseSolver fg6(6);
+        assert(fg6.geese_win(5, 0, true));
+        assert(magic_fifteen_eval(0, 0, true).first == 0);
+        assert(!lewthwaite_first_wins(3, 1, 1) && lewthwaite_first_wins(3, 0, 1));
+
+        assert(std::abs(latin_square_zero_sum_solve({{1, 2, 4}, {4, 1, 2}, {2, 4, 1}}).value - 7.0 / 3.0) < 1e-9);
+        auto tu = tu_cooperative_nash_solution({{0, 6, -1}, {4, 3, 5}}, {{0, 2, 2}, {-1, 6, 5}});
+        assert(std::abs(tu.phi.first - 4.55) < 1e-7 && std::abs(tu.phi.second - 5.45) < 1e-7);
+        auto [u1, u2, lam] = ntu_lambda_transfer_solution({{-1, 1}, {0, 3}}, {{1, 3}, {0, -1}});
+        assert(std::abs(lam - 2.0) < 1e-6 && std::abs(u1 - 1.25) < 1e-6 && std::abs(u2 - 2.5) < 1e-6);
+        auto aie = ferguson_all_in_endgame(100.0, 10.0, 0.1);
+        assert(std::abs(aie.ntu_p1_payoff - 65.0 / 6.0) < 1e-6 && std::abs(aie.ntu_p2_payoff - 535.0 / 6.0) < 1e-6);
+    }
+
+    std::cout << "All 28 C++20 game theory header tests passed!\n";
     return 0;
 }

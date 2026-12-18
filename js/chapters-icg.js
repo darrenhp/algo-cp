@@ -118,8 +118,13 @@ export const ICG_CHAPTERS = [
           <a class="card-action" href="#cp-omnibus-complement-ulam">进入 Omnibus 终章 →</a>
         </article>
         <article class="topic-card">
-          <h3>24 · 25 · 26. 7 大交互沙盒 · 76 题全代码 · 27 头文件</h3>
-          <p>七个浏览器实时交互实验室（含 Penney / Ulam / k-Cops）、76/76 全覆盖源码弹窗真题矩阵，以及全部 27 个 C++20 模板文件与 zip 下载。</p>
+          <h3>24. ONAG 复合微小数 · WW3 · Ferguson 终局</h3>
+          <p>Steinhaus Remoteness / Suspense、Tiny +_x 非阿基米德序；Mock Turtles、Acrostic Twins、Fox &amp; Geese、Magic 15、Lewthwaite、TU/NTU λ-Transfer 与 All-In 扑克终局。</p>
+          <a class="card-action" href="#onag-ww-ferguson-epilogue">阅读补遗终章 →</a>
+        </article>
+        <article class="topic-card">
+          <h3>25 · 26 · 27. 7 大交互沙盒 · 79 题全代码 · 28 头文件</h3>
+          <p>七个浏览器实时交互实验室（含 Penney / Ulam / k-Cops）、79/79 全覆盖源码弹窗真题矩阵，以及全部 28 个 C++20 模板文件与 zip 下载。</p>
           <a class="card-action" href="#problem-index">浏览真题与模板 →</a>
         </article>
       </div>
@@ -219,6 +224,11 @@ export const ICG_CHAPTERS = [
             <td>补图 DAG、层级 XOR、$\\mathbb{F}_{2^{64}}$ 行列式、Spencer 谎言二分与多警察追逃</td>
             <td><code>ComplementDAGSG</code> $O(N+M)$、<code>CF1149E</code>、<code>GDOI2022</code>、<code>UlamLiarSearcher</code>、<code>k-Cops</code></td>
             <td><code>cp_omnibus_algebra_search.hpp</code></td>
+          </tr>
+          <tr>
+            <td>ONAG 复合和与微小数、WW 卷三硬币棋盘与 Ferguson TU/NTU 终局</td>
+            <td><code>Remoteness / Suspense</code>、$+_x$、Mock Turtles、Fox &amp; Geese、Latin 方、$\\lambda$-Transfer</td>
+            <td><code>onag_ww_ferguson_epilogue.hpp</code></td>
           </tr>
         </tbody>
       </table>

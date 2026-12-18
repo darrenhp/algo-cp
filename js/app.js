@@ -4,11 +4,12 @@ import { EXTENDED_CHAPTERS } from "./chapters-extended.js";
 import { COMPLETE_CHAPTERS } from "./chapters-complete.js";
 import { ULTIMATE_CHAPTERS } from "./chapters-ultimate.js";
 import { OMNIBUS_CHAPTERS } from "./chapters-omnibus.js";
+import { EPILOGUE_CHAPTERS } from "./chapters-epilogue.js";
 import { initLabs } from "./lab-interactive.js";
 import { initProblemMatrix } from "./lab-play-problems.js";
 import { highlightCpp, escapeHtml } from "./utils.js";
 
-// Order chapters cleanly: 00-08, 09-12, 13-17, 18-20, 21-23 (omnibus), 24 (interactive-lab), 25 (problem-index), 26 (cpp-library)
+// Order chapters cleanly: 00-08, 09-12, 13-17, 18-20, 21-23 (omnibus), 24 (epilogue), 25 (interactive-lab), 26 (problem-index), 27 (cpp-library)
 const CHAPTERS = [
   ...ICG_CHAPTERS,
   ...ADVANCED_CHAPTERS.filter((c) => c.id !== "interactive-lab" && c.id !== "cpp-library"),
@@ -16,6 +17,7 @@ const CHAPTERS = [
   ...COMPLETE_CHAPTERS,
   ...ULTIMATE_CHAPTERS.filter((c) => c.id !== "problem-index"),
   ...OMNIBUS_CHAPTERS,
+  ...EPILOGUE_CHAPTERS,
   ...ADVANCED_CHAPTERS.filter((c) => c.id === "interactive-lab"),
   ...ULTIMATE_CHAPTERS.filter((c) => c.id === "problem-index"),
   ...ADVANCED_CHAPTERS.filter((c) => c.id === "cpp-library")
@@ -198,7 +200,7 @@ function applyTheme(mode) {
   themeBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.theme === mode)));
 }
 themeBtns.forEach((b) => b.addEventListener("click", () => applyTheme(b.dataset.theme)));
-applyTheme(localStorage.getItem("cp-game-theme") || "auto");
+applyTheme(localStorage.getItem("cp-game-theme") || "light");
 
 // Search / Command Jump
 function updateSearch() {

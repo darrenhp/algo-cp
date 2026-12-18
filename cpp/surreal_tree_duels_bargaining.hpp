@@ -38,19 +38,22 @@ inline long long cutcake_value(long long h, long long w) {
     return (h >> k) - 1;
 }
 
-/// Exact Partizan values for 2-cell Strip Col / Seating Couples (Du 2018 p.16-17 + Winning Ways):
+/// Exact Partizan values for 2-cell Strip Col / Seating Couples (Du 2018 p.16-17 + gameTheory4.pdf p.33-34):
 /// Given segments of `n` empty seats bounded on both sides by `'L'`, `'R'`, or free edge `'-'`:
 ///  - `lr_couples == false` (Du 2018 p.17 2-cell Col `LL`/`RR`, matching `R5R = {R3L+L0R, R2L+L1R | R1R+R2R} = 1/2`):
-///    Left places `LL`, Right places `RR`, never placing the same symbol next to an identical boundary.
-///  - `lr_couples == true` (Winning Ways Partizan Couples `LR`/`RL`, no two identical symbols adjacent).
+///    Left places `LL`, Right places `RR`, forbidding identical symbols adjacent (`b != me`).
+///  - `lr_couples == true` (Winning Ways / gameTheory4.pdf p.33-34 Seating Couples):
+///    Left places `LR`, Right places `RL`; same symbols may sit adjacent while opposite external symbols
+///    (`L` next to `R`) are forbidden (`b == '-' || b == me`).
 struct SeatingCouplesSolver {
     PartizanArena arena;
-    std::vector<int> LnL, LnR, RnR, free_n, Ln, Rn;
+    std::vector<int> LnL, LnR, RnL, RnR, free_n, Ln, Rn;
 
     void precompute(int max_n, bool lr_couples = false) {
         assert(max_n >= 0);
         LnL.assign(max_n + 1, arena.ZERO);
         LnR.assign(max_n + 1, arena.ZERO);
+        RnL.assign(max_n + 1, arena.ZERO);
         RnR.assign(max_n + 1, arena.ZERO);
         free_n.assign(max_n + 1, arena.ZERO);
         Ln.assign(max_n + 1, arena.ZERO);
@@ -60,11 +63,22 @@ struct SeatingCouplesSolver {
             if (a != '-' && b != '-') {
                 if (a == 'L' && b == 'L') return LnL[len];
                 if (a == 'R' && b == 'R') return RnR[len];
-                return LnR[len];
+                if (a == 'L' && b == 'R') return LnR[len];
+                return RnL[len];
             }
             if (a == '-' && b == '-') return free_n[len];
-            char known = (a != '-') ? a : b;
-            return (known == 'L') ? Ln[len] : Rn[len];
+            if (!lr_couples) {
+                char known = (a != '-') ? a : b;
+                return (known == 'L') ? Ln[len] : Rn[len];
+            }
+            // Under reflect + swap(L<->R), '-'..R == L..'-' and '-'..L == R..'-'.
+            if (b == '-') return (a == 'L') ? Ln[len] : Rn[len];
+            return (b == 'R') ? Ln[len] : Rn[len];
+        };
+
+        auto compat = [&](int gap, char bound, char placed_end) -> bool {
+            if (gap > 0 || bound == '-') return true;
+            return lr_couples ? (bound == placed_end) : (bound != placed_end);
         };
 
         auto build = [&](int n, char b1, char b2) -> int {
@@ -73,10 +87,10 @@ struct SeatingCouplesSolver {
             std::vector<int> l_opts, r_opts;
             for (int i = 0; i <= n - 2; ++i) {
                 int j = n - 2 - i;
-                if ((i > 0 || b1 != l_end1) && (j > 0 || b2 != l_end2)) {
+                if (compat(i, b1, l_end1) && compat(j, b2, l_end2)) {
                     l_opts.push_back(arena.add(seg(b1, i, l_end1), seg(l_end2, j, b2)));
                 }
-                if ((i > 0 || b1 != r_end1) && (j > 0 || b2 != r_end2)) {
+                if (compat(i, b1, r_end1) && compat(j, b2, r_end2)) {
                     r_opts.push_back(arena.add(seg(b1, i, r_end1), seg(r_end2, j, b2)));
                 }
             }
@@ -86,6 +100,7 @@ struct SeatingCouplesSolver {
         for (int n = 2; n <= max_n; ++n) {
             LnL[n] = build(n, 'L', 'L');
             LnR[n] = build(n, 'L', 'R');
+            RnL[n] = lr_couples ? build(n, 'R', 'L') : LnR[n];
             RnR[n] = build(n, 'R', 'R');
             Ln[n] = build(n, 'L', '-');
             Rn[n] = build(n, 'R', '-');

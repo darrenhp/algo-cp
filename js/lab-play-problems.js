@@ -145,7 +145,7 @@ function ensureStyles() {
       position: sticky;
       inset-block-start: 0;
       z-index: 2;
-      background-color: var(--bg-elevated);
+      background-color: var(--bg-hero);
       border-block-end: 1px solid var(--border-subtle);
     }
     .pm-problem-id {
@@ -2316,6 +2316,39 @@ const PROBLEM_DB = [
     chapterId: "cp-omnibus-complement-ulam",
     chapterLabel: "23. 补图/谎言/追逃收官",
     cpp: "cpp/cp_omnibus_algebra_search.hpp"
+  },
+  {
+    id: "ONAG Remoteness & Tiny",
+    title: "Steinhaus 复合合取和与 Tiny (+_x) 微小数序列",
+    platform: "LeetCode / 其他",
+    topic: "经典模型与拓扑",
+    level: "ONAG 原著精粹",
+    model: "O(V+E) 四表联合计算 Normal/Misère Remoteness 与 Suspense，以及 0<x<y ⇒ k·+_y ≪ +_x 首非零净重判胜",
+    chapterId: "onag-ww-ferguson-epilogue",
+    chapterLabel: "24. ONAG/WW3/Ferguson 终章",
+    cpp: "cpp/onag_ww_ferguson_epilogue.hpp"
+  },
+  {
+    id: "WW3 Mock Turtles &棋盘",
+    title: "Mock Turtles · Acrostic · Fox & Geese · Magic 15 · Lewthwaite",
+    platform: "LeetCode / 其他",
+    topic: "经典模型与拓扑",
+    level: "WW 卷三经典",
+    model: "Odious 奇 popcount 闭式、Acrostic r⊕c、6×6 Fox&Geese DAG 极小极大、洛书≡井字棋、Lewthwaite 二分匹配奇偶",
+    chapterId: "onag-ww-ferguson-epilogue",
+    chapterLabel: "24. ONAG/WW3/Ferguson 终章",
+    cpp: "cpp/onag_ww_ferguson_epilogue.hpp"
+  },
+  {
+    id: "Ferguson NTU All-In",
+    title: "Latin Square · TU Bargaining · Shapley λ-Transfer & All-In 残局",
+    platform: "LeetCode / 其他",
+    topic: "经典模型与拓扑",
+    level: "Ferguson 原著终局",
+    model: "Latin 方均值闭式、Nash-TU (σ±δ)/2、帕累托斜边与顶点二分求解 Shapley λ-Transfer 及 All-In (65/6, 535/6)",
+    chapterId: "onag-ww-ferguson-epilogue",
+    chapterLabel: "24. ONAG/WW3/Ferguson 终章",
+    cpp: "cpp/onag_ww_ferguson_epilogue.hpp"
   }
 ];
 
@@ -2385,10 +2418,10 @@ export function renderProblemMatrixHtml() {
           <caption class="visually-hidden">竞赛博弈论真题速查矩阵：支持平台、专题与关键词组合过滤</caption>
           <thead>
             <tr>
-              <th scope="col" style="inline-size:11.5rem;">题号与名称</th>
-              <th scope="col" style="inline-size:11rem;">平台 / 专题 / 难度</th>
+              <th scope="col" style="inline-size:9.5rem;">题号与名称</th>
+              <th scope="col" style="inline-size:9.25rem;">平台 / 专题 / 难度</th>
               <th scope="col">核心建模与破局技巧</th>
-              <th scope="col" style="inline-size:13.5rem;">站内章节 &amp; C++ 模板</th>
+              <th scope="col" style="inline-size:15.5rem;">站内章节 &amp; C++ 模板</th>
             </tr>
           </thead>
           <tbody id="pm-tbody">

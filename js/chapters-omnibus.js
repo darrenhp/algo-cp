@@ -71,13 +71,13 @@ export const OMNIBUS_CHAPTERS = [
               </tr>
               <tr>
                 <td><strong>纸带双格 Col (Du P17)</strong></td>
-                <td><code>LnL / LnR / RnR</code> 线段放 2 格块 <code>LL/RR</code>，禁止同色相邻边界</td>
+                <td><code>lr_couples = false</code>：<code>LnL / LnR / RnR</code> 放 <code>LL/RR</code>，禁止同色邻接（<code>no-same</code>）</td>
                 <td>精确匹配讲义：$R5R = \\{R3L+L0R,\\ R2L+L1R \\mid R1R+R2R\\} = \\{*, 0 \\mid 1\\} = +\\tfrac{1}{2}$，$L3R = *$，周期 6 降阶至 $N \\le 10^5$。</td>
               </tr>
               <tr>
-                <td><strong>Seating Couples (WW)</strong></td>
-                <td><code>lr_couples = true</code>：Left 放 <code>LR</code>、Right 放 <code>RL</code>，禁同色邻接</td>
-                <td>统一调用 <code>SeatingCouplesSolver::precompute(max_n, lr_couples)</code>，兼容上述两种不平等纸带规则并自动化简至 Conway 规范 ID。</td>
+                <td><strong>Seating Couples (WW / P33–34)</strong></td>
+                <td><code>lr_couples = true</code>：Left 放 <code>LR</code>、Right 放 <code>RL</code>，禁异性外部邻接 <code>L–R</code>（<code>no-diff</code>）</td>
+                <td>同性可相邻而异性边界禁止；不对称左右段需独立维护 <code>RnL[n] = -LnR[n]</code> 与镜像自由端。求解得原壁符号表：<code>LnR[2]=LnR[3]=1</code>、<code>LnR[4]=*</code>、<code>LnR[5]=\\tfrac{1}{2}</code>、<code>LnL[7]=LnR[7]=0</code>，完全等价 Conway Table 6。</td>
               </tr>
             </tbody>
           </table>
@@ -101,7 +101,7 @@ struct OrdinalBracketHackenbush {
     static int solve_sum(const std::vector<std::string> &strings, char l_ch = 'L', char r_ch = 'R');
 };`)}
       <p>
-        <button type="button" class="code-modal-trigger" data-cpp="cpp/surreal_tree_duels_bargaining.hpp">查看完整 C++20 实现（surreal_tree_duels_bargaining.hpp · 1129 行）</button>
+        <button type="button" class="code-modal-trigger" data-cpp="cpp/surreal_tree_duels_bargaining.hpp">查看完整 C++20 实现（surreal_tree_duels_bargaining.hpp · 1144 行）</button>
       </p>
     `
   },
@@ -181,7 +181,7 @@ VotingPowerIndices idx = weighted_voting_power_indices(51, {49, 49, 2});
 double p_b_wins = penney_win_prob("HT", "THH"); // == 0.25
 std::string counter = penney_optimal_counter("HHT"); // -> "THH"`)}
       <p>
-        <button type="button" class="code-modal-trigger" data-cpp="cpp/surreal_tree_duels_bargaining.hpp">查看完整 C++20 实现（surreal_tree_duels_bargaining.hpp · 1129 行）</button>
+        <button type="button" class="code-modal-trigger" data-cpp="cpp/surreal_tree_duels_bargaining.hpp">查看完整 C++20 实现（surreal_tree_duels_bargaining.hpp · 1144 行）</button>
       </p>
     `
   },

@@ -574,7 +574,7 @@ inline double solve_zero_sum_matrix_game(const std::vector<std::vector<double>> 
 
   {
     id: "interactive-lab",
-    num: "24",
+    num: "25",
     title: "交互式博弈论实验室",
     badge: "可视化沙盒",
     summary: "七个可直接在浏览器运行的高阶交互实验室：猫鼠追逐自动逆推、Nimber F_{2^64} 计算器、超现实数 & Hackenbush 交互树、SG 周期 & Moore Nim_k 验证器、双矩阵 Nash & Shapley Core 计算器、人机最优 AI 对弈（Lab 6），以及 Omnibus 前沿博弈沙盒（Lab 7：Penney / Ulam / k-Cops）。",
@@ -582,10 +582,10 @@ inline double solve_zero_sum_matrix_game(const std::vector<std::vector<double>> 
     html: () => `
       <div class="chapter-meta">
         <span class="badge level-adv">交互式实验室</span>
-        <span class="badge">纯客户端实时计算 · 零延迟 · 6 个独立沙盒</span>
+        <span class="badge">纯客户端实时计算 · 零延迟 · 7 个独立沙盒</span>
       </div>
       <h1 id="main-heading" tabindex="-1">交互式博弈论实验室</h1>
-      <p>通过六个实时模拟器直观验证全书核心理论：动画观察有环猫鼠图逆推如何波前传播并收敛出平局环，直接演算 $64$-bit Nimber 域与 $x^2+x=a$，交互式拆解 Hackenbush 边观察超现实数变化，探测 Take-and-Break SG 周期与 Moore's $\\text{Nim}_k$，在线求解一般和双矩阵 Nash 均衡与三人联盟 Shapley Value / Core，并在 <strong>Lab 6</strong> 中直接与最优 AI 展开 Chomp、Toads-and-Frogs、Dots-and-Boxes 及猫鼠追逐实战对弈。</p>
+      <p>通过七个实时模拟器直观验证全书核心理论：动画观察有环猫鼠图逆推如何波前传播并收敛出平局环，直接演算 $64$-bit Nimber 域与 $x^2+x=a$，交互式拆解 Hackenbush 边观察超现实数变化，探测 Take-and-Break SG 周期与 Moore's $\\text{Nim}_k$，在线求解一般和双矩阵 Nash 均衡与三人联盟 Shapley Value / Core，在 <strong>Lab 6</strong> 中直接与最优 AI 展开 Chomp、Toads-and-Frogs、Dots-and-Boxes 及猫鼠追逐对弈，并在 <strong>Lab 7</strong> 中实操 Penney 非传递硬币、Ulam 谎言与多警察追逃。</p>
 
       <h2>Lab 1：猫鼠追逐逆推模拟器（Retrograde Analysis）</h2>
       <div class="lab-panel" id="cat-mouse-lab">
@@ -756,29 +756,30 @@ inline double solve_zero_sum_matrix_game(const std::vector<std::vector<double>> 
 
   {
     id: "cpp-library",
-    num: "26",
+    num: "27",
     title: "C++20 模板库总览（ACL / hitonanode 风格）",
     badge: "完整可编译库",
-    summary: "本仓库 cpp/ 目录下全部 27 个经 clang++ -std=c++20 -Wall -Wextra -Werror 编译并通过单元测试的博弈论头文件索引。",
+    summary: "本仓库 cpp/ 目录下全部 28 个经 clang++ -std=c++20 -Wall -Wextra -Werror 编译并通过单元测试的博弈论头文件索引。",
     keywords: ["C++20", "ACL", "hitonanode", "maspypy", "头文件", "模板", "编译验证"],
     html: () => `
       <div class="chapter-meta">
         <span class="badge level-adv">已通过 clang++ -std=c++20 -Werror 实测</span>
-        <span class="badge">目录：<code>/cpp/</code> · 共 27 头文件 + 测试</span>
+        <span class="badge">目录：<code>/cpp/</code> · 共 28 头文件 + 测试</span>
       </div>
       <h1 id="main-heading" tabindex="-1">ACL / hitonanode 风格 C++20 博弈论模板库</h1>
       <p>
-        本站所有代码均已整理为独立头文件存放于仓库 <code>cpp/</code> 目录中，遵循 <strong>AtCoder Library (ACL)</strong> 与 <strong>hitonanode/cplib-cpp</strong> 命名规范（无宏污染、标准库容器、<code>constexpr</code> 友好），涵盖 <em>Winning Ways</em> 全四卷、<em>Thomas S. Ferguson</em> 四部分及 CF/AtCoder/洛谷全部 76 道高阶竞赛题型，并由 <code>cpp/test_all.cpp</code> 全部编译验证通过。点击下方任意文件名即可<strong>弹窗查看完整源码与一键复制</strong>。
+        本站所有代码均已整理为独立头文件存放于仓库 <code>cpp/</code> 目录中，遵循 <strong>AtCoder Library (ACL)</strong> 与 <strong>hitonanode/cplib-cpp</strong> 命名规范（无宏污染、标准库容器、<code>constexpr</code> 友好），涵盖 <em>ONAG</em>、<em>Winning Ways</em> 全四卷、<em>Thomas S. Ferguson</em> 四部分及 CF/AtCoder/洛谷全部 79 道高阶竞赛与原著经典题型，并由 <code>cpp/test_all.cpp</code> 全部编译验证通过。点击下方任意文件名即可<strong>弹窗查看完整源码与一键复制</strong>。
       </p>
       <div class="download-banner">
         <div>
           <strong>完整源码压缩包下载</strong>
-          <p style="color:var(--text-secondary)">包含全部 27 个 C++20 头文件与 <code>test_all.cpp</code> 单元测试（<code>cp_game_cpp.zip</code>）</p>
+          <p style="color:var(--text-secondary)">包含全部 28 个 C++20 头文件与 <code>test_all.cpp</code> 单元测试（<code>cp_game_cpp.zip</code>）</p>
         </div>
         <a class="btn primary" href="./assets/cp_game_cpp.zip" download="cp_game_cpp.zip">⬇ 打包下载全部 C++20 代码 (.zip)</a>
       </div>
+      <div class="table-wrap">
       <table>
-        <caption>表 26.1：仓库头文件与核心复杂度清单（点击文件名弹窗查看源码）</caption>
+        <caption>表 27.1：仓库头文件与核心复杂度清单（点击文件名弹窗查看源码）</caption>
         <thead>
           <tr>
             <th scope="col">头文件 / 源码（点击弹窗）</th>
@@ -923,12 +924,18 @@ inline double solve_zero_sum_matrix_game(const std::vector<std::vector<double>> 
             <td>$O(N)$ / $O(N^2)$ / DP</td>
           </tr>
           <tr>
+            <td><button type="button" class="code-modal-trigger" data-cpp="cpp/onag_ww_ferguson_epilogue.hpp">cpp/onag_ww_ferguson_epilogue.hpp</button></td>
+            <td><code>CompoundGameEngine</code>（Remoteness/Suspense/Selective）、<code>Tiny/Miny</code> 微小数、Mock Turtles / Acrostic Twins、<code>FoxAndGeeseSolver</code>、Magic 15、Lewthwaite、Latin 方、TU/NTU $\\lambda$-Transfer 与 All-In 扑克终局</td>
+            <td>$O(V+E)$ / DP / 二分</td>
+          </tr>
+          <tr>
             <td><button type="button" class="code-modal-trigger" data-cpp="cpp/test_all.cpp">cpp/test_all.cpp</button></td>
-            <td>全部 27 个头文件的单元测试套件（已过 <code>-Werror</code> 与随机对拍）</td>
+            <td>全部 28 个头文件的单元测试套件（已过 <code>-Werror</code> 与随机对拍）</td>
             <td>本地实测套件</td>
           </tr>
         </tbody>
       </table>
+      </div>
       <p>
         本地验证命令：<code>clang++ -std=c++20 -O2 -Wall -Wextra cpp/test_all.cpp -o /tmp/test_all &amp;&amp; /tmp/test_all</code>
       </p>

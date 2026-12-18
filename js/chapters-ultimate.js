@@ -288,19 +288,19 @@ namespace cpgame {
 
   {
     id: "problem-index",
-    num: "25",
-    title: "高阶博弈真题矩阵索引（76+ 题全景速查）",
+    num: "26",
+    title: "高阶博弈真题矩阵索引（79 题全景速查）",
     badge: "CF · AtCoder · 洛谷 · 牛客 · HDU · LC",
-    summary: "按平台（Codeforces / AtCoder / 洛谷 / 牛客 / HDU / LeetCode / 经典理论）、核心思想专题与关键词实时过滤 76 道高含金量真题，每题附有站点结论直达、对应 C++20 模板弹窗与原题线索。",
+    summary: "按平台（Codeforces / AtCoder / 洛谷 / 牛客 / HDU / LeetCode / 经典理论）、核心思想专题与关键词实时过滤 79 道高含金量真题，每题附有站点结论直达、对应 C++20 模板弹窗与原题线索。",
     keywords: ["题库", "真题", "Codeforces", "AtCoder", "洛谷", "牛客", "HDU", "LeetCode", "索引", "过滤"],
     html: () => `
       <div class="chapter-meta">
         <span class="badge level-adv">真题总索引</span>
-        <span class="badge">76 题全景映射 · 实时筛选 · 直达源码</span>
+        <span class="badge">79 题全景映射 · 实时筛选 · 直达源码</span>
       </div>
       <h1 id="main-heading" tabindex="-1">高阶博弈真题矩阵索引（CF · AtCoder · 洛谷 · 牛客 · HDU · LC）</h1>
       <p>
-        这里集中梳理了全站涉及的 76 道核心竞赛真题与经典实验题目。支持按<strong>平台胶囊筛选</strong>、<strong>专题章节下拉联动</strong>以及<strong>题号/算法关键词实时搜索</strong>；点击每一行的章节标签可回到对应理论推导，点击源码按钮即可直接弹出对应 C++20 模板文件。
+        这里集中梳理了全站涉及的 79 道核心竞赛真题与经典实验题目。支持按<strong>平台胶囊筛选</strong>、<strong>专题章节下拉联动</strong>以及<strong>题号/算法关键词实时搜索</strong>；点击每一行的章节标签可回到对应理论推导，点击源码按钮即可直接弹出对应 C++20 模板文件。
       </p>
       ${renderProblemMatrixHtml()}
     `

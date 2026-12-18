@@ -4,60 +4,72 @@
   :root {
     color-scheme: light dark;
 
-    /* Light palette: warm academic paper + crisp deep ink */
-    --bg-canvas-light: #fbfaf7;
+    /* Light palette: cp_comb crisp paper, emerald-teal accent & relaxed ink */
+    --bg-canvas-light: #f8fafb;
     --bg-surface-light: #ffffff;
-    --bg-elevated-light: #f3f1eb;
-    --bg-code-light: #161b22;
-    --inline-code-bg-light: #eceff4;
-    --inline-code-fg-light: #1e293b;
+    --bg-elevated-light: #f2f5f7;
+    --bg-hero-light: #eaf9f3;
+    --grid-line-light: rgba(48, 158, 117, 0.08);
+    --bg-code-light: #152631;
+    --inline-code-bg-light: #f2f5f7;
+    --inline-code-fg-light: #192936;
 
-    /* Dark palette: refined obsidian slate */
-    --bg-canvas-dark: #0d1117;
-    --bg-surface-dark: #151b23;
-    --bg-elevated-dark: #1d2532;
-    --bg-code-dark: #0a0e14;
-    --inline-code-bg-dark: #1f2937;
-    --inline-code-fg-dark: #c9d1d9;
+    /* Dark palette: cp_comb serene deep ocean slate */
+    --bg-canvas-dark: #0e181e;
+    --bg-surface-dark: #15232c;
+    --bg-elevated-dark: #21333f;
+    --bg-hero-dark: #13322f;
+    --grid-line-dark: rgba(134, 216, 188, 0.08);
+    --bg-code-dark: #0f1c24;
+    --inline-code-bg-dark: #21333f;
+    --inline-code-fg-dark: #eef8fb;
 
-    --text-primary-light: #1b1f27;
-    --text-primary-dark: #e6edf3;
-    --text-secondary-light: #4d5768;
-    --text-secondary-dark: #94a3b8;
+    --text-primary-light: #192936;
+    --text-primary-dark: #eef8fb;
+    --text-body-light: #354651;
+    --text-body-dark: #cedce2;
+    --text-secondary-light: #596875;
+    --text-secondary-dark: #9eb2bf;
 
-    --border-subtle-light: #e2dfd7;
-    --border-subtle-dark: #273244;
+    --border-subtle-light: #e1e7eb;
+    --border-subtle-dark: #2a3b47;
 
-    --accent-light: #1d4ed8;
-    --accent-dark: #58a6ff;
-    --accent-soft-light: #e8efff;
-    --accent-soft-dark: #1a2d4a;
+    --accent-light: #007862;
+    --accent-dark: #58dabc;
+    --accent-ink-light: #006653;
+    --accent-ink-dark: #58dabc;
+    --accent-soft-light: #e0f5ee;
+    --accent-soft-dark: #16453e;
 
-    --win-light: #047857;
-    --win-dark: #34d399;
-    --win-bg-light: #ecfdf5;
-    --win-bg-dark: #0c2e24;
+    --win-light: #13805a;
+    --win-dark: #58dabc;
+    --win-bg-light: #def6e9;
+    --win-bg-dark: #13322f;
 
-    --lose-light: #be123c;
+    --lose-light: #bc4657;
     --lose-dark: #fb7185;
-    --lose-bg-light: #fff1f2;
-    --lose-bg-dark: #38151d;
+    --lose-bg-light: #ffe3e8;
+    --lose-bg-dark: #381a24;
 
-    --draw-light: #b45309;
+    --draw-light: #ac6119;
     --draw-dark: #fbbf24;
-    --draw-bg-light: #fffbeb;
-    --draw-bg-dark: #33250c;
+    --draw-bg-light: #fff0d9;
+    --draw-bg-dark: #332512;
 
     --bg-canvas: var(--bg-canvas-light);
     --bg-surface: var(--bg-surface-light);
     --bg-elevated: var(--bg-elevated-light);
+    --bg-hero: var(--bg-hero-light);
+    --grid-line: var(--grid-line-light);
     --bg-code: var(--bg-code-light);
     --inline-code-bg: var(--inline-code-bg-light);
     --inline-code-fg: var(--inline-code-fg-light);
     --text-primary: var(--text-primary-light);
+    --text-body: var(--text-body-light);
     --text-secondary: var(--text-secondary-light);
     --border-subtle: var(--border-subtle-light);
     --accent: var(--accent-light);
+    --accent-ink: var(--accent-ink-light);
     --accent-soft: var(--accent-soft-light);
     --win: var(--win-light);
     --win-bg: var(--win-bg-light);
@@ -66,15 +78,15 @@
     --draw: var(--draw-light);
     --draw-bg: var(--draw-bg-light);
 
-    --font-sans: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
-    --font-mono: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
-    --header-height: 3.75rem;
-    --sidebar-width: 17rem;
-    --outline-width: 14.5rem;
-    --radius-sm: 0.375rem;
-    --radius-md: 0.625rem;
-    --radius-lg: 0.875rem;
+    --header-height: 4.25rem;
+    --sidebar-width: 16.25rem;
+    --outline-width: 13.75rem;
+    --radius-sm: 0.45rem;
+    --radius-md: 0.75rem;
+    --radius-lg: 1rem;
   }
 
   @media (prefers-color-scheme: dark) {
@@ -82,13 +94,17 @@
       --bg-canvas: var(--bg-canvas-dark);
       --bg-surface: var(--bg-surface-dark);
       --bg-elevated: var(--bg-elevated-dark);
+      --bg-hero: var(--bg-hero-dark);
+      --grid-line: var(--grid-line-dark);
       --bg-code: var(--bg-code-dark);
       --inline-code-bg: var(--inline-code-bg-dark);
       --inline-code-fg: var(--inline-code-fg-dark);
       --text-primary: var(--text-primary-dark);
+      --text-body: var(--text-body-dark);
       --text-secondary: var(--text-secondary-dark);
       --border-subtle: var(--border-subtle-dark);
       --accent: var(--accent-dark);
+      --accent-ink: var(--accent-ink-dark);
       --accent-soft: var(--accent-soft-dark);
       --win: var(--win-dark);
       --win-bg: var(--win-bg-dark);
@@ -104,13 +120,17 @@
     --bg-canvas: var(--bg-canvas-dark);
     --bg-surface: var(--bg-surface-dark);
     --bg-elevated: var(--bg-elevated-dark);
+    --bg-hero: var(--bg-hero-dark);
+    --grid-line: var(--grid-line-dark);
     --bg-code: var(--bg-code-dark);
     --inline-code-bg: var(--inline-code-bg-dark);
     --inline-code-fg: var(--inline-code-fg-dark);
     --text-primary: var(--text-primary-dark);
+    --text-body: var(--text-body-dark);
     --text-secondary: var(--text-secondary-dark);
     --border-subtle: var(--border-subtle-dark);
     --accent: var(--accent-dark);
+    --accent-ink: var(--accent-ink-dark);
     --accent-soft: var(--accent-soft-dark);
     --win: var(--win-dark);
     --win-bg: var(--win-bg-dark);
@@ -129,13 +149,17 @@
       --bg-canvas: light-dark(var(--bg-canvas-light), var(--bg-canvas-dark));
       --bg-surface: light-dark(var(--bg-surface-light), var(--bg-surface-dark));
       --bg-elevated: light-dark(var(--bg-elevated-light), var(--bg-elevated-dark));
+      --bg-hero: light-dark(var(--bg-hero-light), var(--bg-hero-dark));
+      --grid-line: light-dark(var(--grid-line-light), var(--grid-line-dark));
       --bg-code: light-dark(var(--bg-code-light), var(--bg-code-dark));
       --inline-code-bg: light-dark(var(--inline-code-bg-light), var(--inline-code-bg-dark));
       --inline-code-fg: light-dark(var(--inline-code-fg-light), var(--inline-code-fg-dark));
       --text-primary: light-dark(var(--text-primary-light), var(--text-primary-dark));
+      --text-body: light-dark(var(--text-body-light), var(--text-body-dark));
       --text-secondary: light-dark(var(--text-secondary-light), var(--text-secondary-dark));
       --border-subtle: light-dark(var(--border-subtle-light), var(--border-subtle-dark));
       --accent: light-dark(var(--accent-light), var(--accent-dark));
+      --accent-ink: light-dark(var(--accent-ink-light), var(--accent-ink-dark));
       --accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
       --win: light-dark(var(--win-light), var(--win-dark));
       --win-bg: light-dark(var(--win-bg-light), var(--win-bg-dark));
@@ -165,8 +189,8 @@
 @layer base {
   body {
     font-family: var(--font-sans);
-    font-size: 1.02rem;
-    line-height: 1.78;
+    font-size: 1rem;
+    line-height: 1.65;
     color: var(--text-primary);
     background-color: var(--bg-canvas);
     text-align: start;
@@ -181,67 +205,72 @@
   }
 
   h1, h2, h3, h4 {
-    line-height: 1.3;
+    line-height: 1.32;
     text-wrap: balance;
     font-weight: 700;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
   }
 
   h1 {
-    font-size: clamp(1.75rem, 1.35rem + 1.5vw, 2.35rem);
-    margin-block-end: 1.15rem;
+    font-size: clamp(1.65rem, 1.3rem + 1.3vw, 2.1rem);
+    margin-block-end: 1rem;
   }
 
   h2 {
-    font-size: clamp(1.32rem, 1.15rem + 0.75vw, 1.72rem);
-    margin-block-start: 2.65rem;
-    margin-block-end: 0.95rem;
-    padding-block-start: 1.25rem;
+    font-size: clamp(1.22rem, 1.08rem + 0.55vw, 1.48rem);
+    margin-block-start: 2.35rem;
+    margin-block-end: 0.85rem;
+    padding-block-start: 1.3rem;
     border-block-start: 1px solid var(--border-subtle);
   }
 
   h3 {
-    font-size: clamp(1.1rem, 1.03rem + 0.35vw, 1.28rem);
-    margin-block-start: 1.65rem;
-    margin-block-end: 0.6rem;
+    font-size: clamp(1.06rem, 1rem + 0.25vw, 1.2rem);
+    margin-block-start: 1.55rem;
+    margin-block-end: 0.55rem;
   }
 
   h4 {
-    font-size: 1rem;
-    margin-block-start: 1.2rem;
-    margin-block-end: 0.45rem;
+    font-size: 0.98rem;
+    margin-block-start: 1.15rem;
+    margin-block-end: 0.4rem;
   }
 
   p, li {
     text-wrap: pretty;
+    color: var(--text-body);
+    line-height: 1.9;
   }
 
   p {
-    margin-block-end: 1.05rem;
-    max-inline-size: 72ch;
+    margin-block: 0.85rem 1.05rem;
+    max-inline-size: 74ch;
   }
 
   ul, ol {
-    padding-inline-start: 1.5rem;
+    padding-inline-start: 1.45rem;
     margin-block-end: 1.15rem;
-    max-inline-size: 72ch;
+    max-inline-size: 74ch;
   }
 
   li + li {
     margin-block-start: 0.48rem;
   }
 
-  strong {
+  strong, b {
     font-weight: 650;
+    color: var(--text-primary);
   }
 
   a {
-    color: var(--accent);
+    color: var(--accent-ink);
     text-decoration-thickness: 1px;
     text-underline-offset: 3px;
   }
 
   a:hover {
+    color: var(--accent);
     text-decoration-thickness: 2px;
   }
 
@@ -253,50 +282,69 @@
   :not(pre) > code {
     background-color: var(--inline-code-bg);
     color: var(--inline-code-fg);
-    padding: 0.14em 0.44em;
-    border-radius: 0.32rem;
+    padding: 0.14em 0.46em;
+    border-radius: 5px;
     font-size: 0.86em;
   }
 
-  /* KaTeX math readability */
+  /* KaTeX math readability: soft emerald-mint formula band */
   .katex {
-    font-size: 1.05em;
+    font-size: 1.06em;
   }
 
   .katex-display {
     margin-block: 1.15rem;
-    padding: 0.9rem 1.15rem;
-    background-color: color-mix(in oklab, var(--bg-elevated) 60%, transparent);
-    border-radius: var(--radius-md);
+    padding: 1rem 1.25rem;
+    background-color: var(--bg-hero);
+    border-radius: 10px;
     overflow-x: auto;
     overflow-y: hidden;
   }
 
   .callout .katex-display {
-    background-color: color-mix(in oklab, var(--bg-canvas) 65%, transparent);
+    background-color: color-mix(in oklab, var(--bg-surface) 75%, transparent);
+  }
+
+  .table-wrap {
+    max-inline-size: 100%;
+    overflow-x: auto;
+    margin-block: 1.35rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    background-color: var(--bg-surface);
   }
 
   table {
+    display: table;
     width: 100%;
+    max-inline-size: 100%;
     border-collapse: collapse;
     margin-block: 1.35rem;
-    font-size: 0.93rem;
+    font-size: 0.92rem;
     background-color: var(--bg-surface);
     border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
+    border-radius: 12px;
     overflow: hidden;
+  }
+
+  .table-wrap table {
+    margin-block: 0;
+    border: 0;
+    border-radius: 0;
   }
 
   th, td {
     border-block-end: 1px solid var(--border-subtle);
-    border-inline-end: 1px solid var(--border-subtle);
-    padding: 0.65rem 0.85rem;
+    border-inline-end: 0;
+    padding: 0.74rem 0.85rem;
     text-align: start;
     vertical-align: top;
+    color: var(--text-body);
   }
 
-  th:last-child, td:last-child {
-    border-inline-end: 0;
+  .table-wrap th,
+  .table-wrap td {
+    padding: 0.68rem 0.74rem;
   }
 
   tr:last-child td {
@@ -304,11 +352,16 @@
   }
 
   tbody tr:nth-child(even) {
-    background-color: color-mix(in oklab, var(--bg-elevated) 55%, transparent);
+    background-color: transparent;
+  }
+
+  tbody tr:hover {
+    background-color: var(--bg-canvas);
   }
 
   th {
-    background-color: var(--bg-elevated);
+    background-color: var(--bg-hero);
+    color: var(--text-primary);
     font-weight: 650;
     text-wrap: balance;
   }
@@ -316,9 +369,9 @@
   caption {
     font-weight: 600;
     text-align: start;
-    margin-block-end: 0.55rem;
+    margin-block-end: 0.6rem;
     color: var(--text-secondary);
-    font-size: 0.9rem;
+    font-size: 0.88rem;
   }
 }
 
@@ -393,10 +446,10 @@
   .brand-mark {
     display: grid;
     place-items: center;
-    padding: 0.35rem 0.58rem;
-    border-radius: var(--radius-sm);
+    padding: 0.38rem 0.62rem;
+    border-radius: 9px;
     background-color: var(--accent-soft);
-    color: var(--accent);
+    color: var(--accent-ink);
     font-family: var(--font-mono);
     font-weight: 700;
     font-size: 0.98rem;
@@ -426,13 +479,18 @@
 
   .search-box input {
     inline-size: clamp(12.5rem, 20vw, 19rem);
-    padding: 0.42rem 0.75rem;
-    border-radius: var(--radius-sm);
+    padding: 0.45rem 0.8rem;
+    border-radius: 10px;
     border: 1px solid var(--border-subtle);
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     font: inherit;
     font-size: 0.875rem;
+  }
+
+  .search-box input:focus {
+    outline: none;
+    border-color: var(--accent);
   }
 
   .search-results {
@@ -494,7 +552,7 @@
 
   .theme-btn[aria-pressed="true"] {
     background-color: var(--accent-soft);
-    color: var(--accent);
+    color: var(--accent-ink);
     font-weight: 650;
   }
 
@@ -509,42 +567,47 @@
     background-color: var(--bg-elevated);
   }
 
-  /* 3-column desktop editorial layout */
+  /* 3-column desktop editorial layout on soft mist canvas */
   .app-shell {
     display: grid;
     grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--outline-width);
-    max-inline-size: 96rem;
+    gap: clamp(1rem, 2.2vw, 2rem);
+    max-inline-size: 92rem;
     margin-inline: auto;
+    padding: 1.5rem clamp(0.9rem, 2vw, 1.75rem) 3rem;
+    align-items: start;
     min-block-size: calc(100dvh - var(--header-height));
   }
 
   .sidebar {
-    border-inline-end: 1px solid var(--border-subtle);
-    padding: 1.35rem 0.9rem;
+    position: sticky;
+    inset-block-start: calc(var(--header-height) + 1.25rem);
     background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 1.05rem 0.72rem;
   }
 
   .sidebar nav {
-    position: sticky;
-    inset-block-start: calc(var(--header-height) + 1rem);
-    max-block-size: calc(100dvh - var(--header-height) - 2rem);
+    max-block-size: calc(100dvh - var(--header-height) - 4.2rem);
     overflow-y: auto;
+    padding-inline-end: 0.2rem;
   }
 
   .sidebar-section + .sidebar-section {
-    margin-block-start: 1.4rem;
-    padding-block-start: 1rem;
+    margin-block-start: 1.25rem;
+    padding-block-start: 0.95rem;
     border-block-start: 1px solid var(--border-subtle);
   }
 
   .sidebar-heading {
     font-size: 0.74rem;
-    font-weight: 700;
+    font-weight: 650;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--text-secondary);
-    margin-block-end: 0.5rem;
-    padding-inline: 0.4rem;
+    margin-block-end: 0.45rem;
+    padding-inline: 0.55rem;
   }
 
   .toc-list, .ref-links, .outline-list {
@@ -557,63 +620,79 @@
     display: flex;
     align-items: baseline;
     gap: 0.5rem;
-    padding: 0.46rem 0.6rem;
-    border-radius: var(--radius-sm);
+    padding: 0.46rem 0.62rem;
+    border-radius: 8px;
     text-decoration: none;
-    color: var(--text-secondary);
-    font-size: 0.88rem;
-    line-height: 1.4;
+    color: var(--text-body);
+    font-size: 0.87rem;
+    line-height: 1.42;
   }
 
   .toc-link:hover:not([aria-current="page"]) {
-    background-color: var(--bg-elevated);
-    color: var(--text-primary);
+    background-color: var(--bg-canvas);
+    color: var(--accent-ink);
   }
 
   .toc-link[aria-current="page"] {
     background-color: var(--accent-soft);
-    color: var(--accent);
+    color: var(--accent-ink);
     font-weight: 650;
   }
 
   .toc-num {
     font-family: var(--font-mono);
-    font-size: 0.76rem;
-    opacity: 0.75;
+    font-size: 0.74rem;
+    color: var(--text-secondary);
     min-inline-size: 1.25rem;
+  }
+
+  .toc-link[aria-current="page"] .toc-num {
+    color: var(--accent-ink);
   }
 
   .ref-links a {
     display: block;
-    padding: 0.28rem 0.55rem;
-    font-size: 0.84rem;
+    padding: 0.28rem 0.62rem;
+    font-size: 0.83rem;
     color: var(--text-secondary);
     text-decoration: none;
   }
 
   .ref-links a:hover {
-    color: var(--accent);
+    color: var(--accent-ink);
     text-decoration: underline;
   }
 
-  /* Main Reading Column */
+  /* Main Reading Sheet */
   .main-content {
     display: flex;
     flex-direction: column;
     min-inline-size: 0;
-    padding: 2.2rem clamp(1.25rem, 3.5vw, 3.25rem);
   }
 
   .content-root {
     flex: 1 0 auto;
-    max-inline-size: 50rem;
     width: 100%;
+    max-inline-size: 60rem;
     margin-inline: auto;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    padding: clamp(1.5rem, 3vw, 2.35rem) clamp(1.25rem, 3.6vw, 2.75rem);
+  }
+
+  .content-root > .card,
+  .content-root > section.card {
+    margin-block: 1.65rem;
+  }
+
+  .content-root > .card:first-of-type h2:first-child {
+    margin-block-start: 1.65rem;
   }
 
   /* Right On-This-Page Outline */
   .page-outline {
-    padding: 2.2rem 1.15rem 2.2rem 0.25rem;
+    padding-block-start: 0.4rem;
   }
 
   .outline-sticky {
@@ -647,7 +726,7 @@
   }
 
   .outline-link.is-active {
-    color: var(--accent);
+    color: var(--accent-ink);
     font-weight: 650;
   }
 
@@ -679,58 +758,60 @@
   }
 
   .badge.level-adv {
-    border-color: color-mix(in oklab, var(--accent) 45%, transparent);
+    border-color: transparent;
     background-color: var(--accent-soft);
-    color: var(--accent);
+    color: var(--accent-ink);
   }
 
   .badge.state-win {
     background-color: var(--win-bg);
     color: var(--win);
-    border-color: color-mix(in oklab, var(--win) 45%, transparent);
+    border-color: transparent;
   }
 
   .badge.state-lose {
     background-color: var(--lose-bg);
     color: var(--lose);
-    border-color: color-mix(in oklab, var(--lose) 45%, transparent);
+    border-color: transparent;
   }
 
   .badge.state-draw {
     background-color: var(--draw-bg);
     color: var(--draw);
-    border-color: color-mix(in oklab, var(--draw) 45%, transparent);
+    border-color: transparent;
   }
 
-  /* Callouts */
+  /* Callouts: calm editorial lead blocks matching cp_comb .lead */
   .callout {
-    border: 1px solid var(--border-subtle);
-    border-inline-start: 4px solid var(--accent);
-    background-color: var(--bg-surface);
-    border-radius: var(--radius-md);
+    border: 0;
+    border-inline-start: 3px solid var(--accent);
+    background-color: var(--bg-hero);
+    border-radius: 10px;
     padding: 1.05rem 1.25rem;
     margin-block: 1.35rem;
   }
 
-  .callout.theorem {
+  .callout.theorem,
+  .callout.info {
     border-inline-start-color: var(--accent);
-    background-color: color-mix(in oklab, var(--accent-soft) 24%, var(--bg-surface));
+    background-color: var(--bg-hero);
   }
 
   .callout.insight {
     border-inline-start-color: var(--win);
-    background-color: color-mix(in oklab, var(--win-bg) 38%, var(--bg-surface));
+    background-color: color-mix(in oklab, var(--win-bg) 55%, var(--bg-surface));
   }
 
   .callout.warning {
     border-inline-start-color: var(--draw);
-    background-color: color-mix(in oklab, var(--draw-bg) 38%, var(--bg-surface));
+    background-color: color-mix(in oklab, var(--draw-bg) 55%, var(--bg-surface));
   }
 
   .callout-title {
     font-weight: 700;
     font-size: 0.96rem;
-    margin-block-end: 0.5rem;
+    color: var(--text-primary);
+    margin-block-end: 0.45rem;
     display: flex;
     align-items: center;
     gap: 0.45rem;
@@ -742,11 +823,11 @@
 
   /* Inline SVG Diagrams */
   .diagram-figure {
-    margin-block: 1.35rem;
-    padding: 0.9rem 1rem 0.75rem;
-    background-color: var(--bg-surface);
+    margin-block: 1.4rem;
+    padding: 1rem 1rem 0.75rem;
+    background-color: var(--bg-canvas);
     border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
+    border-radius: 13px;
   }
 
   .diagram-scroll {
@@ -764,7 +845,7 @@
 
   .diagram-figure figcaption {
     margin-block-start: 0.65rem;
-    padding-block-start: 0.5rem;
+    padding-block-start: 0.55rem;
     border-block-start: 1px dashed var(--border-subtle);
     font-size: 0.85rem;
     color: var(--text-secondary);
@@ -775,36 +856,36 @@
   .topic-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
-    gap: 1rem;
+    gap: 0.95rem;
     margin-block: 1.35rem;
   }
 
   .topic-card {
     display: flex;
     flex-direction: column;
-    gap: 0.55rem;
-    padding: 1.1rem 1.15rem;
+    gap: 0.5rem;
+    padding: 1.05rem 1.15rem;
     background-color: var(--bg-surface);
     border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
-    transition: border-color 140ms ease, transform 140ms ease;
+    border-radius: 13px;
+    transition: border-color 140ms ease, background-color 140ms ease;
   }
 
   .topic-card:hover {
     border-color: var(--accent);
-    transform: translateY(-2px);
+    background-color: var(--bg-canvas);
   }
 
   .topic-card h3 {
     margin: 0;
-    font-size: 1.02rem;
+    font-size: 1rem;
     color: var(--text-primary);
   }
 
   .topic-card p {
     margin: 0;
-    font-size: 0.89rem;
-    line-height: 1.62;
+    font-size: 0.88rem;
+    line-height: 1.65;
     color: var(--text-secondary);
     flex: 1 0 auto;
   }
@@ -812,23 +893,23 @@
   .card-action {
     align-self: flex-start;
     margin-block-start: 0.35rem;
-    padding: 0.32rem 0.72rem;
-    border-radius: var(--radius-sm);
+    padding: 0.3rem 0.72rem;
+    border-radius: 7px;
     background-color: var(--accent-soft);
-    color: var(--accent);
+    color: var(--accent-ink);
     text-decoration: none;
     font-size: 0.83rem;
     font-weight: 600;
   }
 
-  /* Code Blocks */
+  /* Code Blocks: cp_comb serene #152631 Ocean Slate */
   .code-block {
     margin-block: 1.35rem;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--border-subtle);
+    border-radius: 11px;
+    border: 0;
     overflow: hidden;
     background-color: var(--bg-code);
-    color: #e6edf3;
+    color: #d9e6ed;
     color-scheme: dark;
   }
 
@@ -837,38 +918,38 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    padding: 0.52rem 0.95rem;
-    background-color: #11161f;
-    border-block-end: 1px solid #263042;
+    padding: 0.55rem 1rem;
+    background-color: #0f1d26;
+    border-block-end: 1px solid #243846;
     font-size: 0.82rem;
   }
 
   .code-title {
     font-family: var(--font-mono);
-    color: #9fb3c8;
+    color: #9eb2bf;
     font-weight: 600;
   }
 
   .copy-btn {
-    background-color: #1f2937;
-    color: #e6edf3;
-    border: 1px solid #374151;
-    border-radius: var(--radius-sm);
-    padding: 0.24rem 0.62rem;
+    background-color: #21333f;
+    color: #eef8fb;
+    border: 1px solid #2a3b47;
+    border-radius: 6px;
+    padding: 0.24rem 0.65rem;
     font: inherit;
     font-size: 0.78rem;
     cursor: pointer;
   }
 
   .copy-btn:hover {
-    background-color: #2c384b;
+    background-color: #2a4252;
   }
 
   .code-block pre {
     margin: 0;
-    padding: 1rem 1.15rem;
+    padding: 1.1rem 1.25rem;
     overflow-x: auto;
-    line-height: 1.56;
+    line-height: 1.58;
     tab-size: 4;
   }
 
@@ -877,22 +958,22 @@
     border: 0;
     padding: 0;
     color: inherit;
-    font-size: 0.855rem;
+    font-size: 0.86rem;
   }
 
-  .tok-kw { color: #ff7b72; }
-  .tok-type { color: #79c0ff; }
-  .tok-fn { color: #d2a8ff; }
-  .tok-num { color: #a5d6ff; }
-  .tok-str { color: #a5d6ff; }
-  .tok-cmt { color: #8b949e; font-style: italic; }
+  .tok-kw { color: #b3abff; }
+  .tok-type { color: #78dfc1; }
+  .tok-fn { color: #99d6ff; }
+  .tok-num { color: #ffbc8c; }
+  .tok-str { color: #78dfc1; }
+  .tok-cmt { color: #98b0be; font-style: italic; }
 
   /* Interactive Labs */
   .lab-panel {
     container: lab / inline-size;
-    background-color: var(--bg-surface);
+    background-color: var(--bg-canvas);
     border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
+    border-radius: 14px;
     padding: 1.25rem;
     margin-block: 1.4rem;
   }
@@ -952,9 +1033,15 @@
   }
 
   .btn.primary {
-    background-color: var(--accent);
-    border-color: var(--accent);
-    color: #fff;
+    background-color: #007d65;
+    border-color: #007d65;
+    color: #ffffff;
+  }
+
+  .btn.primary:hover:not(:disabled) {
+    background-color: #006854;
+    border-color: #006854;
+    filter: none;
   }
 
   .btn:hover:not(:disabled) {
@@ -993,15 +1080,15 @@
     width: 100%;
     height: auto;
     display: block;
-    background-color: var(--bg-canvas);
+    background-color: var(--bg-surface);
     border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
+    border-radius: 11px;
   }
 
   .state-inspector {
-    background-color: var(--bg-elevated);
+    background-color: var(--bg-surface);
     border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
+    border-radius: 11px;
     padding: 0.95rem 1rem;
     font-size: 0.88rem;
   }
@@ -1051,14 +1138,14 @@
   }
 
   .site-footer {
-    margin-block-start: 3rem;
-    padding-block-start: 1.25rem;
-    border-block-start: 1px solid var(--border-subtle);
+    margin-block-start: 2rem;
+    padding-block-start: 1.15rem;
     color: var(--text-secondary);
     font-size: 0.85rem;
-    max-inline-size: 50rem;
+    max-inline-size: 56rem;
     margin-inline: auto;
     width: 100%;
+    text-align: center;
   }
 
   /* Breakpoints */
@@ -1074,6 +1161,8 @@
   @media (max-width: 58rem) {
     .app-shell {
       grid-template-columns: 1fr;
+      gap: 1rem;
+      padding: 1rem 0.85rem 2.5rem;
     }
 
     .menu-toggle {
@@ -1082,8 +1171,7 @@
 
     .sidebar {
       display: none;
-      border-inline-end: 0;
-      border-block-end: 1px solid var(--border-subtle);
+      position: static;
     }
 
     .sidebar.is-open {
@@ -1091,7 +1179,6 @@
     }
 
     .sidebar nav {
-      position: static;
       max-block-size: none;
     }
   }
@@ -1102,64 +1189,78 @@
     }
   }
 
-  /* Native Modal Dialog for C++ Library Viewer */
+  /* Native Modal Dialog for C++ Library Viewer: cp_comb Hero & Row Aesthetics */
   .download-banner {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    padding: 1rem 1.25rem;
-    margin-block: 1.25rem;
-    background-color: color-mix(in oklab, var(--accent-soft) 35%, var(--bg-surface));
-    border: 1px solid color-mix(in oklab, var(--accent) 45%, var(--border-subtle));
-    border-radius: var(--radius-md);
+    gap: 1rem 1.5rem;
+    padding: 1.5rem 1.85rem;
+    margin-block: 1.35rem 1.65rem;
+    background:
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0 / 23px 23px,
+      linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0 / 23px 23px,
+      var(--bg-hero);
+    border: 1px solid color-mix(in oklab, var(--accent) 28%, transparent);
+    border-radius: 16px;
   }
 
   .download-banner p {
-    margin: 0;
+    margin: 0.35rem 0 0;
     font-size: 0.92rem;
+    color: var(--text-body);
   }
 
   .download-banner a.btn {
     text-decoration: none;
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.45rem;
+    padding: 0.55rem 1.05rem;
+    border-radius: 8px;
   }
 
   .code-modal-trigger {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
+    max-inline-size: 100%;
     background-color: var(--inline-code-bg);
-    color: var(--accent);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-sm);
-    padding: 0.24rem 0.55rem;
+    color: var(--accent-ink);
+    border: 1px solid transparent;
+    border-radius: 6px;
+    padding: 0.22rem 0.56rem;
     font-family: var(--font-mono);
-    font-size: 0.84rem;
-    font-weight: 600;
+    font-size: 0.8rem;
+    font-weight: 550;
+    white-space: nowrap;
     cursor: pointer;
     text-align: start;
+    transition: border-color 120ms ease, background-color 120ms ease;
   }
 
   .code-modal-trigger:hover {
-    border-color: var(--accent);
+    border-color: color-mix(in oklab, var(--accent) 45%, transparent);
     background-color: var(--accent-soft);
+  }
+
+  .table-wrap .code-modal-trigger {
+    font-size: 0.76rem;
+    padding: 0.2rem 0.5rem;
   }
 
   dialog.code-modal {
     padding: 0;
-    border: 1px solid #2b3446;
-    border-radius: var(--radius-lg);
+    border: 1px solid #2a3b47;
+    border-radius: 14px;
     background-color: var(--bg-code);
-    color: #e6edf3;
+    color: #d9e6ed;
     color-scheme: dark;
     inline-size: min(62rem, 94dvw);
     max-block-size: 86dvh;
     margin: auto;
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 24px 64px rgba(7, 18, 24, 0.5);
   }
 
   dialog.code-modal:modal {
@@ -1167,7 +1268,7 @@
   }
 
   dialog.code-modal::backdrop {
-    background: rgba(8, 12, 18, 0.68);
+    background: rgba(8, 16, 22, 0.62);
     backdrop-filter: blur(4px);
     overflow: hidden;
     overscroll-behavior: contain;
@@ -1185,9 +1286,9 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    padding: 0.75rem 1.1rem;
-    background-color: #11161f;
-    border-block-end: 1px solid #263042;
+    padding: 0.8rem 1.15rem;
+    background-color: #0f1d26;
+    border-block-end: 1px solid #243846;
   }
 
   .code-modal-heading {
@@ -1200,12 +1301,12 @@
   .code-modal-title {
     margin: 0;
     font-size: 0.98rem;
-    color: #f0f6fc;
+    color: #eef8fb;
   }
 
   .code-modal-meta {
     font-size: 0.78rem;
-    color: #8b949e;
+    color: #9eb2bf;
   }
 
   .code-modal-actions {
