@@ -1,0 +1,145 @@
+#ifndef CPG_GRAPH
+#define CPG_GRAPH
+#include <bits/stdc++.h>
+#include <cassert>
+namespace cp {
+// 0-based. add = undirected, arc = directed. Both return the original edge id.
+struct Graph {
+    using W = long long;
+    static constexpr W INF = LLONG_MAX / 4;
+    struct Edge {
+        int u, v;
+        W w;
+    };
+    struct Arc {
+        int to, id;
+        W w;
+    };
+    int n;
+    std::vector<Edge> edges;
+    std::vector<std::vector<Arc>> adj;
+    explicit Graph(int n) : n(n), adj(n) {}
+    const auto &operator[](int u) const { return adj[u]; }
+    int arc(int u, int v, W w = 1) {
+        int i = edges.size();
+        edges.push_back({u, v, w});
+        adj[u].push_back({v, i, w});
+        return i;
+    }
+    int add(int u, int v, W w = 1) {
+        int i = arc(u, v, w);
+        adj[v].push_back({u, i, w});
+        return i;
+    }
+    struct Paths {
+        std::vector<W> dist;
+        std::vector<int> par, pe;
+        explicit Paths(int n) : dist(n, INF), par(n, -1), pe(n, -1) {}
+        std::vector<int> path(int v) const {
+            std::vector<int> a;
+            if (dist[v] != INF)
+                for (; v != -1; v = par[v])
+                    a.push_back(v);
+            std::reverse(a.begin(), a.end());
+            return a;
+        }
+    };
+    Paths bfs(const std::vector<int> &sources, bool binary = false) const {
+        Paths p(n);
+        std::deque<int> q;
+        for (int s : sources)
+            p.dist[s] = 0, q.push_back(s);
+        std::vector<bool> done(n);
+        while (!q.empty()) {
+            int u = q.front();
+            q.pop_front();
+            if (done[u])
+                continue;
+            done[u] = true;
+            for (auto [v, i, w] : adj[u]) {
+                if (!binary)
+                    w = 1;
+                assert(w == 0 || w == 1);
+                if (p.dist[v] <= p.dist[u] + w)
+                    continue;
+                p.dist[v] = p.dist[u] + w;
+                p.par[v] = u;
+                p.pe[v] = i;
+                if (w)
+                    q.push_back(v);
+                else
+                    q.push_front(v);
+            }
+        }
+        return p;
+    }
+    Paths bfs(int s) const { return bfs(std::vector<int>{s}); }
+    Paths bfs01(int s) const { return bfs({s}, true); }
+    Paths dijkstra(const std::vector<int> &sources) const {
+        Paths p(n);
+        using P = std::pair<W, int>;
+        std::priority_queue<P, std::vector<P>, std::greater<P>> q;
+        for (int s : sources)
+            if (p.dist[s])
+                p.dist[s] = 0, q.emplace(0, s);
+        while (!q.empty()) {
+            auto [d, u] = q.top();
+            q.pop();
+            if (d != p.dist[u])
+                continue;
+            for (auto [v, i, w] : adj[u]) {
+                assert(w >= 0);
+                if (w >= p.dist[v] - d)
+                    continue;
+                p.dist[v] = d + w;
+                p.par[v] = u;
+                p.pe[v] = i;
+                q.emplace(d + w, v);
+            }
+        }
+        return p;
+    }
+    Paths dijkstra(int s) const { return dijkstra(std::vector<int>{s}); }
+    std::vector<int> topo() const {
+        std::vector<int> deg(n), a;
+        for (auto &row : adj)
+            for (auto e : row)
+                ++deg[e.to];
+        for (int u = 0; u < n; ++u)
+            if (!deg[u])
+                a.push_back(u);
+        for (int i = 0; i < (int)a.size(); ++i)
+            for (auto e : adj[a[i]])
+                if (!--deg[e.to])
+                    a.push_back(e.to);
+        return a; // size < n iff cyclic
+    }
+    // Undirected only. Returns a minimum spanning forest and original edge ids.
+    std::pair<W, std::vector<int>> mst() const {
+        std::vector<int> ids(edges.size()), p(n, -1), chosen;
+        std::iota(ids.begin(), ids.end(), 0);
+        std::sort(ids.begin(), ids.end(), [&](int i, int j) { return edges[i].w < edges[j].w; });
+        auto root = [&](int u) {
+            while (p[u] >= 0)
+                u = p[u];
+            return u;
+        };
+        W sum = 0;
+        for (int i : ids) {
+            auto [u, v, w] = edges[i];
+            u = root(u);
+            v = root(v);
+            if (u == v)
+                continue;
+            if (p[u] > p[v])
+                std::swap(u, v);
+            p[u] += p[v];
+            p[v] = u;
+            sum += w;
+            chosen.push_back(i);
+        }
+        return {sum, chosen};
+    }
+};
+} // namespace cp
+#endif
