@@ -3,6 +3,7 @@ set -eu
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 python3 tests/standalone.py
+python3 tests/cases.py
 for header in include/*.hpp; do
     echo "#include \"$header\"" | "${CXX:-c++}" -std=c++17 -I. -x c++ -fsyntax-only -
 done
@@ -11,3 +12,6 @@ for source in tests/*.cpp; do
     "$tmp/test"
     echo "$source passed"
 done
+"${CXX:-c++}" -std=c++17 -DNDEBUG -O2 tests/review.cpp -o "$tmp/release"
+"$tmp/release"
+echo "release-mode checks passed"

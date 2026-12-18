@@ -48,6 +48,21 @@ const problems=rows('problems').map(([site,id,name,links,hint,cases])=>
     ({site,id,name,links:refs(links),hint,cases:Number(cases||0)}))
 const models=rows('models').map(([title,method,question,first,next,trap,links])=>
     ({title,method,question,first,next,trap,links:refs(links)}))
+for(const [key,family,challenge,answer] of rows('thinking')){
+    if(!models[key] || models[key].challenge || !answer) throw Error('Invalid case '+key)
+    Object.assign(models[key],{family,challenge,answer})
+}
+if(models.some(m=>!m.challenge)) throw Error('Missing case exercise')
+mkdirSync('dist/examples')
+for(const {model,file,format,input,output} of JSON.parse(read('examples/cases.json'))){
+    const src=read('examples/'+file+'.cpp')
+    const header=src.match(/^#include "([a-z0-9_]+)\.hpp"/)
+    if(!header || !files[header[1]] || !models[model] || models[model].demo) throw Error('Invalid example '+file)
+    const body=src.slice(header[0].length)
+    write('dist/examples/'+file+'.cpp',files[header[1]].code+body)
+    models[model].demo={file,format,input,output,header:header[1],body,source:highlight(src)}
+}
+if(models.some(m=>!m.demo)) throw Error("Missing case program")
 const identities=rows('identities').map(([signal,id,formula,note])=>
     ({signal,id:refs(id)[0],formula:math(formula),note}))
 write('dist/data.js','const data='+JSON.stringify({groups,topics,files,icons,problems,models,identities}))

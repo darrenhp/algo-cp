@@ -55,7 +55,30 @@ int main(int argc, char **argv) {
     int n, m;
     std::cin >> n;
     Poly a;
-    if (task == "sharp_p_subset_sum" || task == "number_of_subsequences") {
+    if (task == "convolution_mod_1000000007") {
+        std::cin >> m;
+        using F = FPS<ModInt<1000000007>>;
+        F f(n), g(m);
+        for (auto &x : f) std::cin >> x;
+        for (auto &x : g) std::cin >> x;
+        auto c = f*g;
+        for (int i = 0; i < c.len(); ++i) std::cout << c[i] << (i+1 == c.len() ? '\n' : ' ');
+        return 0;
+    }
+    if (task == "subset_convolution") {
+        auto x = read(1<<n);
+        a = Sets<>::subset(x,read(1<<n));
+    } else if (task == "exp_of_set_power_series") a = Sets<>::exp(read(1<<n));
+    else if (task == "log_of_set_power_series") a = Sets<>::log(read(1<<n));
+    else if (task == "polynomial_composite_set_power_series") {
+        std::cin >> m;
+        auto f = read(n);
+        a = Sets<>::compose(f,read(1<<m));
+    } else if (task == "power_projection_of_set_power_series") {
+        std::cin >> m;
+        auto s = read(1<<n);
+        a = Sets<>::project(s,read(1<<n),m);
+    } else if (task == "sharp_p_subset_sum" || task == "number_of_subsequences") {
         if (task == "sharp_p_subset_sum") std::cin >> m;
         std::vector<int> v(n);
         for (int &x : v) std::cin >> x;

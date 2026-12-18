@@ -1,76 +1,188 @@
 #pragma once
 #include "modint.hpp"
+#include <stdexcept>
+#include <limits>
 
 namespace comb {
 template <class M = mint> struct Sets {
     using V = std::vector<M>;
+    using Layers = std::vector<V>;
     enum Op { OR, AND, XOR };
-    static void transform(V &a, Op op = OR, bool inverse = false) {
+
+    static int bits(std::size_t n) {
+        if (!n || (n & (n-1)) || n > (1u<<30))
+            throw std::invalid_argument("Sets: expected 2^k entries, 0 <= k <= 30");
+        return __builtin_ctz(unsigned(n));
+    }
+    // OR sums over subsets, AND over supersets. Blocks avoid a branch per mask.
+    template <class T> static void sums(std::vector<T> &a, bool upper, bool inverse) {
+        bits(a.size());
         int n = int(a.size());
-        assert(n && !(n & (n-1)));
-        for (int b = 1; b < n; b *= 2)
-            for (int i = 0; i < n; ++i) if (!(i & b)) {
-                M &x = a[i], &y = a[i|b];
-                if (op == OR) y += inverse ? -x : x;
-                if (op == AND) x += inverse ? -y : y;
-                if (op == XOR) {
-                    M t = x - y;
-                    x += y; y = t;
-                }
+        for (int h = 1; h < n; h *= 2)
+            for (int l = 0; l < n; l += 2*h) {
+                T *src = a.data()+l+(upper ? h : 0);
+                T *dst = a.data()+l+(upper ? 0 : h);
+                if (inverse) for (int j = 0; j < h; ++j) dst[j] -= src[j];
+                else for (int j = 0; j < h; ++j) dst[j] += src[j];
             }
-        if (op == XOR && inverse) {
+    }
+    static void subset_zeta(V &a) { sums(a,false,false); }
+    static void subset_mobius(V &a) { sums(a,false,true); }
+    static void superset_zeta(V &a) { sums(a,true,false); }
+    static void superset_mobius(V &a) { sums(a,true,true); }
+
+    static void transform(V &a, Op op = OR, bool inverse = false) {
+        if (op != XOR) return sums(a,op==AND,inverse);
+        bits(a.size());
+        int n = int(a.size());
+        for (int h = 1; h < n; h *= 2)
+            for (int l = 0; l < n; l += 2*h)
+                for (int i = l; i < l+h; ++i) {
+                    M x = a[i], y = a[i+h];
+                    a[i] = x+y;
+                    a[i+h] = x-y;
+                }
+        if (inverse) {
             M scale = M(n).inv();
             for (M &x : a) x *= scale;
         }
     }
     static V convolve(V a, V b, Op op) {
-        assert(a.size() == b.size());
-        transform(a, op); transform(b, op);
+        if (a.size() != b.size()) throw std::invalid_argument("Sets: size mismatch");
+        transform(a,op); transform(b,op);
         for (int i = 0; i < int(a.size()); ++i) a[i] *= b[i];
-        transform(a, op, true);
+        transform(a,op,true);
         return a;
     }
-    static V subset(const V &a, const V &b) {
-        int n = int(a.size()), k = 0;
-        assert(n && !(n & (n-1)) && a.size() == b.size());
-        while ((1 << k) < n) ++k;
-        std::vector<V> x(k+1,V(n)), y(k+1,V(n));
-        for (int i = 0; i < n; ++i) {
-            int j = __builtin_popcount(i);
-            x[j][i] = a[i]; y[j][i] = b[i];
+    // Frequency of each mask -> counts of nonempty indexed subsets by exact OR or AND.
+    static V selections(std::vector<long long> freq, Op op = OR) {
+        if (op == XOR) throw std::invalid_argument("selections: use OR or AND");
+        long long total = 0;
+        for (auto count : freq) {
+            if (count < 0 || count > std::numeric_limits<long long>::max()-total)
+                throw std::invalid_argument("Sets: invalid frequencies");
+            total += count;
         }
-        for (auto &v : x) transform(v);
-        for (auto &v : y) transform(v);
-        V r(n);
+        sums(freq,op==AND,false);
+        V r(freq.size());
+        for (int i = 0; i < int(r.size()); ++i) r[i] = M(2).pow(freq[i])-1;
+        transform(r,op,true);
+        return r;
+    }
+    // r[j][s] sums a[t] for t contained in s and |t|=j.
+    static Layers ranked_zeta(const V &a) {
+        int k = bits(a.size()), n = int(a.size());
+        Layers r(k+1);
+        for (auto &row : r) row.resize(n);
+        for (int i = 0; i < n; ++i) r[__builtin_popcount(i)][i] = a[i];
+        for (auto &row : r) subset_zeta(row);
+        return r;
+    }
+    static V subset(const V &a, const V &b) {
+        if (a.size() != b.size()) throw std::invalid_argument("Sets: size mismatch");
+        int k = bits(a.size()), n = int(a.size());
+        auto x = ranked_zeta(a), y = ranked_zeta(b);
+        V r(n), z(n);
         for (int j = 0; j <= k; ++j) {
-            V z(n);
+            std::fill(z.begin(),z.end(),M(0));
             for (int l = 0; l <= j; ++l)
-                for (int i = 0; i < n; ++i) z[i] += x[l][i] * y[j-l][i];
-            transform(z, OR, true);
+                for (int i = 0; i < n; ++i) z[i] += x[l][i]*y[j-l][i];
+            subset_mobius(z);
             for (int i = 0; i < n; ++i) if (__builtin_popcount(i) == j) r[i] = z[i];
         }
         return r;
     }
     // Split by highest bit: exp(a + t*b) = exp(a) * (1+t*b), t^2=0.
     static V exp(const V &a) {
-        int n = int(a.size());
-        assert(n && !(n&(n-1)) && !a[0]);
+        bits(a.size());
+        if (a[0] != 0) throw std::invalid_argument("Sets::exp needs a[0]=0");
         V r{1};
-        for (int h = 1; h < n; h *= 2) {
+        for (int h = 1; h < int(a.size()); h *= 2) {
             V b = subset(r,V(a.begin()+h,a.begin()+2*h));
             r.insert(r.end(),b.begin(),b.end());
         }
         return r;
     }
     static V log(const V &a) {
-        int n = int(a.size());
-        assert(n && !(n&(n-1)) && a[0]==1);
+        bits(a.size());
+        if (a[0] != 1) throw std::invalid_argument("Sets::log needs a[0]=1");
         V r{0}, inv{1};
-        for (int h = 1; h < n; h *= 2) {
+        for (int h = 1; h < int(a.size()); h *= 2) {
             V b = subset(inv,V(a.begin()+h,a.begin()+2*h));
             r.insert(r.end(),b.begin(),b.end());
             V t = subset(inv,b);
             for (M x : t) inv.push_back(-x);
+        }
+        return r;
+    }
+    // d[j] = f^(j)(a[0]). Each new variable consumes one derivative.
+    static V from_derivatives(const V &a, const V &d) {
+        int k = bits(a.size());
+        if (int(d.size()) <= k) throw std::invalid_argument("Sets: missing derivatives");
+        Layers r(k+1);
+        for (int j = 0; j <= k; ++j) r[j] = {d[j]};
+        for (int h = 1; h < int(a.size()); h *= 2, --k) {
+            V b(a.begin()+h,a.begin()+2*h);
+            for (int j = 0; j < k; ++j) {
+                V high = subset(r[j+1],b);
+                r[j].insert(r[j].end(),high.begin(),high.end());
+            }
+            r.pop_back();
+        }
+        return std::move(r[0]);
+    }
+    static V inv(const V &a) {
+        V d(bits(a.size())+1);
+        d[0] = a[0].inv();
+        for (int j = 1; j < int(d.size()); ++j) d[j] = -j*d[0]*d[j-1];
+        return from_derivatives(a,d);
+    }
+    static V pow(const V &a, long long m) {
+        if (m < 0) throw std::invalid_argument("Sets::pow needs a nonnegative exponent");
+        V d(bits(a.size())+1);
+        M falling = 1;
+        for (int j = 0; j < int(d.size()) && j <= m; ++j) {
+            d[j] = falling*a[0].pow(m-j);
+            falling *= m-j;
+        }
+        return from_derivatives(a,d);
+    }
+    // Ordinary polynomial f in ascending order evaluated on a set series a.
+    static V compose(const V &f, const V &a) {
+        int k = bits(a.size());
+        V d(k+1);
+        for (auto it = f.rbegin(); it != f.rend(); ++it) {
+            for (int j = k; j; --j) d[j] = a[0]*d[j]+j*d[j-1];
+            d[0] = a[0]*d[0]+*it;
+        }
+        return from_derivatives(a,d);
+    }
+    // Transpose of compose: r[i] = dot(w,a^i) for 0 <= i < m.
+    static V project(const V &a, const V &w, int m) {
+        int k = bits(a.size());
+        if (w.size()!=a.size() || m < 0) throw std::invalid_argument("Sets::project: invalid size");
+        if (!m) return {};
+        Layers weights{w};
+        for (int h = int(a.size())/2; h; h /= 2) {
+            V b(a.begin()+h,a.begin()+2*h);
+            Layers next(weights.size()+1,V(h));
+            for (int j = 0; j < int(weights.size()); ++j) {
+                const V &v = weights[j];
+                // Complementing all low bits transposes multiplication by b.
+                V z = subset(V(v.rbegin(),v.rbegin()+h),b);
+                for (int i = 0; i < h; ++i) {
+                    next[j][i] += v[i];
+                    next[j+1][i] += z[h-1-i];
+                }
+            }
+            weights.swap(next);
+        }
+        V d(k+1), r(m);
+        d[0] = 1;
+        for (M &x : r) {
+            for (int j = 0; j <= k; ++j) x += d[j]*weights[j][0];
+            for (int j = k; j; --j) d[j] = a[0]*d[j]+j*d[j-1];
+            d[0] *= a[0];
         }
         return r;
     }

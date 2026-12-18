@@ -1,12 +1,27 @@
 #pragma once
 #include "modint.hpp"
+#include <stdexcept>
 
 namespace comb {
+namespace detail {
+inline std::vector<int> crt_convolution(std::vector<int> a, std::vector<int> b, int mod);
+}
+
 template <class M = mint> struct NTT {
     using V = std::vector<M>;
+    // Direct transforms need a prime field and an n-th root of unity.
+    static bool supports(std::size_t n) {
+        static const bool prime = [] {
+            int p = M::mod();
+            for (int d = 2; d <= p/d; ++d) if (p%d == 0) return false;
+            return p >= 2;
+        }();
+        return prime && n && !(n & (n-1)) && (M::mod()-1)%n == 0;
+    }
     static void transform(V &a, bool inverse = false) {
+        if (!supports(a.size()))
+            throw std::invalid_argument("NTT: unsupported modulus or transform length");
         int n = int(a.size());
-        assert(n && !(n & (n - 1)) && (M::mod() - 1) % n == 0);
         for (int i = 1, j = 0; i < n; ++i) {
             int b = n >> 1;
             while (j & b) j ^= b, b >>= 1;
@@ -31,7 +46,9 @@ template <class M = mint> struct NTT {
     }
     static V multiply(V a, V b) {
         if (a.empty() || b.empty()) return {};
-        int len = int(a.size() + b.size() - 1);
+        if (a.size()+b.size()-1 > (1u<<30))
+            throw std::length_error("NTT: result too long");
+        int len = int(a.size()+b.size()-1);
         if (std::min(a.size(), b.size()) <= 24) {
             V c(len);
             for (int i = 0; i < int(a.size()); ++i)
@@ -40,6 +57,18 @@ template <class M = mint> struct NTT {
         }
         int n = 1;
         while (n < len) n *= 2;
+        if (!supports(n)) {
+            if (n > (1<<24)) throw std::length_error("CRT: need padded length <= 2^24");
+            auto values = [](V &v) {
+                std::vector<int> r;
+                r.reserve(v.size());
+                for (M x : v) r.push_back(x.val());
+                V().swap(v);
+                return r;
+            };
+            auto c = detail::crt_convolution(values(a),values(b),M::mod());
+            return V(c.begin(),c.end());
+        }
         a.resize(n); b.resize(n);
         transform(a); transform(b);
         for (int i = 0; i < n; ++i) a[i] *= b[i];
@@ -48,4 +77,36 @@ template <class M = mint> struct NTT {
         return a;
     }
 };
+namespace detail {
+template <int P> inline std::vector<int> residue(const std::vector<int> &a, const std::vector<int> &b) {
+    using M = ModInt<P>;
+    auto c = NTT<M>::multiply({a.begin(),a.end()},{b.begin(),b.end()});
+    std::vector<int> ans;
+    for (M x : c) ans.push_back(x.val());
+    return ans;
+}
+// Nonnegative residues, padded length <= 2^24. Reconstruct in mixed radix.
+inline std::vector<int> crt_convolution(std::vector<int> a, std::vector<int> b, int mod) {
+    if (mod <= 0) throw std::invalid_argument("CRT: modulus must be positive");
+    if (a.empty() || b.empty()) return {};
+    if (a.size()+b.size()-1 > (1<<24))
+        throw std::length_error("CRT: need padded length <= 2^24");
+    for (auto *v : {&a,&b}) for (int &x : *v) {
+        x %= mod;
+        if (x < 0) x += mod;
+    }
+    constexpr int P = 167772161, Q = 469762049, R = 754974721;
+    using B = ModInt<Q>;
+    using C = ModInt<R>;
+    auto x = residue<P>(a,b), y = residue<Q>(a,b), z = residue<R>(a,b);
+    B u = B(P).inv();
+    C v = (C(P)*Q).inv();
+    for (int i = 0; i < int(x.size()); ++i) {
+        int j = ((B(y[i])-x[i])*u).val();
+        int k = ((C(z[i])-x[i]-C(P)*j)*v).val();
+        x[i] = (x[i]+1LL*P*((j+1LL*Q*k)%mod))%mod;
+    }
+    return x;
+}
+} // namespace detail
 } // namespace comb

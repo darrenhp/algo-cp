@@ -214,6 +214,7 @@ template <class M = mint> struct Counting {
     }
     // a[j] counts ways to mark j true events, not ways with >= j events.
     static M exactly(const std::vector<M> &a, int k) {
+        if (k < 0) return 0;
         M r = 0;
         for (int j = k; j < int(a.size()); ++j) {
             M t = M::C(j,k) * a[j];

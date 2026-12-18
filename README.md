@@ -6,12 +6,13 @@
 
 ## 从题面开始
 
-- [建模与转换](https://darrenhp.github.io/cp_comb/#model) 从对象是否有标号、首个违规点、带权选择、等价关系和递推结构等题面特征切入，逐步建立模型，包含 20 个案例。
+- [建模与转换](https://darrenhp.github.io/cp_comb/#model) 从对象是否有标号、首个违规点、带权选择、等价关系和递推结构等题面特征切入，逐步建立模型，包含 26 个案例。每篇附变式、解答、样例和可复制下载的完整 C++17 程序。
 - [分配实验](https://darrenhp.github.io/cp_comb/#experiment) 可调整物品数、盒子数和上限，对照枚举、容斥与生成函数。
 - [反演实验](https://darrenhp.github.io/cp_comb/#fixed-lab) 按排列长度和目标不动点数对比恰好数、至少数、钦定数。
+- [集合反演实验](https://darrenhp.github.io/cp_comb/#set-lab) 改变成员、目标和并交规则，对照逐位变换与暴力枚举。
 - [组合数变形](https://darrenhp.github.io/cp_comb/#transforms) 按求和式特征查询 29 条公式，包含广义二项式、上下标变换、差分、反演、单位根筛与模数条件。
-- [题单](https://darrenhp.github.io/cp_comb/#practice) 提供 68 道题，支持按平台和专题筛选。18 道题已用 [Library Checker 官方数据本地验证](verify/)。
-- 算法库有 11 个专题、116 篇讲解和 27 个可独立使用的 C++17 头文件。
+- [题单](https://darrenhp.github.io/cp_comb/#practice) 提供 70 道题，支持按平台和专题筛选。24 道题共 568 组已用 [Library Checker 官方数据本地验证](verify/)。
+- 算法库有 11 个专题、124 篇讲解和 27 个可独立使用的 C++17 头文件。
 
 ## 使用模板
 
@@ -51,8 +52,8 @@ int main() {
 | [counting](include/counting.hpp) | Counting，反射法、Narayana、错排、不动点、有界隔板、二项式反演 |
 | [paths](include/paths.hpp) | Paths，障碍格路径 |
 | [sequences](include/sequences.hpp) | Sequences，两类斯特林数、Bell 数、整数拆分 |
-| [sets](include/sets.hpp) | Sets，子集和、位运算卷积、不交子集卷积 |
-| [ntt](include/ntt.hpp) | NTT，原地变换和卷积 |
+| [sets](include/sets.hpp) | Sets，子集与超集反演、位运算卷积、不交子集卷积、集合幂级数求逆、指数、对数、复合与幂投影 |
+| [ntt](include/ntt.hpp) | NTT，原地变换、卷积与三模重构 |
 | [fps](include/fps.hpp) | FPS、Poly，微积分、逆、对数、指数、幂、开方、除法和平移 |
 | [lagrange](include/lagrange.hpp) | Lagrange，隐式树方程系数提取 |
 | [recurrence](include/recurrence.hpp) | Recurrence，Berlekamp–Massey、Bostan–Mori |
@@ -75,7 +76,19 @@ int main() {
 | [probability](include/probability.hpp) | Probability，概率分布、收集期望、随机游走 |
 | [series](include/series.hpp) | Series，隐函数、微分方程、伯努利数、图类 EGF |
 
-默认 mint 为 ModInt&lt;998244353&gt;。阶乘表要求下标小于素数模数，Lucas 适合小素数，超大 n 和小 k 用 C_large。多项式按升幂存储，精度 n 截断到 xⁿ 之前。卷积补零长度必须整除 P−1，默认最多 2²³，FPS 中间乘积也受此限制。使用其他模数时按题目核对可逆性与变换长度。
+默认 mint 为 ModInt&lt;998244353&gt;。阶乘表要求下标小于素数模数，Lucas 适合小素数，超大 n 和小 k 用 C_large。多项式按升幂存储，精度 n 截断到 xⁿ 之前。
+直接调用 NTT::transform 要求素数模数，长度是整除 P−1 的二次幂，默认模数支持到 2²³。NTT::multiply 和 FPS 乘法在原模数不支持对应长度时会自动使用三模重构（补零长度至多 2²⁴）。FPS 中间乘积也要核对长度，除法仍要求分母可逆。
+
+### 集合反演如何选方向
+
+先把目标 S 固定，写出放松后哪些精确状态 T 会被计入。下表的函数均原地修改数组。
+
+| 放松后的条件 | 汇总精确计数 | 还原精确计数 |
+| --- | --- | --- |
+| 团队技能并集 T ⊆ S | subset_zeta | subset_mobius |
+| 团队技能交集 T ⊇ S | superset_zeta | superset_mobius |
+
+[并集案例](https://darrenhp.github.io/cp_comb/#model-20) 中，先对个人技能频次做子集和，得到候选人数 c。将每项替换为 2ᶜ−1 后才是非空团队的累计数，再做子集反演。换成恰好选两人时，只需把中间一步换成 C(c,2)。
 
 ### 组合数的两种约定
 
@@ -109,9 +122,9 @@ python3 -m http.server 8000 --directory dist
 ```
 
 - 修改 [include](include/) 和 [基础文章](web/topics.txt)、[扩展文章](web/extended.txt)，运行构建同步 snippets、tests/examples.cpp 和 dist。提交前检查生成文件。
-- 建模案例、组合数变形和题单分别维护在 web/models.txt、web/identities.txt、web/problems.txt，关联算法时使用文章锚点。构建会校验引用。
+- 建模案例、组合数变形和题单分别维护在 web/models.txt、web/identities.txt、web/problems.txt，关联算法时使用文章锚点。变式见 web/thinking.txt，程序与输入输出见 examples/cases.json 和对应 .cpp，使用从零开始的案例编号。构建会校验引用与案例完整性。
 - 每篇讲解一行，以竖线分隔，字段依次为锚点、模块、标题、参考分、复杂度、问题、思路、公式、推导、限制、断言表达式、样例解释、搜索关键词。以 # 开头的行划分主题。
-- 测试包括各头文件独立编译、讲解示例运行、随机对拍和恒等式检查。所有文章的示例还会分别仅含对应独立头文件进行编译运行。官方测试数据的运行方式见 [verify](verify/)。
+- 测试包括各头文件独立编译、讲解示例运行、随机对拍和恒等式检查。tests/cases.py 会编译站点实际提供下载的程序并核对样例。所有文章的示例还会分别仅含对应独立头文件进行编译运行。官方测试数据的运行方式见 [verify](verify/)。
 - 在本地运行 `bash scripts/publish.sh` 会重新构建、测试并将静态产物推送到 origin 的 gh-pages 分支。GitHub Pages 的发布源为该分支根目录。脚本使用当前工作区内容，不修改 main 分支。
 
 接口组织参考 [hitonanode/cplib-cpp](https://hitonanode.github.io/cplib-cpp/)，专题参考 [maspypy/library](https://maspypy.github.io/library/)。页面使用 KaTeX、highlight.js 与 Lucide。

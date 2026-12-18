@@ -14,13 +14,17 @@ async function check(browser) {
     await page.waitForSelector('.rows')
     const routes = await page.evaluate(() => [
         ...data.topics.map(t => t.id), 'guide', 'roadmap', 'model',
-        ...data.models.map((_,i) => 'model-' + i), 'practice', 'transforms', 'fixed-lab', 'experiment'
+        ...data.models.map((_,i) => 'model-' + i), 'practice', 'transforms', 'fixed-lab', 'set-lab', 'experiment'
     ])
     for (const id of routes) {
         await page.evaluate(id => {
             history.replaceState(null, '', '#' + id)
             render()
         }, id)
+        if (id.startsWith('model-')) {
+            assert.equal(await page.locator('[data-demo]').count(), 1, id)
+            assert.equal(await page.locator('.io-pair pre').count(), 2, id)
+        }
         assert(await page.evaluate(() =>
             document.body.scrollWidth <= innerWidth && !document.body.innerText.includes('undefined')
         ), id)
@@ -78,8 +82,42 @@ async function check(browser) {
     await page.selectOption('#platform','cf')
     assert(await page.locator('.task').count() > 0)
     await page.click('nav a[href="#model"]')
+    await page.fill('[aria-label="搜索建模案例"]','技能')
+    await page.selectOption('[aria-label="按思考方法筛选"]','集合与覆盖')
+    await page.locator('.case').first().click()
+    await page.click('.explain summary')
+    assert(await page.locator('.explain p').isVisible())
+    const href = await page.locator('.actions a[download]').getAttribute('href')
+    const response = await page.request.get(new URL(href, page.url()).href)
+    assert(response.ok())
+    await page.click('[data-demo]')
+    await page.waitForFunction(async source => await navigator.clipboard.readText() === source, await response.text())
+    await page.click('.tabs a[href="#set-lab"]')
+    await page.waitForSelector('.lab-grid')
+    const setChecks = await page.evaluate(() => {
+        const people = [...document.querySelectorAll('.lab-people button')]
+        const op = document.querySelector('#operation')
+        const target = document.querySelector('#mask')
+        let checks = 0
+        for (const mode of ['OR','AND']) {
+            op.value=mode
+            for(let m=0; m<256; m++){
+                people.forEach((b,i)=>b.setAttribute('aria-pressed', String(Boolean(m>>i&1))))
+                target.value=String(m%8)
+                op.dispatchEvent(new Event('change',{bubbles:true}))
+                const rows=[...document.querySelectorAll('.lab-grid tbody tr')]
+                const read=row=>[...row.querySelectorAll('td')].map(x=>+x.textContent)
+                const exact=read(rows[7]), brute=read(rows[8])
+                const count=people.filter(b=>b.getAttribute('aria-pressed')==='true').length
+                if (exact.length!==8 || exact.join()!==brute.join() ||
+                    exact.reduce((x,y)=>x+y,0)!==2**count-1) throw Error([mode,m,exact,brute])
+                checks+=8
+            }
+        }
+        return checks
+    })
     await page.click('a[href="#transforms"]')
-    await page.fill('input','交错')
+    await page.fill('[aria-label="筛选公式"]','交错')
     assert(await page.locator('.identity').count() > 0)
     await page.click('nav a[href="#library"]')
     await page.setViewportSize({width:1280,height:860})
@@ -89,7 +127,12 @@ async function check(browser) {
     await page.waitForSelector('#toast.show')
     assert.equal(await page.evaluate(() => navigator.clipboard.readText()),
         await page.evaluate(() => data.files.modint.code))
+    await page.click('[data-run]')
+    await page.waitForFunction(()=>document.querySelector('#toast').textContent.includes('main'))
+    const demo=await page.evaluate(()=>navigator.clipboard.readText())
+    assert(demo.includes('int main()') && !demo.includes('#include "modint.hpp"'))
     assert.deepEqual(errors, [])
+    console.log(setChecks, 'set inversion targets passed')
     console.log(routes.length, 'routes and', count, 'allocation cases and', checks, 'inversion cases passed')
 }
 

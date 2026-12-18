@@ -38,11 +38,11 @@ lc|stirling_number_of_the_first_kind|Stirling Number of the First Kind|stirling1
 lc|montmort_number_mod|Montmort Number|derange|
 lc|q_binomial_coefficient_prime_mod|q-Binomial Coefficient (Prime Mod)|gaussian|核对模数和查询规模，批量查询应复用预处理。
 lc|binomial_coefficient|Binomial Coefficient|runtime-binomial exlucas|模数在输入中给出，整批询问共用同一个 BinomialMod。|30
-lc|convolution_mod_1000000007|Convolution (Mod 1,000,000,007)|crt|
+lc|convolution_mod_1000000007|Convolution (Mod 1,000,000,007)|crt ntt|直接使用 FPS<ModInt<1000000007>> 的乘法，长数组会自动改用三模重构。|48
 lc|gcd_convolution|Gcd Convolution|gcd-conv mobius|输入数组前补一个零，输出时跳过。|29
-lc|subset_convolution|Subset Convolution|subset|
-lc|exp_of_set_power_series|Exp of Set Power Series|setfps|
-lc|log_of_set_power_series|Log of Set Power Series|setfps|
+lc|subset_convolution|Subset Convolution|subset ranked|先分层再反演，最后取集合大小对应的那一层。|11
+lc|exp_of_set_power_series|Exp of Set Power Series|setfps|空集系数应为零。|13
+lc|log_of_set_power_series|Log of Set Power Series|setfps|空集系数应为一。|12
 lc|multipoint_evaluation|Multipoint Evaluation|multipoint|
 lc|multipoint_evaluation_on_geometric_sequence|Multipoint Evaluation (Geometric Sequence)|chirp|
 lc|polynomial_interpolation|Polynomial Interpolation|multipoint|
@@ -66,3 +66,5 @@ lc|lcm_convolution|Lcm Convolution|lcm-conv|仅保留不超过 n 的周期。|29
 lc|sharp_p_subset_sum|Sharp P Subset Sum|subset-sum knapsack|合并重复重量后求对数，输出时跳过常数项。|24
 lc|number_of_subsequences|Number of Subsequences|distinct|不同下标取出相同值序列只计一次，排除空序列。|16
 lc|bernoulli_number|Bernoulli Number|bernoulli|注意 B₁ 的符号约定。|11
+lc|polynomial_composite_set_power_series|Polynomial Composite Set Power Series|set-compose|输入的第一个长度是普通多项式的系数个数。|18
+lc|power_projection_of_set_power_series|Power Projection of Set Power Series|set-project|先读变量数，再读需要的幂次个数。|30

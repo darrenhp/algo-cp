@@ -75,11 +75,12 @@ function article(t){
     main.innerHTML=`<article><div class="crumb"><a href="#library">算法库</a>${icons['chevron-right']}<a href="#library" data-group="${t.group}">${groups[t.group]}</a></div>
     <div class="heading"><h1>${t.title}</h1>${bookmark(t)}</div>
     <div class="meta">${badge(t)}${t.time}<code>${t.file}.hpp</code></div>
+    <div class="quick-actions">${actions(t)}<button class="secondary" data-run="${t.file}">${icons['code-xml']}复制可运行示例</button></div>
     <p class="lead">${t.problem}</p><h2>思路与推导</h2><p>${t.idea}</p><div class="formula">${t.formula}</div><p>${t.proof}</p>
     <h2>适用条件与复杂度</h2><p>${t.limit}</p>
     <h2>调用示例</h2><pre><code id="example"></code></pre><p>${t.result}</p>
     ${related(t)}
-    <div class="heading"><h2>C++17 模板</h2>${actions(t)}</div>
+    <h2>C++17 模板</h2>
     <p class="note">下方展示模块源码，复制或下载会自动展开全部本地依赖。请在全局作用域插入。</p>
     <pre><code>${files[t.file].src}</code></pre>
     ${others.length?block('同一模板中的算法',others,'braces'):''}
@@ -106,7 +107,7 @@ int main() {
   "compro-snippet-from-file.snippetExtensions": ["hpp"]
 }</code></pre>
     <p>重启 VS Code，打开命令面板执行 compro-snippet-from-file: Insert snippet，搜索文件名即可。若已有片段目录，也可以把 snippets 中的文件复制到其子目录。</p>
-    <h2>作为头文件库</h2><p>将 include 加入编译器搜索路径，按需包含头文件。默认 mint 是 ModInt&lt;998244353&gt;。换模时同时检查阶乘上界和变换长度。FPS 的系数按次数递增排列，精度 n 表示保留前 n 项。</p>
+    <h2>作为头文件库</h2><p>将 include 加入编译器搜索路径，按需包含头文件。默认 mint 是 ModInt&lt;998244353&gt;。直接调用 NTT::transform 前用 supports(n) 检查长度。NTT::multiply 与 FPS 乘法在原模数不支持所需长度时自动使用三模重构，补零长度至多 2²⁴。换模时仍需检查阶乘上界和分母可逆性。FPS 的系数按次数递增排列，精度 n 表示保留前 n 项。</p>
     <div class="heading"><h2>模板目录</h2><a class="primary" href="cp-comb-snippets.zip" download>${icons.download}下载全部独立模板</a></div>${Object.keys(files).map(f=>`<div class="module"><a href="#${topics.find(t=>t.file===f).id}">${f}.hpp</a>${actions({file:f})}</div>`).join('')}
     <h2>参考资料</h2><p>接口风格参考 <a href="https://hitonanode.github.io/cplib-cpp/">hitonanode / cplib-cpp</a>，专题划分参考 <a href="https://maspypy.github.io/library/">maspypy / library</a>。Min_25 筛可结合 <a href="https://oi-wiki.org/math/number-theory/min-25/">OI Wiki</a> 阅读。可在 <a href="https://judge.yosupo.jp/">Library Checker</a> 练习。</p>
     <p class="note">本地收藏仅保存在当前浏览器。本站使用 <a href="lucide-static-LICENSE.txt">Lucide</a>、<a href="katex-LICENSE.txt">KaTeX</a> 和 <a href="highlight.js-LICENSE.txt">highlight.js</a>。</p></article>`
@@ -143,16 +144,112 @@ function related(t){
     const eq=identities.filter(i=>i.id===t.id)
     const cases=models.filter(m=>m.links.includes(t.id))
     const tasks=problems.filter(p=>p.links.includes(t.id))
-    return (['inversion','upper-binomial','derange'].includes(t.id)?'<p><a href="#fixed-lab">反演实验 · 对比恰好数、至少数与钦定数</a></p>':'')+
+    return (t.file==='sets'?'<p><a href="#set-lab">集合反演实验 · 从候选人到精确团队数</a></p>':'')+
+        (['inversion','upper-binomial','derange'].includes(t.id)?'<p><a href="#fixed-lab">反演实验 · 对比恰好数、至少数与钦定数</a></p>':'')+
         (eq.length?`<h2>常用变形</h2>${identityRows(eq,true)}`:'')+
         (cases.length?'<h2>建模案例</h2>'+cases.map(m=>`<p><a href="#model-${models.indexOf(m)}">${m.title}</a></p>`).join(''):'')+
         (tasks.length?'<h2>配套练习</h2>'+practiceRows(tasks):'')
 }
+function caseIndex(box){
+    const families=[...new Set(models.map(m=>m.family))]
+    box.innerHTML=`<h2>拿到题先问什么？</h2>
+    <ol class="questions">
+    <li><b>什么算同一个方案？</b> 把两个对象交换一次。若答案不变，检查是否需要去重、除去标号或按轨道计数。</li>
+    <li><b>哪里让选择互相牵制？</b> 先去掉一个限制。若剩下的选择彼此独立，再考虑如何用差分、反演或首个违规点把限制加回来。</li>
+    <li><b>中间状态保留什么？</b> 若两个方案落入同一个状态，试着接上相同的后缀。合法性或贡献不同，就不能合并。</li>
+    <li><b>先算多小的例子？</b> 用空集、一个元素、两个相同元素检验边界。写出朴素转移和复杂度，再判断要压哪一维。</li>
+    </ol>
+    <h2>从一句话选反演方向</h2>
+    <p>固定目标 S，把真实结果记为 T。先把“恰好”放宽成能独立选择的条件，再看哪些 T 被算了进去。</p>
+    <p><a href="#model-20">并集不超出 S</a> 要求每个人的技能都在 S 内。汇总的是 T ⊆ S，用子集反演。<a href="#model-21">交集至少包含 S</a> 要求每个人都有 S 的全部技能。汇总的是 T ⊇ S，用超集反演。</p>
+    <p>如果只问满足几个条件，试试<a href="#model-24">按集合大小合并</a>。若还要知道满足了哪几个，就保留掩码。可用<a href="#set-lab">集合反演实验</a>逐步核对。</p>
+    <h2>按题面找模型</h2>
+    <div class="case-filter"><label class="search">${icons.search}<input type="search" placeholder="搜索技能、限制、递推…" aria-label="搜索建模案例"></label>
+    <div class="picker"><select aria-label="按思考方法筛选"><option value="">全部方法</option>${families.map(s=>'<option>'+s+'</option>').join('')}</select></div></div>
+    <div id="case-list"></div>`
+    function draw(){
+        const query=box.querySelector('input').value.trim().toLowerCase()
+        const family=box.querySelector('select').value
+        $('#case-list').innerHTML=models.map((a,i)=>{
+            const text=[a.title,a.method,a.question,a.first,a.next,a.trap,a.challenge,...a.links.map(id=>topicById[id].title)].join(' ').toLowerCase()
+            if((family&&a.family!==family)||!text.includes(query))return ''
+            return `<a class="case" href="#model-${i}"><div><b>${a.title}</b><span>${a.family} · ${a.method}</span></div>${icons['chevron-right']}</a>`
+        }).join('')||'<p>没有匹配的案例，试试关键词“集合”或切换到全部方法。</p>'
+    }
+    box.querySelector('input').oninput=draw
+    box.querySelector('select').onchange=draw
+    draw()
+}
+
+// Classroom-sized example. Keep the mask table and the independent enumeration separate.
+function setLab(box){
+    const name=['∅','A','B','AB','C','AC','BC','ABC']
+    const people=[1,2,3,4,5,1,0,7]
+    box.innerHTML=`<h2>技能组队 · 是并集还是交集？</h2>
+    <p>每个人都有一组技能。点击人名决定谁在候选名单里，再从名单中任选非空团队。两名仅有 A 的人可以分别被选。</p>
+    <div class="lab-people">${people.map((v,i)=>`<button aria-pressed="${i<5}">${i+1} 号 · ${name[v]}</button>`).join('')}</div>
+    <div class="picker"><select id="operation" aria-label="团队技能合并方式"><option value="OR">合起来具备 · OR</option><option value="AND">人人都具备 · AND</option></select>
+    <select id="mask" aria-label="目标技能">${name.map((t,i)=>`<option value="${i}" ${i===3?'selected':''}>恰好为 ${t}</option>`).join('')}</select></div>
+    <div id="lab-table"></div>`
+    const buttons=[...box.querySelectorAll('.lab-people button')]
+    function draw(){
+        const target=+$('#mask').value, upper=$('#operation').value==='AND'
+        const enabled=people.filter((v,i)=>buttons[i].ariaPressed==='true')
+        const freq=Array(8).fill(0), brute=Array(8).fill(0)
+        for(const x of enabled)freq[x]++
+        for(let s=1;s<1<<enabled.length;s++){
+            let mask=upper?7:0
+            enabled.forEach((x,i)=>{if(s>>i&1)mask=upper?mask&x:mask|x})
+            brute[mask]++
+        }
+        function stages(input,sign){
+            const a=input.slice(), history=[input]
+            for(let b=1;b<8;b*=2){
+                for(let i=0;i<8;i++)if(Boolean(i&b)!==upper)a[i]+=sign*a[i^b]
+                history.push(a.slice())
+            }
+            return history
+        }
+        const forward=stages(freq,1), eligible=forward[3], relaxed=eligible.map(c=>2**c-1)
+        const backward=stages(relaxed,-1), exact=backward[3]
+        const direction=upper?'超集':'子集'
+        const rule=upper?'先只要求人人具备目标中的每种技能，允许大家还具备其他公共技能。':'先只要求所有成员都没有目标之外的技能，允许团队尚未凑齐目标。'
+        const allowed=enabled.filter(x=>upper?(x&target)===target:(x&target)===x)
+        const row=(title,a)=>`<tr><th>${title}</th>${a.map((v,i)=>`<td class="${i===target?'focus-cell':''}">${v}</td>`).join('')}</tr>`
+        const terms=name.flatMap((t,i)=>{
+            if(upper?(i&target)!==target:(i&target)!==i)return []
+            const odd=(i^target).toString(2).split('1').length%2===0
+            return [{i,odd}]
+        }).sort((a,b)=>Number(b.i===target)-Number(a.i===target))
+        const signed=(fn)=>terms.map(({i,odd},j)=>(odd?' − ':j?' + ':'')+fn(i)).join('')
+        $('#lab-table').innerHTML=`<h2>放宽一个条件</h2><p>${rule}满足单人限制的有 ${allowed.length} 人${allowed.length?'（'+allowed.map(x=>name[x]).join('、')+'）':''}，因此有 2<sup>${allowed.length}</sup>−1 = ${relaxed[target]} 个非空团队。</p>
+        <div class="fixed-summary" aria-live="polite"><div>放宽后<b>${relaxed[target]}</b></div><div>反演后<b>${exact[target]}</b></div><div>独立枚举<b>${brute[target]}</b></div></div>
+        <h2>恢复精确集合</h2><p>用 F 表示放宽后的非空团队数。对目标的每个${direction}，相差一位就换一次符号。</p>
+        <div class="formula">${signed(i=>'F('+name[i]+')')}<br>${signed(i=>relaxed[i])} = ${exact[target]}</div>
+        <h2>逐位追踪</h2><p>每次只处理一个技能位。${upper?'把有该位的值传给没有该位的格子。':'把没有该位的值传给有该位的格子。'}先加得到候选人数，算完选法后沿同方向减。</p>
+        <div class="scroll"><table class="lab-grid"><thead>${row('掩码',name)}</thead><tbody>
+        ${row('原始人数',freq)}
+        ${['A','B','C'].map((t,i)=>row('加 '+t,forward[i+1])).join('')}
+        ${row('非空选法',relaxed)}
+        ${['A','B','C'].map((t,i)=>row('减 '+t,backward[i+1])).join('')}
+        ${row('枚举核对',brute)}</tbody></table></div>
+        <h2>对应模板</h2><pre><code>using S = comb::Sets&lt;&gt;;
+auto ans = S::selections({${freq.join(', ')}}, S::${upper?'AND':'OR'});
+std::cout &lt;&lt; ans[${target}];  // ${exact[target]}</code></pre>
+        <p>试试加入 7 号再选空集。没有技能的人也能组成非空团队，空集掩码与空团队含义不同。</p>
+        ${links(['sos','subset-mobius','superset-mobius','mask-choice','ranked','subset'])}`
+    }
+    for(const b of buttons)b.onclick=()=>{b.ariaPressed=b.ariaPressed==='true'?'false':'true';draw()}
+    box.onchange=draw
+    draw()
+}
+
 function modeling(id){
-    const tab=['transforms','experiment','fixed-lab'].includes(id)?id:'model'
+    const tab=['transforms','experiment','fixed-lab','set-lab'].includes(id)?id:'model'
     main.innerHTML=`<article><h1>建模与转换</h1><p>先定义什么算一个方案，再找唯一的拆分方式。最后检查边界、规模与取模条件。</p>
-    <div class="tabs">${[['model','题面识别'],['transforms','组合数变形'],['experiment','分配实验'],['fixed-lab','反演实验']].map(([key,label])=>`<a class="${key===tab?'active':''}" href="#${key}">${label}</a>`).join('')}</div><div id="lesson"></div></article>`
+    <div class="tabs">${[['model','题面识别'],['transforms','组合数变形'],['experiment','分配实验'],['fixed-lab','二项式反演'],['set-lab','集合反演']].map(([key,label])=>`<a class="${key===tab?'active':''}" href="#${key}">${label}</a>`).join('')}</div><div id="lesson"></div></article>`
     const box=$('#lesson')
+    if(tab==='set-lab'){setLab(box);return}
     if(tab==='fixed-lab'){fixedPointLab(box);return}
     if(tab==='experiment'){experiment(box);return}
     if(tab==='transforms'){
@@ -167,14 +264,19 @@ function modeling(id){
     }
     const index=Number(id.split('-')[1])
     const m=models[index]
-    if(!m){
-        box.innerHTML=models.map((a,i)=>`<a class="case" href="#model-${i}"><div><b>${a.title}</b><span>${a.method}</span></div>${icons['chevron-right']}</a>`).join('')
-        return
-    }
+    if(!m){caseIndex(box);return}
+    const d=m.demo
     document.title=m.title+' · CP Comb'
     box.innerHTML=`<h2>${m.title}</h2><p class="lead">${m.question}</p><h2>${m.method}</h2><p>${m.first}</p>
     <h2>从模型得到答案</h2><p>${m.next}</p><h2>容易出错的地方</h2><p>${m.trap}</p>
+    ${d?`<h2>完整程序与样例</h2><p>${d.format}${d.header==="prime_power"||d.file==="triangle"?"":" 计数或期望默认对 998244353 取模。"}</p>
+    <div class="actions"><a class="secondary" href="examples/${d.file}.cpp" download>${icons.download}下载 .cpp</a>
+    <button class="primary" data-demo="${index}">${icons.copy}复制完整程序</button></div>
+    <pre><code>${d.source}</code></pre><div class="io-pair"><div>样例输入<pre>${d.input}</pre></div><div>样例输出<pre>${d.output}</pre></div></div>`:''}
+    <h2>换一个条件再想</h2><p>${m.challenge}</p>
+    <details class="explain"><summary>展开解答</summary><p>${m.answer}</p></details>
     <h2>对应算法</h2>${links(m.links)}
+    ${m.links.some(id=>['mask-choice','superset-mobius'].includes(id))?'<p><a href="#set-lab">在技能组队实验中逐位检查</a></p>':''}
     ${index===1?'<p><a href="#experiment">修改参数并对照三种算法</a></p>':''}
     ${m.links.includes('inversion')?'<p><a href="#fixed-lab">逐项对照钦定数和恰好数</a></p>':''}
     <h2>迁移练习</h2>${practiceRows(problems.filter(p=>p.links.some(x=>m.links.includes(x))).slice(0,3))||'<p>改变规模限制，比较上面几种算法的适用范围。</p>'}
@@ -281,7 +383,7 @@ let savedY=0
 function render(){
     const id=location.hash.slice(1)||'library'
     const t=topics.find(t=>t.id===id)
-    const page=['guide','roadmap','practice'].includes(id)?id:/^(model(-[0-9]+)?|transforms|experiment|fixed-lab)$/.test(id)?'model':'library'
+    const page=['guide','roadmap','practice'].includes(id)?id:/^(model(-[0-9]+)?|transforms|experiment|fixed-lab|set-lab)$/.test(id)?'model':'library'
     document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('current',a.hash==='#'+page))
     document.title=(t?.title||$('.current').textContent)+' · CP Comb'
     if(t)article(t)
@@ -314,12 +416,15 @@ document.addEventListener('click',async e=>{
         if($('aside'))filter()
         else document.querySelectorAll('[data-save="'+id+'"]').forEach(x=>x.outerHTML=bookmark(topics.find(t=>t.id===id)))
     }
-    if(b.dataset.copy){
+    if(b.dataset.copy||b.dataset.run||b.dataset.demo){
         try{
-            await navigator.clipboard.writeText(files[b.dataset.copy].code)
-            $('#toast').textContent='已复制 '+b.dataset.copy+'.hpp（含依赖）'
+            const demo=models[b.dataset.demo]?.demo
+            const file=b.dataset.copy||b.dataset.run||demo.header
+            const example=demo?demo.body:b.dataset.run?'\n'+$('#example').textContent.split('\n').slice(1).join('\n'):''
+            await navigator.clipboard.writeText(files[file].code+example)
+            $('#toast').textContent=(demo||b.dataset.run)?'已复制完整示例（含 main）':'已复制 '+file+'.hpp（含依赖）'
         }catch{
-            $('#toast').textContent='剪贴板不可用，请下载头文件'
+            $('#toast').textContent='剪贴板不可用，请使用下载按钮'
         }
         $('#toast').classList.add('show')
         setTimeout(()=>$('#toast').classList.remove('show'),2400)

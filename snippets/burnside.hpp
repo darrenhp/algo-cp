@@ -183,14 +183,33 @@ using mint = ModInt<>;
 } // namespace comb
 #endif
 #include <numeric>
+#include <utility>
 
 namespace comb {
 template <class M = mint> struct Burnside {
+    // (cycle length d, number of rotations of that type = phi(d)), d divides n.
+    static std::vector<std::pair<int,int>> rotations(int n) {
+        assert(n > 0);
+        std::vector<std::pair<int,int>> types{{1,1}};
+        auto add = [&](int p) {
+            int size = int(types.size()), q = 1, phi = 1;
+            do {
+                n /= p;
+                phi *= q == 1 ? p-1 : p;
+                q *= p;
+                for (int i = 0; i < size; ++i)
+                    types.emplace_back(types[i].first*q, types[i].second*phi);
+            } while (n%p == 0);
+        };
+        for (int p = 2; p <= n/p; ++p) if (n%p == 0) add(p);
+        if (n > 1) add(n);
+        return types;
+    }
     // Number of colorings of a cycle up to rotation, optionally reflection.
     static M necklaces(int n, M colors, bool reflect = false) {
         assert(n > 0);
         M s = 0;
-        for (int i = 0; i < n; ++i) s += colors.pow(std::gcd(n,i));
+        for (auto [d, count] : rotations(n)) s += count*colors.pow(n/d);
         if (!reflect) return s / n;
         if (n % 2) s += n * colors.pow(n/2+1);
         else s += (n/2) * (colors.pow(n/2) + colors.pow(n/2+1));
@@ -200,10 +219,8 @@ template <class M = mint> struct Burnside {
     static M binary(int n, int k) {
         assert(n > 0 && k >= 0 && k <= n);
         M r = 0;
-        for (int i = 0; i < n; ++i) {
-            int d = std::gcd(n,i), len = n/d;
-            if (k%len == 0) r += M::C(d,k/len);
-        }
+        for (auto [d, count] : rotations(n))
+            if (k%d == 0) r += count*M::C(n/d,k/d);
         return r/n;
     }
     // Unlabeled simple graphs via cycle types of vertex permutations.

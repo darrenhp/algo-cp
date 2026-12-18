@@ -38,6 +38,7 @@ template <class M = mint> struct Probability {
     // Absorbing walk: probability of reaching n before 0, expected exit time.
     static std::pair<M,M> walk(int i, int n, M p) {
         assert(0 <= i && i <= n && n > 0);
+        if (i == 0) return {0,0};
         if (i == n) return {1,0};
         if (!p) return {0,i};
         if (p+p == 1) return {M(i)/n,M(i)*(n-i)};

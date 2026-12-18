@@ -143,4 +143,12 @@ int main(){
     assert((Sequences<>::at_least({24,24,12,4,1}) == Poly({24,15,7,1,1})));
     assert((DP<>::distinct({1,2,1}) == 6));
     assert((Sequences<>::subset_sum({0,1,1,2},4) == Poly({2,4,4,4,2})));
+    assert(([] { Sets<>::V a{1,2,3,4}; Sets<>::subset_zeta(a); return a==Sets<>::V{1,3,4,10}; }()));
+    assert(([] { Sets<>::V a{0,1,1,8}; Sets<>::subset_mobius(a); return a==Sets<>::V{0,1,1,6}; }()));
+    assert(([] { Sets<>::V g{10,6,7,4}; Sets<>::superset_mobius(g); return g==Sets<>::V{1,2,3,4}; }()));
+    assert((Sets<>::selections({0,1,1,1},Sets<>::OR)==Sets<>::V({0,1,1,5})));
+    assert((Sets<>::ranked_zeta({1,2,3,4})[1][3] == 5));
+    assert((Sets<>::pow({1,1,1,1},3)[3]==9 && Sets<>::inv({1,1,1,1})[3]==1));
+    assert((Sets<>::compose({0,1,mint(1)/2},{0,1,1,1})[3] == 2));
+    assert((Sets<>::project({0,1,1,1},{0,0,0,1},4)==Sets<>::V({0,1,2,0})));
 }
