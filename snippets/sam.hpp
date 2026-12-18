@@ -107,6 +107,7 @@ template <int SIGMA = 26, int OFFSET = 'a', class Hook = sam_no_hook>
 struct suffix_automaton {
 public:
   static constexpr int sigma = SIGMA;
+  static constexpr int offset = OFFSET;
   Hook hook; // 在线事件钩子，默认什么都不做
 
   suffix_automaton() { clear(); }
@@ -595,6 +596,66 @@ private:
   }
 };
 
+// 静态字典序索引。引用的 SAM 必须保持存活且不再修改。
+// 默认按不同子串计数；传入所有前缀编号时按出现次数计数。
+template <class SAM> struct substring_order {
+  const SAM &sam;
+  std::vector<long long> weight, ways;
+  explicit substring_order(const SAM &a) : sam(a), weight(a.size(), 1) {
+    weight[0] = 0;
+    build();
+  }
+  substring_order(const SAM &a, const std::vector<int> &ids)
+      : sam(a), weight(a.size()) {
+    for (int v : ids)
+      ++weight[v];
+    auto ord = a.order();
+    for (int i = a.size() - 1; i > 0; --i) {
+      int v = ord[i];
+      weight[a.link(v)] += weight[v];
+    }
+    weight[0] = 0;
+    build();
+  }
+  long long size() const { return ways[0]; }
+  // k 从 1 开始；越界返回空串。适用于字符型字母表。
+  std::string kth(long long k) const {
+    if (k < 1 || k > size())
+      return {};
+    int v = 0;
+    std::string ans;
+    while (k > weight[v]) {
+      k -= weight[v];
+      for (int c = 0; c < SAM::sigma; ++c) {
+        int u = sam.next(v, c);
+        if (u < 0)
+          continue;
+        if (k > ways[u]) {
+          k -= ways[u];
+          continue;
+        }
+        ans += char(SAM::offset + c);
+        v = u;
+        break;
+      }
+    }
+    return ans;
+  }
+
+private:
+  void build() {
+    ways = weight;
+    auto ord = sam.order();
+    for (int i = sam.size() - 1; i >= 0; --i) {
+      int v = ord[i];
+      for (int c = 0; c < SAM::sigma; ++c) {
+        int u = sam.next(v, c);
+        if (u >= 0)
+          ways[v] += ways[u];
+      }
+    }
+  }
+};
 } // namespace samlib
 
 #endif // SAMLIB_HPP

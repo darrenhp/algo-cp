@@ -48,7 +48,22 @@ const topics = `
 5|在线后缀树与线性建表|Ukkonen SA-IS DC3|O(n) 有界字母表||1063F|区分持续追加时的隐式树和一次性静态排序。|Ukkonen 用活动点表示未显式展开的后缀，共享叶子右端点，沿后缀链接减少重复下降。SA-IS 则分类相邻后缀，递归排好 LMS 子串后诱导其余位置。|在线树需要明确终止符使所有后缀显式结束。任意可比较字符离散化可能先花 O(n log n)。DC3 另用模 3 采样与归并。
 5|自相关与生成函数|Guibas–Odlyzko 概率|O(m) 单模式求重叠|kmp|494B 808G|用模式自身允许的重叠位移，描述第一次出现的分布。|长度 m 的单模式，位移 d 小于 m 时能重叠当且仅当 m−d 为 border，另计 d=0。在均匀独立的 σ 元字符流中，首次命中的期望等待长度是所有非空边界长度 b 对应的 σ^b 之和，含整串。|公平二元流中 aa 的期望为 4+2=6，ab 为 4。多模式时还要考虑不同模式间的前后缀重叠。
 3|第 k 小子串|SAM DAG 字典序|O(nσ) 预处理|sam|128B 1037H|把字典序枚举变成自动机上的路径计数和整块跳过。|从根出发的每条非空路径表示一个不同子串。按 len 降序计算 ways[v]=w[v]+Σways[u]，u 枚举转移目标。去重时非根权重为 1，保留重复时取结束位置数，根权重为 0。|k 从 1 开始。依字母序扫描出边，若 k 大于该分支总数就扣除并跳过，否则走入该分支，先消费当前节点权重，再看其扩展。aaa 去重后第二项是 aa，计重时第二项是 a。
-`.trim().split('\n').map((line,id)=>{
- const [tier,title,alias,time,file,problems,summary,idea,note]=line.split('|')
- return {id,tier:+tier,title,alias,time,file,problems:problems.split(' '),summary,idea,note}
-})
+`
+  .trim()
+  .split("\n")
+  .map((line, id) => {
+    const [tier, title, alias, time, file, problems, summary, idea, note] =
+      line.split("|");
+    return {
+      id,
+      tier: +tier,
+      title,
+      alias,
+      time,
+      file,
+      problems: problems.split(" "),
+      summary,
+      idea,
+      note,
+    };
+  });

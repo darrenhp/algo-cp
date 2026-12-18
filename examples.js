@@ -1,16 +1,20 @@
 const examples = {
-suffix_array:`cp::SuffixArray sa("banana", true); // 建立 RMQ
+  suffix_array: `cp::SuffixArray sa("banana", true); // 建立 RMQ
 assert(sa.lcp(1, 3) == 3);
 assert(sa.distinct() == 15);`,
-sam:`samlib::suffix_automaton<> sam;
+  sam: `samlib::suffix_automaton<> sam;
 auto ids = sam.insert(std::string("ababa"));
 samlib::link_tree tree(sam);
 std::vector<int> count(sam.size());
 for (int v : ids) ++count[v];
 tree.fold_up(count, std::plus<int>());
 int v = tree.locate(sam, ids[2], 3); // [0,3)
-assert(count[v] == 2);`,
-sam_lct_hook:`// 同时引入 sam.hpp
+assert(count[v] == 2);
+samlib::substring_order unique_words(sam);
+samlib::substring_order by_occurrence(sam, ids);
+assert(unique_words.kth(2) == "ab");
+assert(by_occurrence.kth(2) == "a");`,
+  sam_lct_hook: `// 同时引入 sam.hpp
 samlib::suffix_automaton<26, 'a', samlib::sam_lct_hook> sam;
 int v = 0;
 for (char c : std::string("aba")) {
@@ -18,63 +22,63 @@ for (char c : std::string("aba")) {
     sam.hook.add_to_root(v, 1);
 }
 assert(sam.hook.value(sam.next(0, 0)) == 2);`,
-eertree:`cp::Eertree<> pam("ababa");
+  eertree: `cp::Eertree<> pam("ababa");
 assert(pam.t.size() - 2 == 5);
 assert(pam.counts()[pam.last] == 1);
 assert(pam.min_parts("abac") == 2);`,
-aho_corasick:`cp::AhoCorasick<> ac;
+  aho_corasick: `cp::AhoCorasick<> ac;
 int a = ac.insert("he"), b = ac.insert("she");
 ac.build();
 auto f = ac.counts("shehe");
 assert(f[a] == 2 && f[b] == 1);`,
-z_function:`auto z = cp::z_function(std::string("ababa"));
+  z_function: `auto z = cp::z_function(std::string("ababa"));
 assert(z[2] == 3);`,
-kmp:`cp::KMP p("aba");
+  kmp: `cp::KMP p("aba");
 assert(p.find_all("ababa") == std::vector<int>({0, 2}));
 assert(p.counts()[1] == 2);`,
-kmp_dfa:`cp::KmpDfa<> dfa("aba");
+  kmp_dfa: `cp::KmpDfa<> dfa("aba");
 int j = 0;
 for (char c : std::string("ababa")) j = dfa.step(j, c);
 assert(j == 3);`,
-rolling_hash:`cp::RollingHash h("banana");
+  rolling_hash: `cp::RollingHash h("banana");
 assert(h.get(1, 4) == h.get(3, 6));
 assert(h.lcp(1, h, 3) == 3);`,
-dynamic_hash:`cp::DynamicHash h("abc");
+  dynamic_hash: `cp::DynamicHash h("abc");
 h.set(2, 'a');
 assert(h.is_pal(0, 3));`,
-trie:`cp::Trie<> t;
+  trie: `cp::Trie<> t;
 t.insert("app"); t.insert("apple");
 assert(t.prefix_count("app") == 2);
 t.erase("app");
 assert(t.count("app") == 0);`,
-xor_trie:`cp::XorTrie t;
+  xor_trie: `cp::XorTrie t;
 t.push(3); t.push(6);
 assert(t.max_xor(0, 2, 1) == 7);`,
-lyndon:`assert(cp::min_rotation("baca") == 3);
+  lyndon: `assert(cp::min_rotation("baca") == 3);
 auto parts = cp::lyndon("abab");
 assert(parts.size() == 2);`,
-sequence_dp:`assert(cp::lcs_length("abc", "ac") == 2);
+  sequence_dp: `assert(cp::lcs_length("abc", "ac") == 2);
 assert(cp::edit_distance("abc", "ac") == 1);`,
-subsequence_automaton:`subsequence_automaton<> a("abc");
+  subsequence_automaton: `subsequence_automaton<> a("abc");
 assert(a.is_subsequence(std::string("ac")));
 assert(a.next(0, 'c') == 3);`,
-manacher:`cp::Manacher m("abba");
+  manacher: `cp::Manacher m("abba");
 assert(m.even[2] == 2 && m.is_pal(0, 4));`,
-bitset_match:`cp::BitsetMatch<1000> b("ababa");
+  bitset_match: `cp::BitsetMatch<1000> b("ababa");
 assert(b.match("a?a").count() == 2);
 b.set(0, 'b');
 assert(b.match("a?a").count() == 1);`,
-brackets:`auto s = cp::Brackets::scan("(()") + cp::Brackets::scan(")");
+  brackets: `auto s = cp::Brackets::scan("(()") + cp::Brackets::scan(")");
 assert(s.valid() && s.pairs == 2);`,
-rle:`auto a = cp::rle("aaabb");
+  rle: `auto a = cp::rle("aaabb");
 assert(a[0].second == 3);`,
-suffix_stats:`assert(cp::lcp_sum({0, 1, 2}) == 4); // aaa`,
-runs:`// 同时引入 suffix_array.hpp
+  suffix_stats: `assert(cp::lcp_sum({0, 1, 2}) == 4); // aaa`,
+  runs: `// 同时引入 suffix_array.hpp
 std::string s = "ababa";
 cp::SuffixArray a(s, true);
 cp::SuffixArray b(std::string(s.rbegin(), s.rend()), true);
 auto res = cp::runs(s, a, b);
 assert(res.size() == 1 && res[0][2] == 2);`,
-de_bruijn:`auto seq = cp::de_bruijn(2, 3);
-assert(seq.size() == 8);`
-}
+  de_bruijn: `auto seq = cp::de_bruijn(2, 3);
+assert(seq.size() == 8);`,
+};

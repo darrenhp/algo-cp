@@ -37,6 +37,20 @@ int main() {
     DynamicHash d(s);
     RollingHash h(s);
     auto z = z_function(s);
+    samlib::suffix_automaton<> sam;
+    auto prefix_ids = sam.insert(s);
+    samlib::substring_order distinct(sam), weighted(sam, prefix_ids);
+    vector<string> sorted;
+    for (int i = 0; i < n; ++i)
+      for (int j = i; j < n; ++j)
+        sorted.push_back(s.substr(i, j - i + 1));
+    sort(sorted.begin(), sorted.end());
+    for (int i = 0; i < (int)sorted.size(); ++i)
+      assert(weighted.kth(i + 1) == sorted[i]);
+    sorted.erase(unique(sorted.begin(), sorted.end()), sorted.end());
+    for (int i = 0; i < (int)sorted.size(); ++i)
+      assert(distinct.kth(i + 1) == sorted[i]);
+    assert(distinct.kth(sorted.size() + 1).empty());
     set<string> sub, pals;
     vector<int> dp(n + 1, n);
     dp[0] = 0;
