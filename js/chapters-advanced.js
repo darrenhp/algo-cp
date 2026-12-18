@@ -574,18 +574,18 @@ inline double solve_zero_sum_matrix_game(const std::vector<std::vector<double>> 
 
   {
     id: "interactive-lab",
-    num: "18",
+    num: "21",
     title: "交互式博弈论实验室",
     badge: "可视化沙盒",
-    summary: "五个可直接在浏览器运行的高阶交互实验室：猫鼠追逐自动逆推模拟器、Nimber F_{2^64} 计算器、超现实数 & Hackenbush 交互树、SG 周期 & Moore Nim_k 验证器，以及双矩阵 Nash & Shapley Core 计算器。",
-    keywords: ["交互", "模拟器", "猫鼠", "逆推可视化", "Nimber计算器", "Hackenbush", "超现实数计算器", "Moore Nim", "SG周期"],
+    summary: "六个可直接在浏览器运行的高阶交互实验室：猫鼠追逐自动逆推模拟器、Nimber F_{2^64} 计算器、超现实数 & Hackenbush 交互树、SG 周期 & Moore Nim_k 验证器、双矩阵 Nash & Shapley Core 计算器，以及人机最优 AI 对弈沙盒（Lab 6）。",
+    keywords: ["交互", "模拟器", "猫鼠", "逆推可视化", "Nimber计算器", "Hackenbush", "超现实数计算器", "Moore Nim", "人机对弈", "Chomp", "Dots and Boxes"],
     html: () => `
       <div class="chapter-meta">
         <span class="badge level-adv">交互式实验室</span>
-        <span class="badge">纯客户端实时计算 · 零延迟</span>
+        <span class="badge">纯客户端实时计算 · 零延迟 · 6 个独立沙盒</span>
       </div>
       <h1 id="main-heading" tabindex="-1">交互式博弈论实验室</h1>
-      <p>通过五个实时模拟器直观验证全书核心理论：动画观察有环猫鼠图逆推如何波前传播并收敛出平局环，直接演算 $64$-bit Nimber 域与 $x^2+x=a$，交互式拆解 Hackenbush 边观察超现实数变化，探测 Take-and-Break SG 周期与 Moore's $\\text{Nim}_k$，以及在线求解一般和双矩阵 Nash 均衡与三人联盟 Shapley Value / Core。</p>
+      <p>通过六个实时模拟器直观验证全书核心理论：动画观察有环猫鼠图逆推如何波前传播并收敛出平局环，直接演算 $64$-bit Nimber 域与 $x^2+x=a$，交互式拆解 Hackenbush 边观察超现实数变化，探测 Take-and-Break SG 周期与 Moore's $\\text{Nim}_k$，在线求解一般和双矩阵 Nash 均衡与三人联盟 Shapley Value / Core，并在 <strong>Lab 6</strong> 中直接与最优 AI 展开 Chomp、Toads-and-Frogs、Dots-and-Boxes 及猫鼠追逐实战对弈。</p>
 
       <h2>Lab 1：猫鼠追逐逆推模拟器（Retrograde Analysis）</h2>
       <div class="lab-panel" id="cat-mouse-lab">
@@ -745,20 +745,23 @@ inline double solve_zero_sum_matrix_game(const std::vector<std::vector<double>> 
         </div>
         <div id="shapley-out" class="state-inspector" aria-live="polite"></div>
       </div>
+
+      <h2>Lab 6：人机对弈 AI 沙盒（Chomp · Toads-and-Frogs · Dots-and-Boxes · 猫鼠追逐）</h2>
+      <div id="play-bot-lab"></div>
     `
   },
 
   {
     id: "cpp-library",
-    num: "19",
+    num: "23",
     title: "C++20 模板库总览（ACL / hitonanode 风格）",
     badge: "完整可编译库",
-    summary: "本仓库 cpp/ 目录下全部 21 个经 clang++ -std=c++20 -Wall -Wextra -Werror 编译并通过单元测试的博弈论头文件索引。",
+    summary: "本仓库 cpp/ 目录下全部 24 个经 clang++ -std=c++20 -Wall -Wextra -Werror 编译并通过单元测试的博弈论头文件索引。",
     keywords: ["C++20", "ACL", "hitonanode", "maspypy", "头文件", "模板", "编译验证"],
     html: () => `
       <div class="chapter-meta">
         <span class="badge level-adv">已通过 clang++ -std=c++20 -Werror 实测</span>
-        <span class="badge">目录：<code>/cpp/</code> · 共 21 头文件 + 测试</span>
+        <span class="badge">目录：<code>/cpp/</code> · 共 24 头文件 + 测试</span>
       </div>
       <h1 id="main-heading" tabindex="-1">ACL / hitonanode 风格 C++20 博弈论模板库</h1>
       <p>
@@ -767,7 +770,7 @@ inline double solve_zero_sum_matrix_game(const std::vector<std::vector<double>> 
       <div class="download-banner">
         <div>
           <strong>完整源码压缩包下载</strong>
-          <p style="color:var(--text-secondary)">包含全部 21 个 C++20 头文件与 <code>test_all.cpp</code> 单元测试（<code>cp_game_cpp.zip</code>）</p>
+          <p style="color:var(--text-secondary)">包含全部 24 个 C++20 头文件与 <code>test_all.cpp</code> 单元测试（<code>cp_game_cpp.zip</code>）</p>
         </div>
         <a class="btn primary" href="./assets/cp_game_cpp.zip" download="cp_game_cpp.zip">⬇ 打包下载全部 C++20 代码 (.zip)</a>
       </div>
@@ -887,8 +890,23 @@ inline double solve_zero_sum_matrix_game(const std::vector<std::vector<double>> 
             <td>$O(n \\log n)$ / $O(2^{n+m})$</td>
           </tr>
           <tr>
+            <td><button type="button" class="code-modal-trigger" data-cpp="cpp/sequence_lemke_recursive.hpp">cpp/sequence_lemke_recursive.hpp</button></td>
+            <td>Sequence Form 序列型 LP、Lemke–Howson 双矩阵 Nash、对角/三角/群对称约简、Everett 递归与连续扑克</td>
+            <td>LP / Pivoting / Value Iter</td>
+          </tr>
+          <tr>
+            <td><button type="button" class="code-modal-trigger" data-cpp="cpp/loopy_partizan_tartan_hackenbush.hpp">cpp/loopy_partizan_tartan_hackenbush.hpp</button></td>
+            <td>混合 BRG Hackenbush、Berlekamp 串、过热算子、Col/Snort、Tartan 翻币、Sidling、Sylver、Misère Welter、Epstein、Brussels 与 Hare and Hounds</td>
+            <td>精准掩码 DP / 逆推 BFS</td>
+          </tr>
+          <tr>
+            <td><button type="button" class="code-modal-trigger" data-cpp="cpp/cp_ultimate_ext.hpp">cpp/cp_ultimate_ext.hpp</button></td>
+            <td><code>DPofGamesCounter</code> 自动机计数、<code>MakerBreakerSolver</code> 势能、<code>SegTreeNim</code> $O(\\log N)$ 检索、Pass Nim 与 Zobrist <code>AlphaBetaSearcher</code></td>
+            <td>$O(|Q|^3 \\log N)$ / $O(\\log N)$</td>
+          </tr>
+          <tr>
             <td><button type="button" class="code-modal-trigger" data-cpp="cpp/test_all.cpp">cpp/test_all.cpp</button></td>
-            <td>全部 21 个头文件的单元测试套件（已过 <code>-Werror</code> 与随机对拍）</td>
+            <td>全部 24 个头文件的单元测试套件（已过 <code>-Werror</code> 与随机对拍）</td>
             <td>本地实测套件</td>
           </tr>
         </tbody>

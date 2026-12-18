@@ -83,8 +83,8 @@ export const ICG_CHAPTERS = [
           <a class="card-action" href="#algebraic-counting">进入专题 →</a>
         </article>
         <article class="topic-card">
-          <h3>11. 交互式博弈实验室 (Lab 1–5)</h3>
-          <p>猫鼠逆推、Nimber F₂₆₄、Hackenbush 交互树、Moore Nimₖ、一般和 Nash &amp; Shapley 核心计算器。</p>
+          <h3>21. 交互式博弈实验室 (Lab 1–6)</h3>
+          <p>猫鼠逆推、Nimber F₂₆₄、Hackenbush 交互树、Moore Nimₖ、Nash/Core 计算器与人机最优 AI 对弈。</p>
           <a class="card-action" href="#interactive-lab">打开实验室 →</a>
         </article>
         <article class="topic-card">
@@ -101,6 +101,16 @@ export const ICG_CHAPTERS = [
           <h3>17. CF / AtCoder / 洛谷实战大满贯</h3>
           <p>Every-SG、CF455B、01-Trie 全局异或 MEX、AGC048D、P3210 消峰、P4363 轮廓线、Mousetrap 堵边与 P2490 数位 DP。</p>
           <a class="card-action" href="#cp-contest-advanced">进入竞赛专题 →</a>
+        </article>
+        <article class="topic-card">
+          <h3>18–19. 序列 LP · Lemke–Howson · 混合博弈全书</h3>
+          <p>Sequence Form 序列型 LP、Everett 无贴现递归、连续扑克、BRG Hackenbush、过热算子、Col/Snort、Tartan 翻币与 Sidling。</p>
+          <a class="card-action" href="#sequence-lemke-everett">进入终极 DLC →</a>
+        </article>
+        <article class="topic-card">
+          <h3>20 · 22 · 23. DP 套博弈 · 57+ 真题矩阵 · C++20 模板库</h3>
+          <p>博弈状态自动机、Maker–Breaker 势能、线段树 Nim、Alpha–Beta/Zobrist 搜索，以及 57+ 真题交互过滤与全套 24 个头文件下载。</p>
+          <a class="card-action" href="#problem-index">浏览真题与模板 →</a>
         </article>
       </div>
 
@@ -169,6 +179,21 @@ export const ICG_CHAPTERS = [
             <td>CF / AtCoder / 省选树与区间结构博弈</td>
             <td>Every-SG、<code>01-Trie</code> MEX、P3210 山峰消去、P4363 轮廓线、AGC045A 线性基</td>
             <td><code>cp_advanced_games.hpp</code></td>
+          </tr>
+          <tr>
+            <td>完美回忆扩展树 / 非对称双矩阵 / Everett 递归 / 连续扑克</td>
+            <td>Sequence Form LP、Lemke–Howson、对角/三角/群对称特解、$(w,u)$ 正负不动点</td>
+            <td><code>sequence_lemke_recursive.hpp</code></td>
+          </tr>
+          <tr>
+            <td>BRG 混合树、过热、Col/Snort、Tartan、有环 Sidling 与军棋追逃</td>
+            <td>Berlekamp 串法则、$d$ 维 Nim 积、On/Off Sidling、Sylver、Misère Abacus Welter</td>
+            <td><code>loopy_partizan_tartan_hackenbush.hpp</code></td>
+          </tr>
+          <tr>
+            <td>DP 套博弈计数、Maker–Breaker 势能、动态区间 Nim 与深度搜索</td>
+            <td>博弈 DFA + 矩阵快速幂、Erdős–Selfridge 势能、<code>SegTreeNim</code>、Pass Nim、Alpha–Beta</td>
+            <td><code>cp_ultimate_ext.hpp</code></td>
           </tr>
         </tbody>
       </table>

@@ -2,6 +2,7 @@
 // 1. Cat & Mouse Retrograde Analysis Sandbox
 // 2. Nimber F_{2^64} Calculator & Turning Corners Table
 // 3. Surreal Number {L | R} & Blue-Red-Green Hackenbush Tree Evaluator
+import { initPlayVsBotLab } from "./lab-play-problems.js";
 
 export function initLabs() {
   initCatMouseLab();
@@ -9,6 +10,7 @@ export function initLabs() {
   initHackenbushLab();
   initSgMooreLab();
   initNashShapleyLab();
+  initPlayVsBotLab();
 }
 
 /* ============================================================

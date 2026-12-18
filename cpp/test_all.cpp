@@ -19,10 +19,14 @@
 #include "general_sum_coalitional.hpp"
 #include "puzzles_solitaire.hpp"
 #include "cp_advanced_games.hpp"
+#include "sequence_lemke_recursive.hpp"
+#include "loopy_partizan_tartan_hackenbush.hpp"
+#include "cp_ultimate_ext.hpp"
 
 #include <cassert>
 #include <cmath>
 #include <iostream>
+#include <random>
 #include <vector>
 
 using namespace cpgame;
@@ -335,6 +339,133 @@ int main() {
         assert(count_moore_nim_p_states(4, 2, 1) == 3);
     }
 
-    std::cout << "All C++20 game theory tests passed!\n";
+    // 12. Test Sequence Form, Lemke-Howson, Matrix Special Cases, Everett Recursive, Continuous Poker
+    {
+        SequenceFormGame sf;
+        std::vector<std::pair<double, int>> deals;
+        for (int c1 = 0; c1 < 3; ++c1) {
+            for (int c2 = 0; c2 < 3; ++c2) {
+                if (c1 == c2) continue;
+                double win = (c1 > c2 ? 1.0 : -1.0);
+                int t_cc = sf.add_terminal(win);
+                int t_cbc = sf.add_terminal(win * 2.0);
+                int t_cbf = sf.add_terminal(-1.0);
+                int t_bf = sf.add_terminal(1.0);
+                int t_bc = sf.add_terminal(win * 2.0);
+                int p1_cb = sf.add_decision(true, 3 + c1, {t_cbf, t_cbc});
+                int p2_chk = sf.add_decision(false, c2, {t_cc, p1_cb});
+                int p2_bet = sf.add_decision(false, 3 + c2, {t_bf, t_bc});
+                deals.push_back({1.0 / 6.0, sf.add_decision(true, c1, {p2_chk, p2_bet})});
+            }
+        }
+        assert(std::abs(sf.solve(sf.add_chance(deals)).value + 1.0 / 18.0) < 1e-8);
+
+        auto ne4 = lemke_howson_nash(
+            {{2, 2, 0, 1}, {0, 3, 2, 0}, {1, 0, 4, 2}, {3, 1, 0, 3}},
+            {{1, 0, 3, 2}, {2, 1, 0, 4}, {0, 3, 1, 1}, {2, 2, 2, 0}});
+        assert(std::abs(std::accumulate(ne4.p.begin(), ne4.p.end(), 0.0) - 1.0) < 1e-7);
+
+        assert(std::abs(solve_diagonal_matrix_game({1.0, 2.0, 3.0, 6.0}).value - 0.5) < 1e-9);
+        assert(std::abs(solve_diagonal_matrix_game({-5.0, -2.0, -4.0}).value + 20.0 / 19.0) < 1e-9);
+        assert(std::abs(solve_nonsingular_matrix_game({{0, 2, -1}, {-2, 0, 3}, {1, -3, 0}}).value) < 1e-8);
+        assert(std::abs(solve_by_symmetry_orbits(
+            {{3, 1, 0, 4}, {1, 3, 4, 0}, {2, 5, 1, 1}, {5, 2, 1, 1}},
+            {{0, 1}, {2, 3}}, {{0, 1}, {2, 3}}).value -
+            solve_matrix_game_full({{3, 1, 0, 4}, {1, 3, 4, 0}, {2, 5, 1, 1}, {5, 2, 1, 1}}).value) < 1e-8);
+
+        EverettRecursiveGame eg(1);
+        eg.set_state(0, {{2.0, 0.0}, {-1.0, 1.0}}, {{{0.0}, {0.0}}, {{0.0}, {1.0}}});
+        assert(std::abs(eg.solve(1e-4).values[0] - (std::sqrt(3.0) - 1.0)) < 1e-6);
+
+        auto lr = solve_uniform_poker_check_bet(2.0);
+        auto cb = solve_uniform_poker_check_or_bet(2.0);
+        assert(std::abs(lr.value + 0.25) < 1e-12 && std::abs(cb.value - 1.0 / 9.0) < 1e-12);
+        auto res_crf = ContinuousPokerDiscretized(8, 2.0, ContinuousPokerDiscretized::Model::CHECK_RAISE_FOLD, 2.0).solve();
+        assert(res_crf.max_exploitability < 1e-7);
+    }
+
+    // 13. Test Mixed Hackenbush, Overheat, Col/Snort, Tartan, Loopy Sidling, Sylver, Misere Welter, Epstein, Brussels, Hare & Hounds
+    {
+        PartizanArena A;
+        assert(berlekamp_lr_string("LR") == Rational(1, 2));
+        assert(berlekamp_lr_string("LLRRL") == Rational(11, 8));
+        MixedHackenbush mh(4, {0});
+        mh.add_edge(0, 1, 'G'); mh.add_edge(0, 2, 'L'); mh.add_edge(0, 3, 'R');
+        assert(A.equiv(mh.to_game(A), A.STAR));
+
+        int one = A.integer(1), two = A.integer(2);
+        assert(A.equiv(overheat(A, A.dyadic(1, 1), one, two), A.add(one, A.STAR)));
+        assert(A.equiv(build_col_game(3, {{0, 1}, {1, 2}}, A), A.ZERO));
+        assert(A.equiv(build_snort_game(3, {{0, 1}, {1, 2}, {0, 2}}, A),
+                       A.make_canonical({two}, {A.integer(-2)})));
+
+        std::vector<std::vector<int>> tg = {{0, 1, 0, 1}, {1, 1, 1, 0}, {0, 0, 1, 0}, {1, 0, 0, 1}};
+        auto tmv = turning_corners_winning_move(tg);
+        assert(tmv.found);
+        tg[tmv.r0][tmv.c0] ^= 1; tg[tmv.r0][tmv.c1] ^= 1;
+        tg[tmv.r1][tmv.c0] ^= 1; tg[tmv.r1][tmv.c1] ^= 1;
+        assert(turning_corners_sg(tg).val() == 0);
+
+        auto sum_draw = LoopyPartizanSolver::solve_sum_draw_loopy(
+            2, {{}, {1}}, {{}, {}}, 2, {{}, {}}, {{}, {1}});
+        assert(sum_draw.left_to_move[3] == LoopyPartizanSolver::Outcome::DRAW);
+        assert(!SylverCoinageSolver::solve_from_moves({2, 3}).first_wins);
+        assert(SylverCoinageSolver::solve_from_moves({2, 7}).best_move == 3);
+
+        auto [wm_ok, wm_mv] = welter_winning_move({1ULL, 4ULL, 9ULL, 16ULL, 25ULL}, false);
+        assert(wm_ok && wm_mv.first == 16 && wm_mv.second == 13);
+        auto [mm_ok, mm_mv] = welter_winning_move({0ULL, 3ULL}, true);
+        assert(mm_ok && mm_mv.first == 3 && mm_mv.second == 2);
+
+        auto ep = epstein_put_take_square(35, 100000);
+        assert(ep[0] == EpsteinOutcome::PROVEN_P && ep[2] == EpsteinOutcome::DRAW_CLOSED &&
+               ep[5] == EpsteinOutcome::PROVEN_P && ep[20] == EpsteinOutcome::PROVEN_P);
+        assert(brussels_sprouts_first_wins(1, false) && !brussels_sprouts_first_wins(2, false));
+
+        HareAndHoundsSolver hh;
+        auto hst = HareAndHoundsSolver::initial_state();
+        assert(hh.can_hounds_force_win(hst) && hh.moves_to_trap(hst) > 0);
+    }
+
+    // 14. Test DP of Games, Maker-Breaker, SegTreeNim, PassNim, AlphaBetaSearcher
+    {
+        auto c3 = dp_of_games_ab_dot(3);
+        assert(c3.left_wins_first + c3.right_wins_first >= 20 && dp_of_games_ab_dot(1000000000ULL).left_wins_first > 0);
+
+        MakerBreakerSolver mb(6, {{0, 1, 2, 3, 4}, {1, 2, 3, 4, 5}});
+        assert(mb.breaker_guaranteed_by_erdos_selfridge(true));
+        int bm = mb.choose_breaker_move(1ULL, 0ULL);
+        assert(bm >= 1 && bm <= 4);
+
+        SegTreeNim st({5, 9, 12, 3, 7, 15});
+        st.range_xor(1, 5, 6);
+        assert(st.range_xor_sum(0, 6) == (5 ^ 15 ^ 10 ^ 5 ^ 1 ^ 15));
+        auto [sidx, snval] = st.find_winning_move(0, 6);
+        assert(sidx >= 0 && snval < st.point_get(sidx));
+
+        assert(!PassNimSolver::individual_pass_wins({3, 5, 6}, 1, 1));
+        assert(PassNimSolver::individual_pass_wins({3, 5, 6}, 2, 1));
+        assert(!PassNimSolver::shared_pass_wins({1, 2}, true));
+        assert(PassNimSolver::shared_pass_wins({1, 2, 3}, true));
+
+        struct TinySub {
+            struct State { int rem = 0; };
+            using Move = int;
+            bool is_terminal(const State &s) const { return s.rem == 0; }
+            int evaluate(const State &s) const { return s.rem == 0 ? -1 : 0; }
+            std::vector<Move> legal_moves(const State &s) const {
+                std::vector<Move> m;
+                for (int k = 1; k <= 3 && k <= s.rem; ++k) m.push_back(k);
+                return m;
+            }
+            State apply(const State &s, const Move &m) const { return {s.rem - m}; }
+            uint64_t hash(const State &s) const { return static_cast<uint64_t>(s.rem) * 0x9e3779b97f4a7c15ULL; }
+        } bash;
+        AlphaBetaSearcher<TinySub> ab(bash, 10);
+        auto ab5 = ab.search({5}, 10);
+        assert(ab5.score == 1 && ab5.best_move == 1);
+    }
+
+    std::cout << "All 24 C++20 game theory header tests passed!\n";
     return 0;
 }

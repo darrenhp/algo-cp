@@ -2,16 +2,21 @@ import { ICG_CHAPTERS } from "./chapters-icg.js";
 import { ADVANCED_CHAPTERS } from "./chapters-advanced.js";
 import { EXTENDED_CHAPTERS } from "./chapters-extended.js";
 import { COMPLETE_CHAPTERS } from "./chapters-complete.js";
+import { ULTIMATE_CHAPTERS } from "./chapters-ultimate.js";
 import { initLabs } from "./lab-interactive.js";
+import { initProblemMatrix } from "./lab-play-problems.js";
 import { highlightCpp, escapeHtml } from "./utils.js";
 
-// Order chapters cleanly: 00-08, then 09-12 (extended), then 13-17 (complete), then 18 (interactive-lab) & 19 (cpp-library)
+// Order chapters cleanly: 00-08, then 09-12 (extended), then 13-17 (complete), 18-20 (ultimate), 21 (interactive-lab), 22 (problem-index), 23 (cpp-library)
 const CHAPTERS = [
   ...ICG_CHAPTERS,
   ...ADVANCED_CHAPTERS.filter((c) => c.id !== "interactive-lab" && c.id !== "cpp-library"),
   ...EXTENDED_CHAPTERS,
   ...COMPLETE_CHAPTERS,
-  ...ADVANCED_CHAPTERS.filter((c) => c.id === "interactive-lab" || c.id === "cpp-library")
+  ...ULTIMATE_CHAPTERS.filter((c) => c.id !== "problem-index"),
+  ...ADVANCED_CHAPTERS.filter((c) => c.id === "interactive-lab"),
+  ...ULTIMATE_CHAPTERS.filter((c) => c.id === "problem-index"),
+  ...ADVANCED_CHAPTERS.filter((c) => c.id === "cpp-library")
 ];
 
 const tocList = document.getElementById("toc-list");
@@ -154,6 +159,9 @@ function renderChapter(id) {
 
   if (ch.id === "interactive-lab") {
     initLabs();
+    renderMath();
+  } else if (ch.id === "problem-index") {
+    initProblemMatrix();
     renderMath();
   }
 

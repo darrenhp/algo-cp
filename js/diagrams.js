@@ -993,5 +993,111 @@ export const DIAGRAMS = {
     <text x="510" y="176" text-anchor="middle" font-size="10.2" font-weight="700" fill="var(--lose)">轮廓位串 = 0(上) 1(右) 0(上) 1(右) 0(上) 1(右)</text>
     <text x="510" y="196" text-anchor="middle" font-size="9.8" fill="var(--text-primary)">填入 (1,1) 即把凹角 "01" 翻转为 "10"（状态数 C(n+m,n)）</text>
     <text x="510" y="216" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">同期亦适 AGC002E Young 图表行走不变量</text>
-  `, "图 17.1：左为 01-Trie 全局异或懒标记合并求 mex；右为阶梯轮廓线状压 Minimax（一双木棋 / Young 图）", "竞赛高阶 01-Trie 与轮廓线 DP 图解")
+  `, "图 17.1：左为 01-Trie 全局异或懒标记合并求 mex；右为阶梯轮廓线状压 Minimax（一双木棋 / Young 图）", "竞赛高阶 01-Trie 与轮廓线 DP 图解"),
+
+  // 18: Sequence-Form LP & Lemke-Howson & Everett / Loopy Partizan
+  sequenceAndLoopyPartizan: () => wrapFigure(`
+    <!-- Left: Sequence Form LP vs Exponential Normal Form -->
+    <text x="165" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">Sequence-Form LP：多项式行为策略矩阵</text>
+    <rect x="34" y="46" width="262" height="44" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+    <text x="165" y="65" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--accent)">序列变量 x(σ) ≥ 0 代替纯策略指数枚举</text>
+    <text x="165" y="81" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">实现计划约束：E x = e，F y = f（大小 O(叶子数)）</text>
+
+    <line x1="165" y1="90" x2="165" y2="116" stroke="var(--win)" stroke-width="2" marker-end="url(#arrow-win)"/>
+
+    <rect x="34" y="118" width="262" height="46" rx="7" fill="var(--win-bg)" stroke="var(--win)" stroke-width="1.5"/>
+    <text x="165" y="137" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--win)">行为概率 β(I, a) = x(σ·a) / x(σ)</text>
+    <text x="165" y="153" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">免指数展开即解扑克多轮信息集 + Everett 零停机递归</text>
+
+    <rect x="34" y="180" width="262" height="42" rx="7" fill="var(--draw-bg)" stroke="var(--draw)" stroke-width="1.3"/>
+    <text x="165" y="198" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--draw)">Lemke–Howson 互补枢轴追踪 Nash</text>
+    <text x="165" y="214" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">突破 m,n ≤ 12 支撑枚举上限，支持任意维双矩阵</text>
+
+    <line x1="340" y1="15" x2="340" y2="235" stroke="var(--border-subtle)" stroke-width="1.2"/>
+
+    <!-- Right: Loopy Partizan Sides/Stoppers (on, off, dud, ko) -->
+    <text x="510" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">有环不平等博弈：Sides / Stoppers 与围棋劫争</text>
+    <circle cx="435" cy="108" r="24" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+    <text x="435" y="112" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--accent)">a={1|b}</text>
+    <circle cx="585" cy="108" r="24" fill="var(--lose-bg)" stroke="var(--lose)" stroke-width="2"/>
+    <text x="585" y="112" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--lose)">b={a|0}</text>
+
+    <path d="M 458 95 Q 510 70 562 95" fill="none" stroke="var(--lose)" stroke-width="2" marker-end="url(#arrow-lose)"/>
+    <text x="510" y="76" text-anchor="middle" font-size="9.5" fill="var(--lose)">Right 走 a → b</text>
+    <path d="M 562 121 Q 510 146 458 121" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow-accent)"/>
+    <text x="510" y="150" text-anchor="middle" font-size="9.5" fill="var(--accent)">Left 走 b → a</text>
+
+    <text x="510" y="182" text-anchor="middle" font-size="10.2" font-weight="700" fill="var(--text-primary)">交替上/下不动点逼近：on / off / over / dud</text>
+    <text x="510" y="202" text-anchor="middle" font-size="9.8" fill="var(--win)">on = {on | } &gt; 所有数字 · off = { | off} &lt; 所有数字</text>
+    <text x="510" y="220" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">dud = {dud | dud} 永不停机，严格定阶复合 Ko 劫争和</text>
+  `, "图 18.1：左为多项式级 Sequence-Form 行为策略与 Lemke–Howson；右为有环不平等博弈 Sides/Stoppers 环流", "Sequence Form 与有环不平等博弈图解"),
+
+  // 19: Mixed 3-Color Hackenbush & Tartan Reverse Construct
+  mixedHackenbushAndTartan: () => wrapFigure(`
+    <!-- Left: Blue-Red-Green Mixed Hackenbush -->
+    <text x="165" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">Blue-Red-Green 三色 Hackenbush 缩图</text>
+    <line x1="65" y1="186" x2="265" y2="186" stroke="var(--text-secondary)" stroke-width="3"/>
+    <!-- Left Blue/Red chain -->
+    <line x1="115" y1="186" x2="115" y2="136" stroke="var(--accent)" stroke-width="3"/>
+    <line x1="115" y1="136" x2="115" y2="86" stroke="var(--lose)" stroke-width="3"/>
+    <circle cx="115" cy="136" r="5" fill="var(--text-primary)"/>
+    <circle cx="115" cy="86" r="5" fill="var(--text-primary)"/>
+    <text x="86" y="162" font-size="10" font-weight="700" fill="var(--accent)">蓝(L)</text>
+    <text x="86" y="112" font-size="10" font-weight="700" fill="var(--lose)">红(R)</text>
+    <text x="115" y="70" text-anchor="middle" font-size="10.2" font-weight="700" fill="var(--accent)">LR = +1/2</text>
+
+    <!-- Right Mixed Red/Blue/Green loop -->
+    <line x1="215" y1="186" x2="215" y2="136" stroke="var(--win)" stroke-width="3"/>
+    <line x1="215" y1="136" x2="190" y2="90" stroke="var(--accent)" stroke-width="2.5"/>
+    <line x1="215" y1="136" x2="240" y2="90" stroke="var(--lose)" stroke-width="2.5"/>
+    <circle cx="215" cy="136" r="5" fill="var(--text-primary)"/>
+    <text x="215" y="70" text-anchor="middle" font-size="10.2" font-weight="700" fill="var(--win)">绿(E): ↓+*</text>
+    <text x="165" y="218" text-anchor="middle" font-size="10" fill="var(--text-secondary)">砍边后清除不连地悬空块，自动映射到 PartizanArena</text>
+
+    <line x1="340" y1="15" x2="340" y2="235" stroke="var(--border-subtle)" stroke-width="1.2"/>
+
+    <!-- Right: Tartan 3-Step Reverse Construct -->
+    <text x="510" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">Tartan 乘积 G₁ × G₂ 必胜翻转矩形反推</text>
+    <rect x="372" y="48" width="276" height="38" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/>
+    <text x="510" y="71" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--accent)">1. 求 u₁&lt;v₁, u₂&lt;v₂ 使 (u₁⊗u₂)⊕(u₁⊗v₂)⊕(v₁⊗u₂) = u</text>
+    <line x1="510" y1="86" x2="510" y2="108" stroke="var(--text-secondary)" stroke-width="1.5" marker-end="url(#arrow-muted)"/>
+    <rect x="372" y="110" width="276" height="38" rx="6" fill="var(--draw-bg)" stroke="var(--draw)"/>
+    <text x="510" y="133" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--draw)">2. 在一维 G₁, G₂ 分别找步 M₁ (v₁→u₁), M₂ (v₂→u₂)</text>
+    <line x1="510" y1="148" x2="510" y2="170" stroke="var(--win)" stroke-width="1.8" marker-end="url(#arrow-win)"/>
+    <rect x="372" y="172" width="276" height="44" rx="6" fill="var(--win-bg)" stroke="var(--win)"/>
+    <text x="510" y="191" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--win)">3. 笛卡尔积翻转 M₁ × M₂ ⇒ 精确击中目标 u！</text>
+    <text x="510" y="207" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">Ferguson I.5.4 (Mock Turtles × Ruler 百格瞬解)</text>
+  `, "图 19.1：左为混合三色 Hackenbush 任意根图缩减；右为 Tartan 乘积游戏三步构造必胜翻转集合", "混合 Hackenbush 与 Tartan 逆构造图解"),
+
+  // 20: DP of Games & Maker-Breaker / Alpha-Beta Zobrist
+  dpOfGamesAndMakerBreaker: () => wrapFigure(`
+    <!-- Left: DP of Games -->
+    <text x="165" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">DP of Games：以内层博弈值为状态计数</text>
+    <rect x="42" y="48" width="246" height="40" rx="6" fill="var(--bg-elevated)" stroke="var(--border-subtle)"/>
+    <text x="165" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text-primary)">通配棋盘模板：A B ? . ? B A</text>
+
+    <line x1="165" y1="88" x2="165" y2="112" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arrow-accent)"/>
+
+    <rect x="42" y="114" width="246" height="48" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/>
+    <text x="165" y="134" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--accent)">外层状态：dp[列 i][累计 (a + *b)] += 方案</text>
+    <text x="165" y="151" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">按 ? ∈ {A, B, .} 累加各列 NumberAndStar 值</text>
+
+    <rect x="42" y="178" width="246" height="42" rx="6" fill="var(--win-bg)" stroke="var(--win)"/>
+    <text x="165" y="196" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--win)">终态统计 ∑ {dp[N][v] | v 满足 Left 胜}</text>
+    <text x="165" y="212" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">杜瑜皓 OI 集训队论文 P3 经典范式</text>
+
+    <line x1="340" y1="15" x2="340" y2="235" stroke="var(--border-subtle)" stroke-width="1.2"/>
+
+    <!-- Right: Erdos-Selfridge Potential & Zobrist Alpha-Beta -->
+    <text x="510" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">Maker–Breaker 势能 &amp; Zobrist Alpha-Beta</text>
+    <rect x="368" y="48" width="284" height="72" rx="7" fill="var(--draw-bg)" stroke="var(--draw)"/>
+    <text x="510" y="68" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--draw)">Erdős–Selfridge 势能：Φ = ∑ 2^(-|未染 A|)</text>
+    <text x="510" y="88" text-anchor="middle" font-size="9.8" fill="var(--text-primary)">若初始 Φ &lt; 1/2 ⇒ Breaker 后手必破坏一切赢集</text>
+    <text x="510" y="106" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">每步贪心挑使 ∑(含x的剩余边权) 最大的 x 染黑！</text>
+
+    <rect x="368" y="136" width="284" height="84" rx="7" fill="var(--win-bg)" stroke="var(--win)"/>
+    <text x="510" y="156" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--win)">通用对抗引擎：Alpha-Beta + Zobrist TT</text>
+    <text x="510" y="176" text-anchor="middle" font-size="9.8" fill="var(--text-primary)">64-bit Zobrist 哈希 + EXACT / LOWER / UPPER 截断</text>
+    <text x="510" y="194" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">叠加迭代加深（IDDFS）秒级逼近极大极小最优解</text>
+  `, "图 20.1：左为 DP of Games 博弈值状态计数框架；右为 Erdős–Selfridge 在线构造势能与置换表 Alpha-Beta", "DP of Games 与势能 Alpha-Beta 图解")
 };
