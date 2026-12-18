@@ -151,4 +151,6 @@ int main(){
     assert((Sets<>::pow({1,1,1,1},3)[3]==9 && Sets<>::inv({1,1,1,1})[3]==1));
     assert((Sets<>::compose({0,1,mint(1)/2},{0,1,1,1})[3] == 2));
     assert((Sets<>::project({0,1,1,1},{0,0,0,1},4)==Sets<>::V({0,1,2,0})));
+    assert((DP<>::ranges(2999999998LL,{0,0,0},{1000000000,1000000000,1000000000}) == 6));
+    assert((DP<>::inequalities("<><") == 5));
 }

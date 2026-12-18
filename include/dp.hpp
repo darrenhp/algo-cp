@@ -2,6 +2,8 @@
 #include "modint.hpp"
 #include <string>
 #include <map>
+#include <stdexcept>
+#include <limits>
 
 namespace comb {
 template <class M = mint> struct DP {
@@ -17,14 +19,71 @@ template <class M = mint> struct DP {
         }
         return a;
     }
-    static V inversions(int n, int k) {
-        V a(k+1);
-        a[0] = 1;
-        for (int i = 1; i <= n; ++i) {
-            for (int j = 1; j <= k; ++j) a[j] += a[j-1];
-            for (int j = k; j >= i; --j) a[j] -= a[j-i];
+private:
+    // Multiply by 1+x+...+x^cap. Entries above the reachable degree are zero.
+    static void window(V &a, std::size_t cap, std::size_t &degree) {
+        if (!cap) return;
+        degree = std::min(a.size()-1, degree+cap);
+        for (std::size_t j = 1; j <= degree; ++j) a[j] += a[j-1];
+        for (std::size_t j = degree; j > cap; --j) a[j] -= a[j-cap-1];
+    }
+public:
+    // Count lo[i] <= x[i] <= hi[i]. Use the closer endpoint as the origin.
+    static M ranges(long long sum, const std::vector<int> &lo, const std::vector<int> &hi) {
+        if (lo.size() != hi.size()) throw std::invalid_argument("ranges: size mismatch");
+        long long low = 0, high = 0;
+        for (std::size_t i = 0; i < lo.size(); ++i) {
+            if (lo[i] > hi[i]) return 0;
+            low += lo[i];
+            high += hi[i];
         }
+        if (sum < low || sum > high) return 0;
+        long long target = std::min(sum-low, high-sum);
+        if (!target) return 1;
+        V a(target+1);
+        a[0] = 1;
+        std::size_t degree = 0;
+        for (std::size_t i = 0; i < lo.size(); ++i)
+            window(a, static_cast<long long>(hi[i])-lo[i], degree);
+        return a.back();
+    }
+    static V inversions(int n, int k) {
+        assert(n >= 0 && k >= 0);
+        V a(std::size_t(k)+1);
+        a[0] = 1;
+        std::size_t degree = 0;
+        for (int i = 1; i < n; ++i) window(a, i, degree);
         return a;
+    }
+    // One coefficient. Reversing a permutation complements its inversion count.
+    static M inversion_count(int n, long long k) {
+        assert(n >= 0);
+        long long total = 1LL*n*(n-1)/2;
+        if (k < 0 || k > total) return 0;
+        k = std::min(k,total-k);
+        if (!k) return 1;
+        if (k > std::numeric_limits<int>::max()) throw std::length_error("inversion_count: degree too large");
+        return inversions(n,int(k)).back();
+    }
+    // signs[i] compares p[i] to p[i+1]. The new last rank is zero-based.
+    static M inequalities(const std::string &signs) {
+        V a{1};
+        a.reserve(signs.size()+1);
+        for (char c : signs) {
+            if (c != '<' && c != '>') throw std::invalid_argument("expected < or >");
+            M total = 0;
+            for (M x : a) total += x;
+            M prefix = 0;
+            a.push_back(0);
+            for (M &x : a) {
+                M old = x;
+                x = c == '<' ? prefix : total-prefix;
+                prefix += old;
+            }
+        }
+        M ans = 0;
+        for (M x : a) ans += x;
+        return ans;
     }
     // Distribution of digit sums mod d for [0, bound].
     static V digits(const std::string &bound, int d) {

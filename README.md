@@ -6,13 +6,13 @@
 
 ## 从题面开始
 
-- [建模与转换](https://darrenhp.github.io/cp_comb/#model) 从对象是否有标号、首个违规点、带权选择、等价关系和递推结构等题面特征切入，逐步建立模型，包含 26 个案例。每篇附变式、解答、样例和可复制下载的完整 C++17 程序。
+- [建模与转换](https://darrenhp.github.io/cp_comb/#model) 从对象是否有标号、首个违规点、带权选择、等价关系和递推结构等题面特征切入，逐步建立模型，包含 27 个案例。每篇附变式、解答、样例和可复制下载的完整 C++17 程序。
 - [分配实验](https://darrenhp.github.io/cp_comb/#experiment) 可调整物品数、盒子数和上限，对照枚举、容斥与生成函数。
 - [反演实验](https://darrenhp.github.io/cp_comb/#fixed-lab) 按排列长度和目标不动点数对比恰好数、至少数、钦定数。
 - [集合反演实验](https://darrenhp.github.io/cp_comb/#set-lab) 改变成员、目标和并交规则，对照逐位变换与暴力枚举。
 - [组合数变形](https://darrenhp.github.io/cp_comb/#transforms) 按求和式特征查询 29 条公式，包含广义二项式、上下标变换、差分、反演、单位根筛与模数条件。
 - [题单](https://darrenhp.github.io/cp_comb/#practice) 提供 70 道题，支持按平台和专题筛选。24 道题共 568 组已用 [Library Checker 官方数据本地验证](verify/)。
-- 算法库有 11 个专题、124 篇讲解和 27 个可独立使用的 C++17 头文件。
+- 算法库有 11 个专题、126 篇讲解和 27 个可独立使用的 C++17 头文件。
 
 ## 使用模板
 
@@ -67,7 +67,7 @@ int main() {
 | [classic](include/classic.hpp) | Classic，经典数列、q-二项式、杨表和 RSK 形状 |
 | [composition](include/composition.hpp) | Composition，幂投影、快速复合与复合逆 |
 | [convolution](include/convolution.hpp) | Convolution，三模 NTT 重构和二元卷积 |
-| [dp](include/dp.hpp) | DP，背包、逆序、数位、矩阵、树上连通集合 |
+| [dp](include/dp.hpp) | DP，背包、区间滑窗、逆序、升降排列、数位、矩阵、树上连通集合 |
 | [evaluation](include/evaluation.hpp) | Evaluation，多点求值、插值、几何点列与下降幂转换 |
 | [fft](include/fft.hpp) | FFT，实系数卷积 |
 | [graph_count](include/graph_count.hpp) | GraphCount，有向矩阵树、BEST、Tutte、偶度子图 |

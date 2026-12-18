@@ -270,7 +270,12 @@ template <class M = mint> struct Counting {
         if (!n) return sum == 0;
         auto dfs = [&](auto &&self, int i, long long s) -> M {
             if (s < 0) return 0;
-            if (i == n) return M::C_large(s+(n-1),n-1);
+            if (i == n) {
+                // C(s+n-1,n-1), even when s+n-1 exceeds LLONG_MAX.
+                M ways = M::ifac(n-1), base = s;
+                for (int j = 1; j < n; ++j) ways *= base+j;
+                return ways;
+            }
             assert(hi[i] >= 0);
             M r = self(self,i+1,s);
             if (s > hi[i]) r -= self(self,i+1,s-hi[i]-1);

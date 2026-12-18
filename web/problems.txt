@@ -12,11 +12,11 @@ cses|2220|Counting Numbers|digits|保留上一位与是否出现过非零数字�
 cses|1696|School Dance|hall|输出配对时保留增广后的匹配数组。
 cses|1145|Increasing Subsequence|erdos|每个长度维护最小可能末尾。
 dp|i|Coins|pgf fft|求正面数分布并对严格过半的部分求和，用浮点数。
-dp|m|Candies|ranges inversions|上界不统一，按前缀和相减做区间转移。
+dp|m|Candies|range-dp ranges|调用 DP&lt;ModInt&lt;1000000007&gt;&gt;::ranges，所有下界填 0。
 dp|p|Independent Set|treedp|按根是否入选合并儿子状态。
 dp|r|Walk|matrix|任意起终点意味着对矩阵幂所有元素求和。
 dp|s|Digit Sum|digits|正数范围需要排除全零。
-dp|t|Permutation|inversions|以最后元素的相对排名为状态，取前缀或后缀。
+dp|t|Permutation|rank-dp|以末项的相对排名为状态，调用 DP&lt;ModInt&lt;1000000007&gt;&gt;::inequalities。
 dp|v|Subtree|treedp|要求每点被选时的答案，增加父方向贡献做换根。
 dp|y|Grid 2|paths|按首次遇到的禁点扣除。
 cf|451/E|Devu and Flowers|ranges binomial|总量很大，容斥后使用小下标乘积公式。

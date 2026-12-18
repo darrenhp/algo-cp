@@ -2,7 +2,8 @@
 using namespace comb;
 
 int main() {
-    int n, k;
+    int n;
+    long long k;
     std::cin >> n >> k;
-    std::cout << DP<>::inversions(n, k)[k] << std::endl;
+    std::cout << DP<>::inversion_count(n, k) << std::endl;
 }

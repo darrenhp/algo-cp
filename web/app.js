@@ -272,7 +272,7 @@ function modeling(id){
     ${d?`<h2>完整程序与样例</h2><p>${d.format}${d.header==="prime_power"||d.file==="triangle"?"":" 计数或期望默认对 998244353 取模。"}</p>
     <div class="actions"><a class="secondary" href="examples/${d.file}.cpp" download>${icons.download}下载 .cpp</a>
     <button class="primary" data-demo="${index}">${icons.copy}复制完整程序</button></div>
-    <pre><code>${d.source}</code></pre><div class="io-pair"><div>样例输入<pre>${d.input}</pre></div><div>样例输出<pre>${d.output}</pre></div></div>`:''}
+    <pre><code>${d.source}</code></pre><div class="io-pair"><div>样例输入<pre>${d.input.replaceAll("&","&amp;").replaceAll("<","&lt;")}</pre></div><div>样例输出<pre>${d.output}</pre></div></div>`:''}
     <h2>换一个条件再想</h2><p>${m.challenge}</p>
     <details class="explain"><summary>展开解答</summary><p>${m.answer}</p></details>
     <h2>对应算法</h2>${links(m.links)}
