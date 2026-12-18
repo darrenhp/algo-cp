@@ -1,17 +1,23 @@
-# GraphKit · cp_graph
+# CP Graph · cp_graph
 
-面向 Codeforces 2100 → 3000 训练的 GNU C++20 图论模板库。当前有 42 个可独立粘贴的头文件，覆盖 8 个专题。
+面向 Codeforces 2100 → 3000 训练的 GNU C++20 图论模板库。当前有 80 个可独立粘贴的头文件，覆盖 8 个专题。
 
 - **[在线网站](https://darrenhp.github.io/cp_graph/)**　[训练路线](https://darrenhp.github.io/cp_graph/#road) · [下载最新版](https://github.com/darrenhp/cp_graph/releases/latest)
 - **[离线网站](docs/index.html)**　直接在浏览器打开本地文件即可。支持搜索、CF 参考分段、复制、下载、收藏和训练打卡。收藏与进度只存在当前浏览器，移动文件后可能需要重新记录。
 - **[算法清单与训练路线](ROADMAP.md)**　从 800 到 3500 的专题索引。清单也列出尚未实现的方向，实际可用代码见 [snippets](snippets/)。
 - **[测试](tests/random.cpp)**　示例取自网站目录，另有固定种子的随机对拍。
 
+## 网站阅读方式
+
+- [算法库](https://darrenhp.github.io/cp_graph/) 按专题分组。[动态树](https://darrenhp.github.io/cp_graph/#map/8) 示例展示同专题目录、推导、边界条件、建模建议和代码面板。点击文件名切换到完整源码。
+- [模板库](https://darrenhp.github.io/cp_graph/#templates) 可以直接复制。[训练题单](https://darrenhp.github.io/cp_graph/#road) 支持按掌握情况筛选。题目链接用于练习相关技巧，部分要求额外建模、恢复方案或修改输入输出。
+- 详情页同时支持位置编号和文件名，例如 `#map/8` 与 `#link_cut`。长期分享推荐使用文件名。页面沿用 [CP String](https://darrenhp.github.io/cp_string/#map/8) 的三栏布局，在 5K 超宽屏放大控件，窄屏可用“代码示例”跳转。
+
 ## 快速上手
 
-模板页的“复制完整程序”会同时复制源码和带断言的 main，可直接编译运行。提交题目时需自行添加输入输出逻辑。
+模板页的“复制可运行示例”会同时复制源码和带断言的 main，可直接编译运行。提交题目时需自行添加输入输出逻辑。
 
-将需要的头文件完整粘贴到 main 前，或从仓库根目录包含对应文件。使用 GNU C++20，部分模板依赖 libstdc++。适合单个翻译单元的竞赛提交，部分第三方自由函数未声明 inline。
+将需要的头文件完整粘贴到 main 前，或从仓库根目录包含对应文件。按 C++20 编译，已在 GCC 和 Apple Clang 上测试。片段按单文件竞赛提交设计。
 
 ```cpp
 #include "snippets/core/graph.hpp"
@@ -34,9 +40,21 @@ int main() {
 
 - 自写模板放在 `cp` 命名空间。默认从 0 编号，区间左闭右开。树模板要求非空连通树，先建边再预处理。使用 1-based 输入时在读入处减一。
 - `Graph` 提供统一边编号、邻接遍历、BFS、0-1 BFS、多源 Dijkstra、路径还原、拓扑排序和 Kruskal。专用结构保留自己的边类型和 API，使用时可直接复制模板页示例。
-- `HLD::path` 按 u 到 v 的顺序调用回调，第三个参数表示该段需反向读取。`TreeSum` 用双树状数组实现区间加和，改权后不要重新调用 work。自定义非交换运算可在回调中接正反两个方向的线段树。
+- `HLD::path` 按 u 到 v 的顺序调用回调，第三个参数表示该段需反向读取。`TreeSum` 用双树状数组实现区间加和，重复 work 会将点权清零。非交换运算可直接使用 LazyHLD，支持方向敏感的聚合与懒标记。
 - `Reroot::work` 用前后缀排除儿子，合并运算须满足结合律并提供单位元。`TreeDist` 已封装加权距离和，使用 setWeight、add、work、ans。
 - 递归版 SCC、Lowlink、流等在超长链上需注意栈空间。注意最短路 INF、总容量、费用乘积以及矩阵运算的整数范围。
+
+## 接口选择与复用
+
+| 使用场景 | 入口 | 约定 |
+| --- | --- | --- |
+| 通用加权图 | `cp::Graph` | `add` 无向，`arc` 有向。路径结果可调用 `reachable`、`path`、`edge_path` |
+| 算法专用邻接表 | `cp::AdjGraph<T>` | 新增移植算法已内嵌此类型，支持 `add` 和 `arc`。边包含 `from/to/cost/idx`，不要与 `Graph::Arc` 混用 |
+| 加法树链剖分 | `cp::TreeSum` | 双树状数组，轻量实现。重复构建清空权值 |
+| 泛型树链剖分 | `cp::LazyHLD<Ops>` | `work(values,root)` 按原顶点编号建树。接入自定义算子时参考 `RangeAddSum`，先旧后新合成标记 |
+| 离线批量修改 | `cp::TreeDifference` | `values()` 返回当前所有点或边值的快照。边权记在深端 |
+| 动态最近标记点 | `cp::NearestMarked` | 非负树边。重复 work 清空全部标记 |
+| 流与匹配 | 见各自示例 | 最大流与费用流修改残量网络。MinCostFlow 重复调用返回当轮增量，禁止负环。带权带花树使用新实例求解每个输入 |
 
 ## VS Code · Compro Snippet from File
 
@@ -56,13 +74,13 @@ int main() {
 | 专题 | 主要内容 |
 | --- | --- |
 | [core](snippets/core/) | Graph、带权并查集 |
-| [paths](snippets/paths/) | 多策略最短路、过定点最小环、区间建图、k 短游走、差分约束与负环还原 |
-| [tree](snippets/tree/) | 重链剖分、静态与动态虚树、换根、树上距离和、点分治、最近标记点、笛卡尔树、树上启发式合并 |
-| [structure](snippets/structure/) | SCC、2-SAT、割点桥与双连通分量、圆方树、支配树、欧拉回路、三元环、函数图 |
-| [dynamic](snippets/dynamic/) | LCT、动态最大权独立集 DP、离线动态连通性、增量桥、增量 SCC |
-| [flow](snippets/flow/) | Dinic、HLPP、费用流、上下界、b-flow、次模图割、Stoer–Wagner、Gomory–Hu |
-| [matching](snippets/matching/) | Hopcroft–Karp、带花树、矩形指派、DM 分解 |
-| [optimization](snippets/optimization/) | 重构树、曼哈顿 MST 候选边、最小树形图、矩阵树、斯坦纳树、拟阵交、团、独立集 |
+| [paths](snippets/paths/) | 多策略最短路、过定点最小环、区间建图、k 短游走与简单路径、差分约束、最短路必经点边、补图距离、离线 DAG 可达性 |
+| [tree](snippets/tree/) | 重链剖分、静态与动态虚树、换根、树上距离和、点分治、最近标记点、笛卡尔树、启发式合并、静态 Top Tree、懒标记 HLD、树上差分、同构、树上背包、直径、Prüfer、LCA、距离直方图 |
+| [structure](snippets/structure/) | SCC、2-SAT、割点桥与双连通分量、圆方树、支配树、欧拉路径与回路、三四元环、函数图、三边连通、树宽二、弦图、补图连通性 |
+| [dynamic](snippets/dynamic/) | LCT、动态最大权独立集 DP、离线动态连通性、增量桥、增量 SCC、部分可持久化并查集 |
+| [flow](snippets/flow/) | Dinic、HLPP、费用流、上下界、b-flow、容量缩放、最大权闭合子图、次模图割、Stoer–Wagner、Gomory–Hu |
+| [matching](snippets/matching/) | Hopcroft–Karp、无权与带权带花树、矩形指派、DM 分解、二分图边染色、最小点覆盖、DAG 路径覆盖 |
+| [optimization](snippets/optimization/) | 重构树、曼哈顿 MST 候选边、最小树形图、矩阵树、斯坦纳树、拟阵交、团、独立集、Borůvka、严格次小生成树、色数、BEST、LGV、TSP |
 
 ## 构建与测试
 
@@ -71,13 +89,18 @@ int main() {
 ```sh
 python3 tools/build.py                      # 生成 docs/index.html
 CXX=g++-16 python3 tools/build.py --test     # 合并全部示例，并执行随机对拍
-CXX=g++-16 python3 tools/build.py --standalone  # 另逐个构建并运行 46 份示例
+CXX=g++-16 python3 tools/build.py --standalone  # 另逐个构建并运行 80 份示例
 ```
 
-修改源码后重新生成网站。新增文件时在 `web/catalog.txt` 添加一行，字段依次为文件名（不含扩展名）、中文名、英文名、建议分数、复杂度或算法说明、描述、注意事项、可运行的 main 函数体、练习题标识。字段用竖线分隔，示例内的逻辑或可写作 `or`。练习题标识可留空，多道题用英文逗号分隔。支持 Library Checker 问题名、`cf/786/B`、`luogu/P4719`、`at/abc220/abc220_f`、`cses/1160`、`aoj/GRL_2_B` 与 `yuki/1615`。参考分数是训练建议。
+修改共享代码先从 `tools/shared.py` 列出的主文件入手，运行 `python3 tools/shared.py --sync` 更新所有内嵌副本。构建与测试会检查副本是否一致。修改源码后重新生成网站。
+
+新增算法时在 `web/ideas.txt` 添加“文件名、思路与推导、建模与实现”三个字段，使用竖线分隔。为保留编号链接，目录新条目追加在末尾。在 `web/catalog.txt` 添加一行，字段依次为文件名（不含扩展名）、中文名、英文名、建议分数、复杂度或算法说明、描述、注意事项、可运行的 main 函数体、练习题标识。字段用竖线分隔，示例内的逻辑或可写作 `or`。练习题标识可留空，多道题用英文逗号分隔。支持 Library Checker 问题名、`cf/786/B`、`luogu/P4719`、`at/abc220/abc220_f`、`cses/1160`、`aoj/GRL_2_B` 与 `yuki/1615`。参考分数是训练建议。
 
 ## 来源
 
 基础接口参考 [hitonanode/cplib-cpp](https://hitonanode.github.io/cplib-cpp/)、[maspypy/library](https://maspypy.github.io/library/) 和本地 reroot、tree_dist、hld_with_seg 的使用习惯。拓展阅读见 [OI Wiki 图论](https://oi-wiki.org/graph/)。
 
 带有 `hitonanode/cplib-cpp/` 注释的片段使用 [30eca5d](https://github.com/hitonanode/cplib-cpp/tree/30eca5de7eb8e520cd13d5d7fd23d9edaeebe60e) 的 MIT 授权代码。每份相关文件附带[许可证](LICENSE.hitonanode)。调整包括展开依赖、头文件保护、图割改用内嵌最大流、最小树形图增加可行标志，以及费用流在有负边的非 DAG 上使用 Bellman–Ford 初始化。上游注释中的验证链接对应上游版本。本仓库测试在本地运行，未逐题向在线评测提交。
+
+
+新增算法还改编自 [ei1333/library](https://github.com/ei1333/library/tree/5b877b0)（Unlicense）与 [tko919/library](https://github.com/tko919/library/tree/718014e)（CC0 1.0，带权一般图匹配）。相关文件保留来源注释，调整包括命名空间、消除本地宏依赖、空输入及重复构建处理。

@@ -1,7 +1,7 @@
 #ifndef CPG_DSU_ON_TREE
 #define CPG_DSU_ON_TREE
-#include <bits/stdc++.h>
 #include <cassert>
+#include <vector>
 namespace cp {
 // Iterative sack technique. update(vertex, +/-1), answer(subtree_root).
 struct DSUOnTree {

@@ -6,21 +6,30 @@ import os
 from pathlib import Path
 import subprocess
 import tempfile
+from shared import sync
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"
 
 
 def catalog():
+    sync()
+    notes = {}
+    for row in (WEB / 'ideas.txt').read_text().splitlines():
+        key, idea, tip = row.split('|')
+        notes[key] = (idea, tip)
     paths = {p.stem: p for p in (ROOT / "snippets").glob("*/*.hpp")}
     result = []
     for row in (WEB / "catalog.txt").read_text().splitlines():
         key, title, name, rating, cost, desc, note, example, problem = row.split("|")
         path = paths.pop(key)
-        result.append(dict(id=key, title=title, name=name, rating=int(rating),
+        idea, tip = notes.pop(key)
+        result.append(dict(id=key, idea=idea, tip=tip, title=title, name=name, rating=int(rating),
                            category=path.parent.name, cost=cost, desc=desc, note=note,
                            example=example.replace("; ", ";\n"), problem=problem,
                            path=str(path.relative_to(ROOT)), code=path.read_text()))
+    if notes:
+        raise ValueError(f"Unused notes: {list(notes)}")
     if paths:
         raise ValueError(f"Missing entries: {paths}")
     return result
@@ -44,7 +53,7 @@ def test(items, standalone=False):
         includes = "".join(f'#include "{it["path"]}"\n' for it in items)
         cases = "".join(f'{{\n#line 1 "{it["id"]}"\n{it["example"]}\n}}\n' for it in items)
         src.write_text(includes + '#include <cassert>\nint main(){\n' + cases + '}\n')
-        for file in [src, ROOT / 'tests/random.cpp']:
+        for file in [src, ROOT / 'tests/random.cpp', ROOT / 'tests/review.cpp']:
             subprocess.run(cc + [str(file), '-o', str(exe)], check=True)
             subprocess.run([str(exe)], check=True)
             print(file.name, "passed")

@@ -1,7 +1,8 @@
 #ifndef CPG_BLOSSOM
 #define CPG_BLOSSOM
 #include <cassert>
-#include <bits/stdc++.h>
+#include <numeric>
+#include <vector>
 namespace cp {
 // Edmonds' alternating forest, maximum cardinality in an undirected graph.
 struct Blossom {

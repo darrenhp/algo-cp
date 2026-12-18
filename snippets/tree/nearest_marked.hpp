@@ -1,7 +1,11 @@
 #ifndef CPG_NEAREST
 #define CPG_NEAREST
+#include <algorithm>
 #include <cassert>
-#include <bits/stdc++.h>
+#include <climits>
+#include <set>
+#include <utility>
+#include <vector>
 namespace cp {
 // Centroid tree with toggles. Nonnegative edge lengths.
 struct NearestMarked {
@@ -14,18 +18,34 @@ struct NearestMarked {
     std::vector<std::multiset<W>> bag;
     explicit NearestMarked(int n) : n(n), g(n), path(n), par(n), sz(n), blocked(n), on(n), bag(n) {}
     void add(int u, int v, W w = 1) {
+        assert(w >= 0);
         g[u].emplace_back(v, w);
         g[v].emplace_back(u, w);
     }
+    // Rebuild from scratch. All vertices start inactive.
     void work(int r = 0) {
+        assert(0 <= r && r < n);
+        blocked.assign(n, false);
+        on.assign(n, false);
+        for (auto &row : path)
+            row.clear();
+        for (auto &b : bag)
+            b.clear();
+        decompose(r);
+    }
+
+  private:
+    void decompose(int r) {
         std::vector<int> a{r};
         par[r] = -1;
         for (int i = 0; i < (int)a.size(); ++i) {
             int u = a[i];
             sz[u] = 1;
             for (auto [v, w] : g[u])
-                if (!blocked[v] && v != par[u])
-                    par[v] = u, a.push_back(v);
+                if (!blocked[v] && v != par[u]) {
+                    par[v] = u;
+                    a.push_back(v);
+                }
         }
         int c = r;
         for (int i = (int)a.size() - 1; i >= 0; --i) {
@@ -51,8 +71,10 @@ struct NearestMarked {
         blocked[c] = true;
         for (auto [v, w] : g[c])
             if (!blocked[v])
-                work(v);
+                decompose(v);
     }
+
+  public:
     void set(int u, bool active) {
         if (on[u] == active)
             return;
@@ -67,8 +89,11 @@ struct NearestMarked {
     W query(int u) const {
         W res = LLONG_MAX;
         for (auto [c, d] : path[u])
-            if (!bag[c].empty())
-                res = std::min(res, d + *bag[c].begin());
+            if (!bag[c].empty()) {
+                W best = *bag[c].begin();
+                if (d < res - best)
+                    res = d + best;
+            }
         return res == LLONG_MAX ? -1 : res;
     }
 };

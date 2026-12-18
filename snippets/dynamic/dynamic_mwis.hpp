@@ -1,7 +1,9 @@
 #ifndef CPG_HLD
 #define CPG_HLD
-#include <bits/stdc++.h>
+#include <algorithm>
 #include <cassert>
+#include <utility>
+#include <vector>
 namespace cp {
 struct HLD {
     int n;
@@ -13,6 +15,7 @@ struct HLD {
         g[v].push_back(u);
     }
     void work(int r = 0) {
+        assert(r >= 0 && r < n);
         par.assign(n, -2);
         heavy.assign(n, -1);
         sz.assign(n, 1);
@@ -22,8 +25,11 @@ struct HLD {
         for (int i = 0; i < (int)a.size(); i++) {
             int u = a[i];
             for (int v : g[u])
-                if (par[v] == -2)
-                    par[v] = u, dep[v] = dep[u] + 1, a.push_back(v);
+                if (par[v] == -2) {
+                    par[v] = u;
+                    dep[v] = dep[u] + 1;
+                    a.push_back(v);
+                }
         }
         assert((int)a.size() == n);
         for (int i = n - 1; i > 0; i--) {
@@ -115,9 +121,17 @@ struct TreeSum : HLD {
     std::vector<W> b, c;
     bool edges;
     explicit TreeSum(int n, bool edges = false) : HLD(n), b(n + 1), c(n + 1), edges(edges) {}
+    // Rebuilding changes the DFS numbering. Reset both Fenwick trees.
+    void work(int root = 0) {
+        HLD::work(root);
+        b.assign(n + 1, 0);
+        c.assign(n + 1, 0);
+    }
     void delta(int p, W x) {
-        for (int i = p + 1; i <= n; i += i & -i)
-            b[i] += x, c[i] += x * p;
+        for (int i = p + 1; i <= n; i += i & -i) {
+            b[i] += x;
+            c[i] += x * p;
+        }
     }
     W pref(int p) const {
         W s = 0;
@@ -149,86 +163,83 @@ struct TreeSum : HLD {
 #endif
 #ifndef CPG_DYNAMIC_MWIS
 #define CPG_DYNAMIC_MWIS
-#include <bits/stdc++.h>
 namespace cp {
 // Point updates on a static tree. Sum of absolute weights must stay below 2^59.
 struct DynamicMWIS : HLD {
-  using W = long long;
-  static constexpr W neg = -(1LL << 61);
-  struct Mat {
-    W a = 0, b = neg, c = neg, d = 0;
-    static W plus(W x, W y) { return x == neg || y == neg ? neg : x + y; }
-    Mat operator*(Mat r) const {
-      return {std::max(plus(a, r.a), plus(b, r.c)),
-              std::max(plus(a, r.b), plus(b, r.d)),
-              std::max(plus(c, r.a), plus(d, r.c)),
-              std::max(plus(c, r.b), plus(d, r.d))};
-    }
-  };
-  int h = 1, root = 0;
-  std::vector<int> end;
-  std::vector<W> weight;
-  std::vector<Mat> seg;
-  explicit DynamicMWIS(int n) : HLD(n), end(n), weight(n) {
-    while (h < n)
-      h *= 2;
-    seg.resize(2 * h);
-  }
-  void work(int r = 0) {
-    HLD::work(r);
-    root = r;
-    std::vector<W> off(n), on(n);
-    for (int i = n - 1; i >= 0; i--) {
-      int u = rev[i];
-      Mat m{0, 0, weight[u], neg};
-      for (int v : g[u])
-        if (par[v] == u && v != heavy[u]) {
-          m.a += std::max(on[v], off[v]);
-          m.c += off[v];
+    using W = long long;
+    static constexpr W neg = -(1LL << 61);
+    struct Mat {
+        W a = 0, b = neg, c = neg, d = 0;
+        static W plus(W x, W y) { return x == neg || y == neg ? neg : x + y; }
+        Mat operator*(Mat r) const {
+            return {std::max(plus(a, r.a), plus(b, r.c)), std::max(plus(a, r.b), plus(b, r.d)),
+                    std::max(plus(c, r.a), plus(d, r.c)), std::max(plus(c, r.b), plus(d, r.d))};
         }
-      m.b = m.a;
-      seg[h + i] = m;
-      int v = heavy[u];
-      end[u] = v < 0 ? i + 1 : end[v];
-      off[u] = m.a + (v < 0 ? 0 : std::max(on[v], off[v]));
-      on[u] = m.c + (v < 0 ? 0 : off[v]);
+    };
+    int h = 1, root = 0;
+    std::vector<int> end;
+    std::vector<W> weight;
+    std::vector<Mat> seg;
+    explicit DynamicMWIS(int n) : HLD(n), end(n), weight(n) {
+        while (h < n)
+            h *= 2;
+        seg.resize(2 * h);
     }
-    for (int i = h - 1; i; i--)
-      seg[i] = seg[i * 2] * seg[i * 2 + 1];
-  }
-  // Each matrix maps heavy-child states to the parent's two DP states.
-  Mat chain(int u) const {
-    Mat a, b;
-    for (int l = h + in[u], r = h + end[u]; l < r; l /= 2, r /= 2) {
-      if (l & 1)
-        a = a * seg[l++];
-      if (r & 1)
-        b = seg[--r] * b;
+    void work(int r = 0) {
+        HLD::work(r);
+        root = r;
+        std::vector<W> off(n), on(n);
+        for (int i = n - 1; i >= 0; i--) {
+            int u = rev[i];
+            Mat m{0, 0, weight[u], neg};
+            for (int v : g[u])
+                if (par[v] == u && v != heavy[u]) {
+                    m.a += std::max(on[v], off[v]);
+                    m.c += off[v];
+                }
+            m.b = m.a;
+            seg[h + i] = m;
+            int v = heavy[u];
+            end[u] = v < 0 ? i + 1 : end[v];
+            off[u] = m.a + (v < 0 ? 0 : std::max(on[v], off[v]));
+            on[u] = m.c + (v < 0 ? 0 : off[v]);
+        }
+        for (int i = h - 1; i; i--)
+            seg[i] = seg[i * 2] * seg[i * 2 + 1];
     }
-    return a * b;
-  }
-  W answer() const {
-    auto m = chain(root);
-    return std::max(m.a, m.c);
-  }
-  W set(int u, W x) {
-    W da = 0, dc = x - weight[u];
-    weight[u] = x;
-    while (u >= 0) {
-      int top = head[u], i = h + in[u];
-      Mat old = chain(top);
-      seg[i].a += da;
-      seg[i].b += da;
-      seg[i].c += dc;
-      for (i /= 2; i; i /= 2)
-        seg[i] = seg[2 * i] * seg[2 * i + 1];
-      Mat cur = chain(top);
-      da = std::max(cur.a, cur.c) - std::max(old.a, old.c);
-      dc = cur.a - old.a;
-      u = par[top];
+    // Each matrix maps heavy-child states to the parent's two DP states.
+    Mat chain(int u) const {
+        Mat a, b;
+        for (int l = h + in[u], r = h + end[u]; l < r; l /= 2, r /= 2) {
+            if (l & 1)
+                a = a * seg[l++];
+            if (r & 1)
+                b = seg[--r] * b;
+        }
+        return a * b;
     }
-    return answer();
-  }
+    W answer() const {
+        auto m = chain(root);
+        return std::max(m.a, m.c);
+    }
+    W set(int u, W x) {
+        W da = 0, dc = x - weight[u];
+        weight[u] = x;
+        while (u >= 0) {
+            int top = head[u], i = h + in[u];
+            Mat old = chain(top);
+            seg[i].a += da;
+            seg[i].b += da;
+            seg[i].c += dc;
+            for (i /= 2; i; i /= 2)
+                seg[i] = seg[2 * i] * seg[2 * i + 1];
+            Mat cur = chain(top);
+            da = std::max(cur.a, cur.c) - std::max(old.a, old.c);
+            dc = cur.a - old.a;
+            u = par[top];
+        }
+        return answer();
+    }
 };
 } // namespace cp
 #endif

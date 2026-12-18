@@ -221,7 +221,7 @@ public:
         return ret;
     }
 
-    auxiliary_tree() = default;
+    auxiliary_tree() = delete;
 
     auxiliary_tree(const std::vector<std::vector<int>> &to, int root)
         : n_(to.size()), root_(root), v2t(n_, -1), _rmq_pos(n_, -1), _is_active(n_),

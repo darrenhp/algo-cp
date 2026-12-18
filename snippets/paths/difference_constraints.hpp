@@ -1,7 +1,8 @@
 #ifndef CPG_DIFFERENCE_CONSTRAINTS
 #define CPG_DIFFERENCE_CONSTRAINTS
-#include <bits/stdc++.h>
+#include <algorithm>
 #include <cassert>
+#include <vector>
 namespace cp {
 // x[v]-x[u] <= w. All vertices start reachable from a virtual source.
 struct DifferenceConstraints {
@@ -11,7 +12,7 @@ struct DifferenceConstraints {
     };
     int n;
     std::vector<Edge> edges;
-    std::vector<__int128_t> x;
+    std::vector<__int128> x;
     std::vector<int> cycle;
     explicit DifferenceConstraints(int n) : n(n) {}
     int add(int u, int v, long long w) {

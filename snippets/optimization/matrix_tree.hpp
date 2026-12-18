@@ -1,7 +1,8 @@
 #ifndef CPG_MATRIX_TREE
 #define CPG_MATRIX_TREE
 #include <cassert>
-#include <bits/stdc++.h>
+#include <utility>
+#include <vector>
 namespace cp {
 // Weighted undirected spanning tree sum modulo a prime.
 template <int P = 998244353> struct MatrixTree {

@@ -1,3 +1,5 @@
+#include <random>
+#include <climits>
 #include "snippets/core/graph.hpp"
 #include "snippets/dynamic/dynamic_mwis.hpp"
 #include "snippets/dynamic/link_cut.hpp"

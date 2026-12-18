@@ -1,7 +1,8 @@
 #ifndef CPG_REROOT
 #define CPG_REROOT
-#include <bits/stdc++.h>
 #include <cassert>
+#include <utility>
+#include <vector>
 namespace cp {
 struct Reroot {
     using W = long long;

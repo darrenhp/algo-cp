@@ -1,7 +1,8 @@
 #ifndef CPG_DOMINATOR
 #define CPG_DOMINATOR
 #include <cassert>
-#include <bits/stdc++.h>
+#include <numeric>
+#include <vector>
 namespace cp {
 struct Dominator {
     int n;

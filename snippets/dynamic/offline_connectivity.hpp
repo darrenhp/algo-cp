@@ -1,7 +1,8 @@
 #ifndef CPG_OFFLINE_CONNECTIVITY
 #define CPG_OFFLINE_CONNECTIVITY
-#include <bits/stdc++.h>
 #include <cassert>
+#include <utility>
+#include <vector>
 namespace cp {
 struct RollbackDSU {
     std::vector<int> p;

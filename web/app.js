@@ -26,7 +26,7 @@ function icon(key, size = 18, filled = false) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" stroke="currentColor" fill="${filled ? "currentColor" : "none"}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[key]}</svg>`;
 }
 const groups = {
-  all: "全部模板",
+  all: "全部专题",
   core: "图与并查集",
   paths: "路径与建图",
   tree: "树上算法",
@@ -39,9 +39,8 @@ const groups = {
 const bands = ["全部分段", "< 2000", "2000 – 2399", "2400 – 2799", "2800 +"];
 const band = (x) =>
   x.rating < 2000 ? 1 : x.rating < 2400 ? 2 : x.rating < 2800 ? 3 : 4;
-const colors = ["", "#3582be", "#986319", "#a13b91", "#d73739"];
 const badge = (x) =>
-  `<span class="badge" style="color:${document.documentElement.classList.contains("dark") ? ["", "#8bcaff", "#ffc56d", "#fa9dde", "#ff9082"][band(x)] : colors[band(x)]}">CF ${x.rating}</span>`;
+  `<span class="badge" title="建议学习分数">CF ${x.rating}</span>`;
 const esc = (s) =>
   s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 const read = (k, fallback) => {
@@ -83,7 +82,6 @@ $("#theme").onclick = () => {
   const dark = !document.documentElement.classList.contains("dark");
   theme(dark);
   write("dark", dark);
-  render();
 };
 $("#setup").innerHTML = icon("book", 20);
 $("#setup").onclick = () => (location.hash = "guide");
@@ -138,122 +136,9 @@ function network() {
 }
 network();
 
-const shapes = [
-  [
-    [
-      [28, 4],
-      [13, 19],
-      [43, 19],
-      [5, 34],
-      [22, 34],
-      [51, 34],
-    ],
-    "01 02 13 14 25",
-    "01 14",
-  ],
-  [
-    [
-      [5, 19],
-      [22, 5],
-      [22, 33],
-      [40, 5],
-      [40, 33],
-      [57, 19],
-    ],
-    "01 02 12 13 14 24 35 45",
-    "02 24 45",
-  ],
-  [
-    [
-      [6, 7],
-      [28, 7],
-      [50, 7],
-      [6, 31],
-      [28, 31],
-      [50, 31],
-    ],
-    "01 12 03 14 25 34 45",
-    "01 14 45",
-  ],
-  [
-    [
-      [6, 20],
-      [24, 5],
-      [24, 33],
-      [48, 20],
-    ],
-    "01 02 12 13 23",
-    "01 13",
-  ],
-  [
-    [
-      [5, 30],
-      [17, 8],
-      [34, 21],
-      [52, 5],
-      [52, 33],
-    ],
-    "01 02 12 23 24 34",
-    "02 23",
-  ],
-  [
-    [
-      [6, 18],
-      [21, 4],
-      [21, 32],
-      [39, 18],
-      [55, 4],
-      [55, 32],
-    ],
-    "01 02 12 13 23 34 35 45",
-    "13 23 34 35",
-  ],
-  [
-    [
-      [6, 5],
-      [6, 20],
-      [6, 35],
-      [47, 5],
-      [47, 20],
-      [47, 35],
-    ],
-    "03 04 13 15 24 25",
-    "03 15 24",
-  ],
-  [
-    [
-      [5, 20],
-      [19, 5],
-      [36, 5],
-      [51, 20],
-      [36, 34],
-      [19, 34],
-    ],
-    "01 12 23 34 45 50 14 25",
-    "01 12 23",
-  ],
-];
-function mini(x) {
-  const [pts, edges, path] =
-    shapes[x.category === "matching" ? 6 : catalog.indexOf(x) % shapes.length];
-  return `<svg width="55" height="36" viewBox="0 0 62 40" aria-hidden="true">${edges
-    .split(" ")
-    .map(
-      (e) =>
-        `<path d="M${pts[e[0]]}L${pts[e[1]]}" stroke="${path.includes(e) ? "var(--accent)" : "var(--link)"}" stroke-width="1.8"/>`,
-    )
-    .join(
-      "",
-    )}${pts.map(([a, b], i) => `<circle cx="${a}" cy="${b}" r="3.5" stroke-width="1.8" stroke="${path.includes(i) ? "var(--accent)" : "var(--muted)"}" fill="var(--card)"/>`).join("")}</svg>`;
-}
 function favorite(x) {
   const yes = saved.has(x.id);
   return `<button class="fav ${yes ? "selected" : ""}" data-save="${x.id}" title="${yes ? "取消收藏" : "收藏"}" aria-pressed="${yes}">${icon("save", 18, yes)}</button>`;
-}
-function card(x) {
-  return `<article><div class="row">${mini(x)}<div class="tagline">${badge(x)}${favorite(x)}</div></div>
-  <h3><a href="#${x.id}">${x.title}</a></h3><div class="en">${x.name}</div>
-  <p>${x.desc}</p><div class="row bottom"><span class="cost">${x.cost}</span><button data-copy="${x.id}">${icon("copy", 15)}复制代码</button></div></article>`;
 }
 const stages = [
   ["基础复盘", "先检查下标、边编号和不可达情况，限时手写一遍缩点与割点。"],
@@ -282,7 +167,8 @@ function outline() {
     })
     .join("")}</details>`;
 }
-function exercises(x) {
+const solved = new Set(read("solved", []));
+function exercises(x, boxes = false) {
   const sites = {
     cf: ["CF", "https://codeforces.com/problemset/problem/"],
     luogu: ["洛谷", "https://www.luogu.com.cn/problem/"],
@@ -300,7 +186,7 @@ function exercises(x) {
       const [title, base] = sites[site];
       const suffix = parts.join(site === "at" ? "/tasks/" : "/");
       const label = site === "cf" ? parts.join("") : parts.at(-1);
-      return `<a href="${base + suffix}" target="_blank" rel="noopener">${title} ${label} ↗</a>`;
+      return `<span>${boxes ? '<input type="checkbox" aria-label="完成 ' + label + '" data-solved="' + id + '" ' + (solved.has(id) ? "checked" : "") + ">" : ""}<a href="${base + suffix}" target="_blank" rel="noopener">${title} ${label} ↗</a></span>`;
     })
     .join("");
 }
@@ -313,7 +199,7 @@ function road(xs) {
       if (pendingOnly && !remaining.length) return "";
       return !a.length
         ? ""
-        : `<section class="stage"><h3>${stages[i - 1][0]} · ${a.filter((x) => done.has(x.id)).length}/${a.length}</h3><p>${stages[i - 1][1]}</p>${(pendingOnly ? remaining : a).map((x) => `<div class="row"><input type="checkbox" aria-label="掌握${x.title}" data-done="${x.id}" ${done.has(x.id) ? "checked" : ""}><div class="task"><a href="#${x.id}">${x.title}</a><div class="exercises">${exercises(x)}</div></div>${badge(x)}${favorite(x)}</div>`).join("")}</section>`;
+        : `<section class="stage"><h3>${stages[i - 1][0]} · ${a.filter((x) => done.has(x.id)).length}/${a.length}</h3><p>${stages[i - 1][1]}</p>${(pendingOnly ? remaining : a).map((x) => `<div class="row"><input type="checkbox" aria-label="掌握${x.title}" data-done="${x.id}" ${done.has(x.id) ? "checked" : ""}><div class="task"><a href="${urlFor(x)}">${x.title}</a><div class="exercises">${exercises(x)}</div></div>${badge(x)}${favorite(x)}</div>`).join("")}</section>`;
     })
     .join("");
 }
@@ -324,6 +210,39 @@ function training(xs) {
     outline() +
     (road(xs) || '<div class="empty">当前筛选范围内的模板已全部掌握。</div>')
   );
+}
+const home = $("#browse"),
+  reader = $("#reader");
+const urlFor = (x) => "#map/" + (catalog.indexOf(x) + 1);
+const fileName = (x) => x.id + ".hpp";
+let current = null,
+  backY = 0;
+$("#rating").innerHTML = bands
+  .map((name, i) => `<option value="${i}">${esc(name)}</option>`)
+  .join("");
+function listing(xs) {
+  const buckets =
+    tab === "templates" || input.value || $("#sort").value !== "default"
+      ? [
+          [
+            tab === "templates"
+              ? "模板库"
+              : input.value
+                ? "搜索结果"
+                : groups[group],
+            xs,
+          ],
+        ]
+      : Object.keys(groups)
+          .slice(1)
+          .map((k) => [groups[k], xs.filter((x) => x.category === k)]);
+  return buckets
+    .filter(([, a]) => a.length)
+    .map(
+      ([title, a]) =>
+        `<section class="bucket"><h2>${icon("core")} ${title} <small>${a.length}</small></h2><div class="panel">${a.map((x) => `<div class="entry"><a href="${urlFor(x)}">${done.has(x.id) ? icon("check", 15) : ""}${x.title}</a><code>${fileName(x)}</code><span class="complexity">${x.cost}</span>${badge(x)}${tab === "templates" ? `<button data-copy="${x.id}">${icon("copy", 15)}复制</button>` : favorite(x)}</div>`).join("")}</div></section>`,
+    )
+    .join("");
 }
 function render() {
   document
@@ -339,6 +258,7 @@ function render() {
           x.name,
           x.path,
           x.desc,
+          x.idea,
           x.note,
           x.example,
           x.problem,
@@ -353,19 +273,13 @@ function render() {
   );
   const byGroup = (x) => group === "all" || x.category === group,
     byLevel = (x) => !level || band(x) === level;
+  $("#rating").value = level;
   $("aside").innerHTML =
-    '<h3>算法专题</h3><div class="filters">' +
+    '<h3>目录</h3><div class="filters">' +
     Object.entries(groups)
       .map(
         ([k, v]) =>
-          `<button data-group="${k}" class="${group === k ? "active" : ""}">${icon(k, 17)}${v}<small>${pool.filter((x) => byLevel(x) && (k === "all" || x.category === k)).length}</small></button>`,
-      )
-      .join("") +
-    '</div><hr><h3 title="仅供训练参考，非官方难度">CF 参考评分</h3><div class="filters">' +
-    bands
-      .map(
-        (label, i) =>
-          `<button data-level="${i}" class="${level === i ? "active" : ""}">${esc(label)}<small>${pool.filter((x) => byGroup(x) && (!i || band(x) === i)).length}</small></button>`,
+          `<button data-group="${k}" class="${group === k ? "active" : ""}">${v}<small>${pool.filter((x) => byLevel(x) && (k === "all" || x.category === k)).length}</small></button>`,
       )
       .join("") +
     "</div>";
@@ -374,21 +288,12 @@ function render() {
     low: (a, b) => a.rating - b.rating,
     high: (a, b) => b.rating - a.rating,
     az: (a, b) => a.name.localeCompare(b.name),
-  }[$("select").value];
+  }[$("#sort").value];
   if (cmp) xs.sort(cmp);
-  const title =
-    tab === "saved"
-      ? "我的收藏"
-      : tab === "road"
-        ? "训练路线"
-        : input.value
-          ? "搜索结果"
-          : groups[group];
-  $(".sectionhead h2").innerHTML = title + "<small>" + xs.length + "</small>";
   $("#cards").innerHTML = xs.length
     ? tab === "road"
       ? training(xs)
-      : xs.map(card).join("")
+      : listing(xs)
     : `<section class="empty">${tab === "saved" && !saved.size ? "还没有收藏。点击模板右上角的书签即可保存。" : "没有匹配的模板，请调整筛选条件。"}<button data-reset>查看全部模板</button></section>`;
 }
 function highlight(code) {
@@ -398,38 +303,98 @@ function highlight(code) {
       `<span class="${s[0] == "/" ? "comment" : s[0] == '"' ? "str" : /^\d/.test(s) ? "num" : "kw"}">${s}</span>`,
   );
 }
-function show(x) {
-  const close = `<button data-close title="关闭">${icon("close", 21)}</button>`;
-  $("#detail").innerHTML = x
-    ? `<div class="heading"><h2>${x.title}</h2>${favorite(x)}<button class="primary" data-copy="${x.id}">${icon("copy", 16)}复制模板</button>${close}</div>
-  <div class="content"><div class="tagline">${badge(x)}<strong>${groups[x.category]}</strong><code>${x.cost}</code></div>
-  <p>${x.desc}${x.note}</p>
-  <div class="exercises">${exercises(x)}</div>
-  <div class="codebar">调用示例<div class="actions"><button data-run="${x.id}">复制完整程序</button><button data-example="${x.id}">${icon("copy", 15)}复制示例</button></div></div><pre>${highlight(x.example)}</pre>
-  <div class="codebar"><code>${x.path}</code><button data-download="${x.id}">下载 .hpp ↓</button></div>
-  <p>${x.id === "gomory_hu" ? "GraphKit · 内含 hitonanode 最大流 · MIT" : x.code.includes("hitonanode/cplib-cpp") ? "改编自 hitonanode/cplib-cpp · MIT" : "GraphKit · cp 命名空间"} · ${x.code.trim().split("\n").length} 行</p><pre>${highlight(x.code)}</pre></div>`
-    : `<div class="heading"><h2>使用指南</h2>${close}</div><div class="content"><h3>复制与提交</h3><p>将完整模板粘贴在 main 前，再把调用示例放进 main。使用 GNU C++20，顶点默认从 0 开始，区间左闭右开。每份模板都含依赖，同一份公共依赖会自动去重。第三方代码保留原接口和授权说明。</p><h3>Compro Snippet from File</h3><p>把 VS Code 扩展的 snippetDirectory 设为仓库中 snippets 的绝对路径，snippetExtensions 设为 ["hpp"]。重新打开编辑器后运行 Insert snippet。</p><h3>训练与搜索</h3><p>CF 评分为建议学习难度，并非官方题目评分。训练路线按阶段分组，勾选已掌握的算法。进度、主题和收藏只保存在当前浏览器。按 / 或 Ctrl / ⌘ + K 搜索，Esc 关闭详情。</p></div>`;
+function guide() {
+  $("#detail").innerHTML =
+    `<div class="heading"><h2>使用指南</h2><button data-close title="关闭">×</button></div><div class="content"><h3>复制与提交</h3><p>将完整模板粘贴在 main 前，再把调用示例放进 main。使用 GNU C++20，顶点默认从 0 开始，区间左闭右开。每份模板都含依赖，同一份公共依赖会自动去重。第三方代码保留原接口和授权说明。</p><h3>Compro Snippet from File</h3><p>把 VS Code 扩展的 snippetDirectory 设为仓库中 snippets 的绝对路径，snippetExtensions 设为 ["hpp"]。重新打开编辑器后运行 Insert snippet。</p><h3>训练与搜索</h3><p>CF 评分为建议学习难度，并非官方题目评分。训练路线按阶段分组，勾选已掌握的算法。进度、主题和收藏只保存在当前浏览器。按 / 或 Ctrl / ⌘ + K 搜索，Esc 关闭详情。</p></div>`;
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
 }
+function codePanel(x, source) {
+  $("#snippet").innerHTML =
+    `<div class="tabs"><button data-mode="sample" class="${source ? "" : "active"}">模板示例</button><button data-mode="source" class="${source ? "active" : ""}">${fileName(x)}</button></div>
+  <pre tabindex="0">${highlight(source ? x.code : x.example)}</pre>
+  <div class="actions"><button class="primary" data-copy="${x.id}">${icon("copy", 16)}复制完整模板</button><button data-run="${x.id}">复制可运行示例</button><button data-example="${x.id}">复制示例</button><button data-download="${x.id}">下载</button></div>
+  <small>可运行示例包含全部依赖及 main，使用 C++20。断言通过时无输出。</small>`;
+}
+function mastery(x) {
+  return `<button data-master aria-pressed="${done.has(x.id)}">${done.has(x.id) ? "✓ 已掌握" : "标记为已掌握"}</button>`;
+}
+function show(x) {
+  const section = catalog.filter((v) => v.category === x.category);
+  const index = section.indexOf(x);
+  const link = (item, prefix) =>
+    item ? `<a href="${urlFor(item)}">${prefix} ${item.title}</a>` : "";
+  const origin = x.code.includes("ei1333/library/")
+    ? "ei1333/library · Unlicense"
+    : x.code.includes("tko919/library/")
+      ? "tko919/library · CC0"
+      : x.code.includes("hitonanode/cplib-cpp")
+        ? "含 hitonanode/cplib-cpp · MIT"
+        : "CP Graph";
+  reader.innerHTML = `<div class="toc panel"><a class="back" href="#${tab}">← 返回${tab === "road" ? "训练题单" : tab === "saved" ? "我的收藏" : tab === "templates" ? "模板库" : "图论算法库"}</a><h3>${groups[x.category]}</h3><div>${section.map((v) => `<a class="${x === v ? "active" : ""}" href="${urlFor(v)}">${v.title}</a>`).join("")}</div></div>
+  <article class="paper panel"><div class="crumb"><a href="#library">图论算法库</a>　/　${groups[x.category]}</div>
+  <div class="row"><h1>${x.title}</h1>${favorite(x)}</div>
+  <div class="meta">${badge(x)} <span>${x.cost}</span> <a class="file" target="_blank" rel="noopener" href="https://github.com/darrenhp/cp_graph/blob/main/${x.path}">${fileName(x)} ↗</a></div>
+  <div class="actions">${mastery(x)}<button data-scroll="practice">相关练习 ↓</button><button data-scroll="snippet">代码示例 ↓</button><a href="https://oi-wiki.org/graph/" target="_blank" rel="noopener">OI Wiki ↗</a></div>
+  <p class="note">${x.desc}</p>
+  <h2>思路与推导</h2><p>${x.idea}</p>
+  <h2>适用条件与边界</h2><p>${x.note}</p>
+  <h2>建模与实现</h2><p>${x.tip}</p>
+  <hr><h2 id="practice">相关练习与拓展</h2><div class="exercises">${exercises(x, true)}</div>
+  <div class="origin">${x.name} · ${origin}</div>
+  <div class="row more">${link(section[index - 1], "←")}${link(section[index + 1], "下一篇 ·")}</div></article>
+  <section class="panel" id="snippet"></section>`;
+  codePanel(x, tab === "templates");
+  document.title = x.title + " · CP Graph";
+  const toc = $(".toc"),
+    active = $(".toc .active");
+  if (toc.scrollHeight > toc.clientHeight)
+    toc.scrollTop = Math.max(0, active.offsetTop - toc.clientHeight / 2);
+  $(".toc div").scrollLeft = Math.max(0, active.offsetLeft - 80);
+}
 function route() {
-  const key = location.hash.slice(1) || "library",
-    x = catalog.find((x) => x.id === key);
-  if (x || key === "guide") {
-    show(x);
+  const key = location.hash.slice(1) || "library";
+  const x = /^map\/\d+$/.test(key)
+    ? catalog[Number(key.slice(4)) - 1]
+    : catalog.find((v) => v.id === key);
+  if (key === "guide") {
+    guide();
     return;
   }
   if (dialog.open) dialog.close();
-  if (tab !== key) {
+  const wasReading = !!current;
+  if (x && !wasReading) backY = scrollY;
+  current = x || null;
+  document.body.classList.toggle("reading", !!x);
+  home.hidden = !!x;
+  reader.hidden = !x;
+  if (x) {
+    document
+      .querySelectorAll("nav a")
+      .forEach((a) => a.classList.toggle("active", a.hash === "#" + tab));
+    show(x);
+    window.scrollTo(0, 0);
+    return;
+  }
+  document.title = "CP Graph · 图论算法库";
+  const target = ["library", "road", "templates", "saved"].includes(key)
+    ? key
+    : "library";
+  const restore = wasReading && target === tab;
+  if (tab !== target) {
     group = "all";
     level = 0;
     input.value = "";
   }
-  tab = ["saved", "road"].includes(key) ? key : "library";
+  tab = target;
   render();
+  window.scrollTo(0, restore ? backY : 0);
 }
 function closeDetail() {
-  location.hash = tab;
+  if (dialog.open) {
+    dialog.close();
+    history.replaceState(null, "", current ? urlFor(current) : "#" + tab);
+  } else location.hash = tab;
 }
 dialog.oncancel = (e) => {
   e.preventDefault();
@@ -460,6 +425,7 @@ document.addEventListener("click", (e) => {
   }
   const a = e.target.closest("nav a,.brand");
   if (a) {
+    if (current) return;
     group = "all";
     level = 0;
     input.value = "";
@@ -476,18 +442,41 @@ document.addEventListener("click", (e) => {
     input.value = "";
     location.hash = "library";
   }
+  if (d.mode && current) {
+    codePanel(current, d.mode === "source");
+    return;
+  }
+  if ("master" in d && current) {
+    const id = current.id;
+    done.has(id) ? done.delete(id) : done.add(id);
+    write("done", [...done]);
+    btn.outerHTML = mastery(current);
+    return;
+  }
+  if (d.scroll) {
+    const target = $("#" + d.scroll);
+    if (d.scroll === "snippet") codePanel(current, false);
+    target.scrollIntoView({ block: "nearest" });
+    return;
+  }
   const filterScroll = Array.from(
     document.querySelectorAll(".filters"),
     (x) => x.scrollLeft,
   );
   if ("pending" in d) pendingOnly = !pendingOnly;
-  if (d.group) group = d.group;
+  if (d.group) {
+    group = d.group;
+    if ($("#layout").getBoundingClientRect().top < 0)
+      $("#layout").scrollIntoView();
+  }
   if (d.level) level = +d.level;
   if (d.save) {
     saved.has(d.save) ? saved.delete(d.save) : saved.add(d.save);
     write("saved", [...saved]);
-    if (dialog.open)
-      btn.outerHTML = favorite(catalog.find((x) => x.id === d.save));
+    if (current) {
+      btn.outerHTML = favorite(current);
+      return;
+    }
   }
   const x = catalog.find(
     (x) => x.id === (d.example || d.copy || d.download || d.run),
@@ -515,6 +504,13 @@ document.addEventListener("click", (e) => {
 });
 document.onchange = (e) => {
   if (e.target === input) return;
+  if (e.target.id === "rating") level = Number(e.target.value);
+  const id = e.target.dataset.solved;
+  if (id) {
+    e.target.checked ? solved.add(id) : solved.delete(id);
+    write("solved", [...solved]);
+    return;
+  }
   const key = e.target.dataset.done;
   if (key) {
     e.target.checked ? done.add(key) : done.delete(key);
@@ -525,13 +521,24 @@ document.onchange = (e) => {
 input.oninput = render;
 document.onkeydown = (e) => {
   if (dialog.open) return;
+  if (current && e.key === "Escape") {
+    closeDetail();
+    return;
+  }
   if (
     (e.key === "/" && document.activeElement !== input) ||
     ((e.ctrlKey || e.metaKey) && e.key === "k")
   ) {
     e.preventDefault();
-    input.focus();
-    input.select();
+    if (current) {
+      location.hash = "library";
+      window.addEventListener("hashchange", () => input.focus(), {
+        once: true,
+      });
+    } else {
+      input.focus();
+      input.select();
+    }
   }
 };
 render();

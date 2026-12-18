@@ -1,7 +1,11 @@
 #ifndef CPG_K_SHORTEST_WALK
 #define CPG_K_SHORTEST_WALK
-#include <bits/stdc++.h>
 #include <cassert>
+#include <climits>
+#include <functional>
+#include <queue>
+#include <utility>
+#include <vector>
 
 namespace cp {
 // Eppstein with persistent leftist heaps. Walks may repeat vertices and edges.

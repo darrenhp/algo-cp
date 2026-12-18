@@ -1,7 +1,9 @@
 #ifndef CPG_HLD
 #define CPG_HLD
-#include <bits/stdc++.h>
+#include <algorithm>
 #include <cassert>
+#include <utility>
+#include <vector>
 namespace cp {
 struct HLD {
     int n;
@@ -13,6 +15,7 @@ struct HLD {
         g[v].push_back(u);
     }
     void work(int r = 0) {
+        assert(r >= 0 && r < n);
         par.assign(n, -2);
         heavy.assign(n, -1);
         sz.assign(n, 1);
@@ -22,8 +25,11 @@ struct HLD {
         for (int i = 0; i < (int)a.size(); i++) {
             int u = a[i];
             for (int v : g[u])
-                if (par[v] == -2)
-                    par[v] = u, dep[v] = dep[u] + 1, a.push_back(v);
+                if (par[v] == -2) {
+                    par[v] = u;
+                    dep[v] = dep[u] + 1;
+                    a.push_back(v);
+                }
         }
         assert((int)a.size() == n);
         for (int i = n - 1; i > 0; i--) {
@@ -115,9 +121,17 @@ struct TreeSum : HLD {
     std::vector<W> b, c;
     bool edges;
     explicit TreeSum(int n, bool edges = false) : HLD(n), b(n + 1), c(n + 1), edges(edges) {}
+    // Rebuilding changes the DFS numbering. Reset both Fenwick trees.
+    void work(int root = 0) {
+        HLD::work(root);
+        b.assign(n + 1, 0);
+        c.assign(n + 1, 0);
+    }
     void delta(int p, W x) {
-        for (int i = p + 1; i <= n; i += i & -i)
-            b[i] += x, c[i] += x * p;
+        for (int i = p + 1; i <= n; i += i & -i) {
+            b[i] += x;
+            c[i] += x * p;
+        }
     }
     W pref(int p) const {
         W s = 0;

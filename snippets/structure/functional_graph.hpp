@@ -1,7 +1,7 @@
 #ifndef CPG_FUNCTIONAL_GRAPH
 #define CPG_FUNCTIONAL_GRAPH
-#include <bits/stdc++.h>
 #include <cassert>
+#include <vector>
 namespace cp {
 // Directed graph with exactly one outgoing edge per vertex.
 struct FunctionalGraph {

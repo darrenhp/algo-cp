@@ -1,7 +1,8 @@
 #ifndef CPG_LINK_CUT
 #define CPG_LINK_CUT
-#include <bits/stdc++.h>
 #include <cassert>
+#include <utility>
+#include <vector>
 namespace cp {
 // Dynamic forest, 0-based vertices. Point assignment and path sums.
 struct LinkCut {

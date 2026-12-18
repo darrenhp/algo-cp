@@ -1,7 +1,11 @@
 #ifndef CPG_GLOBAL_CUT
 #define CPG_GLOBAL_CUT
-#include <bits/stdc++.h>
+#include <algorithm>
 #include <cassert>
+#include <climits>
+#include <numeric>
+#include <utility>
+#include <vector>
 namespace cp {
 struct GlobalCut {
     using W = long long;

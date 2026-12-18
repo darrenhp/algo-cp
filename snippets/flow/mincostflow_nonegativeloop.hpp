@@ -1,6 +1,7 @@
 #ifndef CPG_FLOW_MINCOSTFLOW_NONEGATIVELOOP_HPP
 #define CPG_FLOW_MINCOSTFLOW_NONEGATIVELOOP_HPP
 // hitonanode/cplib-cpp/flow/mincostflow_nonegativeloop.hpp
+#include <algorithm>
 #include <cassert>
 #include <limits>
 #include <queue>
@@ -19,16 +20,22 @@ struct MinCostFlow {
         std::vector<E> elist;
         explicit csr(int n, const std::vector<std::pair<int, E>> &edges)
             : start(n + 1), elist(edges.size()) {
-            for (auto e : edges) { start[e.first + 1]++; }
-            for (int i = 1; i <= n; i++) { start[i] += start[i - 1]; }
+            for (auto e : edges) {
+                start[e.first + 1]++;
+            }
+            for (int i = 1; i <= n; i++) {
+                start[i] += start[i - 1];
+            }
             auto counter = start;
-            for (auto e : edges) { elist[counter[e.first]++] = e.second; }
+            for (auto e : edges) {
+                elist[counter[e.first]++] = e.second;
+            }
         }
     };
 
-public:
-    MinCostFlow() {}
-    explicit MinCostFlow(int n) : is_dual_infeasible(false), _n(n) {
+  public:
+    MinCostFlow() : MinCostFlow(0) {}
+    explicit MinCostFlow(int n) : _n(n) {
         static_assert(std::numeric_limits<Cap>::max() > 0, "max() must be greater than 0");
     }
 
@@ -36,7 +43,6 @@ public:
         assert(0 <= from && from < _n);
         assert(0 <= to && to < _n);
         assert(0 <= cap);
-        if (cost < 0) is_dual_infeasible = true;
         int m = int(_edges.size());
         _edges.push_back({from, to, cap, 0, cost});
         return m;
@@ -102,8 +108,7 @@ public:
         return result;
     }
 
-private:
-    bool is_dual_infeasible;
+  private:
     int _n;
     std::vector<edge> _edges;
 
@@ -121,7 +126,9 @@ private:
 
         // dual_dist[i] = (dual[i], dist[i])
         std::vector<std::pair<Cost, Cost>> dual_dist(_n);
-        if (is_dual_infeasible) {
+        // A previous flow() may have enabled negative-cost reverse edges.
+        if (std::any_of(g.elist.begin(), g.elist.end(),
+                        [](const auto &e) { return e.cap > 0 && e.cost < 0; })) {
             auto check_dag = [&]() {
                 std::vector<int> deg_in(_n);
                 for (int v = 0; v < _n; v++) {
@@ -132,16 +139,20 @@ private:
                 std::vector<int> st;
                 st.reserve(_n);
                 for (int i = 0; i < _n; i++) {
-                    if (!deg_in[i]) st.push_back(i);
+                    if (!deg_in[i])
+                        st.push_back(i);
                 }
                 for (int n = 0; n < _n; n++) {
-                    if (int(st.size()) == n) return false; // Not DAG
+                    if (int(st.size()) == n)
+                        return false; // Not DAG
                     int now = st[n];
                     for (int i = g.start[now]; i < g.start[now + 1]; i++) {
                         const auto &e = g.elist[i];
-                        if (!e.cap) continue;
+                        if (!e.cap)
+                            continue;
                         deg_in[e.to]--;
-                        if (deg_in[e.to] == 0) st.push_back(e.to);
+                        if (deg_in[e.to] == 0)
+                            st.push_back(e.to);
                         if (dual_dist[e.to].first >= dual_dist[now].first + e.cost)
                             dual_dist[e.to].first = dual_dist[now].first + e.cost;
                     }
@@ -151,13 +162,15 @@ private:
             if (!check_dag) {
                 // Retain the fast DAG path. Otherwise initialize from a virtual
                 // source with zero-cost arcs to all vertices.
-                for (auto &d : dual_dist) d.first = 0;
+                for (auto &d : dual_dist)
+                    d.first = 0;
                 for (int pass = 0; pass < _n; ++pass) {
                     bool changed = false;
                     for (int u = 0; u < _n; ++u) {
                         for (int i = g.start[u]; i < g.start[u + 1]; ++i) {
                             const auto &e = g.elist[i];
-                            if (!e.cap) continue;
+                            if (!e.cap)
+                                continue;
                             Cost cand = dual_dist[u].first + e.cost;
                             if (cand < dual_dist[e.to].first) {
                                 dual_dist[e.to].first = cand;
@@ -165,13 +178,15 @@ private:
                             }
                         }
                     }
-                    if (!changed) break;
-                    if (pass == _n - 1) throw std::domain_error("negative cost cycle");
+                    if (!changed)
+                        break;
+                    if (pass == _n - 1)
+                        throw std::domain_error("negative cost cycle");
                 }
             }
             auto dt = dual_dist[t].first;
-            for (int v = 0; v < _n; v++) dual_dist[v].first -= dt;
-            is_dual_infeasible = false;
+            for (int v = 0; v < _n; v++)
+                dual_dist[v].first -= dt;
         }
         std::vector<int> prev_e(_n);
         std::vector<bool> vis(_n);
@@ -210,16 +225,19 @@ private:
                     que.pop_back();
                     heap_r--;
                 }
-                if (vis[v]) continue;
+                if (vis[v])
+                    continue;
                 vis[v] = true;
-                if (v == t) break;
+                if (v == t)
+                    break;
                 // dist[v] = shortest(s, v) + dual[s] - dual[v]
                 // dist[v] >= 0 (all reduced cost are positive)
                 // dist[v] <= (n-1)C
                 Cost dual_v = dual_dist[v].first, dist_v = dual_dist[v].second;
                 for (int i = g.start[v]; i < g.start[v + 1]; i++) {
                     auto e = g.elist[i];
-                    if (!e.cap) continue;
+                    if (!e.cap)
+                        continue;
                     // |-dual[e.to] + dual[v]| <= (n-1)C
                     // cost <= C - -(n-1)C + 0 = nC
                     Cost cost = e.cost - dual_dist[e.to].first + dual_v;
@@ -235,10 +253,13 @@ private:
                     }
                 }
             }
-            if (!vis[t]) { return false; }
+            if (!vis[t]) {
+                return false;
+            }
 
             for (int v = 0; v < _n; v++) {
-                if (!vis[v]) continue;
+                if (!vis[v])
+                    continue;
                 // dual[v] = dual[v] - dist[t] + dist[v]
                 //         = dual[v] - (shortest(s, t) + dual[s] - dual[t]) +
                 //         (shortest(s, v) + dual[s] - dual[v]) = - shortest(s,
@@ -253,7 +274,8 @@ private:
         bool first_aug = true;
         std::vector<std::pair<Cap, Cost>> result = {{Cap(0), Cost(0)}};
         while (flow < flow_limit) {
-            if (!dual_ref()) break;
+            if (!dual_ref())
+                break;
             Cap c = flow_limit - flow;
             for (int v = t; v != s; v = g.elist[prev_e[v]].to) {
                 c = std::min(c, g.elist[g.elist[prev_e[v]].rev].cap);
@@ -266,7 +288,9 @@ private:
             Cost d = -dual_dist[s].first;
             flow += c;
             cost += c * d;
-            if (!first_aug && prev_cost_per_flow == d) { result.pop_back(); }
+            if (!first_aug && prev_cost_per_flow == d) {
+                result.pop_back();
+            }
             result.push_back({flow, cost});
             prev_cost_per_flow = d;
             first_aug = false;

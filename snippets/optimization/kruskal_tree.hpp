@@ -1,7 +1,11 @@
 #ifndef CPG_KRUSKAL_TREE
 #define CPG_KRUSKAL_TREE
+#include <algorithm>
 #include <cassert>
-#include <bits/stdc++.h>
+#include <climits>
+#include <numeric>
+#include <tuple>
+#include <vector>
 namespace cp {
 struct KruskalTree {
     using W = long long;

@@ -1,7 +1,14 @@
 #ifndef CPG_GRAPH
 #define CPG_GRAPH
-#include <bits/stdc++.h>
+#include <algorithm>
 #include <cassert>
+#include <climits>
+#include <deque>
+#include <functional>
+#include <numeric>
+#include <queue>
+#include <utility>
+#include <vector>
 namespace cp {
 // 0-based. add = undirected, arc = directed. Both return the original edge id.
 struct Graph {
@@ -21,6 +28,7 @@ struct Graph {
     explicit Graph(int n) : n(n), adj(n) {}
     const auto &operator[](int u) const { return adj[u]; }
     int arc(int u, int v, W w = 1) {
+        assert(0 <= u && u < n && 0 <= v && v < n);
         int i = edges.size();
         edges.push_back({u, v, w});
         adj[u].push_back({v, i, w});
@@ -35,6 +43,16 @@ struct Graph {
         std::vector<W> dist;
         std::vector<int> par, pe;
         explicit Paths(int n) : dist(n, INF), par(n, -1), pe(n, -1) {}
+        bool reachable(int v) const { return dist[v] != INF; }
+        std::vector<int> edge_path(int v) const {
+            std::vector<int> ids;
+            while (pe[v] != -1) {
+                ids.push_back(pe[v]);
+                v = par[v];
+            }
+            std::reverse(ids.begin(), ids.end());
+            return ids;
+        }
         std::vector<int> path(int v) const {
             std::vector<int> a;
             if (dist[v] != INF)
@@ -44,11 +62,16 @@ struct Graph {
             return a;
         }
     };
+    // bfs ignores edge weights. bfs01 requires weights in {0,1}.
+    Paths bfs01(const std::vector<int> &sources) const { return bfs(sources, true); }
     Paths bfs(const std::vector<int> &sources, bool binary = false) const {
         Paths p(n);
         std::deque<int> q;
         for (int s : sources)
-            p.dist[s] = 0, q.push_back(s);
+            if (p.dist[s] == INF) {
+                p.dist[s] = 0;
+                q.push_back(s);
+            }
         std::vector<bool> done(n);
         while (!q.empty()) {
             int u = q.front();
@@ -80,8 +103,10 @@ struct Graph {
         using P = std::pair<W, int>;
         std::priority_queue<P, std::vector<P>, std::greater<P>> q;
         for (int s : sources)
-            if (p.dist[s])
-                p.dist[s] = 0, q.emplace(0, s);
+            if (p.dist[s] == INF) {
+                p.dist[s] = 0;
+                q.emplace(0, s);
+            }
         while (!q.empty()) {
             auto [d, u] = q.top();
             q.pop();
