@@ -3,17 +3,19 @@ import { ADVANCED_CHAPTERS } from "./chapters-advanced.js";
 import { EXTENDED_CHAPTERS } from "./chapters-extended.js";
 import { COMPLETE_CHAPTERS } from "./chapters-complete.js";
 import { ULTIMATE_CHAPTERS } from "./chapters-ultimate.js";
+import { OMNIBUS_CHAPTERS } from "./chapters-omnibus.js";
 import { initLabs } from "./lab-interactive.js";
 import { initProblemMatrix } from "./lab-play-problems.js";
 import { highlightCpp, escapeHtml } from "./utils.js";
 
-// Order chapters cleanly: 00-08, then 09-12 (extended), then 13-17 (complete), 18-20 (ultimate), 21 (interactive-lab), 22 (problem-index), 23 (cpp-library)
+// Order chapters cleanly: 00-08, 09-12, 13-17, 18-20, 21-23 (omnibus), 24 (interactive-lab), 25 (problem-index), 26 (cpp-library)
 const CHAPTERS = [
   ...ICG_CHAPTERS,
   ...ADVANCED_CHAPTERS.filter((c) => c.id !== "interactive-lab" && c.id !== "cpp-library"),
   ...EXTENDED_CHAPTERS,
   ...COMPLETE_CHAPTERS,
   ...ULTIMATE_CHAPTERS.filter((c) => c.id !== "problem-index"),
+  ...OMNIBUS_CHAPTERS,
   ...ADVANCED_CHAPTERS.filter((c) => c.id === "interactive-lab"),
   ...ULTIMATE_CHAPTERS.filter((c) => c.id === "problem-index"),
   ...ADVANCED_CHAPTERS.filter((c) => c.id === "cpp-library")

@@ -108,8 +108,18 @@ export const ICG_CHAPTERS = [
           <a class="card-action" href="#sequence-lemke-everett">进入终极 DLC →</a>
         </article>
         <article class="topic-card">
-          <h3>20 · 22 · 23. DP 套博弈 · 57+ 真题矩阵 · C++20 模板库</h3>
-          <p>博弈状态自动机、Maker–Breaker 势能、线段树 Nim、Alpha–Beta/Zobrist 搜索，以及 57+ 真题交互过滤与全套 24 个头文件下载。</p>
+          <h3>20 · 21. DP 套博弈 · 万级树 Hackenbush · 超限括号串</h3>
+          <p>博弈状态自动机、Maker–Breaker 势能、<code>DyadicSparseVal</code> 万级蓝红树归并、<code>u(v)w</code> 三阶超限值、Cutcake 与纸带双格 Col。</p>
+          <a class="card-action" href="#du-surreal-trees-cutcake">进入 21 章扩展 →</a>
+        </article>
+        <article class="topic-card">
+          <h3>22–23. 决斗 / 相关均衡 / 谎言 / 多警察追逃收官</h3>
+          <p>Ferguson 有声静默决斗、Blotto、CE 相关均衡、议价与 Penney 领数；补图 DAG 线性 SG、CF1149E、GDOI2022、Spencer 谎言二分与 k-Cops。</p>
+          <a class="card-action" href="#cp-omnibus-complement-ulam">进入 Omnibus 终章 →</a>
+        </article>
+        <article class="topic-card">
+          <h3>24 · 25 · 26. 6 大交互沙盒 · 76+ 真题 · 26 头文件库</h3>
+          <p>六个在浏览器可对弈/验算的实验室、支持 4 平台联动过滤的 76 题矩阵总表，以及全部 26 个 C++20 模板文件与 zip 下载。</p>
           <a class="card-action" href="#problem-index">浏览真题与模板 →</a>
         </article>
       </div>
@@ -194,6 +204,21 @@ export const ICG_CHAPTERS = [
             <td>DP 套博弈计数、Maker–Breaker 势能、动态区间 Nim 与深度搜索</td>
             <td>博弈 DFA + 矩阵快速幂、Erdős–Selfridge 势能、<code>SegTreeNim</code>、Pass Nim、Alpha–Beta</td>
             <td><code>cp_ultimate_ext.hpp</code></td>
+          </tr>
+          <tr>
+            <td>$10^5$ 树上红蓝 Hackenbush、$u(v)w$ 超限括号串、Cutcake 与纸带 Col</td>
+            <td><code>DyadicSparseVal</code> 惰性平移、三阶 $(\\omega,c,1/\\omega)$ 精算、<code>O(1)</code> Cutcake、周期降阶</td>
+            <td><code>surreal_tree_duels_bargaining.hpp</code></td>
+          </tr>
+          <tr>
+            <td>Timing 决斗、Blotto、相关均衡、议价、ESS、投票 DP、Richman 与 Penney</td>
+            <td>有声/静默阈值、两阶段 Simplex CE、Nash/Rubinstein、Cholesky ESS、Conway 领数</td>
+            <td><code>surreal_tree_duels_bargaining.hpp</code></td>
+          </tr>
+          <tr>
+            <td>补图 DAG、层级 XOR、$\\mathbb{F}_{2^{64}}$ 行列式、Spencer 谎言二分与多警察追逃</td>
+            <td><code>ComplementDAGSG</code> $O(N+M)$、<code>CF1149E</code>、<code>GDOI2022</code>、<code>UlamLiarSearcher</code>、<code>k-Cops</code></td>
+            <td><code>cp_omnibus_algebra_search.hpp</code></td>
           </tr>
         </tbody>
       </table>

@@ -574,7 +574,7 @@ inline double solve_zero_sum_matrix_game(const std::vector<std::vector<double>> 
 
   {
     id: "interactive-lab",
-    num: "21",
+    num: "24",
     title: "交互式博弈论实验室",
     badge: "可视化沙盒",
     summary: "六个可直接在浏览器运行的高阶交互实验室：猫鼠追逐自动逆推模拟器、Nimber F_{2^64} 计算器、超现实数 & Hackenbush 交互树、SG 周期 & Moore Nim_k 验证器、双矩阵 Nash & Shapley Core 计算器，以及人机最优 AI 对弈沙盒（Lab 6）。",
@@ -753,15 +753,15 @@ inline double solve_zero_sum_matrix_game(const std::vector<std::vector<double>> 
 
   {
     id: "cpp-library",
-    num: "23",
+    num: "26",
     title: "C++20 模板库总览（ACL / hitonanode 风格）",
     badge: "完整可编译库",
-    summary: "本仓库 cpp/ 目录下全部 24 个经 clang++ -std=c++20 -Wall -Wextra -Werror 编译并通过单元测试的博弈论头文件索引。",
+    summary: "本仓库 cpp/ 目录下全部 26 个经 clang++ -std=c++20 -Wall -Wextra -Werror 编译并通过单元测试的博弈论头文件索引。",
     keywords: ["C++20", "ACL", "hitonanode", "maspypy", "头文件", "模板", "编译验证"],
     html: () => `
       <div class="chapter-meta">
         <span class="badge level-adv">已通过 clang++ -std=c++20 -Werror 实测</span>
-        <span class="badge">目录：<code>/cpp/</code> · 共 24 头文件 + 测试</span>
+        <span class="badge">目录：<code>/cpp/</code> · 共 26 头文件 + 测试</span>
       </div>
       <h1 id="main-heading" tabindex="-1">ACL / hitonanode 风格 C++20 博弈论模板库</h1>
       <p>
@@ -770,12 +770,12 @@ inline double solve_zero_sum_matrix_game(const std::vector<std::vector<double>> 
       <div class="download-banner">
         <div>
           <strong>完整源码压缩包下载</strong>
-          <p style="color:var(--text-secondary)">包含全部 24 个 C++20 头文件与 <code>test_all.cpp</code> 单元测试（<code>cp_game_cpp.zip</code>）</p>
+          <p style="color:var(--text-secondary)">包含全部 26 个 C++20 头文件与 <code>test_all.cpp</code> 单元测试（<code>cp_game_cpp.zip</code>）</p>
         </div>
         <a class="btn primary" href="./assets/cp_game_cpp.zip" download="cp_game_cpp.zip">⬇ 打包下载全部 C++20 代码 (.zip)</a>
       </div>
       <table>
-        <caption>表 14.1：仓库头文件与核心复杂度清单（点击文件名弹窗查看源码）</caption>
+        <caption>表 26.1：仓库头文件与核心复杂度清单（点击文件名弹窗查看源码）</caption>
         <thead>
           <tr>
             <th scope="col">头文件 / 源码（点击弹窗）</th>
@@ -905,8 +905,18 @@ inline double solve_zero_sum_matrix_game(const std::vector<std::vector<double>> 
             <td>$O(|Q|^3 \\log N)$ / $O(\\log N)$</td>
           </tr>
           <tr>
+            <td><button type="button" class="code-modal-trigger" data-cpp="cpp/surreal_tree_duels_bargaining.hpp">cpp/surreal_tree_duels_bargaining.hpp</button></td>
+            <td>$O(N\\log^2 N)$ 稀疏红蓝树 Hackenbush、<code>u(v)w</code> 超限括号串、Cutcake/纸带 Col、Ferguson 决斗/Blotto/相关均衡 CE/议价/ESS/投票 DP、TTC 与 Richman/Penney/Soldiers</td>
+            <td>$O(N \\log^2 N)$ / LP / DP</td>
+          </tr>
+          <tr>
+            <td><button type="button" class="code-modal-trigger" data-cpp="cpp/cp_omnibus_algebra_search.hpp">cpp/cp_omnibus_algebra_search.hpp</button></td>
+            <td>$\\mathbb{F}_{2^{64}}$ Nimber 行列式（GDOI2022）、补图 DAG $O(N+M)$+区间 mex（NC 15916）、<code>CF1149E</code> 层异或、<code>AGC017D</code> 全根、<code>HDU 6173</code>、<code>CF1527B2</code>、Spencer 谎言二分与 $k$-Cops</td>
+            <td>$O(N+M)$ / $O(N^3)$ / BFS</td>
+          </tr>
+          <tr>
             <td><button type="button" class="code-modal-trigger" data-cpp="cpp/test_all.cpp">cpp/test_all.cpp</button></td>
-            <td>全部 24 个头文件的单元测试套件（已过 <code>-Werror</code> 与随机对拍）</td>
+            <td>全部 26 个头文件的单元测试套件（已过 <code>-Werror</code> 与随机对拍）</td>
             <td>本地实测套件</td>
           </tr>
         </tbody>

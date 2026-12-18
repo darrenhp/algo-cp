@@ -1099,5 +1099,127 @@ export const DIAGRAMS = {
     <text x="510" y="156" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--win)">通用对抗引擎：Alpha-Beta + Zobrist TT</text>
     <text x="510" y="176" text-anchor="middle" font-size="9.8" fill="var(--text-primary)">64-bit Zobrist 哈希 + EXACT / LOWER / UPPER 截断</text>
     <text x="510" y="194" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">叠加迭代加深（IDDFS）秒级逼近极大极小最优解</text>
-  `, "图 20.1：左为 DP of Games 博弈值状态计数框架；右为 Erdős–Selfridge 在线构造势能与置换表 Alpha-Beta", "DP of Games 与势能 Alpha-Beta 图解")
+  `, "图 20.1：左为 DP of Games 博弈值状态计数框架；右为 Erdős–Selfridge 在线构造势能与置换表 Alpha-Beta", "DP of Games 与势能 Alpha-Beta 图解"),
+
+  // 21: Sparse Blue-Red Tree Hackenbush & Ordinal Bracketed String + Cutcake
+  treeHackenbushAndOrdinal: () => wrapFigure(`
+    <!-- Left: O(N log^2 N) Sparse Dyadic Tree Hackenbush -->
+    <text x="165" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">O(N log² N) 蓝红树上超现实数归并</text>
+    <line x1="65" y1="212" x2="265" y2="212" stroke="var(--text-secondary)" stroke-width="3"/>
+    <line x1="165" y1="212" x2="165" y2="160" stroke="var(--accent)" stroke-width="3.2"/>
+    <line x1="165" y1="160" x2="110" y2="110" stroke="var(--lose)" stroke-width="3"/>
+    <line x1="165" y1="160" x2="220" y2="110" stroke="var(--accent)" stroke-width="3"/>
+    <line x1="110" y1="110" x2="110" y2="62" stroke="var(--accent)" stroke-width="2.6"/>
+    <circle cx="165" cy="160" r="5" fill="var(--text-primary)"/>
+    <circle cx="110" cy="110" r="5" fill="var(--text-primary)"/>
+    <circle cx="220" cy="110" r="5" fill="var(--text-primary)"/>
+    <circle cx="110" cy="62" r="5" fill="var(--text-primary)"/>
+    <text x="110" y="48" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent)">+1</text>
+    <text x="72" y="138" text-anchor="middle" font-size="10" font-weight="700" fill="var(--lose)">f_R(+1)=-1/2</text>
+    <text x="230" y="138" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent)">+1</text>
+    <rect x="34" y="166" width="114" height="36" rx="5" fill="var(--accent-soft)" stroke="var(--accent)"/>
+    <text x="91" y="181" text-anchor="middle" font-size="9.2" font-weight="700" fill="var(--accent)">offset 惰性平移 O(1)</text>
+    <text x="91" y="195" text-anchor="middle" font-size="8.8" fill="var(--text-secondary)">pos/neg 启发式进位</text>
+    <text x="165" y="232" text-anchor="middle" font-size="10" font-weight="700" fill="var(--win)">总和 +1/2 ⇒ offset-=k 零高精度溢出</text>
+
+    <line x1="340" y1="15" x2="340" y2="235" stroke="var(--border-subtle)" stroke-width="1.2"/>
+
+    <!-- Right: u(v)w Ordinal Hierarchy + Cutcake / Strip Col -->
+    <text x="510" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">超限括号串 u(v)w 与不平等分治</text>
+    <rect x="364" y="40" width="292" height="54" rx="6" fill="var(--win-bg)" stroke="var(--win)"/>
+    <text x="510" y="59" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--win)">三阶字典序：ω 系数 ≻ 有理常项 ≻ (1/ω) 后缀</text>
+    <text x="510" y="79" text-anchor="middle" font-size="9.6" fill="var(--text-primary)">全同前缀 uv^∞ → ±ω + tail(w)；否则等比求精确 BigFrac</text>
+
+    <rect x="364" y="106" width="292" height="54" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/>
+    <text x="510" y="125" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--accent)">Cutcake O(1)：k = ⌊log₂ min(h,w)⌋</text>
+    <text x="510" y="145" text-anchor="middle" font-size="9.6" fill="var(--text-primary)">h ≤ w → -(⌊w/2^k⌋-1)；h &gt; w → +(⌊h/2^k⌋-1)</text>
+
+    <rect x="364" y="172" width="292" height="56" rx="6" fill="var(--draw-bg)" stroke="var(--draw)"/>
+    <text x="510" y="191" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--draw)">纸带双格 Col (Du 2018 P17)</text>
+    <text x="510" y="211" text-anchor="middle" font-size="9.5" fill="var(--text-primary)">R5R = {R3L+L0R, R2L+L1R | R1R+R2R} = {*,0|1} = +1/2</text>
+  `, "图 21.1：左为支持 N=10⁵ 的稀疏 dyadic 惰性平移归并树；右为超限括号 Hackenbush 三阶序、Cutcake 与纸带双格 Col", "树上超现实数与超限 Hackenbush 图解"),
+
+  // 22: Ferguson Duels, Correlated Equilibrium, Bargaining & Penney's Ante
+  duelsCorrelatedVotingLayer: () => wrapFigure(`
+    <!-- Left: Ferguson Noisy/Silent Duel & Correlated Equilibrium -->
+    <text x="165" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">Timing Duel 决斗阈值与相关均衡 CE</text>
+    <!-- Duel plot -->
+    <line x1="48" y1="126" x2="178" y2="126" stroke="var(--text-secondary)" stroke-width="1.5"/>
+    <line x1="48" y1="126" x2="48" y2="46" stroke="var(--text-secondary)" stroke-width="1.5"/>
+    <path d="M 48 126 Q 92 86 174 50" fill="none" stroke="var(--accent)" stroke-width="2.4"/>
+    <path d="M 48 126 Q 118 118 174 50" fill="none" stroke="var(--lose)" stroke-width="2.4"/>
+    <circle cx="122" cy="86" r="4" fill="var(--win)"/>
+    <line x1="122" y1="86" x2="122" y2="126" stroke="var(--win)" stroke-dasharray="3,3" stroke-width="1.4"/>
+    <text x="113" y="141" text-anchor="middle" font-size="9.2" font-weight="700" fill="var(--win)">p₁(t*)+p₂(t*)=1</text>
+    <text x="113" y="42" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">有声决斗最优开枪 t*</text>
+
+    <!-- CE vs Nash box -->
+    <rect x="192" y="44" width="132" height="92" rx="6" fill="var(--win-bg)" stroke="var(--win)"/>
+    <text x="258" y="63" text-anchor="middle" font-size="10.2" font-weight="700" fill="var(--win)">相关均衡 LP</text>
+    <text x="258" y="82" text-anchor="middle" font-size="9.2" fill="var(--text-primary)">Chicken CE 收益</text>
+    <text x="258" y="99" text-anchor="middle" font-size="9.8" font-weight="700" fill="var(--win)">5.25 + 5.25 = 10.5</text>
+    <text x="258" y="118" text-anchor="middle" font-size="8.8" fill="var(--text-secondary)">优于混合 Nash 9.33</text>
+
+    <!-- Bargaining & Power bottom left -->
+    <rect x="34" y="152" width="290" height="74" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/>
+    <text x="179" y="171" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--accent)">议价解 &amp; 演化稳定 &amp; 匹配</text>
+    <text x="179" y="191" text-anchor="middle" font-size="9.4" fill="var(--text-primary)">Nash: max (u₁-d₁)^α (u₂-d₂)^(1-α) · Rubinstein: (1-δ₂)/(1-δ₁δ₂)</text>
+    <text x="179" y="210" text-anchor="middle" font-size="9.4" fill="var(--text-secondary)">ESS 切空间负定 Cholesky · Shapley–Shubik DP · TTC Core</text>
+
+    <line x1="340" y1="15" x2="340" y2="235" stroke="var(--border-subtle)" stroke-width="1.2"/>
+
+    <!-- Right: Winning Ways Penney's Ante Cycle, Richman & Conway Soldiers -->
+    <text x="510" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">Penney 非传递硬币环、Richman 与士兵上界</text>
+    <!-- Non-transitive 4-cycle -->
+    <rect x="374" y="48" width="84" height="32" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/>
+    <text x="416" y="68" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--accent)">HHT</text>
+    <rect x="562" y="48" width="84" height="32" rx="6" fill="var(--win-bg)" stroke="var(--win)"/>
+    <text x="604" y="68" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--win)">THH (3/4)</text>
+    <rect x="562" y="108" width="84" height="32" rx="6" fill="var(--draw-bg)" stroke="var(--draw)"/>
+    <text x="604" y="128" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--draw)">TTH (2/3)</text>
+    <rect x="374" y="108" width="84" height="32" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/>
+    <text x="416" y="128" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--accent)">HTT (3/4)</text>
+    <line x1="560" y1="64" x2="462" y2="64" stroke="var(--win)" stroke-width="1.8" marker-end="url(#arrow-win)"/>
+    <line x1="604" y1="106" x2="604" y2="84" stroke="var(--win)" stroke-width="1.8" marker-end="url(#arrow-win)"/>
+    <line x1="460" y1="124" x2="558" y2="124" stroke="var(--win)" stroke-width="1.8" marker-end="url(#arrow-win)"/>
+    <line x1="416" y1="82" x2="416" y2="104" stroke="var(--win)" stroke-width="1.8" marker-end="url(#arrow-win)"/>
+    <text x="510" y="98" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text-secondary)">Conway 领数非传递反制</text>
+
+    <rect x="364" y="156" width="292" height="70" rx="6" fill="var(--win-bg)" stroke="var(--win)"/>
+    <text x="510" y="175" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--win)">Richman 竞价 R(u)=(min_L + max_R)/2</text>
+    <text x="510" y="194" text-anchor="middle" font-size="9.4" fill="var(--text-primary)">Conway's Soldiers：黄金比势能 ∑ φ^(-d) ≤ 1 证明 y=5 不可达</text>
+    <text x="510" y="212" text-anchor="middle" font-size="9.2" fill="var(--text-secondary)">总预算 1 竞拍走步权，严格介于纯随机与组合博弈之间</text>
+  `, "图 22.1：左为 Ferguson 有声/静默决斗阈值、相关均衡 LP 与议价/ESS；右为 Penney 非传递硬币环、Richman 竞价与黄金比势能", "Ferguson 博弈论与 Winning Ways 经典图解"),
+
+  // 23: Omnibus Algorithms — Complement DAG, CF1149E, HDU6173, Ulam Liar, k-Cops
+  omnibusComplementUlamCops: () => wrapFigure(`
+    <!-- Left: NC 15916 Complement DAG & CF1149E Layer-XOR -->
+    <text x="165" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">补图 DAG · 层级异或 · Nimber 矩阵</text>
+    <rect x="32" y="40" width="276" height="54" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/>
+    <text x="170" y="59" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--accent)">NC 15916 补图 DAG：O(N+M) global_mex</text>
+    <text x="170" y="79" text-anchor="middle" font-size="9.4" fill="var(--text-primary)">只需对比 global_mex 与禁边集 bad[g]==total[g]</text>
+
+    <rect x="32" y="106" width="276" height="54" rx="6" fill="var(--win-bg)" stroke="var(--win)"/>
+    <text x="170" y="125" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--win)">CF1149E：按 color(u)=mex 分层求 X_c</text>
+    <text x="170" y="145" text-anchor="middle" font-size="9.4" fill="var(--text-primary)">挑最高非零层最高位点下降并顺带异或修平后继</text>
+
+    <rect x="32" y="172" width="276" height="56" rx="6" fill="var(--draw-bg)" stroke="var(--draw)"/>
+    <text x="170" y="191" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--draw)">HDU 6173 / GDOI2022 / AGC017D</text>
+    <text x="170" y="211" text-anchor="middle" font-size="9.4" fill="var(--text-primary)">lowbit⊗lowbit 扫描线 · F_{2^64} 行列式 · 换根全树 SG</text>
+
+    <line x1="340" y1="15" x2="340" y2="235" stroke="var(--border-subtle)" stroke-width="1.2"/>
+
+    <!-- Right: Ulam Liar Chip Game & k-Cops vs Robber -->
+    <text x="510" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">Spencer k-谎言二分 &amp; 一般图多警察追逃</text>
+    <rect x="364" y="42" width="292" height="78" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/>
+    <text x="510" y="61" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--accent)">Ulam–Rényi Spencer 筹码势能界</text>
+    <text x="510" y="81" text-anchor="middle" font-size="9.6" fill="var(--text-primary)">Φ(q) = ∑ c[b]·∑_{j≤b} C(q,j) ≤ 2^q</text>
+    <text x="510" y="100" text-anchor="middle" font-size="9.4" fill="var(--text-secondary)">对称平衡分配 YES/NO 令双分支 ≤ 2^(q-1)，全自动防小 N 奇偶坑</text>
+
+    <rect x="364" y="134" width="292" height="94" rx="6" fill="var(--win-bg)" stroke="var(--win)"/>
+    <text x="510" y="153" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--win)">k-Cops &amp; Robber 分层同步 Retrograde BFS</text>
+    <text x="510" y="173" text-anchor="middle" font-size="9.4" fill="var(--text-primary)">轮次 d 同步展开防 0/1 环干扰，精确给出最少抓捕步数</text>
+    <text x="510" y="192" text-anchor="middle" font-size="9.4" fill="var(--win)">树图 c=1 · 圈图 C_5 c=2 · Petersen 围长5正则图 c=3</text>
+    <text x="510" y="212" text-anchor="middle" font-size="9.2" fill="var(--text-secondary)">统一覆盖 CF1527B2 回文不变量 (4094 全串穷举校验)</text>
+  `, "图 23.1：左为补图 DAG、层级 XOR 构造、矩形 lowbit 与 Nimber 消元；右为 Spencer k-谎言筹码平衡与 k-警察追逃", "竞赛代数、谎言搜索与图追逃综合图解")
 };

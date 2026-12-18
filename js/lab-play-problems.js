@@ -1536,10 +1536,10 @@ const PROBLEM_DB = [
     platform: "Codeforces",
     topic: "构造与去博弈化",
     level: "Div.2 B2 / ★1900",
-    model: "对称翻转控场不变量：利用非回文串强迫对称，或靠奇回文中心 0 抢占主动权",
-    chapterId: "constructive-modeling",
-    chapterLabel: "12. 去博弈化构造",
-    cpp: null
+    model: "对称翻转控场不变量：利用非回文串强迫对称，或靠奇回文中心 0 抢占主动权（4094 全串 DP 验证）",
+    chapterId: "cp-omnibus-complement-ulam",
+    chapterLabel: "23. 补图/谎言/追逃收官",
+    cpp: "cpp/cp_omnibus_algebra_search.hpp"
   },
   {
     id: "CF1537D",
@@ -2059,10 +2059,10 @@ const PROBLEM_DB = [
     platform: "LeetCode / 其他",
     topic: "Nimber 与博弈计数",
     level: "区域赛金牌",
-    model: "二维子矩形翻硬币化为 Turning Corners，应用 Fermat 2-power 域 F_{2^64} Nimber 积求和",
-    chapterId: "nimber-field",
-    chapterLabel: "04. Nimber 域与翻硬币",
-    cpp: "cpp/nimber.hpp"
+    model: "二维子矩形并集的 lowbit(x) ⊗ lowbit(y) 双线性扫描线 O(M log M) 求解（N ≤ 10⁹）",
+    chapterId: "cp-omnibus-complement-ulam",
+    chapterLabel: "23. 补图/谎言/追逃收官",
+    cpp: "cpp/cp_omnibus_algebra_search.hpp"
   },
   {
     id: "POJ 1704",
@@ -2107,6 +2107,215 @@ const PROBLEM_DB = [
     chapterId: "nimber-field",
     chapterLabel: "04. Nimber 域与翻硬币",
     cpp: "cpp/nimber.hpp"
+  },
+  {
+    id: "CF1149E",
+    title: "Election Promises",
+    platform: "Codeforces",
+    topic: "构造与去博弈化",
+    level: "Div.1 E / ★2400",
+    model: "按 color(u)=mex{color(v)} 划分拓扑层级，保持每层异或和 X_c=0 并联动修平所有下层后继",
+    chapterId: "cp-omnibus-complement-ulam",
+    chapterLabel: "23. 补图/谎言/追逃收官",
+    cpp: "cpp/cp_omnibus_algebra_search.hpp"
+  },
+  {
+    id: "CF1312F",
+    title: "Attack on Red Kingdom",
+    platform: "Codeforces",
+    topic: "SG 代数与变形",
+    level: "Edu F / ★2200",
+    model: "三类攻击禁用连续同型动作：三态混合 SG 矩阵打表＋自动周期寻址降维至 10¹⁸",
+    chapterId: "sg-algebra",
+    chapterLabel: "01. SG 代数进阶",
+    cpp: "cpp/take_break_sg.hpp"
+  },
+  {
+    id: "CF850C",
+    title: "Arpa and a game with Mojtaba",
+    platform: "Codeforces",
+    topic: "SG 代数与变形",
+    level: "Div.1 C / ★2100",
+    model: "质因子相互独立，单个质数指数集合压位掩码上做 DAG 记忆化 SG 异或",
+    chapterId: "sg-algebra",
+    chapterLabel: "01. SG 代数进阶",
+    cpp: "cpp/take_break_sg.hpp"
+  },
+  {
+    id: "CF1383B",
+    title: "GameGame",
+    platform: "Codeforces",
+    topic: "构造与去博弈化",
+    level: "Div.1 B / ★1900",
+    model: "最高位 1 的计数决定分奇偶博弈对称性：4k+1 个数时先手必胜，4k+3 时看其余偶堆奇偶性",
+    chapterId: "constructive-modeling",
+    chapterLabel: "12. 去博弈化构造",
+    cpp: null
+  },
+  {
+    id: "CF1704F",
+    title: "Colouring Game",
+    platform: "Codeforces",
+    topic: "SG 代数与变形",
+    level: "Div.1+2 F / ★2600",
+    model: "异色格子计净胜差 + 同色极长连续段等价于 Dawson's Chess / Octal 0.007 周期 SG 异或",
+    chapterId: "misere-octal",
+    chapterLabel: "13. Misère · 商代数与 Octal",
+    cpp: "cpp/misere_loopy_octal.hpp"
+  },
+  {
+    id: "NC 15916",
+    title: "下棋 (补图 DAG)",
+    platform: "洛谷 / 国内OJ",
+    topic: "经典模型与拓扑",
+    level: "牛客 / ICPC 高阶",
+    model: "u>v 补图 DAG O(N+M) 线性 global_mex 计数求 SG，配合离线右端点扫描线段树求区间入口 mex",
+    chapterId: "cp-omnibus-complement-ulam",
+    chapterLabel: "23. 补图/谎言/追逃收官",
+    cpp: "cpp/cp_omnibus_algebra_search.hpp"
+  },
+  {
+    id: "GDOI2022 划愤",
+    title: "排列 N 元组矩阵博弈",
+    platform: "洛谷 / 国内OJ",
+    topic: "Nimber 与博弈计数",
+    level: "省选压轴",
+    model: "N! 个 N 元组拆解为 2^N-1 子元组的 Tartan 乘积游戏，特征 2 下恒等式归约为 F_{2^64} Nimber 行列式消元",
+    chapterId: "cp-omnibus-complement-ulam",
+    chapterLabel: "23. 补图/谎言/追逃收官",
+    cpp: "cpp/cp_omnibus_algebra_search.hpp"
+  },
+  {
+    id: "洛谷 P2148",
+    title: "SDOI2009 E&D",
+    platform: "洛谷 / 国内OJ",
+    topic: "SG 代数与变形",
+    level: "省选经典",
+    model: "成对分石问题三维归纳表露出规律 SG(a,b) = ctz(~((a-1)|(b-1)))，O(1) 判定多组石堆",
+    chapterId: "sg-algebra",
+    chapterLabel: "01. SG 代数进阶",
+    cpp: "cpp/take_break_sg.hpp"
+  },
+  {
+    id: "洛谷 P3235",
+    title: "HNOI2014 江南乐",
+    platform: "洛谷 / 国内OJ",
+    topic: "SG 代数与变形",
+    level: "省选经典",
+    model: "将 n 分拆成若干大致相等的段：数论分块合并相同 (n/k) 余数与商值奇偶性，O(V√V) 计算 SG",
+    chapterId: "sg-algebra",
+    chapterLabel: "01. SG 代数进阶",
+    cpp: "cpp/take_break_sg.hpp"
+  },
+  {
+    id: "洛谷 P4279",
+    title: "SHOI2008 小约翰的游戏",
+    platform: "洛谷 / 国内OJ",
+    topic: "SG 代数与变形",
+    level: "省选模板",
+    model: "标准 Misère Nim 母题：SG ≠ 0 且存在 >1 堆或 SG = 0 且全 ≤ 1（anti_icg_first_wins）",
+    chapterId: "misere-octal",
+    chapterLabel: "13. Misère · 商代数与 Octal",
+    cpp: "cpp/take_break_sg.hpp"
+  },
+  {
+    id: "Du2018 万级树 Hackenbush",
+    title: "稀疏 Dyadic 蓝红树",
+    platform: "洛谷 / 国内OJ",
+    topic: "超现实数与不平等树串",
+    level: "集训队讲义",
+    model: "N ≤ 10⁵ 树上不平等 Hackenbush：offset 惰性移位 + 小到大二进制正负比特位消元归并 O(N log² N)",
+    chapterId: "du-surreal-trees-cutcake",
+    chapterLabel: "21. 万级树与超限 Hackenbush",
+    cpp: "cpp/surreal_tree_duels_bargaining.hpp"
+  },
+  {
+    id: "Du2018 超限括号串",
+    title: "u(v)w 无限 01 博弈串",
+    platform: "洛谷 / 国内OJ",
+    topic: "超现实数与不平等树串",
+    level: "集训队讲义",
+    model: "三阶序数层级 (ω 系数, BigFrac 有理等比常项, 1/ω 末尾尾缀) 精确零误差判定和游胜负",
+    chapterId: "du-surreal-trees-cutcake",
+    chapterLabel: "21. 万级树与超限 Hackenbush",
+    cpp: "cpp/surreal_tree_duels_bargaining.hpp"
+  },
+  {
+    id: "Du2018 纸带双格 Col",
+    title: "LnR / LnL / RnR 分治",
+    platform: "洛谷 / 国内OJ",
+    topic: "超现实数与不平等树串",
+    level: "集训队讲义",
+    model: "纸带禁止同色邻接的 2 格不平等放置：R5R = {*,0|1} = 1/2，SeatingCouplesSolver 自动兼顾 WW Couples",
+    chapterId: "du-surreal-trees-cutcake",
+    chapterLabel: "21. 万级树与超限 Hackenbush",
+    cpp: "cpp/surreal_tree_duels_bargaining.hpp"
+  },
+  {
+    id: "WW Cutcake",
+    title: "横竖切蛋糕 (10¹⁸)",
+    platform: "LeetCode / 其他",
+    topic: "超现实数与不平等树串",
+    level: "Winning Ways Ch.2",
+    model: "O(1) 位运算闭式：k = ⌊log₂ min(h,w)⌋，按 h ≤ w 与否精确返回 ∓(⌊max/2^k⌋ - 1)",
+    chapterId: "du-surreal-trees-cutcake",
+    chapterLabel: "21. 万级树与超限 Hackenbush",
+    cpp: "cpp/surreal_tree_duels_bargaining.hpp"
+  },
+  {
+    id: "Ferguson Timing & CE",
+    title: "有声/静默决斗 · Blotto · CE",
+    platform: "LeetCode / 其他",
+    topic: "随机 / 时机与一般和博弈",
+    level: "Ferguson 全书核心",
+    model: "p₁+p₂=1 决斗阈值、Blotto 资源零和、两阶段 Simplex 求 Aumann 相关均衡及 Chicken 最大福利 10.5",
+    chapterId: "ferguson-duels-bargaining-penney",
+    chapterLabel: "22. 决斗 / 相关均衡 / 议价",
+    cpp: "cpp/surreal_tree_duels_bargaining.hpp"
+  },
+  {
+    id: "Ferguson Bargaining & ESS",
+    title: "Nash/Rubinstein 议价 · 投票权",
+    platform: "LeetCode / 其他",
+    topic: "随机 / 时机与一般和博弈",
+    level: "Ferguson / 经济学",
+    model: "Pareto 上凸壳三分、贴现比 (1-δ₂)/(1-δ₁δ₂)、ESS 切空间 Cholesky 负定与 O(n²Σw) 投票权 DP",
+    chapterId: "ferguson-duels-bargaining-penney",
+    chapterLabel: "22. 决斗 / 相关均衡 / 议价",
+    cpp: "cpp/surreal_tree_duels_bargaining.hpp"
+  },
+  {
+    id: "WW Penney & Richman",
+    title: "Penney 领数 · Richman 竞价",
+    platform: "LeetCode / 其他",
+    topic: "随机 / 时机与一般和博弈",
+    level: "Winning Ways Ch.14+",
+    model: "不等长 Conway-Li 硬币领先数与非传递反制、图竞拍 R(u)=(min+max)/2、Conway 士兵 φ^(-d) 界",
+    chapterId: "ferguson-duels-bargaining-penney",
+    chapterLabel: "22. 决斗 / 相关均衡 / 议价",
+    cpp: "cpp/surreal_tree_duels_bargaining.hpp"
+  },
+  {
+    id: "Ulam-Rényi Liar Search",
+    title: "k-谎言交互二分查找",
+    platform: "LeetCode / 其他",
+    topic: "构造与去博弈化",
+    level: "Winning Ways / 信息论",
+    model: "Spencer 二项筹码势能界与平衡对半拆分，修正小 N 奇偶体积鸿沟（N=3, k=1 最少 5 次询问）",
+    chapterId: "cp-omnibus-complement-ulam",
+    chapterLabel: "23. 补图/谎言/追逃收官",
+    cpp: "cpp/cp_omnibus_algebra_search.hpp"
+  },
+  {
+    id: "k-Cops and Robber",
+    title: "一般无向图多警察追逃",
+    platform: "LeetCode / 其他",
+    topic: "有环图与猫鼠追逐",
+    level: "图论经典",
+    model: "允许原地驻足的分层同步 Retrograde BFS：树图 c=1、C₅ 环图 c=2、Petersen 图双警必定失败 (c=3)",
+    chapterId: "cp-omnibus-complement-ulam",
+    chapterLabel: "23. 补图/谎言/追逃收官",
+    cpp: "cpp/cp_omnibus_algebra_search.hpp"
   }
 ];
 

@@ -22,6 +22,8 @@
 #include "sequence_lemke_recursive.hpp"
 #include "loopy_partizan_tartan_hackenbush.hpp"
 #include "cp_ultimate_ext.hpp"
+#include "surreal_tree_duels_bargaining.hpp"
+#include "cp_omnibus_algebra_search.hpp"
 
 #include <cassert>
 #include <cmath>
@@ -466,6 +468,88 @@ int main() {
         assert(ab5.score == 1 && ab5.best_move == 1);
     }
 
-    std::cout << "All 24 C++20 game theory header tests passed!\n";
+    // 15. Test Surreal Trees, Ordinal Hackenbush, Cutcake, Duels, Blotto, CE, Bargaining, ESS, Voting, Matching, Richman, Penney, Soldiers
+    {
+        assert(cutcake_value(1, 2) == -1 && cutcake_value(2, 1) == 1 && cutcake_value(2, 4) == -1);
+        SeatingCouplesSolver sc;
+        sc.precompute(6, false);
+        assert(sc.arena.equiv(sc.RnR[5], sc.arena.dyadic(1, 1)));
+        assert(sc.arena.equiv(sc.LnR[3], sc.arena.STAR));
+
+        BlueRedTreeHackenbush bt(10000);
+        for (int i = 1; i < 10000; ++i) bt.add_edge(i - 1, i, (i & 1) ? 'L' : 'R');
+        auto bv = bt.evaluate(0);
+        assert(bv.sign() == 1 && std::abs(bv.to_approx_double() - 2.0 / 3.0) < 1e-9);
+
+        assert(OrdinalBracketHackenbush::solve_sum({"1(1)0", "0(0)1"}, '1', '0') == 0);
+        assert(OrdinalBracketHackenbush::solve_sum({"LR(LLLL)L", "RL(RRRR)R"}) == 0);
+
+        auto nd = ferguson_noisy_duel([](double t) { return t; }, [](double t) { return t * t; });
+        assert(std::abs(nd.optimal_time - (-1.0 + std::sqrt(5.0)) * 0.5) < 1e-9);
+        auto sd = ferguson_silent_duel_discretized(15, [](double t) { return t; }, [](double t) { return t; });
+        assert(std::abs(sd.value) < 1e-3);
+        assert(std::abs(colonel_blotto_solve(4, 4, {1.0, 2.0, 3.0}).value) < 1e-6);
+
+        auto ce = solve_correlated_equilibrium({{6, 2}, {7, 0}}, {{6, 7}, {2, 0}}, 1.0, 1.0);
+        assert(ce.payoff_p1 + ce.payoff_p2 > 10.49);
+        auto nb = nash_bargaining_solution({{0, 4}, {4, 0}, {3, 3}}, {0, 0}, 0.5);
+        assert(std::abs(nb.first - 3.0) < 1e-6 && std::abs(nb.second - 3.0) < 1e-6);
+        assert(std::abs(rubinstein_bargaining(0.9, 0.8).first - 0.2 / (1.0 - 0.72)) < 1e-9);
+        assert(is_evolutionary_stable({{-1.0, 2.0}, {0.0, 1.0}}, {0.5, 0.5}));
+        assert(!is_evolutionary_stable({{0, -1, 1}, {1, 0, -1}, {-1, 1, 0}}, {1.0 / 3, 1.0 / 3, 1.0 / 3}));
+
+        auto vp = weighted_voting_power_indices(51, {49, 49, 2});
+        assert(std::abs(vp.shapley_shubik[0] - 1.0 / 3.0) < 1e-9 && std::abs(vp.banzhaf[2] - 1.0 / 3.0) < 1e-9);
+        assert((top_trading_cycles({{1, 0, 2}, {2, 1, 0}, {0, 1, 2}}) == std::vector<int>{1, 2, 0}));
+        assert((gale_shapley_stable_matching({{0, 1}, {1, 0}}, {{1, 0}, {0, 1}}) == std::vector<int>{0, 1}));
+
+        RichmanBiddingGame rbg(3);
+        rbg.set_terminal(0, true);
+        rbg.set_terminal(2, false);
+        rbg.add_edge_both(1, 0);
+        rbg.add_edge_both(1, 2);
+        assert(std::abs(rbg.solve()[1] - 0.5) < 1e-9);
+
+        assert(std::abs(penney_win_prob("HT", "THH") - 0.25) < 1e-9);
+        assert(penney_optimal_counter("HHT") == "THH");
+        assert(conway_soldiers_potential({{0, 0}}, 5) < 0.1);
+    }
+
+    // 16. Test Omnibus CP Algebra & Search (Nimber LinAlg, Complement DAG, CF1149E, AGC017D, HDU6173, CF1527B2, Ulam Liar, k-Cops)
+    {
+        auto la = nimber_matrix_rank_det({{Nimber64(3), Nimber64(5)}, {Nimber64(7), Nimber64(11)}});
+        assert(la.rank == 2 && la.det == (Nimber64(3) * Nimber64(11) + Nimber64(5) * Nimber64(7)));
+        auto lsol = nimber_solve_linear({{Nimber64(3), Nimber64(5)}, {Nimber64(7), Nimber64(11)}},
+                                        {Nimber64(1), Nimber64(2)});
+        assert(lsol.has_value());
+
+        auto csg = ComplementDAGSG::compute(5, {{1, 0}, {3, 2}});
+        assert((csg == std::vector<int>{0, 0, 1, 1, 2}));
+        assert(ComplementDAGSG::solve_ranges(5, {{1, 0}, {3, 2}}, {{0, 1}, {2, 4}}));
+
+        auto lm = dag_layer_xor_invariant(4, {{1, 2}, {2, 3}, {3}, {}}, {5, 3, 2, 1});
+        assert(lm.first_wins && !dag_layer_xor_invariant(4, {{1, 2}, {2, 3}, {3}, {}}, lm.new_h).first_wins);
+
+        auto roots_sg = tree_hackenbush_all_roots(5, {{0, 1}, {1, 2}, {2, 3}, {3, 4}});
+        assert(roots_sg[0] == 4 && roots_sg[4] == 4 && roots_sg[1] == 2 && roots_sg[3] == 2 && roots_sg[2] == 0);
+
+        assert(boring_game_rectangle_xor({{1, 1000000000LL, 1, 1000000000LL}}));
+        assert(palindrome_game_winner("010") == -1);
+        assert(palindrome_game_winner("001") == 0);
+        assert(palindrome_game_winner("1000") == 1);
+
+        assert(UlamLiarSearcher::min_queries(3, 1) == 5);
+        assert(UlamLiarSearcher::min_queries(1000000ULL, 1) == 25);
+
+        GeneralCopsAndRobbers petersen(10, 2);
+        for (int i = 0; i < 5; ++i) {
+            petersen.add_edge(i, (i + 1) % 5);
+            petersen.add_edge(i, i + 5);
+            petersen.add_edge(i + 5, 5 + (i + 2) % 5);
+        }
+        assert(!petersen.solve().cops_can_guarantee);
+    }
+
+    std::cout << "All 26 C++20 game theory header tests passed!\n";
     return 0;
 }
