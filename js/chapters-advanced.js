@@ -577,7 +577,7 @@ inline double solve_zero_sum_matrix_game(const std::vector<std::vector<double>> 
     num: "24",
     title: "交互式博弈论实验室",
     badge: "可视化沙盒",
-    summary: "六个可直接在浏览器运行的高阶交互实验室：猫鼠追逐自动逆推模拟器、Nimber F_{2^64} 计算器、超现实数 & Hackenbush 交互树、SG 周期 & Moore Nim_k 验证器、双矩阵 Nash & Shapley Core 计算器，以及人机最优 AI 对弈沙盒（Lab 6）。",
+    summary: "七个可直接在浏览器运行的高阶交互实验室：猫鼠追逐自动逆推、Nimber F_{2^64} 计算器、超现实数 & Hackenbush 交互树、SG 周期 & Moore Nim_k 验证器、双矩阵 Nash & Shapley Core 计算器、人机最优 AI 对弈（Lab 6），以及 Omnibus 前沿博弈沙盒（Lab 7：Penney / Ulam / k-Cops）。",
     keywords: ["交互", "模拟器", "猫鼠", "逆推可视化", "Nimber计算器", "Hackenbush", "超现实数计算器", "Moore Nim", "人机对弈", "Chomp", "Dots and Boxes"],
     html: () => `
       <div class="chapter-meta">
@@ -748,6 +748,9 @@ inline double solve_zero_sum_matrix_game(const std::vector<std::vector<double>> 
 
       <h2>Lab 6：人机对弈 AI 沙盒（Chomp · Toads-and-Frogs · Dots-and-Boxes · 猫鼠追逐）</h2>
       <div id="play-bot-lab"></div>
+
+      <h2>Lab 7：Omnibus 前沿博弈综合沙盒（Penney's Ante · Ulam 谎言二分 · k-Cops 追逃）</h2>
+      <div id="omnibus-lab"></div>
     `
   },
 
@@ -756,21 +759,21 @@ inline double solve_zero_sum_matrix_game(const std::vector<std::vector<double>> 
     num: "26",
     title: "C++20 模板库总览（ACL / hitonanode 风格）",
     badge: "完整可编译库",
-    summary: "本仓库 cpp/ 目录下全部 26 个经 clang++ -std=c++20 -Wall -Wextra -Werror 编译并通过单元测试的博弈论头文件索引。",
+    summary: "本仓库 cpp/ 目录下全部 27 个经 clang++ -std=c++20 -Wall -Wextra -Werror 编译并通过单元测试的博弈论头文件索引。",
     keywords: ["C++20", "ACL", "hitonanode", "maspypy", "头文件", "模板", "编译验证"],
     html: () => `
       <div class="chapter-meta">
         <span class="badge level-adv">已通过 clang++ -std=c++20 -Werror 实测</span>
-        <span class="badge">目录：<code>/cpp/</code> · 共 26 头文件 + 测试</span>
+        <span class="badge">目录：<code>/cpp/</code> · 共 27 头文件 + 测试</span>
       </div>
       <h1 id="main-heading" tabindex="-1">ACL / hitonanode 风格 C++20 博弈论模板库</h1>
       <p>
-        本站所有代码均已整理为独立头文件存放于仓库 <code>cpp/</code> 目录中，遵循 <strong>AtCoder Library (ACL)</strong> 与 <strong>hitonanode/cplib-cpp</strong> 命名规范（无宏污染、标准库容器、<code>constexpr</code> 友好），涵盖 <em>Winning Ways</em> 全四卷、<em>Thomas S. Ferguson</em> 四部分及 CF/AtCoder/洛谷高阶竞赛题型，并由 <code>cpp/test_all.cpp</code> 全部编译验证通过。点击下方任意文件名即可<strong>弹窗查看完整源码与一键复制</strong>。
+        本站所有代码均已整理为独立头文件存放于仓库 <code>cpp/</code> 目录中，遵循 <strong>AtCoder Library (ACL)</strong> 与 <strong>hitonanode/cplib-cpp</strong> 命名规范（无宏污染、标准库容器、<code>constexpr</code> 友好），涵盖 <em>Winning Ways</em> 全四卷、<em>Thomas S. Ferguson</em> 四部分及 CF/AtCoder/洛谷全部 76 道高阶竞赛题型，并由 <code>cpp/test_all.cpp</code> 全部编译验证通过。点击下方任意文件名即可<strong>弹窗查看完整源码与一键复制</strong>。
       </p>
       <div class="download-banner">
         <div>
           <strong>完整源码压缩包下载</strong>
-          <p style="color:var(--text-secondary)">包含全部 26 个 C++20 头文件与 <code>test_all.cpp</code> 单元测试（<code>cp_game_cpp.zip</code>）</p>
+          <p style="color:var(--text-secondary)">包含全部 27 个 C++20 头文件与 <code>test_all.cpp</code> 单元测试（<code>cp_game_cpp.zip</code>）</p>
         </div>
         <a class="btn primary" href="./assets/cp_game_cpp.zip" download="cp_game_cpp.zip">⬇ 打包下载全部 C++20 代码 (.zip)</a>
       </div>
@@ -915,8 +918,13 @@ inline double solve_zero_sum_matrix_game(const std::vector<std::vector<double>> 
             <td>$O(N+M)$ / $O(N^3)$ / BFS</td>
           </tr>
           <tr>
+            <td><button type="button" class="code-modal-trigger" data-cpp="cpp/cp_matrix_solutions.hpp">cpp/cp_matrix_solutions.hpp</button></td>
+            <td>真题矩阵全部 22 道构造/不变量/DP 经典题完整题解（<code>CF794E</code>、<code>CF1451F</code>、<code>CF2006A</code>、<code>AGC010D</code>、<code>AGC029D</code>、<code>AGC043C</code>、<code>ARC087E</code>、<code>ABC278G</code>、<code>P2575</code>、<code>P3480</code>、<code>P4096</code>、<code>HDU 1729</code>、<code>POJ 1704</code> 等）</td>
+            <td>$O(N)$ / $O(N^2)$ / DP</td>
+          </tr>
+          <tr>
             <td><button type="button" class="code-modal-trigger" data-cpp="cpp/test_all.cpp">cpp/test_all.cpp</button></td>
-            <td>全部 26 个头文件的单元测试套件（已过 <code>-Werror</code> 与随机对拍）</td>
+            <td>全部 27 个头文件的单元测试套件（已过 <code>-Werror</code> 与随机对拍）</td>
             <td>本地实测套件</td>
           </tr>
         </tbody>

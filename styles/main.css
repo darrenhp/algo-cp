@@ -1238,6 +1238,78 @@
     color: inherit;
     font-size: 0.855rem;
   }
+
+  .lab-tablist {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 0.35rem;
+    border-block-end: 1px solid var(--border-subtle);
+    margin-block-end: 1rem;
+    padding-block-end: 0;
+    scrollbar-width: thin;
+  }
+
+  .lab-tab {
+    position: relative;
+    flex: none;
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    padding: 0.65rem 1rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .lab-tab:hover {
+    color: var(--text-primary);
+  }
+
+  .lab-tab[aria-selected="true"] {
+    color: var(--accent);
+  }
+
+  .lab-tab[aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    border-block-end: 3px solid var(--accent);
+  }
+
+  .lab-tabpanel-inner {
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .ulam-chip-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    max-block-size: 10rem;
+    overflow-y: auto;
+  }
+
+  .ulam-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.22rem 0.5rem;
+    border-radius: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-elevated);
+  }
+
+  .ulam-chip.in-yes {
+    border-color: var(--accent);
+    background-color: var(--accent-soft);
+    color: var(--accent);
+  }
 }
 
 @layer utilities {

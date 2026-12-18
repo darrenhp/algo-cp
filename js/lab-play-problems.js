@@ -1506,7 +1506,7 @@ const PROBLEM_DB = [
     model: "去博弈化区间压制：按剩余长度奇偶锁定中间相邻双元素的 max / min",
     chapterId: "constructive-modeling",
     chapterLabel: "12. 去博弈化构造",
-    cpp: null
+    cpp: "cpp/cp_matrix_solutions.hpp"
   },
   {
     id: "CF1451F",
@@ -1517,7 +1517,7 @@ const PROBLEM_DB = [
     model: "反对角线 (i + j = k) 异或和不变量：全部斜线 XOR = 0 则后手必胜",
     chapterId: "constructive-modeling",
     chapterLabel: "12. 去博弈化构造",
-    cpp: null
+    cpp: "cpp/cp_matrix_solutions.hpp"
   },
   {
     id: "CF1147C",
@@ -1528,7 +1528,7 @@ const PROBLEM_DB = [
     model: "每次选 n/2 堆减正数：全局最小值出现次数超过 n/2 时先手必败",
     chapterId: "constructive-modeling",
     chapterLabel: "12. 去博弈化构造",
-    cpp: null
+    cpp: "cpp/cp_matrix_solutions.hpp"
   },
   {
     id: "CF1527B2",
@@ -1550,7 +1550,7 @@ const PROBLEM_DB = [
     model: "减去非 1 非自身的真因子：奇数为 P-态，偶数仅当 n = 2^(2k+1) 时先手必败",
     chapterId: "sg-algebra",
     chapterLabel: "01. SG 代数进阶",
-    cpp: null
+    cpp: "cpp/cp_matrix_solutions.hpp"
   },
   {
     id: "CF786A",
@@ -1583,7 +1583,7 @@ const PROBLEM_DB = [
     model: "树路径 01/10 仅取决于根与叶子权值：根确定时按叶子计数，根为 ? 时争奇偶缓冲",
     chapterId: "constructive-modeling",
     chapterLabel: "12. 去博弈化构造",
-    cpp: null
+    cpp: "cpp/cp_matrix_solutions.hpp"
   },
   {
     id: "CF138D",
@@ -1640,7 +1640,7 @@ const PROBLEM_DB = [
     model: "减 1 后全体除 GCD：控制奇偶不变性，仅存在唯一偶数时可能靠除 2 反转胜负",
     chapterId: "constructive-modeling",
     chapterLabel: "12. 去博弈化构造",
-    cpp: null
+    cpp: "cpp/cp_matrix_solutions.hpp"
   },
   {
     id: "AGC014D",
@@ -1673,7 +1673,7 @@ const PROBLEM_DB = [
     model: "网格下移/右下移障碍拦截：后手仅阻拦而不主动终结，追踪每列先手最小卡死行号",
     chapterId: "constructive-modeling",
     chapterLabel: "12. 去博弈化构造",
-    cpp: null
+    cpp: "cpp/cp_matrix_solutions.hpp"
   },
   {
     id: "AGC043C",
@@ -1684,7 +1684,7 @@ const PROBLEM_DB = [
     model: "三图笛卡尔积权重 10^(18(x+y+z)) 最大独立集等价图核：SG1(x) ⊕ SG2(y) ⊕ SG3(z) = 0",
     chapterId: "bipartite-path",
     chapterLabel: "03. 二分图与路径博弈",
-    cpp: null
+    cpp: "cpp/cp_matrix_solutions.hpp"
   },
   {
     id: "AGC045A",
@@ -1717,7 +1717,7 @@ const PROBLEM_DB = [
     model: "01-Trie 无前缀串补树：每棵未占用满二叉子树深度 h 贡献 SG(h) = lowbit(h)",
     chapterId: "sg-algebra",
     chapterLabel: "01. SG 代数进阶",
-    cpp: null
+    cpp: "cpp/cp_matrix_solutions.hpp"
   },
   {
     id: "ARC168B",
@@ -1728,7 +1728,7 @@ const PROBLEM_DB = [
     model: "自选单次取子上限 k 的 mod(k+1) 博弈：异或非 0 则 k=∞，否则取最大奇数频次堆减 1",
     chapterId: "moore-welter-misere",
     chapterLabel: "09. Moore Nim 与 Misère",
-    cpp: null
+    cpp: "cpp/cp_matrix_solutions.hpp"
   },
   {
     id: "ABC201D",
@@ -1739,7 +1739,7 @@ const PROBLEM_DB = [
     model: "网格向右下行走的经典零和净得分差 Minimax DP",
     chapterId: "stochastic-nonzerosum",
     chapterLabel: "11. 随机与对抗 DP",
-    cpp: null
+    cpp: "cpp/cp_matrix_solutions.hpp"
   },
   {
     id: "ABC209E",
@@ -1783,7 +1783,7 @@ const PROBLEM_DB = [
     model: "交互式区间删段：L ≠ R 或奇偶可配平则拆半对称模仿，否则 L = R 计算区间 SG",
     chapterId: "constructive-modeling",
     chapterLabel: "12. 去博弈化构造",
-    cpp: null
+    cpp: "cpp/cp_matrix_solutions.hpp"
   },
 
   // 洛谷 / 国内OJ (16)
@@ -1807,7 +1807,7 @@ const PROBLEM_DB = [
     model: "允许两端一次性取任意连续段：维护区间前缀/后缀极小可留值实现 O(n²) 零和 DP",
     chapterId: "cp-contest-advanced",
     chapterLabel: "17. 竞赛高阶实战",
-    cpp: null
+    cpp: "cpp/cp_matrix_solutions.hpp"
   },
   {
     id: "洛谷 P2252",
@@ -1840,7 +1840,7 @@ const PROBLEM_DB = [
     model: "20 格单行右跳空位为独立子游戏，状压预处理各行 SG 值后全部异或",
     chapterId: "sg-algebra",
     chapterLabel: "01. SG 代数进阶",
-    cpp: null
+    cpp: "cpp/cp_matrix_solutions.hpp"
   },
   {
     id: "洛谷 P2734",
@@ -1851,7 +1851,7 @@ const PROBLEM_DB = [
     model: "双端轮流取单枚石子，区间 DP 直接递推当前行动方最大净胜分差",
     chapterId: "cp-contest-advanced",
     chapterLabel: "17. 竞赛高阶实战",
-    cpp: null
+    cpp: "cpp/cp_matrix_solutions.hpp"
   },
   {
     id: "洛谷 P3185",
@@ -1884,7 +1884,7 @@ const PROBLEM_DB = [
     model: "维持单调不降序列取石子，差分构造等价于倒序阶梯 Nim 奇数层异或",
     chapterId: "sg-algebra",
     chapterLabel: "01. SG 代数进阶",
-    cpp: null
+    cpp: "cpp/cp_matrix_solutions.hpp"
   },
   {
     id: "洛谷 P4096",
@@ -1895,7 +1895,7 @@ const PROBLEM_DB = [
     model: "树形结构对抗 DP：自底向上维护先手与后手在子树中的最优必胜代价与方案数",
     chapterId: "stochastic-nonzerosum",
     chapterLabel: "11. 随机与对抗 DP",
-    cpp: null
+    cpp: "cpp/cp_matrix_solutions.hpp"
   },
   {
     id: "洛谷 P4136",
@@ -1996,7 +1996,7 @@ const PROBLEM_DB = [
     model: "单步最多加 x² 个石子：从容量上界 s 倒推边界点 t² + t < s 的分段 SG 公式",
     chapterId: "sg-algebra",
     chapterLabel: "01. SG 代数进阶",
-    cpp: null
+    cpp: "cpp/cp_matrix_solutions.hpp"
   },
   {
     id: "HDU 1730",
@@ -2007,7 +2007,7 @@ const PROBLEM_DB = [
     model: "每行黑白双子相对逼近，两子之间空格数 |w - b| - 1 等价于 Nim 堆石子数",
     chapterId: "sg-algebra",
     chapterLabel: "01. SG 代数进阶",
-    cpp: null
+    cpp: "cpp/cp_matrix_solutions.hpp"
   },
   {
     id: "HDU 2509",
@@ -2018,7 +2018,7 @@ const PROBLEM_DB = [
     model: "标准 Anti-Nim 取最后石子必败：SJ 定理（SG≠0 且存在 >1 堆，或 SG=0 且全 ≤1）",
     chapterId: "sg-algebra",
     chapterLabel: "01. SG 代数进阶",
-    cpp: null
+    cpp: "cpp/cp_matrix_solutions.hpp"
   },
   {
     id: "HDU 2516",
@@ -2073,7 +2073,7 @@ const PROBLEM_DB = [
     model: "同向不能越过棋子的左移棋局：相邻间距分组转化为经典阶梯 Nim",
     chapterId: "sg-algebra",
     chapterLabel: "01. SG 代数进阶",
-    cpp: null
+    cpp: "cpp/cp_matrix_solutions.hpp"
   },
   {
     id: "LeetCode 913",
@@ -2150,7 +2150,7 @@ const PROBLEM_DB = [
     model: "最高位 1 的计数决定分奇偶博弈对称性：4k+1 个数时先手必胜，4k+3 时看其余偶堆奇偶性",
     chapterId: "constructive-modeling",
     chapterLabel: "12. 去博弈化构造",
-    cpp: null
+    cpp: "cpp/cp_matrix_solutions.hpp"
   },
   {
     id: "CF1704F",

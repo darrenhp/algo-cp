@@ -3,6 +3,7 @@
 // 2. Nimber F_{2^64} Calculator & Turning Corners Table
 // 3. Surreal Number {L | R} & Blue-Red-Green Hackenbush Tree Evaluator
 import { initPlayVsBotLab } from "./lab-play-problems.js";
+import { initOmnibusLab } from "./lab-omnibus.js";
 
 export function initLabs() {
   initCatMouseLab();
@@ -11,6 +12,7 @@ export function initLabs() {
   initSgMooreLab();
   initNashShapleyLab();
   initPlayVsBotLab();
+  initOmnibusLab();
 }
 
 /* ============================================================

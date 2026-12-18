@@ -118,8 +118,8 @@ export const ICG_CHAPTERS = [
           <a class="card-action" href="#cp-omnibus-complement-ulam">进入 Omnibus 终章 →</a>
         </article>
         <article class="topic-card">
-          <h3>24 · 25 · 26. 6 大交互沙盒 · 76+ 真题 · 26 头文件库</h3>
-          <p>六个在浏览器可对弈/验算的实验室、支持 4 平台联动过滤的 76 题矩阵总表，以及全部 26 个 C++20 模板文件与 zip 下载。</p>
+          <h3>24 · 25 · 26. 7 大交互沙盒 · 76 题全代码 · 27 头文件</h3>
+          <p>七个浏览器实时交互实验室（含 Penney / Ulam / k-Cops）、76/76 全覆盖源码弹窗真题矩阵，以及全部 27 个 C++20 模板文件与 zip 下载。</p>
           <a class="card-action" href="#problem-index">浏览真题与模板 →</a>
         </article>
       </div>

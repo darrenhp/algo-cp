@@ -24,6 +24,7 @@
 #include "cp_ultimate_ext.hpp"
 #include "surreal_tree_duels_bargaining.hpp"
 #include "cp_omnibus_algebra_search.hpp"
+#include "cp_matrix_solutions.hpp"
 
 #include <cassert>
 #include <cmath>
@@ -550,6 +551,31 @@ int main() {
         assert(!petersen.solve().cops_can_guarantee);
     }
 
-    std::cout << "All 26 C++20 game theory header tests passed!\n";
+    // 17. Test All 22 Companion Matrix Problem Solvers (CF / AtCoder / Luogu / HDU / POJ)
+    {
+        assert((cf794e_choosing_carrot({2, 10, 3, 5}) == std::vector<long long>{10, 3, 10, 10}));
+        assert(cf1451f_nullify_matrix({{1, 1}, {1, 1}}) && !cf1451f_nullify_matrix({{0, 1}, {1, 0}}));
+        assert(cf1147c_thanos_nim({1, 2, 2, 3}) && !cf1147c_thanos_nim({1, 1, 1, 2}));
+        assert(cf1537d_deleting_divisors(4) && !cf1537d_deleting_divisors(8) && cf1537d_deleting_divisors(6));
+        assert(cf2006a_tree_game(4, {{0, 1}, {0, 2}, {0, 3}}, "?01?") == 1);
+        assert(cf1383b_gamegame({1, 1, 1, 0}) == 1 && cf1383b_gamegame({1, 1, 1, 0, 0}) == -1);
+        assert(agc010d_decrementing({2, 3}) && !agc010d_decrementing({3, 3}));
+        assert(agc029d_grid_game(3, 3, {{1, 1}, {2, 0}}) == 2);
+        assert(agc043c_giant_graph(2, {{0, 1}}, {{0, 1}}, {{0, 1}}) > 0);
+        assert(!arc087e_prefix_free_game({"0", "1"}, 2));
+        assert(arc168b_arbitrary_nim({3, 3, 5}) == -1 && arc168b_arbitrary_nim({5, 5}) == 0);
+        assert(abc201d_momotetsu({"+-", "-+"}) == -1 && abc201d_momotetsu({"++", "+-"}) == 1);
+        auto [w278, a278, b278] = abc278g_solve(6, 1, 3);
+        assert(w278 && a278 == 2 && b278 == 2);
+        assert(luogu_p1430_seq_dp({4, -10, 5}) == -1 && luogu_p1430_seq_dp({-10, 5}) == 5);
+        assert(luogu_p2575_first_wins({{18}}) && !luogu_p2575_first_wins({{19}}));
+        assert((luogu_p2734_two_ends({4, 7, 2, 9, 5, 2}) == std::pair<long long, long long>{18, 11}));
+        assert(luogu_p3480_kam_pebbles({3, 5}) && !luogu_p3480_kam_pebbles({3, 3}));
+        assert(luogu_p4096_tree_game_dp(5, {{0, 1}, {0, 2}, {1, 3}, {1, 4}}).first == 1);
+        assert(hdu1729_sg(10, 3) > 0 && hdu1730_northcott({{1, 3}}) && hdu2509_misere_nim({1, 1}));
+        assert(!poj1704_georgia_bob({1, 2, 3}) && poj1704_georgia_bob({1, 2, 4}));
+    }
+
+    std::cout << "All 27 C++20 game theory header tests passed!\n";
     return 0;
 }
