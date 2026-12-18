@@ -4,9 +4,22 @@
 
 按知识分类浏览，也可按六个学习阶段筛选。题单采用 Codeforces problemset.problems 在 2026-12-19 返回的评分。相关练习也包含前置题和拓展题。收藏与进度只保存在本地浏览器。
 
+## [SA-IS 诱导排序](https://darrenhp.github.io/cp_string/#map/54)
+
+`snippets/suffix_array.hpp` 同时提供倍增和 SA-IS。原构造器不变，两种构造方法返回相同的 sa、rank、height 和查询接口。
+
+```cpp
+cp::SuffixArray a("banana");                       // 倍增
+auto b = cp::SuffixArray::sais("banana", true);   // SA-IS，并建立 RMQ
+auto c = cp::SuffixArray::sais(std::vector<int>{2,0,1}, 2);
+assert(a.sa == b.sa && b.lcp(1, 3) == 3);
+```
+
+字符串按无符号字节排序，整数序列取值为 [0, upper]。SA-IS 对有界字母表为线性时间，稀疏大值域需要先离散化。调用 lcp 或 interval 前需开启 RMQ 或另行调用 build_rmq()，该步骤额外使用 O(n log n) 时间和空间。
+
 ## [DP 专题](https://darrenhp.github.io/cp_string/#dp)
 
-每篇给出一个建模任务、初始状态、转移、依赖顺序与边界样例。54 篇文章都提供对应任务的 DP 示例。代码区可切换到基础用法和各个头文件，DP 时间界与基础算法的复杂度分开标注。「复制可运行示例」将依赖和 main 合成一个文件，断言通过时没有输出。
+每篇给出一个建模任务、初始状态、转移、依赖顺序与边界样例。55 篇文章都提供对应任务的 DP 示例。代码区可切换到基础用法和各个头文件，DP 时间界与基础算法的复杂度分开标注。「复制可运行示例」将依赖和 main 合成一个文件，断言通过时没有输出。
 
 | 结构 | 接口 | 遍历方向 |
 | --- | --- | --- |

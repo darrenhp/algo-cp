@@ -1101,3 +1101,33 @@ select {
   color: var(--sub);
   margin-bottom: 6px;
 }
+.saisTrace .options:first-child {
+  margin-top: 0;
+}
+.saisTrace [aria-pressed="true"],
+.traceTable td.marked {
+  background: var(--mint);
+  color: var(--accent);
+  font-weight: 700;
+}
+.traceTable {
+  overflow-x: auto;
+  margin: 14px 0;
+}
+.traceTable table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+  font: 14px/1.6 var(--mono);
+}
+.traceTable th,
+.traceTable td {
+  padding: 6px 5px;
+  min-width: 26px;
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+.traceTable th {
+  color: var(--sub);
+  background: var(--faint);
+}

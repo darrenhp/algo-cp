@@ -1,6 +1,7 @@
 #pragma once
 #include <algorithm>
 #include <cassert>
+#include <limits>
 #include <numeric>
 #include <string_view>
 #include <utility>
@@ -42,8 +43,117 @@ struct SuffixArray {
       if (c[p.back()] == n)
         break;
     }
+    std::copy(p.begin() + 1, p.end(), sa.begin());
+    finish(s, rmq);
+  }
+  // 原构造函数继续用倍增。sais() 返回同一类型，两种方法共享 Kasai 与 RMQ。
+  // string_view 按无符号字节排序，包含 '\0' 的串也无需手动添加哨兵。
+  static SuffixArray sais(std::string_view s, bool rmq = false) {
+    std::vector<int> a;
+    a.reserve(s.size() + 1);
+    for (unsigned char c : s)
+      a.push_back(int(c) + 1);
+    a.push_back(0);
+    return SuffixArray(a, 256, rmq, WithSentinel{});
+  }
+  // 元素属于 [0,upper]，时间和空间 O(n+upper)，稀疏大值域请先离散化。
+  static SuffixArray sais(const std::vector<int> &s, int upper,
+                          bool rmq = false) {
+    assert(upper >= 0 && upper <= std::numeric_limits<int>::max() - 2);
+    std::vector<int> a;
+    a.reserve(s.size() + 1);
+    for (int c : s) {
+      assert(0 <= c && c <= upper);
+      a.push_back(c + 1);
+    }
+    a.push_back(0);
+    return SuffixArray(a, upper + 1, rmq, WithSentinel{});
+  }
+
+private:
+  struct WithSentinel {};
+  SuffixArray(const std::vector<int> &a, int upper, bool rmq, WithSentinel)
+      : n(int(a.size()) - 1), sa(induce_sa(a, upper)), rank(n), height(n) {
+    sa.erase(sa.begin()); // 唯一最小的哨兵后缀
+    finish(a, rmq);
+  }
+
+  // 每轮输入 a 都以唯一的 0 结尾，返回的排列保留哨兵。
+  static std::vector<int> induce_sa(const std::vector<int> &a, int upper) {
+    int m = a.size();
+    if (m == 1)
+      return {0};
+    std::vector<unsigned char> is_s(m);
+    is_s[m - 1] = 1;
+    for (int i = m - 2; i >= 0; --i)
+      is_s[i] = a[i] == a[i + 1] ? is_s[i + 1] : a[i] < a[i + 1];
+    auto lms = [&](int i) { return i > 0 && is_s[i] && !is_s[i - 1]; };
+    std::vector<int> pos;
+    for (int i = 1; i < m; ++i)
+      if (lms(i))
+        pos.push_back(i);
+
+    // 字符 c 的桶是 [bound[c],bound[c+1])。同一桶内 L 在 S 之前。
+    std::vector<int> bound(std::size_t(upper) + 2), out(m);
+    for (int c : a)
+      ++bound[c + 1];
+    std::partial_sum(bound.begin(), bound.end(), bound.begin());
+    auto induce = [&](const std::vector<int> &seeds) {
+      std::fill(out.begin(), out.end(), -1);
+      auto ptr = bound;
+      for (auto it = seeds.rbegin(); it != seeds.rend(); ++it)
+        out[--ptr[a[*it] + 1]] = *it;
+      ptr = bound;
+      for (int i = 0; i < m; ++i) {
+        int j = out[i] - 1;
+        if (j >= 0 && !is_s[j])
+          out[ptr[a[j]]++] = j;
+      }
+      ptr = bound;
+      for (int i = m - 1; i >= 0; --i) {
+        int j = out[i] - 1;
+        if (j >= 0 && is_s[j])
+          out[--ptr[a[j] + 1]] = j;
+      }
+    };
+    induce(pos);
+    // 比较到下一个 LMS（含端点）。各块仅与相邻排名比较，合计 O(m)。
+    auto equal_block = [&](int x, int y) {
+      for (int d = 0;; ++d) {
+        if (a[x + d] != a[y + d] || is_s[x + d] != is_s[y + d])
+          return false;
+        if (d > 0 && (lms(x + d) || lms(y + d)))
+          return lms(x + d) && lms(y + d);
+      }
+    };
+    int k = pos.size(), classes = 0;
+    std::vector<int> sorted;
+    sorted.reserve(k);
+    // LMS 不相邻，位置整除 2 后仍互不相同。
+    std::vector<int> name((m + 1) / 2);
+    for (int i : out)
+      if (lms(i)) {
+        if (sorted.empty() || !equal_block(sorted.back(), i))
+          ++classes;
+        name[i / 2] = classes - 1;
+        sorted.push_back(i);
+      }
+    assert(int(sorted.size()) == k);
+    if (classes < k) {
+      std::vector<int> reduced(k);
+      for (int i = 0; i < k; ++i)
+        reduced[i] = name[pos[i] / 2];
+      auto order = induce_sa(reduced, classes - 1);
+      for (int i = 0; i < k; ++i)
+        sorted[i] = pos[order[i]];
+    }
+    induce(sorted);
+    return out;
+  }
+
+  template <class S> void finish(const S &s, bool rmq) {
     for (int i = 0; i < n; ++i)
-      rank[sa[i] = p[i + 1]] = i;
+      rank[sa[i]] = i;
     for (int i = 0, k = 0; i < n; ++i) {
       if (!rank[i]) {
         k = 0;
@@ -59,6 +169,8 @@ struct SuffixArray {
     if (rmq)
       build_rmq();
   }
+
+public:
   void build_rmq() {
     st = {height};
     for (int k = 1; 2 * k <= n; k *= 2) {

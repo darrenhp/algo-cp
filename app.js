@@ -105,7 +105,7 @@ const groups = [
   ["字典树与 AC 自动机", [9, 49, 18, 24, 28, 34, 38, 50, 53]],
   ["序列与编辑距离", [10, 11, 43]],
   ["回文与划分", [14, 19, 23, 33]],
-  ["后缀数组与后缀树", [21, 31, 37, 41, 45]],
+  ["后缀数组与后缀树", [21, 54, 31, 37, 41, 45]],
   ["后缀自动机", [22, 47, 25, 29, 32, 40, 51]],
   ["组合与压缩", [17, 44, 46, 42]],
 ];
@@ -242,7 +242,7 @@ $("#rating").onchange = (e) => {
 const cache = {};
 function source(file) {
   if (!cache[file])
-    cache[file] = fetch("snippets/" + file + ".hpp?v=4")
+    cache[file] = fetch("snippets/" + file + ".hpp?v=5")
       .then((r) => {
         if (!r.ok) throw Error();
         return r.text();
@@ -337,7 +337,7 @@ function detail(t, mode) {
     rolling_hash: "hash",
   }[file];
   const siblings = groups.find(([, keys]) => keys.includes(id));
-  const intro = `<section id="principle"><h3>思路与推导</h3><p>${esc(t.idea)}</p><h3>适用条件与边界</h3><p>${esc(t.note)}</p></section>`;
+  const intro = `<section id="principle"><h3>思路与推导</h3><p>${esc(t.idea)}</p>${id === 54 ? saisGuide() : id === 21 ? '<p><a href="#map/54">继续阅读 SA-IS 线性构造与分步演示 →</a></p>' : ""}<h3>适用条件与边界</h3><p>${esc(t.note)}</p></section>`;
   const dp = `<section id="method"><h3>如何做 DP · ${dpTypes[id]}</h3><p class="callout">${esc(lesson.question)}</p><h4>01　状态与初始化</h4><p>${esc(lesson.state)}</p><h4>02　转移</h4><div class="formula">${esc(lesson.transition)}</div>${file === "border_tree" ? borderTrace(0) : ""}<h4>03　顺序、答案与复杂度</h4><p class="dpCost">本例时间　${esc(dpCosts[id])}</p><p>${esc(lesson.order)}</p><h4>04　手算与易错点</h4><p>${esc(lesson.example)}</p></section>`;
   const tools = `<button class="primary" data-run="${id}">${icon("copy", 16)} 复制可运行示例</button><button class="pill" data-copy="${file}">复制头文件</button><a class="pill" id="download" href="snippets/${file}.hpp" download>下载</a>`;
   const side = `<section class="codePanel"><div class="codeNav"><button data-tab="demo">DP 示例</button><button data-tab="usage">基础用法</button><button data-tab="source" data-file="${file}">${file}.hpp</button>${extra ? `<button data-tab="dep" data-file="${extra}">${extra}.hpp</button>` : ""}</div>
@@ -447,6 +447,12 @@ document.addEventListener("click", async (e) => {
     return;
   }
   const d = b.dataset;
+  if (d.sais || d.wordChoice) {
+    const box = b.closest(".saisTrace");
+    const word = d.wordChoice || box.dataset.word;
+    box.outerHTML = saisTrace(word, Number(d.sais || 0));
+    $(".saisTrace .primary").focus({ preventScroll: true });
+  }
   if (d.step) {
     const trace = b.closest(".trace");
     trace.outerHTML = borderTrace(+d.step);

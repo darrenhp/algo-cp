@@ -6,6 +6,7 @@ const files = [
   "problems.js",
   "dp.js",
   "programs.js",
+  "sais.js",
 ];
 const {
   examples,
@@ -15,11 +16,24 @@ const {
   dpExamples,
   dpTypes,
   dpCosts,
+  saisSteps,
   program,
 } = Function(
   files.map((f) => readFileSync(f, "utf8")).join("\n") +
-    "\nreturn {examples,topics,problems,lessons,dpExamples,dpTypes,dpCosts,program}",
+    "\nreturn {examples,topics,problems,lessons,dpExamples,dpTypes,dpCosts,saisSteps,program}",
 )();
+for (const word of ["banana", "mississippi"]) {
+  const frames = [];
+  const text = word + "$";
+  const sa = saisSteps(
+    [...text].map((c) => (c === "$" ? 0 : c.charCodeAt(0) - 96)),
+    frames,
+  );
+  const expected = Array.from(text, (_, i) => i);
+  expected.sort((i, j) => (text.slice(i) < text.slice(j) ? -1 : 1));
+  assert.deepEqual(sa, expected);
+  assert.deepEqual(frames.at(-1).sa, expected);
+}
 assert.equal(topics.length, Object.keys(lessons).length);
 assert.equal(topics.length, Object.keys(dpExamples).length);
 assert.equal(topics.length, dpTypes.length);
