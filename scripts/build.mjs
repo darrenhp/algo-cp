@@ -25,11 +25,12 @@ for(const name of readdirSync('include').filter(n=>n.endsWith('.hpp'))){
 }
 const groups = [], topics = []
 let checks = Object.keys(files).map(id=>'#include "../snippets/'+id+'.hpp"').join('\n')+'\nusing namespace comb;\nint main(){\n'
-for(const line of read('web/topics.txt').trim().split('\n')){
-    if(line.startsWith('# ')){groups.push(line.slice(2));continue}
+let group
+for(const line of [read('web/topics.txt'),read('web/extended.txt')].map(s=>s.trim()).join('\n').split('\n')){
+    if(line.startsWith('# ')){const name=line.slice(2);if(!groups.includes(name)) groups.push(name);group=groups.indexOf(name);continue}
     const [id,file,title,level,time,problem,idea,formula,proof,limit,example,result,tags] = line.split('|')
     if(!tags || !files[file] || topics.some(t=>t.id===id)) throw Error(line)
-    topics.push({id,file,title,level:+level,time:math(time),problem,idea,formula:math(formula),proof,limit,example,result,tags,group:groups.length-1})
+    topics.push({id,file,title,level:+level,time:math(time),problem,idea,formula:math(formula),proof,limit,example,result,tags,group})
     checks+='    assert(('+example+'));\n'
 }
 write('tests/examples.cpp',checks+'}\n')
@@ -37,7 +38,18 @@ const icons={}
 for(const i of 'layers library-big book-open route moon sun search bookmark menu x network chart-spline blocks braces triangle hash sigma boxes binary shuffle grid-2x2 copy check chevron-down chevron-right download folder file-code-2 code-xml panel-left list-filter external-link corner-down-left star'.split(' ')){
     icons[i]=read('node_modules/lucide-static/icons/'+i+'.svg').replace(/<!--.*?-->/gs,'')
 }
-write('dist/data.js','const data='+JSON.stringify({groups,topics,files,icons}))
+const rows = file => read('web/'+file+'.txt').trim().split('\n').map(l=>l.split('|'))
+function refs(ids){
+    for(const id of ids.split(' ')) if(!topics.some(t=>t.id===id)) throw Error('Unknown topic '+id)
+    return ids.split(' ')
+}
+const problems=rows('problems').map(([site,id,name,links,hint,cases])=>
+    ({site,id,name,links:refs(links),hint,cases:Number(cases||0)}))
+const models=rows('models').map(([title,method,question,first,next,trap,links])=>
+    ({title,method,question,first,next,trap,links:refs(links)}))
+const identities=rows('identities').map(([signal,id,formula,note])=>
+    ({signal,id:refs(id)[0],formula:math(formula),note}))
+write('dist/data.js','const data='+JSON.stringify({groups,topics,files,icons,problems,models,identities}))
 for(const f of ['index.html','style.css','app.js','grid.svg']) cpSync('web/'+f,'dist/'+f)
 cpSync('node_modules/katex/dist/katex.min.css','dist/katex.min.css')
 cpSync('node_modules/katex/dist/fonts','dist/fonts',{recursive:true})

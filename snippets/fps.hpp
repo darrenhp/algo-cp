@@ -158,6 +158,28 @@ public:
         }
         return r;
     }
+    // Generalized upper argument in F_P. Distinct from C(-1,k)=0.
+    static M generalized(M x, int k) {
+        if (k < 0) return 0;
+        assert(k < P);
+        M r = ifac(k);
+        for (int i = 0; i < k; ++i) r *= x-i;
+        return r;
+    }
+    static std::vector<M> binomial_series(M x, int n) {
+        assert(0 <= n && n <= P);
+        if (!n) return {};
+        reserve(n-1);
+        std::vector<M> a(n,1);
+        for (int i = 1; i < n; ++i) a[i] = a[i-1]*(x-(i-1))/M(i);
+        return a;
+    }
+    static M falling(M x, int k) {
+        assert(k >= 0);
+        M r = 1;
+        for (int i = 0; i < k; ++i) r *= x-i;
+        return r;
+    }
 };
 using mint = ModInt<>;
 } // namespace comb

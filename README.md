@@ -1,8 +1,16 @@
 # CP Comb · 组合数学算法库
 
-[算法库](https://darrenhp.github.io/cp_comb/) · [学习路线](https://darrenhp.github.io/cp_comb/#roadmap) · [使用指南](https://darrenhp.github.io/cp_comb/#guide) · [独立模板](snippets/)
+[算法库](https://darrenhp.github.io/cp_comb/) · [建模与转换](https://darrenhp.github.io/cp_comb/#model) · [组合数变形](https://darrenhp.github.io/cp_comb/#transforms) · [专题题单](https://darrenhp.github.io/cp_comb/#practice) · [学习路线](https://darrenhp.github.io/cp_comb/#roadmap) · [使用指南](https://darrenhp.github.io/cp_comb/#guide) · [独立模板](snippets/)
 
 中文竞赛组合数学讲解与 C++17 模板。CF 分段是学习顺序的粗略建议。模板按常用操作组织，同一类的多篇讲解共用一份实现。
+
+## 从题面开始
+
+- [建模与转换](https://darrenhp.github.io/cp_comb/#model) 从对象是否有标号、首个违规点、带权选择、等价关系和递推结构等题面特征切入，逐步建立模型，包含 15 个案例。
+- [分配实验](https://darrenhp.github.io/cp_comb/#experiment) 可调整物品数、盒子数和上限，对照枚举、容斥与生成函数。
+- [组合数变形](https://darrenhp.github.io/cp_comb/#transforms) 按求和式特征查询 26 条公式，包含广义二项式、上下标变换、差分、反演、单位根筛与模数条件。
+- [题单](https://darrenhp.github.io/cp_comb/#practice) 提供 61 道题，支持按平台和专题筛选。7 道题已用 [Library Checker 官方数据本地验证](verify/)。
+- 算法库有 11 个专题、106 篇讲解和 26 个可独立使用的 C++17 头文件。
 
 ## 使用模板
 
@@ -52,8 +60,24 @@ int main() {
 | [burnside](include/burnside.hpp) | Burnside，项链与手链 |
 | [prime_power](include/prime_power.hpp) | PrimePower&lt;P,Q&gt;，模小素数幂 Q 的组合数 |
 | [mobius](include/mobius.hpp) | Mobius，矩形 gcd 计数 |
+| [arithmetic](include/arithmetic.hpp) | Arithmetic，Dirichlet 卷积、杜教筛、Min_25 素数计数阶段 |
+| [classic](include/classic.hpp) | Classic，经典数列、q-二项式、杨表和 RSK 形状 |
+| [composition](include/composition.hpp) | Composition，幂投影、快速复合与复合逆 |
+| [convolution](include/convolution.hpp) | Convolution，三模 NTT 重构和二元卷积 |
+| [dp](include/dp.hpp) | DP，背包、逆序、数位、矩阵、树上连通集合 |
+| [evaluation](include/evaluation.hpp) | Evaluation，多点求值、插值、几何点列与下降幂转换 |
+| [fft](include/fft.hpp) | FFT，实系数卷积 |
+| [graph_count](include/graph_count.hpp) | GraphCount，有向矩阵树、BEST、Tutte、偶度子图 |
+| [online](include/online.hpp) | Online，在线卷积、CDQ |
+| [order](include/order.hpp) | Order，匹配、偏序、康托展开 |
+| [probability](include/probability.hpp) | Probability，概率分布、收集期望、随机游走 |
+| [series](include/series.hpp) | Series，隐函数、微分方程、伯努利数、图类 EGF |
 
 默认 mint 为 ModInt&lt;998244353&gt;。阶乘表要求下标小于素数模数，Lucas 适合小素数，超大 n 和小 k 用 C_large。多项式按升幂存储，精度 n 截断到 xⁿ 之前。卷积补零长度必须整除 P−1，默认最多 2²³，FPS 中间乘积也受此限制。使用其他模数时按题目核对可逆性与变换长度。
+
+### 组合数的两种约定
+
+普通组合数在非法状态返回零，例如 mint::C(-3,4) 为 0。广义组合数 mint::generalized(-3,4) 为 15。若要求 (1+x) 的任意域元素次幂的前 n 项，使用 mint::binomial_series(alpha,n)，要求 n 不大于素数模数。上界很大时优先考虑 C_large 和 Counting<>::ranges_large，后者的输入是扣除下界后的总量与各盒子容量。
 
 ## 维护与发布
 
@@ -66,9 +90,14 @@ npm test
 python3 -m http.server 8000 --directory dist
 ```
 
-- 修改 [include](include/) 和 [web/topics.txt](web/topics.txt)，运行构建同步 snippets、tests/examples.cpp 和 dist。提交前检查生成文件。
+- 修改 [include](include/) 和 [基础文章](web/topics.txt)、[扩展文章](web/extended.txt)，运行构建同步 snippets、tests/examples.cpp 和 dist。提交前检查生成文件。
+- 建模案例、组合数变形和题单分别维护在 web/models.txt、web/identities.txt、web/problems.txt，关联算法时使用文章锚点。构建会校验引用。
 - 每篇讲解一行，以竖线分隔，字段依次为锚点、模块、标题、参考分、复杂度、问题、思路、公式、推导、限制、断言表达式、样例解释、搜索关键词。以 # 开头的行划分主题。
-- 测试包括各头文件独立编译、讲解示例运行、随机对拍和恒等式检查。尚未进行在线评测。
+- 测试包括各头文件独立编译、讲解示例运行、随机对拍和恒等式检查。所有文章的示例还会分别仅含对应独立头文件进行编译运行。官方测试数据的运行方式见 [verify](verify/)。
 - 在本地运行 `bash scripts/publish.sh` 会重新构建、测试并将静态产物推送到 origin 的 gh-pages 分支。GitHub Pages 的发布源为该分支根目录。脚本使用当前工作区内容，不修改 main 分支。
 
 接口组织参考 [hitonanode/cplib-cpp](https://hitonanode.github.io/cplib-cpp/)，专题参考 [maspypy/library](https://maspypy.github.io/library/)。页面使用 KaTeX、highlight.js 与 Lucide。
+
+## 浏览器回归
+
+已安装 Playwright 及 Chromium 的环境中，启动上述本地服务后执行 `node tests/website.cjs`。如果 Playwright 是全局安装的，可用 `NODE_PATH=$(npm root -g) node tests/website.cjs`。也可以追加待测站点 URL。检查包含手机布局、题单筛选、公式检索、模板剪贴板和分配实验全部参数组合。

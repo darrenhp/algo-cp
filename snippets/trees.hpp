@@ -156,10 +156,33 @@ public:
         }
         return r;
     }
+    // Generalized upper argument in F_P. Distinct from C(-1,k)=0.
+    static M generalized(M x, int k) {
+        if (k < 0) return 0;
+        assert(k < P);
+        M r = ifac(k);
+        for (int i = 0; i < k; ++i) r *= x-i;
+        return r;
+    }
+    static std::vector<M> binomial_series(M x, int n) {
+        assert(0 <= n && n <= P);
+        if (!n) return {};
+        reserve(n-1);
+        std::vector<M> a(n,1);
+        for (int i = 1; i < n; ++i) a[i] = a[i-1]*(x-(i-1))/M(i);
+        return a;
+    }
+    static M falling(M x, int k) {
+        assert(k >= 0);
+        M r = 1;
+        for (int i = 0; i < k; ++i) r *= x-i;
+        return r;
+    }
 };
 using mint = ModInt<>;
 } // namespace comb
 #endif
+#include <utility>
 
 namespace comb {
 template <class M = mint> struct Trees {
@@ -203,6 +226,24 @@ template <class M = mint> struct Trees {
             sum += --v;
         }
         return sum == int(d.size()) - 2 ? M::multinomial(d) : M(0);
+    }
+    // Count by degree of the last vertex. Interpolate n evaluations at 0..n-1.
+    static std::vector<M> degree_distribution(int n, const std::vector<std::pair<int,int>> &edges) {
+        assert(n > 0 && n < M::mod());
+        std::vector<M> y(n), ans(n), basis{1};
+        for (int x = 0; x < n; ++x) {
+            Trees g(n);
+            for (auto [i,j] : edges) g.edge(i,j,(i == n-1 || j == n-1) ? x : 1);
+            y[x] = g.count();
+        }
+        for (int i = 0; i < n; ++i) {
+            for (int j = 0; j <= i; ++j) ans[j] += basis[j]*y[i];
+            for (int j = n-1; j > i; --j) y[j] -= y[j-1];
+            basis.push_back(0);
+            for (int j = i+1; j >= 0; --j)
+                basis[j] = ((j ? basis[j-1] : M(0))-i*basis[j])/M(i+1);
+        }
+        return ans;
     }
 };
 } // namespace comb

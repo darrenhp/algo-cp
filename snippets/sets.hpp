@@ -156,6 +156,28 @@ public:
         }
         return r;
     }
+    // Generalized upper argument in F_P. Distinct from C(-1,k)=0.
+    static M generalized(M x, int k) {
+        if (k < 0) return 0;
+        assert(k < P);
+        M r = ifac(k);
+        for (int i = 0; i < k; ++i) r *= x-i;
+        return r;
+    }
+    static std::vector<M> binomial_series(M x, int n) {
+        assert(0 <= n && n <= P);
+        if (!n) return {};
+        reserve(n-1);
+        std::vector<M> a(n,1);
+        for (int i = 1; i < n; ++i) a[i] = a[i-1]*(x-(i-1))/M(i);
+        return a;
+    }
+    static M falling(M x, int k) {
+        assert(k >= 0);
+        M r = 1;
+        for (int i = 0; i < k; ++i) r *= x-i;
+        return r;
+    }
 };
 using mint = ModInt<>;
 } // namespace comb
@@ -208,6 +230,29 @@ template <class M = mint> struct Sets {
                 for (int i = 0; i < n; ++i) z[i] += x[l][i] * y[j-l][i];
             transform(z, OR, true);
             for (int i = 0; i < n; ++i) if (__builtin_popcount(i) == j) r[i] = z[i];
+        }
+        return r;
+    }
+    // Split by highest bit: exp(a + t*b) = exp(a) * (1+t*b), t^2=0.
+    static V exp(const V &a) {
+        int n = int(a.size());
+        assert(n && !(n&(n-1)) && !a[0]);
+        V r{1};
+        for (int h = 1; h < n; h *= 2) {
+            V b = subset(r,V(a.begin()+h,a.begin()+2*h));
+            r.insert(r.end(),b.begin(),b.end());
+        }
+        return r;
+    }
+    static V log(const V &a) {
+        int n = int(a.size());
+        assert(n && !(n&(n-1)) && a[0]==1);
+        V r{0}, inv{1};
+        for (int h = 1; h < n; h *= 2) {
+            V b = subset(inv,V(a.begin()+h,a.begin()+2*h));
+            r.insert(r.end(),b.begin(),b.end());
+            V t = subset(inv,b);
+            for (M x : t) inv.push_back(-x);
         }
         return r;
     }

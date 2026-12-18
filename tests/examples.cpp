@@ -1,15 +1,27 @@
+#include "../snippets/arithmetic.hpp"
 #include "../snippets/burnside.hpp"
+#include "../snippets/classic.hpp"
+#include "../snippets/composition.hpp"
+#include "../snippets/convolution.hpp"
 #include "../snippets/counting.hpp"
+#include "../snippets/dp.hpp"
+#include "../snippets/evaluation.hpp"
+#include "../snippets/fft.hpp"
 #include "../snippets/fps.hpp"
+#include "../snippets/graph_count.hpp"
 #include "../snippets/interpolation.hpp"
 #include "../snippets/lagrange.hpp"
 #include "../snippets/mobius.hpp"
 #include "../snippets/modint.hpp"
 #include "../snippets/ntt.hpp"
+#include "../snippets/online.hpp"
+#include "../snippets/order.hpp"
 #include "../snippets/paths.hpp"
 #include "../snippets/prime_power.hpp"
+#include "../snippets/probability.hpp"
 #include "../snippets/recurrence.hpp"
 #include "../snippets/sequences.hpp"
+#include "../snippets/series.hpp"
 #include "../snippets/sets.hpp"
 #include "../snippets/trees.hpp"
 using namespace comb;
@@ -46,4 +58,78 @@ int main(){
     assert((ModInt<7>::lucas(100, 2) == 1));
     assert((PrimePower<2,8>().C(10,4) == 2));
     assert((Mobius(5).pairs(5,5) == 19));
+    assert((Classic<ModInt<8>>::pascal(6)[2] == 7));
+    assert((mint::C(2,2)+2*mint::C(3,2) == 7));
+    assert((mint::C(7,3) == mint::C(4,3)+3*mint::C(4,2)+3*4+1));
+    assert((Counting<>::circular(5) == 24));
+    assert((Counting<>::cycle_lemma({1,-1,1,1}) == 2));
+    assert((Classic<>::eulerian(4)[1] == 11));
+    assert((Classic<>::lah(4,2) == 36));
+    assert((Classic<>::paths(4)[4] == 9 && Classic<>::paths(3,true)[3] == 22));
+    assert((Counting<>::avoid_events(2,{10,5,3,1}) == 3));
+    assert((Counting<>::onto(4,3) == 36));
+    assert((Sets<>::exp({0,2,3,5})[3] == 11));
+    assert((Order::invert<int>({{},{0},{0},{0,1,2}},{1,3,4,10})[3] == 4));
+    assert((Series<>::bernoulli(6)[6]*42 == 1));
+    assert((Series<>::connected(3)[3] == 4 && Series<>::forests(3)[3] == 7));
+    assert((Series<>::implicit(1,6,[](Poly g,int){ Poly x{0,1}; return std::make_pair(g-Poly{1}-x*g*g,Poly{1}-x*g*2); })[5] == 42));
+    assert((Series<>::ode({1,1},{},1,5)[4]*24 == 10));
+    assert((DP<>::power({{1,1},{1,0}},5)[0][0] == 8));
+    assert((Recurrence<ModInt<1000>>::kitamasa({0,1},{1,1},20) == 765));
+    assert((Recurrence<>::polynomial({1},{{1,1},{2,-4}},7)[6] == 132));
+    assert((Burnside<>::binary(6,2) == 3));
+    assert((Burnside<>::graphs(4) == 11));
+    assert((GraphCount<>::best(2,{{0,1},{0,1},{1,0},{1,0}}) == 2));
+    assert((GraphCount<>::even(3,{{0,1},{1,2},{2,0}}) == 2));
+    assert((Series<>::tournaments(3)[3] == 2));
+    assert((Series<>::bipartite(3)[3] == 7));
+    assert((!GraphCount<>::tutte(4,{{0,1},{0,2},{0,3}},7)));
+    assert((GraphCount<>::tutte_value(3,[](int s){return std::min(2,__builtin_popcount(s));},1,1) == 3));
+    assert((Arithmetic::dirichlet<int>({0,1,1,1,1},{0,1,1,1,1})[4] == 3));
+    assert((Arithmetic(5).totient_sum(10) == 32));
+    assert((Arithmetic::prime_count(100) == 25));
+    assert((PrimePower<2,8>::valuation(8)-2*PrimePower<2,8>::valuation(4) == 1));
+    assert((DP<>::knapsack({1,2,3},3)[3] == 2));
+    assert((DP<>::inversions(4,3)[3] == 6));
+    assert((DP<>::digits("20",3)[0] == 7));
+    assert((DP<>::connected({-1,0,0,0})[3] == 3));
+    assert((DP<>::tree_colors(3,3) == 6));
+    assert((Probability<>::mean({mint(1)/6,mint(2)/6,mint(2)/6,mint(1)/6})*2 == 3));
+    assert((Probability<>::successes({mint(1)/2,mint(1)/3})[1] == mint(1)/2));
+    assert((Probability<>::collect({mint(1)/2,mint(1)/2},2) == 3));
+    assert((Probability<>::walk(2,5,mint(1)/2).second == 6));
+    assert((Order::matching({{0,1},{0},{1,2}},3) == 3));
+    assert((Order::width({{1,2,3},{3},{3},{}}) == 2));
+    assert((Order::lis({3,1,4,2,5}) == 3));
+    assert((Order::rank({2,0,1}) == 4));
+    assert((Classic<>::gaussian(4,2,-1) == 2));
+    assert((Classic<>::tableaux({3,2}) == 5));
+    assert((Classic<>::shape({3,1,4,2}) == std::vector<int>({2,2})));
+    assert((Classic<>::schur({2,1},3) == 8));
+    assert((Online<>::cdq({1,0,0,0,0},{0,1,1})[4] == 5));
+    assert(([] { Online<> z; z.push(1,3); return z.push(2,4); }() == 10));
+    assert((Evaluation<>({0,1,3}).interpolate({1,2,10}) == Poly({1,0,1})));
+    assert((Evaluation<>::geometric({1,2},3,2,3) == Poly({7,13,25})));
+    assert((Convolution::any({-1,2},{3,4},10) == std::vector<int>({7,2,8})));
+    assert((Convolution::bivariate({{1,1},{1,0}},{{1,1},{1,0}})[1][1] == 2));
+    assert((Composition<>::project({1},{0,1,1},5) == Poly({0,0,1,3,1})));
+    assert((Composition<>::compose({1,2,1},{0,1,1},5) == Poly({1,2,3,2,1})));
+    assert((Composition<>::revert({0,1,-1},6) == Poly({0,1,1,2,5,14})));
+    assert((mint::generalized(-3,4) == 15 && mint::generalized(mint(1)/2,2)*8 == -1));
+    assert((mint::H(3,4)*mint(2).pow(4) == 240));
+    assert((mint::C(8,5)*mint::C(5,2) == mint::C(8,2)*mint::C(6,3)));
+    assert((mint::generalized(mint(1)/2+mint(3)/2,2) == 1));
+    assert((mint::C(8,3)-mint::C(3,3) == 55));
+    assert((Counting<>::differences({0,1,4,9}) == std::vector<mint>({0,1,2,0})));
+    assert((Counting<>::moment(4,2) == 80));
+    assert((Evaluation<>::basis({0,0,0,1},true) == Poly({0,1,3,1})));
+    assert((Counting<>::ranges(6,{1,0,2},{3,2,4}) == 7));
+    assert((ExLucas<PrimePower<2,8>,PrimePower<3,9>>().C(10,4) == 66));
+    assert((Trees<>::degree_distribution(3,{{0,1},{1,2},{0,2}})[1] == 2));
+    assert((std::abs(FFT<>::multiply({0.5,0.5},{0.5,0.5})[1]-0.5) < 1e-9));
+    assert((Counting<>::residue(6,4,1) == 12));
+    assert((Counting<>::spaced(7,3,2) == 10));
+    assert((Mobius(4).primitive_words(4,mint(2)) == 12));
+    assert((Recurrence<>::coeff({1},{1,-4,4},5) == 192));
+    assert((mint::binomial_series(mint(1)/2,4)[3]*16 == 1));
 }

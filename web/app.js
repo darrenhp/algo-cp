@@ -1,12 +1,14 @@
-const {topics,groups,icons,files}=data
+const {topics,groups,icons,files,models,identities,problems}=data
 const $=selector=>document.querySelector(selector)
 const main=$('main')
-const symbols=['sigma','chart-spline','blocks','braces','shuffle','network','hash']
+const symbols=['sigma','chart-spline','blocks','braces','shuffle','network','hash','binary','layers','boxes','triangle']
+const groupOrder=groups.map((_,i)=>i)
+groupOrder.splice(1,0,groupOrder.splice(groups.indexOf('组合数与求和变换'),1)[0])
 const repo='https://github.com/darrenhp/cp_comb'
 const favorites=new Set(JSON.parse(localStorage.getItem('favorites')||'[]'))
 let category=-1, query='', band=0
-const bands=['全部难度','≤ 1500','1600 – 1900','2000 – 2200','2300 – 2500','2600 +']
-const rank=t=>[1500,1900,2200,2500,Infinity].findIndex(v=>t.level<=v)+1
+const bands=['全部难度','≤ 1500','1600 – 1900','2000 – 2200','2300 – 2500','2600 – 2800','2900 +']
+const rank=t=>[1500,1900,2200,2500,2800,Infinity].findIndex(v=>t.level<=v)+1
 function theme(dark){
     document.documentElement.classList.toggle('dark',dark)
     $('#theme').innerHTML=dark?icons.sun:icons.moon
@@ -21,7 +23,7 @@ function bookmark(t){
     const saved=favorites.has(t.id)
     return `<button class="mark" data-save="${t.id}" aria-pressed="${saved}" aria-label="${saved?'取消收藏':'收藏'}${t.title}">${icons.bookmark}</button>`
 }
-function badge(t){return `<span class="level l${rank(t)}">CF ${t.level}</span>`}
+function badge(t){return `<span class="level l${rank(t)}" title="估计入门难度，非官方评级">CF ${t.level}</span>`}
 function row(t){
     return `<div class="row"><a href="#${t.id}"><b>${t.title}</b><code>${t.file}.hpp</code><span class="time">${t.time}</span>${badge(t)}</a>${bookmark(t)}</div>`
 }
@@ -30,15 +32,18 @@ function block(label,list,icon){
 }
 function side(){
     const entry=(i,name,icon,n)=>`<button data-category="${i}" class="${i===category?'active':''}">${icons[icon]}${name}<span>${n}</span></button>`
+    const offset=$('aside').scrollLeft
     $('aside').innerHTML=`<h3>目录</h3>${entry(-1,'全部算法','library-big',topics.length)}${entry(-2,'我的收藏','bookmark',favorites.size)}
-    <hr><h3>知识分类</h3>${groups.map((g,i)=>entry(i,g,symbols[i],topics.filter(t=>t.group===i).length)).join('')}`
+    <hr><h3>知识分类</h3>${groupOrder.map(i=>entry(i,groups[i],symbols[i],topics.filter(t=>t.group===i).length)).join('')}`
+    $('aside').scrollLeft=offset
 }
 function filter(){
     side()
     const list=topics.filter(t=>(category===-1||category===t.group||category===-2&&favorites.has(t.id))
         && (!band||rank(t)===band)
-        && query.toLowerCase().trim().split(/\s+/).every(w=>[t.title,t.tags,t.file+'.hpp',t.id,t.problem,t.example,groups[t.group]].join(' ').toLowerCase().includes(w)))
-    $('#results').innerHTML=groups.map((g,i)=>{
+        && query.toLowerCase().trim().split(/\s+/).every(w=>[t.title,t.tags,t.file+'.hpp',t.id,t.problem,t.example,groups[t.group],...identities.filter(i=>i.id===t.id).map(i=>i.signal),...models.filter(m=>m.links.includes(t.id)).map(m=>m.title)].join(' ').toLowerCase().includes(w)))
+    $('#results').innerHTML=groupOrder.map(i=>{
+        const g=groups[i]
         const items=list.filter(t=>t.group===i)
         return items.length?block(g,items,symbols[i]):''
     }).join('')||`<div class="empty">${category===-2&&!favorites.size?'还没有收藏，点击算法右侧的书签即可保存。':'未找到匹配的算法。'}<button class="primary" data-reset>查看全部算法</button></div>`
@@ -73,6 +78,7 @@ function article(t){
     <p class="lead">${t.problem}</p><h2>思路与推导</h2><p>${t.idea}</p><div class="formula">${t.formula}</div><p>${t.proof}</p>
     <h2>适用条件与复杂度</h2><p>${t.limit}</p>
     <h2>调用示例</h2><pre><code id="example"></code></pre><p>${t.result}</p>
+    ${related(t)}
     <div class="heading"><h2>C++17 模板</h2>${actions(t)}</div>
     <p class="note">下方展示模块源码，复制或下载会自动展开全部本地依赖。请在全局作用域插入。</p>
     <pre><code>${files[t.file].src}</code></pre>
@@ -82,9 +88,9 @@ function article(t){
     $('[data-group]').onclick=()=>{reset();category=t.group}
 }
 function roadmap(){
-    main.innerHTML=`<article><h1>学习路线</h1><p>CF 分数仅用于估计入门难度。先掌握基本计数模型，再练习把同一问题改写成容斥、递推或生成函数。</p>
+    main.innerHTML=`<article><h1>学习路线</h1><p>遇到新题时，先看<a href="#model">建模案例</a>或查<a href="#transforms">组合数变形</a>。</p><p>CF 分数仅用于估计入门难度。先掌握基本计数模型，再练习把同一问题改写成容斥、递推或生成函数。</p>
     ${bands.slice(1).map((b,i)=>block('CF '+b,topics.filter(t=>rank(t)===i+1).sort((a,b)=>a.level-b.level),'route')).join('')}
-    <h2>继续深入</h2><p>学完拉格朗日反演后，可尝试复合逆、多变量系数提取与无标号树的轮换指标。用小规模枚举检查起始项，再证明生成函数方程。</p></article>`
+    <h2>继续深入</h2><p>先理解二元 Bostan–Mori 的奇偶抽取，再学习转置与复合逆。可参阅 <a href="https://arxiv.org/abs/2404.05177">Kinoshita 与 Li 的论文</a>。</p></article>`
 }
 function guide(){
     main.innerHTML=`<article><h1>使用指南</h1><h2>在比赛中复制</h2>
@@ -105,15 +111,131 @@ int main() {
     <h2>参考资料</h2><p>接口风格参考 <a href="https://hitonanode.github.io/cplib-cpp/">hitonanode / cplib-cpp</a>，专题划分参考 <a href="https://maspypy.github.io/library/">maspypy / library</a>。可在 <a href="https://judge.yosupo.jp/">Library Checker</a> 练习。</p>
     <p class="note">本地收藏仅保存在当前浏览器。本站使用 <a href="lucide-static-LICENSE.txt">Lucide</a>、<a href="katex-LICENSE.txt">KaTeX</a> 和 <a href="highlight.js-LICENSE.txt">highlight.js</a>。</p></article>`
 }
+const topicById=Object.fromEntries(topics.map(t=>[t.id,t]))
+const platforms={cf:'Codeforces',dp:'AtCoder DP',cses:'CSES',lc:'Library Checker'}
+const addresses={cf:'https://codeforces.com/problemset/problem/',cses:'https://cses.fi/problemset/task/',dp:'https://atcoder.jp/contests/dp/tasks/dp_',lc:'https://judge.yosupo.jp/problem/'}
+function links(ids){
+    return '<div class="tags">'+ids.map(id=>`<a href="#${id}">${topicById[id].title}</a>`).join('')+'</div>'
+}
+function practiceRows(list){
+    return list.map(p=>`<div class="task"><a href="${addresses[p.site]+p.id}" target="_blank" rel="noopener">${p.site==='cf'?p.id.replace('/','')+' · ':''}${p.name} ${icons['external-link']}</a>
+    <span>${platforms[p.site]}${p.cases?' · 官方数据本地通过 '+p.cases+' 组':''}</span>
+    ${p.hint?'<details><summary>解题提示</summary>'+p.hint+'</details>':''}${links(p.links)}</div>`).join('')
+}
+function practice(){
+    const verified=problems.filter(p=>p.cases)
+    main.innerHTML=`<article><h1>专题题单</h1><p>共 ${problems.length} 道练习。题名打开原题，专题标签返回讲解。关联表示可以练习该思路，提交时请按题目调整输入、模数与复杂度。</p>
+    <p class="lead">${verified.length} 道 Library Checker 题已在本地运行全部 ${verified.reduce((n,p)=>n+p.cases,0)} 组官方数据。<a href="${repo}/tree/main/verify">查看验证记录与复现方法</a></p>
+    <div class="picker"><select id="platform" aria-label="选择平台"><option value="">全部平台</option>${Object.entries(platforms).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
+    <select id="group" aria-label="选择专题"><option value="">全部专题</option>${groups.map((g,i)=>`<option value="${i}">${g}</option>`).join('')}</select></div><div id="tasks"></div></article>`
+    function update(){
+        const group=$('#group').value,site=$('#platform').value
+        const matches=problems.filter(p=>(!site||p.site===site)&&(!group||p.links.some(id=>topicById[id].group===+group)))
+        $('#tasks').innerHTML=practiceRows(matches)||'<p>该平台暂无此专题练习，可切换到全部平台。</p>'
+    }
+    $('#group').onchange=$('#platform').onchange=update
+    update()
+}
+function identityRows(list, inArticle=false){
+    return list.map(t=>`<div class="identity"><b>${t.signal}</b><div class="formula">${t.formula}</div><p>${t.note} ${inArticle?'<a href="#transforms">全部变形</a>':'<a href="#'+t.id+'">相关讲解</a>'}</p></div>`).join('')
+}
+function related(t){
+    const eq=identities.filter(i=>i.id===t.id)
+    const cases=models.filter(m=>m.links.includes(t.id))
+    const tasks=problems.filter(p=>p.links.includes(t.id))
+    return (eq.length?`<h2>常用变形</h2>${identityRows(eq,true)}`:'')+
+        (cases.length?'<h2>建模案例</h2>'+cases.map(m=>`<p><a href="#model-${models.indexOf(m)}">${m.title}</a></p>`).join(''):'')+
+        (tasks.length?'<h2>配套练习</h2>'+practiceRows(tasks):'')
+}
+function modeling(id){
+    const tab=id==='transforms'?'transforms':id==='experiment'?'experiment':'model'
+    main.innerHTML=`<article><h1>建模与转换</h1><p>先定义什么算一个方案，再找唯一的拆分方式。最后检查边界、规模与取模条件。</p>
+    <div class="tabs">${[['model','题面识别'],['transforms','组合数变形'],['experiment','分配实验']].map(([key,label])=>`<a class="${key===tab?'active':''}" href="#${key}">${label}</a>`).join('')}</div><div id="lesson"></div></article>`
+    const box=$('#lesson')
+    if(tab==='experiment'){experiment(box);return}
+    if(tab==='transforms'){
+        box.innerHTML=`<label class="search">${icons.search}<input type="search" aria-label="筛选公式" placeholder="按特征搜索，如负整数、交错、余数"></label><div id="eq"></div>`
+        const draw=()=>{
+            const q=$('input').value.trim().toLowerCase()
+            $('#eq').innerHTML=identityRows(identities.filter(i=>[i.signal,i.note,topicById[i.id].title,topicById[i.id].tags].join(' ').toLowerCase().includes(q)))||'<p>未找到变形，试试更短的关键词。</p>'
+        }
+        $('input').oninput=draw
+        draw()
+        return
+    }
+    const index=Number(id.split('-')[1])
+    const m=models[index]
+    if(!m){
+        box.innerHTML=models.map((a,i)=>`<a class="case" href="#model-${i}"><div><b>${a.title}</b><span>${a.method}</span></div>${icons['chevron-right']}</a>`).join('')
+        return
+    }
+    document.title=m.title+' · CP Comb'
+    box.innerHTML=`<h2>${m.title}</h2><p class="lead">${m.question}</p><h2>${m.method}</h2><p>${m.first}</p>
+    <h2>从模型得到答案</h2><p>${m.next}</p><h2>容易出错的地方</h2><p>${m.trap}</p>
+    <h2>对应算法</h2>${links(m.links)}
+    ${index===1?'<p><a href="#experiment">修改参数并对照三种算法</a></p>':''}
+    <h2>迁移练习</h2>${practiceRows(problems.filter(p=>p.links.some(x=>m.links.includes(x))).slice(0,3))||'<p>改变规模限制，比较上面几种算法的适用范围。</p>'}
+    <a href="#model" class="back">全部建模案例</a>`
+}
+function experiment(box){
+    box.innerHTML=`<p>把相同物品放进不同盒子。每个盒子允许为空，且有相同上限。调整参数，观察哪些违规集合会被容斥扣掉。</p>
+    <div class="sliders">${[['物品总数',0,14,6],['盒子个数',1,6,3],['每盒上限',0,8,3]].map(([name,min,max,value])=>`<label>${name} <output></output><input type="range" min="${min}" max="${max}" value="${value}"></label>`).join('')}</div>
+    <div id="calculation"></div>`
+    function choose(n,k){
+        if(k>n||k<0)return 0
+        let r=1
+        for(let i=1;i<=k;i++)r=r*(n-i+1)/i
+        return r
+    }
+    function update(){
+        const [s,k,b]=[...box.querySelectorAll('input')].map(x=>{
+            x.previousElementSibling.value=x.value
+            return +x.value
+        })
+        const examples=[]
+        let count=0
+        function enumerate(left,parts){
+            if(parts.length===k){
+                if(!left){count++;if(examples.length<5)examples.push('('+parts.join(', ')+')')}
+                return
+            }
+            for(let x=0;x<=Math.min(left,b);x++)enumerate(left-x,[...parts,x])
+        }
+        enumerate(s,[])
+        let total=0,terms=[]
+        for(let j=0;j<=Math.min(k,Math.floor(s/(b+1)));j++){
+            const r=s-j*(b+1),v=choose(k,j)*choose(r+k-1,k-1)
+            total+=j%2?-v:v
+            terms.push(`<tr><td>${j}</td><td>${r}</td><td>C(${k},${j}) × C(${r+k-1},${k-1})</td><td>${j%2?'−':'+'}${v}</td></tr>`)
+        }
+        let a=[1]
+        for(let i=0;i<k;i++){
+            const f=Array(a.length+b).fill(0)
+            a.forEach((v,j)=>{for(let t=0;t<=b;t++)f[j+t]+=v})
+            a=f
+        }
+        $('#calculation').innerHTML=`<p class="lead">枚举得到 <b>${count}</b> 种，容斥得到 <b>${total}</b> 种，生成函数得到 <b>${a[s]||0}</b> 种。</p>
+        <h2>逐个枚举</h2><p>${examples.join('、')||'总容量不足，没有合法分配。'}${count>5?' 等。':''}</p>
+        <h2>指定 j 个盒子违规</h2><p>每个违规盒子先分走 ${b+1} 个，剩余物品自由分配。每多指定一个盒子，符号翻转一次。</p>
+        <div class="scroll"><table><thead><tr><th>j</th><th>剩余量</th><th>组合数乘积</th><th>贡献</th></tr></thead><tbody>${terms.join('')}</tbody></table></div>
+        <h2>逐盒相乘</h2><p>每盒的多项式从常数项到 ${b} 次项系数均为 1。相乘 ${k} 次后，各列表示对应总量的方案数。取第 ${s} 次项${s>=a.length?'，超出次数时系数为零':''}。</p>
+        <div class="coeff">${a.map((v,i)=>`<span class="${i===s?'active':''}"><small>${i}</small>${v}</span>`).join('')}</div>${links(['ranges','negative','stars'])}`
+    }
+    box.oninput=update
+    update()
+}
+
 function reset(){category=-1;query='';band=0}
 let savedY=0
 function render(){
     const id=location.hash.slice(1)||'library'
     const t=topics.find(t=>t.id===id)
-    const page=['guide','roadmap'].includes(id)?id:'library'
+    const page=['guide','roadmap','practice'].includes(id)?id:/^(model(-[0-9]+)?|transforms|experiment)$/.test(id)?'model':'library'
     document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('current',a.hash==='#'+page))
     document.title=(t?.title||$('.current').textContent)+' · CP Comb'
     if(t)article(t)
+    else if(page==='model')modeling(id)
+    else if(page==='practice')practice()
     else if(page==='guide')guide()
     else if(page==='roadmap')roadmap()
     else library()
@@ -131,6 +253,7 @@ document.addEventListener('click',async e=>{
     if(b.dataset.category){
         category=+b.dataset.category
         filter()
+        if($('.filters').getBoundingClientRect().top<0)$('.filters').scrollIntoView()
     }
     const id=b.dataset.save
     if(id){
@@ -152,7 +275,7 @@ document.addEventListener('click',async e=>{
     }
 })
 document.addEventListener('keydown',e=>{
-    if(e.key==='/'&&$('input')&&e.target!==$('input')){
+    if(e.key==='/'&&$('.search input')&&e.target!==$('input')){
         e.preventDefault();$('input').focus()
     }
     if(e.key==='Escape'&&$('input'))$('input').blur()

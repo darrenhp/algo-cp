@@ -130,3 +130,34 @@ h2{font-size:1.08rem}article{padding:16px}article h1{font-size:1.5rem}
 .meta{flex-wrap:wrap;font-size:.85rem}article p{font-size:.96rem}
 .module{display:block}.module .actions{margin-top:8px}
 }
+aside{max-height:calc(100vh - 36px);overflow:auto}
+.tabs,.tags,.picker,.sliders,.coeff{display:flex;flex-wrap:wrap;gap:10px}
+.tabs{border-bottom:1px solid var(--line);padding-bottom:15px;margin:20px 0}
+.tabs a,.tags a,.picker select{background:var(--code);border-radius:8px;padding:7px 13px;font-size:.92rem}
+.picker select{appearance:auto;width:auto}
+.tags a{color:var(--accent);font-size:.85rem}
+.tabs .active,.coeff .active{background:var(--tint);font-weight:650}
+.task,.identity,.case{padding:18px 0;border-bottom:1px solid var(--line)}
+.task>a{font-weight:600}
+.task span,.case span{display:block;color:var(--dim);font-size:.9rem;margin:5px 0}
+.task svg{height:15px;width:15px}
+.task details{margin:10px 0;color:var(--text)}
+.task summary{font-size:.9rem;cursor:pointer;color:var(--accent)}
+.case{display:flex;align-items:center;justify-content:space-between}
+.case svg{color:var(--accent)}
+.identity .formula{margin:12px 0}
+.identity p{margin:0}
+.sliders{margin-top:22px;gap:20px}
+.sliders label{flex:1;min-width:145px}
+.sliders input{display:block;margin:12px 0;accent-color:var(--accent)}
+.sliders output{color:var(--accent);font-weight:bold}
+.coeff{margin:16px 0}
+.coeff span{display:grid;text-align:center;min-width:44px;padding:4px;border-radius:6px;border:1px solid var(--line)}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+td,th{padding:8px;text-align:left;border-bottom:1px solid var(--line)}
+th{background:var(--hero)}
+.l6{background:#f9d6ed;color:#9b3376}
+@media(max-width:900px){nav{gap:15px}.bar{gap:22px}.hero{background-position:right -38px top 8px,center,center,center}}
+@media(max-width:760px){.bar{height:auto;flex-wrap:wrap;padding-top:10px;gap:6px}nav{order:3;width:100%;height:45px;gap:18px;font-size:.89rem;white-space:nowrap;overflow:auto}}
+@media(max-width:450px){nav{justify-content:space-between;gap:10px;font-size:.85rem}.tabs{gap:5px}.tabs a{padding:7px;font-size:.86rem}.hero{background-position:right -24px top 3px,center,center,center}.formula{font-size:1rem}.picker select{max-width:100%}}

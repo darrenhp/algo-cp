@@ -51,5 +51,28 @@ template <class M = mint> struct Sets {
         }
         return r;
     }
+    // Split by highest bit: exp(a + t*b) = exp(a) * (1+t*b), t^2=0.
+    static V exp(const V &a) {
+        int n = int(a.size());
+        assert(n && !(n&(n-1)) && !a[0]);
+        V r{1};
+        for (int h = 1; h < n; h *= 2) {
+            V b = subset(r,V(a.begin()+h,a.begin()+2*h));
+            r.insert(r.end(),b.begin(),b.end());
+        }
+        return r;
+    }
+    static V log(const V &a) {
+        int n = int(a.size());
+        assert(n && !(n&(n-1)) && a[0]==1);
+        V r{0}, inv{1};
+        for (int h = 1; h < n; h *= 2) {
+            V b = subset(inv,V(a.begin()+h,a.begin()+2*h));
+            r.insert(r.end(),b.begin(),b.end());
+            V t = subset(inv,b);
+            for (M x : t) inv.push_back(-x);
+        }
+        return r;
+    }
 };
 } // namespace comb

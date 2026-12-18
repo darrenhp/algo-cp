@@ -1,4 +1,5 @@
 #pragma once
+#include "modint.hpp"
 #include <algorithm>
 #include <cassert>
 #include <vector>
@@ -22,6 +23,16 @@ struct Mobius {
         for (int l = 1, r; l <= std::min(a,b); l = r+1) {
             r = std::min(a/(a/l), b/(b/l));
             ans += 1LL * (prefix[r]-prefix[l-1]) * (a/l) * (b/l);
+        }
+        return ans;
+    }
+    // Words with least period n, alphabet of size colors.
+    template <class M> M primitive_words(int n, M colors) const {
+        assert(n > 0 && n < int(mu.size()));
+        M ans = 0;
+        for (int i = 1; i <= n/i; ++i) if (n%i == 0) {
+            ans += mu[i]*colors.pow(n/i);
+            if (i != n/i) ans += mu[n/i]*colors.pow(i);
         }
         return ans;
     }

@@ -1,0 +1,79 @@
+#pragma once
+#include "trees.hpp"
+#include <random>
+#include <numeric>
+
+namespace comb {
+template <class M = mint> struct GraphCount {
+    using Edges = std::vector<std::pair<int,int>>;
+    using Matrix = typename Trees<M>::Matrix;
+    // Directed in-arborescences toward root, parallel edges are distinct.
+    static M rooted(int n, const Edges &e, int root) {
+        assert(0 <= root && root < n);
+        Matrix a(n-1,std::vector<M>(n-1));
+        auto id = [root](int i) { return i-(i>root); };
+        for (auto [u,v] : e) if (u != root) {
+            a[id(u)][id(u)] += 1;
+            if (v != root) a[id(u)][id(v)] -= 1;
+        }
+        return Trees<M>::det(a);
+    }
+    // Count cyclic Euler tours on active vertices, with a specified first edge.
+    static M best(int n, const Edges &e) {
+        if (e.empty()) return 1;
+        std::vector<int> out(n), in(n), id(n);
+        for (auto [u,v] : e) ++out[u], ++in[v];
+        if (in != out) return 0;
+        int m = 0;
+        M r = 1;
+        for (int i = 0; i < n; ++i) if (out[i]) {
+            id[i] = m++;
+            r *= M::fac(out[i]-1);
+        }
+        Edges active;
+        for (auto [u,v] : e) active.emplace_back(id[u],id[v]);
+        return r*rooted(m,active,active[0].first);
+    }
+    // Randomized one-sided test for general graph perfect matching.
+    static bool tutte(int n, const Edges &e, unsigned seed = std::random_device{}()) {
+        if (n%2) return false;
+        std::mt19937 rng(seed);
+        std::uniform_int_distribution<int> dist(0,M::mod()-1);
+        Matrix a(n,std::vector<M>(n));
+        for (auto [u,v] : e) if (u != v) {
+            M x = dist(rng);
+            a[u][v] += x;
+            a[v][u] -= x;
+        }
+        return bool(Trees<M>::det(a));
+    }
+    // Binary cycle space, including the empty subgraph.
+    static M even(int n, const Edges &edges) {
+        std::vector<int> p(n,-1);
+        auto find = [&](auto &&self, int u) -> int {
+            return p[u] < 0 ? u : p[u] = self(self,p[u]);
+        };
+        M r = 1;
+        for (auto [u,v] : edges) {
+            u = find(find,u); v = find(find,v);
+            if (u == v) r += r;
+            else {
+                if (p[u] > p[v]) std::swap(u,v);
+                p[u] += p[v]; p[v] = u;
+            }
+        }
+        return r;
+    }
+    // Tutte polynomial at (x,y) for a matroid on n elements.
+    template <class Rank> static M tutte_value(int n, Rank rank, M x, M y) {
+        assert(n >= 0 && n < 31);
+        int r = rank((1<<n)-1);
+        M ans = 0;
+        for (int s = 0; s < (1<<n); ++s) {
+            int t = rank(s);
+            ans += (x-1).pow(r-t)*(y-1).pow(__builtin_popcount(s)-t);
+        }
+        return ans;
+    }
+};
+} // namespace comb

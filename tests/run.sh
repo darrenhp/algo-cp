@@ -2,7 +2,8 @@
 set -eu
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-for header in snippets/*.hpp include/*.hpp; do
+python3 tests/standalone.py
+for header in include/*.hpp; do
     echo "#include \"$header\"" | "${CXX:-c++}" -std=c++17 -I. -x c++ -fsyntax-only -
 done
 for source in tests/*.cpp; do

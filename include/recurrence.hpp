@@ -47,5 +47,41 @@ template <class M = mint> struct Recurrence {
         for (M x : c) q.push_back(-x);
         return coeff((a.pre(c.len()) * q).pre(c.len()), q, n);
     }
+    // Kitamasa: x^n modulo x^d - c[0]x^(d-1) - ... - c[d-1].
+    static M kitamasa(const F &a, const F &c, long long n) {
+        int d = c.len();
+        assert(d > 0 && a.len() >= d && n >= 0);
+        auto mul = [&](const F &u, const F &v) {
+            F z(2*d-1);
+            for (int i = 0; i < d; ++i)
+                for (int j = 0; j < d; ++j) z[i+j] += u[i]*v[j];
+            for (int i = 2*d-2; i >= d; --i)
+                for (int j = 1; j <= d; ++j) z[i-j] += z[i]*c[j-1];
+            return z.pre(d);
+        };
+        F x(d), r(d);
+        r[0] = 1;
+        if (d == 1) x[0] = c[0];
+        else x[1] = 1;
+        for (; n; n >>= 1, x = mul(x,x)) if (n&1) r = mul(r,x);
+        M ans = 0;
+        for (int i = 0; i < d; ++i) ans += a[i]*r[i];
+        return ans;
+    }
+    // sum_j p[j](i) a[i-j] = 0 from i = initial.size().
+    static F polynomial(F initial, const std::vector<F> &p, int n) {
+        assert(!p.empty() && initial.len()+1 >= int(p.size()));
+        for (int i = initial.len(); i < n; ++i) {
+            auto eval = [i](const F &f) {
+                M r = 0;
+                for (int k = f.len()-1; k >= 0; --k) r = r*i + f[k];
+                return r;
+            };
+            M s = 0;
+            for (int j = 1; j < int(p.size()); ++j) s -= initial[i-j]*eval(p[j]);
+            initial.push_back(s/eval(p[0]));
+        }
+        return initial.pre(n);
+    }
 };
 } // namespace comb

@@ -1,5 +1,6 @@
 #pragma once
 #include "modint.hpp"
+#include <utility>
 
 namespace comb {
 template <class M = mint> struct Trees {
@@ -43,6 +44,24 @@ template <class M = mint> struct Trees {
             sum += --v;
         }
         return sum == int(d.size()) - 2 ? M::multinomial(d) : M(0);
+    }
+    // Count by degree of the last vertex. Interpolate n evaluations at 0..n-1.
+    static std::vector<M> degree_distribution(int n, const std::vector<std::pair<int,int>> &edges) {
+        assert(n > 0 && n < M::mod());
+        std::vector<M> y(n), ans(n), basis{1};
+        for (int x = 0; x < n; ++x) {
+            Trees g(n);
+            for (auto [i,j] : edges) g.edge(i,j,(i == n-1 || j == n-1) ? x : 1);
+            y[x] = g.count();
+        }
+        for (int i = 0; i < n; ++i) {
+            for (int j = 0; j <= i; ++j) ans[j] += basis[j]*y[i];
+            for (int j = n-1; j > i; --j) y[j] -= y[j-1];
+            basis.push_back(0);
+            for (int j = i+1; j >= 0; --j)
+                basis[j] = ((j ? basis[j-1] : M(0))-i*basis[j])/M(i+1);
+        }
+        return ans;
     }
 };
 } // namespace comb

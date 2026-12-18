@@ -156,6 +156,28 @@ public:
         }
         return r;
     }
+    // Generalized upper argument in F_P. Distinct from C(-1,k)=0.
+    static M generalized(M x, int k) {
+        if (k < 0) return 0;
+        assert(k < P);
+        M r = ifac(k);
+        for (int i = 0; i < k; ++i) r *= x-i;
+        return r;
+    }
+    static std::vector<M> binomial_series(M x, int n) {
+        assert(0 <= n && n <= P);
+        if (!n) return {};
+        reserve(n-1);
+        std::vector<M> a(n,1);
+        for (int i = 1; i < n; ++i) a[i] = a[i-1]*(x-(i-1))/M(i);
+        return a;
+    }
+    static M falling(M x, int k) {
+        assert(k >= 0);
+        M r = 1;
+        for (int i = 0; i < k; ++i) r *= x-i;
+        return r;
+    }
 };
 using mint = ModInt<>;
 } // namespace comb
@@ -198,6 +220,94 @@ template <class M = mint> struct Counting {
             r += (j-k) % 2 ? -t : t;
         }
         return r;
+    }
+    // Number of strictly positive rotations, counting starts with multiplicity.
+    static int cycle_lemma(const std::vector<int> &steps) {
+        int s = 0;
+        for (int x : steps) { assert(x <= 1); s += x; }
+        return std::max(0,s);
+    }
+    static M circular(int n) { return n == 0 ? M(1) : M::fac(n-1); }
+    static M onto(int n, int m) {
+        M r = 0;
+        for (int i = 0; i <= m; ++i) {
+            M t = M::C(m,i)*M(i).pow(n);
+            r += (m-i)%2 ? -t : t;
+        }
+        return r;
+    }
+    static M avoid_events(int n, const std::vector<M> &intersection) {
+        assert(n >= 0 && n < 31 && int(intersection.size()) == (1<<n));
+        M r = 0;
+        for (int s = 0; s < (1<<n); ++s)
+            r += __builtin_parity(s) ? -intersection[s] : intersection[s];
+        return r;
+    }
+    // Different inclusive bounds per labeled box, O(2^m) after factorials.
+    static M ranges(int sum, const std::vector<int> &lo, const std::vector<int> &hi) {
+        assert(lo.size()==hi.size());
+        int n = int(lo.size());
+        long long rem = sum;
+        for (int i = 0; i < n; ++i) {
+            assert(lo[i] >= 0);
+            if (hi[i] < lo[i]) return 0;
+            rem -= lo[i];
+        }
+        if (rem < 0) return 0;
+        assert(!n || rem+n-1 < M::mod());
+        auto dfs = [&](auto &&self, int i, long long s) -> M {
+            if (s < 0) return 0;
+            if (i == n) return M::H(n,int(s));
+            return self(self,i+1,s)-self(self,i+1,s-(hi[i]-lo[i])-1);
+        };
+        return dfs(dfs,0,rem);
+    }
+    // Same model, huge sum. Do not allocate a factorial table up to sum.
+    static M ranges_large(long long sum, const std::vector<long long> &hi) {
+        int n = int(hi.size());
+        assert(n < M::mod());
+        if (!n) return sum == 0;
+        auto dfs = [&](auto &&self, int i, long long s) -> M {
+            if (s < 0) return 0;
+            if (i == n) return M::C_large(s+(n-1),n-1);
+            assert(hi[i] >= 0);
+            M r = self(self,i+1,s);
+            if (s > hi[i]) r -= self(self,i+1,s-hi[i]-1);
+            return r;
+        };
+        return dfs(dfs,0,sum);
+    }
+    // Coefficients of f(x) in the binomial basis, given f(0),...,f(d).
+    static std::vector<M> differences(std::vector<M> y) {
+        for (int k = 1; k < int(y.size()); ++k)
+            for (int j = int(y.size())-1; j >= k; --j) y[j] -= y[j-1];
+        return y;
+    }
+    static M moment(long long n, int d) {
+        assert(n >= 0 && d >= 0 && d < M::mod());
+        int power = d;
+        d = int(std::min<long long>(n,d));
+        std::vector<M> y(d+1);
+        for (int i = 0; i <= d; ++i) y[i] = M(i).pow(power);
+        auto c = differences(y);
+        M r = 0;
+        for (int i = 0; i <= d; ++i) r += c[i]*M::C_large(n,i)*M(2).pow(n-i);
+        return r;
+    }
+    // Sum C(n,k) over k = r (mod d), d | P-1.
+    static M residue(long long n, int d, int r) {
+        assert(n >= 0 && d > 0 && (M::mod()-1)%d == 0);
+        M w = M::primitive_root().pow((M::mod()-1)/d);
+        M z = w.pow(-1LL*r), a = 1, b = 1, sum = 0;
+        for (int j = 0; j < d; ++j, a *= w, b *= z) sum += b*(1+a).pow(n);
+        return sum/d;
+    }
+    // k positions among n, distance between successive choices at least gap.
+    static M spaced(int n, int k, int gap) {
+        assert(n >= 0 && k >= 0 && gap >= 1);
+        if (!k) return 1;
+        long long limit = n-1LL*(gap-1)*(k-1);
+        return limit < k ? M(0) : M::C(int(limit),k);
     }
 };
 } // namespace comb
