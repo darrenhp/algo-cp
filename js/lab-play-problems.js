@@ -1560,7 +1560,7 @@ const PROBLEM_DB = [
     level: "Div.1 A / ★2000",
     model: "环形步长跳跃博弈：建立正反图出度数组用 Retrograde Analysis 逆推 BFS 定型 Loop",
     chapterId: "cat-and-mouse",
-    chapterLabel: "10. 猫鼠与有环逆推",
+    chapterLabel: "07. 猫鼠与有环逆推",
     cpp: "cpp/graph_game.hpp"
   },
   {
@@ -1571,7 +1571,7 @@ const PROBLEM_DB = [
     level: "Div.1 B / ★1700",
     model: "DAG 双棋子字母序边权递增博弈：三维状态 (u, v, last_ch) 拓扑记忆化",
     chapterId: "cat-and-mouse",
-    chapterLabel: "10. 猫鼠与有环逆推",
+    chapterLabel: "07. 猫鼠与有环逆推",
     cpp: "cpp/graph_game.hpp"
   },
   {
@@ -1615,7 +1615,7 @@ const PROBLEM_DB = [
     level: "★1600",
     model: "依权值严格递增跳跃的 DAG，按数值从大到小倒序递推 P/N 状态",
     chapterId: "cat-and-mouse",
-    chapterLabel: "10. 猫鼠与有环逆推",
+    chapterLabel: "07. 猫鼠与有环逆推",
     cpp: "cpp/graph_game.hpp"
   },
 
@@ -1727,7 +1727,7 @@ const PROBLEM_DB = [
     level: "ARC B / ★1600",
     model: "自选单次取子上限 k 的 mod(k+1) 博弈：异或非 0 则 k=∞，否则取最大奇数频次堆减 1",
     chapterId: "moore-welter-misere",
-    chapterLabel: "08. Moore Nim 与 Misère",
+    chapterLabel: "09. Moore Nim 与 Misère",
     cpp: null
   },
   {
@@ -1749,7 +1749,7 @@ const PROBLEM_DB = [
     level: "ABC E / ★1700",
     model: "三字符前后缀接龙有向图：含环的胜/负/平局三态 Retrograde Analysis 拓扑逆推",
     chapterId: "cat-and-mouse",
-    chapterLabel: "10. 猫鼠与有环逆推",
+    chapterLabel: "07. 猫鼠与有环逆推",
     cpp: "cpp/graph_game.hpp"
   },
   {
@@ -1771,7 +1771,7 @@ const PROBLEM_DB = [
     level: "ABC Ex / ★2200",
     model: "带非负边权有环图：先手极小化、后手极大化总权值，用 Min-Max Dijkstra 逆推",
     chapterId: "cat-and-mouse",
-    chapterLabel: "10. 猫鼠与有环逆推",
+    chapterLabel: "07. 猫鼠与有环逆推",
     cpp: "cpp/weighted_graph_game.hpp"
   },
   {
@@ -1927,7 +1927,7 @@ const PROBLEM_DB = [
     level: "省选 / NOI-",
     model: "白子 1 步、黑子 1~2 步抓捕问题：引入有限步数上限破环进行四维 Minimax 搜索",
     chapterId: "cat-and-mouse",
-    chapterLabel: "10. 猫鼠与有环逆推",
+    chapterLabel: "07. 猫鼠与有环逆推",
     cpp: "cpp/cat_mouse_game.hpp"
   },
   {
@@ -2083,7 +2083,7 @@ const PROBLEM_DB = [
     level: "Hard / 经典",
     model: "无向有环图猫鼠追逐模板题：出度递减 + 队列逆推 BFS 精确识别 M win / C win / Draw 环",
     chapterId: "cat-and-mouse",
-    chapterLabel: "10. 猫鼠与有环逆推",
+    chapterLabel: "07. 猫鼠与有环逆推",
     cpp: "cpp/cat_mouse_game.hpp"
   },
   {
@@ -2094,7 +2094,7 @@ const PROBLEM_DB = [
     level: "Hard / 进阶",
     model: "网格带墙与跳跃距离限制的三态有环猫鼠追逐，Retrograde BFS 逆向传播胜负",
     chapterId: "cat-and-mouse",
-    chapterLabel: "10. 猫鼠与有环逆推",
+    chapterLabel: "07. 猫鼠与有环逆推",
     cpp: "cpp/cat_mouse_game.hpp"
   },
   {
@@ -2159,8 +2159,8 @@ const PROBLEM_DB = [
     topic: "SG 代数与变形",
     level: "Div.1+2 F / ★2600",
     model: "异色格子计净胜差 + 同色极长连续段等价于 Dawson's Chess / Octal 0.007 周期 SG 异或",
-    chapterId: "misere-octal",
-    chapterLabel: "13. Misère · 商代数与 Octal",
+    chapterId: "smith-octal-nimstring",
+    chapterLabel: "14. 八进制与 Misère 商",
     cpp: "cpp/misere_loopy_octal.hpp"
   },
   {
@@ -2214,8 +2214,8 @@ const PROBLEM_DB = [
     topic: "SG 代数与变形",
     level: "省选模板",
     model: "标准 Misère Nim 母题：SG ≠ 0 且存在 >1 堆或 SG = 0 且全 ≤ 1（anti_icg_first_wins）",
-    chapterId: "misere-octal",
-    chapterLabel: "13. Misère · 商代数与 Octal",
+    chapterId: "moore-welter-misere",
+    chapterLabel: "09. Moore Nim 与 Misère",
     cpp: "cpp/take_break_sg.hpp"
   },
   {
