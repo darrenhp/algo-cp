@@ -8,8 +8,12 @@
 #include "snippets/matching/blossom.hpp"
 #include "snippets/optimization/kruskal_tree.hpp"
 #include "snippets/optimization/matrix_tree.hpp"
+#include "snippets/paths/difference_constraints.hpp"
+#include "snippets/paths/k_shortest_walk.hpp"
 #include "snippets/structure/dominator.hpp"
+#include "snippets/structure/functional_graph.hpp"
 #include "snippets/structure/triangles.hpp"
+#include "snippets/tree/dsu_on_tree.hpp"
 #include "snippets/tree/hld.hpp"
 #include "snippets/tree/nearest_marked.hpp"
 #include "snippets/tree/reroot.hpp"
@@ -232,7 +236,98 @@ void dynamic_dp(int n) {
         assert(answer == max(a[t.root], b[t.root]));
     }
 }
+void extensions(int n) {
+    int s = pick(n), t = pick(n), k = 1 + pick(20);
+    KShortestWalk walks(n);
+    DifferenceConstraints dc(n);
+    vector<vector<int>> dist(n, vector<int>(n, 1000000));
+    for (int i = 0; i < n; i++)
+        dist[i][i] = 0;
+    int m = pick(n * n + 1);
+    for (int i = 0; i < m; i++) {
+        int u = pick(n), v = pick(n), w = pick(6);
+        walks.add(u, v, w);
+        dc.add(u, v, w - 2);
+        dist[u][v] = min(dist[u][v], w - 2);
+    }
+    // Slow k-pop Dijkstra, including empty walks, zero cycles and ties.
+    using P = pair<long long, int>;
+    priority_queue<P, vector<P>, greater<P>> q;
+    q.emplace(0, s);
+    vector<int> cnt(n);
+    vector<long long> want;
+    while (!q.empty() && (int)want.size() < k) {
+        auto [d, u] = q.top();
+        q.pop();
+        if (cnt[u]++ >= k)
+            continue;
+        if (u == t)
+            want.push_back(d);
+        for (int i : walks.out[u])
+            q.emplace(d + walks.edges[i].w, walks.edges[i].v);
+    }
+    assert(walks.work(s, t, k) == want);
+    for (int z = 0; z < n; z++)
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < n; j++)
+                dist[i][j] = min(dist[i][j], dist[i][z] + dist[z][j]);
+    bool feasible = true;
+    for (int i = 0; i < n; i++)
+        if (dist[i][i] < 0)
+            feasible = false;
+    assert(dc.work() == feasible);
+    if (feasible) {
+        for (auto [u, v, w] : dc.edges)
+            assert(dc.x[v] <= dc.x[u] + w);
+    } else {
+        int sum = 0, prev = dc.edges[dc.cycle.back()].v;
+        for (int i : dc.cycle) {
+            auto [u, v, w] = dc.edges[i];
+            assert(u == prev);
+            sum += w;
+            prev = v;
+        }
+        assert(sum < 0);
+    }
+    vector<int> nxt(n);
+    for (int &x : nxt)
+        x = pick(n);
+    FunctionalGraph f(nxt);
+    for (int i = 0; i < n; i++) {
+        vector<int> first(n, -1);
+        int v = i;
+        for (int j = 0; j < 4 * n; j++) {
+            if (first[v] < 0)
+                first[v] = j;
+            assert(f.jump(i, j) == v);
+            v = nxt[v];
+        }
+        for (int j = 0; j < n; j++)
+            assert(f.distance(i, j) == first[j]);
+    }
+    DSUOnTree a(n);
+    vector<int> subtree(n);
+    for (int i = n - 1; i > 0; i--) {
+        int parent = pick(i);
+        a.add(i, parent);
+        subtree[parent] |= subtree[i] | (1 << i);
+    }
+    int mask = 0, seen = 0;
+    a.work(
+        [&](int u, int d) {
+            assert(((mask >> u) & 1) == (d == -1));
+            mask ^= 1 << u;
+        },
+        [&](int u) {
+            assert(mask == (subtree[u] | (1 << u)));
+            seen |= 1 << u;
+        });
+    assert(!mask && seen == (1 << n) - 1);
+}
+
 int main() {
+    for (int i = 0; i < 1500; i++)
+        extensions(1 + pick(9));
     MinCostFlow<int, long long> f(3);
     f.add_edge(0, 1, 1, -4);
     f.add_edge(1, 0, 1, 6);

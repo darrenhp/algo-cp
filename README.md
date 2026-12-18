@@ -2,11 +2,14 @@
 
 面向 Codeforces 2100 → 3000 训练的 GNU C++20 图论模板库。当前有 42 个可独立粘贴的头文件，覆盖 8 个专题。
 
+- **[在线网站](https://darrenhp.github.io/cp_graph/)**　[训练路线](https://darrenhp.github.io/cp_graph/#road) · [下载最新版](https://github.com/darrenhp/cp_graph/releases/latest)
 - **[离线网站](docs/index.html)**　直接在浏览器打开本地文件即可。支持搜索、CF 参考分段、复制、下载、收藏和训练打卡。收藏与进度只存在当前浏览器，移动文件后可能需要重新记录。
 - **[算法清单与训练路线](ROADMAP.md)**　从 800 到 3500 的专题索引。清单也列出尚未实现的方向，实际可用代码见 [snippets](snippets/)。
 - **[测试](tests/random.cpp)**　示例取自网站目录，另有固定种子的随机对拍。
 
 ## 快速上手
+
+模板页的“复制完整程序”会同时复制源码和带断言的 main，可直接编译运行。提交题目时需自行添加输入输出逻辑。
 
 将需要的头文件完整粘贴到 main 前，或从仓库根目录包含对应文件。使用 GNU C++20，部分模板依赖 libstdc++。适合单个翻译单元的竞赛提交，部分第三方自由函数未声明 inline。
 
@@ -53,9 +56,9 @@ int main() {
 | 专题 | 主要内容 |
 | --- | --- |
 | [core](snippets/core/) | Graph、带权并查集 |
-| [paths](snippets/paths/) | 多策略最短路、过定点最小环、区间建图 |
-| [tree](snippets/tree/) | 重链剖分、静态与动态虚树、换根、树上距离和、点分治、最近标记点、笛卡尔树 |
-| [structure](snippets/structure/) | SCC、2-SAT、割点桥与双连通分量、圆方树、支配树、欧拉回路、三元环 |
+| [paths](snippets/paths/) | 多策略最短路、过定点最小环、区间建图、k 短游走、差分约束与负环还原 |
+| [tree](snippets/tree/) | 重链剖分、静态与动态虚树、换根、树上距离和、点分治、最近标记点、笛卡尔树、树上启发式合并 |
+| [structure](snippets/structure/) | SCC、2-SAT、割点桥与双连通分量、圆方树、支配树、欧拉回路、三元环、函数图 |
 | [dynamic](snippets/dynamic/) | LCT、动态最大权独立集 DP、离线动态连通性、增量桥、增量 SCC |
 | [flow](snippets/flow/) | Dinic、HLPP、费用流、上下界、b-flow、次模图割、Stoer–Wagner、Gomory–Hu |
 | [matching](snippets/matching/) | Hopcroft–Karp、带花树、矩形指派、DM 分解 |
@@ -68,10 +71,10 @@ int main() {
 ```sh
 python3 tools/build.py                      # 生成 docs/index.html
 CXX=g++-16 python3 tools/build.py --test     # 合并全部示例，并执行随机对拍
-CXX=g++-16 python3 tools/build.py --standalone  # 另逐个构建并运行 42 份示例
+CXX=g++-16 python3 tools/build.py --standalone  # 另逐个构建并运行 46 份示例
 ```
 
-修改源码后重新生成网站。新增文件时在 `web/catalog.txt` 添加一行，字段依次为文件名（不含扩展名）、中文名、英文名、建议分数、复杂度或算法说明、描述、注意事项、可运行的 main 函数体、练习题标识。字段用竖线分隔，示例内的逻辑或可写作 `or`。练习题标识可留空，支持 Library Checker 的问题名和 `cf/786/B` 格式。参考分数是训练建议。
+修改源码后重新生成网站。新增文件时在 `web/catalog.txt` 添加一行，字段依次为文件名（不含扩展名）、中文名、英文名、建议分数、复杂度或算法说明、描述、注意事项、可运行的 main 函数体、练习题标识。字段用竖线分隔，示例内的逻辑或可写作 `or`。练习题标识可留空，多道题用英文逗号分隔。支持 Library Checker 问题名、`cf/786/B`、`luogu/P4719`、`at/abc220/abc220_f`、`cses/1160`、`aoj/GRL_2_B` 与 `yuki/1615`。参考分数是训练建议。
 
 ## 来源
 

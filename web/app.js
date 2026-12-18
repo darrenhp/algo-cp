@@ -282,15 +282,48 @@ function outline() {
     })
     .join("")}</details>`;
 }
+function exercises(x) {
+  const sites = {
+    cf: ["CF", "https://codeforces.com/problemset/problem/"],
+    luogu: ["洛谷", "https://www.luogu.com.cn/problem/"],
+    at: ["AtCoder", "https://atcoder.jp/contests/"],
+    yuki: ["yukicoder", "https://yukicoder.me/problems/no/"],
+    aoj: ["AOJ", "https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id="],
+    cses: ["CSES", "https://cses.fi/problemset/task/"],
+    lc: ["Library Checker", "https://judge.yosupo.jp/problem/"],
+  };
+  return x.problem
+    .split(",")
+    .filter(Boolean)
+    .map((id) => {
+      const [site, ...parts] = id.includes("/") ? id.split("/") : ["lc", id];
+      const [title, base] = sites[site];
+      const suffix = parts.join(site === "at" ? "/tasks/" : "/");
+      const label = site === "cf" ? parts.join("") : parts.at(-1);
+      return `<a href="${base + suffix}" target="_blank" rel="noopener">${title} ${label} ↗</a>`;
+    })
+    .join("");
+}
+let pendingOnly = false;
 function road(xs) {
   return [2, 3, 4, 1]
     .map((i) => {
       const a = xs.filter((x) => band(x) === i);
+      const remaining = a.filter((x) => !done.has(x.id));
+      if (pendingOnly && !remaining.length) return "";
       return !a.length
         ? ""
-        : `<section class="stage"><h3>${stages[i - 1][0]} · ${a.filter((x) => done.has(x.id)).length}/${a.length}</h3><p>${stages[i - 1][1]}</p>${a.map((x) => `<div class="row"><input type="checkbox" aria-label="掌握${x.title}" data-done="${x.id}" ${done.has(x.id) ? "checked" : ""}><a href="#${x.id}">${x.title}</a>${badge(x)}${favorite(x)}</div>`).join("")}</section>`;
+        : `<section class="stage"><h3>${stages[i - 1][0]} · ${a.filter((x) => done.has(x.id)).length}/${a.length}</h3><p>${stages[i - 1][1]}</p>${(pendingOnly ? remaining : a).map((x) => `<div class="row"><input type="checkbox" aria-label="掌握${x.title}" data-done="${x.id}" ${done.has(x.id) ? "checked" : ""}><div class="task"><a href="#${x.id}">${x.title}</a><div class="exercises">${exercises(x)}</div></div>${badge(x)}${favorite(x)}</div>`).join("")}</section>`;
     })
     .join("");
+}
+function training(xs) {
+  const count = xs.filter((x) => done.has(x.id)).length;
+  return (
+    `<section class="stage progress"><div><strong>已掌握 ${count} / ${xs.length}</strong><progress value="${count}" max="${xs.length}"></progress></div><button data-pending aria-pressed="${pendingOnly}">${pendingOnly ? "显示全部" : "只看未掌握"}</button></section>` +
+    outline() +
+    (road(xs) || '<div class="empty">当前筛选范围内的模板已全部掌握。</div>')
+  );
 }
 function render() {
   document
@@ -308,6 +341,8 @@ function render() {
           x.desc,
           x.note,
           x.example,
+          x.problem,
+          x.problem.replaceAll("/", ""),
           groups[x.category],
           x.rating,
         ]
@@ -352,7 +387,7 @@ function render() {
   $(".sectionhead h2").innerHTML = title + "<small>" + xs.length + "</small>";
   $("#cards").innerHTML = xs.length
     ? tab === "road"
-      ? outline() + road(xs)
+      ? training(xs)
       : xs.map(card).join("")
     : `<section class="empty">${tab === "saved" && !saved.size ? "还没有收藏。点击模板右上角的书签即可保存。" : "没有匹配的模板，请调整筛选条件。"}<button data-reset>查看全部模板</button></section>`;
 }
@@ -365,16 +400,12 @@ function highlight(code) {
 }
 function show(x) {
   const close = `<button data-close title="关闭">${icon("close", 21)}</button>`;
-  const problem = x?.problem || "";
-  const url = problem.startsWith("cf/")
-    ? "https://codeforces.com/problemset/problem/" + problem.slice(3)
-    : "https://judge.yosupo.jp/problem/" + problem;
   $("#detail").innerHTML = x
     ? `<div class="heading"><h2>${x.title}</h2>${favorite(x)}<button class="primary" data-copy="${x.id}">${icon("copy", 16)}复制模板</button>${close}</div>
   <div class="content"><div class="tagline">${badge(x)}<strong>${groups[x.category]}</strong><code>${x.cost}</code></div>
   <p>${x.desc}${x.note}</p>
-  ${problem ? `<p><a href="${url}" target="_blank" rel="noopener">相关练习 · ${problem} ↗</a></p>` : ""}
-  <div class="codebar">调用示例<button data-example="${x.id}">${icon("copy", 15)}复制示例</button></div><pre>${highlight(x.example)}</pre>
+  <div class="exercises">${exercises(x)}</div>
+  <div class="codebar">调用示例<div class="actions"><button data-run="${x.id}">复制完整程序</button><button data-example="${x.id}">${icon("copy", 15)}复制示例</button></div></div><pre>${highlight(x.example)}</pre>
   <div class="codebar"><code>${x.path}</code><button data-download="${x.id}">下载 .hpp ↓</button></div>
   <p>${x.id === "gomory_hu" ? "GraphKit · 内含 hitonanode 最大流 · MIT" : x.code.includes("hitonanode/cplib-cpp") ? "改编自 hitonanode/cplib-cpp · MIT" : "GraphKit · cp 命名空间"} · ${x.code.trim().split("\n").length} 行</p><pre>${highlight(x.code)}</pre></div>`
     : `<div class="heading"><h2>使用指南</h2>${close}</div><div class="content"><h3>复制与提交</h3><p>将完整模板粘贴在 main 前，再把调用示例放进 main。使用 GNU C++20，顶点默认从 0 开始，区间左闭右开。每份模板都含依赖，同一份公共依赖会自动去重。第三方代码保留原接口和授权说明。</p><h3>Compro Snippet from File</h3><p>把 VS Code 扩展的 snippetDirectory 设为仓库中 snippets 的绝对路径，snippetExtensions 设为 ["hpp"]。重新打开编辑器后运行 Insert snippet。</p><h3>训练与搜索</h3><p>CF 评分为建议学习难度，并非官方题目评分。训练路线按阶段分组，勾选已掌握的算法。进度、主题和收藏只保存在当前浏览器。按 / 或 Ctrl / ⌘ + K 搜索，Esc 关闭详情。</p></div>`;
@@ -449,6 +480,7 @@ document.addEventListener("click", (e) => {
     document.querySelectorAll(".filters"),
     (x) => x.scrollLeft,
   );
+  if ("pending" in d) pendingOnly = !pendingOnly;
   if (d.group) group = d.group;
   if (d.level) level = +d.level;
   if (d.save) {
@@ -457,7 +489,16 @@ document.addEventListener("click", (e) => {
     if (dialog.open)
       btn.outerHTML = favorite(catalog.find((x) => x.id === d.save));
   }
-  const x = catalog.find((x) => x.id === (d.example || d.copy || d.download));
+  const x = catalog.find(
+    (x) => x.id === (d.example || d.copy || d.download || d.run),
+  );
+  if (d.run)
+    return copy(
+      x.code +
+        "\nint main() {\n    " +
+        x.example.replaceAll("\n", "\n    ") +
+        "\n}\n",
+    );
   if (d.copy || d.example) return copy(d.copy ? x.code : x.example);
   if (d.download) {
     const a = document.createElement("a");
