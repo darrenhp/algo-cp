@@ -1096,3 +1096,8 @@ select {
   opacity: 0.45;
   cursor: default;
 }
+.paper .dpCost {
+  font: 600 14px/1.65 var(--mono);
+  color: var(--sub);
+  margin-bottom: 6px;
+}

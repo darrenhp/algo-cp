@@ -1,7 +1,7 @@
 // 主题、建模任务、状态与初值、转移、顺序与答案、例子与边界
 const lessons = Object.fromEntries(
   `
-字符统计与模拟|给定每种字母的数量上限，能拼出多少个长 k 的不同字符串？|处理完前 i 种字母后，f[j] 记录长 j 的串数。开始只有 f[0]=1。|g[j+t] += f[j] × C(j+t,t)，0 ≤ t ≤ min(cnt[i], k−j)|选择新字母占据的 t 个位置，剩下的位置按原顺序填入。每种字母用一张新表，最后取 f[k]。预处理组合数后 O(σk²)。|两枚 a 和一枚 b 拼长 2 的串得到 aa、ab、ba。若再乘 t!，会把相同字母重复计数。
+字符统计与模拟|给定每种字母的数量上限，能拼出多少个长 k 的不同字符串？|处理完前 i 种字母后，f[j] 记录长 j 的串数。开始只有 f[0]=1。|g[j+t] += f[j] × C(j+t,t)，0 ≤ t ≤ min(cnt[i], k−j)|选择新字母占据的 t 个位置，剩下的位置按原顺序填入。每种字母用新表或按长度倒序更新，最后取 f[k]。预处理组合数后 O(σk²)。|两枚 a 和一枚 b 拼长 2 的串得到 aa、ab、ba。若再乘 t!，会把相同字母重复计数。
 游程编码|每次删除一个连续同字符段，最少几次删空？|先做 RLE，只保留各段字符 a。f[l,r] 为删空闭区间的最小次数，空段为 0。|f[l,r] = min(1+f[l+1,r], minₖ(f[l+1,k−1]+f[k,r]))，其中 l<k≤r 且 a[l]=a[k]|按段数递增。单删左端，或先消掉中间，让左端与 k 一起删。m 段的答案为 f[0,m−1]，O(m³) 时间、O(m²) 空间。|aaabbaa 先删 bb 再删合并后的 a，只需 2 次。若得分依赖段长，必须保留合并过来的数量。
 子串与子序列|统计 t 在 s 中有多少组下标不同的子序列匹配。|f[j] 表示已读文本中匹配 t 的前 j 位的方法数。f[0]=1，其余为 0。|若 s[i]=t[j−1]，则 f[j] += f[j−1]|每读一个字符，从 m 到 1 倒序更新。答案 f[m]，时间 O(nm)，空间 O(m)。|aaa 选 aa 有 3 种。正序会让同一个下标被选两次。按字符串内容去重时改用子序列自动机。
 区间字符统计|每段最多含 k 个坏字符，求整个串的切分方案数。|f[r] 表示前 r 位的切分数，f[0]=1。P 为坏字符数前缀和。|f[r] = Σ f[l]，其中 0 ≤ l < r 且 P[l] ≥ P[r]−k|右端 r 递增，最小合法 l 只会右移。再维护 f 的前缀和，O(1) 取整段转移，答案 f[n]，总时间 O(n)。|k=0 且当前字符坏时，左端会等于 r，此时应该取空和 0，不能保留上一轮的值。
@@ -67,6 +67,368 @@ SAM 与 AC 的乘积图|AC 的字符转移有环，为什么这里可以不加�
 
 // 对应专题的调用示例，由 tests/check.sh 与页面共用。
 const dpExamples = {
+  字符统计与模拟: `// 费用 O(σk²)，允许合数模数。倒序更新以免重复使用当前字母。
+std::vector<int> freq{2,1};
+assert(cp::bounded_words(freq,2)==3); // aa、ab、ba
+assert(cp::bounded_words(freq,3,10)==3);
+assert(cp::bounded_words(freq,4)==0);`,
+  游程编码: `auto a=cp::rle("aaabbaa");
+int m=a.size();
+std::vector<std::vector<int>> f(m+1,std::vector<int>(m+1));
+// 用半开区间 [l,r)，空段费用为 0。
+for(int l=m-1;l>=0;--l){
+    for(int r=l+1;r<=m;++r){
+        f[l][r]=1+f[l+1][r];
+        for(int k=l+1;k<r;++k)
+            if(a[l].first==a[k].first)
+                f[l][r]=std::min(f[l][r],
+                    f[l+1][k]+f[k][r]);
+    }
+}
+assert(f[0][m]==2);`,
+  子串与子序列: `// 三种下标组合产生的字符串内容相同。
+std::string s="aaa",p="aa";
+assert(cp::subsequence_count(s,p)==3);
+assert(cp::subsequence_count(s,"")==1);
+// 对照按内容去重的结果：a、aa、aaa。
+assert(cp::distinct_subsequences(s)==3);`,
+  区间字符统计: `auto bad=[](char c){return c=='b';};
+// bab 只有整段不合法，其余三种分法都合法。
+assert(cp::count_splits("bab",1,bad)==3);
+assert(cp::count_splits("bab",0,bad)==0);
+assert(cp::count_splits("",0,bad)==1);`,
+  回文与字典序: `auto [ops,answer]=cp::complete_palindrome("ab");
+assert(ops==1 && answer=="aba");
+auto [cost,pal]=cp::complete_palindrome("race");
+assert(cost==3 && pal=="ecarace");`,
+  括号匹配: `std::string s="????";
+int n=s.size(),mod=998244353;
+std::vector<int> f(n+1),g(n+1);
+f[0]=1;
+for(int i=0;i<n;++i){
+    std::fill(g.begin(),g.end(),0);
+    auto add=[&](int b,int x){
+        if(b>=0 && b<=n-i-1)
+            g[b]=(g[b]+x)%mod;
+    };
+    for(int b=0;b<=i;++b){
+        if(s[i]!=')')add(b+1,f[b]);
+        if(s[i]!='(')add(b-1,f[b]);
+    }
+    f.swap(g);
+}
+assert(f[0]==2);
+assert(cp::Brackets::scan("(())").valid());`,
+  "Z 函数": `// 第一个参数为文本，第二个参数为可取前缀的模式。
+assert(cp::prefix_splits("aba","ab")==1);
+// a+a+a、a+aa、aa+a
+assert(cp::prefix_splits("aaa","aa")==3);
+assert(cp::prefix_splits("","abc")==1);`,
+  滚动哈希: `std::string s="applepie";
+using H=cp::RollingHash;
+std::unordered_map<int,std::unordered_set<H::U>> dict;
+for(std::string w:{"apple","pie","app","le"}){
+    int d=w.size();
+    if(d)dict[d].insert(H(w).get(0,d));
+}
+int n=s.size();
+H h(s);
+std::vector<int> f(n+1,n+1);
+f[0]=0;
+for(int r=1;r<=n;++r)
+    for(const auto& [d,bucket]:dict)
+        if(d<=r && bucket.count(h.get(r-d,r)))
+            f[r]=std::min(f[r],f[r-d]+1);
+assert(f[n]==2); // apple + pie`,
+  序列动态规划: `std::string a="axbyc",b="abc";
+auto common=cp::lcs(a,b); // 全表回溯
+assert(common=="abc");
+assert(cp::lcs_length(a,b)==int(common.size()));`,
+  窗口与状态压缩: `// 统计子串出现次数，不对内容去重。
+assert(cp::palindrome_permutations("aaa")==6);
+assert(cp::palindrome_permutations("ab")==2);
+// 改用二元数字字符集
+assert((cp::palindrome_permutations<2,'0'>("010")==4));`,
+  字典与去重: `std::vector<int> a{1000000000,7,1000000000};
+// 单元素 2 种，双元素 3 种，三元素 1 种。
+assert(cp::distinct_subsequences(a)==6);
+assert(cp::distinct_subsequences(a,5)==1);`,
+  "最小表示与 Lyndon 分解": `std::vector<std::string> words{"bca","abc","aaa","cab"};
+for(auto& s:words){
+    int p=cp::min_rotation(s);
+    std::rotate(s.begin(),s.begin()+p,s.end());
+}
+// 排序后离散化；这里用非降子序列的 tails 做等价转移。
+auto keys=words;
+std::sort(keys.begin(),keys.end());
+std::vector<int> tails;
+for(auto& s:words){
+    int x=std::lower_bound(keys.begin(),keys.end(),s)
+          -keys.begin();
+    auto pos=std::upper_bound(tails.begin(),tails.end(),x);
+    if(pos==tails.end())tails.push_back(x);
+    else *pos=x;
+}
+assert(words.size()-tails.size()==1);`,
+  "可持久化 01-Trie": `cp::XorTrie t;
+t.push(17); t.push(0); t.push(3);
+auto [value,x]=t.minimax(1,3);
+assert(value==2);
+assert(t.max_xor(1,3,x)==value);`,
+  "回文区间 DP": `cp::PalindromeCounts pc("aaa");
+// 接口使用 [l,r)，左闭右开。
+assert(pc.count(0,3)==6);
+assert(pc.count(1,3)==3);
+assert(pc.count(2,2)==0);`,
+  多串拼接与重叠: `std::vector<std::string> a{"ab","bc","ca","a","ab"};
+std::sort(a.begin(),a.end());
+a.erase(std::unique(a.begin(),a.end()),a.end());
+std::vector<std::string> w;
+for(const auto& x:a){
+    bool covered=false;
+    for(const auto& y:a)
+        if(x!=y && y.find(x)!=std::string::npos)
+            covered=true;
+    if(!covered)w.push_back(x);
+}
+int m=w.size(); // 小规模例子，指数复杂度
+assert(m>0 && m<=20);
+std::vector<std::vector<int>> cost(m,std::vector<int>(m));
+for(int i=0;i<m;++i)for(int j=0;j<m;++j)if(i!=j){
+    // 输入只含小写字母，# 可用作分隔符。
+    auto s=w[j]+"#"+w[i];
+    auto z=cp::z_function(s);
+    int d=w[j].size();
+    for(int k=d+1;k<int(s.size());++k)
+        if(k+z[k]==int(s.size())){
+            d-=z[k];break;
+        }
+    cost[i][j]=d;
+}
+std::vector<std::vector<int>> f(1<<m,std::vector<int>(m,1000000000));
+for(int i=0;i<m;++i)f[1<<i][i]=w[i].size();
+for(int mask=1;mask<(1<<m);++mask)
+    for(int i=0;i<m;++i)if(mask>>i&1)
+        for(int j=0;j<m;++j)if(!(mask>>j&1)){
+            auto& x=f[mask|(1<<j)][j];
+            x=std::min(x,f[mask][i]+cost[i][j]);
+        }
+assert(*std::min_element(f.back().begin(),f.back().end())==4);`,
+  动态字符串哈希: `cp::DynamicHash h("aba");
+std::vector<int> f(h.n+1);
+auto rebuild=[&](int p){
+    for(int r=p+1;r<=h.n;++r){
+        f[r]=r;
+        for(int l=0;l<r;++l)
+            if(h.is_pal(l,r))
+                f[r]=std::min(f[r],f[l]+1);
+    }
+};
+rebuild(0);
+assert(f.back()==1);
+h.set(2,'c');
+rebuild(2);
+assert(f.back()==3);`,
+  位集匹配: `// 模板参数为最大模式长度，返回每个匹配的末位下标。
+auto ends=cp::hamming_ends<64>("axcabc","abc",1);
+assert(ends==std::vector<int>({2,5}));
+auto exact=cp::hamming_ends<64>("axcabc","abc",0);
+assert(exact==std::vector<int>({5}));`,
+  "周期分组与可撤销 KMP": `// 末段允许长度 2、4、6。S 为同余类上的前缀和。
+constexpr int a=2,b=6,d=2,mod=998244353;
+std::vector<int> f{1},S{1};
+auto sum=[&](int i){return i<0?0:S[i];};
+auto push=[&](){
+    int i=f.size();
+    f.push_back((sum(i-a)-sum(i-b-d)+mod)%mod);
+    S.push_back((f.back()+sum(i-d))%mod);
+};
+auto pop=[&](){f.pop_back();S.pop_back();};
+for(int i=0;i<10;++i)push();
+assert(f.back()==13);
+pop(); assert(f.back()==0);
+push(); assert(f.back()==13);`,
+  "Height 全局统计": `// height 对应 aaa；栈中等高组折叠为一组。
+std::vector<int> h{0,1,2};
+auto calc=[&](auto F){
+    std::vector<int> st{0};
+    std::vector<long long> g(h.size());
+    long long ans=0;
+    for(int r=1;r<int(h.size());++r){
+        while(st.size()>1 && h[st.back()]>=h[r])
+            st.pop_back();
+        int p=st.back();
+        g[r]=g[p]+1LL*(r-p)*F(h[r]);
+        ans+=g[r];st.push_back(r);
+    }
+    return ans;
+};
+assert(calc([](int x){return x;})==cp::lcp_sum(h));
+assert(calc([](int x){return x>=2;})==1);`,
+  在线多模式集合: `// 同时引入 aho_corasick.hpp
+cp::OnlineAC<cp::AhoCorasick<>> dict;
+dict.add("a",2);
+dict.add("aa");
+assert(dict.query("aaa")==8);
+dict.add("a",-1);
+assert(dict.query("aaa")==5);`,
+  卷积字符串匹配: `std::string s="abacaba",p="aba";
+auto err=cp::hamming_distances(s,p);
+std::vector<int> weight{3,1,5,1,4};
+int k=1,m=p.size();
+std::vector<long long> f(s.size()+1);
+for(int r=1;r<=int(s.size());++r){
+    f[r]=f[r-1];
+    if(r>=m && err[r-m]<=k)
+        f[r]=std::max(f[r],f[r-m]+weight[r-m]);
+}
+assert(f.back()==7); // 起点 0、4
+auto wild=cp::hamming_distances(s,"a?a",'?');
+assert(wild[2]==0);`,
+  周期引理与平方串: `std::string s="ababx";
+cp::SuffixArray sa(s,true);
+std::vector<int> f(s.size()+1);
+for(int r=1;r<=sa.n;++r){
+    f[r]=f[r-1]+1;
+    for(int p=1;2*p<=r;++p)
+        if(sa.lcp(r-2*p,r-p)>=p)
+            f[r]=std::min(f[r],f[r-2*p]+1);
+}
+assert(f.back()==2); // abab + x`,
+  自动机计数与期望: `// 公平二元流，求首次出现 aa 的期望。此例所有状态均可到达吸收态。
+cp::AhoCorasick<2> ac;
+int goal=ac.insert("aa");
+ac.build();
+int n=ac.t.size();
+std::vector<int> bad(n);
+bad[goal]=1;
+ac.fold_down(bad,std::bit_or<>());
+using Row=std::vector<long double>;
+std::vector<Row> a(n,Row(n+1));
+for(int v=0;v<n;++v){
+    a[v][v]=1;
+    if(bad[v])continue;
+    a[v][n]=1;
+    for(int u:ac.t[v].go)a[v][u]-=0.5L;
+}
+// 部分选主元的 Gauss-Jordan 消元
+for(int j=0;j<n;++j){
+    int p=j;
+    for(int i=j+1;i<n;++i)
+        if(std::abs(a[i][j])>std::abs(a[p][j]))p=i;
+    std::swap(a[j],a[p]);
+    long double pivot=a[j][j];
+    assert(std::abs(pivot)>1e-16L);
+    for(int k=j;k<=n;++k)a[j][k]/=pivot;
+    for(int i=0;i<n;++i)if(i!=j){
+        long double ratio=a[i][j];
+        for(int k=j;k<=n;++k)a[i][k]-=ratio*a[j][k];
+    }
+}
+assert(std::abs(a[0][n]-6)<1e-10L);`,
+  极大周期段: `// 同时引入 suffix_array.hpp
+std::string s="ababxccc";
+cp::SuffixArray a(s,true);
+cp::SuffixArray b(std::string(s.rbegin(),s.rend()),true);
+std::vector<std::vector<int>> ends(s.size()+1);
+for(auto [l,r,p]:cp::runs(s,a,b))ends[r].push_back(l);
+std::vector<int> f(s.size()+1);
+for(int r=1;r<=int(s.size());++r){
+    f[r]=f[r-1];
+    for(int l:ends[r])f[r]=std::max(f[r],f[l]+r-l);
+}
+assert(f.back()==7); // abab + ccc`,
+  在线后缀自动机: `// 同时引入 sam.hpp，追加后必须重新沿字符边定位模式。
+samlib::suffix_automaton<26,'a',samlib::sam_lct_hook> sam;
+int last=0;
+auto append=[&](char ch){
+    last=sam.extend(last,ch-'a');
+    sam.hook.add_to_root(last,1);
+};
+auto count=[&](std::string p)->long long{
+    assert(!p.empty());
+    int v=0;
+    for(char ch:p){
+        v=sam.go(v,ch);
+        if(v<0)return 0;
+    }
+    return sam.hook.value(v);
+};
+for(char c:std::string("aba"))append(c);
+assert(count("aba")==1);
+append('b'); append('a');
+assert(count("aba")==2 && count("bb")==0);`,
+  串内模式匹配: `// 同时引入 suffix_array.hpp
+cp::SuffixArray sa("aaaa",true);
+cp::SubstringIndex index(sa.sa);
+int m=2;
+auto x=index.occurrences(sa,0,m,0,4);
+assert(x==std::vector<int>({0,1,2}));
+std::vector<int> f(x.size()+1);
+for(int i=0,j=0;i<int(x.size());++i){
+    while(j<i && x[j]+m<=x[i])++j;
+    f[i+1]=std::max(f[i],f[j]+1);
+}
+assert(f.back()==2);`,
+  压缩与全文索引: `// 窗口 8，引用长度至少为 2，字面量费用 8，引用费用 11。
+auto p=cp::LZParse::window("ababab",8,2,8,
+    [](int distance,int length){return 11LL;});
+auto tokens=p.tokens();
+assert(p.dp.back()==27);
+assert(tokens.size()==3);
+assert(tokens.back().distance==2);
+assert(tokens.back().length==4);
+// 若已有索引，可直接提供可行边。
+cp::LZParse q(6,[](int i,auto emit){
+    emit(0,1,8);
+    if(i==2)emit(2,4,11);
+});
+assert(q.dp.back()==27);`,
+  近似匹配: `// 距离在阈值内返回精确值，否则返回 k+1。
+auto d=cp::bounded_edit_distance("kitten","sitting",3);
+assert(d==3);
+int k=1;
+assert(cp::bounded_edit_distance("abc","xyz",k)==k+1);
+assert(cp::bounded_edit_distance("abc","abc",0)==0);`,
+  组合生成与项链计数: `// 用小规模整数展示 Burnside 计数，n 大时需要大整数。
+int n=3;
+std::vector<long long> C(n+1);
+for(int first:{0,1}){
+    long long a=first==0,b=first==1;
+    for(int len=1;len<=n;++len){
+        C[len]+=a+(first?0:b);
+        long long x=a+b;
+        b=a;a=x;
+    }
+}
+long long fixed=0;
+for(int d=0;d<n;++d)fixed+=C[std::gcd(n,d)];
+assert(fixed/n==2); // 000、001`,
+  在线后缀树与线性建表: `// 同时引入 suffix_array.hpp。这里从 SA 离线建树。
+cp::SuffixArray sa("banana");
+cp::SuffixTree tree(sa.sa,sa.height);
+assert(tree.longest_repeated(2)==3); // ana
+std::vector<int> cnt(tree.order.size());
+for(int v:tree.order)cnt[v]=(tree.start[v]>=0);
+tree.fold_up(cnt,[](int parent,int child,int& x,int y){
+    x+=y;
+});
+assert(cnt[0]==6);`,
+  自相关与生成函数: `cp::KmpDfa<2> dfa("aa");
+int m=dfa.go.size()-1,n=3;
+std::vector<double> f(m),g(m),hit(n+1);
+f[0]=1;
+for(int i=1;i<=n;++i){
+    std::fill(g.begin(),g.end(),0);
+    for(int v=0;v<m;++v)
+        for(int u:dfa.go[v]){
+            if(u==m)hit[i]+=f[v]/2;
+            else g[u]+=f[v]/2;
+        }
+    f.swap(g);
+}
+assert(hit[2]==0.25 && hit[3]==0.125);`,
+
   "Trie 树上背包": `cp::Trie<> tr;
 for(auto s:{"aa","ab","b"}) tr.insert(s);
 int k=2;
@@ -356,3 +718,119 @@ for(int v=1;v<sam.size();++v)
 tree.fold_down(d,std::plus<long long>());
 assert(d[ids.back()]-5==4); // 与 aba、a 分别共享 3、1 位`,
 };
+
+// 与稳定的文章链接编号一一对应，支持按递推类型检索。
+const dpTypes = [
+  "组合计数",
+  "区间 DP",
+  "子序列计数",
+  "滑动窗口",
+  "区间 DP",
+  "余额 DP",
+  "前缀 DP",
+  "差分优化",
+  "字典切分",
+  "树上博弈",
+  "DAG 计数",
+  "方案还原",
+  "奇偶掩码",
+  "去重计数",
+  "回文划分",
+  "树上路径和",
+  "分层 DP",
+  "非降子序列",
+  "树上最值",
+  "区间容斥",
+  "状压 DP",
+  "单调栈",
+  "子树汇总",
+  "路径计数",
+  "分层 DP",
+  "集合合并",
+  "增量重算",
+  "位并行",
+  "祖先继承",
+  "多串取交",
+  "等差前缀和",
+  "单调栈",
+  "子树极值",
+  "等差链",
+  "二进制分组",
+  "区间选择",
+  "前缀 DP",
+  "双向树 DP",
+  "期望方程",
+  "区间选择",
+  "动态树",
+  "区间选择",
+  "DAG 最短路",
+  "带状 DP",
+  "环形计数",
+  "子树汇总",
+  "概率 DP",
+  "DAG 计数",
+  "子树汇总",
+  "树上背包",
+  "状压 DP",
+  "乘积图",
+  "矩阵合并",
+  "数位 DP",
+];
+
+// 这里列页面任务的时间界，和索引本身的建表、单次查询分开。
+const dpCosts = [
+  "O(σk²)",
+  "O(m³)，m 为段数",
+  "O(nm)",
+  "O(n)",
+  "O(n²)",
+  "O(n²)",
+  "O(n+m)",
+  "O(n+m)",
+  "平均 O(nD)，D 为不同词长数，不含建表",
+  "O(Vσ)",
+  "O(nσ)",
+  "O(nm)",
+  "平均 O(nσ)",
+  "平均 O(n)",
+  "O(n²)",
+  "O(n)",
+  "O((n+qσ)m)，q 为通配符数，不含建表",
+  "排名后 O(m log m)",
+  "最多访问 O(32n) 个节点",
+  "O(n²)",
+  "重叠预处理后 O(2ᵐm²)",
+  "SA 建表后 O(n)",
+  "建表后 O(V)",
+  "固定字母表 O(n)",
+  "O(nVσ)",
+  "建表后 O(S+V)，文档数 ≤ 64",
+  "单次修改最坏 O(n² log n)",
+  "O(n(k+1)⌈N/w⌉)，N 为位集容量",
+  "建表后 O(V+n) 静态汇总",
+  "固定字母表 O(总长 + 文档数 × V)",
+  "固定步长每组查询 O(1)",
+  "O(n)",
+  "建表后 O(V)",
+  "固定字母表 O(n log n)",
+  "每次查询 O(n log(Q+1))",
+  "O(σN log N)，N 为变换长度",
+  "LCE 建表后 O(n²)",
+  "建表后 O(V)",
+  "稠密消元 O(V³)",
+  "枚举后 O(n+R)，R 为 run 数",
+  "每次树操作摊还 O(log V)",
+  "按起点排好序后 O(occ)",
+  "给定 E 条引用边 O(n+E)，窗口枚举最坏 O(n²w)",
+  "O((n+1)(k+1))，n 为较长串长度",
+  "逐次求 gcd 为 O(n log n)",
+  "给定 SA 与 height 后 O(n)",
+  "O(nmσ)",
+  "O(Vσ) 预处理，查询 O(答案长度 × σ)",
+  "O(n)",
+  "O(Vk² + Vσ)",
+  "O(nVσ2ᵏ)",
+  "O(VWσ)",
+  "单改 O(m³ log n)",
+  "O(LVσ)",
+];

@@ -6,7 +6,7 @@
 
 ## [DP 专题](https://darrenhp.github.io/cp_string/#dp)
 
-每篇给出一个建模任务、初始状态、转移、依赖顺序与边界样例。标有「含 DP 代码」的文章提供对应实现，其他文章的模板示例仅演示基础接口。「复制可运行示例」将依赖和 main 合成一个文件，断言通过时没有输出。
+每篇给出一个建模任务、初始状态、转移、依赖顺序与边界样例。54 篇文章都提供对应任务的 DP 示例。代码区可切换到基础用法和各个头文件，DP 时间界与基础算法的复杂度分开标注。「复制可运行示例」将依赖和 main 合成一个文件，断言通过时没有输出。
 
 | 结构 | 接口 | 遍历方向 |
 | --- | --- | --- |
@@ -36,13 +36,15 @@
 }
 ```
 
-命令面板运行 Compro Snippet from File 的 Insert snippet。请在全局作用域插入。每个头文件可独立编译。runs 的调用示例另用 suffix_array，sam_lct_hook 的示例另用 sam。模板使用 0 下标和左闭右开区间，默认字母表为小写英文。大多数接口在 cp 命名空间，SAM 工具箱使用 samlib，subsequence_automaton 保持原全局接口。随机哈希可能碰撞。哈希使用 128 位整数扩展，测试使用 GNU C++17。
+命令面板运行 Compro Snippet from File 的 Insert snippet。请在全局作用域插入。每个头文件可独立编译。runs、substring_index 和 suffix_tree 的示例另用 suffix_array，online_ac 另用 aho_corasick，sam_lct_hook 另用 sam。模板使用 0 下标和左闭右开区间，默认字母表为小写英文。大多数接口在 cp 命名空间，SAM 工具箱使用 samlib，subsequence_automaton 保持原全局接口。随机哈希可能碰撞。哈希使用 128 位整数扩展，测试使用 GNU C++17。
 
 ## 开发与验证
 
 ```sh
 python3 -m http.server 8000
 CXX=g++ sh tests/check.sh
+# 额外逐个编译、运行网页导出的 DP 示例与基础用法
+CXX=g++ sh tests/check.sh --standalone
 ```
 
 用浏览器访问 http://localhost:8000/ 。测试需要 Node.js 和 GCC，包括独立头文件语法检查、小串随机对拍、SAM 组件测试和网站调用示例。页面直接加载 snippets 下的源文件，无需构建。topics.js 以追加顺序分配链接编号，新增专题请追加至末尾，在 dp.js 提供同名讲解，并在 app.js 的 groups 登记编号。发布时将通过测试的版本推送至 gh-pages 分支根目录。

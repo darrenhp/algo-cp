@@ -13,3 +13,12 @@ done
 node tests/examples.js > "$tmp/examples.cpp"
 "${CXX:-g++}" -std=c++17 -Isnippets "$tmp/examples.cpp" -o "$tmp/examples"
 "$tmp/examples"
+if [ "${1:-}" = "--standalone" ]; then
+  mkdir "$tmp/programs"
+  node tests/examples.js "$tmp/programs"
+  for file in "$tmp"/programs/*.cpp; do
+    "${CXX:-g++}" -std=c++17 "$file" -o "$tmp/run"
+    "$tmp/run"
+  done
+  echo "Standalone programs OK"
+fi

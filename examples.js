@@ -1,4 +1,26 @@
 const examples = {
+  counting_dp: `assert(cp::bounded_words({2,1},2)==3);
+assert(cp::subsequence_count("aaa","aa")==3);`,
+  palindrome_dp: `auto [cost,pal]=cp::complete_palindrome("ab");
+assert(cost==1 && pal=="aba");
+assert(cp::PalindromeCounts("aaa").count(0,3)==6);`,
+  online_ac: `// 同时引入 aho_corasick.hpp
+cp::OnlineAC<cp::AhoCorasick<>> dict;
+dict.add("he");
+assert(dict.query("she")==1);`,
+  hamming_ntt: `auto d=cp::hamming_distances("abcabc","a?c",'?');
+assert(d[0]==0 && d[3]==0);`,
+  substring_index: `// 同时引入 suffix_array.hpp
+cp::SuffixArray sa("banana",true);
+cp::SubstringIndex idx(sa.sa);
+assert(idx.occurrences(sa,1,4,0,6).size()==2);`,
+  lz_parse: `auto p=cp::LZParse::window("ababab",8,2,8,
+    [](int,int){return 11LL;});
+assert(p.dp.back()==27);`,
+  suffix_tree: `// 同时引入 suffix_array.hpp
+cp::SuffixArray sa("banana");
+cp::SuffixTree tree(sa.sa,sa.height);
+assert(tree.longest_repeated(2)==3);`,
   border_tree: `cp::BorderTree t("ababa", true);
 assert(t.lca(3, 5) == 3);
 assert(t.common_border(3, 5) == 1);

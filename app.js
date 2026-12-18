@@ -126,7 +126,7 @@ const favorite = (t) =>
 function entry(t) {
   const dp = page === "dp";
   return `<div class="entry"><a class="entryTitle" href="#${page}/${t.id}">${t.title}${done.has(t.title) ? " ✓" : ""}${dp ? `<small>${esc(lessons[t.title].question)}</small>` : ""}</a>
- ${dp ? `<span class="kind">${dpExamples[t.title] ? "含 DP 代码" : "推导"}</span>` : `<span class="filename">${t.file ? `<a href="#${page}/${t.id}/source">${t.file}.hpp</a>` : "理论"}</span><span class="runtime">${t.time}</span>`}
+ ${dp ? `<span class="kind">${dpTypes[t.id]}</span>` : `<span class="filename">${t.file ? `<a href="#${page}/${t.id}/source">${t.file}.hpp</a>` : "理论"}</span><span class="runtime">${t.time}</span>`}
  <span class="rating tier${t.tier}">${tiers[t.tier]}</span>${favorite(t)}</div>`;
 }
 function render() {
@@ -153,6 +153,7 @@ function render() {
           t.alias,
           t.file,
           t.summary,
+          dpTypes[t.id],
           t.id === 48 ? "board 树" : "",
           ...t.problems,
           ...Object.values(lessons[t.title]),
@@ -241,7 +242,7 @@ $("#rating").onchange = (e) => {
 const cache = {};
 function source(file) {
   if (!cache[file])
-    cache[file] = fetch("snippets/" + file + ".hpp?v=3")
+    cache[file] = fetch("snippets/" + file + ".hpp?v=4")
       .then((r) => {
         if (!r.ok) throw Error();
         return r.text();
@@ -258,24 +259,7 @@ function show(crumb, html) {
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
 }
-const extraHeaders = { sam_lct_hook: "sam", runs: "suffix_array" };
-const dependency = (t) =>
-  t.title === "SAM 与 AC 的乘积图" ? "aho_corasick" : extraHeaders[t.file];
-async function runnable(t) {
-  const deps = [dependency(t), t.file].filter(Boolean);
-  const headers = await Promise.all(deps.map(source));
-  const body = dpExamples[t.title] || examples[t.file];
-  return (
-    "#include <cassert>\n#include <functional>\n#include <string>\n#include <algorithm>\n" +
-    headers.map((x) => x.replace(/^#pragma once\s*/m, "")).join("\n") +
-    "\nint main() {\n" +
-    body
-      .split("\n")
-      .map((x) => "    " + x)
-      .join("\n") +
-    "\n}\n"
-  );
-}
+const runnable = (t) => program(t, source);
 // 展示层只给受控的 C++ 词法片段着色；复制始终使用未修改的源码。
 function highlightCpp(code) {
   const tokens =
@@ -336,7 +320,8 @@ function borderTrace(step) {
 function detail(t, mode) {
   const { title, file, id } = t;
   const lesson = lessons[title],
-    demo = dpExamples[title] || examples[file];
+    demo = dpExamples[title];
+  const extra = dependency(t);
   const ref = {
     suffix_array: "sa",
     sam: "sam",
@@ -353,34 +338,43 @@ function detail(t, mode) {
   }[file];
   const siblings = groups.find(([, keys]) => keys.includes(id));
   const intro = `<section id="principle"><h3>思路与推导</h3><p>${esc(t.idea)}</p><h3>适用条件与边界</h3><p>${esc(t.note)}</p></section>`;
-  const dp = `<section id="method"><h3>如何做 DP</h3><p class="callout">${esc(lesson.question)}</p><h4>01　状态与初始化</h4><p>${esc(lesson.state)}</p><h4>02　转移</h4><div class="formula">${esc(lesson.transition)}</div>${file === "border_tree" ? borderTrace(0) : ""}<h4>03　顺序、答案与复杂度</h4><p>${esc(lesson.order)}</p><h4>04　手算与易错点</h4><p>${esc(lesson.example)}</p></section>`;
-  const tools = file
-    ? `<button class="primary" data-copy="${file}">${icon("copy", 16)} 复制完整模板</button><button class="pill" data-run="${id}">复制可运行示例</button><a class="pill" href="snippets/${file}.hpp" download>下载</a>`
-    : "";
-  const side = file
-    ? `<section class="codePanel"><div class="codeNav"><button data-tab="demo">${dpExamples[title] ? "DP 示例" : "模板示例"}</button><button data-tab="source">${file}.hpp</button></div>
- <pre id="demo">${highlightCpp(demo)}</pre><pre id="source">加载中…</pre><div class="options">${tools}</div>
- <small>${dpExamples[title] ? "示例对应本页 DP 任务。" : "示例演示基础接口，DP 部分给出转移推导。"}${dependency(t) ? "另需 " + dependency(t) + ".hpp。" : ""}可运行示例含全部依赖，使用 GNU C++17。断言通过时无输出。</small></section>`
-    : "";
+  const dp = `<section id="method"><h3>如何做 DP · ${dpTypes[id]}</h3><p class="callout">${esc(lesson.question)}</p><h4>01　状态与初始化</h4><p>${esc(lesson.state)}</p><h4>02　转移</h4><div class="formula">${esc(lesson.transition)}</div>${file === "border_tree" ? borderTrace(0) : ""}<h4>03　顺序、答案与复杂度</h4><p class="dpCost">本例时间　${esc(dpCosts[id])}</p><p>${esc(lesson.order)}</p><h4>04　手算与易错点</h4><p>${esc(lesson.example)}</p></section>`;
+  const tools = `<button class="primary" data-run="${id}">${icon("copy", 16)} 复制可运行示例</button><button class="pill" data-copy="${file}">复制头文件</button><a class="pill" id="download" href="snippets/${file}.hpp" download>下载</a>`;
+  const side = `<section class="codePanel"><div class="codeNav"><button data-tab="demo">DP 示例</button><button data-tab="usage">基础用法</button><button data-tab="source" data-file="${file}">${file}.hpp</button>${extra ? `<button data-tab="dep" data-file="${extra}">${extra}.hpp</button>` : ""}</div>
+ <pre id="demo">${highlightCpp(demo)}</pre><pre id="usage">${highlightCpp(examples[file])}</pre><pre id="source">加载中…</pre>${extra ? '<pre id="dep">加载中…</pre>' : ""}<div class="options">${tools}</div>
+ <small>${extra ? `DP 示例依赖 ${file}.hpp 和 ${extra}.hpp，可分别切换查看。 ` : ""}可运行示例含全部依赖，使用 GNU C++17。断言通过时无输出。</small></section>`;
   $("#reader").className = file ? "" : "theory";
   $("#reader").innerHTML =
     `<div class="toc"><a class="back" href="#${page}">← 返回${titles[page]}</a><div class="sectionLabel">${siblings[0]}</div>${siblings[1].map((k) => `<a class="${id === k ? "active" : ""}" href="#${page}/${k}">${topics[k].title}</a>`).join("")}</div>
  <article class="paper"><div class="crumb"><a href="#${page}">${titles[page]}</a>　/　${siblings[0]}</div>
  <div class="articleTitle"><h2>${title}</h2>${favorite(t)}</div>
- <div class="tags"><span class="rating tier${t.tier}">${tiers[t.tier]}</span><span>${t.time}</span>${file ? `<button data-tab="source">${file}.hpp ↗</button>` : ""}</div>
+ <div class="tags"><span class="rating tier${t.tier}">${tiers[t.tier]}</span><span>基础算法 · ${t.time}</span>${file ? `<button data-tab="source">${file}.hpp ↗</button>` : ""}</div>
  <div class="options"><button class="pill" data-done="${id}">${done.has(title) ? "✓ 已掌握" : "标记为已掌握"}</button><button class="pill" data-jump="method">DP 推导 ↓</button>${file ? '<button class="pill" data-tab="demo">代码示例 ↓</button>' : ""}${ref ? `<a href="https://oi-wiki.org/string/${ref}/" target="_blank" rel="noopener">OI Wiki ↗</a>` : ""}</div>
  <p class="callout">${esc(t.summary)}</p>${page === "dp" ? dp + intro : intro + dp}
  <h3>相关练习与拓展</h3>${t.problems.map(problem).join("")}</article>${side}`;
-  if (file) {
-    const block = $("#source");
-    source(file)
+  for (const [key, name] of [
+    ["source", file],
+    ["dep", extra],
+  ]) {
+    if (!name) continue;
+    const block = $("#" + key);
+    source(name)
       .then((x) => (block.innerHTML = highlightCpp(x)))
       .catch(() => (block.textContent = "加载失败，请刷新重试。"));
-    setTab(mode === "source" ? "source" : "demo", mode === "source");
   }
+  setTab(mode === "source" ? "source" : "demo", mode === "source");
 }
 function setTab(tab, jump) {
-  for (const k of ["demo", "source"]) $("#" + k).hidden = tab !== k;
+  const panel = $(".codePanel");
+  for (const block of panel.querySelectorAll("pre"))
+    block.hidden = block.id !== tab;
+  const name = panel.querySelector(
+    '[data-tab="' + (tab === "dep" ? "dep" : "source") + '"]',
+  ).dataset.file;
+  panel.querySelector("[data-run]").dataset.usage = tab === "usage" ? "1" : "0";
+  panel.querySelector("[data-copy]").dataset.copy = name;
+  $("#download").href = "snippets/" + name + ".hpp";
+  panel.scrollTop = 0;
   document
     .querySelectorAll(".codeNav button")
     .forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
@@ -495,7 +489,9 @@ document.addEventListener("click", async (e) => {
   if (d.copy || d.run) {
     let code = "";
     try {
-      code = d.run ? await runnable(topics[d.run]) : await source(d.copy);
+      code = d.run
+        ? await program(topics[d.run], source, d.usage === "1")
+        : await source(d.copy);
       await navigator.clipboard.writeText(code);
       $("#notice").textContent = d.run
         ? "已复制可运行示例"

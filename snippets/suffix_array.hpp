@@ -3,6 +3,7 @@
 #include <cassert>
 #include <numeric>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace cp {
@@ -83,6 +84,30 @@ struct SuffixArray {
   long long distinct() const {
     return 1LL * n * (n + 1) / 2 -
            std::accumulate(height.begin(), height.end(), 0LL);
+  }
+
+  // 返回所有以 s[l,r) 为前缀的后缀排名区间。先建 RMQ。
+  std::pair<int, int> interval(int l, int r) const {
+    assert(!st.empty() && 0 <= l && l < r && r <= n);
+    int lo = -1, hi = rank[l];
+    while (hi - lo > 1) {
+      int x = (lo + hi) / 2;
+      if (lcp(sa[x], l) >= r - l)
+        hi = x;
+      else
+        lo = x;
+    }
+    int first = hi;
+    lo = rank[l];
+    hi = n;
+    while (hi - lo > 1) {
+      int x = (lo + hi) / 2;
+      if (lcp(sa[x], l) >= r - l)
+        lo = x;
+      else
+        hi = x;
+    }
+    return {first, hi};
   }
 };
 
