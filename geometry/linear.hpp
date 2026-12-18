@@ -6,27 +6,6 @@ namespace geo {
 template <class T> bool collinear(Point2d<T> a, Point2d<T> b, Point2d<T> c) {
     return !orient(a, b, c);
 }
-// 平行包含重合，垂直用方向向量的点积判断。
-template <class T> bool parallel(Line<T> a, Line<T> b) { return !sign((a.b - a.a).det(b.b - b.a)); }
-template <class T> bool perpendicular(Line<T> a, Line<T> b) {
-    return !sign((a.b - a.a).dot(b.b - b.a));
-}
-template <class T> Real distance(Line<T> a, Line<T> b) {
-    return parallel(a, b) ? distance(a, b.a) : 0;
-}
-template <class T> bool intersects(Line<T> l, Segment<T> s) {
-    return orient(l.a, l.b, s.a) * orient(l.a, l.b, s.b) <= 0;
-}
-// 直线与闭线段求交，整段重合时返回线段两端。
-template <class T> Polygon<Real> intersection(Line<T> l, Segment<T> s) {
-    if (!intersects(l, s))
-        return {};
-    if (s.a == s.b)
-        return {Point(s.a)};
-    if (auto p = intersection(l, Line<T>{s.a, s.b}))
-        return {*p};
-    return {Point(s.a), Point(s.b)};
-}
 // 由 ax + by + c = 0 构造有向直线，左侧满足 ax + by + c >= 0。a、b 不同时为零。
 inline Line<Real> line_abc(Real a, Real b, Real c) {
     Point n{a, b};
@@ -45,6 +24,14 @@ inline Line<Real> angle_bisector(Point a, Point o, Point b) {
 }
 template <class T> struct Ray {
     Point2d<T> a, b;
+    // 成员接口复用本头文件的自由函数，返回值和边界约定一致。
+    bool contains(Point2d<T> q) const;
+    Polygon<Real> intersection(Segment<T> q) const;
+    Real distance(Point2d<T> q) const;
+    Real distance(Segment<T> q) const;
+    Real distance(Ray<T> q) const;
+    bool intersects(Segment<T> q) const;
+    bool intersects(Ray<T> q) const;
 };
 template <class T> bool contains(Ray<T> r, Point2d<T> p) {
     return !orient(r.a, r.b, p) && sign((r.b - r.a).dot(p - r.a)) >= 0;
@@ -87,4 +74,13 @@ template <class T> Polygon<Real> intersection(Ray<T> r, Segment<T> s) {
     Point a = Point(contains(r, s.a) ? s.a : r.a), b = Point(contains(r, s.b) ? s.b : r.a);
     return a == b ? Polygon<Real>{a} : Polygon<Real>{a, b};
 }
+template <class T> bool Ray<T>::contains(Point2d<T> q) const { return geo::contains(*this, q); }
+template <class T> Polygon<Real> Ray<T>::intersection(Segment<T> q) const {
+    return geo::intersection(*this, q);
+}
+template <class T> Real Ray<T>::distance(Point2d<T> q) const { return geo::distance(*this, q); }
+template <class T> Real Ray<T>::distance(Segment<T> q) const { return geo::distance(*this, q); }
+template <class T> Real Ray<T>::distance(Ray<T> q) const { return geo::distance(*this, q); }
+template <class T> bool Ray<T>::intersects(Segment<T> q) const { return geo::intersects(*this, q); }
+template <class T> bool Ray<T>::intersects(Ray<T> q) const { return geo::intersects(*this, q); }
 } // namespace geo

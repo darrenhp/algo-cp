@@ -11,6 +11,9 @@ compile() {
 for header in geometry/*.hpp; do
     printf '#include "%s"\n' "$header" | compile -x c++ -fsyntax-only -
 done
+# 成员方法必须能单头文件实例化，并能跨编译单元链接。
+compile tests/members/*.cpp -o "$tmp/members"
+"$tmp/members"
 for test in tests/*.cpp; do
     if [ "${SANITIZE:-0}" = 1 ]; then
         compile -O1 -fsanitize=address,undefined -fno-sanitize-recover=all "$test" -o "$tmp/test"
@@ -22,8 +25,12 @@ done
 # 检查各验题入口合并为单文件后的语法，公开数据另用 oj-verify 运行。
 for test in verify/*/*.cpp; do
     python3 tools/expand.py "$test" > "$tmp/main.cpp"
-    compile -fsyntax-only "$tmp/main.cpp"
+    case "$test" in
+        verify/codeforces/*) compile "$tmp/main.cpp" -o "$tmp/$(basename "$test" .cpp)" ;;
+        *) compile -fsyntax-only "$tmp/main.cpp" ;;
+    esac
 done
+python3 tests/codeforces.py "$tmp"
 # 实际运行示例，逐项核对输出。
 for example in examples/*.cpp; do
     python3 tools/expand.py "$example" > "$tmp/main.cpp"

@@ -62,6 +62,12 @@ template <class T> struct Point2d {
     friend std::ostream &operator<<(std::ostream &out, Point2d p) {
         return out << p.x << ' ' << p.y;
     }
+    // 成员接口复用本头文件的自由函数，返回值和边界约定一致。
+    Real distance(Point2d<T> q) const;
+    Real angle(Point2d<T> q) const;
+    Real directed_angle(Point2d<T> q) const;
+    int orient(Point2d<T> b, Point2d<T> c) const;
+    int ccw(Point2d<T> b, Point2d<T> c) const;
 };
 using Point = Point2d<Real>;
 using IPoint = Point2d<long long>;
@@ -102,5 +108,16 @@ template <class T> int ccw(Point2d<T> a, Point2d<T> b, Point2d<T> c) {
     if (sign((b - a).dot(c - a)) < 0)
         return 2;
     return sign((c - a).norm2() - (b - a).norm2()) > 0 ? -2 : 0;
+}
+template <class T> Real Point2d<T>::distance(Point2d<T> q) const { return geo::distance(*this, q); }
+template <class T> Real Point2d<T>::angle(Point2d<T> q) const { return geo::angle(*this, q); }
+template <class T> Real Point2d<T>::directed_angle(Point2d<T> q) const {
+    return geo::directed_angle(*this, q);
+}
+template <class T> int Point2d<T>::orient(Point2d<T> b, Point2d<T> c) const {
+    return geo::orient(*this, b, c);
+}
+template <class T> int Point2d<T>::ccw(Point2d<T> b, Point2d<T> c) const {
+    return geo::ccw(*this, b, c);
 }
 } // namespace geo

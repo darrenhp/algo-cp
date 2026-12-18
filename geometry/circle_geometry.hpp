@@ -4,33 +4,6 @@
 #include <variant>
 namespace geo {
 
-enum class CircleRelation { Separate, ExternalTouch, Cross, InternalTouch, Contained, Coincident };
-// 用圆心距与半径和、半径差的绝对值比较，区分外离、外切、相交、内切、内含和重合。
-inline CircleRelation relation(Circle a, Circle b) {
-    Real d = distance(a.center, b.center);
-    int x = sign(d - a.r - b.r), y = sign(d - std::abs(a.r - b.r));
-    using R = CircleRelation;
-    if (!sign(d) && !y)
-        return R::Coincident;
-    return x > 0   ? R::Separate
-           : !x    ? R::ExternalTouch
-           : y > 0 ? R::Cross
-           : !y    ? R::InternalTouch
-                   : R::Contained;
-}
-// 点在圆内、圆上、圆外依次为 -1、0、1。直线对应相交、相切、外离。
-inline int relation(Circle c, Point p) { return sign(distance(c.center, p) - c.r); }
-inline int relation(Circle c, Line<Real> l) { return sign(distance(l, c.center) - c.r); }
-// 求圆周和闭线段的交点，端点也计入。
-inline Polygon<Real> intersection(Circle c, Segment<Real> s) {
-    if (s.a == s.b)
-        return relation(c, s.a) ? Polygon<Real>{} : Polygon<Real>{s.a};
-    Polygon<Real> out;
-    for (auto q : intersection(c, Line<Real>{s.a, s.b}))
-        if (contains(s, q))
-            out.push_back(q);
-    return out;
-}
 // 按有向圆心角 t 计算扇形面积，减去三角形得到弓形面积。
 inline Real sector_area(Real r, Real t) { return r * r * t / 2; }
 inline Real circular_segment_area(Real r, Real t) { return sector_area(r, t - std::sin(t)); }

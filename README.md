@@ -21,7 +21,24 @@
 
 下一阶段优先用 Codeforces 历史题验证已有模块，补充退化输入测试，再优化大规模点集算法和动态查询。当前动态凸包在删除后首次查询时重建，欧氏最小生成树采用 O(n²) 的 Prim 算法。更快的实现、几何与 DP 的组合、精确计算等任务已列入[开发路线图](ROADMAP.md)。
 
-路线图中的 CF 分段用于选题和安排验证顺序。目前尚未系统统计各分段的题目覆盖率。现有接口、复杂度和适用条件请查阅[模块速查](MODULES.md)。
+路线图中的 CF 分段用于选题和安排验证顺序。[首批 5 道 CF 题的验证记录](verify/codeforces/README.md)包含公开样例和小规模对拍，目前尚未系统统计各分段的题目覆盖率。现有接口、复杂度和适用条件请查阅[模块速查](MODULES.md)。
+
+## 成员方法与自由函数
+
+只包含所需头文件即可使用对应成员方法。成员调用转发到同一份实现，原有函数名和聚合初始化方式保留。
+
+```cpp
+#include "geometry/circle.hpp"
+
+int main() {
+    const geo::Circle c{{0, 0}, 2};
+    const geo::Segment<geo::Real> s{{-3, 0}, {3, 0}};
+    auto hits = c.intersection(s);   // 同 geo::intersection(c, s)
+    std::cout << hits.size() << ' ' << s.contains(c.center) << '\n';
+}
+```
+
+[成员方法速查](MODULES.md)列出各类可调用的方法。跨模块算法继续按需包含，如求圆与多边形交面积时包含 `circle_union.hpp` 并调用 `geo::overlap_area(c,p)`。
 
 ## 旋转卡壳
 
@@ -115,7 +132,7 @@ sh tests/check.sh
 python3 -m venv /tmp/cp-geometry-venv
 . /tmp/cp-geometry-venv/bin/activate
 python -m pip install 'setuptools<81' online-judge-verify-helper==5.6.0
-oj-verify run verify/*/*.cpp
+oj-verify run verify/*/*.test.cpp
 ```
 
 需要网络及 Git。工具在本机下载或生成公开数据并运行 checker，不向 OJ 账号提交代码。

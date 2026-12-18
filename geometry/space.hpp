@@ -7,21 +7,41 @@ namespace geo {
 
 struct Line3d {
     Vec3 a, b;
+    // 成员接口复用本头文件的自由函数，返回值和边界约定一致。
+    Vec3 projection(Vec3 q) const;
+    Real distance(Vec3 q) const;
+    Real distance(Line3d q) const;
+    std::pair<Vec3, Vec3> closest_points(Line3d q) const;
 };
 struct Plane {
     Vec3 point, normal;
+    // 成员接口复用本头文件的自由函数，返回值和边界约定一致。
+    Vec3 projection(Vec3 q) const;
+    Vec3 reflection(Vec3 q) const;
+    Real distance(Vec3 q) const;
+    std::optional<Vec3> intersection(Line3d q) const;
+    std::optional<Line3d> intersection(Plane q) const;
 };
 struct Triangle3d {
     Vec3 a, b, c;
-};
-struct Sphere {
-    Vec3 center;
-    Real r;
+    // 成员接口复用本头文件的自由函数，返回值和边界约定一致。
+    Real area() const;
+    std::optional<Vec3> ray_triangle(Vec3 origin, Vec3 direction) const;
 };
 // 交圆由圆心、所在平面的单位法向量和半径表示，半径为零表示相切。
 struct Circle3d {
     Vec3 center, normal;
     Real r;
+};
+struct Sphere {
+    Vec3 center;
+    Real r;
+    // 成员接口复用本头文件的自由函数，返回值和边界约定一致。
+    Real volume() const;
+    bool contains(Vec3 q) const;
+    Real overlap_volume(Sphere q) const;
+    std::optional<Circle3d> intersection(Sphere q) const;
+    std::optional<Circle3d> intersection(Plane q) const;
 };
 // 求空间点到直线的垂足。
 inline Vec3 projection(Line3d l, Vec3 p) {
@@ -109,4 +129,32 @@ inline std::optional<Circle3d> intersection(Sphere a, Plane b) {
                     std::sqrt(std::max(0.L, a.r * a.r - d * d))};
 }
 
+inline Vec3 Line3d::projection(Vec3 q) const { return geo::projection(*this, q); }
+inline Real Line3d::distance(Vec3 q) const { return geo::distance(*this, q); }
+inline Real Line3d::distance(Line3d q) const { return geo::distance(*this, q); }
+inline std::pair<Vec3, Vec3> Line3d::closest_points(Line3d q) const {
+    return geo::closest_points(*this, q);
+}
+inline Vec3 Plane::projection(Vec3 q) const { return geo::projection(*this, q); }
+inline Vec3 Plane::reflection(Vec3 q) const { return geo::reflection(*this, q); }
+inline Real Plane::distance(Vec3 q) const { return geo::distance(*this, q); }
+inline std::optional<Vec3> Plane::intersection(Line3d q) const {
+    return geo::intersection(*this, q);
+}
+inline std::optional<Line3d> Plane::intersection(Plane q) const {
+    return geo::intersection(*this, q);
+}
+inline Real Sphere::volume() const { return geo::volume(*this); }
+inline bool Sphere::contains(Vec3 q) const { return geo::contains(*this, q); }
+inline Real Sphere::overlap_volume(Sphere q) const { return geo::overlap_volume(*this, q); }
+inline std::optional<Circle3d> Sphere::intersection(Sphere q) const {
+    return geo::intersection(*this, q);
+}
+inline std::optional<Circle3d> Sphere::intersection(Plane q) const {
+    return geo::intersection(*this, q);
+}
+inline Real Triangle3d::area() const { return geo::area(*this); }
+inline std::optional<Vec3> Triangle3d::ray_triangle(Vec3 origin, Vec3 direction) const {
+    return geo::ray_triangle(origin, direction, *this);
+}
 } // namespace geo

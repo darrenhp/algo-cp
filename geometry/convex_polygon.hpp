@@ -1,5 +1,5 @@
 #pragma once
-// 严格逆时针凸包的二分查询，要求至少三个点。构造 O(n)，每次查询 O(log n)。
+// 严格逆时针凸包的二分查询，要求至少三个点。构造 O(n)，定位、支撑点、交点和切线查询 O(log n)。
 // geo::ConvexPolygon<long long> poly(h);
 // int i = poly.support({1, 2});  // h[i] 最大化 x + 2y
 // if (poly.locate(q) == geo::Location::Outside) { auto [a,b] = poly.tangents(q); }
@@ -24,6 +24,11 @@ template <class T> class ConvexPolygon {
                 start = i;
     }
     const Polygon<T> &vertices() const { return h; }
+    // 以下统计接口直接读取内部顶点，均为 O(n)，不复制凸包。
+    Wide<T> area2() const { return geo::area2(h); }
+    Real area() const { return geo::area(h); }
+    Wide<T> diameter2() const { return geo::diameter2(h); }
+    std::optional<Point> centroid() const { return geo::centroid(h); }
     Location locate(P q) const { return locate_convex(h, q); }
     // 在按极角排列的边向量中二分 d 的左法向，找到点积由增转减的顶点。
     int support(P d) const {

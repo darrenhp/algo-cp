@@ -4,11 +4,29 @@
 #include <optional>
 
 namespace geo {
+template <class T> struct Segment;
 template <class T> struct Line {
     Point2d<T> a, b;
+    // 成员接口复用本头文件的自由函数，返回值和边界约定一致。
+    Point projection(Point2d<T> q) const;
+    Point reflection(Point2d<T> q) const;
+    Real distance(Point2d<T> q) const;
+    Real distance(Line<T> q) const;
+    bool parallel(Line<T> q) const;
+    bool perpendicular(Line<T> q) const;
+    std::optional<Point> intersection(Line<T> q) const;
+    bool intersects(Segment<T> q) const;
+    Polygon<Real> intersection(Segment<T> q) const;
 };
 template <class T> struct Segment {
     Point2d<T> a, b;
+    // 成员接口复用本头文件的自由函数，返回值和边界约定一致。
+    bool contains(Point2d<T> q) const;
+    bool intersects(Segment<T> q) const;
+    Polygon<Real> intersection(Segment<T> q) const;
+    Real distance(Point2d<T> q) const;
+    Real distance(Segment<T> q) const;
+    Real length() const;
 };
 
 // 含两个端点。共线后通过点积判断 p 是否夹在两端之间。
@@ -82,4 +100,57 @@ template <class T> Real distance(Segment<T> s, Segment<T> t) {
         return 0;
     return std::min({distance(s, t.a), distance(s, t.b), distance(t, s.a), distance(t, s.b)});
 }
+// 平行包含重合，垂直用方向向量的点积判断。
+template <class T> bool parallel(Line<T> a, Line<T> b) { return !sign((a.b - a.a).det(b.b - b.a)); }
+template <class T> bool perpendicular(Line<T> a, Line<T> b) {
+    return !sign((a.b - a.a).dot(b.b - b.a));
+}
+template <class T> Real distance(Line<T> a, Line<T> b) {
+    return parallel(a, b) ? distance(a, b.a) : 0;
+}
+template <class T> bool intersects(Line<T> l, Segment<T> s) {
+    return orient(l.a, l.b, s.a) * orient(l.a, l.b, s.b) <= 0;
+}
+// 直线与闭线段求交，整段重合时返回线段两端。
+template <class T> Polygon<Real> intersection(Line<T> l, Segment<T> s) {
+    if (!intersects(l, s))
+        return {};
+    if (s.a == s.b)
+        return {Point(s.a)};
+    if (auto p = intersection(l, Line<T>{s.a, s.b}))
+        return {*p};
+    return {Point(s.a), Point(s.b)};
+}
+
+template <class T> Point Line<T>::projection(Point2d<T> q) const {
+    return geo::projection(*this, q);
+}
+template <class T> Point Line<T>::reflection(Point2d<T> q) const {
+    return geo::reflection(*this, q);
+}
+template <class T> Real Line<T>::distance(Point2d<T> q) const { return geo::distance(*this, q); }
+template <class T> Real Line<T>::distance(Line<T> q) const { return geo::distance(*this, q); }
+template <class T> bool Line<T>::parallel(Line<T> q) const { return geo::parallel(*this, q); }
+template <class T> bool Line<T>::perpendicular(Line<T> q) const {
+    return geo::perpendicular(*this, q);
+}
+template <class T> std::optional<Point> Line<T>::intersection(Line<T> q) const {
+    return geo::intersection(*this, q);
+}
+template <class T> bool Line<T>::intersects(Segment<T> q) const {
+    return geo::intersects(*this, q);
+}
+template <class T> Polygon<Real> Line<T>::intersection(Segment<T> q) const {
+    return geo::intersection(*this, q);
+}
+template <class T> bool Segment<T>::contains(Point2d<T> q) const { return geo::contains(*this, q); }
+template <class T> bool Segment<T>::intersects(Segment<T> q) const {
+    return geo::intersects(*this, q);
+}
+template <class T> Polygon<Real> Segment<T>::intersection(Segment<T> q) const {
+    return geo::intersection(*this, q);
+}
+template <class T> Real Segment<T>::distance(Point2d<T> q) const { return geo::distance(*this, q); }
+template <class T> Real Segment<T>::distance(Segment<T> q) const { return geo::distance(*this, q); }
+template <class T> Real Segment<T>::length() const { return geo::distance(a, b); }
 } // namespace geo

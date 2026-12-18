@@ -2,9 +2,20 @@
 // 二维圆 Circle{center,r}，半径非负。contains 判断闭圆盘包含，intersection 求圆周交点。
 #include "line.hpp"
 namespace geo {
+enum class CircleRelation { Separate, ExternalTouch, Cross, InternalTouch, Contained, Coincident };
 struct Circle {
     Point center;
     Real r;
+    // 成员接口复用本头文件的自由函数，返回值和边界约定一致。
+    bool contains(Point q) const;
+    int relation(Point q) const;
+    int relation(Line<Real> q) const;
+    CircleRelation relation(Circle q) const;
+    Polygon<Real> intersection(Line<Real> q) const;
+    Polygon<Real> intersection(Segment<Real> q) const;
+    std::optional<Polygon<Real>> intersection(Circle q) const;
+    Real overlap_area(Circle q) const;
+    Polygon<Real> tangent_points(Point q) const;
 };
 inline bool contains(Circle c, Point p) { return distance(c.center, p) <= c.r + eps; }
 // 先求垂足，再向直线两侧各移动半弦长。相切只返回一个点。
@@ -64,4 +75,46 @@ inline Polygon<Real> tangent_points(Circle c, Point p) {
     auto a = c.center + u * (c.r / d), b = u.rot90() * (std::sqrt((d - c.r) * (d + c.r)) / d);
     return {a - b, a + b};
 }
+// 用圆心距与半径和、半径差的绝对值比较，区分外离、外切、相交、内切、内含和重合。
+inline CircleRelation relation(Circle a, Circle b) {
+    Real d = distance(a.center, b.center);
+    int x = sign(d - a.r - b.r), y = sign(d - std::abs(a.r - b.r));
+    using R = CircleRelation;
+    if (!sign(d) && !y)
+        return R::Coincident;
+    return x > 0   ? R::Separate
+           : !x    ? R::ExternalTouch
+           : y > 0 ? R::Cross
+           : !y    ? R::InternalTouch
+                   : R::Contained;
+}
+// 点在圆内、圆上、圆外依次为 -1、0、1。直线对应相交、相切、外离。
+inline int relation(Circle c, Point p) { return sign(distance(c.center, p) - c.r); }
+inline int relation(Circle c, Line<Real> l) { return sign(distance(l, c.center) - c.r); }
+// 求圆周和闭线段的交点，端点也计入。
+inline Polygon<Real> intersection(Circle c, Segment<Real> s) {
+    if (s.a == s.b)
+        return relation(c, s.a) ? Polygon<Real>{} : Polygon<Real>{s.a};
+    Polygon<Real> out;
+    for (auto q : intersection(c, Line<Real>{s.a, s.b}))
+        if (contains(s, q))
+            out.push_back(q);
+    return out;
+}
+
+inline bool Circle::contains(Point q) const { return geo::contains(*this, q); }
+inline int Circle::relation(Point q) const { return geo::relation(*this, q); }
+inline int Circle::relation(Line<Real> q) const { return geo::relation(*this, q); }
+inline CircleRelation Circle::relation(Circle q) const { return geo::relation(*this, q); }
+inline Polygon<Real> Circle::intersection(Line<Real> q) const {
+    return geo::intersection(*this, q);
+}
+inline Polygon<Real> Circle::intersection(Segment<Real> q) const {
+    return geo::intersection(*this, q);
+}
+inline std::optional<Polygon<Real>> Circle::intersection(Circle q) const {
+    return geo::intersection(*this, q);
+}
+inline Real Circle::overlap_area(Circle q) const { return geo::overlap_area(*this, q); }
+inline Polygon<Real> Circle::tangent_points(Point q) const { return geo::tangent_points(*this, q); }
 } // namespace geo

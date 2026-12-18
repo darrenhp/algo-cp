@@ -7,6 +7,13 @@ namespace geo {
 
 template <class T> struct Triangle {
     Point2d<T> a, b, c;
+    // 成员接口复用本头文件的自由函数，返回值和边界约定一致。
+    Location locate(Point2d<T> q) const;
+    std::optional<Circle> incircle() const;
+    std::optional<Circle> circumcircle() const;
+    Point centroid() const;
+    Point orthocenter() const;
+    Point fermat_point() const;
 };
 // 海伦公式，由三边求面积。
 inline Real heron(Real a, Real b, Real c) {
@@ -77,4 +84,22 @@ inline Point fermat_point(Triangle<Real> t) {
         .value();
 }
 
+template <class T> Location Triangle<T>::locate(Point2d<T> q) const {
+    return geo::locate(*this, q);
+}
+template <class T> std::optional<Circle> Triangle<T>::incircle() const {
+    return geo::incircle(Point(a), Point(b), Point(c));
+}
+template <class T> std::optional<Circle> Triangle<T>::circumcircle() const {
+    return geo::circumcircle(Point(a), Point(b), Point(c));
+}
+template <class T> Point Triangle<T>::centroid() const {
+    return geo::centroid(Triangle<Real>{Point(a), Point(b), Point(c)});
+}
+template <class T> Point Triangle<T>::orthocenter() const {
+    return geo::orthocenter(Triangle<Real>{Point(a), Point(b), Point(c)});
+}
+template <class T> Point Triangle<T>::fermat_point() const {
+    return geo::fermat_point(Triangle<Real>{Point(a), Point(b), Point(c)});
+}
 } // namespace geo

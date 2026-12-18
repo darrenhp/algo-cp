@@ -2,6 +2,23 @@
 
 下表的文件名省略 `geometry/` 和 `.hpp`。所有公开接口都在 `geo` 下。使用 C++17，点和下标均按输入顺序计，下标从 0 开始。点集和多边形共用 `Polygon<T>`。二维角度以弧度表示，逆时针为正。
 
+## 成员方法
+
+下列方法都可在 const 对象上调用。类内声明，类外在同一头文件中转调 `geo::` 自由函数。只依赖基础模块的代码无需包含总入口。
+
+| 头文件 | 类型 | 常用成员 |
+| --- | --- | --- |
+| point2d | Point2d | `a.distance(b)`、`a.angle(b)`、`a.directed_angle(b)`、`a.orient(b,c)`、`a.ccw(b,c)` |
+| line | Line | projection、reflection、distance、parallel、perpendicular、intersects、intersection |
+| line | Segment | length、contains、distance、intersects、intersection |
+| linear | Ray | contains、distance、intersects、intersection |
+| circle | Circle | contains、relation、intersection、overlap_area、tangent_points |
+| triangle_centers | Triangle | locate、incircle、circumcircle、centroid、orthocenter、fermat_point。中心构造统一转为 Real |
+| convex_polygon | ConvexPolygon | area、area2、diameter2、centroid 为 O(n)，locate、support、intersect、tangents 为 O(log n) |
+| space | Line3d、Plane、Triangle3d、Sphere | 投影、距离、交点、三角形面积、射线求交、球体积等，按对象选择 |
+
+`Polygon<T>` 仍是 vector 别名，可直接调用 `geo::area(p)` 等函数。不同返回类型的交点重载建议传入明确类型，例如 `c.intersection(geo::Line<geo::Real>{a,b})`，避免花括号参数产生歧义。
+
 ## 三种常用组合
 
 ```cpp
@@ -99,6 +116,7 @@ void print_extremes(const geo::Polygon<long long>& p) {
 | 模块 | 接口与复杂度 |
 | --- | --- |
 | simple_polygon | `perimeter`、`is_convex` 为 O(n)，凸性检查假设多边形简单。`is_simple`、耳切法 `triangulate` 和 `intersection_length` 为 O(n²)。三角剖分输出原顶点下标。`pick` 返回内部、边界格点数，`lattice_points` 包含两端 |
+| line_section | 整数坐标的 `intersection_length(p,line)`，O(n log n) 时间、O(n) 空间，计入重合边。示例见 [CF598F](verify/codeforces/598F.cpp) |
 | polygon_union | `polygon_union_area` 通过交点分条，E 条边最坏 O(E³ log E)。逆时针凸多边形可用 `convex_union_area`，O(E² log E)。`visibility_graph(p,a,b)` 和 `shortest_path(g)` 求简单多边形内部含边界的最短距离，建图最坏 O(n⁴) |
 | rectangle_union | `rectangle_union(boxes,k)` 面积、周长、至少 1 到 k 重覆盖面积，O(kn log n) 时间、O(kn) 空间。按左下、右上输入坐标。整数使用 `Box<long long>`，差值和区间长度须能存入 long long |
 | sweep | `any_intersection` 返回一对相交线段下标或空，整数输入 O(n log n)。`angular_order` 返回极角排序下标。`rotating_swaps` 要求各点不同，每次相邻交换前调用 visit(order,i,j)，O(n² log n)，同角度的一批交换完成后才是新的投影顺序 |

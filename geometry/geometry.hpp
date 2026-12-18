@@ -28,3 +28,4 @@
 #include "rotating_calipers.hpp"
 #include "support_lines.hpp"
 #include "inscribed_polygon.hpp"
+#include "line_section.hpp"
