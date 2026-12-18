@@ -1,5 +1,11 @@
 #include "../include/sequences.hpp"
 #include "../include/sets.hpp"
+#include "../include/min25.hpp"
+#include "../include/arithmetic.hpp"
+#include "../include/dp.hpp"
+#include "../include/series.hpp"
+#include "../include/composition.hpp"
+#include "../include/prime_power.hpp"
 #include <string>
 
 using namespace comb;
@@ -13,10 +19,64 @@ int main(int argc, char **argv) {
     std::cin.tie(nullptr);
     if (argc != 2) return 1;
     std::string task = argv[1];
+    if (task == "binomial_coefficient") {
+        int tests, modulus;
+        std::cin >> tests >> modulus;
+        BinomialMod table(modulus);
+        while (tests--) {
+            long long n, k;
+            std::cin >> n >> k;
+            std::cout << table.C(n,k) << '\n';
+        }
+        return 0;
+    }
+    if (task == "sum_of_multiplicative_function") {
+        int tests;
+        std::cin >> tests;
+        using M = ModInt<469762049>;
+        while (tests--) {
+            long long n;
+            M a, b;
+            std::cin >> n >> a >> b;
+            std::cout << Min25<M>(n).sum(a,b,[=](long long p,int e,long long) {
+                return a*e+b*p;
+            }) << '\n';
+        }
+        return 0;
+    }
+    if (task == "sum_of_totient_function" || task == "counting_primes") {
+        long long n;
+        std::cin >> n;
+        if (task == "sum_of_totient_function") std::cout << Min25<>(n).totient();
+        else std::cout << Arithmetic::prime_count(n);
+        std::cout << '\n';
+        return 0;
+    }
     int n, m;
     std::cin >> n;
     Poly a;
-    if (task == "bell_number") a = Sequences<>::bell(n);
+    if (task == "sharp_p_subset_sum" || task == "number_of_subsequences") {
+        if (task == "sharp_p_subset_sum") std::cin >> m;
+        std::vector<int> v(n);
+        for (int &x : v) std::cin >> x;
+        if (task == "number_of_subsequences") a = {DP<>::distinct(v)};
+        else {
+            a = Sequences<>::subset_sum(v,m);
+            a.erase(a.begin());
+        }
+    } else if (task == "gcd_convolution" || task == "lcm_convolution") {
+        auto x = read(n), y = read(n);
+        x.insert(x.begin(),0);
+        y.insert(y.begin(),0);
+        a = Arithmetic::lattice<mint>(x,y,task=="gcd_convolution");
+        a.erase(a.begin());
+    } else if (task == "composition_of_formal_power_series") {
+        auto f = read(n);
+        a = Composition<>::compose(f,read(n),n);
+    } else if (task == "compositional_inverse_of_formal_power_series") {
+        a = Composition<>::revert(read(n),n);
+    } else if (task == "bernoulli_number") a = Series<>::bernoulli(n);
+    else if (task == "bell_number") a = Sequences<>::bell(n);
     else if (task == "partition_function") a = Sequences<>::partitions(n);
     else if (task == "stirling_number_of_the_second_kind") a = Sequences<>::stirling2(n);
     else if (task == "inv_of_formal_power_series") a = read(n).inv(n);

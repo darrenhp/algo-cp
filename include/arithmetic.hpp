@@ -51,5 +51,31 @@ struct Arithmetic {
             for (int j = 1; j <= n/i; ++j) r[i*j] += a[i]*b[j];
         return r;
     }
+    // Index 0 is unused. multiples=true sums over multiples, false over divisors.
+    template <class T> static void zeta(std::vector<T> &a, bool multiples, bool inverse = false) {
+        assert(!a.empty());
+        int n = int(a.size())-1;
+        std::vector<bool> composite(n+1);
+        for (int p = 2; p <= n; ++p) if (!composite[p]) {
+            for (ll j = 1LL*p*p; j <= n; j += p) composite[j] = true;
+            for (int j = 1; j <= n/p; ++j) {
+                int i = multiples != inverse ? n/p-j+1 : j;
+                T &x = multiples ? a[i] : a[i*p];
+                T &y = multiples ? a[i*p] : a[i];
+                if (inverse) x -= y;
+                else x += y;
+            }
+        }
+    }
+    // g=true: gcd, g=false: lcm (discard lcm > n).
+    template <class T> static std::vector<T> lattice(std::vector<T> a, std::vector<T> b, bool g) {
+        assert(a.size() == b.size() && !a.empty());
+        zeta(a,g);
+        zeta(b,g);
+        a[0] = T(0);
+        for (int i = 1; i < int(a.size()); ++i) a[i] *= b[i];
+        zeta(a,g,true);
+        return a;
+    }
 };
 } // namespace comb

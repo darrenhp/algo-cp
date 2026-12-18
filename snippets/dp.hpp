@@ -183,6 +183,7 @@ using mint = ModInt<>;
 } // namespace comb
 #endif
 #include <string>
+#include <map>
 
 namespace comb {
 template <class M = mint> struct DP {
@@ -267,6 +268,17 @@ template <class M = mint> struct DP {
             ans += (k-i)%2 ? -t : t;
         }
         return ans;
+    }
+    // Count distinct nonempty subsequences by value, not by position.
+    static M distinct(const std::vector<int> &a) {
+        std::map<int,M> last;
+        M total = 1;
+        for (int x : a) {
+            M old = total;
+            total = total+total-last[x];
+            last[x] = old;
+        }
+        return total-1;
     }
 };
 } // namespace comb

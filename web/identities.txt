@@ -24,3 +24,6 @@
 分母含 2k−1|newtonbin|[x^k]\sqrt{1-4x}=-\frac{\binom{2k}{k}}{2k-1}\quad(k\ge1)|将 C(1/2,k) 的奇数连乘与偶数连乘配对，再乘 (−4)ᵏ。若分母在模 p 下为零，可改用 −2 倍的第 k−1 个卡特兰数。
 卡特兰数连续卷积|lagrange|[x^n]C(x)^r=\frac{r}{2n+r}\binom{2n+r}{n}|C=1+xC²，令 T=C−1 后做拉格朗日反演。r 为正整数。若分母不可逆，先在整数上化简或改用相邻组合数之差。
 已知前缀和形式|difference|\sum_{j=0}^k(-1)^{k-j}\binom kj\binom{a+j}m=\binom a{m-k}|对 C(a,m) 做 k 次前向差分，下标每次降一。a、m 为非负整数，m<k 时为零。
+按实际满足数标记条件|upper-binomial|A_j=\sum_{t\ge j}\binom tj B_t\iff A(x)=B(1+x)|整行反演只要向负方向平移 1，再做后缀和就得到普通至少数。若只求一个下标则直接交错求和。
+任选部分位置放结构|lower-binomial|b_i=\sum_{j=0}^i\binom ij a_j\iff B_{\rm EGF}(x)=e^x A_{\rm EGF}(x)|这里的 i 是可用位置总数。按有标号的空位置集合拆分，逆变换乘 exp(−x)。
+同一模数下批量查询|runtime-binomial|\binom nk\bmod m=\operatorname{CRT}\left(\binom nk\bmod p_i^{e_i}\right)|多次询问共享素数幂表。先检查每个素数幂的大小。若有很大的素数因子且 k 很小，优先使用小下标乘积法处理该因子。

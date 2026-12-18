@@ -7,12 +7,20 @@ import sys
 import tempfile
 
 REV = '3fa0e478c1440b8cf2c0c119a49c3bca70b1cfb8'
-TASKS = ['bell_number', 'partition_function', 'stirling_number_of_the_second_kind',
-         'inv_of_formal_power_series', 'convolution_mod', 'bitwise_and_convolution',
-         'bitwise_xor_convolution']
+# Keep the advertised counts and the reproducible task set in sync.
+catalog = Path(__file__).resolve().parents[1] / 'web' / 'problems.txt'
+expected_counts = {}
+for line in catalog.read_text().splitlines():
+    fields = line.split('|')
+    if fields[0] == 'lc' and len(fields) == 6:
+        expected_counts[fields[1]] = int(fields[5])
+TASKS = list(expected_counts)
 parser = argparse.ArgumentParser()
 parser.add_argument('checkout', type=Path)
+parser.add_argument('--only', nargs='+', choices=TASKS)
 args = parser.parse_args()
+if args.only:
+    TASKS = args.only
 root = args.checkout.resolve()
 if sp.check_output(['git','rev-parse','HEAD'], cwd=root, text=True).strip() != REV:
     sys.exit('Check out library-checker-problems revision ' + REV)
@@ -24,8 +32,8 @@ with tempfile.TemporaryDirectory() as tmp:
     for task in TASKS:
         folder, = root.glob('*/' + task)
         inputs = sorted((folder / 'in').glob('*.in'))
-        if not inputs:
-            sys.exit('No tests for ' + task)
+        if not inputs or len(inputs) != expected_counts[task]:
+            sys.exit(f'{task}: expected {expected_counts[task]} cases, found {len(inputs)}')
         for case in inputs:
             with case.open('rb') as source:
                 out = sp.check_output([binary,task], stdin=source, timeout=60)

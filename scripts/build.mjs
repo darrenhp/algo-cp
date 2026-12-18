@@ -1,4 +1,5 @@
 import { readFileSync, writeFileSync, mkdirSync, cpSync, readdirSync, rmSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
 import katex from 'katex'
 import hljs from 'highlight.js/lib/core'
 import cpp from 'highlight.js/lib/languages/cpp'
@@ -53,7 +54,9 @@ write('dist/data.js','const data='+JSON.stringify({groups,topics,files,icons,pro
 for(const f of ['index.html','style.css','app.js','grid.svg']) cpSync('web/'+f,'dist/'+f)
 cpSync('node_modules/katex/dist/katex.min.css','dist/katex.min.css')
 cpSync('node_modules/katex/dist/fonts','dist/fonts',{recursive:true})
-cpSync('snippets','dist/snippets',{recursive:true})
+mkdirSync('dist/snippets')
+for(const id of Object.keys(files)) cpSync('snippets/'+id+'.hpp','dist/snippets/'+id+'.hpp')
+execFileSync('python3',['-m','zipfile','-c','cp-comb-snippets.zip','snippets'],{cwd:'dist'})
 for(const pkg of ['katex','highlight.js','lucide-static']){
     const base='node_modules/'+pkg+'/'
     cpSync(base+readdirSync(base).find(n=>/^LICENSE/i.test(n)),'dist/'+pkg+'-LICENSE.txt')

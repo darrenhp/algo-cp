@@ -6,17 +6,18 @@
 
 ## 从题面开始
 
-- [建模与转换](https://darrenhp.github.io/cp_comb/#model) 从对象是否有标号、首个违规点、带权选择、等价关系和递推结构等题面特征切入，逐步建立模型，包含 15 个案例。
+- [建模与转换](https://darrenhp.github.io/cp_comb/#model) 从对象是否有标号、首个违规点、带权选择、等价关系和递推结构等题面特征切入，逐步建立模型，包含 20 个案例。
 - [分配实验](https://darrenhp.github.io/cp_comb/#experiment) 可调整物品数、盒子数和上限，对照枚举、容斥与生成函数。
-- [组合数变形](https://darrenhp.github.io/cp_comb/#transforms) 按求和式特征查询 26 条公式，包含广义二项式、上下标变换、差分、反演、单位根筛与模数条件。
-- [题单](https://darrenhp.github.io/cp_comb/#practice) 提供 61 道题，支持按平台和专题筛选。7 道题已用 [Library Checker 官方数据本地验证](verify/)。
-- 算法库有 11 个专题、106 篇讲解和 26 个可独立使用的 C++17 头文件。
+- [反演实验](https://darrenhp.github.io/cp_comb/#fixed-lab) 按排列长度和目标不动点数对比恰好数、至少数、钦定数。
+- [组合数变形](https://darrenhp.github.io/cp_comb/#transforms) 按求和式特征查询 29 条公式，包含广义二项式、上下标变换、差分、反演、单位根筛与模数条件。
+- [题单](https://darrenhp.github.io/cp_comb/#practice) 提供 68 道题，支持按平台和专题筛选。18 道题已用 [Library Checker 官方数据本地验证](verify/)。
+- 算法库有 11 个专题、116 篇讲解和 27 个可独立使用的 C++17 头文件。
 
 ## 使用模板
 
 ### Compro Snippet from File
 
-将 [snippets](snippets/) 整个目录复制到现有片段库，或在 VS Code 的 settings.json 中合并以下设置，把路径换成实际绝对路径。
+[下载独立模板 ZIP](https://darrenhp.github.io/cp_comb/cp-comb-snippets.zip) 并解压，将 [snippets](snippets/) 整个目录复制到现有片段库，或在 VS Code 的 settings.json 中合并以下设置，把路径换成实际绝对路径。
 
 ```json
 {
@@ -58,9 +59,10 @@ int main() {
 | [interpolation](include/interpolation.hpp) | Interpolation，连续整数点插值和幂和 |
 | [trees](include/trees.hpp) | Trees，Prüfer、Cayley、加权矩阵树、LGV 用行列式 |
 | [burnside](include/burnside.hpp) | Burnside，项链与手链 |
-| [prime_power](include/prime_power.hpp) | PrimePower&lt;P,Q&gt;，模小素数幂 Q 的组合数 |
+| [prime_power](include/prime_power.hpp) | PrimePower&lt;P,Q&gt;，模小素数幂 Q 的组合数，BinomialMod 支持运行时分解合数模数 |
 | [mobius](include/mobius.hpp) | Mobius，矩形 gcd 计数 |
-| [arithmetic](include/arithmetic.hpp) | Arithmetic，Dirichlet 卷积、杜教筛、Min_25 素数计数阶段 |
+| [arithmetic](include/arithmetic.hpp) | Arithmetic，Dirichlet 卷积、杜教筛、素数计数、GCD 和 LCM 卷积 |
+| [min25](include/min25.hpp) | Min25，完全积性权值的素数前缀表、通用积性函数前缀和、欧拉函数与约数计数 |
 | [classic](include/classic.hpp) | Classic，经典数列、q-二项式、杨表和 RSK 形状 |
 | [composition](include/composition.hpp) | Composition，幂投影、快速复合与复合逆 |
 | [convolution](include/convolution.hpp) | Convolution，三模 NTT 重构和二元卷积 |
@@ -79,9 +81,25 @@ int main() {
 
 普通组合数在非法状态返回零，例如 mint::C(-3,4) 为 0。广义组合数 mint::generalized(-3,4) 为 15。若要求 (1+x) 的任意域元素次幂的前 n 项，使用 mint::binomial_series(alpha,n)，要求 n 不大于素数模数。上界很大时优先考虑 C_large 和 Counting<>::ranges_large，后者的输入是扣除下界后的总量与各盒子容量。
 
+### 大范围积性计数
+
+Min25 的构造参数是上界 N。若素数权值 f(p)=a+bp，使用 sum(a,b,回调)，回调按 p、e、q=pᵉ 三个参数返回 f(q)。例如统计满足 ab≤N 且 gcd(a,b)=1 的正整数有序对，每个质因子的全部幂次必须交给同一侧，故每个素数幂都贡献两种选择。
+
+~~~cpp
+#include "min25.hpp"
+int main() {
+    comb::Min25<> s(10);
+    auto coprime = s.sum(2,0,[](long long,int,long long){ return 2; });
+    assert(coprime == 23);
+    assert(s.divisors() == 27);
+}
+~~~
+
+更一般的 f(p) 需要先得到所有整除商处的素数权值前缀和，再传给 extend。可对前缀和容易计算的完全积性函数分别调用 sieve 后线性组合。时间与内存受 N 的大小和权值计算成本限制。
+
 ## 维护与发布
 
-需要 Node.js 24、npm 和 GCC 或 Clang。
+需要 Node.js 24、npm、Python 3 和 GCC 或 Clang。
 
 ```sh
 npm ci
@@ -100,4 +118,4 @@ python3 -m http.server 8000 --directory dist
 
 ## 浏览器回归
 
-已安装 Playwright 及 Chromium 的环境中，启动上述本地服务后执行 `node tests/website.cjs`。如果 Playwright 是全局安装的，可用 `NODE_PATH=$(npm root -g) node tests/website.cjs`。也可以追加待测站点 URL。检查包含手机布局、题单筛选、公式检索、模板剪贴板和分配实验全部参数组合。
+已安装 Playwright 及 Chromium 的环境中，启动上述本地服务后执行 `node tests/website.cjs`。如果 Playwright 是全局安装的，可用 `NODE_PATH=$(npm root -g) node tests/website.cjs`。也可以追加待测站点 URL。检查包含手机布局、题单筛选、公式检索、模板剪贴板、分配实验和反演实验的全部参数组合。

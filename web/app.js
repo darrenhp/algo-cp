@@ -100,15 +100,15 @@ int main() {
     std::cout &lt;&lt; mint::C(10, 3) &lt;&lt; '\\n';
 }</code></pre>
     <h2>配置 Compro Snippet from File</h2>
-    <p>下载并解压<a href="${repo}/archive/refs/heads/main.zip">仓库 ZIP</a>，或克隆仓库。把下面的路径替换为 snippets 文件夹的绝对路径，合并到 VS Code 的 settings.json 中。</p>
+    <p>下载并解压<a href="cp-comb-snippets.zip" download>独立模板压缩包</a>，或克隆仓库。把下面的路径替换为 snippets 文件夹的绝对路径，合并到 VS Code 的 settings.json 中。</p>
     <pre><code>{
   "compro-snippet-from-file.snippetDirectory": "/path/to/cp_comb/snippets",
   "compro-snippet-from-file.snippetExtensions": ["hpp"]
 }</code></pre>
     <p>重启 VS Code，打开命令面板执行 compro-snippet-from-file: Insert snippet，搜索文件名即可。若已有片段目录，也可以把 snippets 中的文件复制到其子目录。</p>
     <h2>作为头文件库</h2><p>将 include 加入编译器搜索路径，按需包含头文件。默认 mint 是 ModInt&lt;998244353&gt;。换模时同时检查阶乘上界和变换长度。FPS 的系数按次数递增排列，精度 n 表示保留前 n 项。</p>
-    <h2>模板目录</h2>${Object.keys(files).map(f=>`<div class="module"><a href="#${topics.find(t=>t.file===f).id}">${f}.hpp</a>${actions({file:f})}</div>`).join('')}
-    <h2>参考资料</h2><p>接口风格参考 <a href="https://hitonanode.github.io/cplib-cpp/">hitonanode / cplib-cpp</a>，专题划分参考 <a href="https://maspypy.github.io/library/">maspypy / library</a>。可在 <a href="https://judge.yosupo.jp/">Library Checker</a> 练习。</p>
+    <div class="heading"><h2>模板目录</h2><a class="primary" href="cp-comb-snippets.zip" download>${icons.download}下载全部独立模板</a></div>${Object.keys(files).map(f=>`<div class="module"><a href="#${topics.find(t=>t.file===f).id}">${f}.hpp</a>${actions({file:f})}</div>`).join('')}
+    <h2>参考资料</h2><p>接口风格参考 <a href="https://hitonanode.github.io/cplib-cpp/">hitonanode / cplib-cpp</a>，专题划分参考 <a href="https://maspypy.github.io/library/">maspypy / library</a>。Min_25 筛可结合 <a href="https://oi-wiki.org/math/number-theory/min-25/">OI Wiki</a> 阅读。可在 <a href="https://judge.yosupo.jp/">Library Checker</a> 练习。</p>
     <p class="note">本地收藏仅保存在当前浏览器。本站使用 <a href="lucide-static-LICENSE.txt">Lucide</a>、<a href="katex-LICENSE.txt">KaTeX</a> 和 <a href="highlight.js-LICENSE.txt">highlight.js</a>。</p></article>`
 }
 const topicById=Object.fromEntries(topics.map(t=>[t.id,t]))
@@ -126,12 +126,12 @@ function practice(){
     const verified=problems.filter(p=>p.cases)
     main.innerHTML=`<article><h1>专题题单</h1><p>共 ${problems.length} 道练习。题名打开原题，专题标签返回讲解。关联表示可以练习该思路，提交时请按题目调整输入、模数与复杂度。</p>
     <p class="lead">${verified.length} 道 Library Checker 题已在本地运行全部 ${verified.reduce((n,p)=>n+p.cases,0)} 组官方数据。<a href="${repo}/tree/main/verify">查看验证记录与复现方法</a></p>
-    <div class="picker"><select id="platform" aria-label="选择平台"><option value="">全部平台</option>${Object.entries(platforms).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
+    <div class="picker"><select id="platform" aria-label="选择平台"><option value="">全部平台</option><option value="verified">已验证 · Library Checker</option>${Object.entries(platforms).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
     <select id="group" aria-label="选择专题"><option value="">全部专题</option>${groups.map((g,i)=>`<option value="${i}">${g}</option>`).join('')}</select></div><div id="tasks"></div></article>`
     function update(){
         const group=$('#group').value,site=$('#platform').value
-        const matches=problems.filter(p=>(!site||p.site===site)&&(!group||p.links.some(id=>topicById[id].group===+group)))
-        $('#tasks').innerHTML=practiceRows(matches)||'<p>该平台暂无此专题练习，可切换到全部平台。</p>'
+        const matches=problems.filter(p=>(!site||p.site===site||(site==='verified'&&p.cases))&&(!group||p.links.some(id=>topicById[id].group===+group)))
+        $('#tasks').innerHTML=matches.length?'<p class="note">匹配 '+matches.length+' 道题</p>'+practiceRows(matches):'<p>该平台暂无此专题练习，可切换到全部平台。</p>'
     }
     $('#group').onchange=$('#platform').onchange=update
     update()
@@ -143,15 +143,17 @@ function related(t){
     const eq=identities.filter(i=>i.id===t.id)
     const cases=models.filter(m=>m.links.includes(t.id))
     const tasks=problems.filter(p=>p.links.includes(t.id))
-    return (eq.length?`<h2>常用变形</h2>${identityRows(eq,true)}`:'')+
+    return (['inversion','upper-binomial','derange'].includes(t.id)?'<p><a href="#fixed-lab">反演实验 · 对比恰好数、至少数与钦定数</a></p>':'')+
+        (eq.length?`<h2>常用变形</h2>${identityRows(eq,true)}`:'')+
         (cases.length?'<h2>建模案例</h2>'+cases.map(m=>`<p><a href="#model-${models.indexOf(m)}">${m.title}</a></p>`).join(''):'')+
         (tasks.length?'<h2>配套练习</h2>'+practiceRows(tasks):'')
 }
 function modeling(id){
-    const tab=id==='transforms'?'transforms':id==='experiment'?'experiment':'model'
+    const tab=['transforms','experiment','fixed-lab'].includes(id)?id:'model'
     main.innerHTML=`<article><h1>建模与转换</h1><p>先定义什么算一个方案，再找唯一的拆分方式。最后检查边界、规模与取模条件。</p>
-    <div class="tabs">${[['model','题面识别'],['transforms','组合数变形'],['experiment','分配实验']].map(([key,label])=>`<a class="${key===tab?'active':''}" href="#${key}">${label}</a>`).join('')}</div><div id="lesson"></div></article>`
+    <div class="tabs">${[['model','题面识别'],['transforms','组合数变形'],['experiment','分配实验'],['fixed-lab','反演实验']].map(([key,label])=>`<a class="${key===tab?'active':''}" href="#${key}">${label}</a>`).join('')}</div><div id="lesson"></div></article>`
     const box=$('#lesson')
+    if(tab==='fixed-lab'){fixedPointLab(box);return}
     if(tab==='experiment'){experiment(box);return}
     if(tab==='transforms'){
         box.innerHTML=`<label class="search">${icons.search}<input type="search" aria-label="筛选公式" placeholder="按特征搜索，如负整数、交错、余数"></label><div id="eq"></div>`
@@ -174,19 +176,68 @@ function modeling(id){
     <h2>从模型得到答案</h2><p>${m.next}</p><h2>容易出错的地方</h2><p>${m.trap}</p>
     <h2>对应算法</h2>${links(m.links)}
     ${index===1?'<p><a href="#experiment">修改参数并对照三种算法</a></p>':''}
+    ${m.links.includes('inversion')?'<p><a href="#fixed-lab">逐项对照钦定数和恰好数</a></p>':''}
     <h2>迁移练习</h2>${practiceRows(problems.filter(p=>p.links.some(x=>m.links.includes(x))).slice(0,3))||'<p>改变规模限制，比较上面几种算法的适用范围。</p>'}
     <a href="#model" class="back">全部建模案例</a>`
 }
+function choose(n,k){
+    if(k>n||k<0)return 0
+    let r=1
+    for(let i=1;i<=k;i++)r=r*(n-i+1)/i
+    return r
+}
+function fixedPointLab(box){
+    box.innerHTML=`<h2>一个排列会被数几次？</h2>
+    <p>如果排列的第 i 位恰好是 i，就称它为不动点。选出 k 个位置并强制它们不动时，其他位置仍可能不动。</p>
+    <div class="sliders">
+      <label>排列长度 n <output></output><input type="range" min="1" max="10" value="4"></label>
+      <label>目标数量 k <output></output><input type="range" min="0" max="4" value="2"></label>
+    </div>
+    <div id="fixed-results"></div>`
+    const [size,target]=box.querySelectorAll('input')
+    function update(){
+        const n=+size.value
+        target.max=n
+        const k=+target.value
+        size.previousElementSibling.value=n
+        target.previousElementSibling.value=k
+        const fac=[1],derange=[1]
+        for(let i=1;i<=n;i++){
+            fac.push(i*fac[i-1])
+            derange.push(i*derange[i-1]+(i%2?-1:1))
+        }
+        let marked=0,tail=0,exact=0,rows='',terms=[]
+        for(let t=k;t<=n;t++){
+            const count=choose(n,t)*derange[n-t]
+            const copies=choose(t,k)
+            tail+=count
+            marked+=copies*count
+            const forced=choose(n,t)*fac[n-t]
+            const sign=(t-k)%2?-1:1
+            exact+=sign*copies*forced
+            terms.push((sign<0?' − ':t===k?'':' + ')+copies+'×'+forced)
+            rows+=`<tr><td>${t}</td><td>${count}</td><td>${copies}</td><td>${copies*count}</td></tr>`
+        }
+        $('#fixed-results').innerHTML=`<div class="fixed-summary" aria-live="polite">
+          <div>恰好 ${k} 个<b>${exact}</b></div><div>至少 ${k} 个<b>${tail}</b></div><div>钦定 ${k} 个<b>${marked}</b></div></div>
+          <p>恒等排列有 ${n} 个不动点。统计“至少”时算一次，枚举标记集合时算 C(${n}, ${k}) = ${choose(n,k)} 次。</p>
+          <h2>按实际不动点数 t 分组</h2>
+          <div class="scroll"><table><thead><tr><th>t</th><th>排列数</th><th>标记方法</th><th>钦定贡献</th></tr></thead><tbody>${rows}</tbody></table></div>
+          <p>第二列首行给出恰好数，第二列求和得到至少数。最后一列求和得到钦定数，也等于 C(${n},${k}) × ${n-k}! = ${marked}。</p>
+          <h2>从钦定数反推恰好数</h2>
+          <p>对 j 从 ${k} 到 ${n}，先算 Aⱼ = C(${n},j) × (${n}−j)!，再乘 C(j,${k}) 并交替加减。</p>
+          <div class="formula">${terms.join('')} = ${exact}</div>
+          <p>独立验算时，先选出全部不动点，剩余部分必须错排。C(${n},${k}) × D(${n-k}) = ${choose(n,k)} × ${derange[n-k]} = ${choose(n,k)*derange[n-k]}。</p>
+          ${links(['inversion','upper-binomial','derange'])}`
+    }
+    box.oninput=update
+    update()
+}
+
 function experiment(box){
     box.innerHTML=`<p>把相同物品放进不同盒子。每个盒子允许为空，且有相同上限。调整参数，观察哪些违规集合会被容斥扣掉。</p>
     <div class="sliders">${[['物品总数',0,14,6],['盒子个数',1,6,3],['每盒上限',0,8,3]].map(([name,min,max,value])=>`<label>${name} <output></output><input type="range" min="${min}" max="${max}" value="${value}"></label>`).join('')}</div>
     <div id="calculation"></div>`
-    function choose(n,k){
-        if(k>n||k<0)return 0
-        let r=1
-        for(let i=1;i<=k;i++)r=r*(n-i+1)/i
-        return r
-    }
     function update(){
         const [s,k,b]=[...box.querySelectorAll('input')].map(x=>{
             x.previousElementSibling.value=x.value
@@ -230,7 +281,7 @@ let savedY=0
 function render(){
     const id=location.hash.slice(1)||'library'
     const t=topics.find(t=>t.id===id)
-    const page=['guide','roadmap','practice'].includes(id)?id:/^(model(-[0-9]+)?|transforms|experiment)$/.test(id)?'model':'library'
+    const page=['guide','roadmap','practice'].includes(id)?id:/^(model(-[0-9]+)?|transforms|experiment|fixed-lab)$/.test(id)?'model':'library'
     document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('current',a.hash==='#'+page))
     document.title=(t?.title||$('.current').textContent)+' · CP Comb'
     if(t)article(t)

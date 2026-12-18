@@ -36,5 +36,42 @@ template <class M = mint> struct Sequences {
             }
         return a.inv(n + 1);
     }
+    // Lower: b[i] = sum_{j<=i} C(i,j)*a[j].
+    // Upper: b[i] = sum_{j>=i} C(j,i)*a[j] (Taylor shift).
+    static F binomial(F a, bool inverse = false, bool upper = false) {
+        if (upper) return a.shift(inverse ? -1 : 1);
+        int n = a.len();
+        F b(n);
+        for (int i = 0; i < n; ++i) {
+            a[i] *= M::ifac(i);
+            b[i] = inverse && i%2 ? -M::ifac(i) : M::ifac(i);
+        }
+        F c = (a*b).pre(n);
+        for (int i = 0; i < n; ++i) c[i] *= M::fac(i);
+        return c;
+    }
+    // Product of (1+x^w) for indexed items. Zero weights contribute a factor 2.
+    static F subset_sum(const std::vector<int> &weights, int limit) {
+        assert(0 <= limit && limit < M::mod());
+        std::vector<int> cnt(limit+1);
+        for (int w : weights) {
+            assert(w >= 0);
+            if (w <= limit) ++cnt[w];
+        }
+        M::reserve(limit);
+        F logf(limit+1);
+        for (int w = 1; w <= limit; ++w) if (cnt[w])
+            for (int k = 1; k <= limit/w; ++k) {
+                M t = M(cnt[w])/M(k);
+                logf[k*w] += k%2 ? t : -t;
+            }
+        return logf.exp(limit+1)*M(2).pow(cnt[0]);
+    }
+    // All k: sum_{j>=k} (-1)^(j-k) C(j-1,k-1) a[j], with a[0] = universe size.
+    static F at_least(F a) {
+        F r = binomial(a,true,true);
+        for (int i = r.len()-2; i >= 0; --i) r[i] += r[i+1];
+        return r;
+    }
 };
 } // namespace comb

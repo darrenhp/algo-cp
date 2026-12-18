@@ -11,6 +11,7 @@
 #include "../snippets/graph_count.hpp"
 #include "../snippets/interpolation.hpp"
 #include "../snippets/lagrange.hpp"
+#include "../snippets/min25.hpp"
 #include "../snippets/mobius.hpp"
 #include "../snippets/modint.hpp"
 #include "../snippets/ntt.hpp"
@@ -132,4 +133,14 @@ int main(){
     assert((Mobius(4).primitive_words(4,mint(2)) == 12));
     assert((Recurrence<>::coeff({1},{1,-4,4},5) == 192));
     assert((mint::binomial_series(mint(1)/2,4)[3]*16 == 1));
+    assert(([] { Min25<> s(100); auto g=s.affine(0,1); return s.at(g,10); }() == 17));
+    assert((Min25<>(10).sum(2,0,[](long long,int e,long long){return e+1;}) == 27));
+    assert((2*Min25<>(10).totient()-1 == 63));
+    assert(([] { BinomialMod b(72); return b.C(10,4)==66 && b.C(1000000000000000000LL,1)==64; }()));
+    assert((Arithmetic::lattice<int>({0,1,1,1},{0,1,1,1},true) == std::vector<int>({0,7,1,1})));
+    assert((Arithmetic::lattice<int>({0,1,1,1},{0,1,1,1},false) == std::vector<int>({0,1,3,3})));
+    assert((Sequences<>::binomial({1,1,1,1}) == Poly({1,2,4,8})));
+    assert((Sequences<>::at_least({24,24,12,4,1}) == Poly({24,15,7,1,1})));
+    assert((DP<>::distinct({1,2,1}) == 6));
+    assert((Sequences<>::subset_sum({0,1,1,2},4) == Poly({2,4,4,4,2})));
 }

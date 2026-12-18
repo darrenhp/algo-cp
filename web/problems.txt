@@ -37,9 +37,9 @@ lc|bitwise_xor_convolution|Bitwise Xor Convolution|fwt||13
 lc|stirling_number_of_the_first_kind|Stirling Number of the First Kind|stirling1|题目要求带符号的第一类数，注意补符号。
 lc|montmort_number_mod|Montmort Number|derange|
 lc|q_binomial_coefficient_prime_mod|q-Binomial Coefficient (Prime Mod)|gaussian|核对模数和查询规模，批量查询应复用预处理。
-lc|binomial_coefficient|Binomial Coefficient|exlucas|按输入分解模数，改用运行时素数幂表。
+lc|binomial_coefficient|Binomial Coefficient|runtime-binomial exlucas|模数在输入中给出，整批询问共用同一个 BinomialMod。|30
 lc|convolution_mod_1000000007|Convolution (Mod 1,000,000,007)|crt|
-lc|gcd_convolution|Gcd Convolution|mobius|
+lc|gcd_convolution|Gcd Convolution|gcd-conv mobius|输入数组前补一个零，输出时跳过。|29
 lc|subset_convolution|Subset Convolution|subset|
 lc|exp_of_set_power_series|Exp of Set Power Series|setfps|
 lc|log_of_set_power_series|Log of Set Power Series|setfps|
@@ -52,10 +52,17 @@ lc|exp_of_formal_power_series|Exp of Formal Power Series|logexp|
 lc|log_of_formal_power_series|Log of Formal Power Series|logexp|
 lc|pow_of_formal_power_series|Pow of Formal Power Series|pow|
 lc|sqrt_of_formal_power_series|Sqrt of Formal Power Series|pow|
-lc|composition_of_formal_power_series|Composition of Formal Power Series|compose|
-lc|compositional_inverse_of_formal_power_series|Compositional Inverse of Formal Power Series|revert|
+lc|composition_of_formal_power_series|Composition of Formal Power Series|compose projection|先读外层函数，再读常数项为零的内层函数。|27
+lc|compositional_inverse_of_formal_power_series|Compositional Inverse of Formal Power Series|revert|检查一次项是否可逆。|23
 lc|find_linear_recurrence|Find Linear Recurrence|bm|
 lc|kth_term_of_linearly_recurrent_sequence|Kth term of Linearly Recurrent Sequence|bostan|
 lc|counting_spanning_tree_directed|Counting Spanning Trees (Directed)|best|先核对起点和第一条边的计数约定。
 lc|counting_spanning_tree_undirected|Counting Spanning Trees (Undirected)|kirchhoff|
 lc|counting_eulerian_circuits|Counting Eulerian Circuits|best|先核对起点和第一条边的计数约定。
+lc|sum_of_multiplicative_function|Sum of Multiplicative Function|multiplicative prime-sums|素数上为 a+bp，素数幂上为 ae+bp。注意模数是 469762049。|30
+lc|sum_of_totient_function|Sum of Totient Function|totient-model multiplicative|从 p−1 的素数表恢复欧拉函数和。|48
+lc|counting_primes|Counting Primes|min25|仅需素数个数，无需恢复合数。|31
+lc|lcm_convolution|Lcm Convolution|lcm-conv|仅保留不超过 n 的周期。|29
+lc|sharp_p_subset_sum|Sharp P Subset Sum|subset-sum knapsack|合并重复重量后求对数，输出时跳过常数项。|24
+lc|number_of_subsequences|Number of Subsequences|distinct|不同下标取出相同值序列只计一次，排除空序列。|16
+lc|bernoulli_number|Bernoulli Number|bernoulli|注意 B₁ 的符号约定。|11
