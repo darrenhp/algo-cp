@@ -27,6 +27,30 @@ def small(key, seed):
     vertices = range(n)
     edges = [(r.randrange(v), v) for v in range(1, n)]
     tree = lines((u + 1, v + 1) for u, v in edges)
+    if key.startswith("mst_"):
+        extra = [e for e in itertools.combinations(vertices, 2) if e not in edges]
+        r.shuffle(extra)
+        es = [(u, v, r.randint(1, 4)) for u, v in edges + extra[:5]]
+        r.shuffle(es)
+        trees = []
+        for ids in itertools.combinations(range(len(es)), n - 1):
+            seen = {0}
+            for _ in vertices:
+                for i in ids:
+                    u, v, _ = es[i]
+                    if u in seen or v in seen:
+                        seen.update([u, v])
+            if len(seen) == n:
+                trees.append((sum(es[i][2] for i in ids), ids))
+        data = f"{n} {len(es)}\n" + lines((u + 1, v + 1, w) for u, v, w in es)
+        if key == "mst_sensitivity":
+            return data, [min(w for w, t in trees if i in t) for i in range(len(es))]
+        best = min(trees)[0]
+        opts = [t for w, t in trees if w == best]
+        return data, [
+            int(any(i in t for t in opts)) + int(all(i in t for t in opts))
+            for i in range(len(es))
+        ]
     if key == "failure_connectivity":
         es = edges + [
             e
@@ -189,6 +213,17 @@ def large(key, star, n):
     def edges():
         return ((1 if star else i, i + 1) for i in range(1, n))
 
+    if key.startswith("mst_"):
+        # One chord exercises every tree edge on the chain, only two on the star.
+        classification = key == "mst_classification"
+        data = (
+            f"{n} {n}\n"
+            + lines((u, v, 1) for u, v in edges())
+            + f"{2 if star else 1} {n} {1 if classification else 2}\n"
+        )
+        if not classification:
+            return data, [n - 1] * (n - 1) + [n]
+        return data, ([1] + [2] * (n - 3) + [1, 1] if star else [1] * n)
     if key == "failure_connectivity":
         queries = ((2, n, x) for x in range(1, n + 1))
         return f"{n} {n - 1} {n}\n" + lines(edges()) + lines(queries), [

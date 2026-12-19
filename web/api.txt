@@ -79,3 +79,6 @@ persistent_dsu|PersistentDSU|unite same size|按顺序执行的合并|按历史�
 lgv|LGV|arc work|DAG 与两组端点|路径矩阵行列式|g.reset(4)
 shortest_dag|ShortestDAG|arc work|正权有向图与源汇|最短路上的必经点与必经边标记|g.reset(3)
 failure_connectivity|FailureConnectivity|add work without_vertex without_edge|静态无向多重图，每次独立删除一个点或一条边|两点是否仍然连通|g.reset(3)
+mst_classification|MSTClassification|add work|无向带权多重图|按原边号排列的必选、可选、禁用标记|g.reset(3)
+mst_sensitivity|MSTSensitivity|add work|无向带权多重图|最小生成树及每条边的强制、禁止代价和交换边号|g.reset(3)
+mst_count|MSTCount|add work|无向带权多重图与素数模数|最小生成树数量对素数取模|g.reset(3)

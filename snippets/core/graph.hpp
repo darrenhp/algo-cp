@@ -54,6 +54,104 @@ void heap_dijkstra(std::vector<W> &d, const std::vector<int> &sources, Scan scan
 }
 } // namespace cp::detail
 #endif
+#ifndef CPG_KRUSKAL
+#define CPG_KRUSKAL
+#ifndef CPG_EI_STRUCTURE_UNION_FIND_UNION_FIND_HPP
+#define CPG_EI_STRUCTURE_UNION_FIND_UNION_FIND_HPP
+// Adapted from ei1333/library/structure/union-find/union-find.hpp (Unlicense)
+#include <algorithm>
+#include <cstddef>
+#include <utility>
+#include <vector>
+namespace cp {
+struct UnionFind {
+    std::vector<int> data;
+
+    UnionFind() = default;
+
+    explicit UnionFind(std::size_t sz) : data(sz, -1) {}
+
+    bool unite(int x, int y) {
+        x = find(x), y = find(y);
+        if (x == y) return false;
+        if (data[x] > data[y]) std::swap(x, y);
+        data[x] += data[y];
+        data[y] = x;
+        return true;
+    }
+
+    int find(int k) {
+        if (data[k] < 0) return (k);
+        return data[k] = find(data[k]);
+    }
+
+    int size(int k) { return -data[find(k)]; }
+
+    bool same(int x, int y) { return find(x) == find(y); }
+
+    std::vector<std::vector<int>> groups() {
+        int n = (int)data.size();
+        std::vector<std::vector<int>> ret(n);
+        for (int i = 0; i < n; i++) {
+            ret[find(i)].emplace_back(i);
+        }
+        ret.erase(std::remove_if(ret.begin(), ret.end(),
+                                 [&](const std::vector<int> &v) { return v.empty(); }),
+                  ret.end());
+        return ret;
+    }
+};
+} // namespace cp
+#endif
+#include <cassert>
+#include <iostream>
+#include <numeric>
+namespace cp::detail {
+template <class E> std::vector<int> weight_order(const std::vector<E> &edges) {
+    std::vector<int> ids(edges.size());
+    std::iota(ids.begin(), ids.end(), 0);
+    std::sort(ids.begin(), ids.end(), [&](int i, int j) {
+        return edges[i].w != edges[j].w ? edges[i].w < edges[j].w : i < j;
+    });
+    return ids;
+}
+template <class E>
+std::vector<int> kruskal(int n, const std::vector<E> &edges, const std::vector<int> &order) {
+    UnionFind uf(n);
+    std::vector<int> ids;
+    for (int i : order) if (uf.unite(edges[i].u, edges[i].v)) ids.push_back(i);
+    return ids;
+}
+struct MSTInput {
+    using W = long long;
+    struct Edge {
+        int u, v;
+        W w;
+    };
+    int n;
+    std::vector<Edge> edges;
+    explicit MSTInput(int n) : n(n) { assert(n > 0); }
+    void reset(int vertices) {
+        assert(vertices > 0);
+        n = vertices;
+        edges.clear();
+    }
+    void read_edges(int m, int base = 1, std::istream &in = std::cin) {
+        for (int i = 0; i < m; i++) {
+            int u, v;
+            W w;
+            if (!(in >> u >> v >> w)) return;
+            add(u - base, v - base, w);
+        }
+    }
+    int add(int u, int v, W w = 1) {
+        assert(0 <= u && u < n && 0 <= v && v < n);
+        edges.push_back({u, v, w});
+        return (int)edges.size() - 1;
+    }
+};
+} // namespace cp::detail
+#endif
 #include <algorithm>
 #include <cassert>
 #include <climits>
@@ -251,26 +349,26 @@ struct Graph {
     }
     // Undirected only. Returns a minimum spanning forest and original edge ids.
     std::pair<W, std::vector<int>> mst() const {
-        std::vector<int> ids(edges.size()), p(n, -1), chosen;
-        std::iota(ids.begin(), ids.end(), 0);
-        std::sort(ids.begin(), ids.end(), [&](int i, int j) { return edges[i].w < edges[j].w; });
-        auto root = [&](int u) {
-            while (p[u] >= 0) u = p[u];
-            return u;
-        };
-        W sum = 0;
+        assert(!directed_count);
+        auto ids = detail::kruskal(n, edges, detail::weight_order(edges));
+        __int128 sum = 0;
+        for (int i : ids) sum += edges[i].w;
+        assert(LLONG_MIN <= sum && sum <= LLONG_MAX);
+        return {W(sum), std::move(ids)};
+    }
+    // Read the original undirected edge list in place. The result owns its data.
+    template <class Algorithm> auto solve_undirected() const {
+        assert(n > 0 && !directed_count);
+        return Algorithm::solve(n, edges);
+    }
+    Graph subgraph(const std::vector<int> &ids) const {
+        assert(!directed_count);
+        Graph g(n);
         for (int i : ids) {
             auto [u, v, w] = edges[i];
-            u = root(u);
-            v = root(v);
-            if (u == v) continue;
-            if (p[u] > p[v]) std::swap(u, v);
-            p[u] += p[v];
-            p[v] = u;
-            sum += w;
-            chosen.push_back(i);
+            g.add(u, v, w);
         }
-        return {sum, chosen};
+        return g;
     }
 };
 } // namespace cp

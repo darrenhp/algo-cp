@@ -10,5 +10,7 @@
   "link_cut": ["Vertex Add Path Sum", "https://judge.yosupo.jp/problem/dynamic_tree_vertex_add_path_sum", "题目从 0 编号。换边先 cut 后 link，单点累加用 add_value。"],
   "shortest_path": ["Shortest Path", "https://judge.yosupo.jp/problem/shortest_path", "从 0 编号，先判 reachable(t)，再将 path(t) 中相邻顶点按行输出。"],
   "shortest_dag": ["Visiting Cities", "https://cses.fi/problemset/task/1203", "正权图只需一次 Dijkstra。按原顶点编号扫描 mandatory，直接得到升序答案。"],
-  "failure_connectivity": ["Forbidden Cities", "https://cses.fi/problemset/task/1705/", "对无向图预处理一次，每条询问独立排除一个城市。被排除的城市恰好是起点或终点时同样返回 NO。"]
+  "failure_connectivity": ["Forbidden Cities", "https://cses.fi/problemset/task/1705/", "对无向图预处理一次，每条询问独立排除一个城市。被排除的城市恰好是起点或终点时同样返回 NO。"],
+  "mst_sensitivity": ["Minimum spanning tree for each edge", "https://codeforces.com/problemset/problem/609/E", "题目保证连通且没有自环，每条边均可加入某棵生成树，按原边序输出 force 即可。"],
+  "mst_classification": ["Edges in MST", "https://codeforces.com/problemset/problem/160/D", "直接按原边序把 Required、Optional、Never 映射到题目要求的三种输出。"]
 }

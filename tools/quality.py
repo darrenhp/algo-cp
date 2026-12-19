@@ -71,7 +71,11 @@ def check(exe, key, case, measure=False):
         cmd, input=data, text=True, capture_output=True, timeout=25, check=True
     )
     ms = round((time.perf_counter() - start) * 1000)
-    if key == "failure_connectivity":
+    if key == "mst_classification":
+        got = [
+            {"none": 0, "at least one": 1, "any": 2}[x] for x in p.stdout.splitlines()
+        ]
+    elif key == "failure_connectivity":
         got = [{"YES": 1, "NO": 0}[x] for x in p.stdout.split()]
     else:
         got = list(map(int, p.stdout.split()))

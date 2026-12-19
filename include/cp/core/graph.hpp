@@ -2,6 +2,7 @@
 #define CPG_GRAPH
 #include "../detail/arc_input.hpp"
 #include "../detail/dijkstra.hpp"
+#include "../detail/kruskal.hpp"
 #include <algorithm>
 #include <cassert>
 #include <climits>
@@ -199,26 +200,26 @@ struct Graph {
     }
     // Undirected only. Returns a minimum spanning forest and original edge ids.
     std::pair<W, std::vector<int>> mst() const {
-        std::vector<int> ids(edges.size()), p(n, -1), chosen;
-        std::iota(ids.begin(), ids.end(), 0);
-        std::sort(ids.begin(), ids.end(), [&](int i, int j) { return edges[i].w < edges[j].w; });
-        auto root = [&](int u) {
-            while (p[u] >= 0) u = p[u];
-            return u;
-        };
-        W sum = 0;
+        assert(!directed_count);
+        auto ids = detail::kruskal(n, edges, detail::weight_order(edges));
+        __int128 sum = 0;
+        for (int i : ids) sum += edges[i].w;
+        assert(LLONG_MIN <= sum && sum <= LLONG_MAX);
+        return {W(sum), std::move(ids)};
+    }
+    // Read the original undirected edge list in place. The result owns its data.
+    template <class Algorithm> auto solve_undirected() const {
+        assert(n > 0 && !directed_count);
+        return Algorithm::solve(n, edges);
+    }
+    Graph subgraph(const std::vector<int> &ids) const {
+        assert(!directed_count);
+        Graph g(n);
         for (int i : ids) {
             auto [u, v, w] = edges[i];
-            u = root(u);
-            v = root(v);
-            if (u == v) continue;
-            if (p[u] > p[v]) std::swap(u, v);
-            p[u] += p[v];
-            p[v] = u;
-            sum += w;
-            chosen.push_back(i);
+            g.add(u, v, w);
         }
-        return {sum, chosen};
+        return g;
     }
 };
 } // namespace cp
