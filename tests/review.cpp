@@ -16,18 +16,18 @@
 #include <random>
 using namespace std;
 int main() {
-  subsequence_automaton<> sub("abc");
+  cp::subsequence_automaton<> sub("abc");
   assert(sub.is_subsequence("ac"));
   string b{char(255), 0, char(128)};
   assert(cp::min_rotation(b) == 1);
   assert(cp::lyndon(b).size() == 2);
-  subsequence_automaton<256, 0> raw(b);
+  cp::subsequence_automaton<256, 0> raw(b);
   assert(raw.is_subsequence(b) && raw.next(0, b[0]) == 1);
   cp::KmpDfa<256, 0> dfa(b);
   assert(dfa.step(0, b[0]) == 1 && dfa.max_matches(b) == 1);
   cp::BitsetMatch<8, 256, 0> bits(b);
   assert(bits.match(b)[0]);
-  subsequence_automaton<256, 0> zeros("a\0b");
+  cp::subsequence_automaton<256, 0> zeros("a\0b");
   assert(zeros.size() == 3 && zeros.is_subsequence("\0b"));
   sub.build("ab");
   assert(sub.size() == 2 && sub.is_subsequence("") && !sub.is_subsequence("ac"));
@@ -63,7 +63,7 @@ int main() {
     vector<int> f(d.size()); f[0] = 1;
     f = d.layers(wild, f, 0, [](int, int, int, int, int x, int &y) { y += x; });
     assert(f[m] == 1);
-    subsequence_automaton<3> a(s);
+    cp::subsequence_automaton<3> a(s);
     assert(a.distinct_count(97) == cp::distinct_subsequences(s, 97));
     cp::SuffixArray sa(s, true);
     cp::SubstringIndex idx(sa.sa);

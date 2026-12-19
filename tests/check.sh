@@ -21,6 +21,8 @@ check_solution cf163e '8 2\na\naa\n?aaa\n-2\n-2\n?aaa\n+2\n+2\n?aaa\n?bbb\n' '5\
 check_solution cf1207g '3\n1 a\n2 1 a\n2 1 b\n4\n1 a\n2 a\n3 a\n3 aa\n' '1\n2\n1\n0\n'
 check_solution cf932g 'abbababababbab\n' '3\n'
 check_solution cf906e 'abxcd\nbaxdc\n' '2\n1 2\n4 5\n'
+check_solution cf666e 'zaaz\n3\naaa\naa\naaa\n3\n1 3 2 3\n2 3 2 3\n2 3 1 2\n' '1 2\n3 2\n2 0\n'
+check_solution cf700e '11\nabracadabra\n' '3\n'
 echo "Standalone CF solutions OK"
 node tests/examples.js > "$tmp/examples.cpp"
 "${CXX:-g++}" -std=c++17 -Isnippets "$tmp/examples.cpp" -o "$tmp/examples"

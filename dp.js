@@ -63,6 +63,8 @@ SA-IS 诱导排序|建好 SA 后，如何在线性时间内求每个长度的不
 版本树上的模式计数|怎样在不同版本间复用匹配状态，并保证兄弟分支不会互相影响？|state[0]=0，state[i] 是完整读完版本 i 后的 AC 状态。令 g[v] 为当前路径上恰好落在状态 v 的前缀数。|state[i]=step(state[parent[i]],label[i])。进入版本时 g[state[i]] 加一，退出时减一。模式 u 的答案为其失配子树内 g 之和。|版本编号已按父在前排列，先线性求出全部 state。再非递归遍历版本树，进入节点后回答挂在该点的全部查询，离开前回滚。空版本贡献根一次，空模式出现次数为串长加一。|从 a 分出 aa、ab 两个版本。查询模式 a 时答案依次是 1、2、1。若退出 aa 时没有回滚，ab 会错误继承另一条路径的第二次匹配。
 镜像分块计数|如何只统计切点都为偶数的方案，又保留等差链优化？|交错串为 T。f[i] 是覆盖 T 前 i 个字符的方案数，f[0]=1，奇数位置的答案为零。|偶数 i 时，f[i] 为所有回文后缀长度 d 对应的 f[i−d] 之和。若 d 是奇数，前驱为奇数，自动贡献零。|沿 series link 枚举等差组。最短段长是 len[series[v]]+diff[v]，从对应前驱初始化组和。同差时加上此前保留的 link[v] 组和，复用前面位置的计算。所有位置都更新组和，只有最后写入 f 时检查奇偶。|abab 的左右两半都是 ab，交错串为 abba，只能整体取走，所以答案是 1。aaaa 的交错串可整体切或分成两个 aa，所以答案是 2。
 不相交翻转与方案恢复|等差链合并后怎样找回是哪个前缀转移过来的？|f[r] 为匹配原串前 r 位的最少翻转数，初值 f[0]=0。交错串只在偶数位置 2r 存入有效状态 (f[r],r)，奇数位置存无穷大。|在所有交错回文后缀中取最小二元组 (f[l],l)，付费候选为 f[l]+1。若 A[r−1]=B[r−1]，再用 f[r−1] 免费转移。|先在等差组中按二元组取最小，再统一比较免费转移，记录 prev[r]。从 n 沿前驱回溯，费用下降时才输出区间，最后反转区间列表。由于每次只接在已处理前缀之后，各段不会重叠。|目标 abxcd，当前 baxdc。先翻转 [0,2)，中间的 x 免费通过，再翻转 [3,5)。如果只求最少回文段数，就会把中间的 x 也收费。
+多文档区间最高词频|为什么线段树的叶子和内部节点需要两种不同的合并函数？|f[v,j] 是状态 v 代表的串在第 j 篇文档的出现次数。先给该文档每个前缀的终点加一。克隆点没有额外贡献，重复文档保留各自的编号。|按 len 降序把 f[v,j] 加给 f[link[v],j]。同一文档的叶子合并用加法，不同文档区间合并取次数最大者，平局取编号较小者。|每个状态保留持久化合并后的根。固定字母表下，文档总长 D 的建表时间和空间为 O(D log(m+1)+m)。扫描长度 n 的源串需要 O(n) 时间和空间。查询 [l,r) 时先检查匹配长度，再用重链定位状态，最后在文档树上查区间最优值。|文档 aaa、aa、aaa 中，aa 的重叠次数为 2、1、2。查全部文档返回编号 0 和次数 2，查后两篇返回编号 2 和次数 2。若叶子也取最大值，第一篇中的两次出现就会被合成一次。
+最长重复包含链|每个节点有很多祖先，为什么只要检查一个候选链尾？|f[v] 为根到 v 路径能选出的最长链长度，tail[v] 是达到该长度时最短的链尾。根上两者均为 0。令 p=link[v]，u=tail[p]。|若 u 为空，或 u 的代表串在 v 中还存在一次非末尾出现，则令 f[v]=f[p]+1、tail[v]=v。否则继承父状态的长度和链尾。|同一路径上越短的候选是越长候选的后缀。如果最短链尾都无法出现两次，更长的同分链尾也不行。用更短的链再接 v 至多追平父答案，继承父链尾更短。取 v 的一次出现 [L,R)，后缀已贡献一次，另一次只需在 [L,R−1) 中完整出现。|ababa 的一条最优链是 a → aba → ababa。两个 aba 从下标 0 和 2 开始，共享中间的 a。只删最后一位再查仍能找到第一个 aba，若删去整个末尾 aba 会错误排除重叠。
 `
     .trim()
     .split("\n")
@@ -75,6 +77,22 @@ SA-IS 诱导排序|建好 SA 后，如何在线性时间内求每个长度的不
 
 // 对应专题的调用示例，由 tests/check.sh 与页面共用。
 const dpExamples = {
+  "多文档区间最高词频": `cp::DocumentIndex<> index({"aaa", "aa", "aaa"});
+index.scan("zaaz");
+auto a = index.query(1, 3, 0, 3);
+auto b = index.query(1, 3, 1, 3);
+auto c = index.query(0, 2, 1, 3);
+assert(a.id == 0 && a.count == 2);
+assert(b.id == 2 && b.count == 2);
+assert(c.id == 1 && c.count == 0);`,
+  "最长重复包含链": `std::string s = "ababa";
+cp::suffix_automaton<> sam(s.size());
+auto ids = sam.insert(s);
+cp::EndposIndex index(sam, ids, cp::endpos_tree(s.size()));
+auto path = index.repetition_chain();
+std::vector<std::string> chain;
+for (auto [l, r] : path) chain.push_back(s.substr(l, r - l));
+assert(chain == std::vector<std::string>({"a", "aba", "ababa"}));`,
   "动态启停模式串": `cp::AhoCorasick<> ac;
 int a = ac.insert("a"), aa = ac.insert("aa");
 ac.build();
@@ -138,9 +156,9 @@ assert(tree.prod(a, 0, 2).pairs == 1);
 assert(tree.prod(b, 0, 2).pairs == 0);
 assert(tree.prod(c, 0, 6).pairs * 2 == 6);`,
   "区间字典序后继": `std::string s = "baa";
-samlib::suffix_automaton<> sam(s.size());
+cp::suffix_automaton<> sam(s.size());
 auto ids = sam.insert(s);
-cp::RangeSuccessor idx(sam, ids, samlib::endpos_tree(s.size()));
+cp::RangeSuccessor idx(sam, ids, cp::endpos_tree(s.size()));
 int a = sam.go(0, 'a');
 assert(idx.count(a, 1, 0, 2) == 1);
 assert(idx.count(a, 1, 0, 3) == 2);
@@ -421,7 +439,7 @@ for (int r = 1; r <= int(s.size()); ++r) {
 }
 assert(f.back() == 7); // abab + ccc`,
   在线后缀自动机: `// 同时引入 sam.hpp，追加后必须重新沿字符边定位模式。
-samlib::suffix_automaton<26, 'a', samlib::sam_lct_hook> sam;
+cp::suffix_automaton<26, 'a', cp::sam_lct_hook> sam;
 int last = 0;
 auto append = [&](char ch) {
   last = sam.extend(last, ch - 'a');
@@ -541,7 +559,7 @@ long long ans = 0;
 for (auto &x : f) ans += x[3];
 assert(ans % 998244353 == 4);`,
   "SAM 与 AC 的乘积图": `// 同时引入 aho_corasick.hpp
-samlib::suffix_automaton<2> sam;
+cp::suffix_automaton<2> sam;
 sam.insert("ababa");
 cp::AhoCorasick<2> ac;
 int ab = ac.insert("ab");
@@ -643,7 +661,7 @@ t.insert("ab");
 std::vector<int> win(t.t.size());
 t.tree_dp(win, [](int v, int c, int u, int &parent, int child) { parent |= !child; });
 assert(!win[0]);`,
-  子序列自动机: `subsequence_automaton<> a("aba");
+  子序列自动机: `cp::subsequence_automaton<> a("aba");
 assert(a.distinct_count() == 6);
 assert(a.distinct_count(998244353, true) == 7);
 // 每条边代表选择一个字符。仅计含偶数个 a 的子序列，含空串。
@@ -663,35 +681,35 @@ f = dfa.layers("a?a?a", f, 0, [&](int, int, int, int u, int x, int &y) {
   if (u != dfa.size() - 1) y += x;
 });
 assert(std::accumulate(f.begin(), f.end(), 0) == 1);`,
-  后缀自动机: `samlib::suffix_automaton<> sam;
+  后缀自动机: `cp::suffix_automaton<> sam;
 auto ids = sam.insert("ababa");
-samlib::link_tree tree(sam);
+cp::link_tree tree(sam);
 std::vector<long long> occ(sam.size());
 for (int v : ids) ++occ[v];
 tree.fold_up(occ, std::plus<long long>());
 long long ans = 0;
 for (int v = 1; v < sam.size(); ++v) if (occ[v] >= 2) ans = std::max(ans, occ[v] * sam.len(v));
 assert(ans == 6);`,
-  "第 k 小子串": `samlib::suffix_automaton<> sam;
+  "第 k 小子串": `cp::suffix_automaton<> sam;
 auto ids = sam.insert("aaa");
 std::vector<long long> ways(sam.size(), 1); ways[0] = 0; // 根不表示非空子串
 sam.dag_dp(ways, [](int v, int c, int u, long long &x, long long y) { x += y; });
 assert(ways[0] == 3);
-samlib::substring_order ranked(sam, ids);
+cp::substring_order ranked(sam, ids);
 assert(ranked.size() == 6 && ranked.kth(4) == "aa");`,
-  广义后缀自动机: `samlib::suffix_automaton<> sam;
+  广义后缀自动机: `cp::suffix_automaton<> sam;
 auto a = sam.insert("aaa");
 auto b = sam.insert("ba");
 std::vector<unsigned long long> mask(sam.size());
 for (int v : a) mask[v] |= 1ULL;
 for (int v : b) mask[v] |= 2ULL;
-samlib::link_tree tree(sam);
+cp::link_tree tree(sam);
 tree.fold_up(mask, std::bit_or<>());
 int ans = 0;
 for (int v = 1; v < sam.size(); ++v)
   if (__builtin_popcountll(mask[v]) >= 2) ans = std::max(ans, sam.len(v));
 assert(ans == 1);`,
-  最长公共子串: `samlib::suffix_automaton<> sam;
+  最长公共子串: `cp::suffix_automaton<> sam;
 sam.insert("abc");
 auto order = sam.order(), best = sam.lens();
 for (std::string s : {"xab", "aby"}) {
@@ -704,9 +722,9 @@ for (std::string s : {"xab", "aby"}) {
   }
 }
 assert(*std::max_element(best.begin(), best.end()) == 2);`,
-  "SAM 子串定位与合并": `samlib::suffix_automaton<> sam;
+  "SAM 子串定位与合并": `cp::suffix_automaton<> sam;
 auto ids = sam.insert("aaaa");
-samlib::link_tree tree(sam);
+cp::link_tree tree(sam);
 std::vector<int> lo(sam.size(), ids.size()), hi(sam.size(), -1);
 for (int i = 0; i < int(ids.size()); ++i) lo[ids[i]] = hi[ids[i]] = i;
 tree.fold_up(lo, [](int a, int b) { return std::min(a, b); });
@@ -772,9 +790,9 @@ for (int r = 1; r < sa.n; ++r) {
 }
 assert(ans == 14);`,
   反串与后缀树: `std::string s = "ababa";
-samlib::suffix_automaton<> sam;
+cp::suffix_automaton<> sam;
 auto ids = sam.insert(std::string(s.rbegin(), s.rend()));
-samlib::link_tree tree(sam);
+cp::link_tree tree(sam);
 std::vector<long long> cnt(sam.size()), d(sam.size());
 for (int v : ids) ++cnt[v];
 tree.fold_up(cnt, std::plus<long long>());
@@ -847,6 +865,8 @@ const dpTypes = [
   "版本树回滚",
   "等差链计数",
   "最优方案恢复",
+  "文档频次合并",
+  "链接树贪心",
 ];
 
 // 这里列页面任务的时间界，和索引本身的建表、单次查询分开。
@@ -913,4 +933,6 @@ const dpCosts = [
   "建 AC 后 O(V+(N+Q) log(V+1))",
   "O(n log n)",
   "O(n log n)，回溯 O(n)",
+  "查询 O(log(V+1) + log(m+1))",
+  "O(n log n) 时间与空间",
 ];

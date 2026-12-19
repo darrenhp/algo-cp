@@ -76,9 +76,9 @@ int main() {
 
     int n = rnd(13);
     string s = word(n);
-    samlib::suffix_automaton<3> sam;
+    cp::suffix_automaton<3> sam;
     auto ids = sam.insert(s);
-    cp::RangeSuccessor idx(sam, ids, samlib::endpos_tree(n));
+    cp::RangeSuccessor idx(sam, ids, cp::endpos_tree(n));
     for (int q = 0; q < 40; ++q) {
       int l = rnd(n), r = rnd(n);
       if (l > r) swap(l, r);

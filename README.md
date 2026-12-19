@@ -19,7 +19,7 @@ assert(a.sa == b.sa && b.lcp(1, 3) == 3);
 
 ## [DP 专题](https://darrenhp.github.io/cp_string/#dp)
 
-每篇给出一个建模任务、初始状态、转移、依赖顺序与边界样例。62 篇文章都提供对应任务的 DP 示例。代码区可切换到基础用法和各个头文件，DP 时间界与基础算法的复杂度分开标注。「复制可运行示例」将依赖和 main 合成一个文件，断言通过时没有输出。
+每篇给出一个建模任务、初始状态、转移、依赖顺序与边界样例。64 篇文章都提供对应任务的 DP 示例。代码区可切换到基础用法和各个头文件，DP 时间界与基础算法的复杂度分开标注。「复制可运行示例」将依赖和 main 合成一个文件，断言通过时没有输出。
 
 | 结构 | 接口 | 遍历方向 |
 | --- | --- | --- |
@@ -37,7 +37,7 @@ assert(a.sa == b.sa && b.lcp(1, 3) == 3);
 |---|---|---|
 | [大字符集 AC](https://darrenhp.github.io/cp_string/#dp/55) | `cp::SparseAC<long long>` | 整数或可排序词元，静态字典，未知符号回根 |
 | [可持久化字符串](https://darrenhp.github.io/cp_string/#dp/56) | `cp::PersistentString tree(id, lift, join)` | 可从任意版本增删、替换和翻转，区间摘要合并须满足结合律 |
-| [区间字典序后继](https://darrenhp.github.io/cp_string/#dp/57) | `cp::RangeSuccessor idx(sam, ids, samlib::endpos_tree(n))` | 单个静态小写文本，配合 sam.hpp 使用 |
+| [区间字典序后继](https://darrenhp.github.io/cp_string/#dp/57) | `cp::RangeSuccessor idx(sam, ids, cp::endpos_tree(n))` | 单个静态小写文本，配合 sam.hpp 使用 |
 
 [CF 1037H](https://codeforces.com/problemset/problem/1037/H) 的[完整输入输出代码](verify/cf1037h.cpp)可在文章末尾复制为单文件，也可执行 `node tests/examples.js --cf1037h > /tmp/security.cpp`。本地验证包含题面示例及随机区间暴力对拍，未提交在线评测。
 
@@ -52,8 +52,12 @@ assert(a.sa == b.sa && b.lcp(1, 3) == 3);
 | [CF 1207G](https://codeforces.com/problemset/problem/1207/G) | 2700 | [版本树回滚，失配子树求和](https://darrenhp.github.io/cp_string/#dp/59) | [cf1207g.cpp](verify/cf1207g.cpp) |
 | [CF 163E](https://codeforces.com/problemset/problem/163/E) | 2800 | [启停模式，失配子树加](https://darrenhp.github.io/cp_string/#dp/58) | [cf163e.cpp](verify/cf163e.cpp) |
 | [CF 932G](https://codeforces.com/problemset/problem/932/G) | 2900 | [交错串与等差链计数](https://darrenhp.github.io/cp_string/#dp/60) | [cf932g.cpp](verify/cf932g.cpp) |
+| [CF 666E](https://codeforces.com/problemset/problem/666/E) | 3100 | [多文档区间最高词频](https://darrenhp.github.io/cp_string/#dp/62) | [cf666e.cpp](verify/cf666e.cpp) |
 | [CF 1037H](https://codeforces.com/problemset/problem/1037/H) | 3200 | [区间字典序后继](https://darrenhp.github.io/cp_string/#dp/57) | [cf1037h.cpp](verify/cf1037h.cpp) |
 | [CF 906E](https://codeforces.com/problemset/problem/906/E) | 3300 | [最少翻转与方案恢复](https://darrenhp.github.io/cp_string/#dp/61) | [cf906e.cpp](verify/cf906e.cpp) |
+| [CF 700E](https://codeforces.com/problemset/problem/700/E) | 3300 | [最长重复包含链](https://darrenhp.github.io/cp_string/#dp/63) | [cf700e.cpp](verify/cf700e.cpp) |
+
+[多串统计与重复链测试](tests/sam_queries.cpp) 直接按文档枚举出现次数，并用所有子串上的最长路对拍重复包含链。CF 700E 页面可输入短串，点选状态查看能否延长链。CF 666E 的 document_index.hpp 依赖 sam.hpp，使用 Compro Snippet 时先插入 sam.hpp，再插入 document_index.hpp。
 
 建议成对阅读 1207G 和 163E，在同一个失配树区间上交换更新与查询的方向。再对比 932G 和 906E，观察交错顺序、奇数切点、免费转移和前驱恢复的差异。
 
@@ -77,7 +81,7 @@ assert(a.sa == b.sa && b.lcp(1, 3) == 3);
 }
 ```
 
-命令面板运行 Compro Snippet from File 的 Insert snippet。请在全局作用域插入。每个头文件可独立编译。runs、substring_index 和 suffix_tree 的示例另用 suffix_array，online_ac 另用 aho_corasick，sam_lct_hook 另用 sam。模板使用 0 下标和左闭右开区间，默认字母表为小写英文。大多数接口在 cp 命名空间，SAM 工具箱使用 samlib，subsequence_automaton 保持原全局接口。随机哈希可能碰撞。哈希使用 128 位整数扩展，测试使用 GNU C++17。
+命令面板运行 Compro Snippet from File 的 Insert snippet。请在全局作用域插入。每个头文件可独立编译。runs、substring_index 和 suffix_tree 的示例另用 suffix_array，online_ac 另用 aho_corasick，sam_lct_hook 另用 sam。模板使用 0 下标和左闭右开区间，默认字母表为小写英文。所有公开接口统一放在 `namespace cp`。旧代码请将 SAM 类型改为 `cp::suffix_automaton<>` 等，子序列自动机改为 `cp::subsequence_automaton<>`。随机哈希可能碰撞。哈希使用 128 位整数扩展，测试使用 GNU C++17。
 
 ## 开发与验证
 
@@ -92,7 +96,7 @@ CXX=g++ sh tests/check.sh --standalone
 
 ### 模板设计与验证范围
 
-[接口速查数据](guide.js) 覆盖 35 个头文件。每个专题的「接口速查」介绍常用入口、扩展方式和边界条件。模板按需组合，独立使用无需安装整个库。带依赖的示例由 [programs.js](programs.js) 拼接。
+[接口速查数据](guide.js) 覆盖 36 个头文件。每个专题的「接口速查」介绍常用入口、扩展方式和边界条件。模板按需组合，独立使用无需安装整个库。带依赖的示例由 [programs.js](programs.js) 拼接。
 
 | 需求 | 直接调用 | 自定义状态或转移 |
 |---|---|---|

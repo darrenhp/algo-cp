@@ -48,22 +48,22 @@ assert(z.compare(0, 2, 2, 3) > 0);
 std::vector<int> s{2, 0, 2, 0};
 auto b = SA::sais(s, 2);
 assert(b.sa == std::vector<int>({3, 1, 2, 0}));`,
-  sam: `samlib::suffix_automaton<> sam;
+  sam: `cp::suffix_automaton<> sam;
 auto ids = sam.insert(std::string("ababa"));
-samlib::link_tree tree(sam);
+cp::link_tree tree(sam);
 auto count = sam.counts(ids);
 int v = tree.locate(sam, ids[2], 3); // [0,3)
 assert(count[v] == 2);
-samlib::substring_order unique_words(sam);
-samlib::substring_order by_occurrence(sam, ids);
+cp::substring_order unique_words(sam);
+cp::substring_order by_occurrence(sam, ids);
 assert(unique_words.kth(2) == "ab");
 assert(by_occurrence.kth(2) == "a");
-samlib::sparse_suffix_automaton sparse;
+cp::sparse_suffix_automaton sparse;
 sparse.insert(std::vector<int>{7, 1000000000, 7});
-samlib::substring_order seq(sparse);
+cp::substring_order seq(sparse);
 assert(seq.kth_codes(2) == std::vector<int>({7, 1000000000}));`,
   sam_lct_hook: `// 同时引入 sam.hpp
-samlib::suffix_automaton<26, 'a', samlib::sam_lct_hook> sam;
+cp::suffix_automaton<26, 'a', cp::sam_lct_hook> sam;
 int v = 0;
 for (char c : std::string("aba")) {
   v = sam.extend(v, c - 'a');
@@ -135,7 +135,7 @@ auto parts = cp::lyndon("abab");
 assert(parts.size() == 2);`,
   sequence_dp: `assert(cp::lcs_length("abc", "ac") == 2);
 assert(cp::edit_distance("abc", "ac") == 1);`,
-  subsequence_automaton: `subsequence_automaton<> a("abc");
+  subsequence_automaton: `cp::subsequence_automaton<> a("abc");
 assert(a.is_subsequence("ac"));
 assert(a.next(0, 'c') == 3);`,
   manacher: `cp::Manacher m("abba");
@@ -170,9 +170,9 @@ int w = t.replace(v, 1, 2, "aa");
 int u = t.erase(w, 1, 3);
 assert(t.str(v) == "aba" && t.str(u) == "aa");
 assert(t.prod(w, 0, 4) == 4);`,
-  range_successor: `samlib::suffix_automaton<> sam;
+  range_successor: `cp::suffix_automaton<> sam;
 auto ids = sam.insert("banana");
-cp::RangeSuccessor idx(sam, ids, samlib::endpos_tree(6));
+cp::RangeSuccessor idx(sam, ids, cp::endpos_tree(6));
 assert(idx.next(0, 6, "ana") == "anan");
 assert(idx.next(0, 3, "ba") == "ban");
 assert(idx.next(0, 6, "z").empty());`,
@@ -189,4 +189,10 @@ assert(visits.query(a) == 1);`,
 assert(Pair::count_mirrored("abcdcdab") == 1);
 auto ans = Pair::reversals("abc", "cba");
 assert(ans && ans->size() == 1 && ans->front() == std::make_pair(0, 3));`,
+  document_index: `cp::DocumentIndex<> docs({"banana", "ana", "apple"});
+docs.scan("banana");
+auto [id, count] = docs.query(1, 4, 0, 3); // ana
+assert(id == 0 && count == 2);
+docs.scan("apple");
+assert(docs.query(0, 5, 0, 3).id == 2);`,
 };

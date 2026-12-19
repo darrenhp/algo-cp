@@ -1138,3 +1138,31 @@ select {
   color: var(--sub);
   background: var(--faint);
 }
+.chainTrace input {
+  flex: 1 1 130px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  font-family: var(--mono);
+}
+.chainTrace input:focus {
+  outline: 2px solid var(--accent);
+}
+.chainTrace [aria-pressed="true"] {
+  background: var(--mint);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.chainTrace .traceTable {
+  max-height: 310px;
+}
+.chainTrace .traceTable th {
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  white-space: nowrap;
+}
+.chainTrace output {
+  overflow-wrap: anywhere;
+}

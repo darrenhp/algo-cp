@@ -37,9 +37,9 @@ int main() {
     DynamicHash d(s);
     RollingHash h(s);
     auto z = z_function(s);
-    samlib::suffix_automaton<> sam;
+    cp::suffix_automaton<> sam;
     auto prefix_ids = sam.insert(s);
-    samlib::substring_order distinct(sam), weighted(sam, prefix_ids);
+    cp::substring_order distinct(sam), weighted(sam, prefix_ids);
     vector<string> sorted;
     for (int i = 0; i < n; ++i)
       for (int j = i; j < n; ++j)
@@ -172,6 +172,6 @@ int main() {
   assert(Brackets::scan("()()").valid() && rle("aaabb").size() == 2);
   assert(edit_distance("kitten", "sitting") == 3 &&
          lcs_length("ab", "ba") == 1);
-  assert(subsequence_automaton<>("abc").is_subsequence(string("ac")));
+  assert(cp::subsequence_automaton<>("abc").is_subsequence(string("ac")));
   cout << "String checks OK\n";
 }

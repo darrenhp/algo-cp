@@ -2,6 +2,7 @@ const { readFileSync, writeFileSync, readdirSync } = require("fs");
 const assert = require("assert");
 const files = [
   "examples.js",
+  "chain.js",
   "guide.js",
   "topics.js",
   "problems.js",
@@ -22,10 +23,23 @@ const {
   program,
   standaloneSolution,
   solutionTopics,
+  chainStates,
 } = Function(
   files.map((f) => readFileSync(f, "utf8")).join("\n") +
-    "\nreturn {examples,coreGuide,topics,problems,lessons,dpExamples,dpTypes,dpCosts,saisSteps,program,standaloneSolution,solutionTopics}",
+    "\nreturn {examples,coreGuide,topics,problems,lessons,dpExamples,dpTypes,dpCosts,saisSteps,program,standaloneSolution,solutionTopics,chainStates}",
 )();
+for (const name of Object.keys(examples)) {
+  const header = readFileSync("snippets/" + name + ".hpp", "utf8");
+  assert.match(header, /^namespace cp \{/m, name);
+}
+for (const [s, length] of [["abc", 1], ["aaaaa", 5], ["ababa", 3], ["abracadabra", 3]]) {
+  const rows = chainStates(s);
+  assert.equal(Math.max(...rows.map(row => row.path.length)), length);
+  for (const {path} of rows) for (let i = 1; i < path.length; ++i) {
+    const a = path[i - 1], b = path[i];
+    assert(b.endsWith(a) && b.slice(0, -1).includes(a));
+  }
+}
 for (const word of ["banana", "mississippi"]) {
   const frames = [];
   const text = word + "$";

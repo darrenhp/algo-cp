@@ -14,7 +14,7 @@ int main() {
   cp::Trie<256, 0> trie;
   cp::AhoCorasick<256, 0> ac;
   cp::Eertree<256, 0> pam;
-  samlib::suffix_automaton<256, 0> sam;
+  cp::suffix_automaton<256, 0> sam;
   trie.reserve(3); ac.reserve(3); pam.reserve(3);
   for (int round = 0; round < 2; ++round) {
     assert(trie.size() == 1 && ac.size() == 1 && pam.size() == 2 && sam.size() == 1);
@@ -68,13 +68,13 @@ int main() {
     for (int i = 2; i < p.size(); ++i) total += d[i] * p.t[i].hits;
     assert(total == accumulate(f.begin() + 2, f.end(), 0));
 
-    samlib::sparse_suffix_automaton sp;
+    cp::sparse_suffix_automaton sp;
     auto ids = sp.insert(a), cnt = sp.counts(ids);
     multiset<vector<int>> words;
     for (int i = 0; i < n; ++i) for (int j = i + 1; j <= n; ++j)
       words.emplace(a.begin() + i, a.begin() + j);
     set<vector<int>> unique(words.begin(), words.end());
-    samlib::substring_order all(sp, ids), one(sp);
+    cp::substring_order all(sp, ids), one(sp);
     assert(sp.distinct() == (long long)unique.size() && one.size() == sp.distinct());
     int k = 0;
     for (auto &w : words) assert(all.kth_codes(++k) == w);
@@ -86,7 +86,7 @@ int main() {
       for (int c : w) v = sp.next(v, c);
       assert(cnt[v] == (int)words.count(w));
     }
-    samlib::suffix_automaton<> dense;
+    cp::suffix_automaton<> dense;
     dense.insert(s);
     cp::AhoCorasick<> m;
     m.insert("ab"); m.insert("bab"); m.insert(s); m.build();

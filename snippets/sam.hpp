@@ -1,8 +1,8 @@
-#ifndef SAMLIB_HPP
-#define SAMLIB_HPP 1
+#ifndef CP_STRING_SAM_HPP
+#define CP_STRING_SAM_HPP 1
 
 // ============================================================================
-//  samlib —— AtCoder Library 风格的可组合 (广义) 后缀自动机工具箱   (C++17)
+//  cp —— AtCoder Library 风格的可组合 (广义) 后缀自动机工具箱   (C++17)
 //
 //  suffix_automaton 负责广义构建、匹配与按长度拓扑排序。
 //  根为 0，link(0) = -1，无转移也返回 -1。next 接受字符编号，go 接受字符。
@@ -13,9 +13,9 @@
 //  binary_lifting 可替代重链剖分做定位。merge_segtree 用于合并结束位置集合。
 //  在线维护使用第三个模板参数 Hook，监听创建、克隆及父边变化。
 //
-//  samlib::suffix_automaton<> sam;
+//  cp::suffix_automaton<> sam;
 //  auto ids = sam.insert(s);
-//  samlib::link_tree tree(sam);
+//  cp::link_tree tree(sam);
 //  std::vector<int> cnt(sam.size());
 //  for (int v : ids) ++cnt[v];
 //  tree.fold_up(cnt, std::plus<int>());
@@ -35,7 +35,7 @@
 #include <utility>
 #include <vector>
 
-namespace samlib {
+namespace cp {
 
 // ============================================================================
 //  0. Hook —— SAM 结构变化时的在线通知
@@ -432,7 +432,7 @@ private:
 
 // ============================================================================
 //  4. merge_segtree —— 可合并动态线段树 (用来存 endpos 集合)    ACL 风格: <S,
-//  op, e>
+//  op, e, combine_leaf = op>
 //
 //  * 位置范围 [0, n)；根用 int 表示，0 = 空树 (全是 e())。
 //  * 每个 "根" 就是一个独立的集合，初始为 0。set/add 会修改 root。
@@ -440,11 +440,13 @@ private:
 //  log n) 总内存)
 //    merge_destructive(x,y) : 破坏性合并，x、y 作废
 //    (复用节点，省内存；只关心最终根时用)
-//  * 叶子上两棵树都有值时用 op 合并，所以可以放可重集 / 计数。
+//  * op 合并不同区间。add 和两种 merge 遇到同位置时使用 combine_leaf。
+//    默认与 op 相同。两者均以 e() 为单位元，缺失位置不会触发 merge 回调。
 //  * 注意: 持久化 merge 之后不要再对结果 set/add (会和别的根共享节点)。先全部
 //  set，再 merge。
 // ============================================================================
-template <class S, S (*op)(S, S), S (*e)()> struct merge_segtree {
+template <class S, S (*op)(S, S), S (*e)(), S (*combine_leaf)(S, S) = op>
+struct merge_segtree {
 public:
   merge_segtree() : merge_segtree(1) {}
   explicit merge_segtree(int n, int reserve_nodes = 0) : n_(n) {
@@ -502,7 +504,7 @@ private:
   int set_(int rt, int L, int R, int p, const S &x, bool acc) {
     if (!rt) rt = new_node();
     if (R - L == 1) {
-      t_[rt].v = acc ? op(t_[rt].v, x) : x;
+      t_[rt].v = acc ? combine_leaf(t_[rt].v, x) : x;
       return rt;
     }
     int M = (L + R) >> 1;
@@ -526,7 +528,7 @@ private:
     if (!x || !y) return x | y;
     int z = new_node();
     if (R - L == 1) {
-      t_[z].v = op(t_[x].v, t_[y].v);
+      t_[z].v = combine_leaf(t_[x].v, t_[y].v);
       return z;
     }
     int M = (L + R) >> 1;
@@ -540,7 +542,7 @@ private:
   int mergeD_(int x, int y, int L, int R) {
     if (!x || !y) return x | y;
     if (R - L == 1) {
-      t_[x].v = op(t_[x].v, t_[y].v);
+      t_[x].v = combine_leaf(t_[x].v, t_[y].v);
       return x;
     }
     int M = (L + R) >> 1;
@@ -619,6 +621,6 @@ private:
     sam.dag_dp(ways, [](int, int, int, long long &x, long long y) { x += y; });
   }
 };
-} // namespace samlib
+} // namespace cp
 
-#endif // SAMLIB_HPP
+#endif // CP_STRING_SAM_HPP

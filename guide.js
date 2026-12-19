@@ -129,7 +129,8 @@ const coreGuide = {
     ["版本编号怎样保存？", "build、insert、erase、replace、reverse 均返回根编号，必须保存返回值。0 表示空版本，负值也是合法版本。prod(root,l,r) 查询半开区间，str(root) 在线性时间导出。reserve 按节点数预留，nodes 返回实际分配量。"],
   ],
   range_successor: [
-    ["先插入再冻结", "只向 SAM 插入一次完整文本，保存前缀编号 ids，再传入空的 samlib::endpos_tree(n)。索引引用原 SAM，使用期间不要销毁或修改它。位置树的合并版本共享节点，不能再做原地单点修改。"],
+    ["两种结束位置索引", "EndposIndex 提供 first_end(v)、count(v,d,L,R) 和 repetition_chain()。RangeSuccessor 在此基础上支持字典序后继，需要按编号有序的稠密字母表。两者都在单个静态文本上建立。"],
+    ["先插入再冻结", "只向 SAM 插入一次完整文本，保存前缀编号 ids，再传入空的 cp::endpos_tree(n)。索引引用原 SAM，使用期间不要销毁或修改它。位置树的合并版本共享节点，不能再做原地单点修改。"],
     ["查询接口", "next(L,R,x) 返回严格后继，空串表示无解。count(v,d,L,R) 要求 link[v] 的最大长度小于 d 且 d 不超过 len[v]。下标均从零开始，R 不包含在区间内。完整评测程序见仓库 verify/cf1037h.cpp。"],
   ],
   fail_index: [
@@ -139,5 +140,9 @@ const coreGuide = {
   paired_palindrome: [
     ["分清两个交错方向", "count_mirrored(s,mod) 自行将右半反转，支持正整数模数。reversals(a,b) 直接交错两串，把 b 变为 a。返回 optional，先判断有无解，再遍历半开区间。"],
     ["如何添加自己的免费转移？", "Eertree::partition_dp 的 lift 可以接收第三个参数 const vector<T>& dp，用已处理的前缀补充其他转移。例如交错串免费跳过一对字符时读取 dp[i−2]。组内仍须使用统一代价，不能逐个段长定价。"],
+  ],
+  document_index: [
+    ["DocumentIndex 的输入和生命周期", "传入 vector<string> 即可建索引。默认使用小写字母，可传入自定义的 cp::suffix_automaton 类型。scan 会替换源串的匹配记录，原文档索引保持不变。"],
+    ["query(l,r,L,R) 与自定义合并", "前两个参数选择源串子串，后两个选择非空文档区间，返回 {id,count}。cp::merge_segtree 的第四个模板参数 combine_leaf 负责同一位置的累加。省略时沿用区间合并函数，已有计数树的调用不变。"],
   ],
 };

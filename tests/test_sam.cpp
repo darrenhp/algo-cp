@@ -1,10 +1,10 @@
-// 随机对拍: 覆盖 samlib 的每个组件。 g++ -std=c++17 -O2 -fsanitize=address,undefined test_sam.cpp
+// 随机对拍: 覆盖 cp 的每个组件。 g++ -std=c++17 -O2 -fsanitize=address,undefined test_sam.cpp
 #include <bits/stdc++.h>
 
 #include "sam.hpp"
 #include "sam_lct_hook.hpp"
 using namespace std;
-using namespace samlib;
+using namespace cp;
 
 static mt19937 rng(20240607);
 int rnd(int l, int r) { return uniform_int_distribution<int>(l, r)(rng); }

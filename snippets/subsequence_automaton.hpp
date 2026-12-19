@@ -4,6 +4,8 @@
 #include <string>
 #include <string_view>
 #include <vector>
+
+namespace cp {
 template <int Sigma = 26, int Offset = 'a'> struct subsequence_automaton {
 public:
   subsequence_automaton() : subsequence_automaton(std::string{}) {}
@@ -85,3 +87,5 @@ private:
   int _n;
   std::vector<std::array<int, Sigma>> _nxt;
 };
+
+} // namespace cp

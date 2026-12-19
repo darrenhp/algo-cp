@@ -1,8 +1,8 @@
-#ifndef SAMLIB_LCT_HOOK_HPP
-#define SAMLIB_LCT_HOOK_HPP 1
+#ifndef CP_STRING_SAM_LCT_HOOK_HPP
+#define CP_STRING_SAM_LCT_HOOK_HPP 1
 
 // ============================================================================
-//  sam_lct_hook —— 用 LCT 在线维护后缀链接树 (配合 samlib::suffix_automaton 的
+//  sam_lct_hook —— 用 LCT 在线维护后缀链接树 (配合 cp::suffix_automaton 的
 //  Hook)
 //
 //  功能: 路径加 (节点 -> 根)、单点查询。
@@ -22,7 +22,7 @@
 #include <cassert>
 #include <vector>
 
-namespace samlib {
+namespace cp {
 
 struct sam_lct_hook {
   struct Node {
@@ -120,6 +120,6 @@ private:
   }
 };
 
-} // namespace samlib
+} // namespace cp
 
-#endif // SAMLIB_LCT_HOOK_HPP
+#endif // CP_STRING_SAM_LCT_HOOK_HPP

@@ -108,7 +108,7 @@ const groups = [
   ["序列与编辑距离", [10, 11, 43]],
   ["回文与划分", [14, 19, 23, 33, 60, 61]],
   ["后缀数组与后缀树", [21, 54, 31, 37, 41, 45]],
-  ["后缀自动机", [22, 47, 25, 29, 32, 57, 40, 51]],
+  ["后缀自动机", [22, 47, 25, 29, 32, 57, 62, 63, 40, 51]],
   ["组合与压缩", [17, 44, 46, 42]],
 ];
 const favorites = new Set(
@@ -246,7 +246,7 @@ $("#rating").onchange = (e) => {
 const cache = {};
 function source(file) {
   if (!cache[file])
-    cache[file] = fetch("snippets/" + file + ".hpp?v=10")
+    cache[file] = fetch("snippets/" + file + ".hpp?v=11")
       .then((r) => {
         if (!r.ok) throw Error();
         return r.text();
@@ -353,7 +353,7 @@ function detail(t, mode) {
     <a class="pill" href="https://github.com/darrenhp/cp_string/blob/main/verify/cf${key.toLowerCase()}.cpp" target="_blank" rel="noopener">查看输入输出代码 ↗</a></div></section>` : "";
   const siblings = groups.find(([, keys]) => keys.includes(id));
   const intro = `<section id="principle"><h3>思路与推导</h3><p>${esc(t.idea)}</p>${id === 54 ? saisGuide() : id === 21 ? '<p><a href="#map/54">继续阅读 SA-IS 线性构造与分步演示 →</a></p>' : ""}<h3>适用条件与边界</h3><p>${esc(t.note)}</p></section>`;
-  const dp = `<section id="method"><h3>如何做 DP · ${dpTypes[id]}</h3><p class="callout">${esc(lesson.question)}</p><h4>01　状态与初始化</h4><p>${esc(lesson.state)}</p><h4>02　转移</h4><div class="formula">${esc(lesson.transition)}</div>${file === "border_tree" ? borderTrace(0) : ""}<h4>03　顺序、答案与复杂度</h4><p class="dpCost">本例时间　${esc(dpCosts[id])}</p><p>${esc(lesson.order)}</p><h4>04　手算与易错点</h4><p>${esc(lesson.example)}</p></section>`;
+  const dp = `<section id="method"><h3>如何做 DP · ${dpTypes[id]}</h3><p class="callout">${esc(lesson.question)}</p><h4>01　状态与初始化</h4><p>${esc(lesson.state)}</p><h4>02　转移</h4><div class="formula">${esc(lesson.transition)}</div>${file === "border_tree" ? borderTrace(0) : id === 63 ? chainTrace() : ""}<h4>03　顺序、答案与复杂度</h4><p class="dpCost">本例时间　${esc(dpCosts[id])}</p><p>${esc(lesson.order)}</p><h4>04　手算与易错点</h4><p>${esc(lesson.example)}</p></section>`;
   const tools = `<button class="primary" data-run="${id}">${icon("copy", 16)} 复制可运行示例</button><button class="pill" data-copy="${file}">复制头文件</button><a class="pill" id="download" href="snippets/${file}.hpp" download>下载</a>`;
   const side = `<section class="codePanel"><div class="codeNav"><button data-tab="demo">DP 示例</button><button data-tab="usage">基础用法</button><button data-tab="source" data-file="${file}">${file}.hpp</button>${extra ? `<button data-tab="dep" data-file="${extra}">${extra}.hpp</button>` : ""}</div>
  <pre id="demo">${highlightCpp(demo)}</pre><pre id="usage">${highlightCpp(examples[file])}</pre><pre id="source">加载中…</pre>${extra ? '<pre id="dep">加载中…</pre>' : ""}<div class="options">${tools}</div>
@@ -367,6 +367,7 @@ function detail(t, mode) {
  <div class="options"><button class="pill" data-done="${id}">${done.has(title) ? "✓ 已掌握" : "标记为已掌握"}</button><button class="pill" data-jump="method">DP 推导 ↓</button><button class="pill" data-jump="api">接口速查 ↓</button>${key ? '<button class="pill" data-jump="solution">完整程序 ↓</button>' : ""}${file ? '<button class="pill" data-tab="demo">代码示例 ↓</button>' : ""}${ref ? `<a href="https://oi-wiki.org/string/${ref}/" target="_blank" rel="noopener">OI Wiki ↗</a>` : ""}</div>
  <p class="callout">${esc(t.summary)}</p>${page === "dp" ? dp + intro : intro + dp}
  ${apiGuide(file)}${solution}<h3>相关练习与拓展</h3>${t.problems.map(problem).join("")}</article>${side}`;
+  if (id === 63) setupChain($(".chainTrace"));
   for (const [key, name] of [
     ["source", file],
     ["dep", extra],
@@ -516,7 +517,7 @@ document.addEventListener("click", async (e) => {
     let code = "";
     try {
       if (d.solution) {
-        const response = await fetch("verify/" + d.solution + ".cpp?v=10");
+        const response = await fetch("verify/" + d.solution + ".cpp?v=11");
         if (!response.ok) throw Error("读取评测程序失败");
         code = await standaloneSolution(await response.text(), source);
       } else if (d.run) code = await program(topics[d.run], source, d.usage === "1");

@@ -1,6 +1,7 @@
 // 网站复制与本地独立编译测试共用此依赖表和拼接逻辑。
-const solutionTopics = { "1037H": 57, "163E": 58, "1207G": 59, "932G": 60, "906E": 61 };
+const solutionTopics = { "1037H": 57, "163E": 58, "1207G": 59, "932G": 60, "906E": 61, "666E": 62, "700E": 63 };
 const extraHeaders = {
+  document_index: "sam",
   fail_index: "aho_corasick",
   paired_palindrome: "eertree",
   range_successor: "sam",
