@@ -1,3 +1,4 @@
+#include "tests/seed.hpp"
 #include "snippets/history_beats.hpp"
 #include "snippets/actions.hpp"
 #include "snippets/persistent_dynamic_segtree.hpp"
@@ -7,7 +8,7 @@
 #include <climits>
 using namespace std;
 int main() {
-    mt19937 rng(706413);
+    mt19937 rng(test_seed(706413));
     using T = long long;
     for (int n = 0; n <= 40; n++) {
         vector<T> a(n), w(n);

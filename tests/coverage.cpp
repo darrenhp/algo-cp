@@ -1,3 +1,4 @@
+#include "tests/seed.hpp"
 #include "snippets/compress.hpp"
 #include "snippets/kd_tree.hpp"
 #include "snippets/li_chao.hpp"
@@ -15,7 +16,7 @@
 #include <random>
 #include <set>
 
-std::mt19937 gen(7842);
+std::mt19937 gen(test_seed(7842));
 int pick(int n) {
     return gen() % n;
 }

@@ -1,3 +1,4 @@
+#include "tests/seed.hpp"
 #include "snippets/actions.hpp"
 #include "snippets/dynamic_lazy_segtree.hpp"
 #include "snippets/monoid.hpp"
@@ -11,7 +12,7 @@
 #include <numeric>
 #include <random>
 #include <tuple>
-std::mt19937 gen(21003100);
+std::mt19937 gen(test_seed(21003100));
 int pick(int n) {
     return gen() % n;
 }

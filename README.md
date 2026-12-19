@@ -289,6 +289,12 @@ CXX=g++ python3 tools/build.py --test
 uv run --with clang-format==23.1.8 python tools/format_cpp.py --check
 ```
 
+[多轮对拍](tools/stress.py) 只编译一次选定的测试，再按种子区间运行。省略测试名会运行全部套件。失败时用输出的种子重放同一组测试输入。未显式传入种子的随机容器仍可能生成不同的内部树形。
+
+```sh
+CXX=clang++ python3 tools/stress.py --sanitize --seed 1000 --rounds 20 treap_composition branches
+```
+
 测试会逐份编译运行网页示例，再将所有头文件放进同一翻译单元执行随机对拍。[扩展测试](tests/extensions.cpp) 还会单独检查终止状态、非交换聚合、双向二分、历史分支和重复元素。构建脚本还会展开实战题解的头文件，逐组比对 [90 组自测数据](examples/cases.json) 的标准输出。题解未提交在线评测。
 
 [进阶测试](tests/advanced.cpp) 用朴素数组检查版本隔离和区间变换，通过穷举染色检查时间分治的叶子状态。新增组合题解时，在文件开头连续包含所需的 snippets 头文件，第一份决定题解所在文章。构建时会按顺序展开所有头文件，测试与网页复制共用相同的程序内容。

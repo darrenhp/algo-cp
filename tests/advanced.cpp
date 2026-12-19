@@ -1,3 +1,4 @@
+#include "tests/seed.hpp"
 #include "snippets/binary_runs.hpp"
 #include "snippets/parallel_first_true.hpp"
 #include "snippets/partial_unionfind.hpp"
@@ -18,7 +19,7 @@
 using namespace cp;
 using namespace std;
 using ll = long long;
-mt19937 rng(438322);
+mt19937 rng(test_seed(438322));
 int pick(int n) {
     return rng() % n;
 }

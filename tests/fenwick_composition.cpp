@@ -1,3 +1,4 @@
+#include "tests/seed.hpp"
 #include <array>
 #include "snippets/bit2d.hpp"
 #include "snippets/range_tree.hpp"
@@ -8,7 +9,7 @@
 
 int main() {
     using M = cp::RectangleMoment<>;
-    std::mt19937 rng(0x31fa);
+    std::mt19937 rng(test_seed(0x31fa));
     for (int n = 0; n <= 32; n++) {
         std::vector<int> v(n);
         for (auto &a : v)

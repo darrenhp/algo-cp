@@ -165,8 +165,10 @@ int main() {
             (Path(tmp) / (x["id"] + ".hpp")).write_bytes(standalone(x))
         run("expanded", "".join(f'#include "{x["id"]}.hpp"\n' for x in reversed(items))
             + "int main() {}")
-        for name in ("composition", "coverage", "extensions", "advanced", "advanced_composition", "sequence", "branches", "beats_versions", "fenwick_composition", "persistent_composition", "treap_composition"):
-            run(name, (ROOT / f"tests/{name}.cpp").read_text())
+        # random.cpp was run above with all headers in a single translation unit.
+        for test_path in sorted((ROOT / "tests").glob("*.cpp")):
+            if test_path.stem != "random":
+                run(test_path.stem, test_path.read_text())
         programs = [s for x in items for s in x.get("solutions", [])]
         print(len(items), "templates,", len(RECIPES), "recipes,", len(programs), "solutions,",
               sum(len(s["cases"]) for s in programs), "I/O cases and random tests passed")

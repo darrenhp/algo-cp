@@ -1,3 +1,4 @@
+#include "tests/seed.hpp"
 #include "snippets/actions.hpp"
 #include "snippets/binary_trie.hpp"
 #include "snippets/disjoint_sparse_table.hpp"
@@ -16,7 +17,7 @@
 #include <numeric>
 #include <random>
 
-std::mt19937 rng(21003000);
+std::mt19937 rng(test_seed(21003000));
 int pick(int n) {
     return rng() % n;
 }

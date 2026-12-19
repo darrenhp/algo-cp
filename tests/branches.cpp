@@ -1,3 +1,4 @@
+#include "tests/seed.hpp"
 #include "snippets/actions.hpp"
 #include "snippets/lazy_segtree.hpp"
 #include "snippets/monoid.hpp"
@@ -11,7 +12,7 @@
 #include <map>
 #include <random>
 
-std::mt19937 gen(31002100);
+std::mt19937 gen(test_seed(31002100));
 int pick(int n) {
     return gen() % n;
 }

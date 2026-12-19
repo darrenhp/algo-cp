@@ -1,3 +1,4 @@
+#include "tests/seed.hpp"
 #include "snippets/persistent_dynamic_segtree.hpp"
 #include "snippets/persistent_unionfind.hpp"
 #include "snippets/actions.hpp"
@@ -22,7 +23,7 @@ int main() {
     assert(v == u + 1 && d.node_count() == 5 && d.groups(v) == 7 && d.groups(0) == 8);
 
     using A = IndexedAffineAction<>;
-    std::mt19937 rng(66321);
+    std::mt19937 rng(test_seed(66321));
     for (int n = 1; n <= 33; ++n) {
         int base = -n / 2;
         PersistentLazySegTree<A> t(base, base + n);

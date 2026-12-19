@@ -1,7 +1,7 @@
+#include "tests/seed.hpp"
 #include "snippets/persistent_treap.hpp"
 #include <algorithm>
 #include <climits>
-#include <cstdlib>
 #include <random>
 #include <vector>
 
@@ -74,8 +74,8 @@ template <class Compare> void ordered(unsigned seed) {
             assert(h.kth(src, k) == history[src][k] && h.kth(fork, k) == history[src][k]);
     }
 }
-int main(int argc, char **argv) {
-    unsigned seed = argc > 1 ? std::strtoul(argv[1], nullptr, 10) : 20261220;
+int main() {
+    unsigned seed = test_seed(20261220);
     ordered<std::less<int>>(seed);
     ordered<std::greater<int>>(seed);
 }

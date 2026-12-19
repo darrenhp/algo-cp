@@ -1,3 +1,4 @@
+#include "tests/seed.hpp"
 #include "snippets/binary_lifting.hpp"
 #include "snippets/doubling.hpp"
 #include "snippets/dual_segtree.hpp"
@@ -25,7 +26,7 @@
 using namespace cp;
 using namespace std;
 using ll = long long;
-mt19937 gen(63085);
+mt19937 gen(test_seed(63085));
 int pick(int n) {
     return gen() % n;
 }

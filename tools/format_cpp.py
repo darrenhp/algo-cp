@@ -25,7 +25,7 @@ def main():
     parser.add_argument("--check", action="store_true", help="report differences without editing")
     args = parser.parse_args()
     paths = sorted(ROOT.glob("snippets/*.hpp")) + sorted(ROOT.glob("examples/*.cpp"))
-    paths += sorted(ROOT.glob("tests/*.cpp"))
+    paths += sorted(ROOT.glob("tests/*.cpp")) + sorted(ROOT.glob("tests/*.hpp"))
     mode = ["--dry-run", "--Werror"] if args.check else ["-i"]
     failed = subprocess.run(["clang-format", "--style=file", *mode, *paths]).returncode != 0
     for filename, field in [("catalog.json", "example"), ("recipes.json", "body")]:

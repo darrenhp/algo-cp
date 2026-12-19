@@ -1,3 +1,4 @@
+#include "tests/seed.hpp"
 #include "snippets/affine_sum.hpp"
 #include "snippets/beats.hpp"
 #include "snippets/bit2d.hpp"
@@ -28,7 +29,7 @@
 using namespace cp;
 using namespace std;
 using ll = long long;
-mt19937 gen(21003000);
+mt19937 gen(test_seed(21003000));
 int pick(int n) {
     return gen() % n;
 }

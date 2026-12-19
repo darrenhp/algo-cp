@@ -1,3 +1,4 @@
+#include "tests/seed.hpp"
 #include "snippets/actions.hpp"
 #include "snippets/dynamic_lazy_segtree.hpp"
 #include "snippets/dynamic_segtree_2d.hpp"
@@ -10,7 +11,7 @@
 #include <map>
 #include <random>
 
-std::mt19937 rng(873100);
+std::mt19937 rng(test_seed(873100));
 int pick(int n) {
     return rng() % n;
 }
