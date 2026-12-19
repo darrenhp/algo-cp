@@ -102,13 +102,13 @@ template <class M = mint> struct FPS : std::vector<M> {
             // Cyclic wraparound only affects [0,k). Keep the high half
             // of A*g, reuse the spectrum of g for the Newton correction.
             FPS a = pre(m), b = g; a.resize(2*k); b.resize(2*k);
-            NTT<M>::transform(a); NTT<M>::transform(b);
+            NTT<M>::butterfly(a); NTT<M>::butterfly(b);
             for (int i = 0; i < 2*k; ++i) a[i] *= b[i];
-            NTT<M>::transform(a,true);
+            NTT<M>::butterfly(a,true);
             std::fill_n(a.begin(),k,M(0));
-            NTT<M>::transform(a);
+            NTT<M>::butterfly(a);
             for (int i = 0; i < 2*k; ++i) a[i] *= b[i];
-            NTT<M>::transform(a,true);
+            NTT<M>::butterfly(a,true);
             g.reserve(m);
             for (int i = k; i < m; ++i) g.push_back(-a[i]);
         }
@@ -119,13 +119,50 @@ template <class M = mint> struct FPS : std::vector<M> {
         if(!n) return {};
         return pre(n).diff().mul_pre(inv(n-1),n-1).integral();
     }
+private:
+    // G' = F'G (exp) or FG' = alpha F'G (power). After normalization
+    // each nonzero term j contributes (weight - i*scale)*G[i-j].
+    template <bool Exp> FPS sparse_series(int n, M alpha, M constant) const {
+        if(n > M::mod()) return {};
+        struct Term { int j; M weight, scale; };
+        std::vector<Term> terms;
+        M unit = Exp ? M(1) : (*this)[0].inv();
+        for (int j = 1; j < std::min(n,len()); ++j) if((*this)[j]) {
+            if(terms.size() == 16) return {};
+            M v = (*this)[j]*unit;
+            terms.push_back({j,(alpha+1)*j*v,Exp ? M(0) : v});
+        }
+        FPS g(n); g[0] = constant;
+        if(terms.empty()) return g;
+        M::reserve(n-1);
+        for (int i = 1; i < n; ++i) {
+            M t = 0;
+            for (auto &e : terms) {
+                if(e.j > i) break;
+                if constexpr (Exp) t += e.weight*g[i-e.j];
+                else t += (e.weight-i*e.scale)*g[i-e.j];
+            }
+            g[i] = t/M(i);
+        }
+        return g;
+    }
+public:
     FPS exp(int n) const {
         assert(!at_or_zero(0));
         if(!n) return {};
-        FPS g{1};
+        FPS g = sparse_series<true>(n,0,1);
+        if(!g.empty()) return g;
+        M::reserve(n-1);
+        g = {1};
         while (g.len() < n) {
-            int m = std::min(n, 2 * g.len());
-            g = g.mul_pre(FPS{1} + pre(m) - g.log(m),m);
+            int k = g.len(), m = std::min(n,2*k), h = m-k;
+            // G*F'-G' starts at k-1, beyond the degree of G'. Only
+            // h coefficients of 1/G are needed to recover F-log G.
+            FPS error = NTT<M>::middle_product(g,pre(m).diff());
+            error = error.mul_pre(g.inv(h),h);
+            for (int j = 0; j < h; ++j) error[j] /= M(k+j);
+            FPS high = g.mul_pre(error,h);
+            g.insert(g.end(),high.begin(),high.end());
         }
         return g;
     }
@@ -136,8 +173,11 @@ template <class M = mint> struct FPS : std::vector<M> {
         if(i == len() || !n || i > (n - 1) / k) return FPS(n);
         int shift = int(i * k), m = n - shift;
         M c = (*this)[i];
-        FPS u(this->begin()+i,this->begin()+i+std::min(m,len()-i)); u /= c;
-        FPS r = (u.log(m)*M(k)).exp(m)*c.pow(k); r <<= shift;
+        FPS u(this->begin()+i,this->begin()+i+std::min(m,len()-i));
+        M lead = c.pow(k);
+        FPS r = u.template sparse_series<false>(m,M(k),lead);
+        if(r.empty()) r = ((u/c).log(m)*M(k)).exp(m)*lead;
+        r <<= shift;
         return r;
     }
     std::optional<FPS> sqrt(int n) const {
@@ -148,12 +188,17 @@ template <class M = mint> struct FPS : std::vector<M> {
         if(i & 1) return std::nullopt;
         auto c = (*this)[i].sqrt();
         if(!c) return std::nullopt;
-        FPS u(this->begin()+i,this->begin()+std::min(n,len())), g{*c};
+        FPS u(this->begin()+i,this->begin()+std::min(n,len()));
         M half = M(2).inv();
-        while (g.len() < n - i) {
-            int m = std::min(n - i, g.len() * 2);
-            g += u.mul_pre(g.inv(m),m);
-            g *= half;
+        FPS g = u.template sparse_series<false>(n-i,half,*c);
+        if(g.empty()) g = {*c};
+        while (g.len() < n-i) {
+            int k = g.len(), h = std::min(k,n-i-k);
+            // (U-G^2)/(2G) starts at degree k.
+            FPS residual = g*g;
+            for (int j = 0; j < h; ++j) residual[j] = (u.at_or_zero(k+j)-residual.at_or_zero(k+j))*half;
+            FPS high = residual.mul_pre(g.inv(h),h);
+            g.insert(g.end(),high.begin(),high.end());
         }
         g <<= i/2; g.resize(n);
         return g;

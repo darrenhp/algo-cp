@@ -249,15 +249,11 @@ template <class M = mint> struct NTT {
         }();
         return prime && n && !(n & (n-1)) && (M::mod()-1)%n == 0;
     }
-    static void transform(V &a, bool inverse = false) {
+    // Forward DIF emits bit-reversed frequencies. Inverse DIT consumes
+    // them in that order, avoiding permutations inside convolutions.
+    static void butterfly(V &a, bool inverse = false) {
         if(!supports(a.size())) throw std::invalid_argument("NTT: unsupported modulus or transform length");
         int n = int(a.size());
-        for (int i = 1, j = 0; i < n; ++i) {
-            int b = n >> 1;
-            while (j & b) j ^= b, b >>= 1;
-            j ^= b;
-            if(i < j) std::swap(a[i], a[j]);
-        }
         // Stage h uses roots[h+j] = omega_(2h)^j. Inversion uses the
         // same forward transform, with frequency indices negated.
         static thread_local V roots{0,1};
@@ -270,17 +266,62 @@ template <class M = mint> struct NTT {
                 roots[j+1] = roots[j/2]*w;
             }
         }
+        if(!inverse) {
+            for (int h = n/2; h; h /= 2) for (int i = 0; i < n; i += 2*h)
+                for (int j = i; j < i+h; ++j) {
+                    M x = a[j], y = a[j+h];
+                    a[j] = x+y; a[j+h] = (x-y)*roots[h+j-i];
+                }
+            return;
+        }
         for (int h = 1; h < n; h *= 2) for (int i = 0; i < n; i += 2 * h) {
             for (int j = i; j < i + h; ++j) {
                 M x = a[j], y = roots[h+j-i] * a[j + h];
                 a[j] = x + y; a[j + h] = x - y;
             }
         }
-        if(inverse) {
-            std::reverse(a.begin()+1,a.end());
-            M scale = M(n).inv();
-            for (M &x : a) x *= scale;
+        std::reverse(a.begin()+1,a.end());
+        M scale = M(n).inv();
+        for (M &x : a) x *= scale;
+    }
+    // Public point values are always in natural frequency order.
+    static void transform(V &a, bool inverse = false) {
+        if(!supports(a.size())) throw std::invalid_argument("NTT: unsupported modulus or transform length");
+        if(!inverse) butterfly(a);
+        int n = int(a.size());
+        for (int i = 1, j = 0; i < n; ++i) {
+            int b = n >> 1;
+            while (j & b) j ^= b, b >>= 1;
+            j ^= b;
+            if(i < j) std::swap(a[i], a[j]);
         }
+        if(inverse) butterfly(a,true);
+    }
+private:
+    static void cyclic_product(V &a, V &b, int n) {
+        a.resize(n); b.resize(n);
+        if(a == b) {
+            V().swap(b);
+            butterfly(a);
+            for (M &x : a) x *= x;
+        } else {
+            butterfly(a); butterfly(b);
+            for (int i = 0; i < n; ++i) a[i] *= b[i];
+        }
+        butterfly(a,true);
+    }
+public:
+    // Coefficients min(lenA,lenB)-1 through max(lenA,lenB)-1 of A*B.
+    static V middle_product(V a, V b) {
+        if(a.empty() || b.empty()) return {};
+        if(a.size() > b.size()) a.swap(b);
+        if(b.size() > (1u<<30)) throw std::length_error("NTT: result too long");
+        int l = int(a.size())-1, r = int(b.size()), n = 1;
+        while (n < r) n *= 2;
+        // Wraparound stops at degree l-1.
+        if(l >= 24 && supports(n)) cyclic_product(a,b,n);
+        else a = multiply(std::move(a),std::move(b));
+        return V(a.begin()+l,a.begin()+r);
     }
     static V multiply(V a, V b) {
         if(a.empty() || b.empty()) return {};
@@ -304,16 +345,7 @@ template <class M = mint> struct NTT {
             auto c = detail::crt_convolution(values(a),values(b),M::mod());
             return V(c.begin(),c.end());
         }
-        a.resize(n); b.resize(n);
-        if(a == b) {
-            V().swap(b);
-            transform(a);
-            for (M &x : a) x *= x;
-        } else {
-            transform(a); transform(b);
-            for (int i = 0; i < n; ++i) a[i] *= b[i];
-        }
-        transform(a, true);
+        cyclic_product(a,b,n);
         a.resize(len);
         return a;
     }
@@ -452,13 +484,13 @@ template <class M = mint> struct FPS : std::vector<M> {
             // Cyclic wraparound only affects [0,k). Keep the high half
             // of A*g, reuse the spectrum of g for the Newton correction.
             FPS a = pre(m), b = g; a.resize(2*k); b.resize(2*k);
-            NTT<M>::transform(a); NTT<M>::transform(b);
+            NTT<M>::butterfly(a); NTT<M>::butterfly(b);
             for (int i = 0; i < 2*k; ++i) a[i] *= b[i];
-            NTT<M>::transform(a,true);
+            NTT<M>::butterfly(a,true);
             std::fill_n(a.begin(),k,M(0));
-            NTT<M>::transform(a);
+            NTT<M>::butterfly(a);
             for (int i = 0; i < 2*k; ++i) a[i] *= b[i];
-            NTT<M>::transform(a,true);
+            NTT<M>::butterfly(a,true);
             g.reserve(m);
             for (int i = k; i < m; ++i) g.push_back(-a[i]);
         }
@@ -469,13 +501,50 @@ template <class M = mint> struct FPS : std::vector<M> {
         if(!n) return {};
         return pre(n).diff().mul_pre(inv(n-1),n-1).integral();
     }
+private:
+    // G' = F'G (exp) or FG' = alpha F'G (power). After normalization
+    // each nonzero term j contributes (weight - i*scale)*G[i-j].
+    template <bool Exp> FPS sparse_series(int n, M alpha, M constant) const {
+        if(n > M::mod()) return {};
+        struct Term { int j; M weight, scale; };
+        std::vector<Term> terms;
+        M unit = Exp ? M(1) : (*this)[0].inv();
+        for (int j = 1; j < std::min(n,len()); ++j) if((*this)[j]) {
+            if(terms.size() == 16) return {};
+            M v = (*this)[j]*unit;
+            terms.push_back({j,(alpha+1)*j*v,Exp ? M(0) : v});
+        }
+        FPS g(n); g[0] = constant;
+        if(terms.empty()) return g;
+        M::reserve(n-1);
+        for (int i = 1; i < n; ++i) {
+            M t = 0;
+            for (auto &e : terms) {
+                if(e.j > i) break;
+                if constexpr (Exp) t += e.weight*g[i-e.j];
+                else t += (e.weight-i*e.scale)*g[i-e.j];
+            }
+            g[i] = t/M(i);
+        }
+        return g;
+    }
+public:
     FPS exp(int n) const {
         assert(!at_or_zero(0));
         if(!n) return {};
-        FPS g{1};
+        FPS g = sparse_series<true>(n,0,1);
+        if(!g.empty()) return g;
+        M::reserve(n-1);
+        g = {1};
         while (g.len() < n) {
-            int m = std::min(n, 2 * g.len());
-            g = g.mul_pre(FPS{1} + pre(m) - g.log(m),m);
+            int k = g.len(), m = std::min(n,2*k), h = m-k;
+            // G*F'-G' starts at k-1, beyond the degree of G'. Only
+            // h coefficients of 1/G are needed to recover F-log G.
+            FPS error = NTT<M>::middle_product(g,pre(m).diff());
+            error = error.mul_pre(g.inv(h),h);
+            for (int j = 0; j < h; ++j) error[j] /= M(k+j);
+            FPS high = g.mul_pre(error,h);
+            g.insert(g.end(),high.begin(),high.end());
         }
         return g;
     }
@@ -486,8 +555,11 @@ template <class M = mint> struct FPS : std::vector<M> {
         if(i == len() || !n || i > (n - 1) / k) return FPS(n);
         int shift = int(i * k), m = n - shift;
         M c = (*this)[i];
-        FPS u(this->begin()+i,this->begin()+i+std::min(m,len()-i)); u /= c;
-        FPS r = (u.log(m)*M(k)).exp(m)*c.pow(k); r <<= shift;
+        FPS u(this->begin()+i,this->begin()+i+std::min(m,len()-i));
+        M lead = c.pow(k);
+        FPS r = u.template sparse_series<false>(m,M(k),lead);
+        if(r.empty()) r = ((u/c).log(m)*M(k)).exp(m)*lead;
+        r <<= shift;
         return r;
     }
     std::optional<FPS> sqrt(int n) const {
@@ -498,12 +570,17 @@ template <class M = mint> struct FPS : std::vector<M> {
         if(i & 1) return std::nullopt;
         auto c = (*this)[i].sqrt();
         if(!c) return std::nullopt;
-        FPS u(this->begin()+i,this->begin()+std::min(n,len())), g{*c};
+        FPS u(this->begin()+i,this->begin()+std::min(n,len()));
         M half = M(2).inv();
-        while (g.len() < n - i) {
-            int m = std::min(n - i, g.len() * 2);
-            g += u.mul_pre(g.inv(m),m);
-            g *= half;
+        FPS g = u.template sparse_series<false>(n-i,half,*c);
+        if(g.empty()) g = {*c};
+        while (g.len() < n-i) {
+            int k = g.len(), h = std::min(k,n-i-k);
+            // (U-G^2)/(2G) starts at degree k.
+            FPS residual = g*g;
+            for (int j = 0; j < h; ++j) residual[j] = (u.at_or_zero(k+j)-residual.at_or_zero(k+j))*half;
+            FPS high = residual.mul_pre(g.inv(h),h);
+            g.insert(g.end(),high.begin(),high.end());
         }
         g <<= i/2; g.resize(n);
         return g;

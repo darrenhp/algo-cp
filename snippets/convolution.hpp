@@ -249,15 +249,11 @@ template <class M = mint> struct NTT {
         }();
         return prime && n && !(n & (n-1)) && (M::mod()-1)%n == 0;
     }
-    static void transform(V &a, bool inverse = false) {
+    // Forward DIF emits bit-reversed frequencies. Inverse DIT consumes
+    // them in that order, avoiding permutations inside convolutions.
+    static void butterfly(V &a, bool inverse = false) {
         if(!supports(a.size())) throw std::invalid_argument("NTT: unsupported modulus or transform length");
         int n = int(a.size());
-        for (int i = 1, j = 0; i < n; ++i) {
-            int b = n >> 1;
-            while (j & b) j ^= b, b >>= 1;
-            j ^= b;
-            if(i < j) std::swap(a[i], a[j]);
-        }
         // Stage h uses roots[h+j] = omega_(2h)^j. Inversion uses the
         // same forward transform, with frequency indices negated.
         static thread_local V roots{0,1};
@@ -270,17 +266,62 @@ template <class M = mint> struct NTT {
                 roots[j+1] = roots[j/2]*w;
             }
         }
+        if(!inverse) {
+            for (int h = n/2; h; h /= 2) for (int i = 0; i < n; i += 2*h)
+                for (int j = i; j < i+h; ++j) {
+                    M x = a[j], y = a[j+h];
+                    a[j] = x+y; a[j+h] = (x-y)*roots[h+j-i];
+                }
+            return;
+        }
         for (int h = 1; h < n; h *= 2) for (int i = 0; i < n; i += 2 * h) {
             for (int j = i; j < i + h; ++j) {
                 M x = a[j], y = roots[h+j-i] * a[j + h];
                 a[j] = x + y; a[j + h] = x - y;
             }
         }
-        if(inverse) {
-            std::reverse(a.begin()+1,a.end());
-            M scale = M(n).inv();
-            for (M &x : a) x *= scale;
+        std::reverse(a.begin()+1,a.end());
+        M scale = M(n).inv();
+        for (M &x : a) x *= scale;
+    }
+    // Public point values are always in natural frequency order.
+    static void transform(V &a, bool inverse = false) {
+        if(!supports(a.size())) throw std::invalid_argument("NTT: unsupported modulus or transform length");
+        if(!inverse) butterfly(a);
+        int n = int(a.size());
+        for (int i = 1, j = 0; i < n; ++i) {
+            int b = n >> 1;
+            while (j & b) j ^= b, b >>= 1;
+            j ^= b;
+            if(i < j) std::swap(a[i], a[j]);
         }
+        if(inverse) butterfly(a,true);
+    }
+private:
+    static void cyclic_product(V &a, V &b, int n) {
+        a.resize(n); b.resize(n);
+        if(a == b) {
+            V().swap(b);
+            butterfly(a);
+            for (M &x : a) x *= x;
+        } else {
+            butterfly(a); butterfly(b);
+            for (int i = 0; i < n; ++i) a[i] *= b[i];
+        }
+        butterfly(a,true);
+    }
+public:
+    // Coefficients min(lenA,lenB)-1 through max(lenA,lenB)-1 of A*B.
+    static V middle_product(V a, V b) {
+        if(a.empty() || b.empty()) return {};
+        if(a.size() > b.size()) a.swap(b);
+        if(b.size() > (1u<<30)) throw std::length_error("NTT: result too long");
+        int l = int(a.size())-1, r = int(b.size()), n = 1;
+        while (n < r) n *= 2;
+        // Wraparound stops at degree l-1.
+        if(l >= 24 && supports(n)) cyclic_product(a,b,n);
+        else a = multiply(std::move(a),std::move(b));
+        return V(a.begin()+l,a.begin()+r);
     }
     static V multiply(V a, V b) {
         if(a.empty() || b.empty()) return {};
@@ -304,16 +345,7 @@ template <class M = mint> struct NTT {
             auto c = detail::crt_convolution(values(a),values(b),M::mod());
             return V(c.begin(),c.end());
         }
-        a.resize(n); b.resize(n);
-        if(a == b) {
-            V().swap(b);
-            transform(a);
-            for (M &x : a) x *= x;
-        } else {
-            transform(a); transform(b);
-            for (int i = 0; i < n; ++i) a[i] *= b[i];
-        }
-        transform(a, true);
+        cyclic_product(a,b,n);
         a.resize(len);
         return a;
     }

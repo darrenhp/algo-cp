@@ -38,7 +38,12 @@ int main() {
         std::vector<mint> a(1<<n), b = a;
         for (auto &x : a) x = gen();
         for (auto &x : b) x = gen();
-        assert(Sets<>::subset_compact(a,b) == Sets<>::subset(a,b));
+        std::vector<mint> ref(1<<n);
+        for (int s = 0; s < (1<<n); ++s) for (int t = s; ; t = (t-1)&s) {
+            ref[s] += a[t]*b[s^t];
+            if(!t) break;
+        }
+        assert(Sets<>::subset_compact(a,b) == ref);
         std::vector<unsigned> board(n);
         for (auto &v : board) v = gen()%(1<<n);
         std::vector<int> p(n), hits(n+1);

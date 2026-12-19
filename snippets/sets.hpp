@@ -304,45 +304,44 @@ template <class M = mint> struct Sets {
         for (auto &row : r) subset_zeta(row);
         return r;
     }
+    // Rank j lives at off[s]+j until multiplication. Afterwards that
+    // slot holds degree |s|+j, the only degrees needed by supersets.
     static V subset(const V &a, const V &b) {
-        if(a.size() != b.size()) throw std::invalid_argument("Sets: size mismatch");
-        int k = bits(a.size()), n = int(a.size());
-        auto x = ranked_zeta(a), y = ranked_zeta(b);
-        V r(n), z(n);
-        for (int j = 0; j <= k; ++j) {
-            std::fill(z.begin(),z.end(),M(0));
-            for (int l = 0; l <= j; ++l) for (int i = 0; i < n; ++i) z[i] += x[l][i]*y[j-l][i];
-            subset_mobius(z);
-            for (int i = 0; i < n; ++i) if(__builtin_popcount(i) == j) r[i] = z[i];
-        }
-        return r;
-    }
-    // Store only ranks 0..popcount(mask) in the two zeta tables.
-    static V subset_compact(const V &a, const V &b) {
         if(a.size() != b.size()) throw std::invalid_argument("Sets: size mismatch");
         int k = bits(a.size()), n = int(a.size());
         std::vector<std::size_t> off(n+1);
         for (int s = 0; s < n; ++s) off[s+1] = off[s]+1+__builtin_popcount(s);
-        V x(off[n]), y(off[n]), z(n), ans(n);
+        V x(off[n]), y(off[n]);
         for (int s = 0; s < n; ++s) {
             x[off[s+1]-1] = a[s];
             y[off[s+1]-1] = b[s];
         }
-        for (int h = 1; h < n; h *= 2) for (int s = 0; s < n; ++s) if(s&h) {
-            auto i = off[s], j = off[s-h];
-            for (; j < off[s-h+1]; ++i, ++j) x[i] += x[j], y[i] += y[j];
-        }
-        for (int d = 0; d <= k; ++d) {
-            for (int s = 0; s < n; ++s) {
-                int m = __builtin_popcount(s);
-                z[s] = 0;
-                for (int j = std::max(0,d-m); j <= std::min(d,m); ++j) z[s] += x[off[s]+j]*y[off[s]+d-j];
+        for (int h = 1; h < n; h *= 2) for (int l = 0; l < n; l += 2*h)
+            for (int s = l; s < l+h; ++s) {
+                auto i = off[s+h];
+                for (auto j = off[s]; j < off[s+1]; ++i, ++j) x[i] += x[j], y[i] += y[j];
             }
-            subset_mobius(z);
-            for (int s = 0; s < n; ++s) if(__builtin_popcount(s)==d) ans[s] = z[s];
+        for (int s = 0; s < n; ++s) {
+            int m = __builtin_popcount(s);
+            M *u = x.data()+off[s], *v = y.data()+off[s];
+            // Degree m+i reads only slots >= i, so overwrite in ascending order.
+            for (int i = 0; i <= std::min(m,k-m); ++i) {
+                M sum = 0;
+                for (int j = i; j <= m; ++j) sum += u[j]*v[m+i-j];
+                u[i] = sum;
+            }
         }
+        V().swap(y);
+        for (int h = 1; h < n; h *= 2) for (int l = 0; l < n; l += 2*h)
+            for (int s = l; s < l+h; ++s) {
+                int m = __builtin_popcount(s);
+                M *dst = x.data()+off[s+h], *src = x.data()+off[s]+1;
+                for (int i = 0; i < std::min(m,k-m); ++i) dst[i] -= src[i];
+            }
+        V ans(n); for (int s = 0; s < n; ++s) ans[s] = x[off[s]];
         return ans;
     }
+    static V subset_compact(const V &a, const V &b) { return subset(a,b); }
     // Split by highest bit: exp(a + t*b) = exp(a) * (1+t*b), t^2=0.
     static V exp(const V &a) {
         bits(a.size());
@@ -361,6 +360,7 @@ template <class M = mint> struct Sets {
         for (int h = 1; h < int(a.size()); h *= 2) {
             V b = subset(inv,V(a.begin()+h,a.begin()+2*h));
             r.insert(r.end(),b.begin(),b.end());
+            if(2*h == int(a.size())) break;
             V t = subset(inv,b); for (M x : t) inv.push_back(-x);
         }
         return r;

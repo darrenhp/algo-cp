@@ -13,7 +13,7 @@
 - [集合反演实验](https://darrenhp.github.io/cp_comb/#set-lab) 改变成员、目标和并交规则，对照逐位变换与暴力枚举。
 - [组合数变形](https://darrenhp.github.io/cp_comb/#transforms) 按求和式特征查询 34 条公式，包含广义二项式、上下标变换、差分、反演、单位根筛与模数条件。
 - [题单](https://darrenhp.github.io/cp_comb/#practice) 提供 71 道题，支持按平台和专题筛选。28 道题共 641 组已用 [Library Checker 官方数据本地验证](verify/)。
-- 算法库有 11 个专题、167 篇讲解和 32 个可独立使用的 C++17 头文件。
+- 算法库有 11 个专题、170 篇讲解和 32 个可独立使用的 C++17 头文件。
 
 ## 使用模板
 
@@ -58,7 +58,7 @@ int main() {
 | [paths](include/paths.hpp) | Paths，障碍格路径、边界走廊与 LGV |
 | [sequences](include/sequences.hpp) | Sequences，两类斯特林数、Bell 数、整数拆分、上下三角二项式变换 |
 | [sets](include/sets.hpp) | Sets、SetFPS，子集与超集反演、位运算卷积、不交子集卷积、集合幂级数求逆、指数、对数、复合与幂投影 |
-| [ntt](include/ntt.hpp) | NTT，原地变换、卷积与三模重构 |
+| [ntt](include/ntt.hpp) | NTT，原地变换、卷积、中间积与三模重构 |
 | [fps](include/fps.hpp) | FPS、Poly、ProductTree，原地运算、单点与多点求值、固定点集插值、微积分、逆、对数、指数、幂、开方、除法和平移 |
 | [lagrange](include/lagrange.hpp) | Lagrange，隐式树方程系数提取 |
 | [recurrence](include/recurrence.hpp) | Recurrence、LinearRecurrence，BM 推断、Kitamasa、Bostan–Mori 多次查询 |
@@ -131,7 +131,7 @@ int main() {
 ### 选用模板
 
 - 钦定计数还原恰好数用 Sequences 的 upper_inverse，反方向用 upper_transform。下三角变换用 binomial_transform 和 binomial_inverse。原 binomial 接口保留。
-- NTT 的单位根缓存按线程和模数保留，长度 L 的根表约占 4L 字节。FPS 的 mul_pre(b,n) 只保留乘积前 n 项。若算大集合时内存紧张，可用 Sets 的 subset_compact 替换 subset。
+- NTT 的单位根缓存按线程和模数保留，长度 L 的根表约占 4L 字节。FPS 的 mul_pre(b,n) 只保留乘积前 n 项。Sets 的 subset 默认使用紧凑表，subset_compact 保留为兼容入口。
 - Counting 的 ranges_auto 在素数模下按容量与目标估计代价。若两个维度都很大，先估算内存。合数模且缺口小时可以直接用 DP 的 ranges。
 - Coefficients 的 diagonal 逐格提取有理函数的有限对角线，good 处理 U=xφ(V)、V=yψ(U) 这一类二元系统。Structures 的 cluster 处理单个非空模式。
 
@@ -190,3 +190,12 @@ python3 -m http.server 8000 --directory dist
 ## 浏览器回归
 
 已安装 Playwright 及 Chromium 的环境中，启动上述本地服务后执行 `node tests/website.cjs`。如果 Playwright 是全局安装的，可用 `NODE_PATH=$(npm root -g) node tests/website.cjs`。也可以追加待测站点 URL。检查包含手机布局、题单筛选、公式检索、模板剪贴板、分配实验和反演实验的全部参数组合。
+
+## 复测幂级数与集合卷积
+
+用同一个 benchmarks/series.cpp 对不同版本的 include 目录编译。第一个参数 k 指定 2ᵏ 项，建议从 17 开始。每个操作在独立进程中先预热一次，输出随后五次计时的中位数和结果校验值。校验值用于快速发现差异，正确性另由 tests/series_paths.cpp 的逐项对拍检查。
+
+    c++ -O2 -DNDEBUG -std=c++17 -Iinclude benchmarks/series.cpp -o /tmp/comb-series
+    for op in mul exp sqrt sparse-exp sparse-sqrt subset set-exp set-log; do
+        /tmp/comb-series 17 "$op"
+    done

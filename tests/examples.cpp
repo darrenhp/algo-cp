@@ -199,4 +199,7 @@ int main(){
     assert((ModInt<13>::binomial_range(23,8,12)==std::vector<ModInt<13>>({6,10,1,0,0})));
     assert(([] { Poly f{0,0,3,1,0}; auto g=f; g>>=2; return f.ord()==2 && f.deg()==3 && g==Poly({3,1,0}) && (g<<2)==f; }()));
     assert(([] { LinearRecurrence<> r({0,1},{1,1}); return r.nth(10)==55 && r.nth(12)==144 && r.kitamasa(12)==144; }()));
+    assert((NTT<>::middle_product({2,1},{3,4,5,6})==std::vector<mint>({11,14,17})));
+    assert((Poly{0,1,0,mint(1)/6}.exp(5)[4]*mint::fac(4)==5));
+    assert(([] { Poly f(34,1); f[0]=0; auto g=f.exp(34); return g.log(34)==f; }()));
 }

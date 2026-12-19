@@ -12,7 +12,7 @@ for source in tests/*.cpp; do
     "$tmp/test"
     echo "$source passed"
 done
-for source in tests/review.cpp tests/interfaces.cpp tests/counting_models.cpp; do
+for source in tests/review.cpp tests/interfaces.cpp tests/counting_models.cpp tests/series_paths.cpp; do
     "${CXX:-c++}" -std=c++17 -DNDEBUG -O2 "$source" -o "$tmp/release"
     "$tmp/release"
 done
