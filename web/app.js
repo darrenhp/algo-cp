@@ -210,6 +210,7 @@ const choices = [
     "从旧版本继续修改",
     "数组单点修改复制一条路径。跨版本复制区间要处理两边的标记。若还需动态增删键，按排名查询，使用可持久化 Treap。",
     "persistent_segtree",
+    "persistent_dynamic_segtree",
     "persistent_affine",
     "persistent_treap",
     "weight_balanced_tree",
@@ -217,10 +218,11 @@ const choices = [
   ],
   [
     "更新很难直接合并",
-    "取模用最大值剪枝；整体平移后求 GCD 可改维护差分；二进制翻转时同时记录两种字符的摘要。",
+    "取模可用 max_right 跳过小值。区间加与 GCD 可用差分。翻转时同时维护两种字符的连续段，截断时追踪最大值组。",
     "range_mod",
     "range_add_gcd",
     "binary_runs",
+    "history_beats",
   ],
   [
     "重复执行同一转移",
@@ -270,6 +272,12 @@ const choices = [
     "sparse_table",
     "disjoint_sparse_table",
     "sqrt_tree",
+  ],
+  [
+    "静态区间的频次与权值和",
+    "归并树在每个覆盖节点二分。分数级联把根上的二分结果逐层传递，查询少一个对数因子。",
+    "merge_sort_tree",
+    "fractional_cascading",
   ],
   [
     "区间第 k 小",
@@ -589,11 +597,25 @@ function codePanel(x, mode) {
     ["sample", "模板示例"],
     ["source", fileName(x)],
   ];
+  if (x.deps.length) options.push(["expanded", "展开依赖"]);
   if (x.solutions) options.push(["solution", "实战题解"]);
   const solving = mode.startsWith("solution");
   const index = solving ? Number(mode.split("-")[1] || 0) : 0;
   const sol = solving ? x.solutions[index] : null;
-  const text = sol ? sol.body : mode === "source" ? x.code : x.example;
+  const own =
+    x.deps.map((id) => `#include "${id}.hpp"\n`).join("") +
+    x.own.map((i) => chunks[i]).join("");
+  const text = sol
+    ? sol.body
+    : mode === "source"
+      ? own
+      : mode === "expanded"
+        ? x.code
+        : x.example;
+  const links =
+    !sol && x.deps.length
+      ? `<p>复用 ${x.deps.map((id) => `<a href="#${id}">${byId.get(id).title}</a>`).join("、")}。复制完整模板和下载时自动展开。</p>`
+      : "";
   const selector =
     sol && x.solutions.length > 1
       ? `<div class="actions">${x.solutions.map((s, i) => `<button data-mode="solution-${i}" aria-pressed="${i === index}">${s.title.split(" · ")[0]}</button>`).join("")}</div>`
@@ -603,7 +625,7 @@ function codePanel(x, mode) {
     : "";
   $("#snippet").innerHTML =
     `<div class="tabs">${options.map(([key, name]) => `<button data-mode="${key}" class="${(solving ? "solution" : mode) === key ? "active" : ""}">${name}</button>`).join("")}</div>
-    ${details}<pre tabindex="0">${highlight(text)}</pre>
+    ${links}${details}<pre tabindex="0">${highlight(text)}</pre>
     ${
       sol
         ? `<div class="actions"><button class="primary" data-solution="${index}">复制完整题解</button><button data-cpp="${index}">下载 .cpp</button></div><small>展示调用代码，复制和下载时自动展开模板。${sol.officialCases ? `已通过 Library Checker 的 ${sol.officialCases} 组官方数据本地验证` : "使用自测数据本地验证"}，未提交在线评测。</small>`
@@ -1013,9 +1035,9 @@ function show(x) {
   ${["dynamic_kth", "dynamic_wavelet_matrix"].includes(x.id) ? `<p>同题对照 · P2617　<a href="#solution/dynamic_kth_p2617">离线整体二分</a>　<a href="#solution/dynamic_wavelet_matrix_p2617">在线小波矩阵</a></p>` : ""}
   ${["line_container", "li_chao", "rollback_li_chao"].includes(x.id) ? `<p>直线维护对照　<a href="#solution/line_container">只插入整线</a>　<a href="#solution/rollback_li_chao">限制横坐标</a>　<a href="#solution/rollback_li_chao_cf678f">允许删除</a></p>` : ""}
   ${apiPanel(x)}
-  <h2>思路与推导</h2><p>${x.idea}</p>
-  <h2>适用条件与边界</h2><p>${x.note}</p>
-  <h2>建模与实现</h2><p>${x.tip}</p>
+  <h2>思路与推导</h2><p>${esc(x.idea)}</p>
+  <h2>适用条件与边界</h2><p>${esc(x.note)}</p>
+  <h2>建模与实现</h2><p>${esc(x.tip)}</p>
 
   ${recipePanel(x)}
   ${experiment(x)}

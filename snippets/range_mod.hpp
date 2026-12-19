@@ -1,4 +1,6 @@
 #pragma once
+#include "segtree.hpp"
+#include "monoid.hpp"
 #include <algorithm>
 #include <cassert>
 #include <vector>
@@ -12,70 +14,26 @@ namespace cp {
 // assert(t.sum(0,3)==20);
 class RangeModulo {
     using I = long long;
-    struct Node {
-        I sum = 0, mx = 0;
-    };
-    int n;
-    std::vector<Node> t;
-    void pull(int p) {
-        auto a = t[p * 2], b = t[p * 2 + 1];
-        t[p] = {a.sum + b.sum, std::max(a.mx, b.mx)};
+    using M = ProductMonoid<SumMonoid<I>, MaxMonoid<I>>;
+    SegTree<M> t;
+    static M::S leaf(I x) {
+        assert(x >= 0);
+        return {x, x};
     }
-    void build(int p, int l, int r, const std::vector<I> &v) {
-        if (r - l == 1) {
-            assert(v[l] >= 0);
-            t[p] = {v[l], v[l]};
-            return;
-        }
-        int m = (l + r) / 2;
-        build(2 * p, l, m, v);
-        build(2 * p + 1, m, r, v);
-        pull(p);
-    }
-    void reduce(int p, int l, int r, int a, int b, I x) {
-        if (r <= a || b <= l || t[p].mx < x) return;
-        if (r - l == 1) {
-            I v = t[p].mx % x;
-            t[p] = {v, v};
-            return;
-        }
-        int m = (l + r) / 2;
-        reduce(2 * p, l, m, a, b, x);
-        reduce(2 * p + 1, m, r, a, b, x);
-        pull(p);
-    }
-    I query(int p, int l, int r, int a, int b) const {
-        if (r <= a || b <= l) return 0;
-        if (a <= l && r <= b) return t[p].sum;
-        int m = (l + r) / 2;
-        return query(2 * p, l, m, a, b) + query(2 * p + 1, m, r, a, b);
-    }
-
   public:
-    explicit RangeModulo(const std::vector<I> &v) : n(v.size()), t(4 * n) {
-        if (n) build(1, 0, n, v);
-    }
-    void set(int i, I x) {
-        assert(0 <= i && i < n && x >= 0);
-        int l = 0, r = n, p = 1;
-        while (r - l > 1) {
-            int m = (l + r) / 2;
-            if (i < m)
-                p *= 2, r = m;
-            else
-                p = p * 2 + 1, l = m;
-        }
-        t[p] = {x, x};
-        while (p >>= 1) pull(p);
-    }
+    explicit RangeModulo(const std::vector<I> &a) : t(make_segtree<M>(a, leaf)) {}
+    void set(int i, I x) { t.set(i, leaf(x)); }
     void mod(int l, int r, I x) {
-        assert(0 <= l && l <= r && r <= n && x > 0);
-        if (l < r) reduce(1, 0, n, l, r, x);
+        assert(x > 0);
+        if (t.prod(l, r).second < x) return;
+        while (l < r) {
+            l = t.max_right(l, [x](M::S s) { return s.second < x; });
+            if (l >= r) break;
+            set(l, t.get(l).first % x);
+            ++l;
+        }
     }
-    I sum(int l, int r) const {
-        assert(0 <= l && l <= r && r <= n);
-        return l == r ? 0 : query(1, 0, n, l, r);
-    }
+    I sum(int l, int r) const { return t.prod(l, r).first; }
 };
 
 } // namespace cp

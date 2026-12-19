@@ -26,6 +26,9 @@ def catalog():
         entry = x["api"]["entry"]
         if not entry.startswith("cp::") or entry not in x["example"]:
             raise ValueError(f"Use the qualified cp:: entry point in {path}")
+        # Flat sibling includes are expanded for the reader and single-file exports.
+        x["deps"] = re.findall(r'^#include "(\w+)\.hpp"$', x["code"], re.M)
+        x["code"] = re.sub(r'^#include "\w+\.hpp"\n', '', x["code"], flags=re.M)
         if '#include "' in x["code"] or "assert(" not in x["example"]:
             raise ValueError(path)
     if paths:
@@ -58,8 +61,16 @@ def split_sources(items):
     chunks = {}
     guards = {}
     pattern = re.compile(r"(^#include <[^>]+>\n|^#ifndef (?:CP_DS_\w+)\n.*?^#endif // CP_DS_\w+\n)", re.M | re.S)
+    dependencies = {name for x in items for name in x["deps"]}
     for x in items:
         keys = []
+        # Expanded headers can be included together even outside the repository.
+        if x["id"] in dependencies:
+            guard = "CP_DS_EXPORT_" + x["id"].upper()
+            pre, sep, body = x["code"].partition("namespace cp {")
+            if not sep:
+                raise ValueError(x["id"])
+            x["code"] = f"{pre}#if !defined({guard})\n#define {guard}\n{sep}{body}\n#endif\n"
         for part in filter(None, pattern.split(x["code"])):
             shared = part.startswith(("#include <", "#ifndef CP_DS_"))
             if part.startswith("#ifndef"):
@@ -70,7 +81,21 @@ def split_sources(items):
             key = part if shared else (x["id"], len(keys))
             keys.append(chunks.setdefault(key, (len(chunks), part))[0])
         x["parts"] = keys
-    return [part for _, part in chunks.values()]
+    parts = [part for _, part in chunks.values()]
+    sources = {x["id"]: x for x in items}
+    def expand(x, stack):
+        if x["id"] in stack:
+            raise ValueError(f"Cyclic snippet dependency: {stack + [x['id']]}")
+        for name in x["deps"]:
+            yield from expand(sources[name], stack + [x["id"]])
+        yield from x["parts"]
+
+    expanded = [list(dict.fromkeys(expand(x, []))) for x in items]
+    for x, keys in zip(items, expanded):
+        x["own"] = x["parts"]
+        x["parts"] = keys
+        x["code"] = bundle([x], parts)
+    return parts
 
 
 def bundle(templates, chunks):
@@ -136,11 +161,19 @@ int main() {
             code = bundle([sources[k] for k in recipe["headers"]], chunks)
             run(f"recipe_{i}", code + "\n" + recipe["body"])
         run("bundle", bundle(items, chunks) + "\nint main() {}")
-        for name in ("composition", "coverage", "extensions", "advanced", "advanced_composition", "sequence", "branches"):
+        for x in items:
+            (Path(tmp) / (x["id"] + ".hpp")).write_bytes(standalone(x))
+        run("expanded", "".join(f'#include "{x["id"]}.hpp"\n' for x in reversed(items))
+            + "int main() {}")
+        for name in ("composition", "coverage", "extensions", "advanced", "advanced_composition", "sequence", "branches", "beats_versions"):
             run(name, (ROOT / f"tests/{name}.cpp").read_text())
         programs = [s for x in items for s in x.get("solutions", [])]
         print(len(items), "templates,", len(RECIPES), "recipes,", len(programs), "solutions,",
               sum(len(s["cases"]) for s in programs), "I/O cases and random tests passed")
+
+
+def standalone(x):
+    return ("#pragma once\n" + x["code"]).encode()
 
 
 def check_archive(items):
@@ -148,7 +181,7 @@ def check_archive(items):
         if sorted(archive.namelist()) != sorted(x["path"] for x in items):
             raise ValueError("Stale template list in ZIP")
         for x in items:
-            if archive.read(x["path"]) != (ROOT / x["path"]).read_bytes():
+            if archive.read(x["path"]) != standalone(x):
                 raise ValueError(f"Stale template in ZIP: {x['path']}")
 
 
@@ -168,7 +201,7 @@ def build(items, chunks):
     (OUT / "index.html").write_text(html)
     with ZipFile(OUT / "cp-ds-snippets.zip", "w") as archive:
         for x in items:
-            archive.writestr(ZipInfo(x["path"]), (ROOT / x["path"]).read_bytes(), compress_type=ZIP_DEFLATED)
+            archive.writestr(ZipInfo(x["path"]), standalone(x), compress_type=ZIP_DEFLATED)
     print(len(items), "templates built")
 
 

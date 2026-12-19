@@ -1,4 +1,5 @@
 #pragma once
+#include "fenwick.hpp"
 #include <cassert>
 #include <map>
 #include <utility>
@@ -21,20 +22,15 @@ std::vector<int> range_distinct(const std::vector<T> &a,
         assert(0 <= l && l <= r && r <= n);
         at[r].push_back(i);
     }
-    std::vector<int> bit(n + 1), ans(qs.size());
+    Fenwick<int> bit(n);
+    std::vector<int> ans(qs.size());
     std::map<T, int> last;
-    auto add = [&](int i, int x) {
-        for (; i <= n; i += i & -i) bit[i] += x;
-    };
     for (int r = 1; r <= n; r++) {
         int &old = last[a[r - 1]];
-        if (old) add(old, -1);
+        if (old) bit.add(old - 1, -1);
         old = r;
-        add(r, 1);
-        for (int i : at[r]) {
-            ans[i] = last.size();
-            for (int j = qs[i].first; j; j -= j & -j) ans[i] -= bit[j];
-        }
+        bit.add(r - 1, 1);
+        for (int i : at[r]) ans[i] = bit.sum(qs[i].first, r);
     }
     return ans;
 }

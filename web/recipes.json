@@ -185,5 +185,21 @@
       "rollback_li_chao"
     ],
     "body": "int main() {\n    cp::TimeSegmentTree<int> time(3);\n    time.add(0,2,4); time.add(1,3,7);\n    cp::RollbackLiChao<true> hull({2});\n    time.run(hull,[](auto &t,int b){t.add_line(1,b);},\n        [](const auto &t,int i){assert(t.get(2)==(i==0?6:9));});\n    assert(!hull.get(2));\n}\n"
+  },
+  {
+    "title": "按位与、或与区间和",
+    "headers": [
+      "beats",
+      "actions"
+    ],
+    "body": "int main() {\n    using A=cp::BitwiseBeatsAction;\n    auto t=cp::make_beats<A>(std::vector<unsigned>{1,2,7});\n    t.apply(0,3,A::bit_and(3));\n    t.apply(1,3,A::bit_or(4));\n    assert(t.prod(0,3).sum==14);\n}\n"
+  },
+  {
+    "title": "稀疏坐标跨版本复制",
+    "headers": [
+      "persistent_dynamic_segtree",
+      "monoid"
+    ],
+    "body": "int main() {\n    cp::PersistentDynamicSegTree<cp::SumMonoid<int>> t(-100,100);\n    int a=t.set(0,-5,3), b=t.set(0,8,7);\n    int c=t.copy_range(a,b,0,10);\n    assert(t.prod(c,-5,9)==10 && t.get(a,8)==0);\n}\n"
   }
 ]

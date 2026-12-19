@@ -1,12 +1,12 @@
 # CP DS · 数据结构算法库
 
-[在线网站](https://darrenhp.github.io/cp_ds/) · [训练题单](https://darrenhp.github.io/cp_ds/#road) · [离线网站](docs/index.html) · [91 份 C++20 模板](snippets/) · [下载模板包](https://darrenhp.github.io/cp_ds/cp-ds-snippets.zip) · [分段路线](ROADMAP.md) · [随机对拍](tests/random.cpp)
+[在线网站](https://darrenhp.github.io/cp_ds/) · [训练题单](https://darrenhp.github.io/cp_ds/#road) · [离线网站](docs/index.html) · [94 份 C++20 模板](snippets/) · [下载模板包](https://darrenhp.github.io/cp_ds/cp-ds-snippets.zip) · [分段路线](ROADMAP.md) · [随机对拍](tests/random.cpp)
 
 下载仓库后用浏览器打开 `docs/index.html`，搜索、筛选、源码和交互示例均可离线使用。整包下载需保留同目录下的 ZIP。收藏、主题、已掌握模板与练习进度保存在当前浏览器。
 
 ## 从 2100 到 3000
 
-首页的「从题面选结构」按操作类型比较候选算法。点击线段树的叶子可以沿路径核对祖先区间和。训练题单按六档组织，收录 106 道去重后的相关练习与拓展题。CF 标签为建议学习难度，题目可能还需要额外建模。
+首页的「从题面选结构」按操作类型比较候选算法。点击线段树的叶子可以沿路径核对祖先区间和。训练题单按六档组织，收录 109 道去重后的相关练习与拓展题。CF 标签为建议学习难度，题目可能还需要额外建模。
 
 | 阶段 | 练习 | 复盘问题 |
 | --- | --- | --- |
@@ -175,7 +175,7 @@ int main() {
 
 ## 实战题解
 
-搜索「实战题解」可找到 35 个模板对应的 38 份完整程序。详情页可切换模板用法、源码和题解，查看自测输入输出，或下载已展开依赖的单文件 C++20 程序。也可直接搜索题号或模板名，例如 `CF1100F`、`lazy_segtree`、`LazySegTree`。
+搜索「实战题解」可找到 39 个模板对应的 43 份完整程序。详情页可切换模板用法、源码和题解，查看自测输入输出，或下载已展开依赖的单文件 C++20 程序。也可直接搜索题号或模板名，例如 `CF1100F`、`lazy_segtree`、`LazySegTree`。
 
 | 原题 | 建模与实现 |
 | --- | --- |
@@ -201,7 +201,7 @@ int main() {
 
 所有模板统一使用 `namespace cp`。旧代码迁移时，为原来的全局接口添加 `cp::` 前缀，将 `atcoder::segtree` 和 `atcoder::lazy_segtree` 分别换成 `cp::segtree` 和 `cp::lazy_segtree`。
 
-所有头文件平铺在 [snippets/](snippets/)，不依赖本地公共头。下载的头文件保留 `#pragma once`，网站复制的版本去掉这一行，便于直接贴到 main 前。点击「复制可运行示例」可以一起复制带断言的 main。
+所有头文件平铺在 [snippets/](snippets/)，专题模板可引用同目录的通用容器与规则。网站源码页默认展示本文件，点击「展开依赖」可查看完整代码。网页复制、单独下载以及 ZIP 中的每个头文件均自动展开依赖。下载的头文件保留 `#pragma once`，网站复制的版本去掉这一行，便于直接贴到 main 前。点击「复制可运行示例」可以一起复制带断言的 main。
 
 ```cpp
 #include "snippets/chairman.hpp"
@@ -222,7 +222,7 @@ python3 tools/build.py --bundle monoid segtree swag > combined.hpp
 python3 tools/build.py --bundle actions time_segment_tree rollback_lazy_segtree > offline.hpp
 ```
 
-VS Code 的 Compro Snippet from File 可直接指向解压后的目录。
+VS Code 的 Compro Snippet from File 可直接指向模板包解压后的目录。
 
 ```json
 {
@@ -231,9 +231,17 @@ VS Code 的 Compro Snippet from File 可直接指向解压后的目录。
 }
 ```
 
+## 复用线段树
+
+[区间加与 GCD](snippets/range_add_gcd.hpp) 把差分映射成一对值，交给 `SegTree<ProductMonoid<SumMonoid<long long>, GcdMonoid<long long>>>`。前缀和还原首项，后续差分的 GCD 与首项再取一次 GCD。区间加只需改两个边界。使用 `get(i)` 可直接还原单点。
+
+[区间取模](snippets/range_mod.hpp) 和 [静态 MEX](snippets/range_mex.hpp) 都用 `max_right`。前者找首个需要取模的数，后者在值域上找首个最近出现位置早于左端点的数。
+
+[历史最大值与截断](snippets/history_beats.hpp) 通过 `Beats<HistoryBeatsAction>` 共用懒线段树。上界等于严格次大值时必须下探，避免两组合并后沿用旧标记。[专项对拍](tests/beats_versions.cpp) 同时覆盖按位与或、分数级联和稀疏坐标上的跨版本复制。
+
 ## 构建与校验
 
-Python 3.9+，构建无需安装前端依赖。新增模板时在 `snippets/` 放置独立头文件，在 `web/catalog.json` 登记同名 id、讲解、题号和调用示例。同步更新头文件中的用法注释。构建时检查目录与清单一一对应。
+Python 3.9+，构建无需安装前端依赖。新增模板时在 `snippets/` 放置头文件，依赖请在文件顶部使用同目录的 `#include "segtree.hpp"` 写法，在 `web/catalog.json` 登记同名 id、讲解、题号和调用示例。同步更新头文件中的用法注释。构建时检查目录与清单一一对应。
 
 ```sh
 python3 tools/build.py
@@ -241,11 +249,11 @@ CXX=clang++ python3 tools/build.py --test
 CXX=g++ python3 tools/build.py --test
 ```
 
-测试会逐份编译运行网页示例，再将所有头文件放进同一翻译单元执行随机对拍。[扩展测试](tests/extensions.cpp) 还会单独检查终止状态、非交换聚合、双向二分、历史分支和重复元素。构建脚本还会展开实战题解的头文件，逐组比对 [76 组自测数据](examples/cases.json) 的标准输出。题解未提交在线评测。
+测试会逐份编译运行网页示例，再将所有头文件放进同一翻译单元执行随机对拍。[扩展测试](tests/extensions.cpp) 还会单独检查终止状态、非交换聚合、双向二分、历史分支和重复元素。构建脚本还会展开实战题解的头文件，逐组比对 [86 组自测数据](examples/cases.json) 的标准输出。题解未提交在线评测。
 
 [进阶测试](tests/advanced.cpp) 用朴素数组检查版本隔离和区间变换，通过穷举染色检查时间分治的叶子状态。新增组合题解时，在文件开头连续包含所需的 snippets 头文件，第一份决定题解所在文章。构建时会按顺序展开所有头文件，测试与网页复制共用相同的程序内容。
 
-[组合测试](tests/composition.cpp) 比较同一规则下不同容器的结果，并检查历史回滚及区间合并的回调。[补充对拍](tests/coverage.cpp) 覆盖带修莫队、李超树、矩形查询和历史版本等。每次构建测试还会运行 [23 个网页组合示例](web/recipes.json)，并编译全量合并结果。发布前 CI 在 GCC 和 Clang 下运行测试，核对 ZIP 内容和 HTML，并在 Chromium 中检查网页行为。
+[组合测试](tests/composition.cpp) 比较同一规则下不同容器的结果，并检查历史回滚及区间合并的回调。[补充对拍](tests/coverage.cpp) 覆盖带修莫队、李超树、矩形查询和历史版本等。每次构建测试还会运行 [25 个网页组合示例](web/recipes.json)，并编译全量合并结果。发布前 CI 在 GCC 和 Clang 下运行测试，核对 ZIP 内容和 HTML，并在 Chromium 中检查网页行为。
 
 [进阶组合对拍](tests/advanced_composition.cpp) 覆盖重复键的区间排序、超大值域的只读查询、矩形权值叠加、带权约束回退和动态最大独立集。[CF 750E 校验](tests/cf750e.py) 用枚举保留子序列的方法检查 3,130 个小字符串。
 
@@ -255,7 +263,7 @@ CXX=g++ python3 tools/build.py --test
 
 ### 复测 Library Checker 数据
 
-17 道题已在本地通过 348 组 [Library Checker 官方数据](https://github.com/yosupo06/library-checker-problems/tree/3fa0e478c1440b8cf2c0c119a49c3bca70b1cfb8/data_structure)。校验脚本从 [题解清单](examples/cases.json) 读取题名和组数，先核对输入与参考输出的哈希，再比对程序输出。区间众数允许并列，校验时检查最优频数及返回值在区间内的实际频数。可在仓库根目录用 Python、uv 和 C++ 编译器复测。
+21 道题已在本地通过 427 组 [Library Checker 官方数据](https://github.com/yosupo06/library-checker-problems/tree/3fa0e478c1440b8cf2c0c119a49c3bca70b1cfb8/data_structure)。校验脚本从 [题解清单](examples/cases.json) 读取题名和组数，先核对输入与参考输出的哈希，再比对程序输出。区间众数允许并列，校验时检查最优频数及返回值在区间内的实际频数。可在仓库根目录用 Python、uv 和 C++ 编译器复测。
 
 ```sh
 checker=$(mktemp -d)

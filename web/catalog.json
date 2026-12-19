@@ -119,7 +119,7 @@
     "origin": "hitonanode/cplib-cpp/segmenttree/acl_segtree.hpp",
     "desc": "单点赋值，区间聚合与首个失败位置。",
     "idea": "迭代查询维护左右两个累积量，右侧新块总是前插。二分先跳过满足条件的整块，再在第一个失败的块中向下走。",
-    "note": "prod 查 [l,r)。谓词在单位元上为真，扩展区间时只能从真变假。 也可使用 cp::SegTree<M>，规则见「幺半群与函数复合」。",
+    "note": "prod 查 [l,r)。谓词在单位元上为真，扩展区间时只能从真变假。 也可使用 cp::SegTree<M>，规则见「幺半群与函数复合」。 cp::make_segtree<M>(a) 逐项调用 M::leaf，也可传第二个参数自定义转换。",
     "tip": "寻找首个大于 x 的数时维护最大值，谓词取最大值不超过 x。若返回 n，整个后缀均合法。",
     "example": "cp::segtree<int,[](int a,int b){return (a>b?a:b);},[](){return -1;}> s(std::vector<int>{2,7,3});\ns.set(0,1);\nassert(s.max_right(0,[](int v){return v<=3;})==1);",
     "problem": "point_add_range_sum,cses/1143",
@@ -127,7 +127,8 @@
       "entry": "cp::segtree",
       "calls": [
         "set",
-        "max_right"
+        "max_right",
+        "make_segtree"
       ]
     }
   },
@@ -140,7 +141,7 @@
     "category": "segment",
     "origin": "CP DS",
     "desc": "一套懒标记同时表达加、乘、覆盖。",
-    "idea": "区间长度为 m，逐项执行 ax+b 后总和变成 aS+bm。旧标记 cx+d 后接新标记得到 acx+ad+b。每次下传都按时间顺序复合。",
+    "idea": "区间长度为 m，逐项执行 ax+b 后总和变成 aS+bm。旧标记 cx+d 后接新标记得到 acx+ad+b。每次下传都按时间顺序复合。 底层复用 LazySegTree<ModAffineSumAction<MOD>>。",
     "note": "apply(l,r,a,b) 作用于 [l,r)，默认模数 998244353，可通过模板参数指定其他模数。",
     "tip": "先加 3 再乘 2 得到 2x+6。用 a=0 表示覆盖，不能用零标记表示无操作。",
     "example": "cp::AffineSum<> s({1,2,3});\ns.apply(0,3,1,3);\ns.apply(1,3,2,0);\nassert(s.sum(0,2)==14);",
@@ -163,7 +164,7 @@
     "origin": "hitonanode/cplib-cpp/segmenttree/trees/range-chmin-chmax-add-range-sum.hpp",
     "desc": "区间取小、取大、加法及求和。",
     "idea": "设最大值 M 出现 c 次，严格次大值为 S。若 S 小于上限 x 且 x 小于 M，只有最大值组变化，和减少 (M−x)c。信息不足时标记失败并递归下传。",
-    "note": "使用 [l,r)，INF 要超过所有实际极值且为偏移预留空间。时间界为均摊。",
+    "note": "使用 [l,r)，INF 要超过所有实际极值且为偏移预留空间。时间界为均摊。 cp::make_beats<A>(a) 从原值建树。自定义作用要保证叶子永不失败，整段失败时先下传旧标记，再对子段重试。",
     "tip": "在 [9,9,6,1] 上压到 7 可直接减 4。压到 6 时两组会合并，只知道最大值次数无法更新下一层极值。",
     "example": "using B=cp::RangeChminChmaxAddRangeSum<long long,(1LL<<60)>;\nB::segtree s(std::vector<B::S>{B::Gen(9),B::Gen(6),B::Gen(1)});\ns.apply(0,3,B::Chmin(6));\ns.apply(0,2,B::Add(1));\nassert(s.prod(0,3).sum==15);",
     "problem": "range_chmin_chmax_add_range_sum,cf/438/D",
@@ -171,7 +172,10 @@
       "entry": "cp::RangeChminChmaxAddRangeSum",
       "calls": [
         "apply",
-        "prod"
+        "prod",
+        "make_beats",
+        "Beats",
+        "ClampAddAction"
       ]
     }
   },
@@ -747,7 +751,7 @@
     "category": "segment",
     "origin": "CP DS",
     "desc": "单点赋值后查询非空连续子段的最大和。",
-    "idea": "最优段要么在某一侧，要么跨过中点。跨界值由左侧最大后缀和右侧最大前缀相加得到。再保存总和，就能递推新前后缀。",
+    "idea": "最优段要么在某一侧，要么跨过中点。跨界值由左侧最大后缀和右侧最大前缀相加得到。再保存总和，就能递推新前后缀。 底层复用 SegTree<MaxSubarrayMonoid<>>。",
     "note": "best(l,r) 要求非空 [l,r)。答案允许为负，区间和需在 long long 内。",
     "tip": "全负序列能区分是否允许空段。若允许空段，最后对答案和 0 取最大即可。",
     "example": "cp::MaxSubarray s({-4,-1,2,3});\nassert(s.best(0,2)==-1);\ns.set(1,4);\nassert(s.best(0,4)==9);",
@@ -769,7 +773,7 @@
     "category": "segment",
     "origin": "CP DS",
     "desc": "区间加与覆盖，查询当前最大值和曾经的最大值。",
-    "idea": "把一串操作在第一次覆盖处分开。覆盖前任一瞬间的值都等于原值加某个前缀和，因此只记最大前缀增量。覆盖后的峰值无关原值，另存绝对峰值。",
+    "idea": "把一串操作在第一次覆盖处分开。覆盖前任一瞬间的值都等于原值加某个前缀和，因此只记最大前缀增量。覆盖后的峰值无关原值，另存绝对峰值。 底层复用 LazySegTree<HistoryMaxAction>。",
     "note": "非空 [l,r)，历史包括初值。所有中间值和标记增量须在 long long 内。",
     "tip": "先加 9、减 7、再覆盖为 0，当前值已丢掉第一次加法的峰值。下传时先用旧当前值刷新历史，再写最终值。",
     "example": "cp::HistoryMax h({1,-5});\nh.add(0,2,9);\nh.add(0,2,-7);\nh.assign(0,2,0);\nassert(h.history(1,2)==4 && h.max(0,2)==0);",
@@ -977,7 +981,7 @@
     "origin": "hitonanode/cplib-cpp/segmenttree/acl_lazysegtree.hpp",
     "desc": "自行定义区间信息和标记，支持区间修改、查询与双向二分。",
     "idea": "op 合并相邻段，e 返回空段。mapping(f,s) 把修改作用到整段摘要上，必须与合并相容。若只存和，区间加法无法得知要加多少次，所以示例把长度一起存入 S。",
-    "note": "prod 和 apply 用 [l,r)。composition(f,g) 先执行 g 再执行 f，id 返回恒等标记。二分谓词对 e() 成立且随扩展单调。 也可使用 cp::LazySegTree<A>，规则见「可复用懒标记规则」。",
+    "note": "prod 和 apply 用 [l,r)。composition(f,g) 先执行 g 再执行 f，id 返回恒等标记。二分谓词对 e() 成立且随扩展单调。 也可使用 cp::LazySegTree<A>，规则见「可复用懒标记规则」。 cp::make_lazy_segtree<M>(a) 逐项调用 M::leaf，也可传第二个参数自定义转换。",
     "tip": "用覆盖和加法测试顺序。先覆盖为 3 再加 2 得到 5，反过来得到 3。构造 n 个零值叶子时要传 n 个 {0,1}，直接传 n 会初始化为空段。",
     "example": "struct S { long long sum, len; };\nusing Tree = cp::lazy_segtree<S,\n    [](S a,S b){return S{a.sum+b.sum,a.len+b.len};},\n    [](){return S{0,0};}, long long,\n    [](long long d,S x){return S{x.sum+d*x.len,x.len};},\n    [](long long f,long long g){return f+g;},\n    [](){return 0LL;}>;\nTree t(std::vector<S>(4,{0,1}));\nt.apply(1,4,3);\nassert(t.prod(0,3).sum==6);\nassert(t.max_right(0,[](S x){return x.sum<=4;})==2);\nassert(t.min_left(4,[](S x){return x.sum<=4;})==3);",
     "problem": "luogu/P3372,range_affine_range_sum,at/practice2/practice2_l",
@@ -987,7 +991,8 @@
         "apply",
         "prod",
         "max_right",
-        "min_left"
+        "min_left",
+        "make_lazy_segtree"
       ]
     }
   },
@@ -1433,7 +1438,7 @@
     "category": "segment",
     "origin": "CP DS",
     "desc": "支持非负数的区间取模、单点赋值和区间和。",
-    "idea": "节点同时保存最大值与总和。若最大值小于模数，整段不变。否则向下访问。对发生变化的值 x，模数 m 不超过 x。若 m 不超过 x/2，余数小于 m。若 m 更大，余数为 x−m。两种情况都使值至少减半。",
+    "idea": "节点同时保存最大值与总和。若最大值小于模数，整段不变。否则用 SegTree::max_right 找到下一个值至少为模数的位置，取模并单点写回。对发生变化的值 x，模数 m 不超过 x。若 m 不超过 x/2，余数小于 m。若 m 更大，余数为 x−m。两种情况都使值至少减半。",
     "note": "区间 [l,r)，模数必须为正，值非负且总和不溢出。设 A 为初值和所有赋值的最大值，q 次操作总时间 O((n+q) log(A+2) log(n+1))。",
     "tip": "以二进制位数之和为势能，真正修改一个叶子至少消耗一单位势能。一次赋值最多补回 O(log(A+2)) 单位。不能仅凭总和与最大值打标记，例如 [6,4,0] 和 [6,2,2] 对 4 取模的和不同。",
     "example": "cp::RangeModulo t({9,4,12});\nt.mod(0,2,5);\nassert(t.sum(0,3)==20);\nt.set(2,1);\nassert(t.sum(0,3)==9);",
@@ -1456,7 +1461,7 @@
     "category": "segment",
     "origin": "CP DS",
     "desc": "区间翻转、整段赋值、计数与最长连续 0 或 1。",
-    "idea": "对两个字符分别记录最长前缀、后缀和内部连续段。跨中点的最优段只能由左后缀和右前缀组成。仅当左段全是目标字符时，前缀才能延伸到右段。",
+    "idea": "对两个字符分别记录最长前缀、后缀和内部连续段。跨中点的最优段只能由左后缀和右前缀组成。仅当左段全是目标字符时，前缀才能延伸到右段。 底层复用 LazySegTree<BinaryRunsAction>。",
     "note": "构造参数是二进制字符串。所有区间左闭右开，空段答案为 0。longest 默认查 1，第三个参数传 0 可查连续零。count 统计 1 的个数。",
     "tip": "把标记写成 0 和 1 各自的去向。覆盖为 0 是 [0,0]，翻转是 [1,0]。先覆盖再翻转得到 [1,1]，反序则得到 [0,0]。直接把新映射作用在旧映射的两个输出上即可。",
     "example": "cp::BinaryRuns t(\"00110\");\nt.flip(0,2);\nassert(t.longest(0,5)==4);\nt.assign(1,4,0);\nassert(t.count(0,5)==1 && t.longest(0,5,0)==4);",
@@ -1480,16 +1485,17 @@
     "category": "segment",
     "origin": "CP DS",
     "desc": "整段平移后，动态维护任意区间的最大公约数。",
-    "idea": "令 d[i]=a[i]−a[i−1]，并令 d[0]=a[0]。反复使用 gcd(x,y)=gcd(x,y−x)，可把 [l,r) 的答案改写成首项 a[l] 与 d[l+1..r) 的 GCD。差分树同时存和与 GCD，前缀和给出首项。",
+    "idea": "令 d[i]=a[i]−a[i−1]，并令 d[0]=a[0]。反复使用 gcd(x,y)=gcd(x,y−x)，可把 [l,r) 的答案改写成首项 a[l] 与 d[l+1..r) 的 GCD。差分树同时存和与 GCD，前缀和给出首项。 用 ProductMonoid 将 SumMonoid 与 GcdMonoid 配对，交给同一棵 SegTree。",
     "note": "区间加只改变 d[l] 与存在时的 d[r]。空区间与全零区间的 GCD 为 0。差分、求和及绝对值均须在 long long 范围内。",
     "tip": "不能给原数组的 GCD 直接加标记。[2,6] 与 [2,8] 原本的 GCD 都是 2，整体加 2 后分别为 4 和 2。内部差分却完全不变，因此只需更新边界。",
-    "example": "cp::RangeAddGCD t({6,9,15});\nt.add(1,3,3);\nassert(t.gcd(0,3)==6);",
+    "example": "cp::RangeAddGCD t({6,9,15});\nt.add(1,3,3);\nassert(t.gcd(0,3)==6);\nassert(t.get(1)==12);",
     "problem": "luogu/P10463,cf/1458/A",
     "api": {
       "entry": "cp::RangeAddGCD",
       "calls": [
         "add",
-        "gcd"
+        "gcd",
+        "get"
       ]
     }
   },
@@ -1692,7 +1698,7 @@
     "origin": "CP DS",
     "desc": "用一份作用规则驱动普通与可回滚懒线段树，涵盖区间加、乘、覆盖和二进制翻转。",
     "idea": "AffineSumAction 把覆盖 x 写为 0·v+x，加 x 写为 v+x。对区间和的常数项需要乘长度。FlipInversions 维护零、一和逆序对数，翻转后逆序对与顺序对互换。",
-    "note": "用 A::leaf(x) 创建单个元素。A::e() 表示空段，长度是零，不能用它初始化 n 个零。整数仿射不取模，保证中间值可表示。 ModAffineSumAction<Mod> 将和与长度对 Mod 取余，输入系数使用 [0,Mod)。三种规则均提供全零初值 initial(l,r)。 AddMinCountAction 同时维护最小值与其出现次数。IndexedAffineAction::leaf(i,x) 需要绝对下标，progression(l,first,step) 从 l 开始叠加等差数列。选择有符号整数类型，确保下标和与中间乘积也可表示。 AffineMinMaxAction 对负乘数交换最值。AssignAction<M> 用幺半群幂实现覆盖，映射 O(log n)，放入普通懒线段树后每次操作上界 O(log² n)。",
+    "note": "用 A::leaf(x) 创建单个元素。A::e() 表示空段，长度是零，不能用它初始化 n 个零。整数仿射不取模，保证中间值可表示。 ModAffineSumAction<Mod> 将和与长度对 Mod 取余，输入系数使用 [0,Mod)。三种规则均提供全零初值 initial(l,r)。 AddMinCountAction 同时维护最小值与其出现次数。IndexedAffineAction::leaf(i,x) 需要绝对下标，progression(l,first,step) 从 l 开始叠加等差数列。选择有符号整数类型，确保下标和与中间乘积也可表示。 AffineMinMaxAction 对负乘数交换最值。AssignAction<M> 用幺半群幂实现覆盖，映射 O(log n)，放入普通懒线段树后每次操作上界 O(log² n)。 BitwiseBeatsAction 用于 Beats，按位与、或只在所有被改位都一致时整段生效。",
     "tip": "composition(f,g) 对应先 g 后 f。把赋值和加法的顺序互换，结果通常不同。普通区间复合的 op 则按从左到右执行。",
     "example": "using A=cp::AffineSumAction<>;\nauto f=A::composition(A::add(2),A::assign(4));\nassert(A::mapping(f,A::leaf(1)).sum==6);\nusing B=cp::FlipInversions;\nassert(B::op(B::leaf(1),B::leaf(0)).inv==1);",
     "problem": "at/practice2/practice2_l,luogu/P3372",
@@ -1740,7 +1746,7 @@
     "category": "segment",
     "origin": "CP DS",
     "desc": "将一段全部设成同一个元素，按原顺序聚合任意幺半群，支持函数和矩阵。",
-    "idea": "有序映射记录每一段的左端点与单个元素。线段树仅在段首放整段积，其他位置为单位元。覆盖时切开两端、删除内部段首。查询时分别算两端残段的幺半群幂，再夹入完整中段。",
+    "idea": "有序映射记录每一段的左端点与单个元素。线段树仅在段首放整段积，其他位置为单位元。覆盖时切开两端、删除内部段首。查询时分别算两端残段的幺半群幂，再夹入完整中段。 底层复用 SegTree<M>。",
     "note": "构建 O(n)，空间 O(n)。每次覆盖最多新增两个段首，删除的段首可向初始或新增段收费。q 次操作总计 O((n+q) log(n+1))，单次覆盖可能删除 Θ(n) 个段首。查询不改变分段。",
     "tip": "左右端点落在同一段时只求一次幂。非交换时右侧累积要向前拼接。重复函数复合用二进制幂，不需要除以 a−1。",
     "example": "struct M {using S=int; static int op(int a,int b){return a+b;} static int e(){return 0;}};\ncp::RangeAssignProd<M> t({1,2,3});\nt.assign(0,2,4);\nassert(t.prod(0,3)==11);",
@@ -2094,6 +2100,80 @@
         "prod",
         "all_prod",
         "size"
+      ]
+    }
+  },
+  {
+    "id": "history_beats",
+    "title": "历史最大值与区间取 min",
+    "name": "HistoryBeats · HistoryBeatsAction",
+    "rating": 2800,
+    "cost": "均摊 O(log² n)",
+    "category": "segment",
+    "origin": "CP DS",
+    "desc": "区间加、上界截断，查询和、当前最大值与历史最大值。",
+    "idea": "用 Beats 维护严格次大值。上界介于最大和次大之间时，最大值组单独平移。两组各记累计增量 d 和最大前缀增量 p，追加新标记时令 p=max(p,d+p_new)，再累加 d。",
+    "note": "上界等于次大值时两组合并，必须下探。下传时用标记执行前的最大值辨认子节点所属组。历史包含初值，max 和 history 只查非空段。",
+    "tip": "[9,7,3] 先加 4 再截到 11，当前最大值是 11，第一项历史峰值为 13。查询第三项也要得到 7，故还需保留非最大值组的峰值。",
+    "example": "cp::HistoryBeats t({9,7,3});\nt.add(0,3,4); t.chmin(0,3,11);\nassert(t.max(0,3)==11 && t.history(0,1)==13);\nassert(t.history(2,3)==7 && t.sum(0,3)==29);",
+    "problem": "luogu/P6242",
+    "api": {
+      "entry": "cp::HistoryBeats",
+      "calls": [
+        "add",
+        "chmin",
+        "sum",
+        "max",
+        "history"
+      ]
+    }
+  },
+  {
+    "id": "persistent_dynamic_segtree",
+    "title": "动态开点可持久化线段树",
+    "name": "PersistentDynamicSegTree · Sparse persistent segment tree",
+    "rating": 2500,
+    "cost": "O(log U)",
+    "category": "version",
+    "origin": "CP DS",
+    "desc": "稀疏长整数坐标上，从任意旧版本改点或复制同坐标区间。",
+    "idea": "0 号节点表示整段单位元。单点写入只复制路径。跨版本覆盖时，整段命中就返回源节点，完全不交就保留目标节点，仅在边界处新建祖先。",
+    "note": "构造域为 [lo,hi)，初始版本号是 0。copy_range(dst,src,l,r) 生成新版本，传入源版本 0 可以清空一段。查询不分配节点，节点编号用 int。",
+    "tip": "区间聚合按从左到右的顺序执行。函数复合可用来检查左右子树顺序，单纯测和无法发现交换错误。",
+    "example": "struct M { using S=int; static int e(){return 0;} static int op(int a,int b){return a+b;} };\ncp::PersistentDynamicSegTree<M> t(-1000000000000LL,1000000000000LL);\nint a=t.set(0,-5,3), b=t.set(0,8,7);\nint c=t.copy_range(a,b,0,10);\nassert(t.prod(c,-5,9)==10 && t.get(a,8)==0);",
+    "problem": "point_set_range_composite_large_array",
+    "api": {
+      "entry": "cp::PersistentDynamicSegTree",
+      "calls": [
+        "set",
+        "get",
+        "prod",
+        "copy_range",
+        "versions",
+        "node_count"
+      ]
+    }
+  },
+  {
+    "id": "fractional_cascading",
+    "title": "分数级联归并树",
+    "name": "FractionalCascading · Range Frequency",
+    "rating": 2400,
+    "cost": "建 O(n log n) · 查 O(log n)",
+    "category": "segment",
+    "origin": "CP DS",
+    "desc": "静态区间内统计小于、不超过阈值的元素个数和权值和，或查询某个值的频次。",
+    "idea": "归并时记录有序前 k 项中来自左侧的数量 u。根上二分一次得到 k，向下直接传 u 和 k−u。每层只有两条边界路径继续分裂。",
+    "note": "less 与 leq 返回 {个数, 权值和}。未传权值时第二项为零，省去前缀和空间。传入权值时要求各段累加不溢出。",
+    "tip": "等值频次用 leq 减 less，不需要给阈值加一。若把每个元素自身设为权值，还能查区间内不超过阈值的数之和。",
+    "example": "cp::FractionalCascading<int> t({4,1,4},{2,5,7});\nauto [n,w]=t.leq(1,3,4);\nassert(n==2 && w==12 && t.count(0,3,4)==2);",
+    "problem": "static_range_frequency,static_range_sum_with_upper_bound",
+    "api": {
+      "entry": "cp::FractionalCascading",
+      "calls": [
+        "less",
+        "leq",
+        "count"
       ]
     }
   }

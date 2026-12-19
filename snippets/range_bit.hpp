@@ -1,4 +1,5 @@
 #pragma once
+#include "fenwick.hpp"
 #include <cassert>
 #include <vector>
 
@@ -13,23 +14,24 @@ namespace cp {
 // assert(t.sum(0,5)==10);
 template <class T> class RangeBIT {
     int n;
-    std::vector<T> d, w;
+    Fenwick<T> d, w;
     void change(int p, T x) {
-        for (int i = p + 1; i <= n; i += i & -i) d[i] += x, w[i] += p * x;
+        if (p == n) return;
+        d.add(p, x);
+        w.add(p, p * x);
     }
 
   public:
-    explicit RangeBIT(int n) : n(n), d(n + 1), w(n + 1) {}
+    explicit RangeBIT(int n) : n(n), d(n), w(n) {}
     void add(int l, int r, T x) {
         assert(0 <= l && l <= r && r <= n);
+        if (l == r) return;
         change(l, x);
         change(r, -x);
     }
     T sum(int r) const {
         assert(0 <= r && r <= n);
-        T s{};
-        for (int i = r; i; i -= i & -i) s += r * d[i] - w[i];
-        return s;
+        return r * d.sum(r) - w.sum(r);
     }
     T sum(int l, int r) const {
         assert(l <= r);

@@ -162,4 +162,16 @@ SOFTWARE.
 
 template <class M> using SegTree = segtree<typename M::S, M::op, M::e>;
 
+// 将原始输入映射到叶节点，可显式指定转换函数。
+template <class M, class Range, class Leaf>
+SegTree<M> make_segtree(const Range &a, Leaf leaf) {
+    std::vector<typename M::S> v;
+    v.reserve(a.size());
+    for (const auto &x : a) v.push_back(leaf(x));
+    return SegTree<M>(v);
+}
+template <class M, class Range> SegTree<M> make_segtree(const Range &a) {
+    return make_segtree<M>(a, M::leaf);
+}
+
 } // namespace cp

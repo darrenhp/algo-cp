@@ -1,4 +1,6 @@
 #pragma once
+#include "segtree.hpp"
+#include "monoid.hpp"
 #include <cassert>
 #include <numeric>
 #include <vector>
@@ -12,45 +14,33 @@ namespace cp {
 // assert(t.gcd(0,3)==6);
 class RangeAddGCD {
     using I = long long;
-    struct Node {
-        I sum = 0, g = 0;
-    };
+    using M = ProductMonoid<SumMonoid<I>, GcdMonoid<I>>;
     int n;
-    std::vector<Node> t;
-    static Node join(Node a, Node b) { return {a.sum + b.sum, std::gcd(a.g, b.g)}; }
-    void update(int i, I d) {
-        i += n;
-        I x = t[i].sum + d;
-        t[i] = {x, x};
-        while (i >>= 1) t[i] = join(t[i * 2], t[i * 2 + 1]);
-    }
-    Node prod(int l, int r) const {
-        Node s;
-        for (l += n, r += n; l < r; l >>= 1, r >>= 1) {
-            if (l & 1) s = join(s, t[l++]);
-            if (r & 1) s = join(s, t[--r]);
-        }
-        return s;
-    }
+    SegTree<M> t;
+    static M::S leaf(I x) { return {x, std::gcd(x, 0LL)}; }
+    void update(int i, I d) { t.set(i, leaf(t.get(i).first + d)); }
 
   public:
-    explicit RangeAddGCD(const std::vector<I> &a) : n(a.size()), t(2 * n) {
-        for (int i = 0; i < n; i++) {
-            I d = a[i] - (i ? a[i - 1] : 0);
-            t[n + i] = {d, d};
-        }
-        for (int i = n - 1; i > 0; --i) t[i] = join(t[2 * i], t[2 * i + 1]);
-    }
+    explicit RangeAddGCD(const std::vector<I> &a)
+        : n(a.size()), t(make_segtree<M>(a, [prev = 0LL](I x) mutable {
+              I delta = x - prev;
+              prev = x;
+              return leaf(delta);
+          })) {}
     void add(int l, int r, I d) {
         assert(0 <= l && l <= r && r <= n);
         if (l == r) return;
         update(l, d);
         if (r < n) update(r, -d);
     }
+    I get(int i) const {
+        assert(0 <= i && i < n);
+        return t.prod(0, i + 1).first;
+    }
     I gcd(int l, int r) const {
         assert(0 <= l && l <= r && r <= n);
         if (l == r) return 0;
-        return std::gcd(prod(0, l + 1).sum, prod(l + 1, r).g);
+        return std::gcd(get(l), t.prod(l + 1, r).second);
     }
 };
 

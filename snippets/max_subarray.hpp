@@ -1,4 +1,6 @@
 #pragma once
+#include "segtree.hpp"
+#include "monoid.hpp"
 #include <algorithm>
 #include <cassert>
 #include <vector>
@@ -13,42 +15,14 @@ namespace cp {
 // s.set(1,4);
 // assert(s.best(0,4)==9);
 class MaxSubarray {
-    using T = long long;
-    struct Node {
-        T sum = 0, pref = 0, suff = 0, best = 0;
-        bool empty = true;
-    };
-    static Node join(Node a, Node b) {
-        if (a.empty) return b;
-        if (b.empty) return a;
-        return {a.sum + b.sum, std::max(a.pref, a.sum + b.pref), std::max(b.suff, b.sum + a.suff),
-                std::max({a.best, b.best, a.suff + b.pref}), false};
-    }
-    int n;
-    std::vector<Node> t;
-
+    using M = MaxSubarrayMonoid<>;
+    SegTree<M> t;
   public:
-    explicit MaxSubarray(const std::vector<T> &a) : n(a.size()), t(n * 2) {
-        for (int i = 0; i < n; ++i) {
-            T x = a[i];
-            t[i + n] = {x, x, x, x, false};
-        }
-        for (int p = n - 1; p > 0; --p) t[p] = join(t[2 * p], t[2 * p + 1]);
-    }
-    void set(int i, T x) {
-        assert(0 <= i && i < n);
-        i += n;
-        t[i] = {x, x, x, x, false};
-        while (i >>= 1) t[i] = join(t[i * 2], t[i * 2 + 1]);
-    }
-    T best(int l, int r) const {
-        assert(0 <= l && l < r && r <= n);
-        Node a, b;
-        for (l += n, r += n; l < r; l >>= 1, r >>= 1) {
-            if (l & 1) a = join(a, t[l++]);
-            if (r & 1) b = join(t[--r], b);
-        }
-        return join(a, b).best;
+    explicit MaxSubarray(const std::vector<long long> &a) : t(make_segtree<M>(a)) {}
+    void set(int i, long long x) { t.set(i, M::leaf(x)); }
+    long long best(int l, int r) const {
+        assert(l < r);
+        return t.prod(l, r).best;
     }
 };
 

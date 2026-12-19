@@ -1,5 +1,7 @@
 #pragma once
+#include <algorithm>
 #include <cassert>
+#include <cstdint>
 #include <optional>
 #include <utility>
 
@@ -166,5 +168,43 @@ struct FlipInversions {
         return flip ? S{s.ones, s.zeros, s.zeros * s.ones - s.inv} : s;
     }
     static F composition(F f, F g) { return f != g; }
+};
+// 区间按位与、或，维护最值和总和。仅用于 Beats，不能交给普通 LazySegTree。
+struct BitwiseBeatsAction {
+    using U = std::uint32_t;
+    struct S {
+        U all, any, lo, hi;
+        std::uint64_t sum;
+        int len;
+        bool fail;
+    };
+    // keep 中的 1 表示保留原位，其余位由 ones 给出。
+    struct F { U keep, ones; };
+    static S e() { return {~U(0), 0, ~U(0), 0, 0, 0, false}; }
+    static S leaf(U x) { return {x, x, x, x, x, 1, false}; }
+    static S op(S x, S y) {
+        return {x.all & y.all, x.any | y.any, std::min(x.lo, y.lo), std::max(x.hi, y.hi),
+                x.sum + y.sum, x.len + y.len, false};
+    }
+    static F id() { return {~U(0), 0}; }
+    static F bit_and(U mask) { return {mask, 0}; }
+    static F bit_or(U mask) { return {~mask, mask}; }
+    static F composition(F f, F g) { return {g.keep & f.keep, (g.ones & f.keep) | f.ones}; }
+    static S mapping(F f, S x) {
+        if (!x.len) return x;
+        if ((x.any ^ x.all) & ~f.keep) {
+            x.fail = true;
+            return x;
+        }
+        auto apply = [f](U v) { return (v & f.keep) | f.ones; };
+        // 被改动的位在区间内一致，所有值发生相同的平移。
+        x.sum -= std::uint64_t(x.all & ~f.keep) * x.len;
+        x.sum += std::uint64_t(f.ones) * x.len;
+        x.all = apply(x.all);
+        x.any = apply(x.any);
+        x.lo = apply(x.lo);
+        x.hi = apply(x.hi);
+        return x;
+    }
 };
 } // namespace cp

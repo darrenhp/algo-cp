@@ -1,4 +1,6 @@
 #pragma once
+#include "segtree.hpp"
+#include "monoid.hpp"
 #include <algorithm>
 #include <cassert>
 #include <utility>
@@ -13,9 +15,9 @@ namespace cp {
 // assert((v==std::vector<int>{2,0,0}));
 inline std::vector<int> range_mex(const std::vector<int> &a,
                                   const std::vector<std::pair<int, int>> &qs) {
-    int n = a.size(), size = 1;
-    while (size <= n) size *= 2;
-    std::vector<int> t(2 * size, -1), ans(qs.size());
+    int n = a.size();
+    SegTree<MinMonoid<int>> t(std::vector<int>(n + 1, -1));
+    std::vector<int> ans(qs.size());
     std::vector<std::vector<int>> at(n + 1);
     for (int i = 0; i < int(qs.size()); i++) {
         auto [l, r] = qs[i];
@@ -23,18 +25,11 @@ inline std::vector<int> range_mex(const std::vector<int> &a,
         at[r].push_back(i);
     }
     for (int r = 0; r <= n; r++) {
-        if (r && 0 <= a[r - 1] && a[r - 1] <= n) {
-            int p = size + a[r - 1];
-            t[p] = r - 1;
-            while (p >>= 1) t[p] = std::min(t[2 * p], t[2 * p + 1]);
-        }
+        if (r && 0 <= a[r - 1] && a[r - 1] <= n) t.set(a[r - 1], r - 1);
         for (int i : at[r]) {
-            int p = 1;
-            while (p < size) {
-                p *= 2;
-                if (t[p] >= qs[i].first) ++p;
-            }
-            ans[i] = p - size;
+            // 所有值都在 [l,r) 出现过的最长值域前缀，其长度正好是 MEX。
+            int l = qs[i].first;
+            ans[i] = t.max_right(0, [l](int last) { return last >= l; });
         }
     }
     return ans;

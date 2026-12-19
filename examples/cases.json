@@ -585,5 +585,84 @@
       ]
     ],
     "officialCases": 33
+  },
+  "beats": {
+    "problem": "range_chmin_chmax_add_range_sum",
+    "title": "Library Checker · Range Chmin Chmax Add Range Sum",
+    "idea": "用 ClampAddAction 生成三种标记，区间和直接读取 sum。严格次极值决定是否需要继续下探。",
+    "cases": [
+      [
+        "3 4\n9 6 1\n0 0 3 6\n1 1 3 4\n2 0 2 -1\n3 0 3\n",
+        "14\n"
+      ],
+      [
+        "1 2\n2\n0 0 1 -3\n3 0 1\n",
+        "-3\n"
+      ]
+    ],
+    "officialCases": 33
+  },
+  "history_beats": {
+    "problem": "luogu/P6242",
+    "title": "洛谷 P6242 · 线段树 3",
+    "idea": "左端点减一即可转成半开区间。历史峰值包含初始值，即使当前值被截断也保留。",
+    "cases": [
+      [
+        "3 6\n9 7 3\n1 1 3 4\n2 1 3 11\n3 1 3\n4 1 3\n5 1 1\n5 3 3\n",
+        "29\n11\n13\n7\n"
+      ],
+      [
+        "1 3\n-2\n1 1 1 -7\n4 1 1\n5 1 1\n",
+        "-9\n-2\n"
+      ]
+    ]
+  },
+  "fractional_cascading": {
+    "problem": "static_range_frequency",
+    "title": "Library Checker · Static Range Frequency",
+    "idea": "分别沿归并秩查询严格小于及小于等于给定值的个数，作差得到频次。",
+    "cases": [
+      [
+        "3 2\n4 1 4\n0 3 4\n1 2 4\n",
+        "2\n0\n"
+      ],
+      [
+        "1 1\n0\n0 0 0\n",
+        "0\n"
+      ]
+    ],
+    "officialCases": 11
+  },
+  "fractional_cascading_sum": {
+    "problem": "static_range_sum_with_upper_bound",
+    "title": "Library Checker · Static Range Sum with Upper Bound",
+    "idea": "将原值同时作为键和权值，每个完整区间读一次前缀和。",
+    "cases": [
+      [
+        "3 2\n4 1 4\n0 3 4\n1 3 2\n",
+        "3 9\n1 1\n"
+      ],
+      [
+        "1 1\n9\n0 1 8\n",
+        "0 0\n"
+      ]
+    ],
+    "officialCases": 10
+  },
+  "persistent_dynamic_segtree": {
+    "problem": "point_set_range_composite_large_array",
+    "title": "Library Checker · Point Set Range Composite Large Array",
+    "idea": "空子树表示恒等映射。每次写入保存最新版本号，按原序复合区间内的仿射函数。题目只访问最新版本。",
+    "cases": [
+      [
+        "5 4\n1 0 5 7\n0 1 2 1\n0 3 3 4\n1 0 5 5\n",
+        "7\n37\n"
+      ],
+      [
+        "1000000000 2\n0 999999999 2 3\n1 999999999 1000000000 2\n",
+        "7\n"
+      ]
+    ],
+    "officialCases": 25
   }
 }

@@ -66,7 +66,7 @@ const { chromium } = require("playwright"),
       await page.waitForSelector(".paper");
       await page.locator("[data-mode=source]").click();
       assert(
-        (await page.locator("pre").innerText()).includes(
+        (await page.locator("#snippet pre").innerText()).includes(
           "RangeChminChmaxAddRangeSum",
         ),
       );
@@ -295,12 +295,24 @@ const { chromium } = require("playwright"),
     await page.waitForSelector("[data-pack]");
     await page.evaluate(() => {
       saved.clear();
-      for (const id of ["lazy_segtree", "rectangle_union", "beats"])
+      for (const id of [
+        "lazy_segtree",
+        "rectangle_union",
+        "beats",
+        "history_beats",
+        "range_add_gcd",
+        "range_mex",
+        "max_subarray",
+      ])
         saved.add(id);
       render();
     });
     await page.locator('[data-pack="copy"]').click();
     const pack = await page.evaluate(() => navigator.clipboard.readText());
+    assert.equal(pack.match(/struct segtree \{/g)?.length, 1);
+    assert.equal(pack.match(/struct ProductMonoid \{/g)?.length, 1);
+    assert.equal(pack.match(/class segtree_beats /g)?.length, 1);
+    assert(!pack.includes('#include "'));
     assert.equal(pack.match(/struct lazy_segtree \{/g)?.length, 1);
     assert.equal(pack.match(/#include <vector>/g)?.length, 1);
     assert(
@@ -313,6 +325,24 @@ const { chromium } = require("playwright"),
       !(await page.evaluate(() => navigator.clipboard.readText())).includes(
         "AreaOfUnionOfRectangles",
       ),
+    );
+    await page.evaluate(() => (location.hash = "range_add_gcd"));
+    await page.waitForSelector('[data-copy="range_add_gcd"]');
+    await page.locator("[data-mode=source]").click();
+    const own = await page.locator("#snippet pre").innerText();
+    assert(
+      own.includes('include "segtree.hpp"') &&
+        own.includes("ProductMonoid") &&
+        !own.includes("struct segtree {"),
+    );
+    await page.locator("[data-mode=expanded]").click();
+    await page.locator("[data-copy]").click();
+    const full = await page.evaluate(() => navigator.clipboard.readText());
+    assert.equal(full.match(/struct segtree \{/g)?.length, 1);
+    assert(!full.includes('#include "') && full.includes("class RangeAddGCD"));
+    assert.equal(
+      (await page.locator("#snippet pre").innerText()).trim(),
+      full.trim(),
     );
     assert.deepEqual(errors, []);
     console.log("UI passed");

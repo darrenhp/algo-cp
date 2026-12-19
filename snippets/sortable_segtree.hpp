@@ -1,4 +1,5 @@
 #pragma once
+#include "segtree.hpp"
 #include <cassert>
 #include <cstdint>
 #include <iterator>
@@ -27,7 +28,7 @@ template <class M, class Key = int> class SortableSegTree {
     int n;
     std::vector<Node> nodes;
     std::map<int, Run> runs;
-    std::vector<S> tree;
+    SegTree<M> tree;
     int size(int p) const { return p < 0 ? 0 : nodes[p].size; }
     S agg(int p, bool desc) const {
         if (p < 0) return M::e();
@@ -66,10 +67,6 @@ template <class M, class Key = int> class SortableSegTree {
         u.r = unite(u.r, y);
         return pull(a);
     }
-    void put(int i, S s) {
-        tree[i += n] = s;
-        while (i >>= 1) tree[i] = M::op(tree[2 * i], tree[2 * i + 1]);
-    }
     auto cut(int i) {
         auto b = runs.lower_bound(i);
         if (i == n || b->first == i) return b;
@@ -80,15 +77,15 @@ template <class M, class Key = int> class SortableSegTree {
         auto [x, y] = split(p, [k](int, int rank) { return rank < k; });
         if (rev) std::swap(x, y);
         p = x;
-        put(a->first, agg(x, rev));
-        put(i, agg(y, rev));
+        tree.set(a->first, agg(x, rev));
+        tree.set(i, agg(y, rev));
         return runs.emplace_hint(b, i, Run{y, rev});
     }
 
   public:
     SortableSegTree(const std::vector<Key> &keys, const std::vector<S> &values,
                     std::uint64_t seed = std::random_device{}())
-        : n(keys.size()), tree(2 * n, M::e()) {
+        : n(keys.size()), tree(values) {
         assert(keys.size() == values.size());
         std::mt19937_64 rng(seed);
         nodes.reserve(n);
@@ -96,10 +93,8 @@ template <class M, class Key = int> class SortableSegTree {
             const auto &v = values[i];
             nodes.push_back({keys[i], v, v, v, rng()});
             runs.emplace_hint(runs.end(), i, Run{i, false});
-            tree[n + i] = v;
         }
         runs.emplace_hint(runs.end(), n, Run{-1, false});
-        for (int i = n - 1; i > 0; i--) tree[i] = M::op(tree[2 * i], tree[2 * i + 1]);
     }
     void sort(int l, int r, bool desc = false) {
         assert(0 <= l && l <= r && r <= n);
@@ -108,11 +103,11 @@ template <class M, class Key = int> class SortableSegTree {
         int p = a->second.root;
         for (auto it = std::next(a); it != b;) {
             p = unite(p, it->second.root);
-            put(it->first, M::e());
+            tree.set(it->first, M::e());
             it = runs.erase(it);
         }
         a->second = {p, desc};
-        put(l, agg(p, desc));
+        tree.set(l, agg(p, desc));
     }
     void set(int i, Key key, S val) {
         assert(0 <= i && i < n);
@@ -121,7 +116,7 @@ template <class M, class Key = int> class SortableSegTree {
         auto &u = nodes[it->second.root];
         u.key = key;
         u.value = u.up = u.down = val;
-        put(i, val);
+        tree.set(i, val);
     }
     std::pair<Key, S> get(int i) const {
         assert(0 <= i && i < n);
@@ -146,12 +141,7 @@ template <class M, class Key = int> class SortableSegTree {
         if (l == r) return M::e();
         cut(l);
         cut(r);
-        S a = M::e(), b = M::e();
-        for (l += n, r += n; l < r; l >>= 1, r >>= 1) {
-            if (l & 1) a = M::op(a, tree[l++]);
-            if (r & 1) b = M::op(tree[--r], b);
-        }
-        return M::op(a, b);
+        return tree.prod(l, r);
     }
 };
 } // namespace cp

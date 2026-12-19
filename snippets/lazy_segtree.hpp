@@ -94,7 +94,7 @@ public:
         assert(0 <= p && p < _n);
         p += size;
         for (int i = log; i >= 1; i--) push(p >> i);
-        d[p] = mapping(f, d[p]);
+        all_apply(p, f);
         for (int i = 1; i <= log; i++) update(p >> i);
     }
     void apply(int l, int r, F f) {
@@ -230,5 +230,17 @@ SOFTWARE.
 template <class A>
 using LazySegTree = lazy_segtree<typename A::S, A::op, A::e, typename A::F, A::mapping,
                                  A::composition, A::id>;
+
+// 将原始输入映射到叶节点，可显式指定转换函数。
+template <class M, class Range, class Leaf>
+LazySegTree<M> make_lazy_segtree(const Range &a, Leaf leaf) {
+    std::vector<typename M::S> v;
+    v.reserve(a.size());
+    for (const auto &x : a) v.push_back(leaf(x));
+    return LazySegTree<M>(v);
+}
+template <class M, class Range> LazySegTree<M> make_lazy_segtree(const Range &a) {
+    return make_lazy_segtree<M>(a, M::leaf);
+}
 
 } // namespace cp
