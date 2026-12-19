@@ -172,6 +172,9 @@ template <typename Weight>
 std::vector<typename MinimumSpanningArborescence<Weight>::skew_heap::node>
     MinimumSpanningArborescence<Weight>::skew_heap::data = {};
 template <typename T> unsigned MinimumSpanningArborescence<T>::skew_heap::len = 0;
+namespace cp {
+using ::MinimumSpanningArborescence;
+} // namespace cp
 #endif
 
 /*

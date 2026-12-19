@@ -36,6 +36,9 @@ struct shortest_path {
     }
 
     shortest_path(int V = 0) : V(V), E(0), single_positive_weight(true), wmin(0), wmax(0) {}
+    void arc(int u, int v, T w = 1) { add_edge(u, v, w); }
+    void add(int u, int v, T w = 1) { add_bi_edge(u, v, w); }
+    void work(int s, int t = INVALID) { solve(s, t); }
     void add_edge(int s, int t, T w) {
         assert(0 <= s and s < V);
         assert(0 <= t and t < V);
@@ -338,6 +341,9 @@ struct shortest_path {
         return;
     }
 };
+namespace cp {
+template <class T = long long> using ShortestPath = ::shortest_path<T>;
+} // namespace cp
 #endif
 
 /*

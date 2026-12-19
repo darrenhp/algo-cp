@@ -15,6 +15,7 @@ struct DifferenceConstraints {
     std::vector<__int128> x;
     std::vector<int> cycle;
     explicit DifferenceConstraints(int n) : n(n) {}
+    int arc(int u, int v, long long w) { return add(u, v, w); }
     int add(int u, int v, long long w) {
         edges.push_back({u, v, w});
         return (int)edges.size() - 1;

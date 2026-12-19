@@ -33,6 +33,7 @@ struct lowlink {
         : V(V), E(0), k(0), to(V), is_articulation(V, 0), order(V, -1), lowlink_(V, -1),
           tecc_num(0), tvcc_num(0) {}
 
+    void add(int u, int v) { add_edge(u, v); }
     void add_edge(int v1, int v2) {
         assert(v1 >= 0 and v1 < V);
         assert(v2 >= 0 and v2 < V);
@@ -81,6 +82,7 @@ struct lowlink {
         }
     }
 
+    auto work() { return build(); }
     void build() {
         for (int v = 0; v < V; ++v) {
             if (order[v] < 0) dfs_lowlink(v);
@@ -155,6 +157,9 @@ struct lowlink {
         return ret;
     }
 };
+namespace cp {
+using Lowlink = ::lowlink;
+} // namespace cp
 #endif
 
 /*

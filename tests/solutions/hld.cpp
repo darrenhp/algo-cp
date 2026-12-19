@@ -10,8 +10,7 @@ int main() {
     for (auto &x : a) cin >> x;
     cp::TreeSum t(n);
     t.read_tree();
-    t.work();
-    for (int i = 0; i < n; i++) t.set(i, a[i]);
+    t.work(a);
     while (q--) {
         int op, u;
         cin >> op >> u;

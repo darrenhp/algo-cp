@@ -8,6 +8,7 @@ struct Dominator {
     int n;
     std::vector<std::vector<int>> g;
     explicit Dominator(int n) : n(n), g(n) {}
+    void arc(int u, int v) { add(u, v); }
     void add(int u, int v) { g[u].push_back(v); }
     // Lengauer-Tarjan. idom[root]=root, unreachable vertices get -1.
     std::vector<int> work(int root) const {

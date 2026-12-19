@@ -216,6 +216,7 @@ class GeneralWeightedMatching {
             for (int j = 0; j < n + 1; ++j) G[i][j] = E{i, j, 0};
         }
     }
+    void add(int u, int v, ll w) { add_edge(u, v, w); }
     void add_edge(int u, int v, ll w) {
         if (u == v || w <= 0) return;
         assert(w < INF / 2);
@@ -223,6 +224,7 @@ class GeneralWeightedMatching {
         G[u][v].w = std::max(G[u][v].w, w * 2);
         G[v][u].w = std::max(G[v][u].w, w * 2);
     }
+    auto work() { return run(); }
     std::vector<int> run() {
         while (augment()) {
         }

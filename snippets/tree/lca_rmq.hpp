@@ -1,3 +1,16 @@
+#ifndef CPG_TREE_INPUT
+#define CPG_TREE_INPUT
+#include <iostream>
+namespace cp::detail {
+template <class Tree> void read_tree(Tree &t, int n, std::istream &in, int base) {
+    for (int i = 1; i < n; ++i) {
+        int u, v;
+        if (!(in >> u >> v)) return;
+        t.add(u - base, v - base);
+    }
+}
+} // namespace cp::detail
+#endif
 #include <cassert>
 #ifndef CPG_EI_STRUCTURE_OTHERS_SPARSE_TABLE_HPP
 #define CPG_EI_STRUCTURE_OTHERS_SPARSE_TABLE_HPP
@@ -195,6 +208,10 @@ template <typename T = int> struct PMORMQLowestCommonAncestor : AdjGraph<T> {
     using AdjGraph<T>::g;
     using F = std::function<int(int, int)>;
 
+    void read_tree(std::istream &in = std::cin, int base = 1) {
+        detail::read_tree(*this, this->size(), in, base);
+    }
+    auto work(int root = 0) { return build(root); }
     void build(int root = 0) {
         ord.clear();
         dep.clear();

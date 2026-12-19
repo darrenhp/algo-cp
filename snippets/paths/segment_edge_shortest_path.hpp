@@ -45,6 +45,8 @@ template <typename T = long long> struct SegmentEdgeShortestPath {
     }
 
     std::vector<int> from_vs, to_vs;
+    void arc(int l, int r, int a, int b, T w) { add_edge(l, r, a, b, w); }
+    void work(int source) { solve_dijkstra(source); }
     void add_edge(int from_l, int from_r, int to_l, int to_r, T len) {
         from_vs.clear(), to_vs.clear();
         _add_dfs(1, from_l, from_r, 0, h, from_vs);
@@ -108,6 +110,9 @@ template <typename T = long long> struct SegmentEdgeShortestPath {
         std::copy(_d_tmp.begin() + h, _d_tmp.begin() + h + V, dist.begin());
     }
 };
+namespace cp {
+using ::SegmentEdgeShortestPath;
+} // namespace cp
 #endif
 
 /*

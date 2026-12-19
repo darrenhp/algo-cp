@@ -1,9 +1,21 @@
 #ifndef CPG_TREE_CENTROID_DECOMPOSITION_HPP
 #define CPG_TREE_CENTROID_DECOMPOSITION_HPP
 // hitonanode/cplib-cpp/tree/centroid_decomposition.hpp
+#ifndef CPG_TREE_INPUT
+#define CPG_TREE_INPUT
+#include <iostream>
+namespace cp::detail {
+template <class Tree> void read_tree(Tree &t, int n, std::istream &in, int base) {
+    for (int i = 1; i < n; ++i) {
+        int u, v;
+        if (!(in >> u >> v)) return;
+        t.add(u - base, v - base);
+    }
+}
+} // namespace cp::detail
+#endif
 #include <algorithm>
 #include <cassert>
-#include <iostream>
 #include <utility>
 #include <vector>
 
@@ -39,11 +51,7 @@ struct CentroidDecomposition {
     std::vector<int> parent;
     bool alive(int u) const { return is_alive[u]; }
     void read_tree(std::istream &in = std::cin, int base = 1) {
-        for (int i = 1; i < V; ++i) {
-            int u, v;
-            if (!(in >> u >> v)) return;
-            add(u - base, v - base);
-        }
+        cp::detail::read_tree(*this, V, in, base);
     }
     void add(int u, int v) { add_edge(u, v); }
     void reset(int n) { *this = CentroidDecomposition(n); }

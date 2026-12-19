@@ -35,7 +35,7 @@ concept PathValues = Resettable<T> && requires(T x, int u, int v, long long valu
 };
 static_assert(StaticTree<HLD> && StaticTree<TreeSum> && StaticTree<TreeDist> &&
               StaticTree<Centroid> && StaticTree<NearestMarked>);
-static_assert(PathValues<TreeSum> && PathValues<LinkCut>);
+static_assert(PathValues<TreeSum> && PathValues<LazyHLD<RangeAddSum>> && PathValues<LinkCut>);
 static_assert(Resettable<SCC> && Resettable<Graph> && Resettable<Dinic<>> &&
               Resettable<CostFlow<>>);
 static_assert(requires(SCC g) {

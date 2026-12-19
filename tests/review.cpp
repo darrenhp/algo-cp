@@ -1,3 +1,4 @@
+#include "snippets/tree/hld.hpp"
 #include "snippets/core/graph.hpp"
 #include "snippets/flow/max_closure.hpp"
 #include "snippets/flow/mincostflow_nonegativeloop.hpp"

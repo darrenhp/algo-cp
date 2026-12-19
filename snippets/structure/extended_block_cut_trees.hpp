@@ -120,6 +120,9 @@ struct extended_block_cut_trees {
         to[N + block].push_back(vertex);
     }
 };
+namespace cp {
+using BlockCutTree = ::extended_block_cut_trees;
+} // namespace cp
 #endif
 
 /*

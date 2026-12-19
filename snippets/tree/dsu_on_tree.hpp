@@ -1,5 +1,18 @@
 #ifndef CPG_DSU_ON_TREE
 #define CPG_DSU_ON_TREE
+#ifndef CPG_TREE_INPUT
+#define CPG_TREE_INPUT
+#include <iostream>
+namespace cp::detail {
+template <class Tree> void read_tree(Tree &t, int n, std::istream &in, int base) {
+    for (int i = 1; i < n; ++i) {
+        int u, v;
+        if (!(in >> u >> v)) return;
+        t.add(u - base, v - base);
+    }
+}
+} // namespace cp::detail
+#endif
 #include <cassert>
 #include <vector>
 namespace cp {
@@ -8,6 +21,9 @@ struct DSUOnTree {
     int n;
     std::vector<std::vector<int>> g;
     explicit DSUOnTree(int n) : n(n), g(n) {}
+    void read_tree(std::istream &in = std::cin, int base = 1) {
+        detail::read_tree(*this, n, in, base);
+    }
     void add(int u, int v) {
         g[u].push_back(v);
         g[v].push_back(u);

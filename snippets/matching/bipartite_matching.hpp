@@ -20,6 +20,7 @@ struct BipartiteMatching {
     BipartiteMatching() = default;
     BipartiteMatching(int V_) : V(V_), to(V_), match(V_, -1), used(V_), color(V_, -1) {}
 
+    void add(int u, int v) { add_edge(u, v); }
     void add_edge(int u, int v) {
         assert(u >= 0 and u < V and v >= 0 and v < V and u != v);
         to[u].push_back(v);
@@ -73,6 +74,7 @@ struct BipartiteMatching {
         return true;
     }
 
+    auto work() { return solve(); }
     int solve() {
         for (int i = 0; i < V; i++) {
             if (color[i] == -1 and !_color_bfs(i)) return -1;
@@ -99,6 +101,9 @@ struct BipartiteMatching {
         return os << '}';
     }
 };
+namespace cp {
+using ::BipartiteMatching;
+} // namespace cp
 #endif
 
 /*

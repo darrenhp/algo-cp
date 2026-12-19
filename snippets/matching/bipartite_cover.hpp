@@ -25,11 +25,14 @@ struct BipartiteFlow {
         : n(n), m(m), time_stamp(0), g(n), rg(m), match_l(n, -1), match_r(m, -1), used(n),
           alive(n, 1), matched(false) {}
 
+    void add(int u, int v) { add_edge(u, v); }
     void add_edge(int u, int v) {
+        matched = false;
         g[u].push_back(v);
         rg[v].emplace_back(u);
     }
 
+    auto work() { return max_matching(); }
     std::vector<std::pair<int, int>> max_matching() {
         matched = true;
         for (;;) {

@@ -26,11 +26,13 @@ struct TreeDecompositionWidth2 {
 
     explicit TreeDecompositionWidth2(int V) : g(V) {}
 
+    void add(int u, int v) { add_edge(u, v); }
     void add_edge(int a, int b) {
         g[a].emplace_back(b);
         g[b].emplace_back(a);
     }
 
+    auto work() { return build(); }
     std::vector<DecompNode> build() {
         const int N = (int)g.size();
 

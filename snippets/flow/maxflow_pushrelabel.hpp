@@ -36,6 +36,8 @@ struct mf_pushrelabel {
     mf_pushrelabel(int n) : _n(n), g(n) {
         static_assert(GlobalRelabelFreq >= 0, "Global relabel parameter must be nonnegative.");
     }
+    void reset(int n) { *this = mf_pushrelabel(n); }
+    int arc(int u, int v, Cap c) { return add_edge(u, v, c); }
     int add_edge(int from, int to, Cap cap) {
         assert(0 <= from and from < _n);
         assert(0 <= to and to < _n);
@@ -155,6 +157,9 @@ struct mf_pushrelabel {
         }
     }
 };
+namespace cp {
+template <class T = long long> using PushRelabel = ::mf_pushrelabel<T>;
+} // namespace cp
 #endif
 
 /*

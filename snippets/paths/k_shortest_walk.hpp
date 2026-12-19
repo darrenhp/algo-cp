@@ -21,6 +21,7 @@ struct KShortestWalk {
     std::vector<Edge> edges;
     std::vector<std::vector<int>> out, in;
     explicit KShortestWalk(int n) : n(n), out(n), in(n) {}
+    void arc(int u, int v, W w) { add(u, v, w); }
     void add(int u, int v, W w) {
         assert(0 <= w && w < INF);
         int i = edges.size();

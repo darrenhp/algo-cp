@@ -1,4 +1,3 @@
-#include <cassert>
 #ifndef CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP
 #define CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP
 // Adapted from ei1333/library/graph/graph-template.hpp (Unlicense)
@@ -48,6 +47,20 @@ template <typename T = int> struct AdjGraph {
 template <typename T = int> using Edges = std::vector<Edge<T>>;
 } // namespace cp
 #endif
+#ifndef CPG_TREE_INPUT
+#define CPG_TREE_INPUT
+#include <iostream>
+namespace cp::detail {
+template <class Tree> void read_tree(Tree &t, int n, std::istream &in, int base) {
+    for (int i = 1; i < n; ++i) {
+        int u, v;
+        if (!(in >> u >> v)) return;
+        t.add(u - base, v - base);
+    }
+}
+} // namespace cp::detail
+#endif
+#include <cassert>
 #ifndef CPG_EI_GRAPH_TREE_TREE_DIAMETER_HPP
 #define CPG_EI_GRAPH_TREE_TREE_DIAMETER_HPP
 // Adapted from ei1333/library/graph/tree/tree-diameter.hpp (Unlicense)
@@ -64,6 +77,10 @@ template <typename T = int> struct TreeDiameter : AdjGraph<T> {
     using AdjGraph<T>::g;
     std::vector<Edge<T>> path;
 
+    void read_tree(std::istream &in = std::cin, int base = 1) {
+        detail::read_tree(*this, this->size(), in, base);
+    }
+    auto work() { return build(); }
     T build() {
         path.clear();
         to.assign(g.size(), -1);

@@ -67,6 +67,9 @@ const { chromium } = require("playwright-core"),
     for (const x of items) {
       await p.evaluate((id) => (location.hash = id), x.id);
       await p.waitForSelector('[data-download="' + x.id + '"]');
+      assert(
+        (await p.locator(".api .sequence").innerText()).includes(x.api.entry),
+      );
       await p.click("#snippet [data-copy]");
       assert(
         (await p.evaluate(() => window.copied)) ===

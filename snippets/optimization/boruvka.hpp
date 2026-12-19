@@ -1,4 +1,3 @@
-#include <cassert>
 #ifndef CPG_EI_STRUCTURE_UNION_FIND_UNION_FIND_HPP
 #define CPG_EI_STRUCTURE_UNION_FIND_UNION_FIND_HPP
 // Adapted from ei1333/library/structure/union-find/union-find.hpp (Unlicense)
@@ -46,6 +45,7 @@ struct UnionFind {
 };
 } // namespace cp
 #endif
+#include <cassert>
 #ifndef CPG_EI_GRAPH_MST_BORUVKA_HPP
 #define CPG_EI_GRAPH_MST_BORUVKA_HPP
 // Adapted from ei1333/library/graph/mst/boruvka.hpp (Unlicense)
@@ -71,6 +71,7 @@ template <typename T> struct Boruvka {
 
     inline int find(int k) { return uf.find(k); }
 
+    template <typename F> T work(const F &update) { return build(update); }
     template <typename F> T build(const F &update) {
         T ret = T();
         while (uf.size(0) < (int)V) {

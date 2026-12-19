@@ -34,6 +34,9 @@ template <class S> struct PotentializedUnionFind {
     int count(int x) { return sz[find(x)]; }
     bool same(int s, int t) { return find(s) == find(t); }
 };
+namespace cp {
+using ::PotentializedUnionFind;
+} // namespace cp
 #endif
 
 /*

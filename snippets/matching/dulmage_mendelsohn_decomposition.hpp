@@ -23,6 +23,7 @@ struct BipartiteMatching {
     BipartiteMatching() = default;
     BipartiteMatching(int V_) : V(V_), to(V_), match(V_, -1), used(V_), color(V_, -1) {}
 
+    void add(int u, int v) { add_edge(u, v); }
     void add_edge(int u, int v) {
         assert(u >= 0 and u < V and v >= 0 and v < V and u != v);
         to[u].push_back(v);
@@ -76,6 +77,7 @@ struct BipartiteMatching {
         return true;
     }
 
+    auto work() { return solve(); }
     int solve() {
         for (int i = 0; i < V; i++) {
             if (color[i] == -1 and !_color_bfs(i)) return -1;
@@ -102,7 +104,34 @@ struct BipartiteMatching {
         return os << '}';
     }
 };
+namespace cp {
+using ::BipartiteMatching;
+} // namespace cp
 #endif
+
+/*
+MIT License
+
+Copyright (c) 2019 Ryotaro Sato
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
 
 #ifndef CPG_GRAPH_STRONGLY_CONNECTED_COMPONENTS_HPP
 #define CPG_GRAPH_STRONGLY_CONNECTED_COMPONENTS_HPP
@@ -227,6 +256,8 @@ struct SATSolver : DirectedGraphSCC {
     std::vector<int> solution;
     SATSolver(int nb_variables = 0)
         : DirectedGraphSCC(nb_variables * 2), nb_sat_vars(nb_variables), solution(nb_sat_vars) {}
+    void clause(int x, bool a, int y, bool b) { add_x_or_y_constraint(a, x, b, y); }
+    bool work() { return run(); }
     void add_x_or_y_constraint(bool is_x_true, int x, bool is_y_true, int y) {
         assert(x >= 0 and x < nb_sat_vars);
         assert(y >= 0 and y < nb_sat_vars);
@@ -251,6 +282,8 @@ using SCC = ::DirectedGraphSCC;
 using TwoSat = ::SATSolver;
 } // namespace cp
 #endif
+
+
 
 #include <cassert>
 #include <utility>
@@ -341,28 +374,7 @@ dulmage_mendelsohn(int L, int R, const std::vector<std::pair<int, int>> &edges) 
 
     return groups;
 }
+namespace cp {
+using ::dulmage_mendelsohn;
+} // namespace cp
 #endif
-
-/*
-MIT License
-
-Copyright (c) 2019 Ryotaro Sato
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/

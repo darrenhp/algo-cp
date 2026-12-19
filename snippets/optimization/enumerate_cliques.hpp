@@ -27,6 +27,8 @@ struct enumerate_cliques {
 
     enumerate_cliques(int n_) : to(n_) {}
 
+    void add(int u, int v) { add_bi_edge(u, v); }
+    template <class F> void work(F op) { run(op); }
     void add_bi_edge(int u, int v) {
         assert(0 <= u and u < n());
         assert(0 <= v and v < n());
@@ -113,6 +115,9 @@ struct enumerate_cliques {
         }
     }
 };
+namespace cp {
+using Cliques = ::enumerate_cliques;
+} // namespace cp
 #endif
 
 /*

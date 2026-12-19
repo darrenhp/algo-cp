@@ -1,0 +1,242 @@
+#ifndef CPG_COMBINATORIAL_OPT_MATROID_INTERSECTION_HPP
+#define CPG_COMBINATORIAL_OPT_MATROID_INTERSECTION_HPP
+// hitonanode/cplib-cpp/combinatorial_opt/matroid_intersection.hpp
+#include "../paths/shortest_path.hpp"
+
+#include <cassert>
+#include <vector>
+
+// Find minimum weight augmenting path of matroid intersection.
+// m1, m2: matroids
+// I: independent set (will be updated if augmenting path is found)
+//
+// Return `true` iff augmenting path is found.
+// Complexity: O(Cn + n^2) (C: circuit query)
+template <class Matroid1, class Matroid2, class T = int>
+bool matroid_intersection_augment(Matroid1 &m1, Matroid2 &m2, std::vector<bool> &I,
+                                  const std::vector<T> &weights = {}) {
+    const int n = m1.size();
+    assert(m2.size() == n);
+    assert((int)I.size() == n);
+
+    auto weight = [&](int e) { return weights.empty() ? T() : weights.at(e) * (n + 1); };
+
+    const int gs = n, gt = n + 1;
+    shortest_path<T> sssp(n + 2);
+    m1.set(I);
+    m2.set(I);
+    for (int e = 0; e < n; ++e) {
+        if (I.at(e)) continue;
+        auto c1 = m1.circuit(e), c2 = m2.circuit(e);
+        if (c1.empty()) sssp.add_edge(e, gt, T());
+        for (int f : c1) {
+            if (f != e) sssp.add_edge(e, f, -weight(f) + T(1));
+        }
+        if (c2.empty()) sssp.add_edge(gs, e, weight(e) + T(1));
+        for (int f : c2) {
+            if (f != e) sssp.add_edge(f, e, weight(e) + T(1));
+        }
+    }
+    sssp.solve(gs, gt);
+
+    if (auto aug_path = sssp.retrieve_path(gt); aug_path.empty()) {
+        return false;
+    } else {
+        for (auto e : aug_path) {
+            if (e != gs and e != gt) I.at(e) = !I.at(e);
+        }
+        return true;
+    }
+}
+
+// Minimum weight matroid intersection solver
+// Algorithm based on http://dopal.cs.uec.ac.jp/okamotoy/lect/2015/matroid/
+// Complexity: O(Cn^2 + n^3) (C : circuit query, non-weighted)
+template <class Matroid1, class Matroid2, class T = int>
+std::vector<bool> MatroidIntersection(Matroid1 matroid1, Matroid2 matroid2,
+                                      std::vector<T> weights = {}) {
+    const int n = matroid1.size();
+    assert(matroid2.size() == n);
+    assert(weights.empty() or (int) weights.size() == n);
+
+    std::vector<bool> I(n);
+
+    if (weights.empty()) {
+        matroid1.set(I);
+        matroid2.set(I);
+        for (int e = 0; e < n; ++e) {
+            if (matroid1.circuit(e).empty() and matroid2.circuit(e).empty()) {
+                I.at(e) = true;
+                matroid1.set(I);
+                matroid2.set(I);
+            }
+        }
+    }
+
+    while (matroid_intersection_augment(matroid1, matroid2, I, weights)) {
+    }
+    return I;
+}
+#endif
+#ifndef CPG_COMBINATORIAL_OPT_MATROIDS_GRAPHIC_MATROID_HPP
+#define CPG_COMBINATORIAL_OPT_MATROIDS_GRAPHIC_MATROID_HPP
+// hitonanode/cplib-cpp/combinatorial_opt/matroids/graphic_matroid.hpp
+#include <cassert>
+#include <utility>
+#include <vector>
+
+// GraphicMatroid: subgraph of undirected graphs, without loops
+class GraphicMatroid {
+    using Vertex = int;
+    using Element = int;
+    int M;
+    int V; // # of vertices of graph
+    std::vector<std::vector<std::pair<Vertex, Element>>> to;
+    std::vector<std::pair<Vertex, Vertex>> edges;
+    std::vector<Element> backtrack;
+    std::vector<Vertex> vprev;
+    std::vector<int> depth, root;
+
+  public:
+    GraphicMatroid(int V, const std::vector<std::pair<Vertex, Vertex>> &edges_)
+        : M(edges_.size()), V(V), to(V), edges(edges_) {
+        for (int e = 0; e < int(edges_.size()); e++) {
+            int u = edges_[e].first, v = edges_[e].second;
+            assert(0 <= u and u < V);
+            assert(0 <= v and v < V);
+            if (u != v) {
+                to[u].emplace_back(v, e);
+                to[v].emplace_back(u, e);
+            }
+        }
+    }
+    int size() const { return M; }
+
+    std::vector<Vertex> que;
+    template <class State> void set(State I) {
+        assert(int(I.size()) == M);
+        backtrack.assign(V, -1);
+        vprev.assign(V, -1);
+        depth.assign(V, -1);
+        root.assign(V, -1);
+        que.resize(V);
+        int qb = 0, qe = 0;
+        for (Vertex i = 0; i < V; i++) {
+            if (backtrack[i] >= 0) continue;
+            que[qb = 0] = i, qe = 1, depth[i] = 0;
+            while (qb < qe) {
+                Vertex now = que[qb++];
+                root[now] = i;
+                for (auto nxt : to[now]) {
+                    if (depth[nxt.first] < 0 and I[nxt.second]) {
+                        backtrack[nxt.first] = nxt.second;
+                        vprev[nxt.first] = now;
+                        depth[nxt.first] = depth[now] + 1;
+                        que[qe++] = nxt.first;
+                    }
+                }
+            }
+        }
+    }
+
+    std::vector<Element> circuit(const Element e) const {
+        assert(0 <= e and e < M);
+        Vertex s = edges[e].first, t = edges[e].second;
+        if (root[s] != root[t]) return {};
+        std::vector<Element> ret{e};
+        auto step = [&](Vertex &i) { ret.push_back(backtrack[i]), i = vprev[i]; };
+        int ddepth = depth[s] - depth[t];
+        for (; ddepth > 0; --ddepth) step(s);
+        for (; ddepth < 0; ++ddepth) step(t);
+        while (s != t) step(s), step(t);
+        return ret;
+    }
+};
+#endif
+#ifndef CPG_COMBINATORIAL_OPT_MATROIDS_PARTITION_MATROID_HPP
+#define CPG_COMBINATORIAL_OPT_MATROIDS_PARTITION_MATROID_HPP
+// hitonanode/cplib-cpp/combinatorial_opt/matroids/partition_matroid.hpp
+#include <cassert>
+#include <vector>
+
+// Partition matroid (partitional matroid) : direct sum of uniform matroids
+class PartitionMatroid {
+    using Element = int;
+    int M;
+    std::vector<std::vector<Element>> parts;
+    std::vector<int> belong, R;
+    std::vector<int> cnt;
+    std::vector<std::vector<Element>> circuits;
+
+  public:
+    // parts: partition of [0, 1, ..., M - 1]
+    // R: only R[i] elements from parts[i] can be chosen for each i.
+    PartitionMatroid(int M, const std::vector<std::vector<int>> &parts_, const std::vector<int> &R_)
+        : M(M), parts(parts_), belong(M, -1), R(R_) {
+        assert(parts.size() == R.size());
+        for (int i = 0; i < int(parts.size()); i++) {
+            for (Element e : parts[i]) belong[e] = i;
+        }
+        for (Element e = 0; e < M; e++) {
+            // assert(belong[e] != -1);
+            if (belong[e] == -1) {
+                belong[e] = parts.size();
+                parts.push_back({e});
+                R.push_back(1);
+            }
+        }
+    }
+    int size() const { return M; }
+
+    template <class State> void set(const State &I) {
+        cnt = R;
+        for (int e = 0; e < M; e++) {
+            if (I[e]) cnt[belong[e]]--;
+        }
+        circuits.assign(cnt.size(), {});
+        for (int e = 0; e < M; e++) {
+            if (I[e] and cnt[belong[e]] == 0) circuits[belong[e]].push_back(e);
+        }
+    }
+
+    std::vector<Element> circuit(const Element e) const {
+        assert(0 <= e and e < M);
+        int p = belong[e];
+        if (cnt[p] == 0) {
+            auto ret = circuits[p];
+            ret.push_back(e);
+            return ret;
+        }
+        return {};
+    }
+};
+namespace cp {
+using ::GraphicMatroid;
+using ::MatroidIntersection;
+using ::PartitionMatroid;
+} // namespace cp
+#endif
+
+/*
+MIT License
+
+Copyright (c) 2019 Ryotaro Sato
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/

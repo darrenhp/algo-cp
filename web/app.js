@@ -261,6 +261,8 @@ function render() {
           x.idea,
           x.note,
           x.example,
+          x.api.inputs,
+          x.api.outputs,
           x.problem,
           x.problem.replaceAll("/", ""),
           groups[x.category],
@@ -351,6 +353,17 @@ function codePanel(x, mode) {
 function mastery(x) {
   return `<button data-master aria-pressed="${done.has(x.id)}">${done.has(x.id) ? "✓ 已掌握" : "标记为已掌握"}</button>`;
 }
+function apiPanel(x) {
+  const { entry, calls, inputs, outputs } = x.api;
+  const source = x.path.replace("snippets/", "include/cp/");
+  const sequence = [entry, ...calls]
+    .map((name) => `<code>${esc(name)}</code>`)
+    .join(" → ");
+  return `<div class="api">
+    <div class="row"><strong>调用示例</strong><a target="_blank" rel="noopener" href="https://github.com/darrenhp/cp_graph/blob/main/${source}">模块源码 ↗</a></div>
+    <div class="sequence">${sequence}</div>
+    <dl><dt>输入</dt><dd>${esc(inputs)}</dd><dt>结果</dt><dd>${esc(outputs)}</dd></dl></div>`;
+}
 function show(x) {
   const section = catalog.filter((v) => v.category === x.category);
   const index = section.indexOf(x);
@@ -369,6 +382,7 @@ function show(x) {
   <div class="meta">${badge(x)} <span>${x.cost}</span> <a class="file" target="_blank" rel="noopener" href="https://github.com/darrenhp/cp_graph/blob/main/${x.path}">${fileName(x)} ↗</a></div>
   <div class="actions">${mastery(x)}<button data-scroll="practice">相关练习 ↓</button><button data-scroll="snippet">代码示例 ↓</button><a href="https://oi-wiki.org/graph/" target="_blank" rel="noopener">OI Wiki ↗</a></div>
   <p class="note">${x.desc}</p>
+  ${apiPanel(x)}
   <h2>思路与推导</h2><p>${x.idea}</p>
   <h2>适用条件与边界</h2><p>${x.note}</p>
   <h2>建模与实现</h2><p>${x.tip}</p>

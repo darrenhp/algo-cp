@@ -1,7 +1,19 @@
 #ifndef CPG_REROOT
 #define CPG_REROOT
-#include <cassert>
+#ifndef CPG_TREE_INPUT
+#define CPG_TREE_INPUT
 #include <iostream>
+namespace cp::detail {
+template <class Tree> void read_tree(Tree &t, int n, std::istream &in, int base) {
+    for (int i = 1; i < n; ++i) {
+        int u, v;
+        if (!(in >> u >> v)) return;
+        t.add(u - base, v - base);
+    }
+}
+} // namespace cp::detail
+#endif
+#include <cassert>
 #include <utility>
 #include <vector>
 namespace cp {
@@ -16,11 +28,7 @@ struct Reroot {
     explicit Reroot(int n) : n(n), g(n) {}
     void reset(int vertices) { *this = Reroot(vertices); }
     void read_tree(std::istream &in = std::cin, int base = 1) {
-        for (int i = 1; i < n; ++i) {
-            int u, v;
-            if (!(in >> u >> v)) return;
-            add(u - base, v - base);
-        }
+        detail::read_tree(*this, n, in, base);
     }
     void add(int u, int v, W w = 1) {
         g[u].push_back({v, w});

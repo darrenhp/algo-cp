@@ -1,4 +1,3 @@
-#include <cassert>
 #ifndef CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP
 #define CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP
 // Adapted from ei1333/library/graph/graph-template.hpp (Unlicense)
@@ -48,6 +47,7 @@ template <typename T = int> struct AdjGraph {
 template <typename T = int> using Edges = std::vector<Edge<T>>;
 } // namespace cp
 #endif
+#include <cassert>
 #ifndef CPG_EI_GRAPH_SHORTEST_PATH_K_SHORTEST_PATH_HPP
 #define CPG_EI_GRAPH_SHORTEST_PATH_K_SHORTEST_PATH_HPP
 // Adapted from ei1333/library/graph/shortest-path/k-shortest-path.hpp (Unlicense)

@@ -1,8 +1,24 @@
+#ifndef CPG_TREE_SUM
+#define CPG_TREE_SUM
+#ifndef CPG_TREE_RANGES
+#define CPG_TREE_RANGES
 #ifndef CPG_HLD
 #define CPG_HLD
+#ifndef CPG_TREE_INPUT
+#define CPG_TREE_INPUT
+#include <iostream>
+namespace cp::detail {
+template <class Tree> void read_tree(Tree &t, int n, std::istream &in, int base) {
+    for (int i = 1; i < n; ++i) {
+        int u, v;
+        if (!(in >> u >> v)) return;
+        t.add(u - base, v - base);
+    }
+}
+} // namespace cp::detail
+#endif
 #include <algorithm>
 #include <cassert>
-#include <iostream>
 #include <utility>
 #include <vector>
 namespace cp {
@@ -13,11 +29,7 @@ struct HLD {
     explicit HLD(int n) : n(n), g(n), par(n), dep(n), sz(n), head(n), in(n), rev(n), heavy(n) {}
     void reset(int vertices) { *this = HLD(vertices); }
     void read_tree(std::istream &in = std::cin, int base = 1) {
-        for (int i = 1; i < n; ++i) {
-            int u, v;
-            if (!(in >> u >> v)) return;
-            add(u - base, v - base);
-        }
+        detail::read_tree(*this, n, in, base);
     }
     void add(int u, int v) {
         g[u].push_back(v);
@@ -81,21 +93,22 @@ struct HLD {
     }
     // Calls f(l,r,reverse) in path order, [l,r). For edges, store at deeper vertex.
     template <class F> void path(int u, int v, F f, bool edges = false) const {
-        std::vector<std::pair<int, int>> tail;
+        // Each jump across a light edge at least doubles subtree size.
+        std::pair<int, int> tail[32];
+        int count = 0;
         while (head[u] != head[v]) {
             if (dep[head[u]] >= dep[head[v]]) {
                 f(in[head[u]], in[u] + 1, true);
                 u = par[head[u]];
             } else {
-                tail.emplace_back(in[head[v]], in[v] + 1);
+                tail[count++] = {in[head[v]], in[v] + 1};
                 v = par[head[v]];
             }
         }
         int l = std::min(in[u], in[v]) + edges, r = std::max(in[u], in[v]) + 1;
         if (l < r) f(l, r, in[u] > in[v]);
-        while (!tail.empty()) {
-            auto [x, y] = tail.back();
-            tail.pop_back();
+        while (count) {
+            auto [x, y] = tail[--count];
             f(x, y, false);
         }
     }
@@ -116,57 +129,98 @@ struct HLD {
         return res;
     }
 };
-// Range add / sum. Edge mode excludes the LCA and the edge above a subtree.
-struct TreeSum : HLD {
-    using W = long long;
-    std::vector<W> b, c;
+} // namespace cp
+#endif
+#include <initializer_list>
+namespace cp {
+// One mapping from tree coordinates to half-open ranges, independent of storage.
+// Range::prod(l,r,reverse) must honor direction for noncommutative folds.
+template <class Range> struct TreeRanges : HLD {
+    using S = typename Range::S;
+    using W = S;
+    using F = typename Range::F;
     bool edges;
-    explicit TreeSum(int n, bool edges = false) : HLD(n), b(n + 1), c(n + 1), edges(edges) {}
-    void reset(int vertices) { *this = TreeSum(vertices, edges); }
-    // Rebuilding changes the DFS numbering. Reset both Fenwick trees.
-    void work(int root = 0) {
+    explicit TreeRanges(int n, bool edges = false) : HLD(n), edges(edges) {}
+    void reset(int vertices) { *this = TreeRanges(vertices, edges); }
+    void work(int root = 0) { work(std::vector<S>(n, Range::identity()), root); }
+    void work(std::initializer_list<S> a, int root = 0) { work(std::vector<S>(a), root); }
+    // Values use original vertex ids. In edge mode the root slot is always empty.
+    void work(const std::vector<S> &a, int root = 0) {
+        assert((int)a.size() == n);
         HLD::work(root);
+        std::vector<S> b;
+        b.reserve(n);
+        for (int u : rev) b.push_back(edges && u == root ? Range::identity() : a[u]);
+        data.build(b);
+    }
+    void set(int u, const S &x) {
+        assert(!edges || par[u] != -1);
+        data.set(in[u], x);
+    }
+    S get(int u) const { return data.prod(in[u], in[u] + 1, false); }
+    void apply_path(int u, int v, const F &f) {
+        path(u, v, [&](int l, int r, bool) { data.apply(l, r, f); }, edges);
+    }
+    S prod_path(int u, int v) const {
+        S ans = Range::identity();
+        path(
+            u, v,
+            [&](int l, int r, bool reverse) { ans = Range::merge(ans, data.prod(l, r, reverse)); },
+            edges);
+        return ans;
+    }
+    void apply_subtree(int u, const F &f) { data.apply(in[u] + edges, in[u] + sz[u], f); }
+    S prod_subtree(int u) const { return data.prod(in[u] + edges, in[u] + sz[u], false); }
+
+  private:
+    // Lazy queries may push pending tags without changing the represented values.
+    mutable Range data;
+};
+} // namespace cp
+#endif
+namespace cp {
+namespace detail {
+struct FenwickRanges {
+    using S = long long;
+    using F = S;
+    std::vector<S> b, c;
+    static S identity() { return 0; }
+    static S merge(S x, S y) { return x + y; }
+    // Build the Fenwick trees of differences and weighted differences in linear time.
+    void build(const std::vector<S> &a) {
+        int n = a.size();
         b.assign(n + 1, 0);
         c.assign(n + 1, 0);
+        for (int i = 1; i <= n; ++i) {
+            S d = a[i - 1] - (i == 1 ? 0 : a[i - 2]);
+            b[i] += d;
+            c[i] += d * (i - 1);
+            int j = i + (i & -i);
+            if (j <= n) {
+                b[j] += b[i];
+                c[j] += c[i];
+            }
+        }
     }
-    void delta(int p, W x) {
-        for (int i = p + 1; i <= n; i += i & -i) {
+    void delta(int p, S x) {
+        for (int i = p + 1; i < (int)b.size(); i += i & -i) {
             b[i] += x;
             c[i] += x * p;
         }
     }
-    W pref(int p) const {
-        W s = 0;
-        for (int i = p; i; i -= i & -i) s += p * b[i] - c[i];
-        return s;
+    S pref(int p) const {
+        S ans = 0;
+        for (int i = p; i; i -= i & -i) ans += p * b[i] - c[i];
+        return ans;
     }
-    // In edge mode the root has no incoming edge.
-    W get(int u) const { return pref(in[u] + 1) - pref(in[u]); }
-    void set(int u, W value) {
-        assert(!edges || par[u] != -1);
-        W change = value - get(u);
-        delta(in[u], change);
-        delta(in[u] + 1, -change);
+    void apply(int l, int r, F x) {
+        delta(l, x);
+        delta(r, -x);
     }
-    void apply_path(int u, int v, W x) {
-        path(
-            u, v,
-            [&](int l, int r, bool) {
-                delta(l, x);
-                delta(r, -x);
-            },
-            edges);
-    }
-    W prod_path(int u, int v) const {
-        W s = 0;
-        path(u, v, [&](int l, int r, bool) { s += pref(r) - pref(l); }, edges);
-        return s;
-    }
-    void apply_subtree(int u, W x) {
-        delta(in[u] + edges, x);
-        delta(in[u] + sz[u], -x);
-    }
-    W prod_subtree(int u) const { return pref(in[u] + sz[u]) - pref(in[u] + edges); }
+    S prod(int l, int r, bool) const { return pref(r) - pref(l); }
+    void set(int i, S x) { apply(i, i + 1, x - prod(i, i + 1, false)); }
 };
+} // namespace detail
+using TreeSum = TreeRanges<detail::FenwickRanges>;
 } // namespace cp
 #endif

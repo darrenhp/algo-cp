@@ -157,6 +157,9 @@ struct maximum_independent_set_int_based {
         mis_dfs();
     }
 };
+namespace cp {
+template <int N = 64> using MaximumIndependentSet = ::maximum_independent_set<N>;
+} // namespace cp
 #endif
 
 /*

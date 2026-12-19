@@ -121,6 +121,8 @@ struct SATSolver : DirectedGraphSCC {
     std::vector<int> solution;
     SATSolver(int nb_variables = 0)
         : DirectedGraphSCC(nb_variables * 2), nb_sat_vars(nb_variables), solution(nb_sat_vars) {}
+    void clause(int x, bool a, int y, bool b) { add_x_or_y_constraint(a, x, b, y); }
+    bool work() { return run(); }
     void add_x_or_y_constraint(bool is_x_true, int x, bool is_y_true, int y) {
         assert(x >= 0 and x < nb_sat_vars);
         assert(y >= 0 and y < nb_sat_vars);

@@ -21,6 +21,17 @@ template <bool DIRECTED, typename T> struct shortest_cycle {
 
     shortest_cycle(int V = 0) : V(V), to(V) {}
 
+    void arc(int u, int v, T w = 1)
+        requires DIRECTED
+    {
+        add_edge(u, v, w);
+    }
+    void add(int u, int v, T w = 1)
+        requires(!DIRECTED)
+    {
+        add_bi_edge(u, v, w);
+    }
+    auto work(int s) { return Solve(s); }
     void add_edge(int s, int t, T weight) {
         static_assert(DIRECTED);
         assert(0 <= s and s < V);
@@ -117,6 +128,9 @@ template <bool DIRECTED, typename T> struct shortest_cycle {
         return ret;
     }
 };
+namespace cp {
+template <bool Directed, class T = long long> using ShortestCycle = ::shortest_cycle<Directed, T>;
+} // namespace cp
 #endif
 
 /*

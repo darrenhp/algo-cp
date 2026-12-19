@@ -73,6 +73,7 @@ struct IncrementalBridgeConnectivity {
 
     IncrementalBridgeConnectivity(int v = 0) : V(v), nb_bridge(0), con(v), bicon(v), bbf(v, -1) {}
 
+    void add(int u, int v) { add_edge(u, v); }
     void add_edge(int u, int v) {
         assert(u >= 0 and u < V);
         assert(v >= 0 and v < V);
@@ -93,6 +94,9 @@ struct IncrementalBridgeConnectivity {
     bool two_edge_connected(int x, int y) { return bicon.same(x, y); }
     int find(int x) { return bicon.find(x); }
 };
+namespace cp {
+using ::IncrementalBridgeConnectivity;
+} // namespace cp
 #endif
 
 /*

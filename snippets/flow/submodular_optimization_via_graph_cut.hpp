@@ -209,6 +209,30 @@ template <class Cap = long long> using Dinic = ::mf_graph<Cap>;
 }
 #endif
 
+/*
+MIT License
+
+Copyright (c) 2019 Ryotaro Sato
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+
 template <class VarName = int, class Cost = long long> class SubmodularOptimizationViaGraphCut {
     struct Bipartite {
         std::vector<std::vector<std::pair<int, bool>>> to;
@@ -302,6 +326,7 @@ template <class VarName = int, class Cost = long long> class SubmodularOptimizat
   public:
     SubmodularOptimizationViaGraphCut() {}
 
+    template <class... Args> void impose(const Args &...args) { Impose(args...); }
     // Impose constant `cost`
     void Impose(Cost cost) { f0 += cost; }
 
@@ -465,6 +490,7 @@ template <class VarName = int, class Cost = long long> class SubmodularOptimizat
         std::map<VarName, bool> x;
     };
 
+    auto work() const { return Solve(); }
     Result Solve() const {
         const int nvar = to_internal_idx.size();
 
@@ -648,28 +674,7 @@ template <class VarName = int, class Cost = long long> class SubmodularOptimizat
         return {true, total_cost, sol};
     }
 };
+namespace cp {
+using ::SubmodularOptimizationViaGraphCut;
+} // namespace cp
 #endif
-
-/*
-MIT License
-
-Copyright (c) 2019 Ryotaro Sato
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/

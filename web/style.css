@@ -906,3 +906,31 @@ footer div {
 .tabs {
   flex-wrap: wrap;
 }
+.api {
+  border: 1px solid var(--border);
+  padding: 14px 18px;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+  font-size: 0.92em;
+}
+.api .sequence {
+  line-height: 1.9;
+  margin: 8px 0;
+  color: var(--accent);
+}
+.api .sequence code {
+  font-size: 0.96em;
+}
+.api dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 16px;
+  margin: 0;
+  line-height: 1.65;
+}
+.api dt {
+  color: var(--muted);
+}
+.api dd {
+  margin: 0;
+}

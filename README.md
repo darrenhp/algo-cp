@@ -40,9 +40,68 @@ int main() {
 
 - 自写模板放在 `cp` 命名空间。默认从 0 编号，区间左闭右开。树模板要求非空连通树，先建边再预处理。手动处理 1-based 输入时在读入处减一，read_tree 默认已转换。
 - `Graph` 提供统一边编号、邻接遍历、BFS、0-1 BFS、多源 Dijkstra、路径还原、拓扑排序和 Kruskal。专用结构保留自己的边类型和 API，使用时可直接复制模板页示例。
-- `HLD::path` 按 u 到 v 的顺序调用回调，第三个参数表示该段需反向读取。`TreeSum` 用双树状数组实现区间加和，重复 work 会将点权清零。非交换运算可直接使用 LazyHLD，支持方向敏感的聚合与懒标记。
+- `HLD::path` 按 u 到 v 的顺序调用回调，第三个参数表示该段需反向读取。`TreeSum` 用双树状数组实现区间加和，无初值的 work 会将点权清零。非交换运算可直接使用 LazyHLD，支持方向敏感的聚合与懒标记。
 - `Reroot::work` 用前后缀排除儿子，合并运算须满足结合律并提供单位元。`TreeDist` 已封装加权距离和，使用 set（兼容 setWeight）、add、work、ans。
 - SCC 和 Dinic 已使用显式栈。Lowlink 等递归实现仍需注意超长链的栈空间。注意最短路 INF、总容量、费用乘积以及矩阵运算的整数范围。
+
+## 一份源码，两种用法
+
+- 平时开发改 [include/cp](include/cp/)，编译加 `-Iinclude` 后使用 `#include <cp/tree/hld.hpp>`。普通相对 include 表示依赖关系，[detail](include/cp/detail/) 存放共享实现。
+- 比赛时直接从 [snippets](snippets/) 或网站复制。每个文件都能独立使用，生成器会展开本地依赖，保留头文件保护和授权。直接修改生成文件会被下次生成覆盖。
+- 网站每页的“调用示例”列出一条经过编译的使用路径。入口和方法顺序来自 [api.txt](web/api.txt)，示例源码来自 [catalog.txt](web/catalog.txt)。箭头表示这段示例中的调用顺序，按题意选取需要的操作即可。
+
+### 一次建图，分别求解
+
+```cpp
+#include <cp/core/graph.hpp>
+#include <cp/structure/strongly_connected_components.hpp>
+#include <cp/flow/maxflow.hpp>
+#include <cp/flow/maxflow_pushrelabel.hpp>
+#include <cp/flow/scaling_dinic.hpp>
+
+int main() {
+    cp::Graph g(3);
+    g.arc(0, 1, 7);
+    g.arc(1, 2, 4);
+    auto s = g.directed<cp::SCC>();
+    int count = s.work();
+    auto f = g.directed<cp::Dinic<>>();
+    auto value = f.flow(0, 2);
+    assert(count == 3 && value == 4);
+}
+```
+
+`directed<T>()` 用于纯有向图，`undirected<T>()` 用于纯无向图。目标需支持用点数构造，以及相应的 `arc` 或 `add`。转换按输入顺序重放每条边，保留重边和自环的输入顺序。目标只接受两个参数时忽略权值，接受三个参数时将边权传给第三个参数。注意目标的权值类型、容量范围和图结构前提。
+
+每个目标对象独立持有数据，构造时间为建图代价，额外空间取决于目标类型。求流修改自己的残量网络。只求一次时可直接构造求解器来节省内存。把例子中的 `Dinic<>` 换成 `PushRelabel<>` 或 `DinicCapacityScaling<>` 即可复用同一段求最大流的代码。限流与最小割等扩展接口依具体实现而定。
+
+### 树上操作共用一份实现
+
+[TreeRanges](include/cp/detail/tree_ranges.hpp) 负责定根、路径方向、边模式排除 LCA、子树边界和点编号映射。[TreeSum](include/cp/tree/hld.hpp) 用双树状数组，[LazyHLD](include/cp/tree/lazy_hld.hpp) 用双向聚合的懒标记线段树。下面的调用可在两种实现间切换。
+
+```cpp
+#include <cp/tree/hld.hpp>
+#include <cp/tree/lazy_hld.hpp>
+
+int main() {
+    using Tree = cp::TreeSum; // 也可用 cp::LazyHLD<cp::RangeAddSum>
+    Tree t(3);
+    t.add(0, 1);
+    t.add(1, 2);
+    t.work({1, 2, 3});
+    t.apply_path(0, 2, 4);
+    t.set(1, 8);
+    assert(t.prod_subtree(1) == 15 && t.get(0) == 5);
+}
+```
+
+`work(a,root)` 按原点序读取初值。边模式的根位置固定为单位元，禁止给根设边权。传入单个初值时用 `work({value})`，指定根时用 `work(root)`。[组合测试](tests/composition.cpp) 对照枚举割、朴素路径和子树，覆盖三种最大流、换根、单点覆盖、仿射标记合成和非交换路径拼接。
+
+### 从 v0.4 迁移
+
+网站示例统一从 `cp::` 调用，普通无向边用 `add`，有向弧用 `arc`，批量预处理或求解用 `work`。流使用 `flow`，动态森林使用 `link/cut`，并查集使用 `unite`，纯函数保留算法名。区间建图、离线时间区间和二分图两侧的编号规则见对应页面。
+
+保留了旧版多数公开调用名。依赖传递包含的代码需显式引入自己使用的头文件，例如使用 TreeSum 要包含 hld.hpp。TreeSum 和 LazyHLD 现为类型别名，以前直接访问内部数组、操作底层树状数组或前置声明这两个结构体的代码需要调整。TwoSat 的 `work()` 现在求可满足性，需要原始 SCC 数量时调用 `FindStronglyConnectedComponents()`。
 
 ## 接口选择与复用
 
@@ -50,7 +109,7 @@ int main() {
 | --- | --- | --- |
 | 通用加权图 | `cp::Graph` | `add` 无向，`arc` 有向。路径结果可调用 `reachable`、`path`、`edge_path` |
 | 算法专用邻接表 | `cp::AdjGraph<T>` | 新增移植算法已内嵌此类型，支持 `add` 和 `arc`。边包含 `from/to/cost/idx`，不要与 `Graph::Arc` 混用 |
-| 加法树链剖分 | `cp::TreeSum` | 双树状数组，轻量实现。重复构建清空权值 |
+| 加法树链剖分 | `cp::TreeSum` | 双树状数组，线性建树，支持直接传入初值 |
 | 泛型树链剖分 | `cp::LazyHLD<Ops>` | `work(values,root)` 按原顶点编号建树。接入自定义算子时参考 `RangeAddSum`，先旧后新合成标记 |
 | 离线批量修改 | `cp::TreeDifference` | `values()` 返回当前所有点或边值的快照。边权记在深端 |
 | 动态最近标记点 | `cp::NearestMarked` | 非负树边。重复 work 清空全部标记 |
@@ -91,7 +150,7 @@ int main() {
 | 多测重置 | 本轮验收的九份模板均支持构造时给点数和后续 `reset(n)` |
 | 读树 | `read_tree()` 读 n−1 条从 1 编号的无权边。输入从 0 编号时用 `read_tree(cin, 0)` |
 | 一树多用 | 无向树建在 `cp::Graph g` 上，分别包含目标头文件后用 `g.tree<cp::HLD>(root)` 或 `g.tree<cp::TreeDist>()`。HLD 距离按边数，TreeDist 保留边长 |
-| 点值与路径和 | `TreeSum` 和 `LinkCut` 共用 `set(u,x)`、`get(u)`、`prod_path(u,v)` |
+| 点值与路径和 | `TreeSum`、`LazyHLD<RangeAddSum>` 和 `LinkCut` 共用 `set(u,x)`、`get(u)`、`prod_path(u,v)` |
 | 有向边 | `SCC::arc(u,v)`、`Dinic<>::arc(u,v,cap)`、`CostFlow<>::arc(u,v,cap,cost)` |
 
 [九份完整题解](tests/solutions/) 覆盖 Graph、HLD、换根、点分治与点分树、SCC、最大流、费用流、LCT。详情页切至“实战题解”即可复制含模板的完整程序。验收会原样展开第一行 include，脱离仓库头文件编译，逐份运行 32 组固定种子的小图对拍及 20 万点长链和星形测试。最大流的宽图改用源汇间 n−2 条两边路径。动态结构的大图只做少量操作，测得的峰值不代表所有更新序列的内存上界。
@@ -114,9 +173,9 @@ CXX=g++-16 python3 tools/build.py --test     # 合并全部示例，并执行随
 CXX=g++-16 python3 tools/build.py --standalone  # 另逐个构建并运行 80 份示例
 ```
 
-修改共享代码先从 `tools/shared.py` 列出的主文件入手，运行 `python3 tools/shared.py --sync` 更新所有内嵌副本。构建与测试会检查副本是否一致。修改源码后重新生成网站。
+修改 `include/cp/` 后运行 `python3 tools/shared.py --sync` 生成单文件，再运行 `python3 tools/build.py` 重建网站。构建和 CI 均检查生成结果。
 
-新增算法时在 `web/ideas.txt` 添加“文件名、思路与推导、建模与实现”三个字段，使用竖线分隔。为保留编号链接，目录新条目追加在末尾。在 `web/catalog.txt` 添加一行，字段依次为文件名（不含扩展名）、中文名、英文名、建议分数、复杂度或算法说明、描述、注意事项、可运行的 main 函数体、练习题标识。字段用竖线分隔，示例内的逻辑或可写作 `or`。练习题标识可留空，多道题用英文逗号分隔。支持 Library Checker 问题名、`cf/786/B`、`luogu/P4719`、`at/abc220/abc220_f`、`cses/1160`、`aoj/GRL_2_B` 与 `yuki/1615`。参考分数是训练建议。
+新增算法时在 `web/api.txt` 登记文件名、cp 入口、示例调用顺序、输入和结果。无成员调用时顺序写作 `-`。在 `web/ideas.txt` 添加“文件名、思路与推导、建模与实现”三个字段，使用竖线分隔。为保留编号链接，目录新条目追加在末尾。在 `web/catalog.txt` 添加一行，字段依次为文件名（不含扩展名）、中文名、英文名、建议分数、复杂度或算法说明、描述、注意事项、可运行的 main 函数体、练习题标识。字段用竖线分隔，示例内的逻辑或可写作 `or`。练习题标识可留空，多道题用英文逗号分隔。支持 Library Checker 问题名、`cf/786/B`、`luogu/P4719`、`at/abc220/abc220_f`、`cses/1160`、`aoj/GRL_2_B` 与 `yuki/1615`。参考分数是训练建议。
 
 ## 来源
 

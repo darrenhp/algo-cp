@@ -1,58 +1,60 @@
-"""Keep guarded copies in standalone snippets identical to the public headers."""
+"""Generate self-contained Compro files from ordinary modular C++ headers."""
+
 from pathlib import Path
 import re
 import sys
 
-ROOT = Path(__file__).resolve().parents[1] / "snippets"
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT / "include/cp"
+OUTPUT = ROOT / "snippets"
+LOCAL = re.compile(r'^#include "([^"]+)"[ \t]*$', re.M)
+LICENSE = re.compile(r"/\*\nMIT License\n.*?\*/", re.S)
 
 
-def blocks(text):
-    stack = []
-    for token in re.finditer(r'^#(if\w*|endif)\b[^\n]*', text, re.M):
-        if token[1] != 'endif':
-            stack.append(token)
-            continue
-        start = stack.pop()
-        if start[0].startswith('#ifndef CPG_'):
-            yield start[0].split()[1], start.start(), token.end()
+def expand(path, stack=()):
+    path = path.resolve()
+    if not path.is_relative_to(SOURCE) or path in stack:
+        raise ValueError(f"Invalid dependency: {stack} -> {path}")
+    # Retain guards so snippets pasted together can share definitions.
+    return LOCAL.sub(
+        lambda m: expand(path.parent / m[1], (*stack, path)).rstrip(), path.read_text()
+    )
+
+
+def render(path):
+    seen = set()
+
+    def license_once(match):
+        if match[0] in seen:
+            return ""
+        seen.add(match[0])
+        return match[0]
+
+    return LICENSE.sub(license_once, expand(path)).rstrip() + "\n"
+
+
+def public_headers():
+    return sorted(p for p in SOURCE.glob("*/*.hpp") if p.parent.name != "detail")
 
 
 def sync(write=False):
-    sources = {p: p.read_text() for p in ROOT.glob('*/*.hpp')}
-    # Each duplicate has one explicit owner, independent of file sizes.
-    owners = {
-        "CPG_HLD": "hld",
-        "CPG_GRAPH_BIPARTITE_MATCHING_HPP": "bipartite_matching",
-        "CPG_GRAPH_STRONGLY_CONNECTED_COMPONENTS_HPP": "strongly_connected_components",
-        "CPG_GRAPH_SHORTEST_PATH_HPP": "shortest_path",
-        "CPG_FLOW_MAXFLOW_HPP": "maxflow",
-        "CPG_EI_GRAPH_FLOW_BIPARTITE_FLOW_HPP": "bipartite_cover",
-        "CPG_EI_STRUCTURE_UNION_FIND_UNION_FIND_HPP": "boruvka",
-        "CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP": "tree_diameter",
-    }
-    known = {}
-    for p in sources:
-        for key, lo, hi in blocks(sources[p]):
-            if key not in owners:
-                continue
-            if p.stem == owners[key]:
-                known[key] = p, sources[p][lo:hi]
-    for p, original in sources.items():
-        text = original
-        for key, lo, hi in sorted(blocks(original), key=lambda x: -x[1]):
-            if key not in owners:
-                continue
-            owner, canonical = known[key]
-            if canonical == original[lo:hi]:
-                continue
-            if not write:
-                raise ValueError(f"{key}: {p} differs from {owner}. Run python3 tools/shared.py --sync")
-            text = text[:lo] + canonical + text[hi:]
-        if text != original:
-            p.write_text(text)
+    expected = set()
+    for src in public_headers():
+        dest = OUTPUT / src.relative_to(SOURCE)
+        expected.add(dest)
+        code = render(src)
+        if dest.exists() and code == dest.read_text():
+            continue
+        if not write:
+            raise ValueError(
+                f"{dest} is stale. Edit {src}, then run python3 tools/shared.py --sync"
+            )
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(code)
+    extra = set(OUTPUT.glob("*/*.hpp")) - expected
+    if extra:
+        raise ValueError(f"Orphan snippets: {extra}")
 
 
-if __name__ == '__main__':
-    if '--sync' in sys.argv:
-        sync(True)
-    sync()
+if __name__ == "__main__":
+    sync("--sync" in sys.argv)

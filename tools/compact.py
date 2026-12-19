@@ -3,7 +3,7 @@
 import os
 import re
 import subprocess
-from shared import ROOT, sync
+from shared import ROOT, SOURCE, sync
 
 
 def compact(text):
@@ -33,8 +33,8 @@ def compact(text):
 
 
 if __name__ == "__main__":
-    files = sorted(ROOT.glob("*/*.hpp")) + sorted(
-        (ROOT.parent / "tests/solutions").glob("*.cpp")
+    files = sorted(SOURCE.glob("*/*.hpp")) + sorted(
+        (ROOT / "tests/solutions").glob("*.cpp")
     )
     subprocess.run(
         [os.getenv("CLANG_FORMAT", "clang-format"), "-i", *files], check=True

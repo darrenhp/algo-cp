@@ -383,6 +383,9 @@ class auxiliary_tree {
         _is_active.erase(t);
     }
 };
+namespace cp {
+using AuxiliaryTree = ::auxiliary_tree;
+} // namespace cp
 #endif
 
 /*

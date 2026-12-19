@@ -23,7 +23,7 @@ struct Graph {
         int to, id;
         W w;
     };
-    int n;
+    int n, directed_count = 0;
     std::vector<Edge> edges;
     std::vector<std::vector<Arc>> adj;
     explicit Graph(int n) : n(n), adj(n) {}
@@ -47,21 +47,40 @@ struct Graph {
     void read_tree(std::istream &in = std::cin, int base = 1) {
         read(n - 1, false, false, base, in);
     }
-    template <class Tree> Tree tree(int root = 0) const {
-        assert((int)edges.size() == n - 1);
-        Tree t(n);
+    // Replay original edges once, in input order. The target owns its state.
+    // A two-argument target intentionally drops weights (e.g. SCC or Lowlink).
+    template <class Target> Target directed() const {
+        assert(directed_count == (int)edges.size());
+        Target t(n);
+        for (auto [u, v, w] : edges) {
+            if constexpr (requires { t.arc(u, v, w); })
+                t.arc(u, v, w);
+            else
+                t.arc(u, v);
+        }
+        return t;
+    }
+    template <class Target> Target undirected() const {
+        assert(directed_count == 0);
+        Target t(n);
         for (auto [u, v, w] : edges) {
             if constexpr (requires { t.add(u, v, w); })
                 t.add(u, v, w);
             else
                 t.add(u, v);
         }
+        return t;
+    }
+    template <class Tree> Tree tree(int root = 0) const {
+        assert((int)edges.size() == n - 1);
+        auto t = undirected<Tree>();
         t.work(root);
         return t;
     }
     const auto &operator[](int u) const { return adj[u]; }
     int arc(int u, int v, W w = 1) {
         assert(0 <= u && u < n && 0 <= v && v < n);
+        ++directed_count;
         int i = edges.size();
         edges.push_back({u, v, w});
         adj[u].push_back({v, i, w});
@@ -69,6 +88,7 @@ struct Graph {
     }
     int add(int u, int v, W w = 1) {
         int i = arc(u, v, w);
+        --directed_count;
         adj[v].push_back({u, i, w});
         return i;
     }

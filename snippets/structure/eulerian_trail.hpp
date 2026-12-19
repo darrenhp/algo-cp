@@ -17,6 +17,17 @@ template <bool directed> struct EulerianTrail {
     std::vector<std::vector<std::pair<Vertex, Edge>>> to;
     std::vector<int> used_vertex, used_edge;
     EulerianTrail(int V = 0) : M(0), deg(V, 0), to(V), used_vertex(V) {}
+    void arc(int u, int v)
+        requires directed
+    {
+        add_edge(u, v);
+    }
+    void add(int u, int v)
+        requires(!directed)
+    {
+        add_edge(u, v);
+    }
+    auto work() { return solve(); }
     void add_edge(Vertex a, Vertex b) {
         to[a].emplace_back(b, M);
         if (directed) {
@@ -70,6 +81,9 @@ template <bool directed> struct EulerianTrail {
         return ord;
     }
 };
+namespace cp {
+using ::EulerianTrail;
+} // namespace cp
 #endif
 
 /*

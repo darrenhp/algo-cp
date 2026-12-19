@@ -1,60 +1,60 @@
 {
-  "sha256": "f2b013e95bbf5e867b529456dc8ea0aaf1ab90f5bf619162657a720b28b5f305",
+  "sha256": "7ad77291c9f3a2e9dca47240f07ad0e36419ce3ad29dc5f9321e645b12bcad55",
   "machine": "Darwin arm64 \u00b7 g++-16 (Homebrew GCC 16.2.0) 16.2.0",
   "results": {
     "graph": {
       "chain": {
-        "ms": 30,
+        "ms": 32,
         "mib": 18.5
       },
       "star": {
-        "ms": 32,
+        "ms": 31,
         "mib": 23.6
       }
     },
     "hld": {
       "chain": {
-        "ms": 50,
-        "mib": 22.1
+        "ms": 32,
+        "mib": 22.8
       },
       "star": {
-        "ms": 39,
-        "mib": 22.9
+        "ms": 27,
+        "mib": 23.6
       }
     },
     "reroot": {
       "chain": {
-        "ms": 34,
+        "ms": 36,
         "mib": 26.7
       },
       "star": {
-        "ms": 29,
+        "ms": 30,
         "mib": 33.2
       }
     },
     "centroid_decomposition": {
       "chain": {
-        "ms": 51,
+        "ms": 49,
         "mib": 15.1
       },
       "star": {
-        "ms": 28,
+        "ms": 26,
         "mib": 15.9
       }
     },
     "nearest_marked": {
       "chain": {
-        "ms": 85,
+        "ms": 83,
         "mib": 123.8
       },
       "star": {
-        "ms": 33,
+        "ms": 31,
         "mib": 42.0
       }
     },
     "strongly_connected_components": {
       "chain": {
-        "ms": 31,
+        "ms": 33,
         "mib": 22.8
       },
       "star": {
@@ -64,31 +64,31 @@
     },
     "maxflow": {
       "chain": {
-        "ms": 31,
+        "ms": 30,
         "mib": 28.4
       },
       "star": {
-        "ms": 42,
+        "ms": 41,
         "mib": 33.0
       }
     },
     "mincostflow_nonegativeloop": {
       "chain": {
-        "ms": 30,
+        "ms": 31,
         "mib": 40.0
       },
       "star": {
-        "ms": 29,
+        "ms": 28,
         "mib": 44.3
       }
     },
     "link_cut": {
       "chain": {
-        "ms": 43,
+        "ms": 41,
         "mib": 12.1
       },
       "star": {
-        "ms": 47,
+        "ms": 44,
         "mib": 10.3
       }
     }

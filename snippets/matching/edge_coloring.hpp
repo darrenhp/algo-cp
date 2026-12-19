@@ -1,4 +1,3 @@
-#include <cassert>
 #ifndef CPG_EI_STRUCTURE_UNION_FIND_UNION_FIND_HPP
 #define CPG_EI_STRUCTURE_UNION_FIND_UNION_FIND_HPP
 // Adapted from ei1333/library/structure/union-find/union-find.hpp (Unlicense)
@@ -46,6 +45,7 @@ struct UnionFind {
 };
 } // namespace cp
 #endif
+#include <cassert>
 #ifndef CPG_EI_GRAPH_FLOW_BIPARTITE_FLOW_HPP
 #define CPG_EI_GRAPH_FLOW_BIPARTITE_FLOW_HPP
 // Adapted from ei1333/library/graph/flow/bipartite-flow.hpp (Unlicense)
@@ -72,11 +72,14 @@ struct BipartiteFlow {
         : n(n), m(m), time_stamp(0), g(n), rg(m), match_l(n, -1), match_r(m, -1), used(n),
           alive(n, 1), matched(false) {}
 
+    void add(int u, int v) { add_edge(u, v); }
     void add_edge(int u, int v) {
+        matched = false;
         g[u].push_back(v);
         rg[v].emplace_back(u);
     }
 
+    auto work() { return max_matching(); }
     std::vector<std::pair<int, int>> max_matching() {
         matched = true;
         for (;;) {
@@ -325,6 +328,7 @@ struct BipartiteFlow {
 };
 } // namespace cp
 #endif
+#include <cassert>
 #ifndef CPG_EI_GRAPH_OTHERS_EULERIAN_TRAIL_HPP
 #define CPG_EI_GRAPH_OTHERS_EULERIAN_TRAIL_HPP
 // Adapted from ei1333/library/graph/others/eulerian-trail.hpp (Unlicense)
@@ -581,6 +585,7 @@ struct BipartiteEdgeColoring {
   public:
     explicit BipartiteEdgeColoring() : L(0), R(0) {}
 
+    void add(int u, int v) { add_edge(u, v); }
     void add_edge(int a, int b) {
         A.emplace_back(a);
         B.emplace_back(b);
@@ -588,6 +593,7 @@ struct BipartiteEdgeColoring {
         R = std::max(R, b + 1);
     }
 
+    auto work() { return build(); }
     std::vector<std::vector<int>> build() {
         ans.clear();
         if (A.empty()) return {};

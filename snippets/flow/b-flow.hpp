@@ -201,6 +201,30 @@ template <class Cap = long long> using Dinic = ::mf_graph<Cap>;
 }
 #endif
 
+/*
+MIT License
+
+Copyright (c) 2019 Ryotaro Sato
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+
 #ifndef CPG_FLOW_MCF_COSTSCALING_HPP
 #define CPG_FLOW_MCF_COSTSCALING_HPP
 // hitonanode/cplib-cpp/flow/mcf_costscaling.hpp
@@ -364,6 +388,8 @@ template <typename CAP, typename COST> struct B_Flow {
 
     void add_supply(int v, CAP supply) { b[v] += supply; }
     void add_demand(int v, CAP demand) { b[v] -= demand; }
+    void arc(int u, int v, CAP lo, CAP hi, COST cost) { add_edge(u, v, lo, hi, cost); }
+    auto work() { return solve(); }
     void add_edge(int s, int t, CAP lower_cap, CAP upper_cap, COST cost) {
         assert(s >= 0 and s < N);
         assert(t >= 0 and t < N);
@@ -430,28 +456,7 @@ template <typename CAP, typename COST> struct B_Flow {
         return std::make_pair(true, cost_ret);
     }
 };
+namespace cp {
+template <class C = long long, class W = long long> using BFlow = ::B_Flow<C, W>;
+} // namespace cp
 #endif
-
-/*
-MIT License
-
-Copyright (c) 2019 Ryotaro Sato
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/

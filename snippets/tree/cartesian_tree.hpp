@@ -31,6 +31,9 @@ std::vector<int> cartesian_tree(const std::vector<T> &X) {
     for (; sz > 1; --sz) par[st[sz - 1]] = st[sz - 2];
     return par;
 };
+namespace cp {
+using ::cartesian_tree;
+} // namespace cp
 #endif
 
 /*

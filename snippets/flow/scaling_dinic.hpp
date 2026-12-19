@@ -13,7 +13,7 @@ namespace cp {
  * @brief Dinic Capacity Scaling(最大流)
  *
  */
-template <typename flow_t> struct DinicCapacityScaling {
+template <typename flow_t = long long> struct DinicCapacityScaling {
     static_assert(std::is_integral<flow_t>::value,
                   "template parameter flow_t must be integral type");
 
@@ -34,6 +34,12 @@ template <typename flow_t> struct DinicCapacityScaling {
     explicit DinicCapacityScaling(int V)
         : INF(std::numeric_limits<flow_t>::max()), graph(V), max_cap(0) {}
 
+    void reset(int n) {
+        graph.assign(n, {});
+        max_cap = 0;
+    }
+    void arc(int u, int v, flow_t c) { add_edge(u, v, c); }
+    flow_t flow(int s, int t) { return max_flow(s, t); }
     void add_edge(int from, int to, flow_t cap, int idx = -1) {
         if (from == to) return;
         max_cap = std::max(max_cap, cap);

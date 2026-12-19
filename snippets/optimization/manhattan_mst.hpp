@@ -41,6 +41,9 @@ std::vector<std::tuple<T, int, int>> manhattan_mst(std::vector<T> xs, std::vecto
     std::sort(ret.begin(), ret.end());
     return ret;
 }
+namespace cp {
+using ::manhattan_mst;
+} // namespace cp
 #endif
 
 /*
