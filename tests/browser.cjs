@@ -69,6 +69,27 @@ const { chromium } = require("playwright"),
       await page.locator("#search input").fill("");
       await page.waitForSelector(".entry");
     }
+    await page.locator("#search input").fill("lazy_segtree");
+    await page.locator('.entry a[href="#lazy_segtree"]').click();
+    await page.waitForSelector("#tag-result");
+    assert((await page.locator("#tag-result").innerText()).includes("2x + 6"));
+    await page.locator("#first-op").selectOption("set");
+    assert((await page.locator("#tag-result").innerText()).includes("0x + 10"));
+    await page.locator("#second-op").selectOption("set");
+    assert((await page.locator("#tag-result").innerText()).includes("0x + 5"));
+    await page.evaluate(() => (location.hash = "doubling"));
+    await page.locator("#jump-steps").fill("0");
+    assert(
+      (await page.locator("#jump-result").innerText()).includes(
+        "终点 0，累计权值 0",
+      ),
+    );
+    await page.locator("#jump-steps").fill("5");
+    assert(
+      (await page.locator("#jump-result").innerText()).includes(
+        "终点 2，累计权值 14",
+      ),
+    );
     for (const id of await page.evaluate(() => catalog.map((x) => x.id))) {
       await page.evaluate((x) => (location.hash = x), id);
       await page.waitForFunction((x) => current?.id === x, id);

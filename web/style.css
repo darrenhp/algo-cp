@@ -1025,3 +1025,18 @@ footer div {
 .rank-lab li {
   margin: 8px 0;
 }
+.rank-lab select {
+  flex: 1;
+  min-width: 0;
+  padding: 5px;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.rank-lab label {
+  margin: 8px 0;
+}
+.rank-lab .cells .chosen {
+  flex: 1.6;
+}

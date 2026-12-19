@@ -1,0 +1,40 @@
+#pragma once
+#include <bit>
+#include <cassert>
+#include <vector>
+
+// CUT begin
+// 通用前缀树状数组 · O(log n) · CP DS
+// op 须结合且可交换，e 为单位元。apply 是合并，prefix(r) 查 [0,r)。max_right 要求谓词先真后假。
+// FenwickMonoid<int,[](int a,int b){return (a>b?a:b);},[](){return 0;}> t(5);
+// t.apply(1,4);
+// t.apply(1,2);
+// assert(t.prefix(3)==4 && t.max_right([](int x){return x<4;})==1);
+template <class T, auto op, auto e> class FenwickMonoid {
+    int n;
+    std::vector<T> bit;
+
+  public:
+    explicit FenwickMonoid(int n) : n(n), bit(n + 1, e()) {}
+    void apply(int i, T v) {
+        assert(0 <= i && i < n);
+        for (++i; i <= n; i += i & -i) bit[i] = op(bit[i], v);
+    }
+    T prefix(int r) const {
+        assert(0 <= r && r <= n);
+        T ans = e();
+        for (; r; r -= r & -r) ans = op(ans, bit[r]);
+        return ans;
+    }
+    template <class Pred> int max_right(Pred f) const {
+        int p = 0;
+        T x = e();
+        assert(f(x));
+        for (int d = std::bit_floor(unsigned(n)); d; d >>= 1)
+            if (p + d <= n) {
+                T y = op(x, bit[p + d]);
+                if (f(y)) x = y, p += d;
+            }
+        return p;
+    }
+};

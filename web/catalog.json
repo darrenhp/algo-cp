@@ -959,5 +959,462 @@
         "solve"
       ]
     }
+  },
+  {
+    "id": "lazy_segtree",
+    "title": "通用懒线段树",
+    "name": "Lazy Segment Tree · ACL",
+    "rating": 2000,
+    "cost": "O(log n)",
+    "category": "segment",
+    "origin": "hitonanode/cplib-cpp/segmenttree/acl_lazysegtree.hpp",
+    "desc": "自行定义区间信息和标记，支持区间修改、查询与双向二分。",
+    "idea": "op 合并相邻段，e 返回空段。mapping(f,s) 把修改作用到整段摘要上，必须与合并相容。若只存和，区间加法无法得知要加多少次，所以示例把长度一起存入 S。",
+    "note": "prod 和 apply 用 [l,r)。composition(f,g) 先执行 g 再执行 f，id 返回恒等标记。二分谓词对 e() 成立且随扩展单调。",
+    "tip": "用覆盖和加法测试顺序。先覆盖为 3 再加 2 得到 5，反过来得到 3。构造 n 个零值叶子时要传 n 个 {0,1}，直接传 n 会初始化为空段。",
+    "example": "struct S { long long sum, len; };\nusing Tree = atcoder::lazy_segtree<S,\n    [](S a,S b){return S{a.sum+b.sum,a.len+b.len};},\n    [](){return S{0,0};}, long long,\n    [](long long d,S x){return S{x.sum+d*x.len,x.len};},\n    [](long long f,long long g){return f+g;},\n    [](){return 0LL;}>;\nTree t(std::vector<S>(4,{0,1}));\nt.apply(1,4,3);\nassert(t.prod(0,3).sum==6);\nassert(t.max_right(0,[](S x){return x.sum<=4;})==2);\nassert(t.min_left(4,[](S x){return x.sum<=4;})==3);",
+    "problem": "luogu/P3372,range_affine_range_sum,at/practice2/practice2_l",
+    "api": {
+      "entry": "atcoder::lazy_segtree",
+      "calls": [
+        "apply",
+        "prod",
+        "max_right",
+        "min_left"
+      ]
+    }
+  },
+  {
+    "id": "binary_lifting",
+    "title": "后继倍增",
+    "name": "Binary Lifting · FunctionalGraph",
+    "rating": 1800,
+    "cost": "O(log K) 查询",
+    "category": "jump",
+    "origin": "CP DS",
+    "desc": "给定每个位置的唯一后继，求第 k 步落点或首次满足条件的步数。",
+    "idea": "第 d 层将状态推进 2 的 d 次方步。下一层先查中间点，再从中间点查相同长度。二分时从大到小尝试仍未达标的块，最后再走一步。",
+    "note": "jump(v,0) 返回 v，-1 表示终止。first_true 包含起点，谓词沿可达轨迹必须先假后真。首次扩层总开销 O(n log K)。",
+    "tip": "把每段区间的右端映到能接上的最远右端，就能倍增求覆盖目标所需的最少段数。一般函数图有环，编号大小通常不单调，不能直接据此二分。",
+    "example": "BinaryLifting t({1,2,3,-1});\nassert(t.jump(0,2)==2 && t.jump(0,4)==-1);\nassert(t.first_true(0,10,[](int v){return v>=2;})==2);",
+    "problem": "cses/1750,at/abc167/abc167_d",
+    "api": {
+      "entry": "BinaryLifting",
+      "calls": [
+        "jump",
+        "first_true"
+      ]
+    }
+  },
+  {
+    "id": "doubling",
+    "title": "带聚合的倍增",
+    "name": "Doubling · Binary Lifting with Monoid",
+    "rating": 2200,
+    "cost": "O(log K) 查询",
+    "category": "jump",
+    "origin": "CP DS",
+    "desc": "同时得到终点和路径上的累计信息，支持按预算搜索。",
+    "idea": "每块保存终点和从起点依次离开时的贡献。拼接两块时第二块从第一块的终点开始，按行走顺序合并，因此也适用于矩阵和函数复合。",
+    "note": "进入 -1 的最后一步计权，随后停止。max_right 要求单位元通过且谓词先真后假。按需扩层总计 O(n log K)，类型须容纳整个预处理表。",
+    "tip": "权值为 3、2、4 且预算为 5 时可以走两步。若存在负权，超预算后可能重新合法，这时仅比较块总和不够，还需最大前缀和。",
+    "example": "std::vector<int> to{1,2,-1};\nstd::vector<long long> w{3,2,4};\nauto d=make_doubling(to,w,[](auto a,auto b){return a+b;},0LL);\nauto [v,s]=d.jump_prod(0,2);\nassert(v==2 && s==5);\nassert(d.max_right(0,10,[](auto x){return x<=5;})==2);\nassert(d.first_true(0,10,[](auto x){return x>=8;})==3);",
+    "problem": "cf/702/E,at/abc241/abc241_e",
+    "api": {
+      "entry": "make_doubling",
+      "calls": [
+        "jump_prod",
+        "max_right",
+        "first_true"
+      ]
+    }
+  },
+  {
+    "id": "dual_segtree",
+    "title": "对偶线段树",
+    "name": "Dual Segment Tree",
+    "rating": 2100,
+    "cost": "O(log n)",
+    "category": "segment",
+    "origin": "CP DS",
+    "desc": "区间批量变换，最后只查询单点。",
+    "idea": "每次整段更新只记函数。局部更新前先把祖先的旧标记下推，保证更靠近根的未下传标记一定更新。查询沿路径从外到内复合函数。",
+    "note": "apply(l,r,f) 作用于 [l,r)。compose(f,g) 先 g 后 f，get 不改树。",
+    "tip": "示例中非负标记表示覆盖，−1 表示不变。若 −1 也是合法值，可用 optional 表示有没有赋值。",
+    "example": "DualSegTree<int,int,\n    [](int f,int x){return f<0?x:f;},\n    [](int f,int g){return f<0?g:f;},\n    [](){return -1;}> t({1,2,3});\nt.apply(0,3,7);\nt.apply(1,2,0);\nassert(t.get(1)==0 && t.get(2)==7);",
+    "problem": "aoj/DSL_2_D,aoj/DSL_2_E",
+    "api": {
+      "entry": "DualSegTree",
+      "calls": [
+        "apply",
+        "get"
+      ]
+    }
+  },
+  {
+    "id": "dynamic_segtree",
+    "title": "通用动态开点线段树",
+    "name": "Sparse Dynamic Segment Tree",
+    "rating": 2200,
+    "cost": "O(log U)",
+    "category": "segment",
+    "origin": "CP DS",
+    "desc": "坐标无法预先收集时，在大整数域上单点赋值和查询区间积。",
+    "idea": "根和空孩子用编号 0 表示，值为单位元。每次写入仅沿目标位置新建缺失节点，右子树的信息总接在左子树后面，查询不会建点。",
+    "note": "构造和 prod 都用左闭右开区间。q 次修改至多分配 O(q log U) 个节点。",
+    "tip": "若所有更新坐标已知，离散化通常更省内存。对没有更新过的位置，须确认题意中的默认值确实等于单位元。",
+    "example": "DynamicSegTree<int,[](int a,int b){return a+b;},[](){return 0;}> t(-1000000000000LL,1000000000000LL);\nt.set(-4,7);\nt.set(9,3);\nassert(t.prod(-4,9)==7 && t.get(9)==3);",
+    "problem": "point_add_range_sum,cses/1144",
+    "api": {
+      "entry": "DynamicSegTree",
+      "calls": [
+        "set",
+        "prod",
+        "get"
+      ]
+    }
+  },
+  {
+    "id": "persistent_lazy_segtree",
+    "title": "可持久化懒线段树",
+    "name": "Persistent Lazy Segment Tree",
+    "rating": 2600,
+    "cost": "O(log n)",
+    "category": "version",
+    "origin": "CP DS",
+    "desc": "从任意旧版本执行区间加，并保留每个版本的区间和。",
+    "idea": "加法可交换，因此整段增量永远留在父节点。局部更新只复制访问到的节点。合并时把父标记乘以长度加回，查询则把祖先标记作为额外参数向下传。",
+    "note": "版本 0 是全零数组。add(v,l,r,d) 返回新版本，sum(v,l,r) 查询 [l,r)。查询不分配节点。",
+    "tip": "先整段加 5，再从同一版本分别修改左右两端。若查询一条分支改变另一条的结果，通常是下传时写坏了共享节点。覆盖操作需要另行处理时间顺序。",
+    "example": "PersistentLazySegTree<> t(5);\nint a=t.add(0,0,5,5);\nint b=t.add(a,1,4,-2);\nassert(t.sum(a,0,5)==25 && t.sum(b,0,5)==19);",
+    "problem": "cses/1737,luogu/P3919",
+    "api": {
+      "entry": "PersistentLazySegTree",
+      "calls": [
+        "add",
+        "sum"
+      ]
+    }
+  },
+  {
+    "id": "xor_basis",
+    "title": "异或线性基",
+    "name": "XOR Basis · kth",
+    "rating": 2000,
+    "cost": "O(B)",
+    "category": "bits",
+    "origin": "CP DS",
+    "desc": "子集异或可达性、极值和去重后的第 k 小。",
+    "idea": "为每个最高位保留一行，插入时不断消去已有主元。求第 k 小时从高位向下，把 k 的各位依次分给有效主元。每次固定一个主元，剩余方案数恰好减半。",
+    "note": "B 取 1 到 64。k 从 0 开始，包含空集产生的 0。越界返回空 optional。合并两个基耗时 O(B²)。",
+    "tip": "若 n 个向量秩为 r，每个可达结果恰有 2 的 n−r 次方种选法。题目禁止空集时要单独调整结果 0 的计数。",
+    "example": "XorBasis<8> b;\nb.insert(3);\nb.insert(5);\nassert(b.contains(6) && b.rank()==2);\nassert(b.max_xor()==6 && b.kth(1)==3);",
+    "problem": "luogu/P3812,cf/1100/F",
+    "api": {
+      "entry": "XorBasis",
+      "calls": [
+        "insert",
+        "contains",
+        "rank",
+        "max_xor",
+        "kth"
+      ]
+    }
+  },
+  {
+    "id": "range_xor_basis",
+    "title": "带位置区间线性基",
+    "name": "Prefix XOR Basis",
+    "rating": 2400,
+    "cost": "O(B) 每次",
+    "category": "bits",
+    "origin": "CP DS",
+    "desc": "追加整数，查询历史区间内子集异或的最大值。",
+    "idea": "为主元保存能达到的最晚起始位置。同一最高位碰撞时让位置较新的行留下，较旧的那行异或消元后继续向低位移。这样每个后缀都有一组可用主元。",
+    "note": "max_xor(l,r,x) 在 [l,r) 中选子集与 x 异或，允许空集。每次追加复制一整份基，总空间 O(nB)。",
+    "tip": "只按右端点离线查询时，可将所有询问分桶，扫描时仅保留当前一份基，避免为每个前缀存表。",
+    "example": "RangeXorBasis<8> b;\nb.push(7);\nb.push(2);\nb.push(3);\nassert(b.max_xor(1,3)==3 && b.max_xor(0,3)==7);",
+    "problem": "cf/1100/F",
+    "api": {
+      "entry": "RangeXorBasis",
+      "calls": [
+        "push",
+        "max_xor"
+      ]
+    }
+  },
+  {
+    "id": "rollback_xor_basis",
+    "title": "可撤销线性基",
+    "name": "Rollback XOR Basis",
+    "rating": 2500,
+    "cost": "插入 O(B)",
+    "category": "bits",
+    "origin": "CP DS",
+    "desc": "按栈序撤回一批向量，配合时间线段树处理删除。",
+    "idea": "插入时只改动第一个空主元。旧行完全不动，所以成功插入只要记录一个下标，线性相关的插入无需登记。",
+    "note": "snapshot 返回历史高度，只能回退到当前分支上的快照。回退成本与清掉的主元数成正比。",
+    "tip": "把每个数从插入到删除的时间段挂在线段树上。进入节点先记快照，离开时复原，相同数值的不同副本应分别配对。",
+    "example": "RollbackXorBasis<8> b;\nb.insert(3);\nint s=b.snapshot();\nb.insert(6);\nb.insert(5);\nassert(b.max_xor()==6);\nb.rollback(s);\nassert(b.max_xor()==3);",
+    "problem": "luogu/P4585,luogu/P3733",
+    "api": {
+      "entry": "RollbackXorBasis",
+      "calls": [
+        "insert",
+        "snapshot",
+        "max_xor",
+        "rollback"
+      ]
+    }
+  },
+  {
+    "id": "dynamic_bitset",
+    "title": "动态位集与子集和",
+    "name": "Dynamic Bitset · Shift OR",
+    "rating": 2100,
+    "cost": "O(n / 64 + 1)",
+    "category": "bits",
+    "origin": "CP DS",
+    "desc": "运行时指定位数，支持移位并集、计数和跳到下一置位。",
+    "idea": "把移动距离拆成整字和字内两部分。每个目标字只依赖两个相邻源字。按高位到低位写回，避免一轮内重复使用同一件物品。",
+    "note": "shift_or(k) 只接受非负位移。next(i) 包含 i，无解返回 n。set 和 test 为常数时间。",
+    "tip": "容量为 W 时开 W+1 位，先置位 0。遇到权重为 64 的整倍数时需要跳过跨字移位，否则可能出现移位 64 位的未定义行为。",
+    "example": "DynamicBitset b(130);\nb.set(0);\nb.shift_or(64);\nb.shift_or(3);\nassert(b.count()==4 && b.next(4)==64 && b.test(67));",
+    "problem": "cses/1745,at/abc204/abc204_d",
+    "api": {
+      "entry": "DynamicBitset",
+      "calls": [
+        "set",
+        "shift_or",
+        "count",
+        "next",
+        "test"
+      ]
+    }
+  },
+  {
+    "id": "fenwick_monoid",
+    "title": "通用前缀树状数组",
+    "name": "Fenwick Monoid · Prefix Max",
+    "rating": 1800,
+    "cost": "O(log n)",
+    "category": "range",
+    "origin": "CP DS",
+    "desc": "对单个元素合并贡献，支持前缀聚合和前缀二分。",
+    "idea": "每个块存其中所有贡献的聚合。修改把贡献合并到包含该位置的块。只需前缀时不必求逆，因此可以维护最大值或按位或。",
+    "note": "op 须结合且可交换，e 为单位元。apply 是合并，prefix(r) 查 [0,r)。max_right 要求谓词先真后假。",
+    "tip": "求严格上升子序列时，当前值排名为 i 就查 prefix(i) 加一。相等的值不会互相转移。",
+    "example": "FenwickMonoid<int,[](int a,int b){return (a>b?a:b);},[](){return 0;}> t(5);\nt.apply(1,4);\nt.apply(1,2);\nassert(t.prefix(3)==4 && t.max_right([](int x){return x<4;})==1);",
+    "problem": "luogu/P1020,at/dp/dp_q",
+    "api": {
+      "entry": "FenwickMonoid",
+      "calls": [
+        "apply",
+        "prefix",
+        "max_right"
+      ]
+    }
+  },
+  {
+    "id": "ordered_treap",
+    "title": "有序多重集 Treap",
+    "name": "Ordered Treap · Order Statistics",
+    "rating": 2100,
+    "cost": "期望 O(log n)",
+    "category": "order",
+    "origin": "CP DS",
+    "desc": "按键插入、删除单个副本、排名与第 k 小。",
+    "idea": "搜索树按键有序，随机优先级维持堆序。相同的值压成一个节点，子树大小包含所有副本。查排名时每次向右跨过左子树和当前键。",
+    "note": "rank(x) 返回严格小于 x 的数量，kth 从 0 起且不能越界。删除缺失键返回 false。节点池空间随累计建点数增长。",
+    "tip": "严格前驱的下标是 rank(x)−1，先判断非负。用隐式 Treap 维护序列位置时，中序不保证按键排序，无法直接套用。",
+    "example": "OrderedTreap<int> t;\nt.insert(4);\nt.insert(1);\nt.insert(1);\nassert(t.rank(4)==2 && t.kth(1)==1);\nt.erase(1);\nassert(t.kth(1)==4);",
+    "problem": "luogu/P3369,luogu/P6136",
+    "api": {
+      "entry": "OrderedTreap",
+      "calls": [
+        "insert",
+        "rank",
+        "kth",
+        "erase"
+      ]
+    }
+  },
+  {
+    "id": "lazy_treap",
+    "title": "仿射与翻转隐式 Treap",
+    "name": "Lazy Implicit Treap · Reverse",
+    "rating": 2600,
+    "cost": "期望 O(log n)",
+    "category": "order",
+    "origin": "CP DS",
+    "desc": "动态序列同时支持插入、删除、翻转、仿射修改和区间求和。",
+    "idea": "两次按排名分裂隔离区间。对整棵子树做仿射变换时同步维护根值、子树和及待传标记。逐项变换与翻转可交换，因此两个标记能分别存放。",
+    "note": "位置从 0 开始，区间 [l,r)。默认模 998244353，apply(l,r,a,b) 表示 ax+b。空间随累计插入数增长。",
+    "tip": "分裂前必须先下传，避免旧标记覆盖后来接入的节点。若改成按相对下标加等差数列，翻转还需改变首项和公差。",
+    "example": "LazyTreap<> t;\nt.insert(0,2);\nt.insert(1,3);\nt.apply(0,2,2,1);\nt.reverse(0,2);\nassert(t.sum(0,1)==7);\nt.erase(0);\nassert(t.sum(0,1)==5);",
+    "problem": "dynamic_sequence_range_affine_range_sum,range_reverse_range_sum",
+    "api": {
+      "entry": "LazyTreap",
+      "calls": [
+        "insert",
+        "apply",
+        "reverse",
+        "sum",
+        "erase"
+      ]
+    }
+  },
+  {
+    "id": "interval_set",
+    "title": "区间集合与动态 MEX",
+    "name": "Interval Set · Next Missing",
+    "rating": 1900,
+    "cost": "O(log n + s)",
+    "category": "order",
+    "origin": "CP DS",
+    "desc": "按整数区间插入或删除，统计覆盖长度，找到首个空闲位置。",
+    "idea": "用左端点索引两两分离且不相邻的区间。插入时吞并所有相交或紧贴的段。删除最多在两侧各留下一个残段。",
+    "note": "所有区间为 [l,r)，s 为被移除的段数。size 返回覆盖整数个数，长度和须在 long long 内。",
+    "tip": "找不小于 x 的第一个空位时，只要检查左端点不超过 x 的最后一段。若覆盖 x，其右端点一定空闲，因为相邻段已经合并。",
+    "example": "IntervalSet s;\ns.insert(0,4);\ns.insert(4,8);\ns.erase(2,5);\nassert(s.next_missing(0)==2 && s.size()==5);",
+    "problem": "at/abc330/abc330_e,cf/915/E",
+    "api": {
+      "entry": "IntervalSet",
+      "calls": [
+        "insert",
+        "erase",
+        "next_missing",
+        "size"
+      ]
+    }
+  },
+  {
+    "id": "rollback_array",
+    "title": "可撤销数组",
+    "name": "Rollback Array",
+    "rating": 2000,
+    "cost": "单改 O(1) 均摊",
+    "category": "version",
+    "origin": "CP DS",
+    "desc": "以快照为界撤回任意批次的单点赋值。",
+    "idea": "修改前记录下标和旧值。逆序弹出时，每次恢复的恰是上一时刻的状态。重复写同一位置无需特殊处理。",
+    "note": "快照是当前分支的栈高度。rollback 逐项撤销，不能重访已经弹出的分支。",
+    "tip": "离线处理版本树时，进入一个版本先保存快照，递归完成所有儿子后再回滚，避免为每个分支复制整个数组。",
+    "example": "RollbackArray<int> a(3,0);\nint s=a.snapshot();\na.set(2,7);\na.set(2,9);\na.rollback(s);\nassert(a.get(2)==0);",
+    "problem": "cf/707/D,cses/1737",
+    "api": {
+      "entry": "RollbackArray",
+      "calls": [
+        "snapshot",
+        "set",
+        "rollback",
+        "get"
+      ]
+    }
+  },
+  {
+    "id": "persistent_array",
+    "title": "可持久化数组",
+    "name": "Persistent Array · Path Copying",
+    "rating": 2200,
+    "cost": "O(log n)",
+    "category": "version",
+    "origin": "CP DS",
+    "desc": "从任意历史版本赋值，保留全部旧版本的随机访问能力。",
+    "idea": "下标从低位起决定向左或向右，剩余下标为 0 时读取当前节点。每次赋值只复制沿途节点，编号 0 的空节点统一提供默认值。",
+    "note": "版本 0 用同一个值初始化 n 项。set(v,i,x) 返回新版本号，get(v,i) 不建点。",
+    "tip": "若只需读取单个位置，不用为每个节点维护区间和。若要同时查询区间聚合，换用可持久化线段树。",
+    "example": "PersistentArray<int> a(8,-1);\nint x=a.set(0,3,7);\nint y=a.set(0,3,2);\nassert(a.get(x,3)==7 && a.get(y,3)==2 && a.get(0,3)==-1);",
+    "problem": "luogu/P3919",
+    "api": {
+      "entry": "PersistentArray",
+      "calls": [
+        "set",
+        "get"
+      ]
+    }
+  },
+  {
+    "id": "monotone_cht",
+    "title": "单调斜率凸包",
+    "name": "Monotone Convex Hull Trick · CHT",
+    "rating": 2100,
+    "cost": "插入均摊 O(1)",
+    "category": "convex",
+    "origin": "CP DS",
+    "desc": "斜率递减插入直线，查询下包络。",
+    "idea": "三条线按斜率排序。若中间线开始胜过前线时已经输给后线，它不会严格最优，可从队尾删除。查询横坐标递增时过期候选也只需从队头删除一次。",
+    "note": "斜率非增，至少插入一条线再查。get 二分 O(log n)，pop_min 均摊 O(1) 并丢弃旧候选，之后两种查询都不得小于最近一次 pop_min 的横坐标。",
+    "tip": "平方转移中插入斜率 −2h。先看 h 是否单调，再决定能否弹队首。相同斜率只留下截距更小者。",
+    "example": "MonotoneCHT h;\nh.add_line(3,0);\nh.add_line(1,4);\nassert(h.get(5)==9 && h.pop_min(1)==3 && h.pop_min(3)==7);",
+    "problem": "cf/319/C,at/dp/dp_z",
+    "api": {
+      "entry": "MonotoneCHT",
+      "calls": [
+        "add_line",
+        "get",
+        "pop_min"
+      ]
+    }
+  },
+  {
+    "id": "line_container",
+    "title": "动态直线凸包",
+    "name": "Line Container · Dynamic CHT",
+    "rating": 2400,
+    "cost": "均摊 O(log n)",
+    "category": "convex",
+    "origin": "CP DS",
+    "desc": "任意顺序插入直线，在线查询整数横坐标上的最小值。",
+    "idea": "按斜率降序保存直线，并记录每条线不劣于下一条线的最右整数坐标。有效边界严格递增，因此可以二分。插入新线只需消去相邻失效候选。",
+    "note": "先加线再查询。系数和横坐标为 long long，返回 __int128。支持任意顺序插入，不支持删除。",
+    "tip": "交点为 −1.5 时，左线的最后一个整数点为 −2。C++ 的除法向零截断，要在有负余数时再减一。",
+    "example": "LineContainer h;\nh.add_line(1,4);\nh.add_line(3,0);\nh.add_line(1,2);\nassert(h.get(-1)==-3 && h.get(4)==6);",
+    "problem": "line_add_get_min,cf/932/F",
+    "api": {
+      "entry": "LineContainer",
+      "calls": [
+        "add_line",
+        "get"
+      ]
+    }
+  },
+  {
+    "id": "range_mex",
+    "title": "静态区间 MEX",
+    "name": "Offline Range MEX",
+    "rating": 2100,
+    "cost": "O((n+q) log n)",
+    "category": "offline",
+    "origin": "CP DS",
+    "desc": "离线求每个区间中没有出现过的最小非负整数。",
+    "idea": "按右端点扫描，在值域树上维护每个数最后出现的位置。若最小位置小于左端点，这一段值域必有缺失值。优先向左寻找即可。",
+    "note": "询问 [l,r)，允许空区间。答案不超过 n，负数和大于 n 的数都忽略。",
+    "tip": "对 [0,1,0,3] 询问 [1,4)，0 和 1 的最后位置都不小于 1，2 从未出现，因此返回 2。",
+    "example": "auto v=range_mex({0,1,0,3},{{1,4},{1,2},{0,0}});\nassert((v==std::vector<int>{2,0,0}));",
+    "problem": "luogu/P4137,at/abc194/abc194_e",
+    "api": {
+      "entry": "range_mex",
+      "calls": []
+    }
+  },
+  {
+    "id": "range_distinct",
+    "title": "静态区间不同值数",
+    "name": "Offline Range Distinct",
+    "rating": 1800,
+    "cost": "O((n+q) log n)",
+    "category": "offline",
+    "origin": "CP DS",
+    "desc": "离线统计每段出现过多少种不同的值。",
+    "idea": "扫描右端点，每种值只给它最近出现的位置计 1。再次遇到同一值时先删旧位置再加新位置。区间里有这种值，等价于最近位置仍在左端点右侧或恰好落在左端点。",
+    "note": "按输入次序返回 [l,r) 的答案，空区间为 0。键可为负，要求支持排序。",
+    "tip": "同样维护最后位置，若求有多少种值就在位置轴计数，若求缺哪个数就在值域轴维护最小位置。",
+    "example": "auto v=range_distinct<int>({4,4,-2,1},{{0,3},{1,4},{0,0}});\nassert((v==std::vector<int>{2,3,0}));",
+    "problem": "cses/1734,luogu/P1972",
+    "api": {
+      "entry": "range_distinct",
+      "calls": []
+    }
   }
 ]

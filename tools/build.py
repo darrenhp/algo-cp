@@ -44,6 +44,7 @@ def test(items):
             list(pool.map(check, items))
         run("combined", "".join(f'#include "{x["path"]}"\n' for x in items)
             + (ROOT / "tests/random.cpp").read_text())
+        run("extensions", (ROOT / "tests/extensions.cpp").read_text())
         print(len(items), "standalone examples and combined tests passed")
 
 

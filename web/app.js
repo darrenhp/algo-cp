@@ -29,6 +29,8 @@ const groups = {
   all: "全部专题",
   range: "区间与前缀",
   segment: "线段树",
+  jump: "倍增与状态转移",
+  bits: "线性基与位运算",
   order: "有序集合与序列",
   version: "版本与并查集",
   offline: "离线与分块",
@@ -153,6 +155,47 @@ $("#network").onkeydown = (e) => {
   }
 };
 const choices = [
+  [
+    "重复执行同一转移",
+    "只问落点用后继倍增。路径还要合并信息时，使用带聚合的倍增。",
+    "binary_lifting",
+    "doubling",
+  ],
+  [
+    "一段中选若干数异或",
+    "区间限定选带位置的基，按栈序撤销选可回滚的基。只选一个数则用字典树。",
+    "xor_basis",
+    "range_xor_basis",
+    "rollback_xor_basis",
+    "binary_trie",
+  ],
+  [
+    "区间变换与历史版本",
+    "只看单点可用对偶线段树。要维护聚合值就定义标记映射，历史分支使用路径复制。",
+    "dual_segtree",
+    "lazy_segtree",
+    "persistent_lazy_segtree",
+  ],
+  [
+    "不同值与缺失值",
+    "按右端点离线，用最后出现位置统计不同值或最小缺失值。整段插入删除可用区间集合。",
+    "range_distinct",
+    "range_mex",
+    "interval_set",
+  ],
+  [
+    "有序多重集还是动态序列",
+    "按键排名时维护有序多重集。按下标切分、翻转和仿射修改时使用隐式平衡树。",
+    "ordered_treap",
+    "lazy_treap",
+  ],
+  [
+    "直线最小值",
+    "斜率递减时维护单调凸包。任意顺序插入时可用动态凸包，限制生效区间时选李超树。",
+    "monotone_cht",
+    "line_container",
+    "li_chao",
+  ],
   [
     "静态区间聚合",
     "允许重叠选 ST 表。只有结合律选不交稀疏表。",
@@ -467,7 +510,70 @@ function rankLab() {
   for (const slider of [left, right, rank]) slider.oninput = update;
   update();
 }
+function tagLab() {
+  const ops = {
+    add: [1, 3, "加 3"],
+    mul: [2, 0, "乘 2"],
+    set: [0, 5, "覆盖为 5"],
+  };
+  function update() {
+    const [a, b, first] = ops[$("#first-op").value],
+      [c, d, last] = ops[$("#second-op").value];
+    const xs = [1, 2, 4, 7],
+      ys = xs.map((x) => a * x + b),
+      zs = ys.map((y) => c * y + d);
+    const cells = (title, row) =>
+      `<div>${title}<div class="cells">${row.map((x) => `<span>${x}</span>`).join("")}<span class="chosen">Σ ${row.reduce((s, x) => s + x, 0)}</span></div></div>`;
+    $("#tag-result").innerHTML =
+      cells("初始区间", xs) +
+      cells(first, ys) +
+      cells(last, zs) +
+      `<b>合成标记　${c * a}x + ${c * b + d}</b><p>新标记 f 作用在旧标记 g 之后。composition(f, g) = f(g(x))，所以区间和变为 ${c * a} × 14 + ${c * b + d} × 4 = ${zs.reduce((s, x) => s + x, 0)}。</p>`;
+  }
+  $("#first-op").onchange = $("#second-op").onchange = update;
+  update();
+}
+function jumpLab() {
+  const to = [1, 2, 3, 4, 2],
+    w = [3, 1, 4, 1, 5];
+  function update() {
+    let v = +$("#jump-start").value,
+      k = +$("#jump-steps").value,
+      sum = 0;
+    const steps = [];
+    let next = to,
+      weight = w;
+    for (let size = 1; size <= k; size *= 2) {
+      if (k & size) {
+        steps.push(
+          `<li>走 ${size} 步　${v} → ${next[v]}，累加 ${weight[v]}</li>`,
+        );
+        sum += weight[v];
+        v = next[v];
+      }
+      weight = weight.map((x, i) => x + weight[next[i]]);
+      next = next.map((i) => next[i]);
+    }
+    $("#jump-result").innerHTML =
+      `<b>从 ${$("#jump-start").value} 出发走 ${k} 步</b><ol>${steps.join("")}</ol>终点 ${v}，累计权值 ${sum}`;
+  }
+  $("#jump-start").oninput = $("#jump-steps").oninput = update;
+  update();
+}
 function experiment(x) {
+  if (
+    ["lazy_segtree", "affine_sum", "lazy_treap", "dual_segtree"].includes(x.id)
+  ) {
+    return `<h2>懒标记的复合顺序</h2><div class="rank-lab">
+ ${["first", "second"].map((name, i) => `<label>第 ${i + 1} 次操作<select id="${name}-op"><option value="add">加 3</option><option value="mul" ${i ? "selected" : ""}>乘 2</option><option value="set">覆盖为 5</option></select></label>`).join("")}
+ <div id="tag-result" aria-live="polite"></div></div>`;
+  }
+  if (x.category === "jump")
+    return `<h2>把步数拆成二次幂</h2><div class="rank-lab"><p>后继为 [1,2,3,4,2]，离开各点时加上 [3,1,4,1,5]。从低位开始跳，每次都用当前落点查下一块。</p>
+ <label>起点<input type="range" min="0" max="4" value="0" id="jump-start"></label>
+ <label>步数<input type="range" min="0" max="63" value="13" id="jump-steps"></label>
+ <div id="jump-result" aria-live="polite"></div></div>
+ <p>要分解环、确定入环点或计算有向距离，可用 <a href="https://darrenhp.github.io/cp_graph/#functional_graph">CP Graph · FunctionalGraph ↗</a>。</p>`;
   if (!["chairman", "wavelet_matrix", "parallel_bs"].includes(x.id)) return "";
   return `<h2>用主席树追踪第 k 小</h2><div class="rank-lab"><p>拖动端点与排名。每一步用两个前缀版本相减，计算左半值域有多少项。</p>
  ${[
@@ -507,6 +613,8 @@ function show(x) {
   <div class="row more">${link(section[index - 1], "←")}${link(section[index + 1], "下一篇 ·")}</div></article>
   <section class="panel" id="snippet"></section>`;
   if ($("#lab-result")) rankLab();
+  if ($("#tag-result")) tagLab();
+  if ($("#jump-result")) jumpLab();
   codePanel(x, tab === "templates" ? "source" : "sample");
   document.title = x.title + " · CP DS";
   const toc = $(".toc"),
@@ -673,7 +781,7 @@ document.addEventListener("click", (e) => {
     .forEach((x, i) => (x.scrollLeft = filterScroll[i]));
 });
 document.onchange = (e) => {
-  if (e.target === input || e.target.type === "range") return;
+  if (e.target === input || e.target.closest(".rank-lab")) return;
   if (e.target.id === "rating") level = Number(e.target.value);
   const id = e.target.dataset.solved;
   if (id) {
