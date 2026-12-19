@@ -1,185 +1,108 @@
 #ifndef CPG_GRAPH_MAXIMUM_INDEPENDENT_SET_HPP
 #define CPG_GRAPH_MAXIMUM_INDEPENDENT_SET_HPP
-// hitonanode/cplib-cpp/graph/maximum_independent_set.hpp
+// Adapted from hitonanode/cplib-cpp/graph/maximum_independent_set.hpp
 #include <bitset>
 #include <cassert>
-#include <stack>
 #include <vector>
 
-// Maximum Independent Set for general graph （最大独立集合）
-// Works with reasonable time complexity when N~40
-// Given graph must not have self-edges
-// Verified: https://judge.yosupo.jp/submission/1864 / https://yukicoder.me/problems/no/382
-// Reference: https://www.slideshare.net/wata_orz/ss-12131479
 namespace cp {
+// Exact search on a simple graph. Duplicate edges are harmless, loops are ignored.
 template <int BS = 64> struct maximum_independent_set {
-    static int find_first(const std::bitset<BS> &bits) {
-#ifdef __GLIBCXX__
-        return bits._Find_first();
-#else
-        for (int i = 0; i < BS; i++) if (bits[i]) return i;
-        return BS;
-#endif
-    }
-    static int find_next(const std::bitset<BS> &bits, int pos) {
-#ifdef __GLIBCXX__
-        return bits._Find_next(pos);
-#else
-        for (int i = pos + 1; i < BS; i++) if (bits[i]) return i;
-        return BS;
-#endif
-    }
-    std::vector<std::bitset<BS>> conn;
-    int V;               // # of vertices
-    int nret;            // Largest possible size of independent set
-    std::bitset<BS> ret; // Result is saved here: use (1), don't use (0)
-    std::bitset<BS> _avail;
-    std::bitset<BS> _tmp_state;
+    using Mask = std::bitset<BS>;
+    int V = 0, nret = 0;
+    Mask ret;
+    std::vector<Mask> conn;
 
-    void mis_dfs() {
-        bool retry = true;
-        std::stack<int> st;
-        while (retry) {
-            retry = false;
-            for (int i = find_first(_avail); i < V; i = find_next(_avail, i)) {
-                int nb = (_avail & conn[i]).count();
-                if (nb <= 1) {
-                    st.emplace(i);
-                    _avail.reset(i);
-                    _tmp_state.set(i);
-                    retry = true;
-                    if (nb == 1) {
-                        int j = find_first(_avail & conn[i]);
-                        st.emplace(j);
-                        _avail.reset(j);
-                    }
+    explicit maximum_independent_set(int n = 0) { reset(n); }
+    maximum_independent_set(const std::vector<std::vector<int>> &g)
+        : maximum_independent_set(int(g.size())) {
+        for (int u = 0; u < V; ++u)
+            for (int v : g[u]) add(u, v);
+        work();
+    }
+    void reset(int n) {
+        assert(0 <= n && n <= BS);
+        V = n;
+        conn.assign(n, {});
+        ret.reset();
+        nret = 0;
+    }
+    void add(int u, int v) {
+        assert(0 <= u && u < V && 0 <= v && v < V);
+        if (u == v) return;
+        conn[u].set(v);
+        conn[v].set(u);
+    }
+    int work() {
+        Mask left;
+        for (int u = 0; u < V; ++u) left.set(u);
+        ret.reset();
+        nret = 0;
+        search(left, {});
+        return nret;
+    }
+    std::vector<int> vertices() const {
+        std::vector<int> ans;
+        for (int u = 0; u < V; ++u) if (ret[u]) ans.push_back(u);
+        return ans;
+    }
+
+  private:
+    // An independent set uses at most one vertex from each covering clique.
+    bool can_improve(Mask left, int size) const {
+        for (int u = 0; u < V; ++u) if (left[u]) {
+            if (++size > nret) return true;
+            left.reset(u);
+            Mask next = left & conn[u];
+            for (int v = u + 1; v < V; ++v) if (next[v]) {
+                left.reset(v);
+                next &= conn[v];
+            }
+        }
+        return false;
+    }
+    void search(Mask left, Mask chosen) {
+        while (int(left.count() + chosen.count()) > nret) {
+            int pivot = -1, degree = -1;
+            for (int u = 0; u < V; ++u) if (left[u]) {
+                int d = (left & conn[u]).count();
+                // A leaf can replace its only neighbor in an optimal solution.
+                if (d <= 1) {
+                    chosen.set(u);
+                    left.reset(u);
+                    left &= ~conn[u];
+                    pivot = -1;
+                    break;
+                }
+                if (d > degree) {
+                    degree = d;
+                    pivot = u;
                 }
             }
-        }
-
-        int t = _tmp_state.count();
-        if (t > nret) {
-            nret = t;
-            ret = _tmp_state;
-        }
-
-        int d = -1, n = -1;
-        for (int i = find_first(_avail); i < V; i = find_next(_avail, i)) {
-            int c = (_avail & conn[i]).count();
-            if (c > d) {
-                d = c;
-                n = i;
+            if (left.none()) {
+                nret = chosen.count();
+                ret = chosen;
+                return;
             }
+            if (pivot < 0) continue;
+            if (!can_improve(left, chosen.count())) return;
+            left.reset(pivot);
+            search(left & ~conn[pivot], Mask(chosen).set(pivot));
+            // Exclude the pivot in the next iteration.
         }
-
-        if (d > 0) {
-            std::bitset<BS> nxt = _avail & conn[n];
-            _avail.reset(n);
-            mis_dfs();
-            _tmp_state.set(n);
-            _avail &= ~nxt;
-            mis_dfs();
-            _avail |= nxt;
-            _avail.set(n);
-            _tmp_state.reset(n);
-        }
-
-        while (st.size()) {
-            int i = st.top();
-            _avail.set(i);
-            _tmp_state.reset(i);
-            st.pop();
-        }
-    }
-    maximum_independent_set(const std::vector<std::vector<int>> &e)
-        : conn(e.size()), V(e.size()), nret(-1) {
-        assert(V <= BS);
-        for (int i = 0; i < V; i++)
-            for (auto &j : e[i]) if (i != j) {
-                conn[i].set(j);
-                conn[j].set(i);
-            }
-        for (int i = 0; i < V; i++) _avail.set(i);
-        _tmp_state.reset();
-        mis_dfs();
     }
 };
 
-// A little fast implementation of MaximumIndependentSet
-// by substituting long long int's bit for `ret` & `_tmp_state`
-// Requirement: V <= 64
+// Compatibility adapter for callers using an integer result mask.
 struct maximum_independent_set_int_based {
-    std::vector<long long> conn;
-    int V;         // # of vertices
-    int nret;      // Largest possible size of independent set
-    long long ret; // Result is saved here: use (1), don't use (0)
-    long long _avail;
-    long long _tmp_state;
-
-    void mis_dfs() {
-        bool retry = true;
-        std::stack<int> st;
-        while (retry) {
-            retry = false;
-            for (int i = 0; i < V; i++) if (_avail & (1LL << i)) {
-                int nb = __builtin_popcountll(_avail & conn[i]);
-                if (nb <= 1) {
-                    st.emplace(i);
-                    _avail -= 1LL << i;
-                    _tmp_state |= 1LL << i;
-                    retry = true;
-                    if (nb == 1) {
-                        int j = __builtin_ctzll(_avail & conn[i]);
-                        st.emplace(j);
-                        _avail &= ~(1LL << j);
-                    }
-                }
-            }
-        }
-
-        int t = __builtin_popcountll(_tmp_state);
-        if (t > nret) {
-            nret = t;
-            ret = _tmp_state;
-        }
-
-        int d = -1, n = -1;
-        for (int i = 0; i < V; i++) if (_avail & (1LL << i)) {
-            int c = __builtin_popcountll(_avail & conn[i]);
-            if (c > d) {
-                d = c;
-                n = i;
-            }
-        }
-
-        if (d > 0) {
-            long long nxt = _avail & conn[n];
-            _avail -= 1LL << n;
-            mis_dfs();
-            _tmp_state |= 1LL << n;
-            _avail &= ~nxt;
-            mis_dfs();
-            _avail |= nxt;
-            _avail |= 1LL << n;
-            _tmp_state &= ~(1LL << n);
-        }
-
-        while (st.size()) {
-            int i = st.top();
-            _avail |= 1LL << i;
-            _tmp_state &= ~(1LL << i);
-            st.pop();
-        }
-    }
-    maximum_independent_set_int_based(const std::vector<std::vector<int>> &e)
-        : conn(e.size()), V(e.size()), nret(-1), _avail((1LL << V) - 1), _tmp_state(0) {
-        assert(V <= 63);
-        for (int i = 0; i < V; i++)
-            for (auto &j : e[i]) if (i != j) {
-                conn[i] |= 1LL << j;
-                conn[j] |= 1LL << i;
-            }
-        mis_dfs();
+    int V, nret;
+    unsigned long long ret;
+    std::vector<unsigned long long> conn;
+    maximum_independent_set_int_based(const std::vector<std::vector<int>> &g) : V(g.size()) {
+        maximum_independent_set<> solver(g);
+        nret = solver.nret;
+        ret = solver.ret.to_ullong();
+        for (const auto &row : solver.conn) conn.push_back(row.to_ullong());
     }
 };
 template <int N = 64> using MaximumIndependentSet = maximum_independent_set<N>;

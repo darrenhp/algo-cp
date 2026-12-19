@@ -35,7 +35,7 @@ manhattan_mst|manhattan_mst|-|平面点横纵坐标数组|候选边，每项按�
 directed_mst|MinimumSpanningArborescence|-|有向带权边表和根|先检查 feasible 再取树形图权重|-
 matrix_tree|MatrixTree|add work forest|带权图与指定根集合|生成树或有根森林权积之和取模|g.reset(3)
 minimum_steiner_tree|MinimumSteinerTreeDP|-|无向带权边表与终端点集|最小代价和边编号|-
-maximum_independent_set|MaximumIndependentSet|-|小规模无向图邻接表|最大独立集位集|-
+maximum_independent_set|MaximumIndependentSet|add work vertices|小规模简单无向图|最大独立集大小、位集与升序点号|g.reset(3)
 enumerate_cliques|Cliques|add work|简单无向图|逐个回调团的顶点集合|g.reset(2)
 matroid_intersection|MatroidIntersection|-|同一底集上的两个拟阵和权重|公共独立集的选取标记|-
 dynamic_mwis|DynamicMWIS|add work set answer|树边和点权|修改点权后的最大独立集权重|t.reset(3)

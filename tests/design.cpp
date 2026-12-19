@@ -1,3 +1,5 @@
+#include "snippets/optimization/maximum_independent_set.hpp"
+#include <bit>
 #include "seed.hpp"
 #include "snippets/flow/submodular_optimization_via_graph_cut.hpp"
 #include "snippets/optimization/matroid_intersection.hpp"
@@ -82,7 +84,50 @@ void cuts() {
     for (int i = 0; i < n; i++) mask |= int(r.x.at(i)) << i;
     assert(cost(mask) == best);
 }
+void independent_sets() {
+    cp::MaximumIndependentSet<128> g;
+    for (int n : {0, 1, 63, 64, 65, 96, 128}) {
+        g.reset(n);
+        assert(g.work() == n);
+        for (int i = 0; i < n; ++i)
+            for (int j = i + 1; j < n && j / 3 == i / 3; ++j) g.add(i, j);
+        assert(g.work() == (n + 2) / 3);
+        if (n <= 64) {
+            cp::maximum_independent_set_int_based legacy{vector<vector<int>>(n)};
+            assert(legacy.nret == n && popcount(legacy.ret) == n);
+        }
+    }
+    for (int it = 0; it < 100; ++it) {
+        int n = pick(13);
+        vector<vector<int>> adj(n);
+        vector<unsigned> nb(n);
+        g.reset(n);
+        for (int u = 0; u < n; ++u) {
+            g.add(u, u);
+            for (int v = 0; v < u; ++v) if (pick(2)) {
+                g.add(u, v);
+                g.add(v, u);
+                adj[u].push_back(v);
+                nb[u] |= 1u << v;
+                nb[v] |= 1u << u;
+            }
+        }
+        auto valid = [&](unsigned s) {
+            for (int u = 0; u < n; ++u) if ((s >> u & 1) && (s & nb[u])) return false;
+            return true;
+        };
+        int best = 0;
+        for (unsigned s = 0; s < (1u << n); ++s) if (valid(s)) best = max(best, popcount(s));
+        cp::MaximumIndependentSet<> packed(adj);
+        assert(packed.nret == best && valid(packed.ret.to_ulong()));
+        assert(g.work() == best && g.work() == best);
+        unsigned selected = 0;
+        for (int v : g.vertices()) selected |= 1u << v;
+        assert(popcount(selected) == best && valid(selected));
+    }
+}
 int main() {
+    independent_sets();
     for (int i = 0; i < 200; i++) {
         virtual_tree();
         cuts();
