@@ -236,5 +236,13 @@
       "binary_runs"
     ],
     "body": "int main() {\n    using A = cp::BinaryRunsAction;\n    std::vector<A::S> a;\n    for (char c : std::string(\"00110\"))\n        a.push_back(A::leaf(c));\n    cp::PersistentLazySegTree<A> t(a);\n    int v = t.apply(0, 0, 2, {{1, 0}});\n    int w = t.copy_range(v, 0, 0, 1);\n    assert(t.prod(v, 0, 5).best[1] == 4);\n    assert(t.prod(w, 0, 5).best[1] == 3 && t.prod(0, 0, 5).best[1] == 2);\n}\n"
+  },
+  {
+    "title": "动态二进制序列 · 移动、取反与双向逆序对",
+    "headers": [
+      "treap",
+      "actions"
+    ],
+    "body": "int main() {\n    using A = cp::FlipInversions;\n    cp::ImplicitTreap<A> t({A::leaf(1), A::leaf(0), A::leaf(1), A::leaf(0)});\n    t.move_range(1, 3, 0); // 0110\n    t.apply(0, 2, true);   // 1010\n    assert(t.prod(0, 4).inv == 3);\n    assert(t.prod_reverse(0, 4).inv == 1);\n    t.reverse(0, 4);\n    assert(t.get(0).ones == 0);\n}\n"
   }
 ]

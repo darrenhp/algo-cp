@@ -21,6 +21,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/format"
+          "$RUNNER_TEMP/format/bin/pip" install clang-format==23.1.8
+          PATH="$RUNNER_TEMP/format/bin:$PATH" python3 tools/format_cpp.py --check
       - run: npm install --no-save --ignore-scripts playwright@1.63.0
       - run: npx playwright install --with-deps chromium --only-shell
       - run: node tests/browser.cjs

@@ -1,5 +1,7 @@
 #include "tests/seed.hpp"
 #include "snippets/persistent_treap.hpp"
+#include "snippets/lazy_treap.hpp"
+#include "snippets/persistent_sequence.hpp"
 #include <algorithm>
 #include <climits>
 #include <random>
@@ -74,8 +76,99 @@ template <class Compare> void ordered(unsigned seed) {
             assert(h.kth(src, k) == history[src][k] && h.kth(fork, k) == history[src][k]);
     }
 }
+template <bool shared> void sequence(unsigned seed) {
+    using A = cp::FlipInversions;
+    using Tree = cp::ImplicitTreap<A, shared>;
+    std::mt19937 rng(seed);
+    std::vector<int> a(32);
+    std::vector<A::S> leaves;
+    for (auto &x : a) {
+        x = rng() % 2;
+        leaves.push_back(A::leaf(x));
+    }
+    Tree t(leaves, seed);
+    auto check = [&](const Tree &u, const std::vector<int> &b) {
+        int n = int(b.size());
+        assert(u.size() == n);
+        int l = rng() % (n + 1), r = rng() % (n + 1);
+        if (l > r) std::swap(l, r);
+        long long ones = 0, zeros = 0, inv = 0;
+        for (int i = l; i < r; ++i) {
+            if (b[i])
+                ++ones;
+            else {
+                ++zeros;
+                inv += ones;
+            }
+        }
+        auto s = u.prod(l, r);
+        auto rev = u.prod_reverse(l, r);
+        assert(s.ones == ones && s.zeros == zeros && s.inv == inv);
+        assert(rev.ones == ones && rev.zeros == zeros && rev.inv == ones * zeros - inv);
+        for (int i = 0; i < n; ++i)
+            assert(u.get(i).ones == b[i]);
+    };
+    for (int step = 0; step < 1500; ++step) {
+        auto prev = t;
+        auto old = a;
+        int n = t.size();
+        int l = rng() % (n + 1), r = rng() % (n + 1);
+        if (l > r) std::swap(l, r);
+        int i = n ? rng() % n : 0;
+        int x = rng() % 2;
+        switch (n ? rng() % 6 : 0) {
+        case 0:
+            t.insert(l, A::leaf(x));
+            a.insert(a.begin() + l, x);
+            break;
+        case 1: {
+            auto removed = t.erase(i);
+            assert(removed.ones == a[i]);
+            a.erase(a.begin() + i);
+            break;
+        }
+        case 2:
+            t.set(i, A::leaf(x));
+            a[i] = x;
+            break;
+        case 3:
+            t.reverse(l, r);
+            std::reverse(a.begin() + l, a.begin() + r);
+            break;
+        case 4:
+            t.apply(l, r, true);
+            for (int j = l; j < r; ++j)
+                a[j] ^= 1;
+            break;
+        case 5: {
+            int k = rng() % (n - (r - l) + 1);
+            t.move_range(l, r, k);
+            std::vector<int> block(a.begin() + l, a.begin() + r);
+            a.erase(a.begin() + l, a.begin() + r);
+            a.insert(a.begin() + k, block.begin(), block.end());
+            break;
+        }
+        }
+        check(t, a);
+        check(prev, old);
+        if (rng() % 17 == 0) {
+            t = prev;
+            a = old;
+        }
+    }
+}
 int main() {
+    cp::SequenceTreap a({1, 2, 3});
+    a.move_range(0, 1, 2);
+    assert(a.sum(0, 2) == 5 && a.get(2) == 1);
+    cp::LazyTreap<7> b({-1, 2, 3});
+    b.apply(0, 3, -2, -1);
+    b.move_range(1, 3, 0);
+    b.set(1, -2);
+    assert(b.get(0) == 2 && b.get(1) == 5 && b.sum(0, 3) == 1);
     unsigned seed = test_seed(20261220);
+    sequence<false>(seed);
+    sequence<true>(seed);
     ordered<std::less<int>>(seed);
     ordered<std::greater<int>>(seed);
 }

@@ -1,104 +1,234 @@
 #pragma once
+#include "monoid.hpp"
 #include <cassert>
+#include <cstdint>
+#include <memory>
 #include <random>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
 // CUT begin
 namespace cp {
-
-// 隐式 FHQ Treap · 期望 O(log n) · CP DS
-// 位置从 0 开始，区间 [l,r)。删除后节点留在池内，空间随累计插入数增长。
-// cp::SequenceTreap t;
-// t.insert(0, 2);
-// t.insert(1, 5);
-// t.reverse(0, 2);
-// assert(t.sum(0, 1) == 5);
-// t.erase(0);
-// assert(t.sum(0, 1) == 2);
-class SequenceTreap {
+// 按位置分裂。Rule 可以是幺半群，也可以是与翻转可交换的逐元素作用。
+// prod_reverse 逆序聚合，move_range 的目标位置按剪下后的序列计。
+// cp::SequenceTreap t({1, 2, 3});
+// t.move_range(0, 1, 2);
+// assert(t.get(2) == 1 && t.sum(0, 2) == 5);
+template <class Rule, bool Shared = false> class ImplicitTreap {
+    static constexpr bool lazy = requires { typename Rule::F; };
+    using A = std::conditional_t<lazy, Rule, detail::PlainAction<Rule>>;
+    using S = typename A::S;
+    using F = typename A::F;
+    struct Node;
+    using P = std::conditional_t<Shared, std::shared_ptr<Node>, std::unique_ptr<Node>>;
     struct Node {
-        long long val, sum;
-        unsigned priority;
-        int l = 0, r = 0, size = 1;
-        bool rev = false;
+        P l, r;
+        S value, forward, backward;
+        [[no_unique_address]] F tag = A::id();
+        std::uint32_t priority;
+        int n = 1;
+        bool rev = false, pending = false;
+        Node(S x, std::uint32_t key) : value(x), forward(x), backward(x), priority(key) {}
     };
-    std::vector<Node> t = {{0, 0, 0, 0, 0, 0}};
-    int root = 0;
-    std::mt19937 rng{std::random_device{}()};
-    void flip(int p) {
-        if (p) {
-            std::swap(t[p].l, t[p].r);
-            t[p].rev ^= 1;
+    P root;
+    std::minstd_rand rng;
+    P leaf(S x) {
+        if constexpr (Shared)
+            return std::make_shared<Node>(x, rng());
+        else
+            return std::make_unique<Node>(x, rng());
+    }
+    static P clone(const P &p) {
+        if constexpr (Shared)
+            return p;
+        else {
+            if (!p) return {};
+            auto q = std::make_unique<Node>(p->value, p->priority);
+            q->l = clone(p->l);
+            q->r = clone(p->r);
+            q->forward = p->forward;
+            q->backward = p->backward;
+            q->tag = p->tag;
+            q->rev = p->rev;
+            q->pending = p->pending;
+            q->n = p->n;
+            return q;
         }
     }
-    void push(int p) {
-        auto &u = t[p];
-        if (u.rev) {
-            flip(u.l);
-            flip(u.r);
-            u.rev = false;
+    static int len(const P &p) { return p ? p->n : 0; }
+    static S sum(const P &p, bool rev = false) {
+        return p ? (rev ? p->backward : p->forward) : A::e();
+    }
+    static void pull(Node *p) {
+        p->n = len(p->l) + 1 + len(p->r);
+        p->forward = A::op(A::op(sum(p->l), p->value), sum(p->r));
+        p->backward = A::op(A::op(sum(p->r, true), p->value), sum(p->l, true));
+    }
+    static void own(P &p) {
+        if constexpr (Shared) {
+            if (p.use_count() > 1) p = std::make_shared<Node>(*p);
         }
     }
-    int pull(int p) {
-        auto &u = t[p];
-        u.size = 1 + t[u.l].size + t[u.r].size;
-        u.sum = u.val + t[u.l].sum + t[u.r].sum;
-        return p;
+    static void mark(P &p, bool rev, bool apply, const F &f) {
+        if (!p) return;
+        own(p);
+        if (rev) {
+            std::swap(p->l, p->r);
+            std::swap(p->forward, p->backward);
+            p->rev = !p->rev;
+        }
+        if (apply) {
+            p->value = A::mapping(f, p->value);
+            p->forward = A::mapping(f, p->forward);
+            p->backward = A::mapping(f, p->backward);
+            p->tag = A::composition(f, p->tag);
+            p->pending = true;
+        }
     }
-    // 左侧恰好 k 项
-    std::pair<int, int> split(int p, int k) {
-        if (!p) return {0, 0};
+    static void push(P &p) {
+        own(p);
+        if (!p->rev && !p->pending) return;
+        mark(p->l, p->rev, p->pending, p->tag);
+        mark(p->r, p->rev, p->pending, p->tag);
+        p->rev = p->pending = false;
+        p->tag = A::id();
+    }
+    static std::pair<P, P> split(P p, int k) {
+        if (!k) return {nullptr, std::move(p)};
+        if (k == len(p)) return {std::move(p), nullptr};
         push(p);
-        auto &u = t[p];
-        int s = t[u.l].size;
-        if (k <= s) {
-            auto [a, b] = split(u.l, k);
-            u.l = b;
-            return {a, pull(p)};
+        int i = len(p->l);
+        if (k <= i) {
+            auto [a, b] = split(std::move(p->l), k);
+            p->l = std::move(b);
+            pull(p.get());
+            return {std::move(a), std::move(p)};
         }
-        auto [a, b] = split(u.r, k - s - 1);
-        u.r = a;
-        return {pull(p), b};
+        auto [a, b] = split(std::move(p->r), k - i - 1);
+        p->r = std::move(a);
+        pull(p.get());
+        return {std::move(p), std::move(b)};
     }
-    int join(int a, int b) {
-        if (!a || !b) return a + b;
-        if (t[a].priority > t[b].priority) {
+    static P join(P a, P b) {
+        if (!a) return b;
+        if (!b) return a;
+        if (a->priority > b->priority) {
             push(a);
-            t[a].r = join(t[a].r, b);
-            return pull(a);
+            a->r = join(std::move(a->r), std::move(b));
+            pull(a.get());
+            return a;
         }
         push(b);
-        t[b].l = join(a, t[b].l);
-        return pull(b);
+        b->l = join(std::move(a), std::move(b->l));
+        pull(b.get());
+        return b;
     }
-    template <class F> void edit(int l, int r, F fn) {
+    static S fold(const P &p, int l, int r, bool rev, F carry) {
+        if (l == r) return A::e();
+        if (!l && r == len(p)) return A::mapping(carry, sum(p, rev));
+        const P &a = rev ? p->r : p->l, &b = rev ? p->l : p->r;
+        int i = len(a);
+        F f = A::composition(carry, p->tag);
+        bool flip = rev != p->rev;
+        if (r <= i) return fold(a, l, r, flip, f);
+        if (l > i) return fold(b, l - i - 1, r - i - 1, flip, f);
+        S mid = A::mapping(carry, p->value);
+        return A::op(A::op(fold(a, l, i, flip, f), mid), fold(b, 0, r - i - 1, flip, f));
+    }
+    void change(int l, int r, bool rev, F f) {
         assert(0 <= l && l <= r && r <= size());
-        auto [ab, c] = split(root, r);
-        auto [a, b] = split(ab, l);
-        fn(b);
-        root = join(join(a, b), c);
+        if (l == r) return;
+        auto [a, b] = split(std::move(root), l);
+        auto [c, d] = split(std::move(b), r - l);
+        mark(c, rev, !rev, f);
+        root = join(join(std::move(a), std::move(c)), std::move(d));
     }
 
   public:
-    int size() const { return t[root].size; }
-    void insert(int i, long long x) {
-        edit(i, i, [&](int &p) {
-            p = t.size();
-            t.push_back({x, x, unsigned(rng())});
-        });
+    ImplicitTreap() : rng(std::random_device{}()) {}
+    explicit ImplicitTreap(const std::vector<S> &a, unsigned seed = std::random_device{}())
+        : rng(seed) {
+        // 栈中只有右链的非拥有指针，根和父子链接始终持有节点。
+        std::vector<Node *> st;
+        for (const auto &x : a) {
+            P p = leaf(x);
+            while (!st.empty() && st.back()->priority <= p->priority) {
+                pull(st.back());
+                st.pop_back();
+            }
+            P &slot = st.empty() ? root : st.back()->r;
+            p->l = std::move(slot);
+            slot = std::move(p);
+            st.push_back(slot.get());
+        }
+        for (auto i = st.rbegin(); i != st.rend(); ++i)
+            pull(*i);
     }
-    void erase(int i) {
-        edit(i, i + 1, [](int &p) { p = 0; });
+    ImplicitTreap(const ImplicitTreap &other) : root(clone(other.root)), rng(other.rng) {}
+    ImplicitTreap(ImplicitTreap &&) = default;
+    ImplicitTreap &operator=(ImplicitTreap other) {
+        root = std::move(other.root);
+        rng = other.rng;
+        return *this;
     }
-    void reverse(int l, int r) {
-        edit(l, r, [&](int p) { flip(p); });
+    int size() const { return len(root); }
+    void insert(int i, S x) {
+        assert(0 <= i && i <= size());
+        auto [a, b] = split(std::move(root), i);
+        root = join(join(std::move(a), leaf(x)), std::move(b));
     }
-    long long sum(int l, int r) {
-        long long ans;
-        edit(l, r, [&](int p) { ans = t[p].sum; });
-        return ans;
+    void set(int i, S x) {
+        assert(0 <= i && i < size());
+        auto [a, b] = split(std::move(root), i);
+        auto [c, d] = split(std::move(b), 1);
+        own(c);
+        c->forward = c->backward = c->value = x;
+        c->tag = A::id();
+        c->rev = c->pending = false;
+        root = join(join(std::move(a), std::move(c)), std::move(d));
     }
+    S erase(int i) {
+        assert(0 <= i && i < size());
+        auto [a, b] = split(std::move(root), i);
+        auto [c, d] = split(std::move(b), 1);
+        root = join(std::move(a), std::move(d));
+        return c->value;
+    }
+    void apply(int l, int r, F f)
+        requires(lazy)
+    {
+        change(l, r, false, f);
+    }
+    // 将 [l,r) 移动到剩余序列的第 k 个空隙，0 为最前端。
+    void move_range(int l, int r, int k) {
+        assert(0 <= l && l <= r && r <= size() && 0 <= k && k <= size() - (r - l));
+        if (l == r || l == k) return;
+        auto [a, b] = split(std::move(root), l);
+        auto [mid, c] = split(std::move(b), r - l);
+        auto [u, v] = split(join(std::move(a), std::move(c)), k);
+        root = join(join(std::move(u), std::move(mid)), std::move(v));
+    }
+    S prod_reverse(int l, int r) const {
+        assert(0 <= l && l <= r && r <= size());
+        return fold(root, size() - r, size() - l, true, A::id());
+    }
+    void reverse(int l, int r) { change(l, r, true, A::id()); }
+    S prod(int l, int r) const {
+        assert(0 <= l && l <= r && r <= size());
+        return fold(root, l, r, false, A::id());
+    }
+    S get(int i) const {
+        assert(0 <= i && i < size());
+        return prod(i, i + 1);
+    }
+    S all_prod() const { return sum(root); }
 };
+class SequenceTreap : public ImplicitTreap<SumMonoid<long long>> {
+    using Base = ImplicitTreap<SumMonoid<long long>>;
 
+  public:
+    using Base::Base;
+    long long sum(int l, int r) const { return prod(l, r); }
+};
 } // namespace cp

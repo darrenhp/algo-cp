@@ -78,4 +78,20 @@ template <class L, class R> struct ProductMonoid {
     static S e() { return {L::e(), R::e()}; }
     static S op(S a, S b) { return {L::op(a.first, b.first), R::op(a.second, b.second)}; }
 };
+// 只需要聚合的容器共用空标记。
+namespace detail {
+template <class M> struct PlainAction {
+    using S = typename M::S;
+    struct F {
+        bool operator==(const F &) const = default;
+    };
+    static S e() { return M::e(); }
+    static S op(S a, S b) { return M::op(a, b); }
+    static S initial(long long, long long) { return M::e(); }
+    static F id() { return {}; }
+    static F composition(F, F) { return {}; }
+    static S mapping(F, S x) { return x; }
+};
+} // namespace detail
+
 } // namespace cp
