@@ -157,14 +157,58 @@ private:
     if (rmq) build_rmq();
   }
 
-public:
-  void build_rmq() {
-    st = {height};
-    for (int k = 1; 2 * k <= n; k *= 2) {
-      std::vector<int> v(n - 2 * k + 1);
+  int width = 0;
+  std::vector<unsigned> masks;
+  void table(std::vector<int> a) {
+    int m = a.size();
+    st.clear();
+    st.push_back(std::move(a));
+    for (int k = 1; k <= m / 2; k *= 2) {
+      std::vector<int> v(m - 2 * k + 1);
       for (int i = 0; i < (int)v.size(); ++i) v[i] = std::min(st.back()[i], st.back()[i + k]);
       st.push_back(std::move(v));
     }
+  }
+  int minimum(int l, int r) const { // 闭区间
+    auto lookup = [&](int a, int b) {
+      int k = 31 - __builtin_clz(b - a + 1);
+      return std::min(st[k][a], st[k][b + 1 - (1 << k)]);
+    };
+    if (!width) return lookup(l, r);
+    int a = l / width, b = r / width;
+    auto local = [&](int base, int left, int right) {
+      return height[base + __builtin_ctz(masks[right] & (~0u << (left - base)))];
+    };
+    if (a == b) return local(a * width, l, r);
+    int v = std::min(local(a * width, l, (a + 1) * width - 1), local(b * width, b * width, r));
+    return a + 1 == b ? v : std::min(v, lookup(a + 1, b - 1));
+  }
+
+public:
+  void build_rmq() {
+    width = 0;
+    std::vector<unsigned>().swap(masks);
+    table(height);
+  }
+  // 块内掩码记录到当前位置的递增栈，块间仅对各块最小值建 ST。
+  void build_linear_rmq() {
+    width = 32 - __builtin_clz(n | 1);
+    masks.resize(n);
+    std::vector<int> mins;
+    for (int i = 0; i < n; ) {
+      int base = i, end = i + std::min(width, n - i);
+      unsigned mask = 0;
+      for (; i < end; ++i) {
+        while (mask) {
+          int top = 31 - __builtin_clz(mask);
+          if (height[base + top] < height[i]) break;
+          mask ^= 1u << top;
+        }
+        masks[i] = mask |= 1u << (i - base);
+      }
+      mins.push_back(height[base + __builtin_ctz(mask)]);
+    }
+    table(std::move(mins));
   }
   // 允许空后缀 n。查询前需建立 RMQ。
   int lcp(int i, int j) const {
@@ -173,8 +217,7 @@ public:
     if (i == n || j == n) return 0;
     int l = rank[i], r = rank[j];
     if (l > r) std::swap(l, r);
-    int k = 31 - __builtin_clz(r - l);
-    return std::min(st[k][l + 1], st[k][r + 1 - (1 << k)]);
+    return minimum(l + 1, r);
   }
   long long distinct() const {
     return 1LL * n * (n + 1) / 2 - std::accumulate(height.begin(), height.end(), 0LL);

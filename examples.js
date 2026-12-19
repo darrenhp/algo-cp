@@ -1,4 +1,22 @@
 const examples = {
+  bidirectional_lce: `cp::BidirectionalLCE<cp::SA> d("zababax");
+assert(d.lcp(1, 3) == 3 && d.lcs(3, 5) == 2);
+assert(d.extend(2, 4) == std::make_pair(1, 6));`,
+  wavelet_matrix: `auto a = cp::SA::with_rmq("banana");
+cp::WaveletMatrix w(a.sa);
+assert(w.count(a, 1, 4, 0, 6) == 2);
+assert(w.kth_occurrence(a, 1, 4, 0, 6, 1) == 3);
+assert(w.first(a, 1, 4, 2, 5) == -1);`,
+  bitset_lcs: `cp::BitsetLCS dp("banana");
+assert(dp.solve("anna") == 4);
+assert(dp.solve("bb") == 1);`,
+  rollback_kmp: `cp::RollbackKMP<> k;
+k.push('a');
+int mark = k.checkpoint();
+assert(k.push('a') == 1);
+k.rollback(mark);
+k.push('b');
+assert(k.period() == 2 && k.step(2, 'a') == 1);`,
   counting_dp: `assert(cp::bounded_words({2, 1}, 2) == 3);
 assert(cp::subsequence_count("aaa", "aa") == 3);`,
   palindrome_dp: `auto [cost, pal] = cp::complete_palindrome("ab");
@@ -36,6 +54,8 @@ t.fold_up(weight, std::plus<long long>());
 assert(weight[3] == 8); // 结束位置 3、5（从 1 开始）`,
   suffix_array: `using cp::SA;
 SA old("banana");                  // 保留倍增构造
+old.build_linear_rmq();
+assert(old.lcp(1, 3) == 3);
 auto a = SA::sais("banana", true); // SA-IS + RMQ
 assert(a.sa == old.sa && a.height == old.height);
 assert(a.lcp(1, 3) == 3);

@@ -24,6 +24,7 @@ const requirements = {
   runs: ["suffix_array"],
   suffix_tree: ["suffix_array"],
   substring_index: ["suffix_array"],
+  bidirectional_lce: ["suffix_array"],
 };
 function resolveParts(names) {
   const visiting = new Set(), done = new Set();

@@ -1,4 +1,20 @@
 const coreGuide = {
+  bidirectional_lce: [
+    ["lcp(i,j) 和 lcs(i,j)", "i 和 j 都是切点，范围为 0 到 n。向右从 i、j 开始，向左从 i−1、j−1 开始。这里的 lcs 指最长公共后缀。"],
+    ["extend(i,j) 与 period(l,r,p)", "前者要求 i < j，返回极大半开区间。后者检查指定周期，非正周期或周期超过串长时返回 false。"],
+  ],
+  wavelet_matrix: [
+    ["kth(l,r,k) 与 range_freq(l,r,lo,hi)", "下标和值域都用半开区间。k 从零开始且必须合法。允许带负数、重复值的 int 数组，值域边界可以用 long long。"],
+    ["怎样按文本位置查第 k 次出现？", "用 w(a.sa) 建表，a 开启 RMQ。kth_occurrence(a,l,r,L,R,k) 在窗口 [L,R) 中找完整匹配，允许重叠。k 从零开始，不足时返回 −1。"],
+  ],
+  bitset_lcs: [
+    ["同一底串有很多查询怎么办？", "solve(t) 先清空上一行再扫描 t，字符掩码可反复使用。流式处理用 push(c)，新一轮前调用 reset()。"],
+    ["怎样取回 DP 行？", "length() 扫描机器字求末项，prefix_lengths() 花 O(n) 时间返回 n+1 个前缀答案。恢复具体子序列还需额外记录或分治。"],
+  ],
+  rollback_kmp: [
+    ["push(c) 返回什么？", "返回新模式最长真 border 的长度。step(v,c) 只查询匹配状态。默认小写字母，字节串用 <256,0> 并传入 unsigned char。"],
+    ["checkpoint() 能切换到兄弟版本吗？", "保存的是路径长度。rollback(k) 只保留当前路径前 k 个字符。离开分支前先回退到公共祖先，再逐个追加另一条路径上的字符。"],
+  ],
   trie: [
     ["删除后怎样判断单词还在？", "erase 每次只删一份，节点编号保留。find 能找到旧节点，判断成员用 count，判断前缀仍有效用 prefix_count。三个查询均按串长线性执行。"],
     ["for_each_edge(v, visit) 与 tree_dp", "前者扫描 σ 个槽，只对活跃孩子调用 visit(c, u)。后者按编号逆序合并，时间 O(节点数 × σ)。求子树单词数时用 end 初始化，不能再把已汇总的 pass 加一遍。"],
@@ -20,6 +36,7 @@ const coreGuide = {
     ["计数走哪张图？", "出现次数用 counts(ids)，把每次 insert 返回的前缀编号拼起来，沿后缀链接向上累加。不同子串数直接用 distinct()。自定义字典序统计走 dag_dp，先算后继再更新当前点。"],
   ],
   suffix_array: [
+    ["怎样把 RMQ 空间降到线性？", "先用 SA::sais(s) 构造，再调用 build_linear_rmq()。lcp、compare 和 interval 接口不变。两种表可以互相替换。"],
     ["整数序列怎样选构造器？", "编号紧凑且在 [0,U] 内用 sais(a,U)，耗时 O(n + U)。含负数或值域很大时用 compressed(a)，保序离散化后再做 SA-IS，总计 O(n log n)。"],
     ["compare(l, r, a, b)", "构造时启用 RMQ 或补调 build_rmq()，花费 O(n log n) 时间和空间。之后 O(1) 比较两个半开子串，返回 −1、0 或 1。允许空串。公共部分覆盖较短者时按长度判断，否则比较两个后缀的排名。"],
   ],

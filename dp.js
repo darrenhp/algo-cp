@@ -66,6 +66,11 @@ SA-IS 诱导排序|建好 SA 后，如何在线性时间内求每个长度的不
 多文档区间最高词频|为什么线段树的叶子和内部节点需要两种不同的合并函数？|f[v,j] 是状态 v 代表的串在第 j 篇文档的出现次数。先给该文档每个前缀的终点加一。克隆点没有额外贡献，重复文档保留各自的编号。|按 len 降序把 f[v,j] 加给 f[link[v],j]。同一文档的叶子合并用加法，不同文档区间合并取次数最大者，平局取编号较小者。|每个状态保留持久化合并后的根。固定字母表下，文档总长 D 的建表时间和空间为 O(D log(m+1)+m)。扫描长度 n 的源串需要 O(n) 时间和空间。查询 [l,r) 时先检查匹配长度，再用重链定位状态，最后在文档树上查区间最优值。|文档 aaa、aa、aaa 中，aa 的重叠次数为 2、1、2。查全部文档返回编号 0 和次数 2，查后两篇返回编号 2 和次数 2。若叶子也取最大值，第一篇中的两次出现就会被合成一次。
 最长重复包含链|每个节点有很多祖先，为什么只要检查一个候选链尾？|f[v] 为根到 v 路径能选出的最长链长度，tail[v] 是达到该长度时最短的链尾。根上两者均为 0。令 p=link[v]，u=tail[p]。|若 u 为空，或 u 的代表串在 v 中还存在一次非末尾出现，则令 f[v]=f[p]+1、tail[v]=v。否则继承父状态的长度和链尾。|同一路径上越短的候选是越长候选的后缀。如果最短链尾都无法出现两次，更长的同分链尾也不行。用更短的链再接 v 至多追平父答案，继承父链尾更短。取 v 的一次出现 [L,R)，后缀已贡献一次，另一次只需在 [L,R−1) 中完整出现。|ababa 的一条最优链是 a → aba → ababa。两个 aba 从下标 0 和 2 开始，共享中间的 a。只删最后一位再查仍能找到第一个 aba，若删去整个末尾 aba 会错误排除重叠。
 不同公共子序列计数|如何同时去掉两条串中重复的下标选择？|f[i,j] 表示从两串分别消耗 i 和 j 位后能产生的不同公共后续串数。每个状态先放 1，代表立即停止。|对每种在两侧都能继续匹配的字符 c，令 u=nextA(i,c)、v=nextB(j,c)，则 f[i,j] 加上 f[u,v]。不同首字符的方案互不相交。|左侧每次转移都严格向后，因此按 i 降序即可，j 的遍历顺序不限。product_dp 自动跳过死状态。答案取 f[0,0] 减去空串，并在每次累加后取模。|aba 与 baa 的不同非空公共子序列是 a、b、aa、ba。若分别枚举两边的匹配下标，仅字符 a 就会被重复计算四次。
+线性空间 RMQ|每次可删除整个剩余串，或在开头有两个相同块时只删第一块。最多能删几次？|f[i] 是从后缀 i 开始的最多操作数。空串为 0，非空串可一次删完。|枚举首块长度 p，要求 i+2p ≤ n。若 lcp(i,i+p) ≥ p，尝试用 1+f[i+p] 更新最大值。|按 i 递减。建表用 SA::sais(s) 再调 build_linear_rmq()。每次只查询两个起点，无需保存所有子串比较结果。|abab 可先删 ab，再删剩余 ab，答案 2。aaaa 可以每次删一个字符，答案 4。
+双向最长公共扩展|有多少种把整串切成若干平方串的方案？|f[r] 统计前缀 [0,r) 的划分数，f[0]=1。一个平方串是两个连续相同的非空块。|枚举最后一段的半长 p，令 l=r−2p。若 period(l,r,p) 成立，将 f[l] 加入 f[r]。等价地可判断 lcs(r−p,r) ≥ p。|按 r 递增，逐项取模。这里只判断给定周期，不能要求它是最小周期。该例展示二次枚举，双向扩展还可用于批量寻找周期区间。|aaaa 可切成 aa 加 aa，也可以整个作为一个平方串。若只接受最小周期，会漏掉后一种。
+Wavelet Matrix 区间定位|给定模式子串和窗口，最多可选多少次互不重叠的出现？|F[x] 为从位置 x 起还能选的最大次数。找不到完整匹配时为 0。|设 p 是起点不小于 x 的最早匹配。任何最优解的第一段都能换成 p，且后续仍合法，所以 F[x]=1+F[p+模式长]。|只沿这条转移链向右走，累计步数。用 interval 得到排名段，在其中跳过起点小于 x 的项。最后检查起点至多为 R−模式长。|aaaaa 内的 aa 有四次出现，按起点依次选 0 和 2，答案为 2。若下一次从 p+1 开始就会算入重叠。
+位并行 LCS|如何用一次多字减法同时更新所有 LCS 长度的最早结束位置？|S 表示旧行差分，最低位对应第一串首字符。初始全零。M 是新字符在第一串的位置掩码。|令 X=S OR M，Y=(S 左移一位) OR 1。新行是 X AND NOT(X−Y)。Y 在每个候选区间开头置位，减法借位直到遇到 X 的首个 1，掩回 X 就只留下这个位置。|从低字到高字分别传递左移进位和减法借位。最后 popcount 得到长度，累加差分可还原所有前缀答案。|固定 abac，读入 ac 后差分在第 0 和 3 位为 1。包含空前缀的答案依次为 0、1、1、1、2。
+可撤销 KMP|版本树的每个节点代表根到此的字符串。怎样统计每个版本有多少个非空真 border？|当前路径上 f[k] 表示长度 k 的前缀的非空真 border 数。f[0]=0。|追加字符得到最长真 border 长 p。若 p=0 则 f[k]=0，否则 f[k]=1+f[p]，因为其余真 border 恰好是长度 p 前缀的真 border。|进入节点时保存长度并更新当前深度。子树返回后恢复长度，同深度的旧值会被覆盖。示例用递归展示顺序，深链可改用显式进出栈。|aaa 有 a 和 aa 两个真 border。回退至 aa 后追加 b 得 aab，答案变成 0。
 `
     .trim()
     .split("\n")
@@ -78,6 +83,53 @@ SA-IS 诱导排序|建好 SA 后，如何在线性时间内求每个长度的不
 
 // 对应专题的调用示例，由 tests/check.sh 与页面共用。
 const dpExamples = {
+  "线性空间 RMQ": `std::string s = "abab";
+auto a = cp::SA::sais(s);
+a.build_linear_rmq();
+std::vector<int> f(a.n + 1);
+for (int i = a.n - 1; i >= 0; --i) {
+  f[i] = 1;
+  for (int p = 1; p <= (a.n - i) / 2; ++p) if (a.lcp(i, i+p) >= p)
+    f[i] = std::max(f[i], 1 + f[i+p]);
+}
+assert(f[0] == 2);`,
+  "双向最长公共扩展": `cp::BidirectionalLCE<cp::SA> d("aaaa");
+std::vector<int> f(d.size() + 1);
+f[0] = 1;
+for (int r = 2; r <= d.size(); ++r)
+  for (int p = 1; p <= r/2; ++p) if (d.period(r-2*p, r, p))
+    f[r] = (f[r] + f[r-2*p]) % 1000000007;
+assert(f.back() == 2);`,
+  "Wavelet Matrix 区间定位": `auto a = cp::SA::sais("aaaaa");
+a.build_linear_rmq();
+cp::WaveletMatrix w(a.sa);
+int l = 0, r = 2, x = 0, R = a.n, ans = 0;
+while (x < R) {
+  int p = w.first(a, l, r, x, R);
+  if (p < 0) break;
+  x = p + (r - l);
+  ++ans;
+}
+assert(ans == 2);`,
+  "位并行 LCS": `cp::BitsetLCS dp("abac");
+dp.push('a');
+assert(dp.length() == 1);
+dp.push('c');
+assert(dp.prefix_lengths() == std::vector<int>({0, 1, 1, 1, 2}));`,
+  "可撤销 KMP": `std::string edge = " aaab";
+std::vector<std::vector<int>> tree{{1}, {2}, {3, 4}, {}, {}};
+std::vector<int> f(tree.size()), ans(tree.size());
+cp::RollbackKMP<2> kmp;
+auto dfs = [&](auto &self, int v) -> void {
+  for (int u : tree[v]) {
+    int k = kmp.checkpoint(), p = kmp.push(edge[u]);
+    ans[u] = f[k+1] = p ? 1 + f[p] : 0;
+    self(self, u);
+    kmp.rollback(k);
+  }
+};
+dfs(dfs, 0);
+assert(ans[3] == 2 && ans[4] == 0);`,
   "不同公共子序列计数": `cp::Subseq<2> a("aba"), b("baa");
 constexpr int mod = 1000000007;
 auto f = cp::product_dp(a, b,
@@ -871,6 +923,7 @@ const dpTypes = [
   "文档频次合并",
   "链接树贪心",
   "乘积 DAG",
+  "后缀 DP", "平方串划分", "贪心转移", "行差分", "版本树 DP",
 ];
 
 // 这里列页面任务的时间界，和索引本身的建表、单次查询分开。
@@ -940,4 +993,5 @@ const dpCosts = [
   "查询 O(log(V+1) + log(m+1))",
   "O(n log n) 时间与空间",
   "O((n+1)(m+1)σ)",
+  "O(n²) 时间，O(n) 空间", "O(n²) 时间，O(n) 空间", "建表 O(n log n)，查询 O((答案+1) log n)", "建掩码后 O(m⌈n/64⌉)", "O(节点数 × σ)",
 ];

@@ -10,6 +10,8 @@ const extraHeaders = {
   runs: "suffix_array",
   suffix_tree: "suffix_array",
   substring_index: "suffix_array",
+  bidirectional_lce: "suffix_array",
+  wavelet_matrix: "suffix_array",
   online_ac: "aho_corasick",
 };
 function dependency(t) {

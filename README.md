@@ -15,11 +15,29 @@ auto c = cp::SuffixArray::sais(std::vector<int>{2,0,1}, 2);
 assert(a.sa == b.sa && b.lcp(1, 3) == 3);
 ```
 
-字符串按无符号字节排序，整数序列取值为 [0, upper]。SA-IS 对有界字母表为线性时间，稀疏大值域需要先离散化。调用 lcp 或 interval 前需开启 RMQ 或另行调用 build_rmq()，该步骤额外使用 O(n log n) 时间和空间。
+字符串按无符号字节排序，整数序列取值为 [0, upper]。SA-IS 对有界字母表为线性时间，稀疏大值域需要先离散化。调用 lcp 或 interval 前需建立 RMQ。传入 true 或调用 build_rmq() 使用 O(n log n) 的稀疏表。若希望控制峰值内存，先构造不带表的 SA，再调用 [build_linear_rmq()](https://darrenhp.github.io/cp_string/#dp/65)。两种实现的 lcp 和 compare 均为 O(1)，interval 为 O(log n)。
+
+## 组合用法
+
+[双向 LCE](https://darrenhp.github.io/cp_string/#dp/66) 的正向索引可以直接交给 [Wavelet Matrix](https://darrenhp.github.io/cp_string/#dp/67)。下例先扩展周期区间，再查第二个完整落入该区间的 aba。下标与出现序号均从 0 开始。
+
+```cpp
+#include "suffix_array.hpp"
+#include "bidirectional_lce.hpp"
+#include "wavelet_matrix.hpp"
+int main() {
+  cp::BidirectionalLCE<cp::SA> d("zababax");
+  auto [L, R] = d.extend(2, 4); // [1,6)
+  cp::WaveletMatrix w(d.fwd.sa);
+  assert(w.kth_occurrence(d.fwd, 1, 4, L, R, 1) == 3);
+}
+```
+
+[位并行 LCS](https://darrenhp.github.io/cp_string/#dp/68) 可固定底串并复用掩码，用 prefix_lengths() 取回整行。[可撤销 KMP](https://darrenhp.github.io/cp_string/#dp/69) 用 checkpoint 和 rollback 处理版本树。两者和上面的索引均有[随机对拍](tests/compact_indexes.cpp)。
 
 ## [DP 专题](https://darrenhp.github.io/cp_string/#dp)
 
-每篇给出一个建模任务、初始状态、转移、依赖顺序与边界样例。65 篇文章都提供对应任务的 DP 示例。代码区可切换到基础用法和各个头文件，DP 时间界与基础算法的复杂度分开标注。「复制可运行示例」将依赖和 main 合成一个文件，断言通过时没有输出。
+每篇给出一个建模任务、初始状态、转移、依赖顺序与边界样例。70 篇文章都提供对应任务的 DP 示例。代码区可切换到基础用法和各个头文件，DP 时间界与基础算法的复杂度分开标注。「复制可运行示例」将依赖和 main 合成一个文件，断言通过时没有输出。
 
 | 结构 | 接口 | 遍历方向 |
 | --- | --- | --- |
@@ -126,7 +144,7 @@ CXX=g++ sh tests/check.sh --standalone
 
 ### 模板设计与验证范围
 
-[接口速查数据](guide.js) 覆盖 36 个头文件。每个专题的「接口速查」介绍常用入口、扩展方式和边界条件。模板按需组合，独立使用无需安装整个库。带依赖的示例由 [programs.js](programs.js) 拼接。
+[接口速查数据](guide.js) 覆盖 40 个头文件。每个专题的「接口速查」介绍常用入口、扩展方式和边界条件。模板按需组合，独立使用无需安装整个库。带依赖的示例由 [programs.js](programs.js) 拼接。
 
 | 需求 | 直接调用 | 自定义状态或转移 |
 |---|---|---|
@@ -137,7 +155,7 @@ CXX=g++ sh tests/check.sh --standalone
 | 后缀树 | longest_repeated | fold_up 汇总叶子，fold_down 继承祖先信息 |
 | 异或区间统计 | XorTrie.kth、count_less | 通过 root 的两个版本作差访问子树频次 |
 
-[接口回归测试](tests/review.cpp) 覆盖字面量与高位字节、分块 KMP、区间出现统计、动态 LCP、异或排名、编码恢复等。所有模板均运行网页示例。下列 8 道题另有 Library Checker 本地验证，不能据此推断所有扩展接口都通过了在线评测。
+[接口回归测试](tests/review.cpp) 覆盖字面量与高位字节、分块 KMP、区间出现统计、动态 LCP、异或排名、编码恢复等。所有模板均运行网页示例。下列 10 道题另有 Library Checker 本地验证，不能据此推断所有扩展接口都通过了在线评测。
 
 ### 核心接口与复现
 
@@ -148,7 +166,7 @@ Trie、AC、PAM 和 SAM 的字符串入口按无符号字节解码。小写字�
 
 ```sh
 LC_DIR=/path/to/library-checker-problems
-(cd "$LC_DIR" && CXX=g++ CXXFLAGS="-O2 -std=c++17" python3 generate.py -p suffixarray number_of_substrings aho_corasick eertree zalgorithm enumerate_palindromes lyndon_factorization runenumerate)
+(cd "$LC_DIR" && CXX=g++ CXXFLAGS="-O2 -std=c++17" python3 generate.py -p suffixarray number_of_substrings aho_corasick eertree zalgorithm enumerate_palindromes lyndon_factorization runenumerate range_kth_smallest static_range_frequency)
 CXX=g++ sh verify/check.sh "$LC_DIR"
 
 # 对同一串构造并统计不同子串数，取五次中位数。参数是串长、字母表大小（1 至 26）
