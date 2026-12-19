@@ -1964,6 +1964,7 @@ function preview() {
     (wideScreen.matches &&
       ["library", "saved"].includes(tab) &&
       shown.length > 0);
+  if (!editing) delete bench.dataset.merge;
   bench.hidden = !show;
   $("#layout").classList.toggle("with-preview", show);
   if (!show) {
@@ -1990,9 +1991,19 @@ function preview() {
   }
   const files = [...picked].map((id) => byId.get(id));
   if (!files.length && benchMode === "merge") benchMode = "source";
-  if (!x && files.length) benchMode = "merge";
-  const merge = benchMode === "merge",
-    sample = benchMode === "sample";
+  const mode = !x && files.length ? "merge" : benchMode,
+    merge = mode === "merge",
+    sample = mode === "sample";
+  // Filtering changes the file list, but the ordered bundle stays the same.
+  if (merge) {
+    const key = [...picked].join(",");
+    if (bench.dataset.merge === key) {
+      for (const button of bench.querySelectorAll("[data-bench]"))
+        button.disabled = !x && button.dataset.bench !== "merge";
+      return;
+    }
+    bench.dataset.merge = key;
+  } else delete bench.dataset.merge;
   exportText = merge ? bundle(files) : !x ? "" : sample ? runnable(x) : x.code;
   const title = merge
     ? "cp_bundle.hpp"
@@ -2012,7 +2023,7 @@ function preview() {
     ]
       .map(
         ([id, label, enabled]) =>
-          `<button data-bench="${id}" aria-pressed="${benchMode === id}" ${enabled ? "" : "disabled"}>${label}</button>`,
+          `<button data-bench="${id}" aria-pressed="${mode === id}" ${enabled ? "" : "disabled"}>${label}</button>`,
       )
       .join("")}</div>
     ${selected}
@@ -2149,11 +2160,15 @@ function render() {
   }
   home.dataset.tab = tab;
   shown = xs;
+  const listTop =
+    current === null && tab === "templates" && $("#cards .filelist")?.scrollTop;
   $("#cards").innerHTML = xs.length
     ? tab === "road"
       ? training(xs)
       : listing(xs)
     : `<section class="empty">${tab === "saved" && !saved.size ? "还没有收藏。点击模板右上角的书签即可保存。" : "没有匹配的模板，请调整筛选条件。"}<button data-reset>查看全部模板</button></section>`;
+  if (listTop && previewId && xs.some((x) => x.id === previewId))
+    $("#cards .filelist").scrollTop = listTop;
   preview();
 }
 function highlight(code) {
@@ -2798,7 +2813,7 @@ document.addEventListener("click", (e) => {
       ? copy(exportText)
       : download(
           d.name,
-          (benchMode === "sample" ? "" : "#pragma once\n") + exportText,
+          (d.name.endsWith(".cpp") ? "" : "#pragma once\n") + exportText,
         );
   if ("recipe" in d) {
     const r = recipes[+d.recipe];
@@ -2914,7 +2929,7 @@ input.oninput = () => {
   render();
 };
 document.onkeydown = (e) => {
-  if (dialog.open) return;
+  if (dialog.open || e.isComposing) return;
   if (
     !current &&
     tab === "templates" &&

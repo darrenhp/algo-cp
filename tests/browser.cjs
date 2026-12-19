@@ -420,6 +420,15 @@ const { chromium } = require("playwright"),
       merged.includes("class RangeAddGCD") &&
         merged.includes("class MaxSubarray"),
     );
+    const code = page.locator("#bench pre");
+    const top = await code.evaluate((pre) => (pre.scrollTop = 180));
+    await search.fill("unmatched___template_999999");
+    assert(await page.locator('[data-bench="source"]').isDisabled());
+    assert.equal(await code.evaluate((pre) => pre.scrollTop), top);
+    await search.fill("treap");
+    assert(await page.locator('[data-bench="source"]').isEnabled());
+    assert.equal(await code.evaluate((pre) => pre.scrollTop), top);
+    assert.equal(await code.textContent(), merged);
     const waiting = page.waitForEvent("download");
     await page.locator('[data-export="file"]').click();
     const downloaded = await waiting;
@@ -428,6 +437,21 @@ const { chromium } = require("playwright"),
       require("node:fs").readFileSync(await downloaded.path(), "utf8"),
       "#pragma once\n" + merged,
     );
+    await page.locator('[data-bench="sample"]').click();
+    await search.fill("no_such_header");
+    assert.equal(await code.textContent(), merged);
+    await search.fill("treap");
+    assert.equal(
+      await page.locator('[data-bench="sample"]').getAttribute("aria-pressed"),
+      "true",
+    );
+    assert((await code.textContent()).includes("int main()"));
+    const fileBeforeIME = await fileId();
+    await search.dispatchEvent("keydown", {
+      key: "ArrowDown",
+      isComposing: true,
+    });
+    assert.equal(await fileId(), fileBeforeIME);
     await page.reload();
     await page.waitForSelector('[data-remove="range_add_gcd"]');
     await page.locator('[data-remove="range_add_gcd"]').click();
