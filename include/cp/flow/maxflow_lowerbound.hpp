@@ -10,7 +10,7 @@
 // MaxFlow with lower bound
 // https://snuke.hatenablog.com/entry/2016/07/10/043918
 // https://ei1333.github.io/library/graph/flow/maxflow-lower-bound.cpp
-// flush(s, t): Calculate maxflow (if solution exists), -1 (otherwise)
+// All s-t values are nonnegative. Rebuild from the original bounds each time.
 namespace cp {
 template <typename Cap> struct MaxFlowLowerBound {
     using Maxflow = mf_graph<Cap>;
@@ -37,23 +37,23 @@ template <typename Cap> struct MaxFlowLowerBound {
         return (int)input.size() - 1;
     }
 
+    bool feasible() { return prepare(-1, -1) >= 0; }
     Cap flow(int s, int t) {
-        assert(s != t);
-        assert(0 <= s and s < N);
-        assert(0 <= t and t < N);
-        // A fresh feasibility reduction for every choice of terminals.
-        mf.reset(N + 2);
-        for (auto [u, v, lo, hi] : input) mf.arc(u, v, hi - lo);
-        Cap sum = 0;
-        for (int i = 0; i < N; i++) {
-            if (in[i] > 0) mf.add_edge(N, i, in[i]), sum += in[i];
-            if (in[i] < 0) mf.add_edge(i, N + 1, -in[i]);
-        }
-        int back = mf.arc(t, s, std::numeric_limits<Cap>::max());
-        if (mf.flow(N, N + 1) < sum) return -1;
-        Cap base = mf.get_edge(back).flow;
-        mf.change_edge(back, 0, 0);
+        Cap base = start(s, t);
+        if (base < 0) return -1;
         return base + mf.flow(s, t, std::numeric_limits<Cap>::max() - base);
+    }
+    Cap min_flow(int s, int t) {
+        Cap base = start(s, t);
+        if (base < 0) return -1;
+        return base - mf.flow(t, s, base);
+    }
+    bool exact(int s, int t, Cap k) {
+        assert(k >= 0);
+        Cap base = start(s, t);
+        if (base < 0) return false;
+        if (base > k) return mf.flow(t, s, base - k) == base - k;
+        return mf.flow(s, t, k - base) == k - base;
     }
 
     typename Maxflow::edge get_edge(int i) {
@@ -68,6 +68,32 @@ template <typename Cap> struct MaxFlowLowerBound {
         std::vector<typename Maxflow::edge> result;
         for (int i = 0; i < int(input.size()); ++i) result.push_back(get_edge(i));
         return result;
+    }
+
+  private:
+    Cap start(int s, int t) {
+        assert(0 <= s && s < N && 0 <= t && t < N && s != t);
+        return prepare(s, t);
+    }
+    Cap prepare(int s, int t) {
+        static_assert(std::numeric_limits<Cap>::is_signed);
+        mf.reset(N + 2);
+        for (auto [u, v, lo, hi] : input) mf.arc(u, v, hi - lo);
+        Cap sum = 0;
+        for (int i = 0; i < N; i++) {
+            if (in[i] > 0) {
+                mf.arc(N, i, in[i]);
+                sum += in[i];
+            }
+            if (in[i] < 0) mf.arc(i, N + 1, -in[i]);
+        }
+        int back = s < 0 ? -1 : mf.arc(t, s, std::numeric_limits<Cap>::max());
+        if (mf.flow(N, N + 1) < sum) return -1;
+        if (back < 0) return 0;
+        // Saturated super-terminal edges cannot carry any further s-t augmentation.
+        Cap base = mf.get_edge(back).flow;
+        mf.change_edge(back, 0, 0);
+        return base;
     }
 };
 template <class T = long long> using BoundedFlow = MaxFlowLowerBound<T>;

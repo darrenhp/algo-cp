@@ -129,13 +129,15 @@ void check_bounds() {
     for (int step = 0; step < 6; ++step) {
         int u = pick(n), v = pick(n), lo = pick(2), hi = lo + pick(3), c = pick(11) - 5;
         assert(f.arc(u, v, lo, hi, c) == step && g.arc(u, v, lo, hi) == step);
-        int maxf = -1, best = 100000;
+        int maxf = -1, minf = 100000, best = 100000, extra = 100000;
         vector<int> bal(n);
         auto dfs = [&](auto &&self, int i, int cost) -> void {
             if (i > step) {
                 for (int j = 1; j < n - 1; j++)
                     if (bal[j]) return;
                 maxf = max(maxf, bal[0]);
+                if (bal[0] >= 0) minf = min(minf, bal[0]);
+                if (bal[0] == demand + 1) extra = min(extra, cost);
                 if (bal[0] == demand) best = min(best, cost);
                 return;
             }
@@ -150,6 +152,19 @@ void check_bounds() {
         };
         dfs(dfs, 0, 0);
         for (int rep = 0; rep < 2; rep++) {
+            assert(g.feasible() == (minf == 0));
+            assert(g.min_flow(0, n - 1) == (maxf < 0 ? -1 : minf));
+            assert(g.exact(0, n - 1, demand) == (best != 100000));
+            if (best != 100000) {
+                vector<int> net(n);
+                for (auto e : g.edges()) {
+                    net[e.from] += e.flow;
+                    net[e.to] -= e.flow;
+                }
+                assert(net.front() == demand && net.back() == -demand);
+                for (int i = 1; i < n - 1; i++) assert(net[i] == 0);
+            }
+            assert(f.exact(0, n - 1, 1).value_or(100000) == extra);
             assert(g.flow(0, n - 1) == maxf);
             auto [ok, total] = f.work();
             assert(ok == (best != 100000));
@@ -213,6 +228,9 @@ int main() {
     CostFlow<> c(2);
     c.arc(0, 1, 5, -2);
     assert(c.flow(0, 1, 2).second == -4);
+    assert(c.exact(0, 1, 4) == -8);
+    assert(!c.exact(0, 1, 6) && c.get_edge(0).flow == 0);
+    assert(c.exact(0, 1, 0) == 0);
     c.clear_flow();
     assert(c.flow(0, 1, 5).second == -10);
     for (int i = 0; i < 200; ++i) {

@@ -27,6 +27,35 @@ def small(key, seed):
     vertices = range(n)
     edges = [(r.randrange(v), v) for v in range(1, n)]
     tree = lines((u + 1, v + 1) for u, v in edges)
+    if key == "quota_matching":
+        a = [[r.randint(1, 15) for _ in vertices] for _ in vertices]
+        return f"{n}\n" + lines(a), [
+            min(
+                sum(a[i][j] for i, j in enumerate(p))
+                for p in itertools.permutations(vertices)
+            )
+        ]
+    if key == "edge_link_cut":
+        weights = {e: r.randint(1, 10**9) for e in edges}
+        data = (
+            f"{n}\n"
+            + lines((u + 1, v + 1, w) for (u, v), w in weights.items())
+            + "40\n"
+        )
+        out = []
+        for i in range(40):
+            if i % 3:
+                u, v = r.choices(vertices, k=2)
+                data += f"2 {u + 1} {v + 1}\n"
+                route = path(edges, u, v)
+                out.append(
+                    sum(weights[min(a, b), max(a, b)] for a, b in zip(route, route[1:]))
+                )
+            else:
+                j = r.randrange(n - 1)
+                weights[edges[j]] = w = r.randint(1, 10**9)
+                data += f"1 {j + 1} {w}\n"
+        return data, out
     if key == "lazy_hld":
         a = [r.randint(1, 50) for _ in vertices]
         data = f"{n} 40\n" + lines([a]) + tree
@@ -387,6 +416,18 @@ def large(key, star, n):
     def edges():
         return ((1 if star else i, i + 1) for i in range(1, n))
 
+    if key == "quota_matching":
+        a = [
+            [1 + (int(i != j) if not star else int(j != 0)) for j in range(n)]
+            for i in range(n)
+        ]
+        return f"{n}\n" + lines(a), [2 * n - 1 if star else n]
+    if key == "edge_link_cut":
+        data = f"{n}\n" + lines((u, v, 1) for u, v in edges()) + f"{n}\n"
+        data += lines(
+            op for i in range(1, n // 2 + 1) for op in [(1, i, 10**9), (2, 1, i + 1)]
+        )
+        return data, [10**9 * (1 if star else i) for i in range(1, n // 2 + 1)]
     if key == "vertex_cut":
         pairs = (
             [e for i in range(2, n) for e in [(1, i), (i, n)]]

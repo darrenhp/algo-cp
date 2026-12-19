@@ -24,6 +24,7 @@ def stress_size(key):
         "two_sat": 100000,
         "johnson": 3000,
         "vertex_cut": 100,
+        "quota_matching": 200,
         "max_closure": 1000,
         "tree_mo": 40_000,
         "tree_mo_updates": 100_000,
@@ -107,6 +108,15 @@ def check(exe, key, case, measure=False):
         got = [{"YES": 1, "NO": 0}[x] for x in p.stdout.split()]
     else:
         got = list(map(int, p.stdout.split()))
+    if key == "quota_matching":
+        header, *rows = data.splitlines()
+        n = int(header)
+        a = [list(map(int, row.split())) for row in rows]
+        cost, *ids = got
+        u, v = ids[::2], ids[1::2]
+        assert sorted(u) == sorted(v) == list(range(1, n + 1))
+        assert cost == sum(a[i - 1][j - 1] for i, j in zip(u, v))
+        got = [cost]
     if key == "vertex_cut":
         header, *rows, prices = data.splitlines()
         n, m = map(int, header.split())

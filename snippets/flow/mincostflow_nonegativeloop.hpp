@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cassert>
 #include <limits>
+#include <optional>
 #include <queue>
 #include <stdexcept>
 #include <vector>
@@ -67,6 +68,15 @@ struct MinCostFlow {
     }
     std::vector<edge> edges() { return _edges; }
 
+    // Unlike incremental flow(), exact always solves from zero.
+    std::optional<Cost> exact(int s, int t, Cap k) {
+        assert(k >= 0);
+        clear_flow();
+        auto [sent, cost] = flow(s, t, k);
+        if (sent == k) return cost;
+        clear_flow();
+        return std::nullopt;
+    }
     std::pair<Cap, Cost> flow(int s, int t) { return flow(s, t, std::numeric_limits<Cap>::max()); }
     std::pair<Cap, Cost> flow(int s, int t, Cap flow_limit) {
         return slope(s, t, flow_limit).back();

@@ -6,7 +6,7 @@ segment_edge_shortest_path|SegmentEdgeShortestPath|arc work|区间到区间的�
 extended_block_cut_trees|BlockCutTree|add work get_edges is_articulation_point|无向图，原始边号从 0 开始|圆方森林、每条边的方点编号、割点判定|g.reset(3)
 nearest_marked|NearestMarked|add work set query|非负边长树|最近激活点距离，重建清空标记|t.reset(3)
 link_cut|LinkCut|link set apply_path prod_path dist jump cut same|动态森林|点值、路径和与连通性|t.reset(3)
-mincostflow_nonegativeloop|CostFlow|arc flow|有向容量、费用与需求量|本次新增流量与费用|g.reset(2)
+mincostflow_nonegativeloop|CostFlow|arc exact|有向容量、费用与需求量|指定流量的最小费用，或无解|g.reset(2)
 blossom|Blossom|add work pairs|无向一般图|最大匹配的边数|g.reset(3)
 dominator|Dominator|arc work|有向图与起点|直接支配点数组|g.reset(4)
 kruskal_tree|KruskalTree|add work component|无向带权边|给定阈值下的分量节点|t.reset(3)
@@ -23,7 +23,7 @@ centroid_decomposition|Centroid|add work|无向树|重心树父数组，根的�
 auxiliary_tree|AuxiliaryTree|activate auxiliary_root|邻接表、根和激活点|当前虚树的根|-
 incremental_bridge_connectivity|IncrementalBridgeConnectivity|add count_bridge|在线插入无向边|当前桥数|g.reset(3)
 incremental_scc|incremental_scc|-|按时间排列的有向边|各边首次进入环的时刻，自环和无解记为边数|-
-maxflow_lowerbound|BoundedFlow|arc flow|每条弧的流量下界与上界|最大可行流，无解返回 −1|g.reset(2)
+maxflow_lowerbound|BoundedFlow|arc min_flow flow exact get_edge|每条弧的流量下界与上界|流值范围或指定流量的可行方案|g.reset(2)
 maxflow_pushrelabel|PushRelabel|arc flow clear_flow flow|有向容量边|本次新增流量，满流后可取割的源侧|g.reset(2)
 global_cut|GlobalCut|add work|无向容量边|全局最小割值和一侧点集|g.reset(3)
 submodular_optimization_via_graph_cut|SubmodularOptimizationViaGraphCut|impose work|变量取值与代价|先检查 solved 再取最小代价与赋值|g.reset()
@@ -94,3 +94,5 @@ incremental_mst|IncrementalMST|add connected cost contains max_edge|依次加入
 expiry_connectivity|ExpiryConnectivity|add work same|点数、时刻数和边生效区间|各时刻的连通性与分量数|g.reset(3,4)
 tree_mo_updates|TreeMoUpdates|add work query set query run|树、初始值和按时间排列的修改与询问|按原询问号回答路径统计|t.reset(2)
 two_sat|TwoSat|at_most_one force imply work|布尔变量数与约束|可行性、原变量取值或冲突变量|s.reset(4)
+edge_link_cut|EdgeLinkCut|link apply_path prod_path get cut same|森林、边权和路径操作|有效边号与路径聚合|t.reset(3)
+quota_matching|QuotaMatching|set_left add work|两侧配额、带费用边和可选总数|最小费用和选中边号，或无解|g.reset(1,2)

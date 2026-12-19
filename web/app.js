@@ -315,14 +315,21 @@ function guide() {
 function verification(x) {
   const s = x.solution;
   if (!s) return "";
+  const matrix = x.id === "quota_matching";
+  const size = matrix
+    ? `${s.n} × ${s.n} 费用矩阵`
+    : (s.n >= 10000 ? s.n / 10000 + " 万" : s.n + " ") + "点";
+  const wide = ["maxflow", "vertex_cut"].includes(x.id)
+    ? "双层并行路径"
+    : matrix ? "首列低价" : "星形";
   const stat = (label, v) =>
     `<div><strong>${label}</strong>　${v.ms} ms · ${v.mib} MiB</div>`;
   return `<h2>实战验证</h2>
     <div class="note checks"><a target="_blank" rel="noopener" href="${s.url}">${esc(s.title)} ↗</a>
     <p>${s.tip}</p>
     <button data-mode="solution" data-reveal>查看实战题解 →</button>
-    <p>接口检查通过 · ${s.trials} 组小图对拍 · ${s.n >= 10000 ? s.n / 10000 + " 万" : s.n + " "}点压力测试</p>
-    ${stat("长链", s.chain)}${stat(x.id === "maxflow" ? "双层并行路径" : "星形", s.star)}
+    <p>接口检查通过 · ${s.trials} 组小图对拍 · ${size}压力测试</p>
+    ${stat(matrix ? "对角线低价" : "长链", s.chain)}${stat(wide, s.star)}
     <details><summary>测试环境与范围</summary>
     <p>${esc(s.machine)} · C++20 -O2</p>
     <p>单次本地运行，耗时含进程启动和输入输出，内存为峰值 RSS。只验证所示题解与输入形状，未提交在线评测。</p>

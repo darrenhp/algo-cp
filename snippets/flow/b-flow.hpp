@@ -250,6 +250,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
+#include <optional>
 
 #ifndef CPG_FLOW_MCF_COSTSCALING_HPP
 #define CPG_FLOW_MCF_COSTSCALING_HPP
@@ -424,10 +425,22 @@ template <typename CAP, typename COST> struct B_Flow {
     }
     int add_edge(int u, int v, CAP lo, CAP hi, COST cost) { return arc(u, v, lo, hi, cost); }
     auto work() { return solve(); }
-    std::pair<bool, COST> solve() {
+    std::pair<bool, COST> solve() { return solve_with(supply); }
+    // Extra demand for this solve only. Keep the original balances unchanged.
+    std::optional<COST> exact(int s, int t, CAP k) {
+        assert(s != t && 0 <= s && s < N && 0 <= t && t < N && k >= 0);
+        auto b = supply;
+        b[s] += k;
+        b[t] -= k;
+        auto [ok, cost] = solve_with(std::move(b));
+        if (!ok) return std::nullopt;
+        return cost;
+    }
+
+  private:
+    std::pair<bool, COST> solve_with(std::vector<CAP> b) {
         f.clear();
         potential.clear();
-        auto b = supply;
         mf_graph<CAP> mf(N + 2);
         mcf_costscaling<CAP, COST> mcf(N + 2);
         COST cost_bias = 0;
