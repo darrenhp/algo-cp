@@ -237,20 +237,26 @@
     "cost": "O(B)",
     "category": "order",
     "origin": "hitonanode/cplib-cpp/data_structure/binary_trie.hpp",
-    "desc": "最小异或值与异或小于阈值的计数。",
+    "desc": "在可增删的多重集合上按异或结果查第 k 小、最值与阈值计数。",
     "idea": "从高到低尽量走与查询数相同的位，高位节省的代价大于所有低位之和。统计时若阈值当前位是 1，可直接收下异或位为 0 的整支。",
-    "note": "传入位数 B，键非负且小于 2^B，B 小于类型位宽。erase 删除该键全部副本。 erase_one 只删除一个副本，失败返回 false。size 包含重复键。",
-    "tip": "xor_min 返回异或结果。若需要原键，再与查询数异或一次。空树返回转换到键类型的 −1。",
-    "example": "cp::BinaryTrie<int> t(8);\nt.insert(5);\nt.insert(2);\nassert(t.xor_min(4) == 1 && t.count_less_xor(4, 3) == 1);",
+    "note": "键非负，位数默认是键类型的有效位数。uint64_t 可使用完整 64 位。erase 删除所有副本，erase_one 只删除一个。size 包含重复键。",
+    "tip": "kth_xor(x,k) 的 k 从 0 开始，返回异或结果，再与 x 异或可还原原键。min_xor 和 max_xor 要求非空。旧接口 xor_min 在空树返回转换到键类型的 −1，无符号类型下可能与有效值相同。",
+    "example": "cp::BinaryTrie<int> t(8);\nt.insert(5);\nt.insert(2);\nt.insert(2);\nassert(t.min_xor(4) == 1 && t.kth_xor(4, 1) == 6);\nassert(t.count_less_xor(4, 3) == 1);\nt.erase_one(2);\nassert(t.count(2) == 1);",
     "problem": "set_xor_min,cf/665/E",
     "api": {
       "entry": "cp::BinaryTrie",
       "calls": [
         "insert",
-        "xor_min",
-        "count_less_xor",
+        "erase",
         "erase_one",
-        "size"
+        "count",
+        "contains",
+        "size",
+        "min_xor",
+        "max_xor",
+        "kth_xor",
+        "count_less_xor",
+        "xor_min"
       ]
     }
   },
@@ -880,17 +886,21 @@
     "cost": "O(B)",
     "category": "version",
     "origin": "CP DS",
-    "desc": "追加元素后查询任意历史区间的最大异或值。",
+    "desc": "追加元素后查询历史区间的异或第 k 小、最值与阈值计数。",
     "idea": "每次沿新键的 B 个二进制位复制一条路径，其余分支共享旧节点。两版本对应分支的计数差为正，才表示目标区间中有候选。",
-    "note": "键与查询数是 B 位无符号数，B 至多 32。max_xor(l,r,x) 在非空 [l,r) 上返回异或值。",
+    "note": "键与查询数为 B 位无符号数，默认 B=32，支持 1 到 64 位。kth_xor(l,r,x,k) 的 k 从 0 开始。最值要求 [l,r) 非空，count_less_xor 可查空段。",
     "tip": "若题目给出一段后缀异或，先写为两个前缀异或和的异或，再把固定的右端前缀并入 x。别漏掉初始前缀 0。",
-    "example": "cp::PersistentTrie<8> t;\nt.push(3);\nt.push(6);\nassert(t.max_xor(0, 2, 1) == 7);",
+    "example": "cp::PersistentTrie<64> t;\nt.push(3);\nt.push(6);\nt.push(1ULL << 63);\nassert(t.max_xor(0, 2, 1) == 7);\nassert(t.kth_xor(0, 3, 1, 1) == 7);\nassert(t.count_less_xor(1, 3, 1, 8) == 1);",
     "problem": "luogu/P4735",
     "api": {
       "entry": "cp::PersistentTrie",
       "calls": [
         "push",
-        "max_xor"
+        "size",
+        "min_xor",
+        "max_xor",
+        "kth_xor",
+        "count_less_xor"
       ]
     }
   },

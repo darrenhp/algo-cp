@@ -1,19 +1,24 @@
 #pragma once
+#include <bit>
 #include <cassert>
+#include <cstdint>
+#include <limits>
 #include <vector>
 
 // CUT begin
 namespace cp {
 
 // 01 字典树 · O(B) · hitonanode/cplib-cpp/data_structure/binary_trie.hpp
-// 传入位数 B，键非负且小于 2^B，B 小于类型位宽。erase 删除该键全部副本。
+// B 默认取非负值的有效位数，键非负且小于 2^B。erase 删除该键全部副本。
 // erase_one(x) 仅删一个副本，size() 包含重复键。
 // cp::BinaryTrie<int> t(8);
 // t.insert(5);
 // t.insert(2);
 // assert(t.xor_min(4) == 1 && t.count_less_xor(4, 3) == 1);
 template <class Int, class Count = int> struct BinaryTrie {
+    static constexpr int digits = std::numeric_limits<Int>::digits;
     int maxD;
+    bool fits(Int x) const { return x >= 0 && (maxD == digits || (x >> maxD) == 0); }
     std::vector<Count> deg, subtree_sum;
     std::vector<int> ch0, ch1, par;
 
@@ -26,17 +31,25 @@ template <class Int, class Count = int> struct BinaryTrie {
         return (int)ch0.size() - 1;
     }
 
-    BinaryTrie(int maxD = 0) : maxD(maxD) { _new_node(-1); }
+    BinaryTrie(int bits = digits) : maxD(bits) {
+        assert(0 <= bits && bits <= digits);
+        _new_node(-1);
+    }
 
     // Return index of x.
     // Create nodes to locate x if needed.
     int _get_create_index(Int x) {
+        assert(fits(x));
         int now = 0;
         for (int d = maxD - 1; d >= 0; --d) {
-            int nxt = ((x >> d) & 1) ? ch1[now] : ch0[now];
+            bool bit = (x >> d) & 1;
+            int nxt = bit ? ch1[now] : ch0[now];
             if (nxt == -1) {
                 nxt = _new_node(now);
-                (((x >> d) & 1) ? ch1[now] : ch0[now]) = nxt;
+                if (bit)
+                    ch1[now] = nxt;
+                else
+                    ch0[now] = nxt;
             }
             now = nxt;
         }
@@ -46,6 +59,7 @@ template <class Int, class Count = int> struct BinaryTrie {
     // Return node index of x.
     // Return -1 if x is not in trie.
     int _get_index(Int x) const {
+        assert(fits(x));
         int now = 0;
         for (int d = maxD - 1; d >= 0; --d) {
             now = ((x >> d) & 1) ? ch1[now] : ch0[now];
@@ -93,27 +107,36 @@ template <class Int, class Count = int> struct BinaryTrie {
 
     bool contains(Int x) const { return count(x) > Count(); }
 
-    // min(y ^ x) for y in trie
-    Int xor_min(Int x) const {
-        Int ret = 0;
-        int now = 0;
-        if (!subtree_sum[now]) return -1;
-        for (int d = maxD - 1; d >= 0; d--) {
-            int y = ((x >> d) & 1) ? ch1[now] : ch0[now];
-            if (y != -1 and subtree_sum[y]) {
-                now = y;
+    // 按 x ^ y 从小到大排序，k 从 0 开始，返回异或值。
+    Int kth_xor(Int x, Count k) const {
+        assert(fits(x) && 0 <= k && k < size());
+        int p = 0;
+        Int result = 0;
+        for (int d = maxD - 1; d >= 0; --d) {
+            bool bit = (x >> d) & 1;
+            int same = bit ? ch1[p] : ch0[p];
+            Count cnt = same == -1 ? Count() : subtree_sum[same];
+            if (k < cnt) {
+                p = same;
             } else {
-                ret += Int(1) << d;
-                now = ch0[now] ^ ch1[now] ^ y;
+                k -= cnt;
+                result |= Int(1) << d;
+                p = bit ? ch0[p] : ch1[p];
             }
         }
-        return ret;
+        return result;
     }
+    Int min_xor(Int x) const { return kth_xor(x, 0); }
+    Int max_xor(Int x) const { return kth_xor(x, size() - 1); }
+    // 兼容旧接口，空树时返回转换为 Int 的 -1。
+    Int xor_min(Int x) const { return size() ? min_xor(x) : Int(-1); }
 
     // Count elements y such that x ^ y < thres
-    Count count_less_xor(Int x, Int thres) const {
-        if (thres <= 0) return Count();
-        if ((thres >> maxD) > 0) return subtree_sum[0];
+    template <class Limit> Count count_less_xor(Int x, Limit limit) const {
+        assert(fits(x));
+        if (limit <= 0) return Count();
+        std::uintmax_t thres = limit;
+        if (int(std::bit_width(thres)) > maxD) return size();
         Count ret = Count();
         int now = 0;
 
