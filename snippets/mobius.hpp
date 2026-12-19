@@ -211,9 +211,18 @@ struct Mobius {
     std::vector<int> mu, prefix;
     explicit Mobius(int n) : mu(n+1), prefix(n+1) {
         if(n) mu[1] = 1;
+        // Reuse the future prefix slots as composite flags.
+        std::vector<int> primes;
         for (int i = 1; i <= n; ++i) {
-            for (long long j = 2LL*i; j <= n; j += i) mu[j] -= mu[i];
-            prefix[i] = prefix[i-1] + mu[i];
+            if(i > 1 && !prefix[i]) primes.push_back(i), mu[i] = -1;
+            prefix[i] = prefix[i-1]+mu[i];
+            if(i == 1) continue;
+            for (int p : primes) {
+                if(p > n/i) break;
+                prefix[i*p] = 1;
+                if(i%p == 0) break;
+                mu[i*p] = -mu[i];
+            }
         }
     }
     // 1 <= x <= a, 1 <= y <= b, gcd(x,y) = g

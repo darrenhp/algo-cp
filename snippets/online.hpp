@@ -382,13 +382,29 @@ template <class M = mint> struct FPS : std::vector<M> {
         return r;
     }
     FPS inv(int n) const {
-        assert(at_or_zero(0));
+        assert(n >= 0 && at_or_zero(0));
+        if(!n) return {};
         FPS g{(*this)[0].inv()};
         while (g.len() < n) {
-            int m = std::min(n, 2 * g.len());
-            g = g.mul_pre(FPS{2} - mul_pre(g,m),m);
+            int k = g.len(), m = std::min(n,2*k);
+            if(k < 32 || !NTT<M>::supports(2*k)) {
+                g = g.mul_pre(FPS{2}-mul_pre(g,m),m);
+                continue;
+            }
+            // Cyclic wraparound only affects [0,k). Keep the high half
+            // of A*g, reuse the spectrum of g for the Newton correction.
+            FPS a = pre(m), b = g; a.resize(2*k); b.resize(2*k);
+            NTT<M>::transform(a); NTT<M>::transform(b);
+            for (int i = 0; i < 2*k; ++i) a[i] *= b[i];
+            NTT<M>::transform(a,true);
+            std::fill_n(a.begin(),k,M(0));
+            NTT<M>::transform(a);
+            for (int i = 0; i < 2*k; ++i) a[i] *= b[i];
+            NTT<M>::transform(a,true);
+            g.reserve(m);
+            for (int i = k; i < m; ++i) g.push_back(-a[i]);
         }
-        return g.pre(n);
+        return g;
     }
     FPS log(int n) const {
         assert(at_or_zero(0) == 1);

@@ -2,8 +2,61 @@
 #include "modint.hpp"
 #include <unordered_map>
 #include <cmath>
+#include <utility>
 
 namespace comb {
+// Index 0 is ignored. Reuse the same prime list across transforms.
+class DivisorTransform {
+    friend struct Arithmetic;
+    int n;
+    std::vector<int> primes;
+    template <class T> void apply(std::vector<T> &a, bool multiples, bool inverse) const {
+        assert(int(a.size()) == n+1);
+        for (int p : primes) {
+            int last = n/p;
+            for (int j = 1; j <= last; ++j) {
+                int i = multiples != inverse ? last-j+1 : j;
+                T &x = multiples ? a[i] : a[i*p], &y = multiples ? a[i*p] : a[i];
+                if(inverse) x -= y; else x += y;
+            }
+        }
+    }
+    template <class T> std::vector<T> convolve(std::vector<T> a, std::vector<T> b, bool gcd) const {
+        apply(a,gcd,false); apply(b,gcd,false);
+        a[0] = T(0);
+        for (int i = 1; i <= n; ++i) a[i] *= b[i];
+        apply(a,gcd,true);
+        return a;
+    }
+public:
+    explicit DivisorTransform(int bound) : n(bound) {
+        assert(n >= 0);
+        std::vector<bool> composite(n+1);
+        for (int p = 2; p <= n; ++p) if(!composite[p]) {
+            primes.push_back(p);
+            for (long long j = 1LL*p*p; j <= n; j += p) composite[j] = true;
+        }
+    }
+    template <class T> void divisor_zeta(std::vector<T> &a) const { apply(a,false,false); }
+    template <class T> void divisor_mobius(std::vector<T> &a) const { apply(a,false,true); }
+    template <class T> void multiple_zeta(std::vector<T> &a) const { apply(a,true,false); }
+    template <class T> void multiple_mobius(std::vector<T> &a) const { apply(a,true,true); }
+    template <class T> std::vector<T> gcd_convolution(std::vector<T> a, std::vector<T> b) const {
+        return convolve(std::move(a),std::move(b),true);
+    }
+    template <class T> std::vector<T> lcm_convolution(std::vector<T> a, std::vector<T> b) const {
+        return convolve(std::move(a),std::move(b),false);
+    }
+    // Choose k distinct indices from a histogram of positive values.
+    template <class M = mint> std::vector<M> gcd_subsets(std::vector<int> freq, int k) const {
+        assert(k > 0);
+        multiple_zeta(freq);
+        std::vector<M> r(n+1); for (int d = 1; d <= n; ++d) r[d] = M::C(freq[d],k);
+        multiple_mobius(r);
+        return r;
+    }
+};
+
 struct Arithmetic {
     using ll = long long;
     std::vector<ll> prefix;
@@ -50,30 +103,15 @@ struct Arithmetic {
         for (int i = 1; i <= n; ++i) for (int j = 1; j <= n/i; ++j) r[i*j] += a[i]*b[j];
         return r;
     }
-    // Index 0 is unused. multiples=true sums over multiples, false over divisors.
+    // Compatibility with the original flag-based API.
     template <class T> static void zeta(std::vector<T> &a, bool multiples, bool inverse = false) {
         assert(!a.empty());
-        int n = int(a.size())-1;
-        std::vector<bool> composite(n+1);
-        for (int p = 2; p <= n; ++p) if(!composite[p]) {
-            for (ll j = 1LL*p*p; j <= n; j += p) composite[j] = true;
-            for (int j = 1; j <= n/p; ++j) {
-                int i = multiples != inverse ? n/p-j+1 : j;
-                T &x = multiples ? a[i] : a[i*p];
-                T &y = multiples ? a[i*p] : a[i];
-                if(inverse) x -= y; else x += y;
-            }
-        }
+        DivisorTransform(int(a.size())-1).apply(a,multiples,inverse);
     }
-    // g=true: gcd, g=false: lcm (discard lcm > n).
     template <class T> static std::vector<T> lattice(std::vector<T> a, std::vector<T> b, bool g) {
-        assert(a.size() == b.size() && !a.empty());
-        zeta(a,g);
-        zeta(b,g);
-        a[0] = T(0);
-        for (int i = 1; i < int(a.size()); ++i) a[i] *= b[i];
-        zeta(a,g,true);
-        return a;
+        assert(!a.empty());
+        DivisorTransform plan(int(a.size())-1);
+        return plan.convolve(std::move(a),std::move(b),g);
     }
 };
 } // namespace comb

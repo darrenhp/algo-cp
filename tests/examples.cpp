@@ -142,8 +142,8 @@ int main(){
     assert((Min25<>(10).sum(2,0,[](long long,int e,long long){return e+1;}) == 27));
     assert((2*Min25<>(10).totient()-1 == 63));
     assert(([] { BinomialMod b(72); return b.C(10,4)==66 && b.C(1000000000000000000LL,1)==64; }()));
-    assert((Arithmetic::lattice<int>({0,1,1,1},{0,1,1,1},true) == std::vector<int>({0,7,1,1})));
-    assert((Arithmetic::lattice<int>({0,1,1,1},{0,1,1,1},false) == std::vector<int>({0,1,3,3})));
+    assert((DivisorTransform(3).gcd_convolution<int>({0,1,1,1},{0,1,1,1}) == std::vector<int>({0,7,1,1})));
+    assert((DivisorTransform(3).lcm_convolution<int>({0,1,1,1},{0,1,1,1}) == std::vector<int>({0,1,3,3})));
     assert((Sequences<>::binomial_transform({1,1,1,1}) == Poly({1,2,4,8})));
     assert((Sequences<>::at_least({24,24,12,4,1}) == Poly({24,15,7,1,1})));
     assert((DP<>::distinct({1,2,1}) == 6));
@@ -192,4 +192,8 @@ int main(){
     assert((Trees<>::pencil({{1,0},{0,2}},{{1,0},{0,0}})==std::vector<mint>({2,2,0})));
     assert((SetFPS<ModInt<2>>::from_coeffs({0,1,1,1}).partitions()[2]==1));
     assert(([] { ProductTree<> p({0,2,3}); return p.eval({1,1})==Poly({1,3,4}) && p.interpolate({1,5,10})==Poly({1,0,1}); }()));
+    assert((DivisorTransform(6).gcd_subsets({0,0,2,1,0,0,1},2)==std::vector<mint>({0,2,3,1,0,0,0})));
+    assert(([] { Trees<> g(3,1); g.arc(0,1,2); g.arc(0,2,3); g.arc(2,1,5); g.arc(2,0,7); return g.count(); }()==39));
+    assert((GraphCount<>::trails(2,{{0,1},{0,1},{1,0}},0,1)==2));
+    assert((Poly{1,-1}.inv(129)==Poly(129,1)));
 }

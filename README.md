@@ -6,14 +6,14 @@
 
 ## 从题面开始
 
-- [决策索引](https://darrenhp.github.io/cp_comb/#decide) 有 34 个题面分支。先问条件能否独立选择、对象能否交换、合并状态是否丢信息，再查看朴素做法、提速依据和反例。
-- [建模与转换](https://darrenhp.github.io/cp_comb/#model) 从对象是否有标号、首个违规点、带权选择、等价关系和递推结构等题面特征切入，逐步建立模型，包含 35 个案例。每篇附变式、解答、样例和可复制下载的完整 C++17 程序。
+- [决策索引](https://darrenhp.github.io/cp_comb/#decide) 有 36 个题面分支。先问条件能否独立选择、对象能否交换、合并状态是否丢信息，再查看朴素做法、提速依据和反例。
+- [建模与转换](https://darrenhp.github.io/cp_comb/#model) 从对象是否有标号、首个违规点、带权选择、等价关系和递推结构等题面特征切入，逐步建立模型，包含 37 个案例。每篇附变式、解答、样例和可复制下载的完整 C++17 程序。
 - [分配实验](https://darrenhp.github.io/cp_comb/#experiment) 可调整物品数、盒子数和上限，对照枚举、容斥与生成函数。
 - [反演实验](https://darrenhp.github.io/cp_comb/#fixed-lab) 按排列长度和目标不动点数对比恰好数、至少数、钦定数。
 - [集合反演实验](https://darrenhp.github.io/cp_comb/#set-lab) 改变成员、目标和并交规则，对照逐位变换与暴力枚举。
 - [组合数变形](https://darrenhp.github.io/cp_comb/#transforms) 按求和式特征查询 34 条公式，包含广义二项式、上下标变换、差分、反演、单位根筛与模数条件。
 - [题单](https://darrenhp.github.io/cp_comb/#practice) 提供 71 道题，支持按平台和专题筛选。28 道题共 641 组已用 [Library Checker 官方数据本地验证](verify/)。
-- 算法库有 11 个专题、160 篇讲解和 32 个可独立使用的 C++17 头文件。
+- 算法库有 11 个专题、164 篇讲解和 32 个可独立使用的 C++17 头文件。
 
 ## 使用模板
 
@@ -63,11 +63,11 @@ int main() {
 | [lagrange](include/lagrange.hpp) | Lagrange，隐式树方程系数提取 |
 | [recurrence](include/recurrence.hpp) | Recurrence，Berlekamp–Massey、Bostan–Mori |
 | [interpolation](include/interpolation.hpp) | Interpolation，连续整数点插值和幂和 |
-| [trees](include/trees.hpp) | Trees，Prüfer、Cayley、加权矩阵树、LGV 用行列式、一次矩阵行列式与度数分布 |
+| [trees](include/trees.hpp) | Trees，Prüfer、Cayley、有向与无向加权矩阵树、LGV 用行列式、一次矩阵行列式与度数分布 |
 | [burnside](include/burnside.hpp) | Burnside，项链、手链与多色库存 |
 | [prime_power](include/prime_power.hpp) | PrimePower&lt;P,Q&gt;，模小素数幂 Q 的组合数，BinomialMod 支持运行时分解合数模数 |
-| [mobius](include/mobius.hpp) | Mobius，矩形 gcd 计数 |
-| [arithmetic](include/arithmetic.hpp) | Arithmetic，Dirichlet 卷积、杜教筛、素数计数、GCD 和 LCM 卷积 |
+| [mobius](include/mobius.hpp) | Mobius，线性筛、矩形 gcd 计数 |
+| [arithmetic](include/arithmetic.hpp) | Arithmetic，Dirichlet 卷积、杜教筛、素数计数。DivisorTransform，约数和倍数反演、GCD 与 LCM 卷积、子集 GCD 分布 |
 | [min25](include/min25.hpp) | Min25，完全积性权值的素数前缀表、通用积性函数前缀和、欧拉函数与约数计数 |
 | [young](include/young.hpp) | YoungDiagram，RSK 形状、转置、单格钩长、标准杨表与 Schur 特化 |
 | [classic](include/classic.hpp) | Classic，经典数列、q-二项式、杨表和 RSK 形状 |
@@ -76,7 +76,7 @@ int main() {
 | [dp](include/dp.hpp) | DP，背包、区间滑窗、逆序、升降排列、数位、矩阵、树上连通集合 |
 | [evaluation](include/evaluation.hpp) | Evaluation，多点求值、插值、几何点列与下降幂转换 |
 | [fft](include/fft.hpp) | FFT，实系数卷积 |
-| [graph_count](include/graph_count.hpp) | GraphCount，有向矩阵树、BEST、Tutte、偶度子图 |
+| [graph_count](include/graph_count.hpp) | GraphCount，有向矩阵树、BEST、指定起终点的欧拉路径、Tutte、偶度子图 |
 | [online](include/online.hpp) | Online，在线卷积、CDQ |
 | [order](include/order.hpp) | Order，匹配、偏序、康托展开 |
 | [probability](include/probability.hpp) | Probability，概率分布、收集期望、随机游走、方差与吸收时间高阶矩 |

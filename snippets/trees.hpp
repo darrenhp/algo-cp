@@ -208,17 +208,24 @@ namespace comb {
 template <class M = mint> struct Trees {
     using Matrix = std::vector<std::vector<M>>;
     Matrix minor;
-    explicit Trees(int n) {
-        assert(n >= 1);
-        minor.assign(n-1, std::vector<M>(n-1));
+private:
+    int root;
+    int id(int i) const { return i-(i>root); }
+public:
+    explicit Trees(int n) : Trees(n,n-1) {}
+    Trees(int n, int r) : root(r) {
+        assert(0 <= r && r < n);
+        minor.assign(n-1,std::vector<M>(n-1));
     }
-    void edge(int i, int j, M w = 1) {
-        int last = int(minor.size());
-        assert(0 <= i && i <= last && 0 <= j && j <= last);
-        if(i != last) minor[i][i] += w;
-        if(j != last) minor[j][j] += w;
-        if(i != last && j != last) minor[i][j] -= w, minor[j][i] -= w;
+    // Outgoing Laplacian: each non-root chooses one arc toward the root.
+    void arc(int i, int j, M w = 1) {
+        assert(0 <= i && i <= int(minor.size()) && 0 <= j && j <= int(minor.size()));
+        if(i == root || i == j) return;
+        auto &row = minor[id(i)];
+        row[id(i)] += w;
+        if(j != root) row[id(j)] -= w;
     }
+    void edge(int i, int j, M w = 1) { arc(i,j,w); arc(j,i,w); }
     static M det(Matrix a) {
         int n = int(a.size());
         M ans = 1;
