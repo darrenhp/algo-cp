@@ -66,6 +66,16 @@ template <class Range> struct TreeRanges : HLD {
     void apply_subtree(int u, const F &f) { data.apply(in[u] + edges, in[u] + sz[u], f); }
     S prod_subtree(int u) const { return data.prod(in[u] + edges, in[u] + sz[u], false); }
 
+    void apply_subtree(int u, int root, const F &f) {
+        rooted_subtree(u, root, [&](int l, int r) { data.apply(l, r, f); }, edges);
+    }
+    S prod_subtree(int u, int root) const {
+        S ans = Range::identity();
+        rooted_subtree(
+            u, root, [&](int l, int r) { ans = Range::merge(ans, data.prod(l, r, false)); }, edges);
+        return ans;
+    }
+
   private:
     // Lazy queries may push pending tags without changing the represented values.
     mutable Range data;

@@ -1,3 +1,5 @@
+#include "snippets/tree/hld.hpp"
+#include "snippets/tree/lazy_hld.hpp"
 #include "seed.hpp"
 #include "snippets/core/graph.hpp"
 #include "snippets/tree/edge_decomposition.hpp"
@@ -96,7 +98,78 @@ void test(int n) {
         }
     }
 }
+struct AssignText {
+    using S = string;
+    using F = char;
+    static S identity() { return {}; }
+    static S merge(const S &a, const S &b) { return a + b; }
+    static S apply(F f, const S &, int n) { return string(n, f); }
+    static F compose(F f, F) { return f; }
+};
+
+void rooted_queries(int n, bool edges) {
+    TreeSum a(n, edges);
+    LazyHLD<RangeAddSum> b(n, edges);
+    LazyHLD<AssignText> c(n, edges);
+    vector<long long> values(n);
+    vector<string> letters(n);
+    for (int u = 0; u < n; ++u) {
+        values[u] = pick(10);
+        letters[u] = char('a' + u);
+        if (!u) continue;
+        int v = pick(u);
+        a.add(u, v);
+        b.add(u, v);
+        c.add(u, v);
+    }
+    int base = pick(n);
+    a.work(values, base);
+    b.work(values, base);
+    c.work(letters, base);
+    for (int root = 0; root < n; ++root) {
+        vector<int> par(n, -1), order{root};
+        for (int i = 0; i < n; ++i) {
+            int u = order[i];
+            for (int v : a.g[u]) if (v != par[u]) {
+                par[v] = u;
+                order.push_back(v);
+            }
+        }
+        for (int u = 0; u < n; ++u) {
+            vector<bool> inside(n), ancestors(n);
+            for (int v : order) inside[v] = v == u || (v != root && inside[par[v]]);
+            for (int v = u; v >= 0; v = par[v]) ancestors[v] = true;
+            for (int v = 0; v < n; ++v) {
+                int w = v;
+                while (!ancestors[w]) w = par[w];
+                assert(a.lca(u, v, root) == w);
+            }
+            int delta = pick(13) - 6;
+            char tag = char('A' + pick(26));
+            a.apply_subtree(u, root, delta);
+            b.apply_subtree(u, root, delta);
+            if (pick(2)) tag = 0;
+            else c.apply_subtree(u, root, tag);
+            long long sum = 0;
+            string text;
+            for (int v : a.rev) {
+                if (!inside[v] || (edges && (v == base || !inside[a.par[v]]))) continue;
+                values[v] += delta;
+                sum += values[v];
+                if (tag) letters[v] = tag;
+                text += letters[v];
+            }
+            assert(a.prod_subtree(u, root) == sum && b.prod_subtree(u, root) == sum);
+            assert(c.prod_subtree(u, root) == text);
+            if (root == base) assert(a.prod_subtree(u) == sum && c.prod_subtree(u) == text);
+        }
+    }
+}
 int main() {
+    for (int n = 1; n <= 20; ++n) {
+        rooted_queries(n, true);
+        rooted_queries(n, false);
+    }
     for (int i = 0; i < 400; i++) test(1 + pick(32));
     LongChain t(200000);
     for (int i = 1; i < t.n; i++) t.add(i - 1, i);

@@ -99,6 +99,23 @@ struct HLD : detail::ChainLayout {
         }
         return dep[u] < dep[v] ? u : v;
     }
+    int lca(int u, int v, int root) const {
+        int a = lca(u, v), b = lca(u, root), c = lca(v, root);
+        if (dep[b] > dep[a]) a = b;
+        return dep[c] > dep[a] ? c : a;
+    }
+    // Emit at most two nonempty intervals in the original DFS order.
+    template <class F> void rooted_subtree(int u, int root, F f, bool edges = false) const {
+        auto emit = [&](int l, int r) {
+            if (l < r) f(l, r);
+        };
+        if (u == root) return emit(edges, n);
+        if (!is_ancestor(u, root)) return emit(in[u] + edges, in[u] + sz[u]);
+        // Omit the branch towards root, including its entering edge.
+        int v = up(root, dep[root] - dep[u] - 1);
+        emit(edges, in[v]);
+        emit(in[v] + sz[v], n);
+    }
     int dist(int u, int v) const { return distance(u, v); }
     int distance(int u, int v) const { return dep[u] + dep[v] - 2 * dep[lca(u, v)]; }
     int up(int u, int k) const {
@@ -217,6 +234,16 @@ template <class Range> struct TreeRanges : HLD {
     }
     void apply_subtree(int u, const F &f) { data.apply(in[u] + edges, in[u] + sz[u], f); }
     S prod_subtree(int u) const { return data.prod(in[u] + edges, in[u] + sz[u], false); }
+
+    void apply_subtree(int u, int root, const F &f) {
+        rooted_subtree(u, root, [&](int l, int r) { data.apply(l, r, f); }, edges);
+    }
+    S prod_subtree(int u, int root) const {
+        S ans = Range::identity();
+        rooted_subtree(
+            u, root, [&](int l, int r) { ans = Range::merge(ans, data.prod(l, r, false)); }, edges);
+        return ans;
+    }
 
   private:
     // Lazy queries may push pending tags without changing the represented values.
