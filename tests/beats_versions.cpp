@@ -12,9 +12,12 @@ int main() {
     for (int n = 0; n <= 40; n++) {
         vector<T> a(n), w(n);
         vector<unsigned> b(n);
-        for (auto &x : a) x = int(rng() % 13) - 6;
-        for (auto &x : w) x = int(rng() % 101) - 50;
-        for (auto &x : b) x = rng();
+        for (auto &x : a)
+            x = int(rng() % 13) - 6;
+        for (auto &x : w)
+            x = int(rng() % 101) - 50;
+        for (auto &x : b)
+            x = rng();
         cp::HistoryBeats h(a);
         auto peak = a, keys = a;
         cp::FractionalCascading<T> fc(keys, w);
@@ -25,7 +28,10 @@ int main() {
         for (int it = 0; it < 1500; ++it) {
             int l = rng() % (n + 1), r = rng() % (n + 1);
             if (l > r) swap(l, r);
-            if (it % 5 == 0) l = 0, r = n;
+            if (it % 5 == 0) {
+                l = 0;
+                r = n;
+            }
             T x = int(rng() % 25) - 12;
             unsigned mask = rng();
             bool add = rng() % 2;
@@ -52,8 +58,14 @@ int main() {
             pair<int, T> lt{}, le{};
             auto res = A::e();
             for (int i = l; i < r; i++) {
-                if (keys[i] < x) lt.first++, lt.second += w[i];
-                if (keys[i] <= x) le.first++, le.second += w[i];
+                if (keys[i] < x) {
+                    lt.first++;
+                    lt.second += w[i];
+                }
+                if (keys[i] <= x) {
+                    le.first++;
+                    le.second += w[i];
+                }
                 sum += a[i];
                 d = gcd(d, g[i]);
                 assert(gcd_tree.get(i) == g[i]);

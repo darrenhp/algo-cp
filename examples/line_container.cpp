@@ -11,7 +11,8 @@ int main() {
         std::cin >> a >> b;
         t.add_line(a, b);
     };
-    while (n--) add();
+    while (n--)
+        add();
     while (q--) {
         int op;
         std::cin >> op;

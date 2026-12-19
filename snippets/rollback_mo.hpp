@@ -8,9 +8,9 @@
 namespace cp {
 
 // 回滚莫队 · 区间内相等元素最大距离，输入已离散至 [0,n)。
-// cp::RollbackMo m({1,0,1,1});
-// m.add_range(0,4);
-// assert(m.solve()[0]==3);
+// cp::RollbackMo m({1, 0, 1, 1});
+// m.add_range(0, 4);
+// assert(m.solve()[0] == 3);
 class RollbackMo {
     struct Query {
         int l, r, id;
@@ -20,7 +20,8 @@ class RollbackMo {
 
   public:
     explicit RollbackMo(const std::vector<int> &v) : a(v) {
-        for (int x : a) assert(0 <= x && x < int(a.size()));
+        for (int x : a)
+            assert(0 <= x && x < int(a.size()));
     }
     void add_range(int l, int r) {
         assert(0 <= l && l <= r && r <= int(a.size()));
@@ -62,7 +63,8 @@ class RollbackMo {
                 }
                 cur = std::max(cur, last[x] - i);
             }
-            for (int x : added) last[x] = -1;
+            for (int x : added)
+                last[x] = -1;
             ans[q.id] = cur;
         }
         return ans;

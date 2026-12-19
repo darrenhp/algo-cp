@@ -10,9 +10,9 @@ namespace cp {
 
 // 后继倍增 · O(log K) 查询 · CP DS
 // jump(v,0) 返回 v，-1 表示终止。first_true 包含起点，谓词沿可达轨迹必须先假后真。首次扩层总开销 O(n log K)。
-// cp::BinaryLifting t({1,2,3,-1});
-// assert(t.jump(0,2)==2 && t.jump(0,4)==-1);
-// assert(t.first_true(0,10,[](int v){return v>=2;})==2);
+// cp::BinaryLifting t({1, 2, 3, -1});
+// assert(t.jump(0, 2) == 2 && t.jump(0, 4) == -1);
+// assert(t.first_true(0, 10, [](int v) { return v >= 2; }) == 2);
 class BinaryLifting {
     using U = std::uint64_t;
     std::vector<std::vector<int>> up;
@@ -20,13 +20,15 @@ class BinaryLifting {
 
   public:
     explicit BinaryLifting(const std::vector<int> &next) : up{next} {
-        for (int v : next) check(v);
+        for (int v : next)
+            check(v);
     }
     void reserve(U k) {
         while (up.size() < std::bit_width(k)) {
             auto row = up.back();
-            for (int &v : row)
+            for (int &v : row) {
                 if (v != -1) v = up.back()[v];
+            }
             up.push_back(std::move(row));
         }
     }
@@ -50,7 +52,10 @@ class BinaryLifting {
             U step = U(1) << d;
             if (step > limit - used) continue;
             int w = up[d][v];
-            if (w != -1 && !pred(w)) used += step, v = w;
+            if (w != -1 && !pred(w)) {
+                used += step;
+                v = w;
+            }
         }
         if (used == limit || up[0][v] == -1) return {};
         return used + 1;

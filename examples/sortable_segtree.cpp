@@ -9,7 +9,8 @@ int main() {
     using M = cp::AffineMonoid<>;
     std::vector<int> keys(n);
     std::vector<M::S> values(n);
-    for (int i = 0; i < n; i++) std::cin >> keys[i] >> values[i].a >> values[i].b;
+    for (int i = 0; i < n; i++)
+        std::cin >> keys[i] >> values[i].a >> values[i].b;
     cp::SortableSegTree<M> t(keys, values);
     while (q--) {
         int op, l, r;

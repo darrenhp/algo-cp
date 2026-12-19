@@ -10,7 +10,7 @@ namespace cp {
 // cp::PersistentTrie<8> t;
 // t.push(3);
 // t.push(6);
-// assert(t.max_xor(0,2,1)==7);
+// assert(t.max_xor(0, 2, 1) == 7);
 template <int B = 32> class PersistentTrie {
     static_assert(1 <= B && B <= 32);
     struct Node {

@@ -12,18 +12,21 @@ namespace cp {
 // 通用懒线段树 · O(log n) · hitonanode/cplib-cpp/segmenttree/acl_lazysegtree.hpp
 // prod 和 apply 用 [l,r)。composition(f,g) 先执行 g 再执行 f，id 返回恒等标记。二分谓词对 e() 成立且随扩展单调。
 // cp::LazySegTree<A> 可直接传入含 S、F、op、e、mapping、composition、id 的作用规则。
-// struct S { long long sum, len; };
-// using Tree = cp::lazy_segtree<S,
-//     [](S a,S b){return S{a.sum+b.sum,a.len+b.len};},
-//     [](){return S{0,0};}, long long,
-//     [](long long d,S x){return S{x.sum+d*x.len,x.len};},
-//     [](long long f,long long g){return f+g;},
-//     [](){return 0LL;}>;
-// Tree t(std::vector<S>(4,{0,1}));
-// t.apply(1,4,3);
-// assert(t.prod(0,3).sum==6);
-// assert(t.max_right(0,[](S x){return x.sum<=4;})==2);
-// assert(t.min_left(4,[](S x){return x.sum<=4;})==3);
+// struct S {
+//     long long sum, len;
+// };
+// using Tree = cp::lazy_segtree<S, [](S a, S b) { return S{a.sum + b.sum, a.len + b.len}; },
+//                               []() { return S{0, 0}; }, long long,
+//                               [](long long d, S x) { return S{x.sum + d * x.len, x.len}; },
+//                               [](long long f, long long g) { return f + g; },
+//                               []() {
+//                                   return 0LL;
+//                               }>;
+// Tree t(std::vector<S>(4, {0, 1}));
+// t.apply(1, 4, 3);
+// assert(t.prod(0, 3).sum == 6);
+// assert(t.max_right(0, [](S x) { return x.sum <= 4; }) == 2);
+// assert(t.min_left(4, [](S x) { return x.sum <= 4; }) == 3);
 #ifndef CP_DS_LAZYSEGTREE_HPP
 #define CP_DS_LAZYSEGTREE_HPP 1
 
@@ -38,7 +41,7 @@ struct lazy_segtree {
                   "composition must work as F(F, F)");
     static_assert(std::is_convertible_v<decltype(id), std::function<F()>>, "id must work as F()");
 
-public:
+  public:
     lazy_segtree() : lazy_segtree(0) {}
     explicit lazy_segtree(int n) : lazy_segtree(std::vector<S>(n, e())) {}
     explicit lazy_segtree(const std::vector<S> &v) : _n(int(v.size())) {
@@ -46,22 +49,28 @@ public:
         log = std::countr_zero((unsigned int)size);
         d = std::vector<S>(2 * size, e());
         lz = std::vector<F>(size, id());
-        for (int i = 0; i < _n; i++) d[size + i] = v[i];
-        for (int i = size - 1; i >= 1; i--) { update(i); }
+        for (int i = 0; i < _n; i++)
+            d[size + i] = v[i];
+        for (int i = size - 1; i >= 1; i--) {
+            update(i);
+        }
     }
 
     void set(int p, S x) {
         assert(0 <= p && p < _n);
         p += size;
-        for (int i = log; i >= 1; i--) push(p >> i);
+        for (int i = log; i >= 1; i--)
+            push(p >> i);
         d[p] = x;
-        for (int i = 1; i <= log; i++) update(p >> i);
+        for (int i = 1; i <= log; i++)
+            update(p >> i);
     }
 
     S get(int p) {
         assert(0 <= p && p < _n);
         p += size;
-        for (int i = log; i >= 1; i--) push(p >> i);
+        for (int i = log; i >= 1; i--)
+            push(p >> i);
         return d[p];
     }
 
@@ -93,9 +102,11 @@ public:
     void apply(int p, F f) {
         assert(0 <= p && p < _n);
         p += size;
-        for (int i = log; i >= 1; i--) push(p >> i);
+        for (int i = log; i >= 1; i--)
+            push(p >> i);
         all_apply(p, f);
-        for (int i = 1; i <= log; i++) update(p >> i);
+        for (int i = 1; i <= log; i++)
+            update(p >> i);
     }
     void apply(int l, int r, F f) {
         assert(0 <= l && l <= r && r <= _n);
@@ -135,10 +146,12 @@ public:
         assert(g(e()));
         if (l == _n) return _n;
         l += size;
-        for (int i = log; i >= 1; i--) push(l >> i);
+        for (int i = log; i >= 1; i--)
+            push(l >> i);
         S sm = e();
         do {
-            while (l % 2 == 0) l >>= 1;
+            while (l % 2 == 0)
+                l >>= 1;
             if (!g(op(sm, d[l]))) {
                 while (l < size) {
                     push(l);
@@ -164,11 +177,13 @@ public:
         assert(g(e()));
         if (r == 0) return 0;
         r += size;
-        for (int i = log; i >= 1; i--) push((r - 1) >> i);
+        for (int i = log; i >= 1; i--)
+            push((r - 1) >> i);
         S sm = e();
         do {
             r--;
-            while (r > 1 && (r % 2)) r >>= 1;
+            while (r > 1 && (r % 2))
+                r >>= 1;
             if (!g(op(d[r], sm))) {
                 while (r < size) {
                     push(r);
@@ -185,7 +200,7 @@ public:
         return 0;
     }
 
-protected:
+  protected:
     int _n, size, log;
     std::vector<S> d;
     std::vector<F> lz;
@@ -228,15 +243,16 @@ SOFTWARE.
 */
 
 template <class A>
-using LazySegTree = lazy_segtree<typename A::S, A::op, A::e, typename A::F, A::mapping,
-                                 A::composition, A::id>;
+using LazySegTree =
+    lazy_segtree<typename A::S, A::op, A::e, typename A::F, A::mapping, A::composition, A::id>;
 
 // 将原始输入映射到叶节点，可显式指定转换函数。
 template <class M, class Range, class Leaf>
 LazySegTree<M> make_lazy_segtree(const Range &a, Leaf leaf) {
     std::vector<typename M::S> v;
     v.reserve(a.size());
-    for (const auto &x : a) v.push_back(leaf(x));
+    for (const auto &x : a)
+        v.push_back(leaf(x));
     return LazySegTree<M>(v);
 }
 template <class M, class Range> LazySegTree<M> make_lazy_segtree(const Range &a) {

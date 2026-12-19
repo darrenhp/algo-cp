@@ -7,7 +7,7 @@ namespace cp {
 
 // 离线删除。每个事件在 [l,r) 内有效，状态支持 snapshot() 和 rollback(s)。
 // cp::TimeSegmentTree<int> t(4);
-// t.add(1,3,7);
+// t.add(1, 3, 7);
 // run(state, apply, query) 两个回调的参数分别为 (state,event) 和 (const state,time)。
 template <class Event> class TimeSegmentTree {
     int n, base = 1;
@@ -16,7 +16,8 @@ template <class Event> class TimeSegmentTree {
   public:
     explicit TimeSegmentTree(int n) : n(n) {
         assert(n >= 0);
-        while (base < n) base *= 2;
+        while (base < n)
+            base *= 2;
         bucket.resize(2 * base);
     }
     void add(int l, int r, const Event &e) {
@@ -31,7 +32,8 @@ template <class Event> class TimeSegmentTree {
         auto dfs = [&](auto &&self, int p, int l, int r) -> void {
             if (l >= n) return;
             auto snap = state.snapshot();
-            for (const auto &e : bucket[p]) apply(state, e);
+            for (const auto &e : bucket[p])
+                apply(state, e);
             if (r - l == 1)
                 query(static_cast<const State &>(state), l);
             else {

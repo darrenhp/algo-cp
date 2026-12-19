@@ -8,8 +8,8 @@
 // CUT begin
 namespace cp {
 // M::op(left,right) 按区间从左到右合并；M::e() 表示空段。
-// using M=cp::AffineMonoid<>;
-// assert(M::op({2,1},{3,4})(5)==37);
+// using M = cp::AffineMonoid<>;
+// assert(M::op({2, 1}, {3, 4})(5) == 37);
 template <class T> struct SumMonoid {
     using S = T;
     static S op(S a, S b) { return a + b; }

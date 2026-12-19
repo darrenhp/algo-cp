@@ -9,10 +9,10 @@ namespace cp {
 
 // 可持久化队列 · O(D) · hitonanode/cplib-cpp/data_structure/persistent_queue.hpp
 // 初始版本为 0，禁止空队出队。操作数小于 2^(D+1)，取 D=20 可处理百万次操作。
-// cp::persistent_queue<int,20> q;
-// int a=q.push(0,3);
-// int b=q.push(a,7);
-// assert(q.pop(b).second==3 && q.pop(a).second==3);
+// cp::persistent_queue<int, 20> q;
+// int a = q.push(0, 3);
+// int b = q.push(a, 7);
+// assert(q.pop(b).second == 3 && q.pop(a).second == 3);
 // Fully persistent queue
 template <typename T, int D> struct persistent_queue {
     int now;
@@ -30,9 +30,11 @@ template <typename T, int D> struct persistent_queue {
         now++;
         assert(now < 1 << (D + 1));
         int r = back_id[t], len = size[t] - 1;
-        back_id.emplace_back(r), size.emplace_back(len);
-        for (int d = 0; d <= D; d++)
+        back_id.emplace_back(r);
+        size.emplace_back(len);
+        for (int d = 0; d <= D; d++) {
             if ((len >> d) & 1) r = par[r][d];
+        }
         return std::make_pair(now, data[r]);
     }
 
@@ -43,9 +45,12 @@ template <typename T, int D> struct persistent_queue {
         assert(now < 1 << (D + 1));
         int newid = data.size();
         data.emplace_back(dat);
-        par.push_back({}), par.back()[0] = back_id[t];
-        back_id.emplace_back(newid), size.emplace_back(size[t] + 1);
-        for (int d = 1; d <= D; d++) par[newid][d] = par[par[newid][d - 1]][d - 1];
+        par.push_back({});
+        par.back()[0] = back_id[t];
+        back_id.emplace_back(newid);
+        size.emplace_back(size[t] + 1);
+        for (int d = 1; d <= D; d++)
+            par[newid][d] = par[par[newid][d - 1]][d - 1];
         return now;
     }
 };

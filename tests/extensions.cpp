@@ -97,9 +97,16 @@ void check_ranges(int n) {
     cp::lazy_segtree<S, combine, empty_node, F, apply_node, compose, identity_f> t(
         vector<S>(n, {0, 1}));
     DualSegTree<ll, F, apply_value, compose, identity_f> dual(a);
-    DynamicSegTree<ll, [](ll x, ll y) { return x + y; }, []() { return 0LL; }> sparse(
-        -1000000000000LL, 1000000000000LL);
-    FenwickMonoid<int, [](int x, int y) { return max(x, y); }, []() { return 0; }> ft(n);
+    DynamicSegTree<ll, [](ll x, ll y) { return x + y; },
+                   []() {
+                       return 0LL;
+                   }>
+        sparse(-1000000000000LL, 1000000000000LL);
+    FenwickMonoid<int, [](int x, int y) { return max(x, y); },
+                  []() {
+                      return 0;
+                  }>
+        ft(n);
     vector<int> b(n);
     for (int z = 0; z < 160; z++) {
         int l = pick(n + 1), r = pick(n + 1);
@@ -120,8 +127,10 @@ void check_ranges(int n) {
         assert(dual.get(i) == a[i] && t.get(i).sum == a[i]);
         int p = l, q = r;
         ll u = 0, v = 0;
-        while (p < n && u + a[p] <= x) u += a[p++];
-        while (q && v + a[q - 1] <= x) v += a[--q];
+        while (p < n && u + a[p] <= x)
+            u += a[p++];
+        while (q && v + a[q - 1] <= x)
+            v += a[--q];
         assert(t.max_right(l, [&](S a) { return a.sum <= x; }) == p);
         assert(t.min_left(r, [&](S a) { return a.sum <= x; }) == q);
         b[i] = max(b[i], x);
@@ -139,7 +148,8 @@ void versions(int n) {
         int l = pick(n), r = l + pick(n - l + 1), x = pick(51) - 25, v = pick(z);
         vals.push_back(vals[v]);
         points.push_back(points[v]);
-        for (int i = l; i < r; i++) vals.back()[i] += x;
+        for (int i = l; i < r; i++)
+            vals.back()[i] += x;
         points.back()[l] = x;
         assert(t.add(v, l, r, x) == z && a.set(v, l, x) == z);
         int s = undo.snapshot();
@@ -155,7 +165,8 @@ void versions(int n) {
 }
 void bases() {
     XorBasis<> full;
-    for (int i = 0; i < 64; i++) full.insert(uint64_t(1) << i);
+    for (int i = 0; i < 64; i++)
+        full.insert(uint64_t(1) << i);
     assert(full.kth(UINT64_MAX) == UINT64_MAX);
     for (int z = 0; z < 200; z++) {
         RangeXorBasis<8> p;
@@ -173,11 +184,13 @@ void bases() {
                 b.insert(a[r]);
                 u.insert(a[r]);
                 auto copy = possible;
-                for (int x : copy) possible.insert(x ^ a[r]);
+                for (int x : copy)
+                    possible.insert(x ^ a[r]);
                 assert(p.max_xor(l, r + 1) == *possible.rbegin() &&
                        u.max_xor() == *possible.rbegin());
                 int k = 0;
-                for (int x : possible) assert(b.kth(k++) == x);
+                for (int x : possible)
+                    assert(b.kth(k++) == x);
                 assert(!b.kth(k));
             }
             u.rollback(snap);
@@ -191,7 +204,8 @@ void bases() {
         a[0] = 1;
         for (int k : {64, 3, 1, 127, 0, 5, 63, 71, 128}) {
             t.shift_or(k);
-            for (int i = n - 1; i >= k; --i) a[i] |= a[i - k];
+            for (int i = n - 1; i >= k; --i)
+                a[i] |= a[i - k];
             assert(t.count() == accumulate(a.begin(), a.end(), 0));
             int p = n;
             for (int i = n - 1; i >= 0; i--) {
@@ -214,17 +228,20 @@ void order() {
             t.insert(x);
             a.insert(lower_bound(a.begin(), a.end(), x), x);
             intervals.insert(x, y);
-            for (int i = x; i < y; i++) covered.insert(i);
+            for (int i = x; i < y; i++)
+                covered.insert(i);
         } else {
             auto it = find(a.begin(), a.end(), x);
             assert(t.erase(x) == (it != a.end()));
             if (it != a.end()) a.erase(it);
             intervals.erase(x, y);
-            for (int i = x; i < y; i++) covered.erase(i);
+            for (int i = x; i < y; i++)
+                covered.erase(i);
         }
         assert(intervals.size() == ll(covered.size()));
         int j = x;
-        while (covered.count(j)) ++j;
+        while (covered.count(j))
+            ++j;
         assert(intervals.next_missing(x) == j);
         assert(t.size() == int(a.size()) &&
                t.rank(y) == lower_bound(a.begin(), a.end(), y) - a.begin());
@@ -237,7 +254,8 @@ void order() {
         b.insert(b.begin() + i, (101 + x) % 101);
         int l = pick(b.size()), r = l + pick(b.size() - l + 1);
         v.apply(l, r, x, y);
-        for (int k = l; k < r; k++) b[k] = ((b[k] * x + y) % 101 + 101) % 101;
+        for (int k = l; k < r; k++)
+            b[k] = ((b[k] * x + y) % 101 + 101) % 101;
         v.reverse(0, r);
         reverse(b.begin(), b.begin() + r);
         assert(v.sum(l, r) == accumulate(b.begin() + l, b.begin() + r, 0) % 101);
@@ -262,7 +280,8 @@ void hulls() {
             sorted.emplace_back(slope, b);
             auto brute = [](auto &v, ll x) {
                 ll y = 1LL << 60;
-                for (auto [a, b] : v) y = min(y, a * x + b);
+                for (auto [a, b] : v)
+                    y = min(y, a * x + b);
                 return y;
             };
             int x = pick(151) - 75;
@@ -273,17 +292,20 @@ void hulls() {
 }
 void offline(int n) {
     vector<int> a(n), mex, distinct;
-    for (int &x : a) x = pick(12) - 2;
+    for (int &x : a)
+        x = pick(12) - 2;
     vector<pair<int, int>> qs;
-    for (int l = 0; l <= n; l++)
+    for (int l = 0; l <= n; l++) {
         for (int r = l; r <= n; r++) {
             qs.emplace_back(l, r);
             set<int> s(a.begin() + l, a.begin() + r);
             int k = 0;
-            while (s.count(k)) k++;
+            while (s.count(k))
+                k++;
             mex.push_back(k);
             distinct.push_back(s.size());
         }
+    }
     assert(range_mex(a, qs) == mex && range_distinct(a, qs) == distinct);
 }
 int main() {

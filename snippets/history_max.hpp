@@ -10,11 +10,11 @@ namespace cp {
 
 // 历史最大值线段树 · O(log n) · CP DS
 // 非空 [l,r)，历史包括初值。所有中间值和标记增量须在 long long 内。
-// cp::HistoryMax h({1,-5});
-// h.add(0,2,9);
-// h.add(0,2,-7);
-// h.assign(0,2,0);
-// assert(h.history(1,2)==4 && h.max(0,2)==0);
+// cp::HistoryMax h({1, -5});
+// h.add(0, 2, 9);
+// h.add(0, 2, -7);
+// h.assign(0, 2, 0);
+// assert(h.history(1, 2) == 4 && h.max(0, 2) == 0);
 struct HistoryMaxAction {
     using T = long long;
     static constexpr T neg = std::numeric_limits<T>::lowest();

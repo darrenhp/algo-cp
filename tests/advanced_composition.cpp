@@ -42,7 +42,8 @@ void ordered(int n) {
             t.set(i, keys[x], v[x]);
         } else {
             int x = pick(55), val = x;
-            for (int i = l; i < r; i++) val = v[order[i]](val);
+            for (int i = l; i < r; i++)
+                val = v[order[i]](val);
             assert(t.prod(l, r)(x) == val);
         }
         if (n) {
@@ -61,7 +62,8 @@ void dynamic(int n) {
         if (pick(2)) {
             A::F f{pick(3) - 1, pick(17) - 8};
             t.apply(l - 32, r - 32, f);
-            for (int i = l; i < r; i++) a[i] = a[i] * f.a + f.b;
+            for (int i = l; i < r; i++)
+                a[i] = a[i] * f.a + f.b;
         } else {
             int before = t.node_count();
             auto s = t.prod(l - 32, r - 32);
@@ -98,7 +100,8 @@ void plane() {
 void constraints(int n) {
     std::vector<int> potential(n), label(n);
     std::iota(label.begin(), label.end(), 0);
-    for (int &x : potential) x = pick(100);
+    for (int &x : potential)
+        x = pick(100);
     cp::RollbackWeightedDSU<> d(n);
     for (int j = 0; j < 160; j++) {
         int s = d.snapshot();

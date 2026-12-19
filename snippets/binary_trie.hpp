@@ -11,7 +11,7 @@ namespace cp {
 // cp::BinaryTrie<int> t(8);
 // t.insert(5);
 // t.insert(2);
-// assert(t.xor_min(4)==1 && t.count_less_xor(4,3)==1);
+// assert(t.xor_min(4) == 1 && t.count_less_xor(4, 3) == 1);
 template <class Int, class Count = int> struct BinaryTrie {
     int maxD;
     std::vector<Count> deg, subtree_sum;
@@ -58,7 +58,10 @@ template <class Int, class Count = int> struct BinaryTrie {
     void insert(Int x, Count c = Count(1)) {
         int now = _get_create_index(x);
         deg[now] += c;
-        while (now >= 0) subtree_sum[now] += c, now = par[now];
+        while (now >= 0) {
+            subtree_sum[now] += c;
+            now = par[now];
+        }
     }
 
     Count size() const { return subtree_sum[0]; }
@@ -66,7 +69,8 @@ template <class Int, class Count = int> struct BinaryTrie {
         int p = _get_index(x);
         if (p < 0 || !deg[p]) return false;
         --deg[p];
-        for (; p >= 0; p = par[p]) --subtree_sum[p];
+        for (; p >= 0; p = par[p])
+            --subtree_sum[p];
         return true;
     }
     // delete x if exists
@@ -75,7 +79,10 @@ template <class Int, class Count = int> struct BinaryTrie {
         if (now >= 0 and deg[now] != 0) {
             Count r = deg[now];
             deg[now] = 0;
-            while (now >= 0) subtree_sum[now] -= r, now = par[now];
+            while (now >= 0) {
+                subtree_sum[now] -= r;
+                now = par[now];
+            }
         }
     }
 
@@ -96,7 +103,8 @@ template <class Int, class Count = int> struct BinaryTrie {
             if (y != -1 and subtree_sum[y]) {
                 now = y;
             } else {
-                ret += Int(1) << d, now = ch0[now] ^ ch1[now] ^ y;
+                ret += Int(1) << d;
+                now = ch0[now] ^ ch1[now] ^ y;
             }
         }
         return ret;

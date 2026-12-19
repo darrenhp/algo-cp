@@ -7,7 +7,8 @@ int main() {
     int n, q;
     std::cin >> n >> q;
     std::vector<int> a(n);
-    for (int &x : a) std::cin >> x;
+    for (int &x : a)
+        std::cin >> x;
     cp::SqrtTree<cp::MinMonoid<int>> t(a);
     while (q--) {
         int l, r;

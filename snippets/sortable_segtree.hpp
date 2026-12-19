@@ -11,7 +11,9 @@
 // CUT begin
 namespace cp {
 // 每个有序段是一棵按 (key,初始编号) 排序的 Treap。降序时整对反向。
-// 使用 cp::SortableSegTree<M> t(keys,values); t.sort(l,r); t.sort(l,r,true);
+// cp::SortableSegTree<M> t(keys, values);
+// t.sort(l, r);
+// t.sort(l, r, true);
 // prod(l,r) 按当前位置从左到右合并。set(i,key,value) 保留该元素的初始编号。
 template <class M, class Key = int> class SortableSegTree {
     using S = typename M::S;

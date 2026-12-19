@@ -8,7 +8,7 @@
 namespace cp {
 // unite(a,b,len) 逐对合并 a+i 与 b+i，返回合并成功的点对数。
 // cp::RangeParallelUnionFind d(6);
-// assert(d.unite(0,2,4)==4 && d.same(1,5));
+// assert(d.unite(0, 2, 4) == 4 && d.same(1, 5));
 class RangeParallelUnionFind {
     std::vector<std::vector<int>> p;
     int root(int k, int x) {

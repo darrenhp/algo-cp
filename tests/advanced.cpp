@@ -68,25 +68,31 @@ void segments(int n) {
         }
         assert(g.gcd(l, r) == gcd_value);
         assert(runs.count(l, r) == count(s.begin() + l, s.begin() + r, '1'));
-        for (int b = 0; b < 2; ++b) assert(runs.longest(l, r, b) == best[b]);
+        for (int b = 0; b < 2; ++b)
+            assert(runs.longest(l, r, b) == best[b]);
     }
 }
 void persistence(int n) {
     constexpr int mod = 97;
     vector<vector<int>> history(1, vector<int>(n)), sets(1);
-    for (int &v : history.front()) v = pick(mod);
+    for (int &v : history.front())
+        v = pick(mod);
     PersistentAffine<mod> t(history.front());
     PersistentTreap<int> h;
     for (int i = 1; i <= 500; i++) {
         int v = pick(2) ? i - 1 : pick(i), w = pick(i);
         auto [l, r] = interval(n);
-        if (i % 4 == 0) l = 0, r = n;
+        if (i % 4 == 0) {
+            l = 0;
+            r = n;
+        }
         auto a = history[v], b = sets[v];
         if (pick(2)) {
             int x = pick(11) - 5, y = pick(31) - 15;
             int index = t.apply(v, l, r, x, y);
             assert(index == i);
-            for (int j = l; j < r; ++j) a[j] = ((a[j] * x + y) % mod + mod) % mod;
+            for (int j = l; j < r; ++j)
+                a[j] = ((a[j] * x + y) % mod + mod) % mod;
         } else {
             int index = t.copy(v, w, l, r);
             assert(index == i);
@@ -112,7 +118,8 @@ void persistence(int n) {
             assert(t.sum(j, l, r) == accumulate(u.begin() + l, u.begin() + r, 0) % mod);
             assert(h.size(j) == int(s.size()));
             assert(h.rank(j, key) == lower_bound(s.begin(), s.end(), key) - s.begin());
-            for (int k = 0; k < int(s.size()); ++k) assert(h.kth(j, k) == s[k]);
+            for (int k = 0; k < int(s.size()); ++k)
+                assert(h.kth(j, k) == s[k]);
         }
     }
 }
@@ -127,7 +134,8 @@ void timeline(int n) {
         auto [l, r] = interval(ticks);
         Constraint c{pick(n), pick(n), pick(2)};
         tree.add(l, r, c);
-        for (int j = l; j < r; j++) active[j].push_back(c);
+        for (int j = l; j < r; j++)
+            active[j].push_back(c);
     }
     RollbackParity d(n);
     d.merge(0, n - 1, n > 1);
@@ -183,18 +191,20 @@ void versions(int n) {
             assert(h.same(t, a, b) == (w[a] == w[b]));
             assert(h.count(t, a) == std::count(w.begin(), w.end(), w[a]));
             int first = -1;
-            for (int s = 0; s <= i; s++)
+            for (int s = 0; s <= i; s++) {
                 if (prefix[s][a] == prefix[s][b]) {
                     first = s;
                     break;
                 }
+            }
             assert(h.first_same(a, b) == first);
         }
     }
 }
 void prefixes(int m, int q) {
     std::vector<int> want(q);
-    for (int &x : want) x = pick(m + 2);
+    for (int &x : want)
+        x = pick(m + 2);
     int t = -1;
     auto got = parallel_first_true(
         m, q, [&] { t = 0; },
@@ -218,5 +228,6 @@ int main() {
         segments(n);
         persistence(n);
     }
-    for (int i = 0; i < 400; i++) timeline(1 + pick(7));
+    for (int i = 0; i < 400; i++)
+        timeline(1 + pick(7));
 }

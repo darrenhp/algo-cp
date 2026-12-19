@@ -47,7 +47,8 @@ void sequence() {
             std::reverse(a.begin() + l, a.begin() + r);
         } else if (op == 3) {
             t.apply(l, r, true);
-            for (int j = l; j < r; ++j) a[j] ^= 1;
+            for (int j = l; j < r; ++j)
+                a[j] ^= 1;
         } else {
             int j = pick(n);
             a[j] = pick(2);
@@ -78,7 +79,8 @@ void permuted() {
     using M = cp::AffineMonoid<>;
     for (int n = 1; n <= 256; n *= 2) {
         std::vector<M::S> a(n);
-        for (auto &x : a) x = {pick(9), pick(15)};
+        for (auto &x : a)
+            x = {pick(9), pick(15)};
         for (int b = 1; b <= n; b *= 2) {
             cp::XorSegTree<M> t(a, b);
             for (int j = 0; j < 400; j++) {
@@ -88,7 +90,8 @@ void permuted() {
                 a[p] = {pick(14), pick(16)};
                 t.set(p, a[p]);
                 int x = 3;
-                for (int i = l; i < r; i++) x = a[i ^ m](x);
+                for (int i = l; i < r; i++)
+                    x = a[i ^ m](x);
                 assert(t.prod(l, r, m)(3) == x);
             }
         }
@@ -97,7 +100,8 @@ void permuted() {
 void mode() {
     for (int n = 1; n <= 130; n++) {
         std::vector<int> a(n);
-        for (int &x : a) x = pick(n % 23 + 1) - 10;
+        for (int &x : a)
+            x = pick(n % 23 + 1) - 10;
         cp::RangeMode<int> t(a);
         for (int l = 0; l < n; l++) {
             std::map<int, int> freq;
@@ -141,11 +145,12 @@ template <bool Max> void hull() {
         }
         for (I x : xs) {
             std::optional<__int128> ans;
-            for (auto [l, r, a, b, full] : lines)
+            for (auto [l, r, a, b, full] : lines) {
                 if (full || (l <= x && x < r)) {
                     __int128 v = __int128(a) * x + b;
                     if (!ans || (Max ? v > *ans : v < *ans)) ans = v;
                 }
+            }
             assert(t.get(x) == ans);
         }
     }

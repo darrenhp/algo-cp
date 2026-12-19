@@ -8,9 +8,9 @@ namespace cp {
 // 线段树合并与分裂 · 单改 O(log U) · CP DS
 // 值域 [0,U)，根 0 为空。meld 消耗两个互不共享的输入根，合并后仅使用返回值。
 // cp::MergeSeg s(8);
-// int a=s.add(0,2),b=s.add(0,5);
-// int c=s.meld(a,b);
-// assert(s.kth(c,1)==5);
+// int a = s.add(0, 2), b = s.add(0, 5);
+// int c = s.meld(a, b);
+// assert(s.kth(c, 1) == 5);
 class MergeSeg {
     struct Node {
         int ch[2] = {}, cnt = 0;
@@ -66,7 +66,8 @@ class MergeSeg {
     int meld(int a, int b) {
         if (!a || !b) return a + b;
         assert(a != b);
-        for (int i : {0, 1}) t[a].ch[i] = meld(t[a].ch[i], t[b].ch[i]);
+        for (int i : {0, 1})
+            t[a].ch[i] = meld(t[a].ch[i], t[b].ch[i]);
         t[a].cnt += t[b].cnt;
         return a;
     }
@@ -75,10 +76,14 @@ class MergeSeg {
         int l = 0, r = n;
         while (r - l > 1) {
             int m = l + (r - l) / 2, c = t[t[p].ch[0]].cnt;
-            if (k < c)
-                r = m, p = t[p].ch[0];
-            else
-                l = m, p = t[p].ch[1], k -= c;
+            if (k < c) {
+                r = m;
+                p = t[p].ch[0];
+            } else {
+                l = m;
+                p = t[p].ch[1];
+                k -= c;
+            }
         }
         return l;
     }

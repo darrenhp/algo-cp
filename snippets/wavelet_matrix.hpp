@@ -11,8 +11,8 @@ namespace cp {
 
 // 小波矩阵 · O(log n) 查询 · hitonanode/cplib-cpp/data_structure/wavelet_matrix.hpp
 // k 从 0 开始，kth_smallest(l,r,k) 返回 optional。range_freq(l,r,y) 统计 [l,r) 中严格小于 y 的项。
-// cp::wavelet_matrix<int> w(std::vector<int>{5,1,5,2});
-// assert(w.kth_smallest(1,4,1)==2 && w.range_freq(0,4,5)==2);
+// cp::wavelet_matrix<int> w(std::vector<int>{5, 1, 5, 2});
+// assert(w.kth_smallest(1, 4, 1) == 2 && w.range_freq(0, 4, 5) == 2);
 template <class Int> class wavelet_matrix {
 
     class bit_vector {
@@ -22,7 +22,7 @@ template <class Int> class wavelet_matrix {
         std::vector<uint64_t> bits;
         std::vector<int> count_cumsum; // need build()
 
-    public:
+      public:
         bit_vector(int n_) : n(n_), cnt0(n_) {
             assert(n >= 0);
             bits.assign((n + WSIZE - 1) / WSIZE, 0);
@@ -42,7 +42,8 @@ template <class Int> class wavelet_matrix {
 
         void build() {
             cnt0 = n;
-            for (int i = 0; i < (int)bits.size(); ++i) cnt0 -= std::popcount(bits[i]);
+            for (int i = 0; i < (int)bits.size(); ++i)
+                cnt0 -= std::popcount(bits[i]);
             count_cumsum.assign(bits.size(), 0);
             for (int i = 1; i < (int)bits.size(); ++i) {
                 count_cumsum[i] = count_cumsum[i - 1] + std::popcount(bits[i - 1]);
@@ -103,7 +104,7 @@ template <class Int> class wavelet_matrix {
 
     bool is_built() const { return !bits.empty(); }
 
-public:
+  public:
     wavelet_matrix() = default;
 
     wavelet_matrix(const std::vector<Int> &ys) {
@@ -127,11 +128,13 @@ public:
         distinct_ys.erase(std::unique(distinct_ys.begin(), distinct_ys.end()), distinct_ys.end());
 
         int d = 1;
-        while ((1 << d) < (int)distinct_ys.size()) ++d;
+        while ((1 << d) < (int)distinct_ys.size())
+            ++d;
         bits.assign(d, bit_vector(N()));
 
         std::vector<int> a;
-        for (auto p : points) a.push_back(to_index_y(p.second));
+        for (auto p : points)
+            a.push_back(to_index_y(p.second));
         auto nxt = a;
 
         for (int d = D() - 1; d >= 0; --d) {
@@ -140,7 +143,8 @@ public:
             }
             bits[d].build();
 
-            for (int i = 0; i < N(); ++i) nxt[bits[d].sorted_pos(i)] = a[i];
+            for (int i = 0; i < N(); ++i)
+                nxt[bits[d].sorted_pos(i)] = a[i];
 
             std::swap(a, nxt);
         }
@@ -214,7 +218,8 @@ public:
                 // r = bits[d].rank1(r) + bits[d].count0();
                 r += bits[d].count0() - r0;
             } else {
-                l = l0, r = r0;
+                l = l0;
+                r = r0;
             }
         }
     }
@@ -235,7 +240,8 @@ public:
         for (int d = D() - 1; d >= 0; --d) {
             const int l0 = bits[d].rank0(l), r0 = bits[d].rank0(r);
             if (k < r0 - l0) {
-                l = l0, r = r0;
+                l = l0;
+                r = r0;
             } else {
                 k -= r0 - l0;
                 ret |= 1 << d;
@@ -269,7 +275,8 @@ public:
                 l = bits[d].rank1(l) + bits[d].count0();
                 r = bits[d].rank1(r) + bits[d].count0();
             } else {
-                l = l0, r = r0;
+                l = l0;
+                r = r0;
             }
         }
 

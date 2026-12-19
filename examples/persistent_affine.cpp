@@ -6,7 +6,8 @@ int main() {
     int n, q;
     std::cin >> n >> q;
     std::vector<int> a(n);
-    for (auto &x : a) std::cin >> x;
+    for (auto &x : a)
+        std::cin >> x;
     cp::PersistentAffine<> t(a);
     // v[i+1] 对应第 i 次操作产生的版本，v[0] 对应初始版本 -1。
     std::vector<int> v(q + 1);

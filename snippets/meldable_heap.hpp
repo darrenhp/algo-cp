@@ -11,11 +11,11 @@ namespace cp {
 
 // 可并左偏堆 · O(log n) · darrenhp-ex/meldable_heap.hpp
 // 根编号 0 为空，默认大根堆。第二模板参数为 true 时保留旧版本，否则合并消耗输入。
-// cp::Meldable_Heap<int,true> h;
-// int a=h.push(0,3);
-// int b=h.push(0,8);
-// int c=h.meld(a,b);
-// assert(h.top(c)==8 && h.size(a)==1);
+// cp::Meldable_Heap<int, true> h;
+// int a = h.push(0, 3);
+// int b = h.push(0, 8);
+// int c = h.meld(a, b);
+// assert(h.top(c) == 8 && h.size(a) == 1);
 // 可合并堆 (左偏堆, Meldable Heap / Leftist Heap)
 // - 基于 dist 维护左偏性质, O(log N) 合并/插入/弹出
 template <typename VAL, bool PERSISTENT, typename Comp = std::less<VAL>> struct Meldable_Heap {
@@ -39,7 +39,8 @@ template <typename VAL, bool PERSISTENT, typename Comp = std::less<VAL>> struct 
     int meld(int a, int b) {
         if (!a) return b;
         if (!b) return a;
-        a = clone(a), b = clone(b);
+        a = clone(a);
+        b = clone(b);
         if (Comp{}(pool[a].x, pool[b].x)) std::swap(a, b);
         pool[a].r = meld(pool[a].r, b);
         int ld = pool[a].l ? pool[pool[a].l].dist : 0;
@@ -67,7 +68,9 @@ template <typename VAL, bool PERSISTENT, typename Comp = std::less<VAL>> struct 
         std::vector<VAL> res;
         auto dfs = [&](auto &dfs, int a) -> void {
             if (!a) return;
-            res.push_back(pool[a].x), dfs(dfs, pool[a].l), dfs(dfs, pool[a].r);
+            res.push_back(pool[a].x);
+            dfs(dfs, pool[a].l);
+            dfs(dfs, pool[a].r);
         };
         dfs(dfs, a);
         std::sort(std::begin(res), std::end(res));
@@ -108,8 +111,14 @@ struct Lazy_Meldable_Heap {
     }
     // 将节点 a 的懒标记下传到左右儿子
     void push(int a) {
-        if (pool[a].l) pool[a].l = clone(pool[a].l), apply_lazy(pool[a].l, pool[a].lazy);
-        if (pool[a].r) pool[a].r = clone(pool[a].r), apply_lazy(pool[a].r, pool[a].lazy);
+        if (pool[a].l) {
+            pool[a].l = clone(pool[a].l);
+            apply_lazy(pool[a].l, pool[a].lazy);
+        }
+        if (pool[a].r) {
+            pool[a].r = clone(pool[a].r);
+            apply_lazy(pool[a].r, pool[a].lazy);
+        }
         pool[a].lazy = id();
     }
     // 对堆 a 全体应用映射 f
@@ -156,7 +165,9 @@ struct Lazy_Meldable_Heap {
         auto dfs = [&](auto &dfs, int a) -> void {
             if (!a) return;
             push(a); // 遍历时确保子树值正确
-            res.push_back(pool[a].x), dfs(dfs, pool[a].l), dfs(dfs, pool[a].r);
+            res.push_back(pool[a].x);
+            dfs(dfs, pool[a].l);
+            dfs(dfs, pool[a].r);
         };
         dfs(dfs, a);
         std::sort(std::begin(res), std::end(res));

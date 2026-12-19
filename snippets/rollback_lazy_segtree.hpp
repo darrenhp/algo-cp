@@ -7,7 +7,9 @@
 // CUT begin
 namespace cp {
 // A 与 LazySegTree 使用相同作用规则。查询只携带祖先标记，不写历史。
-// auto snap=t.snapshot(); t.apply(l,r,f); t.rollback(snap);
+// auto snap = t.snapshot();
+// t.apply(l, r, f);
+// t.rollback(snap);
 template <class A> class RollbackLazySegTree {
     using S = typename A::S;
     using F = typename A::F;

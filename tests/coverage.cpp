@@ -36,8 +36,11 @@ void ranges(int n) {
         cost += std::abs(x - sorted[n / 2]);
     }
     assert(q.min == cost && q.lo == sorted[(n - 1) / 2] && q.hi == sorted[n / 2]);
-    cp::sparse_table<int, +[](int a, int b) { return std::min(a, b); }, +[]() { return 100; }> st(
-        a);
+    cp::sparse_table<int, +[](int a, int b) { return std::min(a, b); },
+                     +[]() {
+                         return 100;
+                     }>
+        st(a);
     cp::merge_sort_tree<int> tree(a);
     cp::MosAlgorithm mo;
     auto live = a, expected = a;
@@ -78,7 +81,11 @@ void ranges(int n) {
 }
 void history(int n) {
     cp::persistent_queue<int, 10> queue;
-    cp::persistent_segtree<int, [](int x, int y) { return x + y; }, []() { return 0; }> tree(n);
+    cp::persistent_segtree<int, [](int x, int y) { return x + y; },
+                           []() {
+                               return 0;
+                           }>
+        tree(n);
     std::vector roots{tree.get_root()};
     std::vector<std::vector<int>> a(1, std::vector<int>(n)), queues(1);
     cp::UnionFind d(n);
@@ -121,13 +128,16 @@ void plane(int n) {
         t.add_point(x, y);
         int r = x + 1 + pick(6), h = y + 1 + pick(6);
         area.add_rectangle(x, r, y, h);
-        for (int u = x; u < r; u++)
-            for (int v = y; v < h; v++) covered.emplace(u, v);
+        for (int u = x; u < r; u++) {
+            for (int v = y; v < h; v++)
+                covered.emplace(u, v);
+        }
     }
     assert(area.solve() == (int)covered.size());
     cp::kd_tree<int> kd(points);
     t.build();
-    for (auto [x, y] : points) t.add(x, y, 1);
+    for (auto [x, y] : points)
+        t.add(x, y, 1);
     for (int i = 0; i < 80; i++) {
         int l = pick(10), r = l + pick(8), a = pick(10), b = a + pick(8);
         std::vector<int> want;
@@ -144,7 +154,8 @@ void plane(int n) {
 void lines(int n) {
     cp::li_chao_tree<long long, __int128> t;
     std::vector<long long> xs(n), best(n, 100000);
-    for (int i = 0; i < n; i++) xs[i] = 3 * i - n;
+    for (int i = 0; i < n; i++)
+        xs[i] = 3 * i - n;
     t.init(xs);
     for (int i = 0; i < 60; i++) {
         int a = pick(21) - 10, b = pick(51) - 25, l = pick(4 * n) - n, r = l + pick(3 * n);

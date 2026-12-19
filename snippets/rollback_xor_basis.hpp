@@ -12,12 +12,12 @@ namespace cp {
 // snapshot 返回历史高度，只能回退到当前分支上的快照。回退成本与清掉的主元数成正比。
 // cp::RollbackXorBasis<8> b;
 // b.insert(3);
-// int s=b.snapshot();
+// int s = b.snapshot();
 // b.insert(6);
 // b.insert(5);
-// assert(b.max_xor()==6);
+// assert(b.max_xor() == 6);
 // b.rollback(s);
-// assert(b.max_xor()==3);
+// assert(b.max_xor() == 3);
 template <int B = 64> class RollbackXorBasis {
     using U = std::uint64_t;
     static_assert(1 <= B && B <= 64);
@@ -28,7 +28,7 @@ template <int B = 64> class RollbackXorBasis {
     int snapshot() const { return history.size(); }
     bool insert(U x) {
         if constexpr (B < 64) assert((x >> B) == 0);
-        for (int i = B; i-- > 0;)
+        for (int i = B; i-- > 0;) {
             if (x >> i & 1) {
                 if (!a[i]) {
                     a[i] = x;
@@ -37,6 +37,7 @@ template <int B = 64> class RollbackXorBasis {
                 }
                 x ^= a[i];
             }
+        }
         return false;
     }
     void rollback(int s) {
@@ -47,7 +48,8 @@ template <int B = 64> class RollbackXorBasis {
         }
     }
     U max_xor(U x = 0) const {
-        for (int i = B; i-- > 0;) x = std::max(x, x ^ a[i]);
+        for (int i = B; i-- > 0;)
+            x = std::max(x, x ^ a[i]);
         return x;
     }
 };

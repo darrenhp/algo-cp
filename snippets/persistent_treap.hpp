@@ -5,9 +5,9 @@
 namespace cp {
 // 版本 0 是空集。删除不存在的键仍返回新版本号，复用原根。
 // cp::PersistentTreap<int> t;
-// int a=t.insert(0,4), b=t.insert(a,1);
-// int c=t.erase(b,4);
-// assert(t.kth(b,1)==4 && t.size(c)==1 && t.rank(a,4)==0);
+// int a = t.insert(0, 4), b = t.insert(a, 1);
+// int c = t.erase(b, 4);
+// assert(t.kth(b, 1) == 4 && t.size(c) == 1 && t.rank(a, 4) == 0);
 template <class T, class Compare = std::less<T>> class PersistentTreap {
     detail::OrderedTree<T, Compare, true> tree;
     std::vector<int> roots{-1};

@@ -13,8 +13,8 @@ namespace cp {
 // cp::XorBasis<8> b;
 // b.insert(3);
 // b.insert(5);
-// assert(b.contains(6) && b.rank()==2);
-// assert(b.max_xor()==6 && b.kth(1)==3);
+// assert(b.contains(6) && b.rank() == 2);
+// assert(b.max_xor() == 6 && b.kth(1) == 3);
 template <int B = 64> class XorBasis {
     using U = std::uint64_t;
     static_assert(1 <= B && B <= 64);
@@ -25,7 +25,7 @@ template <int B = 64> class XorBasis {
     int rank() const { return dim; }
     bool insert(U x) {
         if constexpr (B < 64) assert((x >> B) == 0);
-        for (int i = B; i-- > 0;)
+        for (int i = B; i-- > 0;) {
             if (x >> i & 1) {
                 if (!a[i]) {
                     a[i] = x;
@@ -34,18 +34,22 @@ template <int B = 64> class XorBasis {
                 }
                 x ^= a[i];
             }
+        }
         return false;
     }
     void merge(const XorBasis &b) {
-        for (U v : b.a)
+        for (U v : b.a) {
             if (v) insert(v);
+        }
     }
     U max_xor(U x = 0) const {
-        for (int i = B; i-- > 0;) x = std::max(x, x ^ a[i]);
+        for (int i = B; i-- > 0;)
+            x = std::max(x, x ^ a[i]);
         return x;
     }
     U min_xor(U x) const {
-        for (int i = B; i-- > 0;) x = std::min(x, x ^ a[i]);
+        for (int i = B; i-- > 0;)
+            x = std::min(x, x ^ a[i]);
         return x;
     }
     bool contains(U x) const { return min_xor(x) == 0; }
@@ -54,11 +58,12 @@ template <int B = 64> class XorBasis {
         if (dim < 64 && (k >> dim)) return {};
         U x = 0;
         int j = dim;
-        for (int i = B; i-- > 0;)
+        for (int i = B; i-- > 0;) {
             if (a[i]) {
                 --j;
                 if (((x >> i) ^ (k >> j)) & 1) x ^= a[i];
             }
+        }
         return x;
     }
 };

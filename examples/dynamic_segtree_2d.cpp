@@ -12,7 +12,8 @@ int main() {
         std::cin >> x >> y >> w;
         t.apply(x, y, w);
     };
-    while (n--) add();
+    while (n--)
+        add();
     while (q--) {
         int op;
         std::cin >> op;

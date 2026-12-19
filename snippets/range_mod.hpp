@@ -9,9 +9,9 @@
 namespace cp {
 
 // 非负数组，区间取模、区间和与单点赋值。每次真正取模至少将该数减半。
-// cp::RangeModulo t({9,4,12});
-// t.mod(0,2,5);
-// assert(t.sum(0,3)==20);
+// cp::RangeModulo t({9, 4, 12});
+// t.mod(0, 2, 5);
+// assert(t.sum(0, 3) == 20);
 class RangeModulo {
     using I = long long;
     using M = ProductMonoid<SumMonoid<I>, MaxMonoid<I>>;
@@ -20,6 +20,7 @@ class RangeModulo {
         assert(x >= 0);
         return {x, x};
     }
+
   public:
     explicit RangeModulo(const std::vector<I> &a) : t(make_segtree<M>(a, leaf)) {}
     void set(int i, I x) { t.set(i, leaf(x)); }

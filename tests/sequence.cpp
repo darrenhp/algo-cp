@@ -21,13 +21,15 @@ F random_f() {
 }
 void static_tree(int n) {
     std::vector<F> a(n);
-    for (auto &x : a) x = random_f();
+    for (auto &x : a)
+        x = random_f();
     cp::SqrtTree<M> t(a);
     for (int i = 0; i < 120; i++) {
         int l = pick(n + 1), r = pick(n + 1);
         if (l > r) std::swap(l, r);
         int val = 7;
-        for (int j = l; j < r; j++) val = a[j](val);
+        for (int j = l; j < r; j++)
+            val = a[j](val);
         assert(t.prod(l, r)(7) == val);
     }
 }
@@ -69,12 +71,14 @@ void versions() {
         int l = pick(a.size() + 1), r = pick(a.size() + 1);
         if (l > r) std::swap(l, r);
         auto f = M::e();
-        for (int z = l; z < r; z++) f = M::op(f, a[z]);
+        for (int z = l; z < r; z++)
+            f = M::op(f, a[z]);
         assert(t.prod(p, l, r) == f);
         if (n) assert(t.get(roots[j], 0) == versions[j][0]);
     }
     int p = t.build({random_f()});
-    for (int i = 0; i < 15; i++) p = t.concat(p, p);
+    for (int i = 0; i < 15; i++)
+        p = t.concat(p, p);
     for (int i = 0; i < 5000; i++) {
         auto [x, y] = t.split(p, pick(t.size(p) + 1));
         p = t.concat(y, x);
@@ -89,7 +93,8 @@ template <class T> void wavelet(int n) {
         return T((std::uint64_t(rng()) << 32) | rng());
     };
     std::vector<T> a(n);
-    for (auto &x : a) x = value();
+    for (auto &x : a)
+        x = value();
     cp::DynamicWaveletMatrix<T> t(a);
     for (int j = 0; j < 3000; j++) {
         int op = pick(6), i = pick(a.size() + 1);
@@ -157,9 +162,10 @@ void plane() {
         int l = pick(40) - 20, r = l + pick(40);
         long long d = i % 5 ? pick(40) - 20 : INT_MIN, u = i % 7 ? d + pick(40) : 1LL + INT_MAX;
         int ans = INT_MIN;
-        for (auto [p, w] : points)
+        for (auto [p, w] : points) {
             if (l <= p.first && p.first < r && d <= p.second && p.second < u)
                 ans = std::max(ans, w);
+        }
         assert(t.prod(l, r, d, u) == ans);
     }
 }
@@ -191,8 +197,10 @@ void rules() {
     assert(gcd.prod(0, 3) == 4);
 }
 int main() {
-    for (int i = 0; i < 150; i++) static_tree(i);
-    for (int i = 8; i < 15; i++) static_tree((1 << i) + 1);
+    for (int i = 0; i < 150; i++)
+        static_tree(i);
+    for (int i = 8; i < 15; i++)
+        static_tree((1 << i) + 1);
     versions();
     plane();
     rules();

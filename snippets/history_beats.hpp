@@ -72,9 +72,10 @@ struct HistoryBeatsAction {
     }
 };
 
-// cp::HistoryBeats t({9,7,3});
-// t.add(0,3,4); t.chmin(0,3,11);
-// assert(t.max(0,3)==11 && t.history(0,1)==13);
+// cp::HistoryBeats t({9, 7, 3});
+// t.add(0, 3, 4);
+// t.chmin(0, 3, 11);
+// assert(t.max(0, 3) == 11 && t.history(0, 1) == 13);
 class HistoryBeats {
     using A = HistoryBeatsAction;
     using T = long long;

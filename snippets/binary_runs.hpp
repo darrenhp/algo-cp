@@ -10,8 +10,8 @@ namespace cp {
 
 // 二进制区间覆盖、翻转、最长同色段和计数，均为 O(log n)。
 // cp::BinaryRuns t("00110");
-// t.flip(0,2);
-// assert(t.longest(0,5)==4);
+// t.flip(0, 2);
+// assert(t.longest(0, 5) == 4);
 struct BinaryRunsAction {
     struct S {
         int len = 0, ones = 0, pre[2] = {}, suf[2] = {}, best[2] = {};

@@ -13,17 +13,19 @@ namespace cp {
 
 // 吉司机线段树 · 均摊 O(log² n) · hitonanode/cplib-cpp/segmenttree/trees/range-chmin-chmax-add-range-sum.hpp
 // 使用 [l,r)，INF 要超过所有实际极值且为偏移预留空间。时间界为均摊。
-// using B=cp::RangeChminChmaxAddRangeSum<long long,(1LL<<60)>;
-// B::segtree s(std::vector<B::S>{B::Gen(9),B::Gen(6),B::Gen(1)});
-// s.apply(0,3,B::Chmin(6));
-// s.apply(0,2,B::Add(1));
-// assert(s.prod(0,3).sum==15);
+// using B = cp::RangeChminChmaxAddRangeSum<long long, (1LL << 60)>;
+// B::segtree s(std::vector<B::S>{B::Gen(9), B::Gen(6), B::Gen(1)});
+// s.apply(0, 3, B::Chmin(6));
+// s.apply(0, 2, B::Add(1));
+// assert(s.prod(0, 3).sum == 15);
 
 template <class S, auto op, auto e, class F, auto mapping, auto composition, auto id>
 class segtree_beats : public cp::lazy_segtree<S, op, e, F, mapping, composition, id> {
     using Base = cp::lazy_segtree<S, op, e, F, mapping, composition, id>;
+
   public:
     using Base::lazy_segtree;
+
   private:
     void all_apply(int k, F f) override {
         // 依赖当前节点的操作先转成可合成的标记。失败时只向下传原始操作。
@@ -45,13 +47,14 @@ class segtree_beats : public cp::lazy_segtree<S, op, e, F, mapping, composition,
 
 // 规则与 LazySegTree 相同，额外要求 S::fail。失败时整段下传，再用 op 重建。
 template <class A>
-using Beats = segtree_beats<typename A::S, A::op, A::e, typename A::F, A::mapping,
-                            A::composition, A::id>;
+using Beats =
+    segtree_beats<typename A::S, A::op, A::e, typename A::F, A::mapping, A::composition, A::id>;
 
 template <class A, class T> Beats<A> make_beats(const std::vector<T> &values) {
     std::vector<typename A::S> leaves;
     leaves.reserve(values.size());
-    for (const auto &x : values) leaves.push_back(A::leaf(x));
+    for (const auto &x : values)
+        leaves.push_back(A::leaf(x));
     return Beats<A>(leaves);
 }
 
@@ -73,7 +76,7 @@ template <typename Num, Num INF> struct RangeChminChmaxAddRangeSum {
         }
     };
 
-private:
+  private:
     static Num second_lowest(Num a, Num a2, Num c, Num c2) noexcept {
         assert(a <= a2); // a < a2 or a == a2 == INF
         assert(c <= c2); // c < c2 or c == c2 == -INF
@@ -95,7 +98,7 @@ private:
         S ret;
         ret.lo = std::min(l.lo, r.lo);
         ret.hi = std::max(l.hi, r.hi);
-        ret.lo2 = second_lowest(l.lo, l.lo2, r.lo, r.lo2),
+        ret.lo2 = second_lowest(l.lo, l.lo2, r.lo, r.lo2);
         ret.hi2 = second_highest(l.hi, l.hi2, r.hi, r.hi2);
         ret.sum = l.sum + r.sum;
         ret.sz = l.sz + r.sz;
@@ -140,7 +143,10 @@ private:
         if (f.lb < x.lo2 and f.ub > x.hi2) {
             Num nxt_lo = std::max(x.lo, f.lb), nxt_hi = std::min(x.hi, f.ub);
             x.sum += (nxt_lo - x.lo) * x.nlo - (x.hi - nxt_hi) * x.nhi + f.bias * x.sz;
-            x.lo = nxt_lo + f.bias, x.hi = nxt_hi + f.bias, x.lo2 += f.bias, x.hi2 += f.bias;
+            x.lo = nxt_lo + f.bias;
+            x.hi = nxt_hi + f.bias;
+            x.lo2 += f.bias;
+            x.hi2 += f.bias;
             return x;
         }
 
@@ -148,7 +154,7 @@ private:
         return x;
     }
 
-public:
+  public:
     static F Chmin(Num x) noexcept { return F(-INF, x, Num(0)); }
     static F Chmax(Num x) noexcept { return F(x, INF, Num(0)); }
     static F Add(Num x) noexcept { return F(-INF, INF, x); };

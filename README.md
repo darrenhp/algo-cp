@@ -283,6 +283,12 @@ CXX=clang++ python3 tools/build.py --test
 CXX=g++ python3 tools/build.py --test
 ```
 
+[格式化工具](tools/format_cpp.py) 同时处理头文件、题解、测试和网页里的 C++ 示例。循环体另起一行，多步修改按执行顺序分行。保留简短的边界判断与单行返回。以下命令只检查差异，去掉 `--check` 后才写入文件。
+
+```sh
+uv run --with clang-format==23.1.8 python tools/format_cpp.py --check
+```
+
 测试会逐份编译运行网页示例，再将所有头文件放进同一翻译单元执行随机对拍。[扩展测试](tests/extensions.cpp) 还会单独检查终止状态、非交换聚合、双向二分、历史分支和重复元素。构建脚本还会展开实战题解的头文件，逐组比对 [90 组自测数据](examples/cases.json) 的标准输出。题解未提交在线评测。
 
 [进阶测试](tests/advanced.cpp) 用朴素数组检查版本隔离和区间变换，通过穷举染色检查时间分治的叶子状态。新增组合题解时，在文件开头连续包含所需的 snippets 头文件，第一份决定题解所在文章。构建时会按顺序展开所有头文件，测试与网页复制共用相同的程序内容。

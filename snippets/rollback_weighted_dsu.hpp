@@ -7,8 +7,12 @@
 // CUT begin
 namespace cp {
 // 加入 value[y]-value[x]=w。冲突计入历史，若要拒绝该条约束，回退到加入前的快照。
-// cp::RollbackWeightedDSU<> d(3); d.merge(0,1,4);
-// int s=d.snapshot(); d.merge(1,2,-1); assert(d.diff(0,2)==3); d.rollback(s);
+// cp::RollbackWeightedDSU<> d(3);
+// d.merge(0, 1, 4);
+// int s = d.snapshot();
+// d.merge(1, 2, -1);
+// assert(d.diff(0, 2) == 3);
+// d.rollback(s);
 template <class T = long long> class RollbackWeightedDSU {
     struct Change {
         int child, size;

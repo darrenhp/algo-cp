@@ -11,13 +11,13 @@ namespace cp {
 
 // 带聚合的倍增 · O(log K) 查询 · CP DS
 // 进入 -1 的最后一步计权，随后停止。max_right 要求单位元通过且谓词先真后假。按需扩层总计 O(n log K)，类型须容纳整个预处理表。
-// std::vector<int> to{1,2,-1};
-// std::vector<long long> w{3,2,4};
-// auto d=cp::make_doubling(to,w,[](auto a,auto b){return a+b;},0LL);
-// auto [v,s]=d.jump_prod(0,2);
-// assert(v==2 && s==5);
-// assert(d.max_right(0,10,[](auto x){return x<=5;})==2);
-// assert(d.first_true(0,10,[](auto x){return x>=8;})==3);
+// std::vector<int> to{1, 2, -1};
+// std::vector<long long> w{3, 2, 4};
+// auto d = cp::make_doubling(to, w, [](auto a, auto b) { return a + b; }, 0LL);
+// auto [v, s] = d.jump_prod(0, 2);
+// assert(v == 2 && s == 5);
+// assert(d.max_right(0, 10, [](auto x) { return x <= 5; }) == 2);
+// assert(d.first_true(0, 10, [](auto x) { return x >= 8; }) == 3);
 template <class T, class Op> class Doubling {
     using U = std::uint64_t;
     struct Step {
@@ -41,11 +41,12 @@ template <class T, class Op> class Doubling {
     void reserve(U k) {
         while (table.size() < std::bit_width(k)) {
             auto row = table.back();
-            for (auto &e : row)
+            for (auto &e : row) {
                 if (e.to != -1) {
                     const auto &b = table.back()[e.to];
                     e = {b.to, op(e.val, b.val)};
                 }
+            }
             table.push_back(std::move(row));
         }
     }
@@ -77,7 +78,11 @@ template <class T, class Op> class Doubling {
             auto &e = table[d][v];
             if (e.to == -1 && d > 0) continue;
             T cand = op(val, e.val);
-            if (pred(cand)) used += step, val = cand, v = e.to;
+            if (pred(cand)) {
+                used += step;
+                val = cand;
+                v = e.to;
+            }
         }
         // 终点为 -1 的大块可能不足整块。补上恰好剩下的最后一步。
         if (v != -1 && used < limit && table[0][v].to == -1 && pred(op(val, table[0][v].val)))

@@ -9,10 +9,14 @@ namespace cp {
 
 // 可持久化线段树 · O(log n) · hitonanode/cplib-cpp/segmenttree/persistent_segtree.hpp
 // get_root() 取初始根。set 返回新根，prod 在指定根上查询 [l,r)。根不能跨对象使用。
-// cp::persistent_segtree<int,[](int a,int b){return a+b;},[](){return 0;}> s(3);
-// auto a=s.get_root();
-// auto b=s.set(a,1,7);
-// assert(s.prod(a,0,3)==0 && s.prod(b,0,3)==7);
+// cp::persistent_segtree<int, [](int a, int b) { return a + b; },
+//                        []() {
+//                            return 0;
+//                        }>
+//     s(3);
+// auto a = s.get_root();
+// auto b = s.set(a, 1, 7);
+// assert(s.prod(a, 0, 3) == 0 && s.prod(b, 0, 3) == 7);
 template <class S, auto op, auto e> struct persistent_segtree {
     static_assert(std::is_convertible_v<decltype(op), std::function<S(S, S)>>,
                   "op must work as S(S, S)");
@@ -28,7 +32,8 @@ template <class S, auto op, auto e> struct persistent_segtree {
         lg = std::countr_zero((unsigned int)size);
         nodes.assign(2 * size, Node{e(), -1, -1});
 
-        for (int i = 0; i < _n; i++) nodes[size + i].val = v[i];
+        for (int i = 0; i < _n; i++)
+            nodes[size + i].val = v[i];
         for (int i = size - 1; i >= 1; i--) {
             nodes[i].left = 2 * i;
             nodes[i].right = 2 * i + 1;

@@ -25,8 +25,9 @@ int main() {
             xs.push_back(x[i]);
         }
     }
-    for (int i = 0; i < n; i++)
+    for (int i = 0; i < n; i++) {
         if (type[i] == 1) time.add(i, end[i], line[i]);
+    }
     cp::RollbackLiChao<true> hull(std::move(xs));
     time.run(
         hull, [](auto &t, Line f) { t.add_line(f.first, f.second); },

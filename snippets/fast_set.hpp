@@ -11,7 +11,7 @@ namespace cp {
 // cp::fast_set s(130);
 // s.insert(65);
 // s.insert(129);
-// assert(s.next(1)==65 && s.prev(128)==65);
+// assert(s.next(1) == 65 && s.prev(128) == 65);
 // Sorted set of integers [0, n)
 // Space complexity: (64 / 63) n + O(log n) bit
 class fast_set {
@@ -24,10 +24,13 @@ class fast_set {
     static int bsf(uint64_t x) { return __builtin_ctzll(x); }
     static int bsr(uint64_t x) { return 63 - __builtin_clzll(x); }
 
-public:
+  public:
     // 0 以上 n_ 未満の整数が入れられる sorted set を作成
     fast_set(int n_) : n(n_), cnt(0) {
-        do { n_ = (n_ + B - 1) / B, _d.push_back(std::vector<uint64_t>(n_)); } while (n_ > 1);
+        do {
+            n_ = (n_ + B - 1) / B;
+            _d.push_back(std::vector<uint64_t>(n_));
+        } while (n_ > 1);
     }
 
     bool contains(int i) const {
@@ -41,7 +44,8 @@ public:
         ++cnt;
         for (auto &vec : _d) {
             bool f = vec.at(i / B);
-            vec.at(i / B) |= 1ULL << (i % B), i /= B;
+            vec.at(i / B) |= 1ULL << (i % B);
+            i /= B;
             if (f) break;
         }
     }
@@ -51,7 +55,8 @@ public:
         if (!contains(i)) return;
         --cnt;
         for (auto &vec : _d) {
-            vec.at(i / B) &= ~(1ULL << (i % B)), i /= B;
+            vec.at(i / B) &= ~(1ULL << (i % B));
+            i /= B;
             if (vec.at(i)) break;
         }
     }
@@ -65,7 +70,8 @@ public:
 
             if (auto d = itr->at(i / B) >> (i % B); d) {
                 i += bsf(d);
-                while (itr != _d.cbegin()) i = i * B + bsf((--itr)->at(i));
+                while (itr != _d.cbegin())
+                    i = i * B + bsf((--itr)->at(i));
                 return i;
             }
         }
@@ -81,7 +87,8 @@ public:
         for (auto itr = _d.cbegin(); itr != _d.cend() and i >= 0; ++itr, i = i / B - 1) {
             if (auto d = itr->at(i / B) << (B - 1 - i % B); d) {
                 i += bsr(d) - (B - 1);
-                while (itr != _d.cbegin()) i = i * B + bsr((--itr)->at(i));
+                while (itr != _d.cbegin())
+                    i = i * B + bsr((--itr)->at(i));
                 return i;
             }
         }
@@ -103,7 +110,8 @@ public:
             if (d) {
                 for (auto m = _d.at(d).at(x); m;) {
                     int i = bsf(m);
-                    m -= 1ULL << i, self(self, d - 1, x * B + i);
+                    m -= 1ULL << i;
+                    self(self, d - 1, x * B + i);
                 }
             }
             _d.at(d).at(x) = 0;

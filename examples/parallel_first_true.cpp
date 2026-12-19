@@ -7,13 +7,15 @@ int main() {
     int n, m, q;
     std::cin >> n >> m;
     std::vector<std::pair<int, int>> edges(m);
-    for (auto &[a, b] : edges) std::cin >> a >> b;
+    for (auto &[a, b] : edges)
+        std::cin >> a >> b;
     std::cin >> q;
     struct Query {
         int x, y, z;
     };
     std::vector<Query> queries(q);
-    for (auto &[x, y, z] : queries) std::cin >> x >> y >> z;
+    for (auto &[x, y, z] : queries)
+        std::cin >> x >> y >> z;
     cp::UnionFind d;
     auto ans = cp::parallel_first_true(
         m, q, [&] { d = cp::UnionFind(n + 1); },
@@ -25,5 +27,6 @@ int main() {
             auto [x, y, z] = queries[i];
             return d.count(x) + (d.same(x, y) ? 0 : d.count(y)) >= z;
         });
-    for (int t : ans) std::cout << t << '\n';
+    for (int t : ans)
+        std::cout << t << '\n';
 }

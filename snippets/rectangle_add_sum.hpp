@@ -9,8 +9,10 @@
 // CUT begin
 namespace cp {
 // 离线矩形加、矩形和，参数 (xl,xr,yl,yr) 左闭右开。所有查询看到全部修改。
-// cp::RectangleAddSum<> t; t.add(0,2,0,3,4);
-// t.add_query(1,3,1,4); assert(t.solve()[0]==8);
+// cp::RectangleAddSum<> t;
+// t.add(0, 2, 0, 3, 4);
+// t.add_query(1, 3, 1, 4);
+// assert(t.solve()[0] == 8);
 template <class T = long long> class RectangleAddSum {
     using I = long long;
     struct Event {

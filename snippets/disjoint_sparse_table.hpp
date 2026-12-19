@@ -9,8 +9,12 @@ namespace cp {
 // 不交稀疏表 · O(1) 查询 · hitonanode/cplib-cpp/sparse_table/disjoint_sparse_table.hpp
 // 查询非空 [l,r)，单点直接返回。预处理时间和空间 O(n log n)。
 // cp::DisjointSparseTable<M> 使用 M::S 和 M::op。
-// cp::disj_sparse_table<int,+[](int a,int b){return a+b;}> s({3,5,2});
-// assert(s.prod(0,3)==10);
+// cp::disj_sparse_table<int,
+//                       +[](int a, int b) {
+//                           return a + b;
+//                       }>
+//     s({3, 5, 2});
+// assert(s.prod(0, 3) == 10);
 // Disjoint sparse table
 // https://discuss.codechef.com/t/tutorial-disjoint-sparse-table/17404
 // https://drken1215.hatenablog.com/entry/2018/09/08/162600
@@ -29,9 +33,11 @@ template <class S, S (*op)(S, S)> struct disj_sparse_table {
         for (int h = 1, half = 2; half < N; ++h, half <<= 1) {
             for (int i = half; i < sz; i += half * 2) {
                 d[h][i - 1] = d[0][i - 1];
-                for (int j = i - 2; j >= i - half; --j) d[h][j] = op(d[0][j], d[h][j + 1]);
+                for (int j = i - 2; j >= i - half; --j)
+                    d[h][j] = op(d[0][j], d[h][j + 1]);
                 d[h][i] = d[0][i];
-                for (int j = i + 1; j < i + half; ++j) d[h][j] = op(d[h][j - 1], d[0][j]);
+                for (int j = i + 1; j < i + half; ++j)
+                    d[h][j] = op(d[h][j - 1], d[0][j]);
             }
         }
     }

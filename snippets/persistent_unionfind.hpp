@@ -9,10 +9,10 @@ namespace cp {
 // 全可持久化并查集。版本 0 为空图，unite 从任意版本派生新版本。
 // 按大小合并，不压缩路径。查询与更新 O(log² n)，成功合并新增 O(log n) 节点。
 // cp::PersistentUnionFind d(4);
-// int a=d.unite(0,0,1);
-// int b=d.unite(a,1,2), c=d.unite(a,1,3);
-// assert(d.same(b,0,2) && !d.same(c,0,2));
-// assert(d.count(a,0)==2 && d.groups(c)==2);
+// int a = d.unite(0, 0, 1);
+// int b = d.unite(a, 1, 2), c = d.unite(a, 1, 3);
+// assert(d.same(b, 0, 2) && !d.same(c, 0, 2));
+// assert(d.count(a, 0) == 2 && d.groups(c) == 2);
 struct PersistentUnionFind {
   private:
     PersistentArray<int> parent;

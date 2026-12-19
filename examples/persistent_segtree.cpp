@@ -12,7 +12,8 @@ int main() {
     int n, q;
     std::cin >> n >> q;
     std::vector<long long> a(n);
-    for (auto &x : a) std::cin >> x;
+    for (auto &x : a)
+        std::cin >> x;
     using Tree = cp::persistent_segtree<long long, combine, zero>;
     Tree t(a);
     std::vector<Tree::Root> roots = {t.get_root()};

@@ -11,7 +11,8 @@ int main() {
     std::mt19937 rng(0x31fa);
     for (int n = 0; n <= 32; n++) {
         std::vector<int> v(n);
-        for (auto &a : v) a = rng() % 7;
+        for (auto &a : v)
+            a = rng() % 7;
         cp::MonoidBIT<cp::MaxMonoid<int>> mx(v);
         cp::Fenwick sum(v);
         assert(mx.size() == n && sum.size() == n);

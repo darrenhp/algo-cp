@@ -9,9 +9,9 @@ namespace cp {
 
 // 动态锦标赛树 · 参考 darrenhp-ex/kinetic_tournament.hpp 与 CF blog 82094
 // 按下标维护直线，整数时间从 0 单调前进。set 与非空 [l,r) 最小值 O(log n)。
-// cp::KineticMin t({{2,0},{-1,6}});
+// cp::KineticMin t({{2, 0}, {-1, 6}});
 // t.advance(2);
-// assert(t.argmin(0,2)==1 && t.get(0,2)==4);
+// assert(t.argmin(0, 2) == 1 && t.get(0, 2) == 4);
 class KineticMin {
     using T = long long;
     using Wide = __int128;
@@ -56,8 +56,10 @@ class KineticMin {
   public:
     explicit KineticMin(const std::vector<Line> &v) : n(v.size()), lines(v), t(2 * n) {
         assert(n > 0);
-        for (int i = 0; i < n; i++) t[n + i].id = i;
-        for (int p = n - 1; p; p--) pull(p);
+        for (int i = 0; i < n; i++)
+            t[n + i].id = i;
+        for (int p = n - 1; p; p--)
+            pull(p);
     }
     void advance(T time) {
         assert(time >= now);
@@ -67,7 +69,8 @@ class KineticMin {
     void set(int i, T a, T b) {
         assert(0 <= i && i < n);
         lines[i] = {a, b};
-        for (int p = (n + i) / 2; p; p /= 2) pull(p);
+        for (int p = (n + i) / 2; p; p /= 2)
+            pull(p);
     }
     int argmin(int l, int r) const {
         assert(0 <= l && l < r && r <= n);

@@ -10,9 +10,11 @@ namespace cp {
 // 部分可持久化并查集。仅向最新版本加边，每次调用都推进时刻，包括冗余边。
 // 历史查询、合并与首次连通 O(log n)，总空间 O(n)。
 // cp::PartialUnionFind d(4);
-// d.unite(0,1); d.unite(1,0); d.unite(1,2);
-// assert(d.count(2,0)==2 && d.first_same(0,2)==3);
-// assert(!d.same(1,0,2) && d.first_same(2,3)==-1);
+// d.unite(0, 1);
+// d.unite(1, 0);
+// d.unite(1, 2);
+// assert(d.count(2, 0) == 2 && d.first_same(0, 2) == 3);
+// assert(!d.same(1, 0, 2) && d.first_same(2, 3) == -1);
 struct PartialUnionFind {
   private:
     int now = 0;
@@ -24,7 +26,8 @@ struct PartialUnionFind {
     int time() const { return now; }
     int find(int t, int x) const {
         assert(0 <= t && t <= now && 0 <= x && x < int(parent.size()));
-        while (parent[x] >= 0 && since[x] <= t) x = parent[x];
+        while (parent[x] >= 0 && since[x] <= t)
+            x = parent[x];
         return x;
     }
     bool same(int t, int x, int y) const { return find(t, x) == find(t, y); }

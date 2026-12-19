@@ -8,7 +8,8 @@
 // CUT begin
 namespace cp {
 // 静态序列，任意幺半群。O(n log log n) 预处理，O(1) 查询。
-// cp::SqrtTree<cp::SumMonoid<int>> t({2,3,4}); assert(t.prod(0,2)==5);
+// cp::SqrtTree<cp::SumMonoid<int>> t({2, 3, 4});
+// assert(t.prod(0, 2) == 5);
 template <class M> class SqrtTree {
     using S = typename M::S;
     struct Layer {
@@ -27,12 +28,15 @@ template <class M> class SqrtTree {
         level.resize(h + 1);
         while (h > 1) {
             int shift = h / 2, b = 1 << shift, width = 1 << (h - shift), blocks = (n - 1) / b + 1;
-            for (int k = shift + 1; k <= h; k++) level[k] = layers.size();
+            for (int k = shift + 1; k <= h; k++)
+                level[k] = layers.size();
             Layer d{shift, width, a, a, std::vector<S>(std::size_t(blocks) * width, M::e())};
             for (int i = 0; i < blocks; i++) {
                 int l = i * b, r = std::min(n, l + b);
-                for (int j = l + 1; j < r; j++) d.pre[j] = M::op(d.pre[j - 1], a[j]);
-                for (int j = r - 2; j >= l; j--) d.suf[j] = M::op(a[j], d.suf[j + 1]);
+                for (int j = l + 1; j < r; j++)
+                    d.pre[j] = M::op(d.pre[j - 1], a[j]);
+                for (int j = r - 2; j >= l; j--)
+                    d.suf[j] = M::op(a[j], d.suf[j + 1]);
             }
             // 每行记录从块 i 到同一父块内的块 j 的积（两端都含）。
             for (int i = 0; i < blocks; i++) {

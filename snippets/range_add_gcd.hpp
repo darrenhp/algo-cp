@@ -9,9 +9,9 @@
 namespace cp {
 
 // 差分树同时维护和与最大公约数，区间加与区间 GCD 均 O(log n)。
-// cp::RangeAddGCD t({6,9,15});
-// t.add(1,3,3);
-// assert(t.gcd(0,3)==6);
+// cp::RangeAddGCD t({6, 9, 15});
+// t.add(1, 3, 3);
+// assert(t.gcd(0, 3) == 6);
 class RangeAddGCD {
     using I = long long;
     using M = ProductMonoid<SumMonoid<I>, GcdMonoid<I>>;

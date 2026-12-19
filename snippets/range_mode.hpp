@@ -8,7 +8,8 @@
 // CUT begin
 namespace cp {
 // 静态非空区间众数，返回任意众数及其频数。构建 O(n sqrt(n))，单次 O(sqrt(n))。
-// cp::RangeMode<int> t({2,3,2,1}); assert(t.query(0,3).first==2);
+// cp::RangeMode<int> t({2, 3, 2, 1});
+// assert(t.query(0, 3).first == 2);
 template <class T> class RangeMode {
     int n, b;
     std::vector<T> keys;

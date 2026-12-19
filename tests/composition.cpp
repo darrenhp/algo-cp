@@ -23,13 +23,17 @@ int pick(int n) {
 void composition(int n) {
     using M = cp::AffineMonoid<>;
     std::vector<M::S> a(n);
-    auto random = []() { return M::S{pick(20), pick(20)}; };
-    for (auto &x : a) x = random();
+    auto random = []() {
+        return M::S{pick(20), pick(20)};
+    };
+    for (auto &x : a)
+        x = random();
     cp::SegTree<M> seg(a);
     cp::RangeAssignProd<M> run(a);
     cp::DisjointSparseTable<M> st(a);
     cp::Swag<M> q;
-    for (auto x : a) q.push(x);
+    for (auto x : a)
+        q.push(x);
     for (int l = 0; l < n; l++) {
         auto y = M::e();
         for (int r = l; r < n; r++) {
@@ -45,10 +49,12 @@ void composition(int n) {
         if (pick(2)) {
             auto x = random();
             run.assign(l, r, x);
-            for (int i = l; i < r; i++) seg.set(i, a[i] = x);
+            for (int i = l; i < r; i++)
+                seg.set(i, a[i] = x);
         } else {
             int x = pick(100), y = x;
-            for (int i = l; i < r; i++) y = a[i](y);
+            for (int i = l; i < r; i++)
+                y = a[i](y);
             assert(seg.prod(l, r)(x) == y && run.prod(l, r)(x) == y);
         }
     }
@@ -69,7 +75,8 @@ void rollback(int n) {
             r.rollback(s);
         else {
             t.apply(l, h, f);
-            for (int i = l; i < h; i++) a[i] = a[i] * f.a + f.b;
+            for (int i = l; i < h; i++)
+                a[i] = a[i] * f.a + f.b;
         }
         auto snap = r.snapshot();
         for (int k = 0; k < 4; k++) {

@@ -12,8 +12,10 @@
 // CUT begin
 namespace cp {
 // 动态序列。下标与 k 从 0 开始，区间 [l,r)。支持有符号整数的完整值域。
-// cp::DynamicWaveletMatrix<int> w({3,-1,3}); w.insert(1,7); w.erase(0);
-// assert(w.kth_smallest(0,3,1)==3 && w.range_freq(0,3,4)==2);
+// cp::DynamicWaveletMatrix<int> w({3, -1, 3});
+// w.insert(1, 7);
+// w.erase(0);
+// assert(w.kth_smallest(0, 3, 1) == 3 && w.range_freq(0, 3, 4) == 2);
 template <class T = int> class DynamicWaveletMatrix {
     using U = std::make_unsigned_t<T>;
     static constexpr int B = std::numeric_limits<U>::digits;
@@ -66,7 +68,8 @@ template <class T = int> class DynamicWaveletMatrix {
             int p = alloc();
             if (r - l <= 64) {
                 W w = 0;
-                for (int i = l; i < r; i++) w |= W(v[i]) << (i - l);
+                for (int i = l; i < r; i++)
+                    w |= W(v[i]) << (i - l);
                 return leaf(p, w, r - l);
             }
             int m = l + (r - l) / 2;
@@ -148,13 +151,16 @@ template <class T = int> class DynamicWaveletMatrix {
     DynamicWaveletMatrix() = default;
     explicit DynamicWaveletMatrix(const std::vector<T> &a) : n(a.size()) {
         std::vector<U> v(a.begin(), a.end()), next(n);
-        for (auto &x : v) x ^= sign;
+        for (auto &x : v)
+            x ^= sign;
         std::vector<unsigned char> bits(n);
         for (int d = 0; d < B; d++) {
-            for (int i = 0; i < n; i++) bits[i] = (v[i] >> (B - 1 - d)) & 1;
+            for (int i = 0; i < n; i++)
+                bits[i] = (v[i] >> (B - 1 - d)) & 1;
             levels[d].build(bits);
             int pos[2] = {0, levels[d].zeros()};
-            for (int i = 0; i < n; i++) next[pos[bits[i]]++] = v[i];
+            for (int i = 0; i < n; i++)
+                next[pos[bits[i]]++] = v[i];
             v.swap(next);
         }
     }

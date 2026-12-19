@@ -13,9 +13,9 @@ namespace cp {
 // 扫描线与矩形面积并 · O(n log n) · hitonanode/cplib-cpp/data_structure/area_of_union_of_rectangles.hpp
 // add_rectangle(xl,xr,yl,yr) 传正面积矩形，面积和乘积须在类型范围内。
 // cp::AreaOfUnionOfRectangles<long long> s;
-// s.add_rectangle(0,2,0,2);
-// s.add_rectangle(1,3,1,3);
-// assert(s.solve()==7);
+// s.add_rectangle(0, 2, 0, 2);
+// s.add_rectangle(1, 3, 1, 3);
+// assert(s.solve() == 7);
 
 template <class T> class AreaOfUnionOfRectangles {
     struct Rectangle {
@@ -39,13 +39,16 @@ template <class T> class AreaOfUnionOfRectangles {
     static F composition(F f, F g) { return f + g; }
     static F id() { return 0; }
 
-public:
+  public:
     void add_rectangle(T xl, T xr, T yl, T yr) { rectangles.push_back(Rectangle{xl, xr, yl, yr}); }
 
     T solve() const {
         std::vector<T> xs;
         xs.reserve(rectangles.size() * 2);
-        for (auto r : rectangles) xs.push_back(r.xl), xs.push_back(r.xr);
+        for (auto r : rectangles) {
+            xs.push_back(r.xl);
+            xs.push_back(r.xr);
+        }
         std::sort(xs.begin(), xs.end());
         xs.erase(std::unique(xs.begin(), xs.end()), xs.end());
 

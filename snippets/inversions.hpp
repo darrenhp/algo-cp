@@ -10,8 +10,8 @@ namespace cp {
 
 // 分块求区间逆序对 · O(√n) 查询 · hitonanode/cplib-cpp/data_structure/static_range_inversion.hpp
 // get(l,r) 查询非空 [l,r)，相等不计。预处理时间与空间均为 O(n√n)。
-// cp::StaticRangeInversion<int> s({3,1,2,2});
-// assert(s.get(0,4)==3);
+// cp::StaticRangeInversion<int> s({3, 1, 2, 2});
+// assert(s.get(0, 4) == 3);
 // Static Range Inversion Query (Online)
 // Complexity: O((N + Q)sqrt(N)) time, O(Nsqrt(N)) space (~128MB for N=1e5)
 // Reference: <https://stackoverflow.com/questions/21763392/counting-inversions-in-ranges>
@@ -28,24 +28,30 @@ template <typename T> struct StaticRangeInversion {
     StaticRangeInversion(const std::vector<T> &sequence)
         : N(sequence.size()), bs(ceil(sqrt(std::max(N, 1)))), nb_bc((N + bs - 1) / bs) {
         std::vector<T> dict = sequence;
-        std::sort(dict.begin(), dict.end()),
-            dict.erase(std::unique(dict.begin(), dict.end()), dict.end());
+        std::sort(dict.begin(), dict.end());
+        dict.erase(std::unique(dict.begin(), dict.end()), dict.end());
         const int D = dict.size();
-        vals.reserve(N), vals_sorted.reserve(N);
+        vals.reserve(N);
+        vals_sorted.reserve(N);
         for (auto x : sequence) {
             vals.emplace_back(std::lower_bound(dict.begin(), dict.end(), x) - dict.begin());
             vals_sorted.emplace_back(vals.back(), int(vals.size()) - 1);
         }
 
         presuf.assign(nb_bc, std::vector<int>(N));
-        sufG.resize(N), preH.resize(N);
+        sufG.resize(N);
+        preH.resize(N);
 
         for (int ibc = 0; ibc < nb_bc; ibc++) {
             const int L = ibc * bs, R = std::min(L + bs, N);
             std::sort(vals_sorted.begin() + L, vals_sorted.begin() + R);
             std::vector<int> cnt(D + 1);
-            for (int i = L; i < R; i++) { cnt[vals[i] + 1]++; }
-            for (int i = 0; i < D; i++) { cnt[i + 1] += cnt[i]; }
+            for (int i = L; i < R; i++) {
+                cnt[vals[i] + 1]++;
+            }
+            for (int i = 0; i < D; i++) {
+                cnt[i + 1] += cnt[i];
+            }
             for (int b = 0; b < ibc; b++) {
                 for (int i = (b + 1) * bs - 1; i >= b * bs; i--) {
                     presuf[ibc][i] = presuf[ibc][i + 1] + cnt[vals[i]];
@@ -93,18 +99,24 @@ template <typename T> struct StaticRangeInversion {
         ret += R[lb][rb];
         if (bs * lb > l) {
             ret += sufG[l];
-            for (int b = lb; b <= rb; b++) { ret += presuf[b][l]; }
+            for (int b = lb; b <= rb; b++) {
+                ret += presuf[b][l];
+            }
         }
         if (bs * (rb + 1) < r) {
             ret += preH[r - 1];
-            for (int b = lb; b <= rb; b++) { ret += presuf[b][r - 1]; }
+            for (int b = lb; b <= rb; b++) {
+                ret += presuf[b][r - 1];
+            }
         }
         int less_cnt = 0, j = (rb + 1) * bs;
         for (int p = std::max(0, (lb - 1) * bs), q = lb * bs; p < q; p++) {
             if (vals_sorted[p].second >= l) {
-                while (j < std::min(N, (rb + 2) * bs) and
-                       (vals_sorted[j].second >= r or vals_sorted[j].first < vals_sorted[p].first)) {
-                    less_cnt += (vals_sorted[j].second < r), j++;
+                while (
+                    j < std::min(N, (rb + 2) * bs) and
+                    (vals_sorted[j].second >= r or vals_sorted[j].first < vals_sorted[p].first)) {
+                    less_cnt += (vals_sorted[j].second < r);
+                    j++;
                 }
                 ret += less_cnt;
             }

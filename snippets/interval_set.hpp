@@ -10,10 +10,10 @@ namespace cp {
 // 区间集合与动态 MEX · O(log n + s) · CP DS
 // 所有区间为 [l,r)，s 为被移除的段数。size 返回覆盖整数个数，长度和须在 long long 内。
 // cp::IntervalSet s;
-// s.insert(0,4);
-// s.insert(4,8);
-// s.erase(2,5);
-// assert(s.next_missing(0)==2 && s.size()==5);
+// s.insert(0, 4);
+// s.insert(4, 8);
+// s.erase(2, 5);
+// assert(s.next_missing(0) == 2 && s.size() == 5);
 class IntervalSet {
     using I = long long;
     std::map<I, I> runs;

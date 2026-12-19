@@ -10,12 +10,12 @@ namespace cp {
 // 隐式 FHQ Treap · 期望 O(log n) · CP DS
 // 位置从 0 开始，区间 [l,r)。删除后节点留在池内，空间随累计插入数增长。
 // cp::SequenceTreap t;
-// t.insert(0,2);
-// t.insert(1,5);
-// t.reverse(0,2);
-// assert(t.sum(0,1)==5);
+// t.insert(0, 2);
+// t.insert(1, 5);
+// t.reverse(0, 2);
+// assert(t.sum(0, 1) == 5);
 // t.erase(0);
-// assert(t.sum(0,1)==2);
+// assert(t.sum(0, 1) == 2);
 class SequenceTreap {
     struct Node {
         long long val, sum;
@@ -34,7 +34,11 @@ class SequenceTreap {
     }
     void push(int p) {
         auto &u = t[p];
-        if (u.rev) flip(u.l), flip(u.r), u.rev = false;
+        if (u.rev) {
+            flip(u.l);
+            flip(u.r);
+            u.rev = false;
+        }
     }
     int pull(int p) {
         auto &u = t[p];

@@ -11,13 +11,14 @@ namespace cp {
 
 // 带修莫队 · O(n⁵ᐟ³) 同阶 · darrenhp-ex/mos/mos_with_update.hpp
 // 按时间交错登记 [l,r) 和赋值。对象借用数组并原地修改，运行后不会恢复原数组。内部替换使用右端增删回调，适合无序频数统计。
-// std::vector<int> a{1,2};
+// std::vector<int> a{1, 2};
 // cp::MosAlgorithmWithUpdate<int> m(a);
-// m.add_range(0,2);
-// m.add_update(0,5);
-// m.add_range(0,2);
-// int s=0;
-// m.run([&](int i){s+=a[i];},[&](int i){s-=a[i];},[&](int i){assert(s==(i?7:3));});
+// m.add_range(0, 2);
+// m.add_update(0, 5);
+// m.add_range(0, 2);
+// int s = 0;
+// m.run([&](int i) { s += a[i]; }, [&](int i) { s -= a[i]; },
+//       [&](int i) { assert(s == (i ? 7 : 3)); });
 // Mo's algorithm with updates (带修莫队)
 // - cp::MosAlgorithmWithUpdate<T> mo(a) : a 为初始数组 (即所有修改之前的状态), 模板内部会直接修改它.
 // - add_range(l, r)   : Add [l, r) as query. 询问看到的是此前所有 add_update 已生效后的数组.
@@ -30,15 +31,15 @@ namespace cp {
 template <typename T> class MosAlgorithmWithUpdate {
     static const int INF = 1 << 30;
     int nmin, nmax;
-    std::vector<T>& a;
+    std::vector<T> &a;
     std::vector<int> upos;
     std::vector<T> uval;
 
-public:
+  public:
     std::vector<std::pair<int, int>> ranges;
     std::vector<int> times; // times[q] = 询问 q 之前已发生的修改数
 
-    MosAlgorithmWithUpdate(std::vector<T>& a) : nmin(INF), nmax(-INF), a(a) {}
+    MosAlgorithmWithUpdate(std::vector<T> &a) : nmin(INF), nmax(-INF), a(a) {}
 
     void add_range(int l, int r) {
         assert(l <= r);
@@ -60,8 +61,12 @@ public:
         const double n = std::max(1, nmax - nmin);
         const int szbucket = std::max(1, (int)std::cbrt(n * n * std::max<int>(1, upos.size()) / Q));
 
-        auto lb = [&](int q) { return (ranges[q].first - nmin) / szbucket; };
-        auto rb = [&](int q) { return (ranges[q].second - nmin) / szbucket; };
+        auto lb = [&](int q) {
+            return (ranges[q].first - nmin) / szbucket;
+        };
+        auto rb = [&](int q) {
+            return (ranges[q].second - nmin) / szbucket;
+        };
 
         std::vector<int> qs(Q);
         std::iota(qs.begin(), qs.end(), 0);
@@ -86,12 +91,18 @@ public:
             }
         };
         for (auto q : qs) {
-            while (r < ranges[q].second) AddRight(r++);
-            while (l > ranges[q].first) AddLeft(--l);
-            while (r > ranges[q].second) RemoveRight(--r);
-            while (l < ranges[q].first) RemoveLeft(l++);
-            while (t < times[q]) flip(t++);
-            while (t > times[q]) flip(--t);
+            while (r < ranges[q].second)
+                AddRight(r++);
+            while (l > ranges[q].first)
+                AddLeft(--l);
+            while (r > ranges[q].second)
+                RemoveRight(--r);
+            while (l < ranges[q].first)
+                RemoveLeft(l++);
+            while (t < times[q])
+                flip(t++);
+            while (t > times[q])
+                flip(--t);
             assert(l == ranges[q].first and r == ranges[q].second and t == times[q]);
             Query(q);
         }

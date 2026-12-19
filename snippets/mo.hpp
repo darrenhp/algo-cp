@@ -12,9 +12,9 @@ namespace cp {
 // 普通莫队 · O(n√q + q log q) · hitonanode/cplib-cpp/other_algorithms/mos_algorithm.hpp
 // add_range(l,r) 登记 [l,r)。run 回调取元素下标，最后一个回调取询问编号。
 // cp::MosAlgorithm m;
-// m.add_range(1,4);
-// int s=0;
-// m.run([&](int i){s+=i;},[&](int i){s-=i;},[&](int){assert(s==6);});
+// m.add_range(1, 4);
+// int s = 0;
+// m.run([&](int i) { s += i; }, [&](int i) { s -= i; }, [&](int) { assert(s == 6); });
 // Mo's algorithm
 // - add_range(l, r) : Add [l, r) as query.
 // - run(Add, Remove, Query) : run Mo's algorithm.
@@ -26,7 +26,7 @@ class MosAlgorithm {
     static const int INF = 1 << 30;
     int nmin, nmax;
 
-public:
+  public:
     std::vector<std::pair<int, int>> ranges;
     MosAlgorithm() : nmin(INF), nmax(-INF) {}
 
@@ -45,7 +45,8 @@ public:
         std::vector<int> qs(Q);
         std::iota(qs.begin(), qs.end(), 0);
         std::sort(qs.begin(), qs.end(), [&](int q1, int q2) {
-            int b1 = (ranges[q1].first - nmin) / szbucket, b2 = (ranges[q2].first - nmin) / szbucket;
+            int b1 = (ranges[q1].first - nmin) / szbucket,
+                b2 = (ranges[q2].first - nmin) / szbucket;
             if (b1 != b2)
                 return b1 < b2;
             else {
@@ -56,10 +57,14 @@ public:
 
         int l = ranges[qs[0]].first, r = l;
         for (auto q : qs) {
-            while (r < ranges[q].second) AddRight(r++);
-            while (l > ranges[q].first) AddLeft(--l);
-            while (r > ranges[q].second) RemoveRight(--r);
-            while (l < ranges[q].first) RemoveLeft(l++);
+            while (r < ranges[q].second)
+                AddRight(r++);
+            while (l > ranges[q].first)
+                AddLeft(--l);
+            while (r > ranges[q].second)
+                RemoveRight(--r);
+            while (l < ranges[q].first)
+                RemoveLeft(l++);
             assert(l == ranges[q].first and r == ranges[q].second);
             Query(q);
         }

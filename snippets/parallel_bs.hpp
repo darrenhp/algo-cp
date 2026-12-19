@@ -11,9 +11,11 @@ namespace cp {
 
 // 整体二分求排名 · O((n+q) log² n) ·
 // hitonanode/cplib-cpp/data_structure/range_kth_smallest_offline.hpp k 从 0 开始，区间 [l,r)。solve
-// 返回原数组下标，需再取值。 std::vector<int> a{4,1,2}; cp::range_kth_smallest s(a);
-// s.add_query(0,3,1);
-// assert(a[s.solve()[0]]==2);
+// 返回原数组下标，需再取值。
+// std::vector<int> a{4, 1, 2};
+// cp::range_kth_smallest s(a);
+// s.add_query(0, 3, 1);
+// assert(a[s.solve()[0]] == 2);
 // 0-indexed KthOfflineBIT (binary indexed tree / Fenwick tree) (i : [0, len))
 template <class T> struct KthOfflineBIT {
     int n;
@@ -37,7 +39,8 @@ template <class T> struct KthOfflineBIT {
         os << '[';
         for (int i = 1; i <= bit.n; i++) {
             T now = bit.sum(i);
-            os << now - prv << ',', prv = now;
+            os << now - prv << ',';
+            prv = now;
         }
         return os << ']';
     }
@@ -60,7 +63,9 @@ struct range_kth_smallest {
     void add_query(int l, int r, int k) {
         assert(l >= 0 and l <= r and r <= N);
         assert(0 <= k && k < r - l);
-        QL.push_back(l), QR.push_back(r), QK.push_back(k);
+        QL.push_back(l);
+        QR.push_back(r);
+        QK.push_back(k);
     }
 
     // Solve all queries: ret[q] = (position of the K[q]-th smallest element in [L[q], R[q]))
@@ -71,7 +76,8 @@ struct range_kth_smallest {
             N, QL.size(), [&] { bit.reset(); }, [&](int i) { bit.add(idx[i], 1); },
             [&](int q) { return bit.sum(QL[q], QR[q]) > QK[q]; });
         // 首次超过 k 的前缀长度 t 对应第 t-1 个激活的原下标。
-        for (int &t : _ret_arg) t = idx[t - 1];
+        for (int &t : _ret_arg)
+            t = idx[t - 1];
         return _ret_arg;
     }
 };

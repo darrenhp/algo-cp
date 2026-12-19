@@ -6,7 +6,8 @@ int main() {
     int n, q;
     std::cin >> n >> q;
     std::vector<int> a(n);
-    for (int &x : a) std::cin >> x;
+    for (int &x : a)
+        std::cin >> x;
     cp::DynamicKth<int> t(a);
     while (q--) {
         char op;
@@ -20,5 +21,6 @@ int main() {
             t.query(l - 1, r, k - 1);
         }
     }
-    for (int x : t.solve()) std::cout << x << '\n';
+    for (int x : t.solve())
+        std::cout << x << '\n';
 }

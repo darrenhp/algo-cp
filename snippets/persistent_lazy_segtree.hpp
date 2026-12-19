@@ -137,8 +137,8 @@ class PersistentLazySegTree<A> {
 
 // 版本 0 为全零数组。保留原有区间加与求和接口。
 // cp::PersistentLazySegTree<> t(5);
-// int a=t.add(0,0,5,5), b=t.add(a,1,4,-2);
-// assert(t.sum(a,0,5)==25 && t.sum(b,0,5)==19);
+// int a = t.add(0, 0, 5, 5), b = t.add(a, 1, 4, -2);
+// assert(t.sum(a, 0, 5) == 25 && t.sum(b, 0, 5) == 19);
 template <class T> class PersistentLazySegTree {
     struct Add {
         struct S {

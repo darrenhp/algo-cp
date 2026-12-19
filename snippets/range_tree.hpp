@@ -11,8 +11,10 @@ namespace cp {
 // 树套树与矩形点权和 · O(log² n) · hitonanode/cplib-cpp/segmenttree/rangetree_bit.hpp
 // 先 add_point 登记所有更新坐标，再 build。sum(xl,xr,yl,yr) 两维均为左闭右开。
 // cp::RangeTree<long long> t;
-// t.add_point(1,2); t.build(); t.add(1,2,7);
-// assert(t.sum(0,2,0,3)==7);
+// t.add_point(1, 2);
+// t.build();
+// t.add(1, 2, 7);
+// assert(t.sum(0, 2, 0, 3) == 7);
 template <class S, void (*opadd)(S &, S), void (*opsub)(S &, S), S (*e)(), class Coordinate>
 class rangetree_bit {
     using C = Coordinate;
@@ -51,13 +53,15 @@ class rangetree_bit {
         std::sort(points.begin(), points.end());
         points.erase(std::unique(points.begin(), points.end()), points.end());
         xs.clear();
-        for (auto [x, y] : points)
+        for (auto [x, y] : points) {
             if (xs.empty() || xs.back() != x) xs.push_back(x);
+        }
         ys.assign(xs.size(), {});
         // 按 y 递增分发，所有内层坐标表自动有序且去重。
         std::vector<std::pair<C, int>> order;
         order.reserve(points.size());
-        for (auto [x, y] : points) order.emplace_back(y, rank(xs, x));
+        for (auto [x, y] : points)
+            order.emplace_back(y, rank(xs, x));
         std::sort(order.begin(), order.end());
         for (auto [y, p] : order)
             detail::fenwick_up(p, xs.size(), [&](int i) {
@@ -65,7 +69,8 @@ class rangetree_bit {
             });
         bits.clear();
         bits.reserve(xs.size());
-        for (const auto &row : ys) bits.emplace_back(row.size());
+        for (const auto &row : ys)
+            bits.emplace_back(row.size());
         ready = true;
     }
     void add(C x, C y, S val) {

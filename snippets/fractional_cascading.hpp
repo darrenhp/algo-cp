@@ -8,8 +8,8 @@
 
 namespace cp {
 // 分数级联归并树。只计数时不分配权值前缀和。
-// cp::FractionalCascading<int> t({4,1,4});
-// assert(t.count(0,3,4)==2);
+// cp::FractionalCascading<int> t({4, 1, 4});
+// assert(t.count(0, 3, 4) == 2);
 template <class T, class W = long long> class FractionalCascading {
     using Result = std::pair<int, W>;
     int n;
@@ -59,7 +59,8 @@ template <class T, class W = long long> class FractionalCascading {
         };
         build(build, 0, 0, n);
         keys.reserve(n);
-        for (int i : idx) keys.push_back(a[i]);
+        for (int i : idx)
+            keys.push_back(a[i]);
     }
     Result less(int l, int r, const T &x) const {
         return read(l, r, std::lower_bound(keys.begin(), keys.end(), x) - keys.begin());

@@ -6,8 +6,9 @@
 // CUT begin
 namespace cp {
 // 与 LazySegTree<A> 共用作用，initial(l,r) 返回未修改的非空区间。查询不分配节点。
-// cp::DynamicLazySegTree<cp::AffineSumAction<>> t(0,1000000000000LL);
-// t.apply(1,4,{1,7}); assert(t.prod(0,3).sum==14);
+// cp::DynamicLazySegTree<cp::AffineSumAction<>> t(0, 1000000000000LL);
+// t.apply(1, 4, {1, 7});
+// assert(t.prod(0, 3).sum == 14);
 template <class A, auto initial = A::initial> class DynamicLazySegTree {
     using I = long long;
     using S = typename A::S;

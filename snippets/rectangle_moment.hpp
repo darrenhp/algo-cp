@@ -14,8 +14,8 @@ template <class C, class T, class Emit> void rectangle_corners(C l, C r, C d, C 
 }
 
 // 只聚合 x0<x 且 y0<y 的差分点。所有中间乘积须在 T 范围内。
-// auto m=cp::RectangleMoment<>::point(1,2,3);
-// assert(m.eval(4,6)==36);
+// auto m = cp::RectangleMoment<>::point(1, 2, 3);
+// assert(m.eval(4, 6) == 36);
 template <class T = long long> struct RectangleMoment {
     T w{}, wx{}, wy{}, wxy{};
     template <class C> static RectangleMoment point(C x, C y, T v) {

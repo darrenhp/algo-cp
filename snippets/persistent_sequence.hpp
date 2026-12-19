@@ -10,8 +10,11 @@
 namespace cp {
 // 可持久化隐式 Treap。复制对象 O(1)，修改时只复制共享路径，prod 不下传。
 // 使用与位置无关的逐元素作用，A::op 可不交换。每个输入元素为 A::leaf(x)。
-// using A=cp::AffineSumAction<>; cp::PersistentSequence<A> t({A::leaf(1),A::leaf(2)});
-// auto old=t; t.reverse(0,2); assert(old.get(0).sum==1 && t.get(0).sum==2);
+// using A = cp::AffineSumAction<>;
+// cp::PersistentSequence<A> t({A::leaf(1), A::leaf(2)});
+// auto old = t;
+// t.reverse(0, 2);
+// assert(old.get(0).sum == 1 && t.get(0).sum == 2);
 template <class A> class PersistentSequence {
     using S = typename A::S;
     using F = typename A::F;
@@ -133,7 +136,8 @@ template <class A> class PersistentSequence {
             if (!st.empty()) st.back()->r = p;
             st.push_back(std::move(p));
         }
-        for (auto it = st.rbegin(); it != st.rend(); ++it) pull(*it);
+        for (auto it = st.rbegin(); it != st.rend(); ++it)
+            pull(*it);
         if (!st.empty()) root = st.front();
     }
     int size() const { return len(root); }

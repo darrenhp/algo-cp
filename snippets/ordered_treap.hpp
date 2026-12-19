@@ -127,17 +127,20 @@ template <class T, class Compare, bool Persistent> class OrderedTree {
                 p = u.l;
             else if (k < l + u.cnt)
                 return u.x;
-            else
-                k -= l + u.cnt, p = u.r;
+            else {
+                k -= l + u.cnt;
+                p = u.r;
+            }
         }
     }
     std::optional<T> bound(int p, const T &x, bool upper) const {
         int ans = -1;
         while (p >= 0) {
             const auto &u = pool[p];
-            if (upper ? less(x, u.x) : !less(u.x, x))
-                ans = p, p = u.l;
-            else
+            if (upper ? less(x, u.x) : !less(u.x, x)) {
+                ans = p;
+                p = u.l;
+            } else
                 p = u.r;
         }
         if (ans < 0) return std::nullopt;
@@ -148,8 +151,10 @@ template <class T, class Compare, bool Persistent> class OrderedTree {
 
 // 相等键共享节点，删完后槽位可复用。k 从 0 开始，顺序由 Compare 决定。
 // cp::OrderedTreap<int> t;
-// t.insert(4); t.insert(1); t.insert(1);
-// assert(t.rank(4)==2 && t.count(1)==2 && t.upper_bound(1)==4);
+// t.insert(4);
+// t.insert(1);
+// t.insert(1);
+// assert(t.rank(4) == 2 && t.count(1) == 2 && t.upper_bound(1) == 4);
 template <class T, class Compare = std::less<T>> class OrderedTreap {
     detail::OrderedTree<T, Compare, false> tree;
     int root = -1;

@@ -8,8 +8,12 @@
 // CUT begin
 namespace cp {
 // 预登记查询坐标。默认最小值，RollbackLiChao<true> 取最大值。
-// cp::RollbackLiChao<> t({-1,0,2}); auto s=t.snapshot();
-// t.add_line(2,1); assert(t.get(-1)==-1); t.rollback(s); assert(!t.get(0));
+// cp::RollbackLiChao<> t({-1, 0, 2});
+// auto s = t.snapshot();
+// t.add_line(2, 1);
+// assert(t.get(-1) == -1);
+// t.rollback(s);
+// assert(!t.get(0));
 template <bool Maximize = false> class RollbackLiChao {
     using I = long long;
     using W = __int128;
@@ -31,7 +35,9 @@ template <bool Maximize = false> class RollbackLiChao {
             put(2 * p + 1, m, r, a, b, id);
             return;
         }
-        auto wins = [&](int i) { return better(lines[id](xs[i]), lines[tree[p]](xs[i])); };
+        auto wins = [&](int i) {
+            return better(lines[id](xs[i]), lines[tree[p]](xs[i]));
+        };
         if (tree[p] < 0 || wins(m)) {
             history.emplace_back(p, tree[p]);
             std::swap(id, tree[p]);
@@ -85,10 +91,13 @@ template <bool Maximize = false> class RollbackLiChao {
             }
             if (l + 1 == r) break;
             int m = (l + r) / 2;
-            if (i < m)
-                r = m, p *= 2;
-            else
-                l = m, p = 2 * p + 1;
+            if (i < m) {
+                r = m;
+                p *= 2;
+            } else {
+                l = m;
+                p = 2 * p + 1;
+            }
         }
         return ans;
     }

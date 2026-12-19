@@ -6,7 +6,8 @@ int main() {
     int n, q;
     std::cin >> n >> q;
     std::vector<long long> a(n);
-    for (auto &x : a) std::cin >> x;
+    for (auto &x : a)
+        std::cin >> x;
     cp::HistoryBeats t(a);
     while (q--) {
         int op, l, r;

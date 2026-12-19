@@ -8,9 +8,13 @@ namespace cp {
 
 // 可撤销异或约束 color[x] ^ color[y] = bit。默认 bit=1。
 // cp::RollbackParity d(3);
-// d.merge(0,1); d.merge(1,2);
-// int s=d.snapshot(); d.merge(2,0);
-// assert(!d.valid()); d.rollback(s); assert(d.valid());
+// d.merge(0, 1);
+// d.merge(1, 2);
+// int s = d.snapshot();
+// d.merge(2, 0);
+// assert(!d.valid());
+// d.rollback(s);
+// assert(d.valid());
 class RollbackParity {
     struct Change {
         int child, old_size;

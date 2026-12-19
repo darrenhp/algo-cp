@@ -30,7 +30,10 @@ int main() {
         for (int k = 1; k <= 500; ++k) {
             int dst = rng() % k, src = rng() % k, l = rng() % (n + 1), r = rng() % (n + 1);
             if (l > r) std::swap(l, r);
-            if (k % 6 == 0) l = 0, r = n;
+            if (k % 6 == 0) {
+                l = 0;
+                r = n;
+            }
             auto b = all[dst];
             int newv;
             if (k % 5 == 0) {
@@ -43,7 +46,8 @@ int main() {
             } else {
                 A::F f{int(rng() % 3) - 1, int(rng() % 5) - 2, int(rng() % 17) - 8};
                 newv = t.apply(dst, base + l, base + r, f);
-                for (int i = l; i < r; ++i) b[i] = f.mul * b[i] + f.slope * (base + i) + f.bias;
+                for (int i = l; i < r; ++i)
+                    b[i] = f.mul * b[i] + f.slope * (base + i) + f.bias;
             }
             assert(newv == k && t.versions() == k + 1);
             all.push_back(b);
@@ -75,7 +79,8 @@ int main() {
     assert(f.prod(x, 0, 4).value(1) == 31);
     using Rule = ModAffineSumAction<>;
     std::vector<Rule::S> leaves;
-    for (int i = 1; i <= 8; ++i) leaves.push_back(Rule::leaf(i));
+    for (int i = 1; i <= 8; ++i)
+        leaves.push_back(Rule::leaf(i));
     PersistentLazySegTree<Rule> lab(leaves);
     int left = lab.apply(0, 0, 8, Rule::add(4)), right = lab.apply(0, 0, 8, Rule::multiply(2));
     for (int src : {0, right}) {

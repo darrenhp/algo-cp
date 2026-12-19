@@ -14,5 +14,6 @@ int main() {
         std::cin >> l >> d >> r >> u;
         t.add_query(l, r, d, u);
     }
-    for (auto x : t.solve()) std::cout << int(x % 998244353) << '\n';
+    for (auto x : t.solve())
+        std::cout << int(x % 998244353) << '\n';
 }

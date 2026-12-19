@@ -9,11 +9,11 @@ namespace cp {
 
 // 珂朵莉树与区间赋值 · O(log n + s) · CP DS
 // 构造长度为正，使用 [l,r)。s 为访问段数。visit 的回调中不可修改结构。
-// cp::IntervalMap<int> t(5,0);
-// t.assign(1,4,3);
-// int s=0;
-// t.visit(0,5,[&](int l,int r,int v){s+=(r-l)*v;});
-// assert(s==9 && t.get(4)==0);
+// cp::IntervalMap<int> t(5, 0);
+// t.assign(1, 4, 3);
+// int s = 0;
+// t.visit(0, 5, [&](int l, int r, int v) { s += (r - l) * v; });
+// assert(s == 9 && t.get(4) == 0);
 template <class T> class IntervalMap {
     int n;
     std::map<int, T> runs;

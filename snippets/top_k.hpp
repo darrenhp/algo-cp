@@ -13,9 +13,9 @@ namespace cp {
 // s.insert(5);
 // s.insert(2);
 // s.insert(2);
-// assert(s.sum()==4);
+// assert(s.sum() == 4);
 // s.erase(2);
-// assert(s.sum()==7);
+// assert(s.sum() == 7);
 template <class T, class Sum = long long> class SmallestSum {
     std::multiset<T> lo, hi;
     int k;
@@ -40,17 +40,21 @@ template <class T, class Sum = long long> class SmallestSum {
   public:
     explicit SmallestSum(int k) : k(k) { assert(k >= 0); }
     void insert(T x) {
-        if (!lo.empty() && x <= *lo.rbegin())
-            lo.insert(x), total += x;
-        else
-            hi.insert(x), other += x;
+        if (!lo.empty() && x <= *lo.rbegin()) {
+            lo.insert(x);
+            total += x;
+        } else {
+            hi.insert(x);
+            other += x;
+        }
         balance();
     }
     bool erase(T x) {
         auto it = lo.find(x);
-        if (it != lo.end())
-            lo.erase(it), total -= x;
-        else {
+        if (it != lo.end()) {
+            lo.erase(it);
+            total -= x;
+        } else {
             it = hi.find(x);
             if (it == hi.end()) return false;
             hi.erase(it);

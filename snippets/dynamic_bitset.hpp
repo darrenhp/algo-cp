@@ -13,7 +13,7 @@ namespace cp {
 // b.set(0);
 // b.shift_or(64);
 // b.shift_or(3);
-// assert(b.count()==4 && b.next(4)==64 && b.test(67));
+// assert(b.count() == 4 && b.next(4) == 64 && b.test(67));
 class DynamicBitset {
     using U = std::uint64_t;
     int n;
@@ -35,7 +35,8 @@ class DynamicBitset {
     }
     int count() const {
         int ans = 0;
-        for (U x : w) ans += std::popcount(x);
+        for (U x : w)
+            ans += std::popcount(x);
         return ans;
     }
     int next(int i) const {

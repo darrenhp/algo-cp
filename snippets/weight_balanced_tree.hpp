@@ -9,7 +9,8 @@
 namespace cp {
 // 持久化序列，根 0 表示空序列。按叶子数量平衡，旧根可以继续使用。
 // cp::WeightBalancedTree<cp::SumMonoid<int>> t;
-// int a=t.build({1,2,3}),b=t.insert(a,1,7); assert(t.prod(b,0,2)==8 && t.size(a)==3);
+// int a = t.build({1, 2, 3}), b = t.insert(a, 1, 7);
+// assert(t.prod(b, 0, 2) == 8 && t.size(a) == 3);
 template <class M> class WeightBalancedTree {
     using S = typename M::S;
     struct Node {

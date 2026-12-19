@@ -9,9 +9,9 @@ namespace cp {
 
 // 排序分块 · O(√n log n) · CP DS
 // 区间 [l,r)，比较严格小于。阈值减偏移量和累加结果须在 T 内。
-// cp::SortedBlocks<long long> s({4,2,1,6});
-// s.add(1,4,3);
-// assert(s.count_less(0,4,5)==2);
+// cp::SortedBlocks<long long> s({4, 2, 1, 6});
+// s.add(1, 4, 3);
+// assert(s.count_less(0, 4, 5) == 2);
 template <class T> class SortedBlocks {
     int n, b;
     std::vector<T> a, lazy;
@@ -26,7 +26,8 @@ template <class T> class SortedBlocks {
   public:
     explicit SortedBlocks(const std::vector<T> &v)
         : n(v.size()), b(int(std::sqrt(n)) + 1), a(v), lazy((n + b - 1) / b), sorted(lazy.size()) {
-        for (int j = 0; j < int(sorted.size()); ++j) rebuild(j);
+        for (int j = 0; j < int(sorted.size()); ++j)
+            rebuild(j);
     }
     void add(int l, int r, T x) {
         assert(0 <= l && l <= r && r <= n);
@@ -35,7 +36,8 @@ template <class T> class SortedBlocks {
             if (l == j * b && e == end(j))
                 lazy[j] += x;
             else {
-                for (int i = l; i < e; ++i) a[i] += x;
+                for (int i = l; i < e; ++i)
+                    a[i] += x;
                 rebuild(j);
             }
             l = e;
@@ -50,7 +52,8 @@ template <class T> class SortedBlocks {
                 auto &v = sorted[j];
                 ans += std::lower_bound(v.begin(), v.end(), x - lazy[j]) - v.begin();
             } else
-                for (int i = l; i < e; ++i) ans += a[i] + lazy[j] < x;
+                for (int i = l; i < e; ++i)
+                    ans += a[i] + lazy[j] < x;
             l = e;
         }
         return ans;

@@ -15,7 +15,7 @@ namespace cp {
 // b.push(7);
 // b.push(2);
 // b.push(3);
-// assert(b.max_xor(1,3)==3 && b.max_xor(0,3)==7);
+// assert(b.max_xor(1, 3) == 3 && b.max_xor(0, 3) == 7);
 template <int B = 64> class RangeXorBasis {
     using U = std::uint64_t;
     static_assert(1 <= B && B <= 64);
@@ -35,7 +35,7 @@ template <int B = 64> class RangeXorBasis {
         int p = pref.size();
         pref.push_back(pref.back());
         auto &b = pref.back();
-        for (int i = B; i-- > 0;)
+        for (int i = B; i-- > 0;) {
             if (x >> i & 1) {
                 if (b.pos[i] < p) {
                     std::swap(x, b.row[i]);
@@ -44,12 +44,14 @@ template <int B = 64> class RangeXorBasis {
                 if (!x) break;
                 x ^= b.row[i];
             }
+        }
     }
     U max_xor(int l, int r, U x = 0) const {
         assert(0 <= l && l <= r && r < int(pref.size()));
         const auto &b = pref[r];
-        for (int i = B; i-- > 0;)
+        for (int i = B; i-- > 0;) {
             if (b.pos[i] > l) x = std::max(x, x ^ b.row[i]);
+        }
         return x;
     }
 };

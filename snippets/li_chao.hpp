@@ -9,11 +9,11 @@ namespace cp {
 
 // 李超线段树 · O(log n) 整线 · hitonanode/cplib-cpp/convex_hull_trick/li_chao_tree.hpp
 // init 登记所有查询横坐标，get 结果先看 is_valid。add_segment 作用于 [xl,xr)，耗时 O(log² n)。
-// cp::li_chao_tree<long long,__int128> t;
-// t.init({0,1,2});
-// t.add_line(2,1);
-// t.add_line(-1,5);
-// assert(t.get(2).minval==3);
+// cp::li_chao_tree<long long, __int128> t;
+// t.init({0, 1, 2});
+// t.add_line(2, 1);
+// t.add_line(-1, 5);
+// assert(t.get(2).minval == 3);
 // Li-Chao tree
 // init() : set x's where we will execute get(x) queries
 // add_segment(l, r, a, b): update by ax + b in [l, r)
@@ -42,10 +42,12 @@ template <class T, class T_MP> struct li_chao_tree {
         xs.erase(std::unique(xs.begin(), xs.end()), xs.end());
         _n = xs.size();
         _head = 1;
-        while (_head < _n) _head <<= 1;
+        while (_head < _n)
+            _head <<= 1;
         lines.assign(_head * 2, {0, 0, -1, false});
         lcr.resize(_head * 2);
-        for (int i = 0; i < _n; ++i) lcr[_head + i] = {xs[i], xs[i], xs[i]};
+        for (int i = 0; i < _n; ++i)
+            lcr[_head + i] = {xs[i], xs[i], xs[i]};
         for (int i = _head - 1; i; --i) {
             int l = i * 2, r = i * 2 + 1;
             lcr[i] = {lcr[l].l, lcr[r].l, lcr[r].r};
@@ -89,7 +91,8 @@ template <class T, class T_MP> struct li_chao_tree {
     }
 
     void add_line(T a, T b, int idx = -1) {
-        il = 0, ir = _n;
+        il = 0;
+        ir = _n;
         if (il >= ir) return;
         _rec(1, 0, _head, _Line{a, b, idx, true});
     }
@@ -112,7 +115,10 @@ template <class T, class T_MP> struct li_chao_tree {
         for (i /= 2; i; i /= 2) {
             if (!lines[i].is_valid) continue;
             T_MP tmp = lines[i].eval(x);
-            if (!ret.is_valid or tmp < val) ret = lines[i], val = tmp;
+            if (!ret.is_valid or tmp < val) {
+                ret = lines[i];
+                val = tmp;
+            }
         }
         return {ret.a, ret.b, ret.line_idx, ret.is_valid, val};
     }

@@ -7,7 +7,8 @@ int main() {
     std::cin >> n >> q;
     cp::RangeParallelUnionFind d(n);
     std::vector<long long> sum(n);
-    for (auto &x : sum) std::cin >> x;
+    for (auto &x : sum)
+        std::cin >> x;
     constexpr int mod = 998244353;
     long long ans = 0;
     while (q--) {

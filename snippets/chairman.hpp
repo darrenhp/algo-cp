@@ -8,8 +8,8 @@ namespace cp {
 
 // 主席树与区间第 k 小 · O(log σ) 查询 · CP DS
 // k 从 0 开始，要求 0 ≤ k < r−l。count_less(l,r,x) 严格小于 x。
-// cp::Chairman<int> s({4,1,4,2});
-// assert(s.kth(1,4,1)==2 && s.count_less(0,4,4)==2);
+// cp::Chairman<int> s({4, 1, 4, 2});
+// assert(s.kth(1, 4, 1) == 2 && s.count_less(0, 4, 4) == 2);
 template <class T> class Chairman {
     struct Node {
         int left = 0, right = 0, count = 0;
@@ -38,17 +38,24 @@ template <class T> class Chairman {
     explicit Chairman(const std::vector<T> &a) : vals(a) {
         std::sort(vals.begin(), vals.end());
         vals.erase(std::unique(vals.begin(), vals.end()), vals.end());
-        for (auto &v : a) roots.push_back(insert(roots.back(), 0, vals.size(), rank(v)));
+        for (auto &v : a)
+            roots.push_back(insert(roots.back(), 0, vals.size(), rank(v)));
     }
     T kth(int l, int r, int k) const {
         assert(0 <= l && l <= r && r < int(roots.size()) && 0 <= k && k < r - l);
         int a = roots[l], b = roots[r], lo = 0, hi = vals.size();
         while (hi - lo > 1) {
             int m = (lo + hi) / 2, c = t[t[b].left].count - t[t[a].left].count;
-            if (k < c)
-                hi = m, a = t[a].left, b = t[b].left;
-            else
-                lo = m, k -= c, a = t[a].right, b = t[b].right;
+            if (k < c) {
+                hi = m;
+                a = t[a].left;
+                b = t[b].left;
+            } else {
+                lo = m;
+                k -= c;
+                a = t[a].right;
+                b = t[b].right;
+            }
         }
         return vals[lo];
     }
@@ -58,9 +65,11 @@ template <class T> class Chairman {
         while (lo < q) {
             if (hi <= q) return ans + t[b].count - t[a].count;
             int m = (lo + hi) / 2;
-            if (q <= m)
-                hi = m, a = t[a].left, b = t[b].left;
-            else {
+            if (q <= m) {
+                hi = m;
+                a = t[a].left;
+                b = t[b].left;
+            } else {
                 ans += t[t[b].left].count - t[t[a].left].count;
                 lo = m;
                 a = t[a].right;

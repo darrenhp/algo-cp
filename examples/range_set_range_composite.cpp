@@ -8,7 +8,8 @@ int main() {
     std::cin >> n >> q;
     using M = cp::AffineMonoid<>;
     std::vector<M::S> a(n);
-    for (auto &f : a) std::cin >> f.a >> f.b;
+    for (auto &f : a)
+        std::cin >> f.a >> f.b;
     cp::RangeAssignProd<M> t(a);
     while (q--) {
         int type, l, r, x;

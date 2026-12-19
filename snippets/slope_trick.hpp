@@ -13,8 +13,8 @@ namespace cp {
 // cp::slope_trick<long long> s;
 // s.add_abs(2);
 // s.add_abs(7);
-// auto q=s.get_min();
-// assert(q.min==5 && q.lo==2 && q.hi==7);
+// auto q = s.get_min();
+// assert(q.min == 5 && q.lo == 2 && q.hi == 7);
 // Slope trick: fast operations for convex piecewise-linear functions
 // Implementation idea:
 // - https://maspypy.com/slope-trick-1-%E8%A7%A3%E8%AA%AC%E7%B7%A8
@@ -39,7 +39,7 @@ template <class T, T INF = std::numeric_limits<T>::max() / 2> class slope_trick 
         return ret;
     }
 
-public:
+  public:
     // Initialize, f(x) = 0 everywhere
     // Complexity: O(1)
     slope_trick() : min_f(0), displacement_l(0), displacement_r(0) {
@@ -57,18 +57,27 @@ public:
 
     // f(x) += b
     // Complexity: O(1)
-    slope_trick &add_const(const T &b) { return min_f += b, *this; }
+    slope_trick &add_const(const T &b) {
+        min_f += b;
+        return *this;
+    }
 
     // f(x) += max(x - a, 0)  _/
     // Complexity: O(log n)
     slope_trick &add_relu(const T &a) {
-        return min_f += std::max(T(0), topL() - a), pushL(a), pushR(popL()), *this;
+        min_f += std::max(T(0), topL() - a);
+        pushL(a);
+        pushR(popL());
+        return *this;
     }
 
     // f(x) += max(a - x, 0)  \_
     // Complexity: O(log n)
     slope_trick &add_irelu(const T &a) {
-        return min_f += std::max(T(0), a - topR()), pushR(a), pushL(popR()), *this;
+        min_f += std::max(T(0), a - topR());
+        pushR(a);
+        pushL(popR());
+        return *this;
     }
 
     // f(x) += |x - a|  \/
@@ -77,25 +86,35 @@ public:
 
     // f(x) <- min_{0 <= y <= w} f(x + y)  .\ -> \_
     // Complexity: O(1)
-    slope_trick &move_left_curve(const T &w) { return assert(w >= 0), displacement_l += w, *this; }
+    slope_trick &move_left_curve(const T &w) {
+        assert(w >= 0);
+        displacement_l += w;
+        return *this;
+    }
 
     // f(x) <- min_{0 <= y <= w} f(x - y)  /. -> _/
     // Complexity: O(1)
     slope_trick &move_right_curve(const T &w) {
-        return assert(w >= 0), displacement_r += w, *this;
+        assert(w >= 0);
+        displacement_r += w;
+        return *this;
     }
 
     // f(x) <- f(x - dx) \/. -> .\/
     // Complexity: O(1)
     slope_trick &translate(const T &dx) {
-        return displacement_l -= dx, displacement_r += dx, *this;
+        displacement_l -= dx;
+        displacement_r += dx;
+        return *this;
     }
 
     // return f(x), f destructive
     T get_destructive(const T &x) {
         T ret = get_min().min;
-        while (L.size()) ret += std::max(T(0), popL() - x);
-        while (R.size()) ret += std::max(T(0), x - popR());
+        while (L.size())
+            ret += std::max(T(0), popL() - x);
+        while (R.size())
+            ret += std::max(T(0), x - popR());
         return ret;
     }
 
@@ -109,8 +128,10 @@ public:
             std::swap(R, g.R);
         }
         min_f += g.get_min().min;
-        while (g.L.size()) add_irelu(g.popL());
-        while (g.R.size()) add_relu(g.popR());
+        while (g.L.size())
+            add_irelu(g.popL());
+        while (g.R.size())
+            add_relu(g.popR());
         return *this;
     }
 };

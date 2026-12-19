@@ -8,8 +8,8 @@
 // CUT begin
 namespace cp {
 // composition(newer,older) 先旧后新。用足够宽的 T 避免中间值溢出。
-// using A=cp::AffineSumAction<long long>;
-// assert(A::mapping(A::composition(A::add(2),A::assign(4)),A::leaf(1)).sum==6);
+// using A = cp::AffineSumAction<long long>;
+// assert(A::mapping(A::composition(A::add(2), A::assign(4)), A::leaf(1)).sum == 6);
 template <class T = long long> struct AffineSumAction {
     struct S {
         T sum;
@@ -182,12 +182,15 @@ struct BitwiseBeatsAction {
         bool fail;
     };
     // keep 中的 1 表示保留原位，其余位由 ones 给出。
-    struct F { U keep, ones; };
+    struct F {
+        U keep, ones;
+    };
     static S e() { return {~U(0), 0, ~U(0), 0, 0, 0, false}; }
     static S leaf(U x) { return {x, x, x, x, x, 1, false}; }
     static S op(S x, S y) {
-        return {x.all & y.all, x.any | y.any, std::min(x.lo, y.lo), std::max(x.hi, y.hi),
-                x.sum + y.sum, x.len + y.len, false};
+        return {
+            x.all & y.all, x.any | y.any, std::min(x.lo, y.lo), std::max(x.hi, y.hi), x.sum + y.sum,
+            x.len + y.len, false};
     }
     static F id() { return {~U(0), 0}; }
     static F bit_and(U mask) { return {mask, 0}; }
@@ -199,7 +202,9 @@ struct BitwiseBeatsAction {
             x.fail = true;
             return x;
         }
-        auto apply = [f](U v) { return (v & f.keep) | f.ones; };
+        auto apply = [f](U v) {
+            return (v & f.keep) | f.ones;
+        };
         // 被改动的位在区间内一致，所有值发生相同的平移。
         x.sum -= std::uint64_t(x.all & ~f.keep) * x.len;
         x.sum += std::uint64_t(f.ones) * x.len;

@@ -37,7 +37,8 @@ template <class Compare> void ordered(unsigned seed) {
         }
         history.push_back(a);
         int distinct = 0;
-        for (int j = 0; j < int(a.size()); ++j) distinct += (!j || a[j - 1] != a[j]);
+        for (int j = 0; j < int(a.size()); ++j)
+            distinct += (!j || a[j - 1] != a[j]);
         peak = std::max(peak, distinct);
         assert(t.node_count() == peak);
         int nodes = h.node_count();

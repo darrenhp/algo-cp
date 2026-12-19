@@ -20,9 +20,10 @@ int main() {
             t.add_point(x, y);
     }
     t.build();
-    for (auto [type, x, y, r, u] : events)
+    for (auto [type, x, y, r, u] : events) {
         if (type)
             std::cout << t.sum(x, r, y, u) << '\n';
         else
             t.add(x, y, r);
+    }
 }

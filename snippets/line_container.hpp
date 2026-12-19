@@ -10,10 +10,10 @@ namespace cp {
 // 动态直线凸包 · 均摊 O(log n) · CP DS
 // 先加线再查询。系数和横坐标为 long long，返回 __int128。支持任意顺序插入，不支持删除。
 // cp::LineContainer h;
-// h.add_line(1,4);
-// h.add_line(3,0);
-// h.add_line(1,2);
-// assert(h.get(-1)==-3 && h.get(4)==6);
+// h.add_line(1, 4);
+// h.add_line(3, 0);
+// h.add_line(1, 2);
+// assert(h.get(-1) == -3 && h.get(4) == 6);
 class LineContainer {
     using I = long long;
     using W = __int128;
@@ -53,8 +53,10 @@ class LineContainer {
             h.erase(it);
             return;
         }
-        while (it != h.begin() && redundant(std::prev(it))) h.erase(std::prev(it));
-        while (std::next(it) != h.end() && redundant(std::next(it))) h.erase(std::next(it));
+        while (it != h.begin() && redundant(std::prev(it)))
+            h.erase(std::prev(it));
+        while (std::next(it) != h.end() && redundant(std::next(it)))
+            h.erase(std::next(it));
         refresh(it);
         if (it != h.begin()) refresh(std::prev(it));
     }

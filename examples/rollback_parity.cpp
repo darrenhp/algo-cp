@@ -20,7 +20,8 @@ int main() {
             start.erase(it);
         }
     }
-    for (auto [e, l] : start) timeline.add(l, q, e);
+    for (auto [e, l] : start)
+        timeline.add(l, q, e);
     cp::RollbackParity d(n);
     timeline.run(
         d, [](cp::RollbackParity &s, Edge e) { s.merge(e.first, e.second); },

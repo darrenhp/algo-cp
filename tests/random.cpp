@@ -38,7 +38,8 @@ pair<int, int> interval(int n) {
 }
 void versions(int n) {
     vector<int> a(n);
-    for (auto &x : a) x = pick(11) - 5;
+    for (auto &x : a)
+        x = pick(11) - 5;
     Chairman<int> p(a);
     wavelet_matrix<int> w(a);
     StaticRangeInversion<int> inv(a);
@@ -49,8 +50,10 @@ void versions(int n) {
         int k = pick(r - l), x = pick(15) - 7;
         vector<int> b(a.begin() + l, a.begin() + r);
         int pairs = 0;
-        for (int u = l; u < r; u++)
-            for (int v = u + 1; v < r; v++) pairs += a[u] > a[v];
+        for (int u = l; u < r; u++) {
+            for (int v = u + 1; v < r; v++)
+                pairs += a[u] > a[v];
+        }
         assert(inv.get(l, r) == pairs);
         sort(b.begin(), b.end());
         assert(p.kth(l, r, k) == b[k] && w.kth_smallest(l, r, k) == b[k]);
@@ -60,7 +63,8 @@ void versions(int n) {
         want.push_back(b[k]);
     }
     auto got = offline.solve();
-    for (int j = 0; j < 100; j++) assert(a[got[j]] == want[j]);
+    for (int j = 0; j < 100; j++)
+        assert(a[got[j]] == want[j]);
 }
 void tags(int n) {
     vector<ll> a(n), h(n), v(n), b(n), c(n);
@@ -97,7 +101,9 @@ void tags(int n) {
         tie(l, r) = interval(n);
         assert(t.history(l, r) == *max_element(h.begin() + l, h.begin() + r));
         assert(t.max(l, r) == *max_element(a.begin() + l, a.begin() + r));
-        auto sum = [&](auto &w) { return accumulate(w.begin() + l, w.begin() + r, 0LL); };
+        auto sum = [&](auto &w) {
+            return accumulate(w.begin() + l, w.begin() + r, 0LL);
+        };
         assert(f.sum(l, r) == sum(v) % 998244353);
         assert(beats.prod(l, r).sum == sum(b));
         assert(bit.sum(l, r) == sum(c));
@@ -145,12 +151,15 @@ void sequence(int n) {
 }
 void counts(int n) {
     vector<array<int, 3>> pts(n);
-    for (auto &p : pts)
-        for (int &x : p) x = pick(5) - 2;
+    for (auto &p : pts) {
+        for (int &x : p)
+            x = pick(5) - 2;
+    }
     auto ans = dominance(pts);
     for (int i = 0; i < n; ++i) {
         int c = -1;
-        for (auto p : pts) c += p[0] <= pts[i][0] && p[1] <= pts[i][1] && p[2] <= pts[i][2];
+        for (auto p : pts)
+            c += p[0] <= pts[i][0] && p[1] <= pts[i][1] && p[2] <= pts[i][2];
         assert(ans[i] == c);
     }
     MergeSeg s(n);
@@ -168,7 +177,8 @@ void counts(int n) {
     }
     a = s.meld(a, b);
     sort(v.begin(), v.end());
-    for (int i = 0; i < 100; i++) assert(f.kth(i) == v[i] && s.kth(a, i) == v[i]);
+    for (int i = 0; i < 100; i++)
+        assert(f.kth(i) == v[i] && s.kth(a, i) == v[i]);
     assert(f.kth(100) == n && f.kth(-1) == n);
 }
 void heap_test() {
@@ -179,11 +189,12 @@ void heap_test() {
         p = h.push(p, pick(50));
         assert(int(h.size(old)) == i);
     }
-    for (auto u : h.pool)
+    for (auto u : h.pool) {
         if (u.size) {
             assert(h.pool[u.l].dist >= h.pool[u.r].dist);
             assert(u.dist == 1 + h.pool[u.r].dist);
         }
+    }
     while (p) {
         int last = h.top(p);
         p = h.pop(p);
@@ -192,21 +203,27 @@ void heap_test() {
 }
 void grid() {
     vector<vector<ll>> a(7, vector<ll>(11));
-    for (auto &row : a)
-        for (auto &x : row) x = pick(20);
+    for (auto &row : a) {
+        for (auto &x : row)
+            x = pick(20);
+    }
     Fenwick2DRangeSum<ll> t(a);
     for (int k = 0; k < 1000; k++) {
         auto [i, j] = interval(7);
         auto [l, r] = interval(11);
         ll x = pick(11) - 5;
         t.add_rect(i, l, j, r, x);
-        for (int u = i; u < j; u++)
-            for (int v = l; v < r; v++) a[u][v] += x;
+        for (int u = i; u < j; u++) {
+            for (int v = l; v < r; v++)
+                a[u][v] += x;
+        }
         tie(i, j) = interval(7);
         tie(l, r) = interval(11);
         ll total = 0;
-        for (int u = i; u < j; u++)
-            for (int v = l; v < r; v++) total += a[u][v];
+        for (int u = i; u < j; u++) {
+            for (int v = l; v < r; v++)
+                total += a[u][v];
+        }
         assert(t.sum(i, l, j, r) == total);
     }
 }
@@ -214,7 +231,10 @@ void advanced(int n) {
     vector<pair<ll, ll>> lines(n);
     vector<int> a(n);
     PersistentTrie<12> trie;
-    for (auto &[x, y] : lines) x = pick(201) - 100, y = pick(3001) - 1500;
+    for (auto &[x, y] : lines) {
+        x = pick(201) - 100;
+        y = pick(3001) - 1500;
+    }
     KineticMin tree(lines);
     int time = 0;
     for (int &x : a) {
@@ -240,8 +260,9 @@ void advanced(int n) {
         for (int i = l; i < r; i++) {
             low = min(low, lines[i].first * time + lines[i].second);
             val = max(val, x ^ a[i]);
-            for (int j = l; j < i; j++)
+            for (int j = l; j < i; j++) {
                 if (a[i] == a[j]) best = max(best, i - j);
+            }
         }
         assert(tree.get(l, r) == low);
         assert(trie.max_xor(l, r, x) == val);
@@ -252,7 +273,8 @@ void advanced(int n) {
 }
 void updates(int n) {
     vector<int> a(n), want;
-    for (auto &x : a) x = pick(n);
+    for (auto &x : a)
+        x = pick(n);
     DynamicKth<int> d(a);
     SmallestSum<int> s(0);
     WeightedDSU<ll> u(n);
@@ -317,10 +339,13 @@ int main() {
     set<int> s;
     for (int j = 0; j < 10000; j++) {
         int i = pick(8193);
-        if (pick(2))
-            fs.insert(i), s.insert(i);
-        else
-            fs.erase(i), s.erase(i);
+        if (pick(2)) {
+            fs.insert(i);
+            s.insert(i);
+        } else {
+            fs.erase(i);
+            s.erase(i);
+        }
         int x = pick(8193);
         auto a = s.lower_bound(x), b = s.upper_bound(x);
         assert(fs.next(x) == (a == s.end() ? 8193 : *a));

@@ -10,9 +10,13 @@ namespace cp {
 // 线段树与树上二分 · O(log n) · hitonanode/cplib-cpp/segmenttree/acl_segtree.hpp
 // prod 查 [l,r)。谓词在单位元上为真，扩展区间时只能从真变假。
 // cp::SegTree<M> 可直接使用具有 S、op、e 的幺半群。
-// cp::segtree<int,[](int a,int b){return (a>b?a:b);},[](){return -1;}> s(std::vector<int>{2,7,3});
-// s.set(0,1);
-// assert(s.max_right(0,[](int v){return v<=3;})==1);
+// cp::segtree<int, [](int a, int b) { return (a > b ? a : b); },
+//             []() {
+//                 return -1;
+//             }>
+//     s(std::vector<int>{2, 7, 3});
+// s.set(0, 1);
+// assert(s.max_right(0, [](int v) { return v <= 3; }) == 1);
 
 #ifndef CP_DS_SEGTREE_HPP
 #define CP_DS_SEGTREE_HPP 1
@@ -22,22 +26,26 @@ template <class S, auto op, auto e> struct segtree {
                   "op must work as S(S, S)");
     static_assert(std::is_convertible_v<decltype(e), std::function<S()>>, "e must work as S()");
 
-public:
+  public:
     segtree() : segtree(0) {}
     explicit segtree(int n) : segtree(std::vector<S>(n, e())) {}
     explicit segtree(const std::vector<S> &v) : _n(int(v.size())) {
         size = (int)std::bit_ceil((unsigned int)(_n));
         log = std::countr_zero((unsigned int)size);
         d = std::vector<S>(2 * size, e());
-        for (int i = 0; i < _n; i++) d[size + i] = v[i];
-        for (int i = size - 1; i >= 1; i--) { update(i); }
+        for (int i = 0; i < _n; i++)
+            d[size + i] = v[i];
+        for (int i = size - 1; i >= 1; i--) {
+            update(i);
+        }
     }
 
     void set(int p, S x) {
         assert(0 <= p && p < _n);
         p += size;
         d[p] = x;
-        for (int i = 1; i <= log; i++) update(p >> i);
+        for (int i = 1; i <= log; i++)
+            update(p >> i);
     }
 
     S get(int p) const {
@@ -72,7 +80,8 @@ public:
         l += size;
         S sm = e();
         do {
-            while (l % 2 == 0) l >>= 1;
+            while (l % 2 == 0)
+                l >>= 1;
             if (!f(op(sm, d[l]))) {
                 while (l < size) {
                     l = (2 * l);
@@ -100,7 +109,8 @@ public:
         S sm = e();
         do {
             r--;
-            while (r > 1 && (r % 2)) r >>= 1;
+            while (r > 1 && (r % 2))
+                r >>= 1;
             if (!f(op(d[r], sm))) {
                 while (r < size) {
                     r = (2 * r + 1);
@@ -116,7 +126,7 @@ public:
         return 0;
     }
 
-private:
+  private:
     int _n, size, log;
     std::vector<S> d;
 
@@ -163,11 +173,11 @@ SOFTWARE.
 template <class M> using SegTree = segtree<typename M::S, M::op, M::e>;
 
 // 将原始输入映射到叶节点，可显式指定转换函数。
-template <class M, class Range, class Leaf>
-SegTree<M> make_segtree(const Range &a, Leaf leaf) {
+template <class M, class Range, class Leaf> SegTree<M> make_segtree(const Range &a, Leaf leaf) {
     std::vector<typename M::S> v;
     v.reserve(a.size());
-    for (const auto &x : a) v.push_back(leaf(x));
+    for (const auto &x : a)
+        v.push_back(leaf(x));
     return SegTree<M>(v);
 }
 template <class M, class Range> SegTree<M> make_segtree(const Range &a) {
