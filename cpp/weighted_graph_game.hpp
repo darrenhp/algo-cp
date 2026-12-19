@@ -72,9 +72,7 @@ struct WeightedGraphGame {
                     }
                 } else { // Max player: must wait for ALL outgoing transitions to be finalized
                     if (cand > dp[ps]) dp[ps] = cand;
-                    if (--rem_out[ps] == 0) {
-                        pq.push({dp[ps], ps});
-                    }
+                    if (--rem_out[ps] == 0) pq.push({dp[ps], ps});
                 }
             }
         }

@@ -56,8 +56,7 @@ struct GraphGame {
         while (!que.empty()) {
             int v = que.front();
             que.pop();
-            for (int p : radj[v]) {
-                if (outcome[p] != Outcome::Draw) continue;
+            for (int p : radj[v]) if (outcome[p] == Outcome::Draw) {
                 if (outcome[v] == Outcome::Lose) {
                     outcome[p] = Outcome::Win;
                     end_turn[p] = end_turn[v] + 1;
@@ -67,11 +66,9 @@ struct GraphGame {
                     if (--outdeg[p] == 0) {
                         outcome[p] = Outcome::Lose;
                         int mx = -1;
-                        for (int to : adj[p]) {
-                            if (end_turn[to] + 1 > mx) {
-                                mx = end_turn[to] + 1;
-                                best_strategy[p] = to;
-                            }
+                        for (int to : adj[p]) if (end_turn[to] + 1 > mx) {
+                            mx = end_turn[to] + 1;
+                            best_strategy[p] = to;
                         }
                         end_turn[p] = mx;
                         que.push(p);

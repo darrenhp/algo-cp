@@ -84,18 +84,14 @@ struct MixedHackenbush {
             if (mask == 0) return 0;
             std::vector<uint8_t> vis(n_verts, 0);
             std::vector<int> q;
-            for (int u = 0; u < n_verts; ++u) {
-                if (is_ground[u]) {
-                    vis[u] = 1;
-                    q.push_back(u);
-                }
+            for (int u = 0; u < n_verts; ++u) if (is_ground[u]) {
+                vis[u] = 1;
+                q.push_back(u);
             }
             std::vector<std::vector<std::pair<int, int>>> adj(n_verts);
-            for (int i = 0; i < m; ++i) {
-                if ((mask >> i) & 1ULL) {
-                    adj[edges[i].u].push_back({edges[i].v, i});
-                    adj[edges[i].v].push_back({edges[i].u, i});
-                }
+            for (int i = 0; i < m; ++i) if ((mask >> i) & 1ULL) {
+                adj[edges[i].u].push_back({edges[i].v, i});
+                adj[edges[i].v].push_back({edges[i].u, i});
             }
             for (size_t head = 0; head < q.size(); ++head) {
                 int u = q[head];
@@ -108,11 +104,7 @@ struct MixedHackenbush {
                 }
             }
             uint64_t res = 0;
-            for (int i = 0; i < m; ++i) {
-                if (((mask >> i) & 1ULL) && vis[edges[i].u] && vis[edges[i].v]) {
-                    res |= (1ULL << i);
-                }
-            }
+            for (int i = 0; i < m; ++i) if (((mask >> i) & 1ULL) && vis[edges[i].u] && vis[edges[i].v]) res |= (1ULL << i);
             return res;
         };
 
@@ -123,17 +115,14 @@ struct MixedHackenbush {
             // Decompose into independent components connected only via non-ground vertices
             std::vector<std::vector<int>> inc(n_verts);
             std::vector<int> active;
-            for (int i = 0; i < m; ++i) {
-                if ((mask >> i) & 1ULL) {
-                    active.push_back(i);
-                    if (!is_ground[edges[i].u]) inc[edges[i].u].push_back(i);
-                    if (!is_ground[edges[i].v]) inc[edges[i].v].push_back(i);
-                }
+            for (int i = 0; i < m; ++i) if ((mask >> i) & 1ULL) {
+                active.push_back(i);
+                if (!is_ground[edges[i].u]) inc[edges[i].u].push_back(i);
+                if (!is_ground[edges[i].v]) inc[edges[i].v].push_back(i);
             }
             std::vector<uint8_t> edge_seen(m, 0);
             std::vector<uint64_t> comps;
-            for (int start_e : active) {
-                if (edge_seen[start_e]) continue;
+            for (int start_e : active) if (!edge_seen[start_e]) {
                 uint64_t cmask = 0;
                 std::vector<int> eq{start_e};
                 edge_seen[start_e] = 1;
@@ -141,13 +130,10 @@ struct MixedHackenbush {
                     int e = eq[h];
                     cmask |= (1ULL << e);
                     int verts[2] = {edges[e].u, edges[e].v};
-                    for (int x : verts) {
-                        if (is_ground[x]) continue;
-                        for (int ne : inc[x]) {
-                            if (!edge_seen[ne]) {
-                                edge_seen[ne] = 1;
-                                eq.push_back(ne);
-                            }
+                    for (int x : verts) if (!is_ground[x]) {
+                        for (int ne : inc[x]) if (!edge_seen[ne]) {
+                            edge_seen[ne] = 1;
+                            eq.push_back(ne);
                         }
                     }
                 }
@@ -352,9 +338,7 @@ inline Nimber64 tartan_nim_value(const std::vector<uint64_t> &coords) {
 inline Nimber64 turning_corners_sg(const std::vector<std::vector<int>> &grid) {
     Nimber64 total(0);
     for (size_t r = 0; r < grid.size(); ++r) {
-        for (size_t c = 0; c < grid[r].size(); ++c) {
-            if (grid[r][c] & 1) total += Nimber64(r) * Nimber64(c);
-        }
+        for (size_t c = 0; c < grid[r].size(); ++c) if (grid[r][c] & 1) total += Nimber64(r) * Nimber64(c);
     }
     return total;
 }
@@ -372,15 +356,12 @@ inline TartanMove turning_corners_winning_move(const std::vector<std::vector<int
     int R = static_cast<int>(grid.size());
     for (int r1 = 1; r1 < R; ++r1) {
         int C = static_cast<int>(grid[r1].size());
-        for (int c1 = 1; c1 < C; ++c1) {
-            if ((grid[r1][c1] & 1) == 0) continue;
+        for (int c1 = 1; c1 < C; ++c1) if ((grid[r1][c1] & 1) != 0) {
             for (int r0 = 0; r0 < r1; ++r0) {
                 Nimber64 dr(static_cast<uint64_t>(r1 ^ r0));
                 Nimber64 dc = target * dr.inv();
                 uint64_t c0 = static_cast<uint64_t>(c1) ^ dc.val();
-                if (c0 < static_cast<uint64_t>(c1)) {
-                    return {r0, static_cast<int>(c0), r1, c1, true};
-                }
+                if (c0 < static_cast<uint64_t>(c1)) return {r0, static_cast<int>(c0), r1, c1, true};
             }
         }
     }
@@ -412,27 +393,19 @@ struct LoopyPartizanSolver {
             changed = false;
             for (int u = 0; u < n; ++u) {
                 if (!winL_L[u]) {
-                    for (int v : L_adj[u]) {
-                        if (winL_R[v]) { winL_L[u] = 1; changed = true; break; }
-                    }
+                    for (int v : L_adj[u]) if (winL_R[v]) { winL_L[u] = 1; changed = true; break; }
                 }
                 if (!winL_R[u]) {
                     bool all_win = true;
-                    for (int v : R_adj[u]) {
-                        if (!winL_L[v]) { all_win = false; break; }
-                    }
+                    for (int v : R_adj[u]) if (!winL_L[v]) { all_win = false; break; }
                     if (all_win) { winL_R[u] = 1; changed = true; }
                 }
                 if (!winR_R[u]) {
-                    for (int v : R_adj[u]) {
-                        if (winR_L[v]) { winR_R[u] = 1; changed = true; break; }
-                    }
+                    for (int v : R_adj[u]) if (winR_L[v]) { winR_R[u] = 1; changed = true; break; }
                 }
                 if (!winR_L[u]) {
                     bool all_win = true;
-                    for (int v : L_adj[u]) {
-                        if (!winR_R[v]) { all_win = false; break; }
-                    }
+                    for (int v : L_adj[u]) if (!winR_R[v]) { all_win = false; break; }
                     if (all_win) { winR_L[u] = 1; changed = true; }
                 }
             }
@@ -471,15 +444,11 @@ struct LoopyPartizanSolver {
             changed = false;
             for (int u = 0; u < n; ++u) {
                 uint8_t next_wL = 0;
-                for (int v : L_adj[u]) {
-                    if (wR[v]) { next_wL = 1; break; }
-                }
+                for (int v : L_adj[u]) if (wR[v]) { next_wL = 1; break; }
                 if (next_wL != wL[u]) { wL[u] = next_wL; changed = true; }
 
                 uint8_t next_wR = 1;
-                for (int v : R_adj[u]) {
-                    if (!wL[v]) { next_wR = 0; break; }
-                }
+                for (int v : R_adj[u]) if (!wL[v]) { next_wR = 0; break; }
                 if (next_wR != wR[u]) { wR[u] = next_wR; changed = true; }
             }
         }
@@ -558,9 +527,7 @@ struct SylverCoinageSolver {
         for (int r = 0; r < m0; ++r) frobenius = std::max(frobenius, min_rep[r] - m0);
 
         std::vector<int> holes;
-        for (int x = 2; x <= frobenius; ++x) {
-            if (min_rep[x % m0] > x) holes.push_back(x);
-        }
+        for (int x = 2; x <= frobenius; ++x) if (min_rep[x % m0] > x) holes.push_back(x);
         int H = static_cast<int>(holes.size());
         assert(H <= 62);
         if (H == 0) return {false, 1, 0}; // Forced to name 1 and lose!
@@ -569,9 +536,7 @@ struct SylverCoinageSolver {
         for (int i = 0; i < H; ++i) idx_of[holes[i]] = i;
 
         std::vector<uint8_t> reachable_base(frobenius + 1, 0);
-        for (int x = 0; x <= frobenius; ++x) {
-            if (min_rep[x % m0] <= x) reachable_base[x] = 1;
-        }
+        for (int x = 0; x <= frobenius; ++x) if (min_rep[x % m0] <= x) reachable_base[x] = 1;
 
         // Precompute semigroup closure transition masks:
         // choosing hole[i] closes all hole[j] >= hole[i] where (hole[j] - hole[i]) is representable
@@ -580,13 +545,9 @@ struct SylverCoinageSolver {
         for (int i = 0; i < H; ++i) {
             int val = holes[i];
             std::vector<uint8_t> reach = reachable_base;
-            for (int x = val; x <= frobenius; ++x) {
-                if (reach[x - val]) reach[x] = 1;
-            }
+            for (int x = val; x <= frobenius; ++x) if (reach[x - val]) reach[x] = 1;
             uint64_t cm = 0;
-            for (int j = 0; j < H; ++j) {
-                if (reach[holes[j]]) cm |= (1ULL << j);
-            }
+            for (int j = 0; j < H; ++j) if (reach[holes[j]]) cm |= (1ULL << j);
             close_mask[i] = cm;
         }
 
@@ -600,12 +561,9 @@ struct SylverCoinageSolver {
             // Since closing mask removes everything formed from S union {new_moves},
             // we iteratively close S + all already-chosen holes.
             std::vector<int> present;
-            for (int i = 0; i < H; ++i) {
-                if (!((mask >> i) & 1ULL)) present.push_back(holes[i]);
-            }
+            for (int i = 0; i < H; ++i) if (!((mask >> i) & 1ULL)) present.push_back(holes[i]);
 
-            for (int i = 0; i < H; ++i) {
-                if (!((mask >> i) & 1ULL)) continue;
+            for (int i = 0; i < H; ++i) if ((mask >> i) & 1ULL) {
                 int v = holes[i];
                 // Recompute reachable under base U (closed old holes + v) is equivalent to
                 // adding `v` to current semigroup! Wait: an old hole that was CLOSED might
@@ -621,29 +579,19 @@ struct SylverCoinageSolver {
                     std::vector<uint8_t> reach(frobenius + 1, 0);
                     reach[0] = 1;
                     for (int a : sorted) {
-                        for (int x = a; x <= frobenius; ++x) {
-                            if (reach[x - a]) reach[x] = 1;
-                        }
+                        for (int x = a; x <= frobenius; ++x) if (reach[x - a]) reach[x] = 1;
                     }
                     // Also any `x >= 2` NOT in `mask` is in current semigroup!
                     std::vector<int> cur_sem = sorted;
-                    for (int p = 0; p < H; ++p) {
-                        if (!((mask >> p) & 1ULL)) cur_sem.push_back(holes[p]);
-                    }
+                    for (int p = 0; p < H; ++p) if (!((mask >> p) & 1ULL)) cur_sem.push_back(holes[p]);
                     cur_sem.push_back(v);
                     for (int a : cur_sem) {
-                        for (int x = a; x <= frobenius; ++x) {
-                            if (reach[x - a]) reach[x] = 1;
-                        }
+                        for (int x = a; x <= frobenius; ++x) if (reach[x - a]) reach[x] = 1;
                     }
                     next_mask = mask;
-                    for (int j = 0; j < H; ++j) {
-                        if (reach[holes[j]]) next_mask &= ~(1ULL << j);
-                    }
+                    for (int j = 0; j < H; ++j) if (reach[holes[j]]) next_mask &= ~(1ULL << j);
                 }
-                if (!self(self, next_mask).first) {
-                    return memo[mask] = {true, v};
-                }
+                if (!self(self, next_mask).first) return memo[mask] = {true, v};
             }
             return memo[mask] = {false, -1};
         };
@@ -670,10 +618,8 @@ inline uint64_t welter_function(std::vector<uint64_t> pos) {
     while (rem >= 2) {
         int best_i = -1, best_j = -1;
         int best_tz = -1;
-        for (int i = 0; i < k; ++i) {
-            if (used[i]) continue;
-            for (int j = i + 1; j < k; ++j) {
-                if (used[j]) continue;
+        for (int i = 0; i < k; ++i) if (!used[i]) {
+            for (int j = i + 1; j < k; ++j) if (!used[j]) {
                 uint64_t diff = pos[i] ^ pos[j];
                 assert(diff != 0 && "Welter coin positions must be distinct");
                 int tz = __builtin_ctzll(diff);
@@ -688,9 +634,7 @@ inline uint64_t welter_function(std::vector<uint64_t> pos) {
         ans ^= ((pos[best_i] ^ pos[best_j]) - 1ULL);
         rem -= 2;
     }
-    for (int i = 0; i < k; ++i) {
-        if (!used[i]) ans ^= pos[i];
-    }
+    for (int i = 0; i < k; ++i) if (!used[i]) ans ^= pos[i];
     return ans;
 }
 
@@ -763,23 +707,17 @@ welter_find_move_to(const std::vector<uint64_t> &pos, uint64_t target) {
                     uint64_t v = pref | (d ? bit : 0ULL);
                     if (v >= orig) continue;
                     base.back() = v;
-                    if (welter_mod_mask(base, mask) == tgt_m) {
-                        next_cands.push_back(v);
-                    }
+                    if (welter_mod_mask(base, mask) == tgt_m) next_cands.push_back(v);
                 }
             }
             std::sort(next_cands.begin(), next_cands.end());
             next_cands.erase(std::unique(next_cands.begin(), next_cands.end()), next_cands.end());
             cands.swap(next_cands);
         }
-        for (uint64_t v : cands) {
-            if (v < orig && !occ.count(v)) {
-                auto check = base;
-                check.back() = v;
-                if (welter_function(check) == target) {
-                    return {true, {orig, v}};
-                }
-            }
+        for (uint64_t v : cands) if (v < orig && !occ.count(v)) {
+            auto check = base;
+            check.back() = v;
+            if (welter_function(check) == target) return {true, {orig, v}};
         }
     }
     return {false, {0ULL, 0ULL}};
@@ -800,17 +738,13 @@ welter_winning_move(const std::vector<uint64_t> &pos, bool misere = false) {
 
     // Terminal check: can ANY coin decrease?
     bool has_move = false;
-    for (int i = 0; i < k; ++i) {
-        if (sorted[i] != static_cast<uint64_t>(i)) { has_move = true; break; }
-    }
+    for (int i = 0; i < k; ++i) if (sorted[i] != static_cast<uint64_t>(i)) { has_move = true; break; }
     if (!has_move) {
         // No moves available: normal loses, misere wins
         return {misere, {0ULL, 0ULL}};
     }
 
-    if (!misere) {
-        return welter_find_move_to(sorted, 0ULL);
-    }
+    if (!misere) return welter_find_move_to(sorted, 0ULL);
 
     // Check Misere Abacus state
     if (is_welter_abacus(sorted)) {
@@ -835,9 +769,7 @@ welter_winning_move(const std::vector<uint64_t> &pos, bool misere = false) {
     if (norm_ok) {
         auto next = sorted;
         for (auto &x : next) if (x == norm_mv.first) { x = norm_mv.second; break; }
-        if (!is_welter_abacus(next)) {
-            return {true, norm_mv};
-        }
+        if (!is_welter_abacus(next)) return {true, norm_mv};
     }
     // Otherwise normal move enters an Abacus position (necessarily Abacus(0)), so
     // by Winning Ways Vol. 3 Ch. 15, move into Abacus(1) instead!
@@ -850,13 +782,10 @@ welter_winning_move(const std::vector<uint64_t> &pos, bool misere = false) {
     // General fallback check among all legal moves into Abacus(1)
     uint64_t lim = 2ULL * static_cast<uint64_t>(k);
     for (int i = 0; i < k; ++i) {
-        for (uint64_t v = 0; v < std::min(sorted[i], lim); ++v) {
-            if (occ.count(v)) continue;
+        for (uint64_t v = 0; v < std::min(sorted[i], lim); ++v) if (!(occ.count(v))) {
             auto next = sorted;
             next[i] = v;
-            if (is_welter_abacus(next) && welter_function(next) == 1ULL) {
-                return {true, {sorted[i], v}};
-            }
+            if (is_welter_abacus(next) && welter_function(next) == 1ULL) return {true, {sorted[i], v}};
         }
     }
     return {false, {0ULL, 0ULL}};
@@ -909,8 +838,7 @@ inline std::vector<EpsteinOutcome> epstein_put_take_square(int max_n, int bound 
     std::vector<uint8_t> reaches_overflow(bound + 1, 0);
     std::vector<std::vector<int>> rev_u(bound + 1);
     std::vector<int> q;
-    for (int n = 1; n <= bound; ++n) {
-        if (st[n] != 0) continue;
+    for (int n = 1; n <= bound; ++n) if (st[n] == 0) {
         int m1 = n - sq_of[n];
         int m2 = n + sq_of[n];
         if (m2 > bound) {
@@ -923,11 +851,9 @@ inline std::vector<EpsteinOutcome> epstein_put_take_square(int max_n, int bound 
     }
     for (size_t h = 0; h < q.size(); ++h) {
         int u = q[h];
-        for (int p : rev_u[u]) {
-            if (!reaches_overflow[p]) {
-                reaches_overflow[p] = 1;
-                q.push_back(p);
-            }
+        for (int p : rev_u[u]) if (!reaches_overflow[p]) {
+            reaches_overflow[p] = 1;
+            q.push_back(p);
         }
     }
 
@@ -1012,10 +938,8 @@ struct HareAndHoundsSolver {
             if (y + 1 <= 2 && grid[x][y + 1] != -1) add_edge(u, grid[x][y + 1]);
             // Odd-parity `(x + y) % 2 == 1` diagonal links
             if ((x + y) & 1) {
-                for (int dy : {-1, 1}) {
-                    if (x + 1 <= 4 && 0 <= y + dy && y + dy <= 2 && grid[x + 1][y + dy] != -1) {
-                        add_edge(u, grid[x + 1][y + dy]);
-                    }
+                for (int dy : {-1, 1}) if (x + 1 <= 4 && 0 <= y + dy && y + dy <= 2 && grid[x + 1][y + dy] != -1) {
+                    add_edge(u, grid[x + 1][y + dy]);
                 }
             }
         }
@@ -1046,8 +970,7 @@ struct HareAndHoundsSolver {
 
         for (int tid = 0; tid < static_cast<int>(id_to_triple.size()); ++tid) {
             auto h = id_to_triple[tid];
-            for (int hare = 0; hare < N_NODES; ++hare) {
-                if (hare == h[0] || hare == h[1] || hare == h[2]) continue;
+            for (int hare = 0; hare < N_NODES; ++hare) if (hare != h[0] && hare != h[1] && hare != h[2]) {
                 for (int t = 0; t <= 1; ++t) {
                     int s = ((tid * N_NODES) + hare) * 2 + t;
                     valid[s] = 1;
@@ -1055,8 +978,7 @@ struct HareAndHoundsSolver {
                         // Hounds turn: move one hound `hi` to unoccupied `nxt` with NODE_X[nxt] >= NODE_X[hi]
                         for (int idx = 0; idx < 3; ++idx) {
                             int u = h[idx];
-                            for (int v : adj[u]) {
-                                if (NODE_X[v] < NODE_X[u]) continue;
+                            for (int v : adj[u]) if (NODE_X[v] >= NODE_X[u]) {
                                 if (v == hare || v == h[0] || v == h[1] || v == h[2]) continue;
                                 auto nh = h;
                                 nh[idx] = v;
@@ -1067,8 +989,7 @@ struct HareAndHoundsSolver {
                         }
                     } else {
                         // Hare turn: move to any adjacent unoccupied node
-                        for (int v : adj[hare]) {
-                            if (v == h[0] || v == h[1] || v == h[2]) continue;
+                        for (int v : adj[hare]) if (v != h[0] && v != h[1] && v != h[2]) {
                             int ns = encode(h, v, true);
                             children[s].push_back(ns);
                             parents[ns].push_back(s);
@@ -1080,8 +1001,7 @@ struct HareAndHoundsSolver {
         }
 
         std::queue<int> q;
-        for (int s = 0; s < S; ++s) {
-            if (!valid[s]) continue;
+        for (int s = 0; s < S; ++s) if (valid[s]) {
             bool hare_turn = ((s & 1) == 0);
             if (hare_turn && outdeg[s] == 0) {
                 hounds_win[s] = 1;
@@ -1093,8 +1013,7 @@ struct HareAndHoundsSolver {
         while (!q.empty()) {
             int s = q.front();
             q.pop();
-            for (int p : parents[s]) {
-                if (!valid[p] || hounds_win[p]) continue;
+            for (int p : parents[s]) if (valid[p] && !hounds_win[p]) {
                 bool p_hounds_turn = ((p & 1) == 1);
                 if (p_hounds_turn) {
                     // Any winning child wins immediately for Hounds
@@ -1136,8 +1055,7 @@ struct HareAndHoundsSolver {
             int best_score = 1e9;
             for (int idx = 0; idx < 3; ++idx) {
                 int u = h[idx];
-                for (int v : adj[u]) {
-                    if (NODE_X[v] < NODE_X[u]) continue;
+                for (int v : adj[u]) if (NODE_X[v] >= NODE_X[u]) {
                     if (v == st.hare || v == h[0] || v == h[1] || v == h[2]) continue;
                     auto nh = h;
                     nh[idx] = v;
@@ -1153,8 +1071,7 @@ struct HareAndHoundsSolver {
             }
         } else {
             int best_score = -1;
-            for (int v : adj[st.hare]) {
-                if (v == h[0] || v == h[1] || v == h[2]) continue;
+            for (int v : adj[st.hare]) if (v != h[0] && v != h[1] && v != h[2]) {
                 int ns = encode(h, v, true);
                 int score = hounds_win[ns] ? dist_to_trap[ns] : 1000000;
                 if (!has_any || score > best_score) {

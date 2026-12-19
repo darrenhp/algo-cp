@@ -30,9 +30,7 @@ struct OctalGameSolver {
             for (char c : code) rules.push_back(parse_digit(c));
         } else {
             if (dot > 0) rules[0] = parse_digit(code[dot - 1]);
-            for (size_t i = dot + 1; i < code.size(); ++i) {
-                rules.push_back(parse_digit(code[i]));
-            }
+            for (size_t i = dot + 1; i < code.size(); ++i) rules.push_back(parse_digit(code[i]));
         }
 
         std::vector<int> sg(max_n + 1, 0);
@@ -83,11 +81,9 @@ struct OctalGameSolver {
             int d = seq[n - 1] - seq[n - 1 - p];
             if (d < 0) continue;
             bool ok = true;
-            for (int i = n - 1; i >= n - check_len; --i) {
-                if (i - p < 0 || seq[i] - seq[i - p] != d) {
-                    ok = false;
-                    break;
-                }
+            for (int i = n - 1; i >= n - check_len; --i) if (i - p < 0 || seq[i] - seq[i - p] != d) {
+                ok = false;
+                break;
             }
             if (ok) {
                 int mu = n - check_len;
@@ -135,15 +131,12 @@ struct SmithLoopySG {
         for (int m = 0;; ++m) {
             // Candidates: unassigned nodes whose finalized children cover all 0..m-1
             std::vector<bool> has_all(n, false);
-            for (int u = 0; u < n; ++u) {
-                if (sg[u] != -1) continue;
+            for (int u = 0; u < n; ++u) if (sg[u] == -1) {
                 std::vector<bool> seen(m, false);
                 int cnt = 0;
-                for (int v : adj[u]) {
-                    if (sg[v] >= 0 && sg[v] < m && !seen[sg[v]]) {
-                        seen[sg[v]] = true;
-                        ++cnt;
-                    }
+                for (int v : adj[u]) if (sg[v] >= 0 && sg[v] < m && !seen[sg[v]]) {
+                    seen[sg[v]] = true;
+                    ++cnt;
                 }
                 if (cnt == m) has_all[u] = true;
             }
@@ -151,19 +144,14 @@ struct SmithLoopySG {
             std::vector<bool> in_final(n, false);
             std::vector<bool> escaped_to_m(n, false);
             std::vector<int> remaining_unassigned(n, 0);
-            for (int u = 0; u < n; ++u) {
-                if (sg[u] != -1) continue;
-                for (int v : adj[u]) {
-                    if (sg[v] == -1) ++remaining_unassigned[u];
-                }
+            for (int u = 0; u < n; ++u) if (sg[u] == -1) {
+                for (int v : adj[u]) if (sg[v] == -1) ++remaining_unassigned[u];
             }
 
             std::queue<int> q;
-            for (int u = 0; u < n; ++u) {
-                if (sg[u] == -1 && has_all[u] && remaining_unassigned[u] == 0) {
-                    in_final[u] = true;
-                    q.push(u);
-                }
+            for (int u = 0; u < n; ++u) if (sg[u] == -1 && has_all[u] && remaining_unassigned[u] == 0) {
+                in_final[u] = true;
+                q.push(u);
             }
 
             std::vector<int> added_this_round;
@@ -174,11 +162,9 @@ struct SmithLoopySG {
                 added_this_round.push_back(u);
                 // Any unassigned node p with edge p -> u now escapes to a value-m node,
                 // so p itself cannot be value m, and reduces unassigned dependencies of its predecessors!
-                for (int p : radj[u]) {
-                    if (sg[p] != -1 || in_final[p] || escaped_to_m[p]) continue;
+                for (int p : radj[u]) if (sg[p] == -1 && !in_final[p] && !escaped_to_m[p]) {
                     escaped_to_m[p] = true;
-                    for (int pp : radj[p]) {
-                        if (sg[pp] != -1 || in_final[pp] || escaped_to_m[pp]) continue;
+                    for (int pp : radj[p]) if (sg[pp] == -1 && !in_final[pp] && !escaped_to_m[pp]) {
                         if (--remaining_unassigned[pp] == 0 && has_all[pp]) {
                             in_final[pp] = true;
                             q.push(pp);
@@ -190,12 +176,8 @@ struct SmithLoopySG {
         }
 
         finite_options.assign(n, {});
-        for (int u = 0; u < n; ++u) {
-            if (sg[u] == -1) {
-                for (int v : adj[u]) {
-                    if (sg[v] >= 0) finite_options[u].insert(sg[v]);
-                }
-            }
+        for (int u = 0; u < n; ++u) if (sg[u] == -1) {
+            for (int v : adj[u]) if (sg[v] >= 0) finite_options[u].insert(sg[v]);
         }
     }
 
@@ -228,9 +210,7 @@ struct MisereQuotientSolver {
 
     template <class RuleFunc>
     MisereQuotientSolver(int max_heap_, RuleFunc rule) : max_heap(max_heap_), transitions(max_heap_ + 1) {
-        for (int h = 1; h <= max_heap; ++h) {
-            transitions[h] = rule(h);
-        }
+        for (int h = 1; h <= max_heap; ++h) transitions[h] = rule(h);
     }
 
     // Exact Misere win check for small compound positions via normalized multiset memoization.
@@ -244,8 +224,7 @@ struct MisereQuotientSolver {
         if (heaps.empty()) return true; // Unable to move => Misere win!
         if (auto it = memo.find(heaps); it != memo.end()) return it->second;
 
-        for (int i = 0; i < static_cast<int>(heaps.size()); ++i) {
-            if (i > 0 && heaps[i] == heaps[i - 1]) continue;
+        for (int i = 0; i < static_cast<int>(heaps.size()); ++i) if (i <= 0 || heaps[i] != heaps[i - 1]) {
             int h = heaps[i];
             for (const auto &repl : transitions[h]) {
                 std::vector<int> nxt;
@@ -333,8 +312,7 @@ struct NimstringSolver {
             vis[taken_mask] = true;
             int rem = (~taken_mask) & full;
             int best = -1e9;
-            for (int e = 0; e < m_edges; ++e) {
-                if (!((rem >> e) & 1)) continue;
+            for (int e = 0; e < m_edges; ++e) if ((rem >> e) & 1) {
                 int nxt = taken_mask | (1 << e);
                 int captured = 0;
                 auto [u, v] = edges[e];
@@ -353,8 +331,7 @@ struct NimstringSolver {
             if (sg[taken_mask] != -1) return sg[taken_mask];
             int rem = (~taken_mask) & full;
             std::vector<int> child_vals;
-            for (int e = 0; e < m_edges; ++e) {
-                if (!((rem >> e) & 1)) continue;
+            for (int e = 0; e < m_edges; ++e) if ((rem >> e) & 1) {
                 int nxt = taken_mask | (1 << e);
                 int captured = 0;
                 auto [u, v] = edges[e];
@@ -382,8 +359,7 @@ struct NimstringSolver {
             auto expand = [&](auto &exp, int mask, bool moved) -> void {
                 if (mask == full) { if (moved) turn_ends.insert(mask); return; }
                 int r2 = (~mask) & full;
-                for (int e = 0; e < m_edges; ++e) {
-                    if (!((r2 >> e) & 1)) continue;
+                for (int e = 0; e < m_edges; ++e) if ((r2 >> e) & 1) {
                     int nxt = mask | (1 << e);
                     int cap = 0;
                     auto [u, v] = edges[e];
@@ -403,7 +379,7 @@ struct NimstringSolver {
             std::sort(s.begin(), s.end());
             s.erase(std::unique(s.begin(), s.end()), s.end());
             int mex = 0;
-            for (int x : s) { if (x == mex) ++mex; else if (x > mex) break; }
+            for (int x : s) if (x == mex) ++mex; else if (x > mex) break;
             return sg[taken_mask] = mex;
         };
 

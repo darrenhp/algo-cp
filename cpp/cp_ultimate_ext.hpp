@@ -45,9 +45,7 @@ struct DPofGamesCounter {
         for (size_t u = 0; u < states.size(); ++u) {
             trans.emplace_back(sigma, -1);
             State cur = states[u];
-            for (int c = 0; c < sigma; ++c) {
-                trans[u][c] = get_id(step(cur, c));
-            }
+            for (int c = 0; c < sigma; ++c) trans[u][c] = get_id(step(cur, c));
         }
 
         int Q = static_cast<int>(states.size());
@@ -55,8 +53,7 @@ struct DPofGamesCounter {
         dp[start_id] = 1 % mod;
         for (int len = 0; len < N; ++len) {
             std::fill(ndp.begin(), ndp.end(), 0ULL);
-            for (int u = 0; u < Q; ++u) {
-                if (dp[u] == 0) continue;
+            for (int u = 0; u < Q; ++u) if (dp[u] != 0) {
                 uint64_t v = dp[u];
                 for (int c = 0; c < sigma; ++c) {
                     int nu = trans[u][c];
@@ -68,11 +65,7 @@ struct DPofGamesCounter {
         }
 
         uint64_t ans = 0;
-        for (int u = 0; u < Q; ++u) {
-            if (is_accept(states[u])) {
-                ans = (ans + dp[u]) % mod;
-            }
-        }
+        for (int u = 0; u < Q; ++u) if (is_accept(states[u])) ans = (ans + dp[u]) % mod;
         return ans;
     }
 
@@ -97,25 +90,20 @@ struct DPofGamesCounter {
         for (size_t u = 0; u < states.size(); ++u) {
             trans.emplace_back(sigma, -1);
             State cur = states[u];
-            for (int c = 0; c < sigma; ++c) {
-                trans[u][c] = get_id(step(cur, c));
-            }
+            for (int c = 0; c < sigma; ++c) trans[u][c] = get_id(step(cur, c));
         }
 
         int Q = static_cast<int>(states.size());
         using Mat = std::vector<std::vector<uint64_t>>;
         Mat M(Q, std::vector<uint64_t>(Q, 0));
         for (int u = 0; u < Q; ++u) {
-            for (int c = 0; c < sigma; ++c) {
-                M[u][trans[u][c]] = (M[u][trans[u][c]] + 1) % mod;
-            }
+            for (int c = 0; c < sigma; ++c) M[u][trans[u][c]] = (M[u][trans[u][c]] + 1) % mod;
         }
 
         auto mul = [&](const Mat &A, const Mat &B) {
             Mat C(Q, std::vector<uint64_t>(Q, 0));
             for (int i = 0; i < Q; ++i) {
-                for (int k = 0; k < Q; ++k) {
-                    if (A[i][k] == 0) continue;
+                for (int k = 0; k < Q; ++k) if (A[i][k] != 0) {
                     unsigned __int128 aik = A[i][k];
                     for (int j = 0; j < Q; ++j) {
                         C[i][j] = static_cast<uint64_t>(
@@ -136,11 +124,7 @@ struct DPofGamesCounter {
         }
 
         uint64_t ans = 0;
-        for (int u = 0; u < Q; ++u) {
-            if (is_accept(states[u])) {
-                ans = (ans + P[start_id][u]) % mod;
-            }
-        }
+        for (int u = 0; u < Q; ++u) if (is_accept(states[u])) ans = (ans + P[start_id][u]) % mod;
         return ans;
     }
 };
@@ -179,9 +163,7 @@ inline ABDotCounts dp_of_games_ab_dot(uint64_t N, uint64_t mod = 998244353ULL) {
     };
 
     auto eval_pred = [&](auto pred) {
-        if (N <= 200) {
-            return DPofGamesCounter::count_linear(static_cast<int>(N), 3, init, step, pred, mod);
-        }
+        if (N <= 200) return DPofGamesCounter::count_linear(static_cast<int>(N), 3, init, step, pred, mod);
         return DPofGamesCounter::count_matrix(N, 3, init, step, pred, mod);
     };
 
@@ -225,8 +207,7 @@ struct MakerBreakerSolver {
     /// Erdos-Selfridge potential: sum_{S in F, S cap B = empty} 2^{-|S \ M|}.
     double erdos_selfridge_potential(uint64_t maker_mask = 0, uint64_t breaker_mask = 0) const {
         double phi = 0.0;
-        for (uint64_t s : sets) {
-            if (s & breaker_mask) continue;
+        for (uint64_t s : sets) if (!(s & breaker_mask)) {
             int rem = __builtin_popcountll(s & ~maker_mask);
             phi += std::ldexp(1.0, -rem);
         }
@@ -247,14 +228,11 @@ struct MakerBreakerSolver {
         uint64_t occ = maker_mask | breaker_mask;
         double best_gain = -1.0;
         int best_v = -1;
-        for (int v = 0; v < n_verts; ++v) {
-            if ((occ >> v) & 1ULL) continue;
+        for (int v = 0; v < n_verts; ++v) if (!((occ >> v) & 1ULL)) {
             double gain = 0.0;
-            for (uint64_t s : sets) {
-                if ((s & breaker_mask) == 0 && ((s >> v) & 1ULL)) {
-                    int rem = __builtin_popcountll(s & ~maker_mask);
-                    gain += std::ldexp(1.0, -rem);
-                }
+            for (uint64_t s : sets) if ((s & breaker_mask) == 0 && ((s >> v) & 1ULL)) {
+                int rem = __builtin_popcountll(s & ~maker_mask);
+                gain += std::ldexp(1.0, -rem);
             }
             if (gain > best_gain) {
                 best_gain = gain;
@@ -301,9 +279,7 @@ struct MakerBreakerSolver {
                 if ((s & m) == s) return true; // Maker completed a winning set!
             }
             bool any_alive = false;
-            for (uint64_t s : sets) {
-                if ((s & b) == 0) { any_alive = true; break; }
-            }
+            for (uint64_t s : sets) if ((s & b) == 0) { any_alive = true; break; }
             if (!any_alive) return false; // Breaker blocked every winning set!
             uint64_t free = full & ~(m | b);
             if (free == 0) return false;
@@ -486,11 +462,9 @@ struct PassNimSolver {
                                      uint64_t p2) {
         int nz = 0;
         uint64_t xr = 0;
-        for (uint64_t h : heaps) {
-            if (h > 0) {
-                ++nz;
-                xr ^= h;
-            }
+        for (uint64_t h : heaps) if (h > 0) {
+            ++nz;
+            xr ^= h;
         }
         if (nz == 0) return false;
         if (nz == 1) return true; // Take all in one move -> opponent cannot pass on empty
@@ -503,11 +477,9 @@ struct PassNimSolver {
     static bool shared_pass_wins(const std::vector<int> &heaps, bool pass_available) {
         std::vector<int> nz;
         int xr = 0;
-        for (int h : heaps) {
-            if (h > 0) {
-                nz.push_back(h);
-                xr ^= h;
-            }
+        for (int h : heaps) if (h > 0) {
+            nz.push_back(h);
+            xr ^= h;
         }
         if (nz.empty()) return false;
         if (!pass_available) return xr != 0;
@@ -614,9 +586,7 @@ struct AlphaBetaSearcher {
                 return game.evaluate(s);
             }
         }
-        if (game.is_terminal(s) || depth == 0) {
-            return game.evaluate(s);
-        }
+        if (game.is_terminal(s) || depth == 0) return game.evaluate(s);
 
         uint64_t key = game.hash(s);
         TTEntry &entry = tt[key & tt_mask];
@@ -645,11 +615,9 @@ struct AlphaBetaSearcher {
         if (moves.empty()) return game.evaluate(s);
 
         if (tt_move.has_value()) {
-            for (size_t i = 1; i < moves.size(); ++i) {
-                if (moves[i] == *tt_move) {
-                    std::swap(moves[0], moves[i]);
-                    break;
-                }
+            for (size_t i = 1; i < moves.size(); ++i) if (moves[i] == *tt_move) {
+                std::swap(moves[0], moves[i]);
+                break;
             }
         }
 

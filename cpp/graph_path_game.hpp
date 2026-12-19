@@ -26,21 +26,18 @@ struct GraphPathGame {
     std::vector<int> winning_starts(const std::vector<int> &cap) const {
         // 2-color the bipartite graph
         std::vector<int> color(n, -1);
-        for (int s = 0; s < n; ++s) {
-            if (color[s] != -1) continue;
+        for (int s = 0; s < n; ++s) if (color[s] == -1) {
             std::queue<int> q;
             color[s] = 0;
             q.push(s);
             while (!q.empty()) {
                 int u = q.front();
                 q.pop();
-                for (int v : adj[u]) {
-                    if (color[v] == -1) {
-                        color[v] = color[u] ^ 1;
-                        q.push(v);
-                    } else {
-                        assert(color[v] != color[u]); // Must be bipartite
-                    }
+                for (int v : adj[u]) if (color[v] == -1) {
+                    color[v] = color[u] ^ 1;
+                    q.push(v);
+                } else {
+                    assert(color[v] != color[u]); // Must be bipartite
                 }
             }
         }
@@ -72,11 +69,9 @@ struct GraphPathGame {
             while (!q.empty()) {
                 int u = q.front();
                 q.pop();
-                for (const auto &e : flow_g[u]) {
-                    if (e.cap > 0 && level[e.to] == -1) {
-                        level[e.to] = level[u] + 1;
-                        q.push(e.to);
-                    }
+                for (const auto &e : flow_g[u]) if (e.cap > 0 && level[e.to] == -1) {
+                    level[e.to] = level[u] + 1;
+                    q.push(e.to);
                 }
             }
             return level[snk] != -1;
@@ -110,11 +105,9 @@ struct GraphPathGame {
             while (!q.empty()) {
                 int u = q.front();
                 q.pop();
-                for (const auto &e : flow_g[u]) {
-                    if (e.cap > 0 && !vis_l[e.to]) {
-                        vis_l[e.to] = true;
-                        q.push(e.to);
-                    }
+                for (const auto &e : flow_g[u]) if (e.cap > 0 && !vis_l[e.to]) {
+                    vis_l[e.to] = true;
+                    q.push(e.to);
                 }
             }
         }
@@ -137,8 +130,7 @@ struct GraphPathGame {
         }
 
         std::vector<int> ans;
-        for (int v = 0; v < n; ++v) {
-            if (cap[v] == 0) continue;
+        for (int v = 0; v < n; ++v) if (cap[v] != 0) {
             bool losing = (color[v] == 0 ? vis_l[v] : vis_r[v]);
             if (!losing) ans.push_back(v);
         }

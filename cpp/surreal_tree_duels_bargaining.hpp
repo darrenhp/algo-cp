@@ -266,12 +266,10 @@ struct BlueRedTreeHackenbush {
             int u = q.front();
             q.pop();
             order.push_back(u);
-            for (auto [v, col] : adj[u]) {
-                if (parent[v] == -1) {
-                    parent[v] = u;
-                    pcol[v] = col;
-                    q.push(v);
-                }
+            for (auto [v, col] : adj[u]) if (parent[v] == -1) {
+                parent[v] = u;
+                pcol[v] = col;
+                q.push(v);
             }
         }
         std::vector<DyadicSparseVal> dp(n);
@@ -360,9 +358,7 @@ struct OrdinalBracketHackenbush {
         }
         static int cmp_abs(const UInt &a, const UInt &b) {
             if (a.size() != b.size()) return a.size() < b.size() ? -1 : 1;
-            for (size_t i = a.size(); i-- > 0;) {
-                if (a[i] != b[i]) return a[i] < b[i] ? -1 : 1;
-            }
+            for (size_t i = a.size(); i-- > 0;) if (a[i] != b[i]) return a[i] < b[i] ? -1 : 1;
             return 0;
         }
         static UInt add_abs(const UInt &a, const UInt &b) {
@@ -470,9 +466,7 @@ struct OrdinalBracketHackenbush {
         std::string uv = u + v;
         int first_s = sgn(uv[0]);
         bool all_same = true;
-        for (char ch : uv) {
-            if (sgn(ch) != first_s) { all_same = false; break; }
-        }
+        for (char ch : uv) if (sgn(ch) != first_s) { all_same = false; break; }
         if (all_same) {
             res.omega_num = first_s;
             // Suffix w behaves as Berlekamp(w) added to +/-omega (finite const shift!)
@@ -510,9 +504,7 @@ struct OrdinalBracketHackenbush {
         // so its fractional weight exponent is `-(finite_head.size() - sw_idx + 1)`.
         int shift0 = static_cast<int>(finite_head.size() - sw_idx + 1);
         __int128 sum_v = 0;
-        for (size_t i = 0; i < L; ++i) {
-            sum_v = sum_v * 2 + sgn(v_rot[i]);
-        }
+        for (size_t i = 0; i < L; ++i) sum_v = sum_v * 2 + sgn(v_rot[i]);
         // Geometric series: sum_t (sum_v * 2^{-(shift0 + L - 1 + t*L)})
         // = sum_v / ((2^L - 1) * 2^{shift0 - 1})
         assert(shift0 >= 2 && L <= 50 && shift0 + static_cast<int>(L) <= 110);
@@ -672,8 +664,7 @@ inline CorrelatedEquilibrium solve_correlated_equilibrium(
     rhs.push_back(1.0);
 
     for (int i = 0; i < m; ++i) {
-        for (int ip = 0; ip < m; ++ip) {
-            if (i == ip) continue;
+        for (int ip = 0; ip < m; ++ip) if (i != ip) {
             std::vector<double> r(V, 0.0);
             for (int j = 0; j < n; ++j) r[i * n + j] = A[i][j] - A[ip][j];
             rows.push_back(std::move(r));
@@ -681,8 +672,7 @@ inline CorrelatedEquilibrium solve_correlated_equilibrium(
         }
     }
     for (int j = 0; j < n; ++j) {
-        for (int jp = 0; jp < n; ++jp) {
-            if (j == jp) continue;
+        for (int jp = 0; jp < n; ++jp) if (j != jp) {
             std::vector<double> r(V, 0.0);
             for (int i = 0; i < m; ++i) r[i * n + j] = B[i][j] - B[i][jp];
             rows.push_back(std::move(r));
@@ -716,8 +706,7 @@ inline CorrelatedEquilibrium solve_correlated_equilibrium(
     auto pivot = [&](int pr, int pc) {
         double inv = 1.0 / tab[pr][pc];
         for (int j = 0; j <= rhs_col; ++j) tab[pr][j] *= inv;
-        for (int r = 0; r <= C_total; ++r) {
-            if (r == pr || std::abs(tab[r][pc]) < 1e-13) continue;
+        for (int r = 0; r <= C_total; ++r) if (r != pr && std::abs(tab[r][pc]) >= 1e-13) {
             double f = tab[r][pc];
             for (int j = 0; j <= rhs_col; ++j) tab[r][j] -= f * tab[pr][j];
         }
@@ -728,23 +717,19 @@ inline CorrelatedEquilibrium solve_correlated_equilibrium(
         for (int it = 0; it < 6000; ++it) {
             int pc = -1;
             double best = -1e-10;
-            for (int j = 0; j < nvars; ++j) {
-                if (tab[C_total][j] < best) {
-                    best = tab[C_total][j];
-                    pc = j;
-                }
+            for (int j = 0; j < nvars; ++j) if (tab[C_total][j] < best) {
+                best = tab[C_total][j];
+                pc = j;
             }
             if (pc == -1) break;
             int pr = -1;
             double min_ratio = 1e100;
-            for (int r = 0; r < C_total; ++r) {
-                if (tab[r][pc] > 1e-11) {
-                    double ratio = std::max(0.0, tab[r][rhs_col]) / tab[r][pc];
-                    if (ratio < min_ratio - 1e-11 ||
-                        (std::abs(ratio - min_ratio) <= 1e-11 && pr != -1 && basis[r] < basis[pr])) {
-                        min_ratio = ratio;
-                        pr = r;
-                    }
+            for (int r = 0; r < C_total; ++r) if (tab[r][pc] > 1e-11) {
+                double ratio = std::max(0.0, tab[r][rhs_col]) / tab[r][pc];
+                if (ratio < min_ratio - 1e-11 ||
+                    (std::abs(ratio - min_ratio) <= 1e-11 && pr != -1 && basis[r] < basis[pr])) {
+                    min_ratio = ratio;
+                    pr = r;
                 }
             }
             if (pr == -1) break;
@@ -760,9 +745,7 @@ inline CorrelatedEquilibrium solve_correlated_equilibrium(
     // Phase II: maximize social welfare (minimize -welfare)
     std::fill(tab[C_total].begin(), tab[C_total].end(), 0.0);
     for (int i = 0; i < m; ++i) {
-        for (int j = 0; j < n; ++j) {
-            tab[C_total][i * n + j] = -(w1 * A[i][j] + w2 * B[i][j]);
-        }
+        for (int j = 0; j < n; ++j) tab[C_total][i * n + j] = -(w1 * A[i][j] + w2 * B[i][j]);
     }
     for (int r = 0; r < C_total; ++r) {
         double cb = tab[C_total][basis[r]];
@@ -942,14 +925,11 @@ inline VotingPowerIndices weighted_voting_power_indices(int quota, const std::ve
         // dp[c][w] = count of subsets of N \ {skip} with size c and weight sum w (w < quota)
         std::vector<std::vector<double>> dp(n, std::vector<double>(max_w + 1, 0.0));
         dp[0][0] = 1.0;
-        for (int idx = 0; idx < n; ++idx) {
-            if (idx == skip) continue;
+        for (int idx = 0; idx < n; ++idx) if (idx != skip) {
             int wv = weights[idx];
             if (wv > max_w) continue;
             for (int c = n - 1; c >= 1; --c) {
-                for (int w = max_w; w >= wv; --w) {
-                    dp[c][w] += dp[c - 1][w - wv];
-                }
+                for (int w = max_w; w >= wv; --w) dp[c][w] += dp[c - 1][w - wv];
             }
         }
         for (int c = 0; c <= n - 1; ++c) {
@@ -976,14 +956,12 @@ inline std::vector<int> top_trading_cycles(const std::vector<std::vector<int>> &
     int rem = n;
     while (rem > 0) {
         std::vector<int> next_agent(n, -1);
-        for (int i = 0; i < n; ++i) {
-            if (!owner_alive[i]) continue;
+        for (int i = 0; i < n; ++i) if (owner_alive[i]) {
             while (!house_alive[prefs[i][ptr[i]]]) ++ptr[i];
             next_agent[i] = prefs[i][ptr[i]];
         }
         std::vector<int> state(n, 0); // 0=unvis, 1=stack, 2=done
-        for (int start = 0; start < n; ++start) {
-            if (!owner_alive[start] || state[start] != 0) continue;
+        for (int start = 0; start < n; ++start) if (owner_alive[start] && state[start] == 0) {
             int u = start;
             std::vector<int> path;
             while (state[u] == 0) {
@@ -1078,8 +1056,7 @@ struct RichmanBiddingGame {
         for (int it = 0; it < max_iter; ++it) {
             double max_diff = 0.0;
             std::vector<double> nr = r;
-            for (int u = 0; u < n; ++u) {
-                if (term[u] != Term::NONE) continue;
+            for (int u = 0; u < n; ++u) if (term[u] == Term::NONE) {
                 double mn = L_adj[u].empty() ? 1.0 : 1e9;
                 for (int v : L_adj[u]) mn = std::min(mn, r[v]);
                 double mx = R_adj[u].empty() ? 0.0 : -1e9;
@@ -1106,11 +1083,7 @@ inline double penney_win_prob(const std::string &A, const std::string &B) {
         double sum = 0.0;
         int lx = static_cast<int>(X.size()), ly = static_cast<int>(Y.size());
         int lim = std::min(lx, ly);
-        for (int m = 1; m <= lim; ++m) {
-            if (X.compare(lx - m, m, Y, 0, m) == 0) {
-                sum += std::ldexp(1.0, m);
-            }
-        }
+        for (int m = 1; m <= lim; ++m) if (X.compare(lx - m, m, Y, 0, m) == 0) sum += std::ldexp(1.0, m);
         return sum;
     };
     double cAA = corr(A, A), cBB = corr(B, B);

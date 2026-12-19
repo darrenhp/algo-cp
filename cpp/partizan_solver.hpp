@@ -79,12 +79,8 @@ struct NumberAndStar {
         };
 
         int lm = mex(lb), rm = mex(rb);
-        if (xl < xr) {
-            return {true, NumberAndStar(D::simplest(xl, xr, lm == 0, rm == 0), 0)};
-        }
-        if (xl == xr && lm == rm) {
-            return {true, NumberAndStar(xl, lm)};
-        }
+        if (xl < xr) return {true, NumberAndStar(D::simplest(xl, xr, lm == 0, rm == 0), 0)};
+        if (xl == xr && lm == rm) return {true, NumberAndStar(xl, lm)};
         return {false, NumberAndStar(0, 0)};
     }
 };

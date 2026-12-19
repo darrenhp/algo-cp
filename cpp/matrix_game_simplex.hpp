@@ -25,23 +25,18 @@ inline double solve_zero_sum_matrix_game(const std::vector<std::vector<double>> 
     constexpr double EPS = 1e-10;
     while (true) {
         int col = -1;
-        for (int j = 0; j < n; ++j) {
-            if (tab[m][j] < -EPS && (col == -1 || tab[m][j] < tab[m][col])) col = j;
-        }
+        for (int j = 0; j < n; ++j) if (tab[m][j] < -EPS && (col == -1 || tab[m][j] < tab[m][col])) col = j;
         if (col == -1) break;
         int row = -1;
         double best_ratio = std::numeric_limits<double>::infinity();
-        for (int i = 0; i < m; ++i) {
-            if (tab[i][col] > EPS) {
-                double r = tab[i][n] / tab[i][col];
-                if (r < best_ratio) { best_ratio = r; row = i; }
-            }
+        for (int i = 0; i < m; ++i) if (tab[i][col] > EPS) {
+            double r = tab[i][n] / tab[i][col];
+            if (r < best_ratio) { best_ratio = r; row = i; }
         }
         if (row == -1) break;
         double piv = tab[row][col];
         for (int j = 0; j <= n; ++j) tab[row][j] /= piv;
-        for (int i = 0; i <= m; ++i) {
-            if (i == row || std::abs(tab[i][col]) < EPS) continue;
+        for (int i = 0; i <= m; ++i) if (i != row && !(std::abs(tab[i][col]) < EPS)) {
             double f = tab[i][col];
             for (int j = 0; j <= n; ++j) tab[i][j] -= f * tab[row][j];
         }

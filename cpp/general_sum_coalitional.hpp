@@ -32,12 +32,9 @@ inline BimatrixIESDS bimatrix_iesds(const std::vector<std::vector<double>> &A_in
         changed = false;
         for (int i = 0; i < static_cast<int>(rows.size()); ++i) {
             bool strictly_dom = false;
-            for (int k = 0; k < static_cast<int>(rows.size()); ++k) {
-                if (i == k) continue;
+            for (int k = 0; k < static_cast<int>(rows.size()); ++k) if (i != k) {
                 bool ok = true;
-                for (int c : cols) {
-                    if (A_in[rows[i]][c] + EPS >= A_in[rows[k]][c]) { ok = false; break; }
-                }
+                for (int c : cols) if (A_in[rows[i]][c] + EPS >= A_in[rows[k]][c]) { ok = false; break; }
                 if (ok) { strictly_dom = true; break; }
             }
             if (strictly_dom) { rows.erase(rows.begin() + i); changed = true; break; }
@@ -45,12 +42,9 @@ inline BimatrixIESDS bimatrix_iesds(const std::vector<std::vector<double>> &A_in
         if (changed) continue;
         for (int j = 0; j < static_cast<int>(cols.size()); ++j) {
             bool strictly_dom = false;
-            for (int k = 0; k < static_cast<int>(cols.size()); ++k) {
-                if (j == k) continue;
+            for (int k = 0; k < static_cast<int>(cols.size()); ++k) if (j != k) {
                 bool ok = true;
-                for (int r : rows) {
-                    if (B_in[r][cols[j]] + EPS >= B_in[r][cols[k]]) { ok = false; break; }
-                }
+                for (int r : rows) if (B_in[r][cols[j]] + EPS >= B_in[r][cols[k]]) { ok = false; break; }
                 if (ok) { strictly_dom = true; break; }
             }
             if (strictly_dom) { cols.erase(cols.begin() + j); changed = true; break; }
@@ -126,8 +120,7 @@ inline std::vector<NashEquilibrium> bimatrix_mixed_nash(
             double inv = 1.0 / M[col][col];
             for (int j = col; j < d; ++j) M[col][j] *= inv;
             rhs[col] *= inv;
-            for (int r = 0; r < d; ++r) {
-                if (r == col || std::abs(M[r][col]) < 1e-12) continue;
+            for (int r = 0; r < d; ++r) if (r != col && std::abs(M[r][col]) >= 1e-12) {
                 double f = M[r][col];
                 for (int j = col; j < d; ++j) M[r][j] -= f * M[col][j];
                 rhs[r] -= f * rhs[col];
@@ -253,11 +246,9 @@ struct ExtensiveGeneralSumTree {
                         (std::abs(cur.first - best.first) <= 1e-12 && cur.second > best.second)) {
                         best = cur;
                     }
-                } else {
-                    if (cur.second > best.second + 1e-12 ||
-                        (std::abs(cur.second - best.second) <= 1e-12 && cur.first > best.first)) {
-                        best = cur;
-                    }
+                } else if (cur.second > best.second + 1e-12 ||
+                    (std::abs(cur.second - best.second) <= 1e-12 && cur.first > best.first)) {
+                    best = cur;
                 }
             }
             return best;
@@ -343,10 +334,7 @@ struct CoalitionalGame {
         for (int mask = 0; mask <= full; ++mask) {
             int sz = __builtin_popcount(static_cast<unsigned>(mask));
             double w = fact[sz] * fact[n - 1 - sz] / fact[n];
-            for (int i = 0; i < n; ++i) {
-                if ((mask >> i) & 1) continue;
-                phi[i] += w * (v[mask | (1 << i)] - v[mask]);
-            }
+            for (int i = 0; i < n; ++i) if (!((mask >> i) & 1)) phi[i] += w * (v[mask | (1 << i)] - v[mask]);
         }
         return phi;
     }
@@ -432,9 +420,7 @@ struct CoalitionalGame {
             return ex;
         };
         auto lex_better = [](const std::vector<double> &a, const std::vector<double> &b) {
-            for (size_t i = 0; i < a.size(); ++i) {
-                if (std::abs(a[i] - b[i]) > 1e-9) return a[i] < b[i];
-            }
+            for (size_t i = 0; i < a.size(); ++i) if (std::abs(a[i] - b[i]) > 1e-9) return a[i] < b[i];
             return false;
         };
         auto best_ex = sorted_excess(x);
@@ -442,8 +428,7 @@ struct CoalitionalGame {
         for (int r = 0; r < outer_rounds; ++r) {
             bool improved = false;
             for (int i = 0; i < n; ++i) {
-                for (int j = 0; j < n; ++j) {
-                    if (i == j || x[j] - step + 1e-12 < v[1 << j]) continue;
+                for (int j = 0; j < n; ++j) if (i != j && x[j] - step + 1e-12 >= v[1 << j]) {
                     x[i] += step;
                     x[j] -= step;
                     auto nex = sorted_excess(x);

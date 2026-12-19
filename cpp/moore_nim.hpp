@@ -12,9 +12,7 @@ inline bool is_moore_nim_k_losing(const std::vector<unsigned long long> &piles, 
     assert(k >= 1);
     for (int bit = 0; bit < 64; ++bit) {
         int cnt = 0;
-        for (auto x : piles) {
-            if ((x >> bit) & 1ULL) ++cnt;
-        }
+        for (auto x : piles) if ((x >> bit) & 1ULL) ++cnt;
         if (cnt % (k + 1) != 0) return false;
     }
     return true;
@@ -29,10 +27,8 @@ inline unsigned long long welter_grundy(const std::vector<unsigned long long> &p
     unsigned long long res = 0;
     while (true) {
         int best_i = -1, best_j = -1, best_tz = -1;
-        for (int i = 0; i < n; ++i) {
-            if (used[i]) continue;
-            for (int j = i + 1; j < n; ++j) {
-                if (used[j]) continue;
+        for (int i = 0; i < n; ++i) if (!used[i]) {
+            for (int j = i + 1; j < n; ++j) if (!used[j]) {
                 unsigned long long diff = pos[i] ^ pos[j];
                 if (diff == 0) continue;
                 int tz = __builtin_ctzll(diff);
@@ -47,9 +43,7 @@ inline unsigned long long welter_grundy(const std::vector<unsigned long long> &p
         used[best_i] = used[best_j] = true;
         res ^= ((pos[best_i] ^ pos[best_j]) - 1ULL);
     }
-    for (int i = 0; i < n; ++i) {
-        if (!used[i]) res ^= pos[i];
-    }
+    for (int i = 0; i < n; ++i) if (!used[i]) res ^= pos[i];
     return res;
 }
 

@@ -153,7 +153,7 @@ struct NumberAndStar {
             std::sort(v.begin(), v.end());
             v.erase(std::unique(v.begin(), v.end()), v.end());
             int m = 0;
-            for (int x : v) { if (x == m) ++m; else if (x > m) break; }
+            for (int x : v) if (x == m) ++m; else if (x > m) break;
             return m;
         };
         int lm = mex(lb), rm = mex(rb);
@@ -339,8 +339,7 @@ struct GraphGame {
         while (!que.empty()) {
             int v = que.front();
             que.pop();
-            for (int p : radj[v]) {
-                if (outcome[p] != Outcome::Draw) continue;
+            for (int p : radj[v]) if (outcome[p] == Outcome::Draw) {
                 if (outcome[v] == Outcome::Lose) {
                     outcome[p] = Outcome::Win;
                     end_turn[p] = end_turn[v] + 1;
@@ -349,11 +348,9 @@ struct GraphGame {
                 } else if (--outdeg[p] == 0) {
                     outcome[p] = Outcome::Lose;
                     int mx = -1;
-                    for (int to : adj[p]) {
-                        if (end_turn[to] + 1 > mx) {
-                            mx = end_turn[to] + 1;
-                            best_strategy[p] = to;
-                        }
+                    for (int to : adj[p]) if (end_turn[to] + 1 > mx) {
+                        mx = end_turn[to] + 1;
+                        best_strategy[p] = to;
                     }
                     end_turn[p] = mx;
                     que.push(p);
@@ -382,10 +379,7 @@ struct CatAndMouseGame {
                     } else if (t == 0) {
                         for (int nm : g[m]) game.add_edge(s, state_id(nm, c, 1));
                     } else {
-                        for (int nc : g[c]) {
-                            if (!cat_can_enter_hole && nc == hole) continue;
-                            game.add_edge(s, state_id(m, nc, 0));
-                        }
+                        for (int nc : g[c]) if (cat_can_enter_hole || nc != hole) game.add_edge(s, state_id(m, nc, 0));
                     }
                 }
             }
@@ -435,7 +429,7 @@ struct WeightedGraphGame {
                 int s = (v << 1) | t;
                 rem_out[s] = static_cast<int>(adj[v].size());
                 if (rem_out[s] == 0) { dp[s] = 0; pq.push({0, s}); }
-                else if (t == 1) { dp[s] = 0; }
+                else if (t == 1) dp[s] = 0;
             }
         }
         while (!pq.empty()) {
@@ -542,23 +536,18 @@ inline double solve_zero_sum_matrix_game(const std::vector<std::vector<double>> 
     constexpr double EPS = 1e-10;
     while (true) {
         int col = -1;
-        for (int j = 0; j < n; ++j) {
-            if (tab[m][j] < -EPS && (col == -1 || tab[m][j] < tab[m][col])) col = j;
-        }
+        for (int j = 0; j < n; ++j) if (tab[m][j] < -EPS && (col == -1 || tab[m][j] < tab[m][col])) col = j;
         if (col == -1) break;
         int row = -1;
         double best_ratio = std::numeric_limits<double>::infinity();
-        for (int i = 0; i < m; ++i) {
-            if (tab[i][col] > EPS) {
-                double r = tab[i][n] / tab[i][col];
-                if (r < best_ratio) { best_ratio = r; row = i; }
-            }
+        for (int i = 0; i < m; ++i) if (tab[i][col] > EPS) {
+            double r = tab[i][n] / tab[i][col];
+            if (r < best_ratio) { best_ratio = r; row = i; }
         }
         if (row == -1) break;
         double piv = tab[row][col];
         for (int j = 0; j <= n; ++j) tab[row][j] /= piv;
-        for (int i = 0; i <= m; ++i) {
-            if (i == row || std::abs(tab[i][col]) < EPS) continue;
+        for (int i = 0; i <= m; ++i) if (i != row && !(std::abs(tab[i][col]) < EPS)) {
             double f = tab[i][col];
             for (int j = 0; j <= n; ++j) tab[i][j] -= f * tab[row][j];
         }

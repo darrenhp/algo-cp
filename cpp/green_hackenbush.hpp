@@ -40,8 +40,7 @@ struct GreenHackenbush {
         auto dfs = [&](auto &self, int u, int peid) -> void {
             tin[u] = low[u] = timer++;
             stk.push_back(u);
-            for (auto [v, eid] : g[u]) {
-                if (eid == peid) continue;
+            for (auto [v, eid] : g[u]) if (eid != peid) {
                 if (tin[v] != -1) {
                     low[u] = std::min(low[u], tin[v]);
                 } else {
@@ -77,10 +76,7 @@ struct GreenHackenbush {
 
         auto calc = [&](auto &self, int u, int p) -> int {
             int res = loop_parity[u];
-            for (int v : tree[u]) {
-                if (v == p) continue;
-                res ^= (self(self, v, u) + 1);
-            }
+            for (int v : tree[u]) if (v != p) res ^= (self(self, v, u) + 1);
             return res;
         };
 

@@ -33,11 +33,9 @@ inline NimberLinAlg nimber_matrix_rank_det(std::vector<std::vector<Nimber64>> A)
     Nimber64 det(n == m ? 1ULL : 0ULL);
     for (int col = 0; col < m && r < n; ++col) {
         int piv = -1;
-        for (int row = r; row < n; ++row) {
-            if (A[row][col]) {
-                piv = row;
-                break;
-            }
+        for (int row = r; row < n; ++row) if (A[row][col]) {
+            piv = row;
+            break;
         }
         if (piv == -1) {
             if (n == m) det = Nimber64(0);
@@ -47,8 +45,7 @@ inline NimberLinAlg nimber_matrix_rank_det(std::vector<std::vector<Nimber64>> A)
         Nimber64 pval = A[r][col];
         if (n == m) det *= pval;
         Nimber64 inv = pval.inv();
-        for (int row = r + 1; row < n; ++row) {
-            if (!A[row][col]) continue;
+        for (int row = r + 1; row < n; ++row) if (A[row][col]) {
             Nimber64 factor = A[row][col] * inv;
             for (int c = col; c < m; ++c) A[row][c] -= factor * A[r][c];
         }
@@ -69,11 +66,9 @@ inline std::optional<std::vector<Nimber64>> nimber_solve_linear(
     int r = 0;
     for (int col = 0; col < m && r < n; ++col) {
         int piv = -1;
-        for (int row = r; row < n; ++row) {
-            if (A[row][col]) {
-                piv = row;
-                break;
-            }
+        for (int row = r; row < n; ++row) if (A[row][col]) {
+            piv = row;
+            break;
         }
         if (piv == -1) continue;
         std::swap(A[piv], A[r]);
@@ -81,8 +76,7 @@ inline std::optional<std::vector<Nimber64>> nimber_solve_linear(
         Nimber64 inv = A[r][col].inv();
         for (int c = col; c < m; ++c) A[r][c] *= inv;
         b[r] *= inv;
-        for (int row = 0; row < n; ++row) {
-            if (row == r || !A[row][col]) continue;
+        for (int row = 0; row < n; ++row) if (row != r && A[row][col]) {
             Nimber64 f = A[row][col];
             for (int c = col; c < m; ++c) A[row][c] -= f * A[r][c];
             b[row] -= f * b[r];
@@ -90,9 +84,7 @@ inline std::optional<std::vector<Nimber64>> nimber_solve_linear(
         piv_col.push_back(col);
         ++r;
     }
-    for (int row = r; row < n; ++row) {
-        if (b[row]) return std::nullopt;
-    }
+    for (int row = r; row < n; ++row) if (b[row]) return std::nullopt;
     std::vector<Nimber64> x(m, Nimber64(0));
     for (int i = 0; i < r; ++i) x[piv_col[i]] = b[i];
     return x;
@@ -126,9 +118,7 @@ struct ComplementDAGSG {
             }
             while (total_cnt[global_mex] > 0) ++global_mex;
             int ans = global_mex;
-            for (int g : touched) {
-                if (g < ans && bad_cnt[g] >= total_cnt[g]) ans = g;
-            }
+            for (int g : touched) if (g < ans && bad_cnt[g] >= total_cnt[g]) ans = g;
             for (int g : touched) bad_cnt[g] = 0;
             sg[u] = ans;
             ++total_cnt[ans];
@@ -157,9 +147,7 @@ struct ComplementDAGSG {
         auto update = [&](int g, int pos) {
             int idx = sz + g;
             seg[idx] = pos;
-            for (idx >>= 1; idx >= 1; idx >>= 1) {
-                seg[idx] = std::min(seg[2 * idx], seg[2 * idx + 1]);
-            }
+            for (idx >>= 1; idx >= 1; idx >>= 1) seg[idx] = std::min(seg[2 * idx], seg[2 * idx + 1]);
         };
         auto query_mex = [&](int l) -> int {
             int idx = 1;
@@ -173,9 +161,7 @@ struct ComplementDAGSG {
         int xor_sum = 0;
         for (int r = 0; r < n; ++r) {
             update(sg[r], r);
-            for (auto [l, _idx] : by_r[r]) {
-                xor_sum ^= query_mex(l);
-            }
+            for (auto [l, _idx] : by_r[r]) xor_sum ^= query_mex(l);
         }
         return xor_sum != 0;
     }
@@ -209,9 +195,7 @@ inline DAGLayerMove dag_layer_xor_invariant(int n,
         int u = q.front();
         q.pop();
         order.push_back(u);
-        for (int v : adj[u]) {
-            if (--indeg[v] == 0) q.push(v);
-        }
+        for (int v : adj[u]) if (--indeg[v] == 0) q.push(v);
     }
     assert(static_cast<int>(order.size()) == n); // Must be a DAG
 
@@ -230,21 +214,17 @@ inline DAGLayerMove dag_layer_xor_invariant(int n,
     for (int u = 0; u < n; ++u) layer_xor[color[u]] ^= h[u];
 
     int top_c = -1;
-    for (int c = max_c; c >= 0; --c) {
-        if (layer_xor[c] != 0) {
-            top_c = c;
-            break;
-        }
+    for (int c = max_c; c >= 0; --c) if (layer_xor[c] != 0) {
+        top_c = c;
+        break;
     }
     if (top_c == -1) return {false, -1, h};
 
     std::vector<uint64_t> nxt = h;
     int chosen = -1;
-    for (int u = 0; u < n; ++u) {
-        if (color[u] == top_c && (h[u] ^ layer_xor[top_c]) < h[u]) {
-            chosen = u;
-            break;
-        }
+    for (int u = 0; u < n; ++u) if (color[u] == top_c && (h[u] ^ layer_xor[top_c]) < h[u]) {
+        chosen = u;
+        break;
     }
     assert(chosen != -1);
     nxt[chosen] = h[chosen] ^ layer_xor[top_c];
@@ -285,11 +265,9 @@ inline std::vector<int> tree_hackenbush_all_roots(
         int u = q.front();
         q.pop();
         order.push_back(u);
-        for (int v : adj[u]) {
-            if (parent[v] == -1) {
-                parent[v] = u;
-                q.push(v);
-            }
+        for (int v : adj[u]) if (parent[v] == -1) {
+            parent[v] = u;
+            q.push(v);
         }
     }
     assert(static_cast<int>(order.size()) == n);
@@ -304,8 +282,7 @@ inline std::vector<int> tree_hackenbush_all_roots(
     for (int i = 0; i < n; ++i) {
         int u = order[i];
         ans[u] = down[u] ^ up[u];
-        for (int v : adj[u]) {
-            if (v == parent[u]) continue;
+        for (int v : adj[u]) if (v != parent[u]) {
             int without_v = ans[u] ^ (down[v] + 1);
             up[v] = without_v + 1;
         }
@@ -368,9 +345,7 @@ inline bool boring_game_rectangle_xor(const std::vector<std::array<long long, 4>
     });
 
     std::vector<uint64_t> leaf_xor(ny, 0);
-    for (int i = 0; i < ny; ++i) {
-        leaf_xor[i] = pref_lowbit_xor(ys[i + 1] - 1) ^ pref_lowbit_xor(ys[i] - 1);
-    }
+    for (int i = 0; i < ny; ++i) leaf_xor[i] = pref_lowbit_xor(ys[i + 1] - 1) ^ pref_lowbit_xor(ys[i] - 1);
 
     struct Node {
         int cover = 0;
@@ -536,17 +511,14 @@ struct UlamLiarSearcher {
         for (uint64_t c : cnt) alive += c;
         if (alive == 2) {
             // Optimal 2-survivor split: isolate one survivor in YES regardless of tie
-            for (int b = K; b >= 0; --b) {
-                if (cnt[b] > 0) {
-                    y[b] = 1;
-                    break;
-                }
+            for (int b = K; b >= 0; --b) if (cnt[b] > 0) {
+                y[b] = 1;
+                break;
             }
             return y;
         }
         u128 yes_pot = 0, no_pot = 0;
-        for (int b = K; b >= 0; --b) {
-            if (cnt[b] == 0) continue;
+        for (int b = K; b >= 0; --b) if (cnt[b] != 0) {
             u128 w_keep = chip_weight(rem_queries - 1, b);
             u128 w_drop = chip_weight(rem_queries - 1, b - 1);
             // Put k items in YES (adds k*w_keep + (cnt-k)*w_drop to yes_pot; k*w_drop + (cnt-k)*w_keep to no_pot)
@@ -672,20 +644,18 @@ struct GeneralCopsAndRobbers {
                 int cid = s / n, r = s % n;
                 int c1 = (k == 1) ? cid : (cid / n);
                 int c2 = (k == 1) ? 0 : (cid % n);
-                for (int pc1 : adj[c1]) {
-                    if (k == 1) {
-                        int ps = encode(pc1, 0, r);
+                for (int pc1 : adj[c1]) if (k == 1) {
+                    int ps = encode(pc1, 0, r);
+                    if (dist_c[ps] == -1) {
+                        dist_c[ps] = d + 1;
+                        next_c.push_back(ps);
+                    }
+                } else {
+                    for (int pc2 : adj[c2]) {
+                        int ps = encode(pc1, pc2, r);
                         if (dist_c[ps] == -1) {
                             dist_c[ps] = d + 1;
                             next_c.push_back(ps);
-                        }
-                    } else {
-                        for (int pc2 : adj[c2]) {
-                            int ps = encode(pc1, pc2, r);
-                            if (dist_c[ps] == -1) {
-                                dist_c[ps] = d + 1;
-                                next_c.push_back(ps);
-                            }
                         }
                     }
                 }

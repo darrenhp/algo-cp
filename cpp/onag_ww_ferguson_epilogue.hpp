@@ -59,13 +59,11 @@ struct CompoundGameEngine {
                 int best_good = continued ? -1 : 1000000000;
                 int best_bad = continued ? 1000000000 : -1;
                 bool has_good = false;
-                for (int v : adj[u]) {
-                    if ((dp[v] & 1) == good_child_par) {
-                        has_good = true;
-                        best_good = continued ? std::max(best_good, dp[v]) : std::min(best_good, dp[v]);
-                    } else {
-                        best_bad = continued ? std::min(best_bad, dp[v]) : std::max(best_bad, dp[v]);
-                    }
+                for (int v : adj[u]) if ((dp[v] & 1) == good_child_par) {
+                    has_good = true;
+                    best_good = continued ? std::max(best_good, dp[v]) : std::min(best_good, dp[v]);
+                } else {
+                    best_bad = continued ? std::min(best_bad, dp[v]) : std::max(best_bad, dp[v]);
                 }
                 dp[u] = 1 + (has_good ? best_good : best_bad);
             }
@@ -196,11 +194,9 @@ struct FoxAndGeeseSolver {
         assert(board_n == 4 || board_n == 6);
         id_at.assign(N, std::vector<int>(N, -1));
         for (int r = 0; r < N; ++r) {
-            for (int c = 0; c < N; ++c) {
-                if ((r + c) % 2 == 1) {
-                    id_at[r][c] = static_cast<int>(sq.size());
-                    sq.push_back({r, c});
-                }
+            for (int c = 0; c < N; ++c) if ((r + c) % 2 == 1) {
+                id_at[r][c] = static_cast<int>(sq.size());
+                sq.push_back({r, c});
             }
         }
         int M = static_cast<int>(sq.size());
@@ -262,8 +258,7 @@ struct FoxAndGeeseSolver {
             const auto &tp = tuples[tid];
             if (turn_g) {
                 for (int i = 0; i < num_geese; ++i) {
-                    for (int nxt : goose_adj[tp[i]]) {
-                        if (nxt == f || occ(tp, nxt)) continue;
+                    for (int nxt : goose_adj[tp[i]]) if (nxt != f && !occ(tp, nxt)) {
                         std::array<int, 3> nt = tp;
                         nt[i] = nxt;
                         std::sort(nt.begin(), nt.begin() + num_geese);
@@ -272,8 +267,7 @@ struct FoxAndGeeseSolver {
                 }
                 return memo[key] = 0;
             } else {
-                for (int nf : fox_adj[f]) {
-                    if (occ(tp, nf)) continue;
+                for (int nf : fox_adj[f]) if (!occ(tp, nf)) {
                     if (self(self, tid, nf, 1) == 0) return memo[key] = 0;
                 }
                 return memo[key] = 1; // Fox trapped (no legal move -> Geese win!)
@@ -307,8 +301,7 @@ inline std::pair<int, int> magic_fifteen_eval(int p1_mask, int p2_mask, bool p1_
     int used = p1_mask | p2_mask;
     if (used == (1 << 9) - 1) return {0, -1};
     int best_val = p1_turn ? -2 : 2, best_d = -1;
-    for (int d = 0; d < 9; ++d) {
-        if (used & (1 << d)) continue;
+    for (int d = 0; d < 9; ++d) if (!(used & (1 << d))) {
         auto [sc, _] = magic_fifteen_eval(p1_turn ? (p1_mask | (1 << d)) : p1_mask,
                                           p1_turn ? p2_mask : (p2_mask | (1 << d)),
                                           !p1_turn);
@@ -356,11 +349,9 @@ inline bool lewthwaite_first_wins(int n, int hole_r, int hole_c) {
         auto dfs = [&](auto &self, int u) -> bool {
             if (vis[u] == timer) return false;
             vis[u] = timer;
-            for (int v : adj[u]) {
-                if (mt[v] == -1 || self(self, mt[v])) {
-                    mt[v] = u;
-                    return true;
-                }
+            for (int v : adj[u]) if (mt[v] == -1 || self(self, mt[v])) {
+                mt[v] = u;
+                return true;
             }
             return false;
         };
@@ -395,11 +386,9 @@ inline MatrixGameSolution latin_square_zero_sum_solve(const std::vector<std::vec
         for (int j = 0; j < n; ++j) col[j] = A[j][i];
         std::sort(row.begin(), row.end());
         std::sort(col.begin(), col.end());
-        for (int j = 0; j < n; ++j) {
-            if (std::abs(row[j] - base[j]) > 1e-9 || std::abs(col[j] - base[j]) > 1e-9) {
-                is_latin = false;
-                break;
-            }
+        for (int j = 0; j < n; ++j) if (std::abs(row[j] - base[j]) > 1e-9 || std::abs(col[j] - base[j]) > 1e-9) {
+            is_latin = false;
+            break;
         }
     }
     if (!is_latin) return solve_matrix_game_full(A);
@@ -478,8 +467,7 @@ inline std::tuple<double, double, double> ntu_lambda_transfer_solution(
         hull.push_back(p);
     }
     size_t low_sz = hull.size();
-    for (size_t i = pts.size(); i-- > 0;) {
-        if (i == pts.size() - 1) continue;
+    for (size_t i = pts.size(); i-- > 0;) if (i != pts.size() - 1) {
         while (hull.size() > low_sz && cross(hull[hull.size() - 2], hull.back(), pts[i]) <= 1e-11) hull.pop_back();
         hull.push_back(pts[i]);
     }
@@ -533,11 +521,9 @@ inline std::tuple<double, double, double> ntu_lambda_transfer_solution(
         }
         // Keep strictly Pareto upper-right suffix (strictly decreasing y and strictly increasing x)
         double max_y = -1e100;
-        for (size_t i = uh.size(); i-- > 0;) {
-            if (uh[i].second > max_y + 1e-11) {
-                pareto.push_back(uh[i]);
-                max_y = uh[i].second;
-            }
+        for (size_t i = uh.size(); i-- > 0;) if (uh[i].second > max_y + 1e-11) {
+            pareto.push_back(uh[i]);
+            max_y = uh[i].second;
         }
         std::reverse(pareto.begin(), pareto.end());
     }

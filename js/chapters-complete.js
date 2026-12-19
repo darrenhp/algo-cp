@@ -148,10 +148,8 @@ void SmithLoopySG::solve() {
         std::vector<int> rem_unassigned(n, 0);
         for (int u = 0; u < n; ++u) if (sg[u] == -1) {
             std::vector<bool> seen(m, false); int cnt = 0;
-            for (int v : adj[u]) {
-                if (sg[v] >= 0 && sg[v] < m && !seen[sg[v]]) { seen[sg[v]] = true; ++cnt; }
-                else if (sg[v] == -1) ++rem_unassigned[u];
-            }
+            for (int v : adj[u]) if (sg[v] >= 0 && sg[v] < m && !seen[sg[v]]) { seen[sg[v]] = true; ++cnt; }
+            else if (sg[v] == -1) ++rem_unassigned[u];
             if (cnt == m) has_all[u] = true;
         }
         std::queue<int> q;

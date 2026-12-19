@@ -11,9 +11,7 @@ std::vector<int> compute_take_break_sg(int max_n, TakeRule take_rule, SplitRule 
     std::vector<int> sg(max_n + 1, 0);
     std::vector<int> seen(max_n * 2 + 16, -1);
     for (int n = 1; n <= max_n; ++n) {
-        for (int nxt : take_rule(n)) {
-            if (sg[nxt] < static_cast<int>(seen.size())) seen[sg[nxt]] = n;
-        }
+        for (int nxt : take_rule(n)) if (sg[nxt] < static_cast<int>(seen.size())) seen[sg[nxt]] = n;
         for (auto [a, b] : split_rule(n)) {
             int x = sg[a] ^ sg[b];
             if (x < static_cast<int>(seen.size())) seen[x] = n;

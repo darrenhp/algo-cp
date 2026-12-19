@@ -63,8 +63,7 @@ int main() {
         std::vector<std::string> states = {"LR", ".RL", ".R", "RRL"};
         auto get_ops = [](const std::string &s) {
             std::vector<std::string> l, r;
-            for (int i = 0; i < (int)s.size(); ++i) {
-                if (s[i] == '.') continue;
+            for (int i = 0; i < (int)s.size(); ++i) if (s[i] != '.') {
                 std::string t = s;
                 char x = '.';
                 int p = i;
@@ -265,8 +264,7 @@ int main() {
 
         MisereQuotientSolver mq(8, [](int h) {
             std::vector<std::vector<int>> res;
-            for (int k : {1, 2}) {
-                if (h < k) continue;
+            for (int k : {1, 2}) if (h >= k) {
                 int rem = h - k;
                 if (rem == 0) res.push_back({});
                 else {
@@ -348,8 +346,7 @@ int main() {
         SequenceFormGame sf;
         std::vector<std::pair<double, int>> deals;
         for (int c1 = 0; c1 < 3; ++c1) {
-            for (int c2 = 0; c2 < 3; ++c2) {
-                if (c1 == c2) continue;
+            for (int c2 = 0; c2 < 3; ++c2) if (c1 != c2) {
                 double win = (c1 > c2 ? 1.0 : -1.0);
                 int t_cc = sf.add_terminal(win);
                 int t_cbc = sf.add_terminal(win * 2.0);

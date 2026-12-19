@@ -94,9 +94,7 @@ struct Nimber64 {
                 ull v10 = rec_mul(x >> shift, y & mask);
                 ull v11 = rec_mul(x >> shift, y >> shift);
                 return v00 ^ ((v01 ^ v10 ^ v11) << shift) ^ rec_mul(v11, 1ULL << (shift - 1));
-            } else if (x >> shift) {
-                return (rec_mul(x >> shift, y) << shift) ^ rec_mul(x & mask, y);
-            }
+            } else if (x >> shift) return (rec_mul(x >> shift, y) << shift) ^ rec_mul(x & mask, y);
         }
     }
 
@@ -104,16 +102,12 @@ struct Nimber64 {
         static const Tables tbl = []() {
             Tables t;
             for (int i = 0; i < 256; ++i) {
-                for (int j = 0; j < 256; ++j) {
-                    t.small_table[i][j] = static_cast<unsigned>(rec_mul(i, j));
-                }
+                for (int j = 0; j < 256; ++j) t.small_table[i][j] = static_cast<unsigned>(rec_mul(i, j));
             }
             for (int d = 0; d < 8; ++d) {
                 for (int e = 0; e < 8; ++e) {
                     ull p = rec_mul(1ULL << (8 * d), 1ULL << (8 * e));
-                    for (int i = 0; i < 256; ++i) {
-                        t.precalc[d][e][i] = rec_mul(p, i);
-                    }
+                    for (int i = 0; i < 256; ++i) t.precalc[d][e][i] = rec_mul(p, i);
                 }
             }
             return t;
@@ -130,8 +124,7 @@ struct Nimber64 {
                 Nimber64 z(1ULL << (i + 1));
                 ull val = (z * z + z).v;
                 ull way = 1ULL << (i + 1);
-                for (int b = 62; b >= 0; --b) {
-                    if (!((val >> b) & 1)) continue;
+                for (int b = 62; b >= 0; --b) if ((val >> b) & 1) {
                     if (basis_x[b]) {
                         val ^= basis_x[b];
                         way ^= basis_way[b];
@@ -144,19 +137,15 @@ struct Nimber64 {
             }
             // Eliminate upper bits so basis_x[b] has only bit b
             for (int b = 0; b < 63; ++b) {
-                for (int c = b + 1; c < 63; ++c) {
-                    if ((basis_x[c] >> b) & 1) {
-                        basis_x[c] ^= basis_x[b];
-                        basis_way[c] ^= basis_way[b];
-                    }
+                for (int c = b + 1; c < 63; ++c) if ((basis_x[c] >> b) & 1) {
+                    basis_x[c] ^= basis_x[b];
+                    basis_way[c] ^= basis_way[b];
                 }
             }
             for (int k = 0; k < 63; ++k) {
                 int t = k / 16, bit = k % 16;
                 ull w = basis_way[k];
-                for (int s = 0; s < (1 << bit); ++s) {
-                    res[t][s | (1 << bit)] = res[t][s] ^ w;
-                }
+                for (int s = 0; s < (1 << bit); ++s) res[t][s | (1 << bit)] = res[t][s] ^ w;
             }
             return res;
         }();

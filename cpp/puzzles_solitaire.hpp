@@ -38,8 +38,7 @@ struct ShannonSwitchingGame {
             auto find_tree_path = [&](int f, int a, int b, std::vector<int> &path_edges) -> bool {
                 path_edges.clear();
                 std::vector<std::vector<std::pair<int, int>>> adj(n);
-                for (int e = 0; e < m; ++e) {
-                    if (owner[e] != f) continue;
+                for (int e = 0; e < m; ++e) if (owner[e] == f) {
                     adj[E[e].first].push_back({E[e].second, e});
                     adj[E[e].second].push_back({E[e].first, e});
                 }
@@ -58,12 +57,10 @@ struct ShannonSwitchingGame {
                         }
                         return true;
                     }
-                    for (auto [v, e] : adj[u]) {
-                        if (pv[v] == -1) {
-                            pv[v] = u;
-                            pe[v] = e;
-                            q.push(v);
-                        }
+                    for (auto [v, e] : adj[u]) if (pv[v] == -1) {
+                        pv[v] = u;
+                        pe[v] = e;
+                        q.push(v);
                     }
                 }
                 return false;
@@ -77,21 +74,15 @@ struct ShannonSwitchingGame {
                 (void)commit; // caller sets owner for real edges
                 return true;
             }
-            if (!in2) {
-                return true;
-            }
+            if (!in2) return true;
 
             // BFS over edges already in F1 union F2 trying to swap into complementary forest.
             // parent[e] stores previous edge in swap chain (-2 for root cycle from probe).
             std::vector<int> parent(m, -1);
             std::vector<int> root_forest(m, 0);
             std::queue<int> q;
-            for (int e : path1) {
-                if (parent[e] == -1) { parent[e] = -2; root_forest[e] = 1; q.push(e); }
-            }
-            for (int e : path2) {
-                if (parent[e] == -1) { parent[e] = -2; root_forest[e] = 2; q.push(e); }
-            }
+            for (int e : path1) if (parent[e] == -1) { parent[e] = -2; root_forest[e] = 1; q.push(e); }
+            for (int e : path2) if (parent[e] == -1) { parent[e] = -2; root_forest[e] = 2; q.push(e); }
 
             int found_e = -1, target_f = 0;
             while (!q.empty() && found_e == -1) {
@@ -104,12 +95,10 @@ struct ShannonSwitchingGame {
                     target_f = other_f;
                     break;
                 }
-                for (int ne : cyc) {
-                    if (parent[ne] == -1) {
-                        parent[ne] = e;
-                        root_forest[ne] = root_forest[e];
-                        q.push(ne);
-                    }
+                for (int ne : cyc) if (parent[ne] == -1) {
+                    parent[ne] = e;
+                    root_forest[ne] = root_forest[e];
+                    q.push(ne);
                 }
             }
             if (found_e == -1) return false;
@@ -133,11 +122,9 @@ struct ShannonSwitchingGame {
                 std::vector<int> p(n);
                 std::iota(p.begin(), p.end(), 0);
                 auto find = [&](auto &self, int x) -> int { return p[x] == x ? x : p[x] = self(self, p[x]); };
-                for (int i = 0; i < e; ++i) {
-                    if (owner[i] == f) {
-                        int a = find(find, E[i].first), b = find(find, E[i].second);
-                        if (a != b) p[a] = b;
-                    }
+                for (int i = 0; i < e; ++i) if (owner[i] == f) {
+                    int a = find(find, E[i].first), b = find(find, E[i].second);
+                    if (a != b) p[a] = b;
                 }
                 return find(find, E[e].first) != find(find, E[e].second);
             };
@@ -183,9 +170,7 @@ struct PegSolitaireSolver {
             for (int d = 0; d < 4; ++d) {
                 auto it1 = id.find({r + dr[d], c + dc[d]});
                 auto it2 = id.find({r + 2 * dr[d], c + 2 * dc[d]});
-                if (it1 != id.end() && it2 != id.end()) {
-                    jumps.push_back({i, it1->second, it2->second});
-                }
+                if (it1 != id.end() && it2 != id.end()) jumps.push_back({i, it1->second, it2->second});
             }
         }
     }
@@ -193,9 +178,7 @@ struct PegSolitaireSolver {
     // Checks if a Pagoda weight vector p satisfies the monotonicity condition p[a] + p[b] >= p[c] for all jumps,
     // and whether init_mask -> target_mask is ruled out (sum_init < sum_target => Impossible!).
     bool pagoda_allows(const std::vector<double> &p, uint64_t init_mask, uint64_t target_mask) const {
-        for (const auto &jp : jumps) {
-            if (p[jp.a] + p[jp.b] + 1e-12 < p[jp.c]) return false;
-        }
+        for (const auto &jp : jumps) if (p[jp.a] + p[jp.b] + 1e-12 < p[jp.c]) return false;
         double s_init = 0.0, s_tgt = 0.0;
         for (int i = 0; i < n_cells; ++i) {
             if ((init_mask >> i) & 1ULL) s_init += p[i];
@@ -216,44 +199,42 @@ struct PegSolitaireSolver {
 
         uint64_t meet = 0;
         bool found = false;
-        while (!qf.empty() && !qb.empty() && !found) {
-            if (qf.size() <= qb.size()) {
-                size_t sz = qf.size();
-                while (sz--) {
-                    uint64_t m = qf.front();
-                    qf.pop();
-                    for (int idx = 0; idx < static_cast<int>(jumps.size()); ++idx) {
-                        const auto &jp = jumps[idx];
-                        if (((m >> jp.a) & 1ULL) && ((m >> jp.b) & 1ULL) && !((m >> jp.c) & 1ULL)) {
-                            uint64_t nm = m ^ (1ULL << jp.a) ^ (1ULL << jp.b) ^ (1ULL << jp.c);
-                            if (!par_f.count(nm)) {
-                                par_f[nm] = {m, idx};
-                                qf.push(nm);
-                                if (par_b.count(nm)) { meet = nm; found = true; break; }
-                            }
+        while (!qf.empty() && !qb.empty() && !found) if (qf.size() <= qb.size()) {
+            size_t sz = qf.size();
+            while (sz--) {
+                uint64_t m = qf.front();
+                qf.pop();
+                for (int idx = 0; idx < static_cast<int>(jumps.size()); ++idx) {
+                    const auto &jp = jumps[idx];
+                    if (((m >> jp.a) & 1ULL) && ((m >> jp.b) & 1ULL) && !((m >> jp.c) & 1ULL)) {
+                        uint64_t nm = m ^ (1ULL << jp.a) ^ (1ULL << jp.b) ^ (1ULL << jp.c);
+                        if (!par_f.count(nm)) {
+                            par_f[nm] = {m, idx};
+                            qf.push(nm);
+                            if (par_b.count(nm)) { meet = nm; found = true; break; }
                         }
                     }
-                    if (found) break;
                 }
-            } else {
-                size_t sz = qb.size();
-                while (sz--) {
-                    uint64_t m = qb.front();
-                    qb.pop();
-                    for (int idx = 0; idx < static_cast<int>(jumps.size()); ++idx) {
-                        const auto &jp = jumps[idx];
-                        // Reverse jump: a & b were 1, c was 0 => now a=0, b=0, c=1
-                        if (!((m >> jp.a) & 1ULL) && !((m >> jp.b) & 1ULL) && ((m >> jp.c) & 1ULL)) {
-                            uint64_t pm = m ^ (1ULL << jp.a) ^ (1ULL << jp.b) ^ (1ULL << jp.c);
-                            if (!par_b.count(pm)) {
-                                par_b[pm] = {m, idx};
-                                qb.push(pm);
-                                if (par_f.count(pm)) { meet = pm; found = true; break; }
-                            }
+                if (found) break;
+            }
+        } else {
+            size_t sz = qb.size();
+            while (sz--) {
+                uint64_t m = qb.front();
+                qb.pop();
+                for (int idx = 0; idx < static_cast<int>(jumps.size()); ++idx) {
+                    const auto &jp = jumps[idx];
+                    // Reverse jump: a & b were 1, c was 0 => now a=0, b=0, c=1
+                    if (!((m >> jp.a) & 1ULL) && !((m >> jp.b) & 1ULL) && ((m >> jp.c) & 1ULL)) {
+                        uint64_t pm = m ^ (1ULL << jp.a) ^ (1ULL << jp.b) ^ (1ULL << jp.c);
+                        if (!par_b.count(pm)) {
+                            par_b[pm] = {m, idx};
+                            qb.push(pm);
+                            if (par_f.count(pm)) { meet = pm; found = true; break; }
                         }
                     }
-                    if (found) break;
                 }
+                if (found) break;
             }
         }
         if (!found) return {};
@@ -397,9 +378,7 @@ struct GameOfLifeGrid {
         seen[grid] = 0;
         for (int t = 1; t <= max_steps; ++t) {
             step();
-            if (auto it = seen.find(grid); it != seen.end()) {
-                return {it->second, t - it->second};
-            }
+            if (auto it = seen.find(grid); it != seen.end()) return {it->second, t - it->second};
             seen[grid] = t;
         }
         return {-1, 0};
@@ -420,8 +399,8 @@ struct ChompRectSolver {
         if (auto it = memo.find(heights); it != memo.end()) return it->second;
 
         for (int i = 0; i < rows; ++i) {
-            for (int len = 0; len < heights[i]; ++len) {
-                if (i == 0 && len == 0) continue; // Poisoned corner (0, 0) loses immediately
+            for (int len = 0; len < heights[i]; ++len) if (i != 0 || len != 0) {
+// Poisoned corner (0, 0) loses immediately
                 std::vector<int> nxt = heights;
                 for (int j = i; j < rows; ++j) nxt[j] = std::min(nxt[j], len);
                 if (!first_wins(nxt)) return memo[heights] = true;
@@ -435,8 +414,7 @@ struct ChompRectSolver {
         std::vector<int> full(rows, cols);
         std::vector<std::pair<int, int>> ans;
         for (int i = 0; i < rows; ++i) {
-            for (int len = 0; len < cols; ++len) {
-                if (i == 0 && len == 0) continue;
+            for (int len = 0; len < cols; ++len) if (i != 0 || len != 0) {
                 std::vector<int> nxt = full;
                 for (int j = i; j < rows; ++j) nxt[j] = len;
                 if (!first_wins(nxt)) ans.push_back({i, len});

@@ -99,9 +99,7 @@ struct PLBoundary {
     PLBoundary add_linear(Rational dslope) const {
         PLBoundary res;
         res.seg.reserve(seg.size());
-        for (const auto &p : seg) {
-            res.seg.push_back({p.t, p.val + dslope * p.t, p.slope + dslope});
-        }
+        for (const auto &p : seg) res.seg.push_back({p.t, p.val + dslope * p.t, p.slope + dslope});
         return res;
     }
 
@@ -132,9 +130,7 @@ struct PLBoundary {
                 Rational dt = (vb - va) / (sa - sb);
                 if (dt > Rational(0)) {
                     Rational tx = t0 + dt;
-                    if (k + 1 == static_cast<int>(ts.size()) || tx < ts[k + 1]) {
-                        events.push_back(tx);
-                    }
+                    if (k + 1 == static_cast<int>(ts.size()) || tx < ts[k + 1]) events.push_back(tx);
                 }
             }
         }
@@ -270,12 +266,8 @@ public:
         if (g == h) return true;
         auto key = std::make_pair(g, h);
         if (auto it = leq_cache.find(key); it != leq_cache.end()) return it->second;
-        for (int gl : nodes[g].L) {
-            if (leq(h, gl)) return leq_cache[key] = false;
-        }
-        for (int hr : nodes[h].R) {
-            if (leq(hr, g)) return leq_cache[key] = false;
-        }
+        for (int gl : nodes[g].L) if (leq(h, gl)) return leq_cache[key] = false;
+        for (int hr : nodes[h].R) if (leq(hr, g)) return leq_cache[key] = false;
         return leq_cache[key] = true;
     }
 
@@ -324,8 +316,7 @@ public:
         std::vector<int> res;
         for (int a : opts) {
             bool dominated = false;
-            for (int b : opts) {
-                if (a == b) continue;
+            for (int b : opts) if (a != b) {
                 bool cmp = keep_max ? leq(a, b) : leq(b, a);
                 if (cmp) {
                     if (!equiv(a, b) || b < a) {
@@ -354,11 +345,9 @@ public:
             std::vector<int> next_L;
             for (int gl : L) {
                 int rev = -1;
-                for (int glr : nodes[gl].R) {
-                    if (leq(glr, cur)) {
-                        rev = glr;
-                        break;
-                    }
+                for (int glr : nodes[gl].R) if (leq(glr, cur)) {
+                    rev = glr;
+                    break;
                 }
                 if (rev != -1) {
                     changed = true;
@@ -371,11 +360,9 @@ public:
             std::vector<int> next_R;
             for (int gr : R) {
                 int rev = -1;
-                for (int grl : nodes[gr].L) {
-                    if (leq(cur, grl)) {
-                        rev = grl;
-                        break;
-                    }
+                for (int grl : nodes[gr].L) if (leq(cur, grl)) {
+                    rev = grl;
+                    break;
                 }
                 if (rev != -1) {
                     changed = true;
@@ -523,9 +510,7 @@ public:
 
         auto cap_at_freeze = [&](const PLBoundary &F) {
             PLBoundary out;
-            for (const auto &p : F.seg) {
-                if (p.t < t_freeze) out.seg.push_back(p);
-            }
+            for (const auto &p : F.seg) if (p.t < t_freeze) out.seg.push_back(p);
             out.seg.push_back({t_freeze, mean_val, Rational(0)});
             return out;
         };
@@ -596,8 +581,7 @@ public:
 
         int best_comp = -1;
         Rational best_w(-1);
-        for (int i = 0; i < m; ++i) {
-            if (ths[i].temperature < Rational(0)) continue;
+        for (int i = 0; i < m; ++i) if (!(ths[i].temperature < Rational(0))) {
             Rational w = ths[i].left_wall.eval(ambient_t) - ths[i].right_wall.eval(ambient_t);
             if (w > best_w) {
                 best_w = w;
@@ -656,9 +640,7 @@ public:
             for (long long n = hi; n >= lo; --n) {
                 int ng = integer(n);
                 bool ge_all = true;
-                for (int d : d_plus_2) {
-                    if (!geq(ng, d)) { ge_all = false; break; }
-                }
+                for (int d : d_plus_2) if (!geq(ng, d)) { ge_all = false; break; }
                 if (!ge_all) return ng;
             }
         } else if (lt(g, far_star)) {
@@ -667,9 +649,7 @@ public:
             for (long long n = lo; n <= hi; ++n) {
                 int ng = integer(n);
                 bool le_all = true;
-                for (int a : a_minus_2) {
-                    if (!leq(ng, a)) { le_all = false; break; }
-                }
+                for (int a : a_minus_2) if (!leq(ng, a)) { le_all = false; break; }
                 if (!le_all) return ng;
             }
         }
@@ -713,23 +693,21 @@ public:
         auto solve = [&](auto &self, const std::string &s) -> int {
             if (auto it = memo.find(s); it != memo.end()) return it->second;
             std::vector<int> L, R;
-            for (int i = 0; i < n; ++i) {
-                if (s[i] == 'T') {
-                    if (i + 1 < n && s[i + 1] == '.') {
-                        std::string t = s; std::swap(t[i], t[i + 1]);
-                        L.push_back(self(self, t));
-                    } else if (i + 2 < n && s[i + 1] == 'F' && s[i + 2] == '.') {
-                        std::string t = s; std::swap(t[i], t[i + 2]);
-                        L.push_back(self(self, t));
-                    }
-                } else if (s[i] == 'F') {
-                    if (i - 1 >= 0 && s[i - 1] == '.') {
-                        std::string t = s; std::swap(t[i], t[i - 1]);
-                        R.push_back(self(self, t));
-                    } else if (i - 2 >= 0 && s[i - 1] == 'T' && s[i - 2] == '.') {
-                        std::string t = s; std::swap(t[i], t[i - 2]);
-                        R.push_back(self(self, t));
-                    }
+            for (int i = 0; i < n; ++i) if (s[i] == 'T') {
+                if (i + 1 < n && s[i + 1] == '.') {
+                    std::string t = s; std::swap(t[i], t[i + 1]);
+                    L.push_back(self(self, t));
+                } else if (i + 2 < n && s[i + 1] == 'F' && s[i + 2] == '.') {
+                    std::string t = s; std::swap(t[i], t[i + 2]);
+                    L.push_back(self(self, t));
+                }
+            } else if (s[i] == 'F') {
+                if (i - 1 >= 0 && s[i - 1] == '.') {
+                    std::string t = s; std::swap(t[i], t[i - 1]);
+                    R.push_back(self(self, t));
+                } else if (i - 2 >= 0 && s[i - 1] == 'T' && s[i - 2] == '.') {
+                    std::string t = s; std::swap(t[i], t[i - 2]);
+                    R.push_back(self(self, t));
                 }
             }
             return memo[s] = make_canonical(std::move(L), std::move(R));

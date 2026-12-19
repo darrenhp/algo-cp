@@ -48,11 +48,9 @@ inline std::pair<int, int> detect_sg_period(const std::vector<int> &seq) {
     int check_len = std::max(8, n / 4);
     for (int period = 1; period <= n / 2; ++period) {
         bool ok = true;
-        for (int i = n - 1; i >= n - check_len - period && i - period >= 0; --i) {
-            if (seq[i] != seq[i - period]) {
-                ok = false;
-                break;
-            }
+        for (int i = n - 1; i >= n - check_len - period && i - period >= 0; --i) if (seq[i] != seq[i - period]) {
+            ok = false;
+            break;
         }
         if (ok) {
             int mu = n - period;

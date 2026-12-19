@@ -119,15 +119,11 @@ inline int cf2006a_tree_game(int n, const std::vector<std::pair<int, int>> &edge
         ++deg[v];
     }
     int c0 = 0, c1 = 0, cq = 0, int_q = 0;
-    for (int u = 1; u < n; ++u) {
-        if (deg[u] == 1) {
-            if (s[u] == '0') ++c0;
-            else if (s[u] == '1') ++c1;
-            else ++cq;
-        } else if (s[u] == '?') {
-            ++int_q;
-        }
-    }
+    for (int u = 1; u < n; ++u) if (deg[u] == 1) {
+        if (s[u] == '0') ++c0;
+        else if (s[u] == '1') ++c1;
+        else ++cq;
+    } else if (s[u] == '?') ++int_q;
     if (s[0] == '0') return c1 + (cq + 1) / 2;
     if (s[0] == '1') return c0 + (cq + 1) / 2;
     if (c0 != c1) return std::max(c0, c1) + cq / 2;
@@ -236,10 +232,8 @@ inline uint64_t agc043c_giant_graph(int n,
     auto s1 = compute_sums(e1), s2 = compute_sums(e2), s3 = compute_sums(e3);
     int mx = static_cast<int>(std::max({s1.size(), s2.size(), s3.size()}));
     uint64_t ans = 0;
-    for (size_t g1 = 0; g1 < s1.size(); ++g1) {
-        if (!s1[g1]) continue;
-        for (size_t g2 = 0; g2 < s2.size(); ++g2) {
-            if (!s2[g2]) continue;
+    for (size_t g1 = 0; g1 < s1.size(); ++g1) if (s1[g1]) {
+        for (size_t g2 = 0; g2 < s2.size(); ++g2) if (s2[g2]) {
             size_t g3 = g1 ^ g2;
             if (static_cast<int>(g3) < mx && g3 < s3.size() && s3[g3]) {
                 ans = (ans + s1[g1] * s2[g2] % MOD * s3[g3]) % MOD;
@@ -271,13 +265,11 @@ inline bool arc087e_prefix_free_game(const std::vector<std::string> &strings, ui
     uint64_t xr = 0;
     auto dfs = [&](auto &self, int u, uint64_t depth) -> void {
         if (trie[u].end) return;
-        for (int b = 0; b < 2; ++b) {
-            if (trie[u].ch[b] == -1) {
-                uint64_t h = L - depth;
-                xr ^= (h & (~h + 1ULL));
-            } else {
-                self(self, trie[u].ch[b], depth + 1);
-            }
+        for (int b = 0; b < 2; ++b) if (trie[u].ch[b] == -1) {
+            uint64_t h = L - depth;
+            xr ^= (h & (~h + 1ULL));
+        } else {
+            self(self, trie[u].ch[b], depth + 1);
         }
     };
     dfs(dfs, 0, 0);
@@ -307,8 +299,7 @@ inline int abc201d_momotetsu(const std::vector<std::string> &grid) {
     std::vector<std::vector<int>> dp(H, std::vector<int>(W, 0));
     auto cell = [&](int r, int c) { return grid[r][c] == '+' ? 1 : -1; };
     for (int r = H - 1; r >= 0; --r) {
-        for (int c = W - 1; c >= 0; --c) {
-            if (r == H - 1 && c == W - 1) continue;
+        for (int c = W - 1; c >= 0; --c) if (r != H - 1 || c != W - 1) {
             bool taka = ((r + c) % 2 == 0);
             int best = taka ? -1000000000 : 1000000000;
             if (r + 1 < H) {
@@ -340,9 +331,7 @@ inline std::tuple<bool, int, int> abc278g_solve(int N, int L, int R) {
         while (seen[sg[n]]) ++sg[n];
     }
     if (sg[N] == 0) return {false, -1, -1};
-    for (int i = 0; i <= N - L; ++i) {
-        if ((sg[i] ^ sg[N - L - i]) == 0) return {true, i, L};
-    }
+    for (int i = 0; i <= N - L; ++i) if ((sg[i] ^ sg[N - L - i]) == 0) return {true, i, L};
     return {false, -1, -1};
 }
 
@@ -355,9 +344,7 @@ inline long long luogu_p1430_seq_dp(const std::vector<long long> &a) {
     std::vector<std::vector<long long>> dp(n, std::vector<long long>(n, 0));
     std::vector<std::vector<long long>> mn_l(n, std::vector<long long>(n, 0));
     std::vector<std::vector<long long>> mn_r(n, std::vector<long long>(n, 0));
-    for (int i = 0; i < n; ++i) {
-        dp[i][i] = mn_l[i][i] = mn_r[i][i] = a[i];
-    }
+    for (int i = 0; i < n; ++i) dp[i][i] = mn_l[i][i] = mn_r[i][i] = a[i];
     for (int len = 2; len <= n; ++len) {
         for (int l = 0; l + len - 1 < n; ++l) {
             int r = l + len - 1;
@@ -380,14 +367,12 @@ inline bool luogu_p2575_first_wins(const std::vector<std::vector<int>> &rows_0_i
         for (int c : toks) has[c] = 1;
         // Traverse from right (width-1 down to 0): gaps of '0' increment staircase parity!
         int step_idx = 0, run = 0;
-        for (int c = width - 1; c >= 0; --c) {
-            if (has[c] == 0) {
-                if (run > 0 && (step_idx % 2 == 1)) xr ^= run;
-                run = 0;
-                ++step_idx;
-            } else {
-                ++run;
-            }
+        for (int c = width - 1; c >= 0; --c) if (has[c] == 0) {
+            if (run > 0 && (step_idx % 2 == 1)) xr ^= run;
+            run = 0;
+            ++step_idx;
+        } else {
+            ++run;
         }
         if (run > 0 && (step_idx % 2 == 1)) xr ^= run;
     }
@@ -443,12 +428,10 @@ inline std::pair<int, std::vector<int>> luogu_p4096_tree_game_dp(
         int u = q.front();
         q.pop();
         order.push_back(u);
-        for (int v : adj[u]) {
-            if (parent[v] == -1) {
-                parent[v] = u;
-                depth[v] = depth[u] + 1;
-                q.push(v);
-            }
+        for (int v : adj[u]) if (parent[v] == -1) {
+            parent[v] = u;
+            depth[v] = depth[u] + 1;
+            q.push(v);
         }
     }
     std::vector<std::vector<int>> ch(n);
@@ -471,8 +454,7 @@ inline std::pair<int, std::vector<int>> luogu_p4096_tree_game_dp(
     }
     std::vector<int> crit(n, 0), leaves;
     crit[0] = 1;
-    for (int u : order) {
-        if (!crit[u]) continue;
+    for (int u : order) if (crit[u]) {
         if (ch[u].empty()) {
             leaves.push_back(u);
         } else if (depth[u] % 2 == 0) {
@@ -521,9 +503,7 @@ inline bool poj1704_georgia_bob(std::vector<long long> pos) {
     std::sort(pos.begin(), pos.end());
     if (pos.size() % 2 == 1) pos.insert(pos.begin(), 0);
     long long xr = 0;
-    for (size_t i = 0; i < pos.size(); i += 2) {
-        xr ^= (pos[i + 1] - pos[i] - 1);
-    }
+    for (size_t i = 0; i < pos.size(); i += 2) xr ^= (pos[i + 1] - pos[i] - 1);
     return xr != 0;
 }
 

@@ -36,12 +36,9 @@ inline DominanceResult reduce_dominated_zero_sum(const std::vector<std::vector<d
         // Row i weakly/strictly dominated by row k if A[i][j] <= A[k][j] for all active j
         for (int i = 0; i < static_cast<int>(rows.size()); ++i) {
             bool dom = false;
-            for (int k = 0; k < static_cast<int>(rows.size()); ++k) {
-                if (i == k) continue;
+            for (int k = 0; k < static_cast<int>(rows.size()); ++k) if (i != k) {
                 bool le = true;
-                for (int c : cols) {
-                    if (A[rows[i]][c] > A[rows[k]][c] + EPS) { le = false; break; }
-                }
+                for (int c : cols) if (A[rows[i]][c] > A[rows[k]][c] + EPS) { le = false; break; }
                 if (le && rows[i] != rows[k]) {
                     bool strict_lt = false;
                     for (int c : cols) if (A[rows[i]][c] + EPS < A[rows[k]][c]) strict_lt = true;
@@ -54,12 +51,9 @@ inline DominanceResult reduce_dominated_zero_sum(const std::vector<std::vector<d
         // Col j dominated by col k if A[r][j] >= A[r][k] for all active r (Col minimizes A)
         for (int j = 0; j < static_cast<int>(cols.size()); ++j) {
             bool dom = false;
-            for (int k = 0; k < static_cast<int>(cols.size()); ++k) {
-                if (j == k) continue;
+            for (int k = 0; k < static_cast<int>(cols.size()); ++k) if (j != k) {
                 bool ge = true;
-                for (int r : rows) {
-                    if (A[r][cols[j]] + EPS < A[r][cols[k]]) { ge = false; break; }
-                }
+                for (int r : rows) if (A[r][cols[j]] + EPS < A[r][cols[k]]) { ge = false; break; }
                 if (ge) {
                     bool strict_gt = false;
                     for (int r : rows) if (A[r][cols[j]] > A[r][cols[k]] + EPS) strict_gt = true;
@@ -86,17 +80,15 @@ inline MatrixGameSolution solve_matrix_game_full(const std::vector<std::vector<d
     // Quick saddle point check on original matrix
     for (int i = 0; i < orig_m; ++i) {
         double rmin = *std::min_element(A_in[i].begin(), A_in[i].end());
-        for (int j = 0; j < orig_n; ++j) {
-            if (std::abs(A_in[i][j] - rmin) < 1e-11) {
-                double cmax = A_in[0][j];
-                for (int k = 0; k < orig_m; ++k) cmax = std::max(cmax, A_in[k][j]);
-                if (std::abs(cmax - rmin) < 1e-11) {
-                    MatrixGameSolution sol;
-                    sol.value = rmin;
-                    sol.p.assign(orig_m, 0.0); sol.p[i] = 1.0;
-                    sol.q.assign(orig_n, 0.0); sol.q[j] = 1.0;
-                    return sol;
-                }
+        for (int j = 0; j < orig_n; ++j) if (std::abs(A_in[i][j] - rmin) < 1e-11) {
+            double cmax = A_in[0][j];
+            for (int k = 0; k < orig_m; ++k) cmax = std::max(cmax, A_in[k][j]);
+            if (std::abs(cmax - rmin) < 1e-11) {
+                MatrixGameSolution sol;
+                sol.value = rmin;
+                sol.p.assign(orig_m, 0.0); sol.p[i] = 1.0;
+                sol.q.assign(orig_n, 0.0); sol.q[j] = 1.0;
+                return sol;
             }
         }
     }
@@ -135,31 +127,21 @@ inline MatrixGameSolution solve_matrix_game_full(const std::vector<std::vector<d
         if (col == -1) break;
         int row = -1;
         double best_ratio = std::numeric_limits<double>::infinity();
-        for (int i = 0; i < m; ++i) {
-            if (tab[i][col] > EPS) {
-                double r = tab[i][n] / tab[i][col];
-                if (r < best_ratio - 1e-12 || (std::abs(r - best_ratio) < 1e-12 && row_var[i] < row_var[row])) {
-                    best_ratio = r;
-                    row = i;
-                }
+        for (int i = 0; i < m; ++i) if (tab[i][col] > EPS) {
+            double r = tab[i][n] / tab[i][col];
+            if (r < best_ratio - 1e-12 || (std::abs(r - best_ratio) < 1e-12 && row_var[i] < row_var[row])) {
+                best_ratio = r;
+                row = i;
             }
         }
         if (row == -1) break;
 
         double piv = tab[row][col];
-        for (int i = 0; i <= m; ++i) {
-            if (i == row) continue;
-            for (int j = 0; j <= n; ++j) {
-                if (j == col) continue;
-                tab[i][j] -= tab[i][col] * tab[row][j] / piv;
-            }
+        for (int i = 0; i <= m; ++i) if (i != row) {
+            for (int j = 0; j <= n; ++j) if (j != col) tab[i][j] -= tab[i][col] * tab[row][j] / piv;
         }
-        for (int j = 0; j <= n; ++j) {
-            if (j != col) tab[row][j] /= piv;
-        }
-        for (int i = 0; i <= m; ++i) {
-            if (i != row) tab[i][col] = -tab[i][col] / piv;
-        }
+        for (int j = 0; j <= n; ++j) if (j != col) tab[row][j] /= piv;
+        for (int i = 0; i <= m; ++i) if (i != row) tab[i][col] = -tab[i][col] / piv;
         tab[row][col] = 1.0 / piv;
         std::swap(row_var[row], col_var[col]);
     }
@@ -240,11 +222,9 @@ inline MatrixGameSolution solve_2xn_envelope(const std::vector<double> &r0,
         sol.q[j1] = q1;
         sol.q[j2] = 1.0 - q1;
     } else {
-        for (int j = 0; j < n; ++j) {
-            if (std::abs(p_opt * r0[j] + (1.0 - p_opt) * r1[j] - val) < 1e-7) {
-                sol.q[j] = 1.0;
-                break;
-            }
+        for (int j = 0; j < n; ++j) if (std::abs(p_opt * r0[j] + (1.0 - p_opt) * r1[j] - val) < 1e-7) {
+            sol.q[j] = 1.0;
+            break;
         }
     }
     return sol;
@@ -318,9 +298,7 @@ struct ShapleyStochasticGame {
                 for (int i = 0; i < st.m; ++i) {
                     for (int j = 0; j < st.n; ++j) {
                         double val = st.reward[i][j];
-                        for (int nxt = 0; nxt < n_states; ++nxt) {
-                            val += st.trans[i][j][nxt] * v[nxt];
-                        }
+                        for (int nxt = 0; nxt < n_states; ++nxt) val += st.trans[i][j][nxt] * v[nxt];
                         mat[i][j] = val;
                     }
                 }

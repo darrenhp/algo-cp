@@ -103,9 +103,7 @@ struct XorTrieSG {
         int l = pool[u].lazy;
         if (!l) return;
         if ((l >> bit) & 1) std::swap(pool[u].ch[0], pool[u].ch[1]);
-        for (int c : pool[u].ch) {
-            if (c != -1) pool[c].lazy ^= l;
-        }
+        for (int c : pool[u].ch) if (c != -1) pool[c].lazy ^= l;
         pool[u].lazy = 0;
     }
 
@@ -202,22 +200,18 @@ inline long long solve_deque_peaks_diff(const std::vector<long long> &a) {
 
     std::vector<long long> cur;
     bool left_open = false;
-    for (int i = 0; i < n; ++i) {
-        if (a[i] == 0) {
-            if (!cur.empty()) flush_segment(cur, left_open, true);
-            cur.clear();
-            left_open = true;
-        } else {
-            cur.push_back(a[i]);
-        }
+    for (int i = 0; i < n; ++i) if (a[i] == 0) {
+        if (!cur.empty()) flush_segment(cur, left_open, true);
+        cur.clear();
+        left_open = true;
+    } else {
+        cur.push_back(a[i]);
     }
     if (!cur.empty()) flush_segment(cur, left_open, false);
 
     std::sort(free_vals.rbegin(), free_vals.rend());
     long long ans = 0;
-    for (size_t i = 0; i < free_vals.size(); ++i) {
-        ans += (i % 2 == 0) ? free_vals[i] : -free_vals[i];
-    }
+    for (size_t i = 0; i < free_vals.size(); ++i) ans += (i % 2 == 0) ? free_vals[i] : -free_vals[i];
     if (free_vals.size() % 2 == 0) ans -= end_penalty;
     else ans += end_penalty;
     return ans;
@@ -259,20 +253,16 @@ inline bool xor_basis_zero_wins(const std::vector<unsigned long long> &a, const 
     int n = static_cast<int>(a.size());
     std::vector<unsigned long long> basis(63, 0);
     auto in_span = [&](unsigned long long x) {
-        for (int b = 62; b >= 0; --b) {
-            if ((x >> b) & 1ULL) {
-                if (!basis[b]) return false;
-                x ^= basis[b];
-            }
+        for (int b = 62; b >= 0; --b) if ((x >> b) & 1ULL) {
+            if (!basis[b]) return false;
+            x ^= basis[b];
         }
         return true;
     };
     auto insert = [&](unsigned long long x) {
-        for (int b = 62; b >= 0; --b) {
-            if ((x >> b) & 1ULL) {
-                if (!basis[b]) { basis[b] = x; return; }
-                x ^= basis[b];
-            }
+        for (int b = 62; b >= 0; --b) if ((x >> b) & 1ULL) {
+            if (!basis[b]) { basis[b] = x; return; }
+            x ^= basis[b];
         }
     };
     for (int i = n - 1; i >= 0; --i) {
@@ -329,10 +319,7 @@ inline bool tree_has_perfect_matching(const std::vector<std::vector<int>> &adj) 
     bool ok = true;
     auto dfs = [&](auto &self, int u, int p) -> int {
         int unmatched_children = 0;
-        for (int v : adj[u]) {
-            if (v == p) continue;
-            unmatched_children += self(self, v, u);
-        }
+        for (int v : adj[u]) if (v != p) unmatched_children += self(self, v, u);
         if (unmatched_children > 1) ok = false;
         return unmatched_children == 0 ? 1 : 0; // Need parent match if 0 children matched with u
     };
@@ -351,12 +338,9 @@ inline int mousetrap_min_ops(const std::vector<std::vector<int>> &adj, int trap,
 
     auto dfs = [&](auto &self, int u, int p) -> void {
         parent[u] = p;
-        if (u != trap) {
-            up[u] = up[p] + deg[u] - 2 + (u == mouse ? 1 : 0);
-        }
+        if (u != trap) up[u] = up[p] + deg[u] - 2 + (u == mouse ? 1 : 0);
         int mx = 0, smx = 0;
-        for (int v : adj[u]) {
-            if (v == p) continue;
+        for (int v : adj[u]) if (v != p) {
             self(self, v, u);
             if (f[v] > mx) { smx = mx; mx = f[v]; }
             else if (f[v] > smx) smx = f[v];
@@ -371,8 +355,7 @@ inline int mousetrap_min_ops(const std::vector<std::vector<int>> &adj, int trap,
         int left = 1;
         for (int cur = mouse; cur != trap; cur = parent[cur], ++left) {
             int dlt = 0;
-            for (int v : adj[cur]) {
-                if (v == parent[cur] || on_spine[v]) continue;
+            for (int v : adj[cur]) if (v != parent[cur] && !on_spine[v]) {
                 if (up[cur] + f[v] > limit) {
                     if (left == 0) return false;
                     ++dlt;
@@ -454,8 +437,7 @@ inline long long count_moore_nim_p_states(int total_cap, int m, int k) {
         int bit_val = 1 << b;
         if (bit_val > total_cap) break;
         std::vector<long long> ndp(total_cap + 1, 0);
-        for (int s = 0; s <= total_cap; ++s) {
-            if (!dp[s]) continue;
+        for (int s = 0; s <= total_cap; ++s) if (dp[s]) {
             for (int c = 0; c <= m && s + c * bit_val <= total_cap; c += (k + 1)) {
                 ndp[s + c * bit_val] = (ndp[s + c * bit_val] + dp[s] * comb[m][c]) % MOD;
             }

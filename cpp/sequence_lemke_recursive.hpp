@@ -30,8 +30,7 @@ inline std::pair<bool, std::vector<double>> solve_square_linear(
         double inv = 1.0 / M[col][col];
         for (int j = col; j < n; ++j) M[col][j] *= inv;
         b[col] *= inv;
-        for (int row = 0; row < n; ++row) {
-            if (row == col || std::abs(M[row][col]) <= 1e-15) continue;
+        for (int row = 0; row < n; ++row) if (row != col && std::abs(M[row][col]) > 1e-15) {
             double f = M[row][col];
             for (int j = col; j < n; ++j) M[row][j] -= f * M[col][j];
             b[row] -= f * b[col];
@@ -137,9 +136,7 @@ struct SequenceFormGame {
         assert(info_set >= 0 && !child_ids.empty());
         auto &choices = is_p1 ? p1_choices : p2_choices;
         if (info_set >= static_cast<int>(choices.size())) choices.resize(info_set + 1, 0);
-        if (choices[info_set] != 0) {
-            assert(choices[info_set] == static_cast<int>(child_ids.size()));
-        }
+        if (choices[info_set] != 0) assert(choices[info_set] == static_cast<int>(child_ids.size()));
         choices[info_set] = static_cast<int>(child_ids.size());
 
         int id = static_cast<int>(nodes.size());
@@ -174,9 +171,7 @@ struct SequenceFormGame {
                 return;
             }
             if (nd.type == NodeType::CHANCE) {
-                for (const auto &edge : nd.children) {
-                    self(self, edge.to, s1, s2, cprob * edge.prob);
-                }
+                for (const auto &edge : nd.children) self(self, edge.to, s1, s2, cprob * edge.prob);
                 return;
             }
             if (nd.type == NodeType::PLAYER1) {
@@ -224,9 +219,7 @@ struct SequenceFormGame {
         for (int idx = 0; idx < static_cast<int>(sf.p1_infoset_order.size()); ++idx) {
             int h = sf.p1_infoset_order[idx];
             sf.E[idx + 1][sf.p1_parent_seq[h]] = -1.0;
-            for (int a = 0; a < p1_choices[h]; ++a) {
-                sf.E[idx + 1][sf.p1_seq_base[h] + a] = 1.0;
-            }
+            for (int a = 0; a < p1_choices[h]; ++a) sf.E[idx + 1][sf.p1_seq_base[h] + a] = 1.0;
         }
 
         sf.F[0][0] = 1.0;
@@ -234,15 +227,11 @@ struct SequenceFormGame {
         for (int idx = 0; idx < static_cast<int>(sf.p2_infoset_order.size()); ++idx) {
             int h = sf.p2_infoset_order[idx];
             sf.F[idx + 1][sf.p2_parent_seq[h]] = -1.0;
-            for (int b = 0; b < p2_choices[h]; ++b) {
-                sf.F[idx + 1][sf.p2_seq_base[h] + b] = 1.0;
-            }
+            for (int b = 0; b < p2_choices[h]; ++b) sf.F[idx + 1][sf.p2_seq_base[h] + b] = 1.0;
         }
 
         sf.A_seq.assign(sf.m1, std::vector<double>(sf.m2, 0.0));
-        for (const auto &lf : leaves) {
-            sf.A_seq[lf.s1][lf.s2] += lf.w;
-        }
+        for (const auto &lf : leaves) sf.A_seq[lf.s1][lf.s2] += lf.w;
         return sf;
     }
 
@@ -296,14 +285,9 @@ struct SequenceFormGame {
                 else tab[row][j] = 0.0;
             }
             tab[row][col] = 1.0;
-            for (int i = 0; i <= R; ++i) {
-                if (i == row || std::abs(tab[i][col]) <= 1e-15) continue;
+            for (int i = 0; i <= R; ++i) if (i != row && std::abs(tab[i][col]) > 1e-15) {
                 double f = tab[i][col];
-                for (int j = 0; j <= rhs_col; ++j) {
-                    if (std::abs(tab[row][j]) > 1e-15) {
-                        tab[i][j] -= f * tab[row][j];
-                    }
-                }
+                for (int j = 0; j <= rhs_col; ++j) if (std::abs(tab[row][j]) > 1e-15) tab[i][j] -= f * tab[row][j];
                 tab[i][col] = 0.0;
             }
         };
@@ -317,19 +301,15 @@ struct SequenceFormGame {
                 bool use_bland = (stall >= 24);
                 int col = -1;
                 if (use_bland) {
-                    for (int j = 0; j < active_cols; ++j) {
-                        if (tab[R][j] < -EPS) {
-                            col = j;
-                            break;
-                        }
+                    for (int j = 0; j < active_cols; ++j) if (tab[R][j] < -EPS) {
+                        col = j;
+                        break;
                     }
                 } else {
                     double best_c = -EPS;
-                    for (int j = 0; j < active_cols; ++j) {
-                        if (tab[R][j] < best_c) {
-                            best_c = tab[R][j];
-                            col = j;
-                        }
+                    for (int j = 0; j < active_cols; ++j) if (tab[R][j] < best_c) {
+                        best_c = tab[R][j];
+                        col = j;
                     }
                 }
                 if (col == -1) break;
@@ -337,15 +317,13 @@ struct SequenceFormGame {
                 int row = -1;
                 double best_ratio = std::numeric_limits<double>::infinity();
                 for (double piv_thresh : {1e-10, 1e-12}) {
-                    for (int i = 0; i < R; ++i) {
-                        if (tab[i][col] > piv_thresh) {
-                            double r = std::max(0.0, tab[i][rhs_col]) / tab[i][col];
-                            if (r < best_ratio - 1e-12 ||
-                                (std::abs(r - best_ratio) <= 1e-12 &&
-                                 (row == -1 || basis[i] < basis[row]))) {
-                                best_ratio = r;
-                                row = i;
-                            }
+                    for (int i = 0; i < R; ++i) if (tab[i][col] > piv_thresh) {
+                        double r = std::max(0.0, tab[i][rhs_col]) / tab[i][col];
+                        if (r < best_ratio - 1e-12 ||
+                            (std::abs(r - best_ratio) <= 1e-12 &&
+                             (row == -1 || basis[i] < basis[row]))) {
+                            best_ratio = r;
+                            row = i;
                         }
                     }
                     if (row != -1) break;
@@ -373,20 +351,16 @@ struct SequenceFormGame {
         assert(std::abs(tab[R][rhs_col]) < 1e-5 && "SequenceFormGame Phase I infeasible");
 
         // Drive any zero-valued artificial variable out of the basis before Phase II
-        for (int i = 0; i < R; ++i) {
-            if (basis[i] >= col_art) {
-                int piv_col = -1;
-                double best_abs = 1e-9;
-                for (int j = 0; j < col_art; ++j) {
-                    if (std::abs(tab[i][j]) > best_abs) {
-                        best_abs = std::abs(tab[i][j]);
-                        piv_col = j;
-                    }
-                }
-                if (piv_col != -1) {
-                    pivot_op(i, piv_col);
-                    basis[i] = piv_col;
-                }
+        for (int i = 0; i < R; ++i) if (basis[i] >= col_art) {
+            int piv_col = -1;
+            double best_abs = 1e-9;
+            for (int j = 0; j < col_art; ++j) if (std::abs(tab[i][j]) > best_abs) {
+                best_abs = std::abs(tab[i][j]);
+                piv_col = j;
+            }
+            if (piv_col != -1) {
+                pivot_op(i, piv_col);
+                basis[i] = piv_col;
             }
         }
 
@@ -406,12 +380,8 @@ struct SequenceFormGame {
         run_simplex(col_art);
 
         std::vector<double> x(M1, 0.0), y(M2, 0.0);
-        for (int i = 0; i < R; ++i) {
-            if (basis[i] < M1) x[basis[i]] = std::max(0.0, tab[i][rhs_col]);
-        }
-        for (int k = 0; k < M2; ++k) {
-            y[k] = std::max(0.0, tab[R][col_s + k]);
-        }
+        for (int i = 0; i < R; ++i) if (basis[i] < M1) x[basis[i]] = std::max(0.0, tab[i][rhs_col]);
+        for (int k = 0; k < M2; ++k) y[k] = std::max(0.0, tab[R][col_s + k]);
 
         // Recover behavioral strategies b(h, a) = realization(h, a) / realization(parent(h))
         SequenceFormSolution sol;
@@ -475,9 +445,7 @@ inline NashEquilibrium lemke_howson_nash(const std::vector<std::vector<double>> 
     int n = static_cast<int>(A[0].size());
     assert(n > 0 && static_cast<int>(B.size()) == m && static_cast<int>(B[0].size()) == n);
 
-    if (m == 1 && n == 1) {
-        return {{1.0}, {1.0}, A[0][0], B[0][0]};
-    }
+    if (m == 1 && n == 1) return {{1.0}, {1.0}, A[0][0], B[0][0]};
 
     // Shift and scale A, B into [1.0, 2.0] (positive affine transform preserves NE)
     double min_A = A[0][0], max_A = A[0][0];
@@ -529,8 +497,7 @@ inline NashEquilibrium lemke_howson_nash(const std::vector<std::vector<double>> 
                          int enter_col) -> int {
         int best_r = -1;
         for (double thresh : {1e-10, 1e-12}) {
-            for (int r = 0; r < n_rows; ++r) {
-                if (T[r][enter_col] <= thresh) continue;
+            for (int r = 0; r < n_rows; ++r) if (T[r][enter_col] > thresh) {
                 if (best_r == -1) {
                     best_r = r;
                     continue;
@@ -562,8 +529,7 @@ inline NashEquilibrium lemke_howson_nash(const std::vector<std::vector<double>> 
         double inv = 1.0 / T[best_r][enter_col];
         for (int c = 0; c <= rhs_col; ++c) T[best_r][c] *= inv;
         T[best_r][enter_col] = 1.0;
-        for (int r = 0; r < n_rows; ++r) {
-            if (r == best_r || std::abs(T[r][enter_col]) <= 1e-15) continue;
+        for (int r = 0; r < n_rows; ++r) if (r != best_r && std::abs(T[r][enter_col]) > 1e-15) {
             double f = T[r][enter_col];
             for (int c = 0; c <= rhs_col; ++c) T[r][c] -= f * T[best_r][c];
             T[r][enter_col] = 0.0;
@@ -616,19 +582,15 @@ inline NashEquilibrium lemke_howson_nash(const std::vector<std::vector<double>> 
 
         std::vector<double> p(m, 0.0), q(n, 0.0);
         double sx = 0.0, sy = 0.0;
-        for (int r = 0; r < n; ++r) {
-            if (basis_P[r] < m) {
-                double val = std::max(0.0, TP[r][rhs_col]);
-                p[basis_P[r]] = val;
-                sx += val;
-            }
+        for (int r = 0; r < n; ++r) if (basis_P[r] < m) {
+            double val = std::max(0.0, TP[r][rhs_col]);
+            p[basis_P[r]] = val;
+            sx += val;
         }
-        for (int r = 0; r < m; ++r) {
-            if (basis_Q[r] >= m) {
-                double val = std::max(0.0, TQ[r][rhs_col]);
-                q[basis_Q[r] - m] = val;
-                sy += val;
-            }
+        for (int r = 0; r < m; ++r) if (basis_Q[r] >= m) {
+            double val = std::max(0.0, TQ[r][rhs_col]);
+            q[basis_Q[r] - m] = val;
+            sy += val;
         }
         if (sx <= 1e-10 || sy <= 1e-10) continue;
         for (double &v : p) v /= sx;
@@ -696,9 +658,7 @@ inline MatrixGameSolution solve_nonsingular_matrix_game(
     for (double &v : p) v /= sp;
     for (double &v : q) v /= sq;
 
-    if (!detail_slr::verify_zero_sum_solution(A, V, p, q, 1e-7)) {
-        return solve_matrix_game_full(A);
-    }
+    if (!detail_slr::verify_zero_sum_solution(A, V, p, q, 1e-7)) return solve_matrix_game_full(A);
     return {V, std::move(p), std::move(q)};
 }
 
@@ -811,9 +771,7 @@ inline MatrixGameSolution solve_triangular_game(const std::vector<std::vector<do
     for (double &v : p) v /= sp;
     for (double &v : q) v /= sq;
 
-    if (!detail_slr::verify_zero_sum_solution(A, V, p, q, 1e-7)) {
-        return solve_matrix_game_full(A);
-    }
+    if (!detail_slr::verify_zero_sum_solution(A, V, p, q, 1e-7)) return solve_matrix_game_full(A);
     return {V, std::move(p), std::move(q)};
 }
 
@@ -918,9 +876,7 @@ struct EverettRecursiveGame {
         for (int i = 0; i < m; ++i) {
             assert(static_cast<int>(reward[i].size()) == n);
             assert(static_cast<int>(trans[i].size()) == n);
-            for (int j = 0; j < n; ++j) {
-                assert(static_cast<int>(trans[i][j].size()) == n_states);
-            }
+            for (int j = 0; j < n; ++j) assert(static_cast<int>(trans[i][j].size()) == n_states);
         }
         states[k] = {m, n, std::move(reward), std::move(trans)};
     }
@@ -947,9 +903,7 @@ struct EverettRecursiveGame {
             for (int i = 0; i < st.m; ++i) {
                 for (int j = 0; j < st.n; ++j) {
                     double val = st.reward[i][j];
-                    for (int s = 0; s < n_states; ++s) {
-                        val += beta * st.trans[i][j][s] * v[s];
-                    }
+                    for (int s = 0; s < n_states; ++s) val += beta * st.trans[i][j][s] * v[s];
                     M[i][j] = val;
                 }
             }
@@ -982,9 +936,7 @@ struct EverettRecursiveGame {
                         double w = sol.p[i] * sol.q[j];
                         if (w <= 0.0) continue;
                         r_pol[k] += w * st.reward[i][j];
-                        for (int s = 0; s < n_states; ++s) {
-                            IminusP[k][s] -= w * st.trans[i][j][s];
-                        }
+                        for (int s = 0; s < n_states; ++s) IminusP[k][s] -= w * st.trans[i][j][s];
                     }
                 }
             }
@@ -1037,9 +989,7 @@ struct EverettRecursiveGame {
                                 double phi = std::max(0.0, tv[k]);
                                 if (d[k] > 1e-12) {
                                     if (phi <= wc[k] + 1e-13) return false;
-                                } else if (phi + 1e-13 < wc[k]) {
-                                    return false;
-                                }
+                                } else if (phi + 1e-13 < wc[k]) return false;
                             }
                             return true;
                         };
@@ -1112,9 +1062,7 @@ struct EverettRecursiveGame {
                                 double phi = std::min(0.0, tv[k]);
                                 if (d[k] < -1e-12) {
                                     if (phi >= uc[k] - 1e-13) return false;
-                                } else if (phi - 1e-13 > uc[k]) {
-                                    return false;
-                                }
+                                } else if (phi - 1e-13 > uc[k]) return false;
                             }
                             return true;
                         };
@@ -1288,8 +1236,7 @@ struct EverettRecursiveGame {
                 }
                 std::vector<bool> can_stop = direct_stop;
                 for (int step = 0; step < n_states; ++step) {
-                    for (int k = 0; k < n_states; ++k) {
-                        if (can_stop[k]) continue;
+                    for (int k = 0; k < n_states; ++k) if (!can_stop[k]) {
                         for (int s = 0; s < n_states; ++s) {
                             if (P_mat[k][s] > 1e-13 && can_stop[s]) can_stop[k] = true;
                         }
@@ -1584,9 +1531,7 @@ struct ContinuousPokerDiscretized {
         const auto &nodes = g.nodes;
         const auto &self_choices = p1_best_responding ? g.p1_choices : g.p2_choices;
         std::vector<std::vector<double>> action_ev(self_choices.size());
-        for (size_t h = 0; h < self_choices.size(); ++h) {
-            action_ev[h].assign(self_choices[h], 0.0);
-        }
+        for (size_t h = 0; h < self_choices.size(); ++h) action_ev[h].assign(self_choices[h], 0.0);
 
         // Accumulate expected payoff of every (info_set, action) subtree weighted by opp * chance
         auto accum = [&](auto &self, int u, double reach) -> double {
@@ -1624,9 +1569,7 @@ struct ContinuousPokerDiscretized {
         opp_seq[0] = 1.0;
         for (int h : opp_order) {
             double pm = opp_seq[opp_parent[h]];
-            for (int a = 0; a < opp_ch[h]; ++a) {
-                opp_seq[opp_base[h] + a] = pm * opp_behav[h][a];
-            }
+            for (int a = 0; a < opp_ch[h]; ++a) opp_seq[opp_base[h] + a] = pm * opp_behav[h][a];
         }
 
         int m_self = p1_best_responding ? sf.m1 : sf.m2;

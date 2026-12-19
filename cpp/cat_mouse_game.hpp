@@ -35,14 +35,9 @@ struct CatAndMouseGame {
                         continue;
                     }
                     if (t == 0) {
-                        for (int nm : g[m]) {
-                            game.add_edge(s, state_id(nm, c, 1));
-                        }
+                        for (int nm : g[m]) game.add_edge(s, state_id(nm, c, 1));
                     } else {
-                        for (int nc : g[c]) {
-                            if (!cat_can_enter_hole && nc == hole) continue;
-                            game.add_edge(s, state_id(m, nc, 0));
-                        }
+                        for (int nc : g[c]) if (cat_can_enter_hole || nc != hole) game.add_edge(s, state_id(m, nc, 0));
                     }
                 }
             }

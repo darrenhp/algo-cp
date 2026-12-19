@@ -23,8 +23,7 @@ inline std::vector<double> solve_linear_system(std::vector<std::vector<double>> 
         if (std::abs(diag) < 1e-12) continue;
         for (int j = col; j < n; ++j) A[col][j] /= diag;
         b[col] /= diag;
-        for (int row = 0; row < n; ++row) {
-            if (row == col || std::abs(A[row][col]) < 1e-12) continue;
+        for (int row = 0; row < n; ++row) if (row != col && std::abs(A[row][col]) >= 1e-12) {
             double f = A[row][col];
             for (int j = col; j < n; ++j) A[row][j] -= f * A[col][j];
             b[row] -= f * b[col];

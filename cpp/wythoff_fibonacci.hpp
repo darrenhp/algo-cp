@@ -11,15 +11,11 @@ inline bool is_wythoff_losing(long long a, long long b) {
     long long k = b - a;
     static const long double PHI = (1.0L + std::sqrt(5.0L)) / 2.0L;
     long long expected_a = static_cast<long long>(PHI * static_cast<long double>(k));
-    for (long long dk = -1; dk <= 1; ++dk) {
-        if (expected_a + dk == a) {
-            __int128 lhs = static_cast<__int128>(2) * a - k;
-            __int128 rhs = static_cast<__int128>(2) * a + 2 - k;
-            __int128 five_k2 = static_cast<__int128>(5) * k * k;
-            if ((lhs < 0 || lhs * lhs < five_k2) && rhs > 0 && five_k2 < rhs * rhs) {
-                return true;
-            }
-        }
+    for (long long dk = -1; dk <= 1; ++dk) if (expected_a + dk == a) {
+        __int128 lhs = static_cast<__int128>(2) * a - k;
+        __int128 rhs = static_cast<__int128>(2) * a + 2 - k;
+        __int128 five_k2 = static_cast<__int128>(5) * k * k;
+        if ((lhs < 0 || lhs * lhs < five_k2) && rhs > 0 && five_k2 < rhs * rhs) return true;
     }
     return false;
 }

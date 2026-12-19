@@ -340,9 +340,7 @@ std::vector<int> compute_take_break_sg(int max_n, TakeRule take_rule, SplitRule 
     std::vector<int> sg(max_n + 1, 0);
     std::vector<int> seen(max_n * 2 + 16, -1);
     for (int n = 1; n <= max_n; ++n) {
-        for (int nxt : take_rule(n)) {
-            if (sg[nxt] < static_cast<int>(seen.size())) seen[sg[nxt]] = n;
-        }
+        for (int nxt : take_rule(n)) if (sg[nxt] < static_cast<int>(seen.size())) seen[sg[nxt]] = n;
         for (auto [a, b] : split_rule(n)) {
             int x = sg[a] ^ sg[b];
             if (x < static_cast<int>(seen.size())) seen[x] = n;
@@ -443,16 +441,12 @@ inline bool is_wythoff_losing(long long a, long long b) {
     static const long double PHI = (1.0L + std::sqrt(5.0L)) / 2.0L;
     long long expected_a = static_cast<long long>(PHI * static_cast<long double>(k));
     // Guard against 1-ULP rounding near boundaries for 10^18 inputs
-    for (long long dk = -1; dk <= 1; ++dk) {
-        if (expected_a + dk == a) {
-            // Verify: a < k * phi < a + 1  <=>  (2a - k)^2 < 5 k^2 < (2a + 2 - k)^2
-            __int128 lhs = static_cast<__int128>(2) * a - k;
-            __int128 rhs = static_cast<__int128>(2) * a + 2 - k;
-            __int128 five_k2 = static_cast<__int128>(5) * k * k;
-            if ((lhs < 0 || lhs * lhs < five_k2) && rhs > 0 && five_k2 < rhs * rhs) {
-                return true;
-            }
-        }
+    for (long long dk = -1; dk <= 1; ++dk) if (expected_a + dk == a) {
+        // Verify: a < k * phi < a + 1  <=>  (2a - k)^2 < 5 k^2 < (2a + 2 - k)^2
+        __int128 lhs = static_cast<__int128>(2) * a - k;
+        __int128 rhs = static_cast<__int128>(2) * a + 2 - k;
+        __int128 five_k2 = static_cast<__int128>(5) * k * k;
+        if ((lhs < 0 || lhs * lhs < five_k2) && rhs > 0 && five_k2 < rhs * rhs) return true;
     }
     return false;
 }
@@ -575,21 +569,18 @@ struct GraphPathGame {
 
     std::vector<int> winning_starts(const std::vector<int> &cap) const {
         std::vector<int> color(n, -1);
-        for (int s = 0; s < n; ++s) {
-            if (color[s] != -1) continue;
+        for (int s = 0; s < n; ++s) if (color[s] == -1) {
             std::queue<int> q;
             color[s] = 0;
             q.push(s);
             while (!q.empty()) {
                 int u = q.front();
                 q.pop();
-                for (int v : adj[u]) {
-                    if (color[v] == -1) {
-                        color[v] = color[u] ^ 1;
-                        q.push(v);
-                    } else {
-                        assert(color[v] != color[u]);
-                    }
+                for (int v : adj[u]) if (color[v] == -1) {
+                    color[v] = color[u] ^ 1;
+                    q.push(v);
+                } else {
+                    assert(color[v] != color[u]);
                 }
             }
         }
@@ -620,11 +611,9 @@ struct GraphPathGame {
             while (!q.empty()) {
                 int u = q.front();
                 q.pop();
-                for (const auto &e : flow_g[u]) {
-                    if (e.cap > 0 && level[e.to] == -1) {
-                        level[e.to] = level[u] + 1;
-                        q.push(e.to);
-                    }
+                for (const auto &e : flow_g[u]) if (e.cap > 0 && level[e.to] == -1) {
+                    level[e.to] = level[u] + 1;
+                    q.push(e.to);
                 }
             }
             return level[snk] != -1;
@@ -668,8 +657,7 @@ struct GraphPathGame {
         mark_reach(snk, false, vis_r);
 
         std::vector<int> ans;
-        for (int v = 0; v < n; ++v) {
-            if (cap[v] == 0) continue;
+        for (int v = 0; v < n; ++v) if (cap[v] != 0) {
             bool avoidable = (color[v] == 0 ? vis_l[v] : vis_r[v]);
             if (!avoidable) ans.push_back(v);
         }
@@ -890,8 +878,7 @@ struct GreenHackenbush {
         auto dfs = [&](auto &self, int u, int peid) -> void {
             tin[u] = low[u] = timer++;
             stk.push_back(u);
-            for (auto [v, eid] : g[u]) {
-                if (eid == peid) continue;
+            for (auto [v, eid] : g[u]) if (eid != peid) {
                 if (tin[v] != -1) low[u] = std::min(low[u], tin[v]);
                 else {
                     self(self, v, eid);
@@ -923,9 +910,7 @@ struct GreenHackenbush {
         }
         auto calc = [&](auto &self, int u, int p) -> int {
             int res = loop_parity[u];
-            for (int v : tree[u]) {
-                if (v != p) res ^= (self(self, v, u) + 1);
-            }
+            for (int v : tree[u]) if (v != p) res ^= (self(self, v, u) + 1);
             return res;
         };
         return calc(calc, comp[ground], -1);

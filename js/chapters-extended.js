@@ -79,10 +79,8 @@ inline unsigned long long welter_grundy(const std::vector<unsigned long long> &p
     unsigned long long res = 0;
     while (true) {
         int bi = -1, bj = -1, btz = -1;
-        for (int i = 0; i < n; ++i) {
-            if (used[i]) continue;
-            for (int j = i + 1; j < n; ++j) {
-                if (used[j]) continue;
+        for (int i = 0; i < n; ++i) if (!used[i]) {
+            for (int j = i + 1; j < n; ++j) if (!used[j]) {
                 unsigned long long d = pos[i] ^ pos[j];
                 if (d == 0) continue;
                 int tz = __builtin_ctzll(d);
@@ -194,9 +192,7 @@ inline std::pair<int, int> detect_sg_period(const std::vector<int> &seq) {
     int check_len = std::max(8, n / 4);
     for (int period = 1; period <= n / 2; ++period) {
         bool ok = true;
-        for (int i = n - 1; i >= n - check_len - period && i - period >= 0; --i) {
-            if (seq[i] != seq[i - period]) { ok = false; break; }
-        }
+        for (int i = n - 1; i >= n - check_len - period && i - period >= 0; --i) if (seq[i] != seq[i - period]) { ok = false; break; }
         if (ok) {
             int mu = n - period;
             while (mu > 0 && seq[mu - 1] == seq[mu - 1 + period]) --mu;
@@ -269,8 +265,7 @@ inline std::vector<double> solve_linear_system(std::vector<std::vector<double>> 
         if (std::abs(diag) < 1e-12) continue;
         for (int j = col; j < n; ++j) A[col][j] /= diag;
         b[col] /= diag;
-        for (int row = 0; row < n; ++row) {
-            if (row == col || std::abs(A[row][col]) < 1e-12) continue;
+        for (int row = 0; row < n; ++row) if (row != col && std::abs(A[row][col]) >= 1e-12) {
             double f = A[row][col];
             for (int j = col; j < n; ++j) A[row][j] -= f * A[col][j];
             b[row] -= f * b[col];
