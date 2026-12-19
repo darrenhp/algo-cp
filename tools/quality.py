@@ -26,6 +26,8 @@ def stress_size(key):
         "vertex_cut": 100,
         "quota_matching": 200,
         "cactus": 10000,
+        "replacement_paths": 1000,
+        "k_shortest_walk": 100000,
         "dominator": 100000,
         "max_closure": 1000,
         "tree_mo": 40_000,

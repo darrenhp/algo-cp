@@ -40,7 +40,7 @@ enumerate_cliques|Cliques|add work|简单无向图|逐个回调团的顶点集�
 matroid_intersection|MatroidIntersection|-|同一底集上的两个拟阵和权重|公共独立集的选取标记|-
 dynamic_mwis|DynamicMWIS|add work set answer|树边和点权|修改点权后的最大独立集权重|t.reset(3)
 gomory_hu|GomoryHu|add work|无向容量边|最小割树的带权边表|g.reset(3)
-k_shortest_walk|KShortestWalk|arc work|非负权有向图、起终点和条数|允许重复经过顶点的前 k 短走法长度|g.reset(3)
+k_shortest_walk|KShortestWalk|arc index edge_path|非负权有向图、起终点和条数|游走长度和可还原的点、边序列|g.reset(3)
 functional_graph|FunctionalGraph|distance jump|每个顶点的唯一后继|可达距离与第 k 个后继|g.reset({1,2,1,0})
 difference_constraints|DifferenceConstraints|arc work|差分约束有向边|可行标志，无解时可读负环|g.reset(3)
 dsu_on_tree|DSUOnTree|add work|树边、增删回调和答题回调|在子树数据就绪时回调|t.reset(3)
@@ -54,7 +54,7 @@ tree_diameter|TreeDiameter|add work|非负边长树|直径长度和组成路径�
 tree_isomorphism|tree_isomorphism|add|两棵无根树|同构判定|a.reset(3); b.reset(3)
 offline_lca|offline_lca|add|无向树邻接表和点对列表|按询问顺序返回 LCA|t.reset(3)
 lca_rmq|PMORMQLowestCommonAncestor|add work lca|静态树|在线查询最近公共祖先|t.reset(3)
-k_shortest_path|k_shortest_path|arc|有向带权图、起终点和条数|简单路径的长度与边序列|g.reset(3)
+k_shortest_path|KShortestPath|add arc index path|非负权图、起终点和条数|简单路径长度和可还原的点、边序列|g.reset(3)
 complement_path|ComplementShortestPath|add work query|简单无向原图|补图上两点的距离|g.reset(4)
 dag_reachability|offline_reachability|arc|有向图与原始点号询问|按询问顺序返回可达性|g.reset(3)
 scaling_dinic|DinicCapacityScaling|arc flow min_cut|有向整数容量边|本次新增流量，满流后可取割的源侧|g.reset(3)
@@ -98,3 +98,4 @@ edge_link_cut|EdgeLinkCut|link apply_path prod_path get cut same|森林、边权
 quota_matching|QuotaMatching|set_left add work|两侧配额、带费用边和可选总数|最小费用和选中边号，或无解|g.reset(1,2)
 cactus|Cactus|add work dist cycles|非负边权无向图和可选根|合法性、最短距离与环数|g.reset(4)
 color_forest|ColorForest|set_limit add work|点数、颜色数、每色配额与带权边|最小费用、原边号和分量数|g.reset(3,2)
+replacement_paths|ReplacementPaths|add work reachable edge_path|非负权无向图与固定起终点|按删除边号查询距离、点序列与边序列|g.reset(3)

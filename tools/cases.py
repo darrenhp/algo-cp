@@ -1,5 +1,6 @@
 """Independent small-instance oracles for the complete programs."""
 
+import heapq
 import itertools
 import random
 
@@ -43,6 +44,47 @@ def small(key, seed):
             len(critical),
             *critical,
         ]
+    if key == "replacement_paths":
+        n = max(n, 3)
+        pairs = [
+            (i, j, r.randint(1, 20))
+            for i, j in itertools.combinations(range(n), 2)
+            if j == i + 1 or (i == 0 and j == n - 1) or r.randrange(2)
+        ]
+        worst = 0
+        for skip in range(len(pairs)):
+            d = [0] + [10**9] * (n - 1)
+            for _ in range(n):
+                for j, (u, v, w) in enumerate(pairs):
+                    if j != skip:
+                        d[v] = min(d[v], d[u] + w)
+                        d[u] = min(d[u], d[v] + w)
+            worst = max(worst, d[-1])
+        return f"{n} {len(pairs)}\n" + lines((u + 1, v + 1, w) for u, v, w in pairs), [
+            worst
+        ]
+    if key == "k_shortest_walk":
+        k = r.randint(1, 10)
+        arcs = [(i, (i + 1) % n, r.randint(1, 5)) for i in vertices]
+        arcs.extend(
+            (r.randrange(n), r.randrange(n), r.randint(1, 9)) for _ in range(seed % 15)
+        )
+        q = [(0, 0)]
+        seen = [0] * n
+        ans = []
+        while len(ans) < k:
+            d, u = heapq.heappop(q)
+            if seen[u] >= k:
+                continue
+            seen[u] += 1
+            if u == n - 1:
+                ans.append(d)
+            for x, v, w in arcs:
+                if x == u:
+                    heapq.heappush(q, (d + w, v))
+        return f"{n} {len(arcs)} {k}\n" + lines(
+            (u + 1, v + 1, w) for u, v, w in arcs
+        ), ans
     if key == "cactus":
         graph = []
         i = 1
@@ -461,6 +503,21 @@ def large(key, star, n):
             arcs.extend((i, n) for i in range(2, n))
         ans = [1, n] if star else list(range(1, n + 1))
         return f"{n} {len(arcs)}\n" + lines(arcs), [len(ans), *ans]
+    if key == "replacement_paths":
+        pairs = [(u, v, 1) for u, v in edges()]
+        if star:
+            pairs.extend((i, n, 1) for i in range(2, n))
+        else:
+            pairs.append((1, n, n))
+        return f"{n} {len(pairs)}\n" + lines(pairs), [2 if star else n]
+    if key == "k_shortest_walk":
+        if star:
+            arcs = [(1, i, 1) for i in range(2, n)] + [(i, n, 1) for i in range(2, n)]
+            ans = [2] * 10
+        else:
+            arcs = [(u, v, 1) for u, v in edges()] + [(n, 1, 1)]
+            ans = [i * n - 1 for i in range(1, 11)]
+        return f"{n} {len(arcs)} 10\n" + lines(arcs), ans
     if key == "cactus":
         graph = [(u, v, 1) for u, v in edges()]
         if star:

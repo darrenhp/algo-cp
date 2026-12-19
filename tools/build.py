@@ -145,6 +145,7 @@ def test(items, standalone=False):
             ROOT / "tests/models.cpp",
             ROOT / "tests/edge_quota.cpp",
             ROOT / "tests/counting.cpp",
+            ROOT / "tests/path_enumeration.cpp",
         ]:
             subprocess.run(cc + [str(file), "-o", str(exe)], check=True)
             subprocess.run([str(exe)], check=True)

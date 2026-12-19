@@ -324,6 +324,8 @@ function verification(x) {
     vertex_cut: ["长链", "双层并行路径"],
     quota_matching: ["对角线低价", "首列低价"],
     cactus: ["串联三角形", "共点三角形"],
+    replacement_paths: ["长链加直达边", "多条绕行路径"],
+    k_shortest_walk: ["有向环", "等长并行路线"],
     dominator: ["长链", "多路汇合"],
   }[x.id] ?? ["长链", "星形"];
   const stat = (label, v) =>

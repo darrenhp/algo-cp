@@ -1,3 +1,5 @@
+#ifndef CPG_K_SHORTEST_PATH
+#define CPG_K_SHORTEST_PATH
 #ifndef CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP
 #define CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP
 // Adapted from ei1333/library/graph/graph-template.hpp (Unlicense)
@@ -48,136 +50,177 @@ template <typename T = int> struct AdjGraph {
 template <typename T = int> using Edges = std::vector<Edge<T>>;
 } // namespace cp
 #endif
-#include <cassert>
-#ifndef CPG_EI_GRAPH_SHORTEST_PATH_K_SHORTEST_PATH_HPP
-#define CPG_EI_GRAPH_SHORTEST_PATH_K_SHORTEST_PATH_HPP
-// Adapted from ei1333/library/graph/shortest-path/k-shortest-path.hpp (Unlicense)
-#include <algorithm>
+#ifndef CPG_ARC_INPUT
+#define CPG_ARC_INPUT
+#include <iostream>
+namespace cp::detail {
+template <class W, class Graph>
+void read_arcs(Graph &g, int m, bool weighted, int base, std::istream &in) {
+    for (int i = 0; i < m; i++) {
+        int u, v;
+        W w = 1;
+        if (!(in >> u >> v) || (weighted && !(in >> w))) return;
+        g.arc(u - base, v - base, w);
+    }
+}
+} // namespace cp::detail
+#endif
+#ifndef CPG_DIJKSTRA
+#define CPG_DIJKSTRA
 #include <cassert>
 #include <functional>
-#include <iterator>
-#include <limits>
-#include <numeric>
 #include <queue>
-#include <set>
-#include <tuple>
 #include <utility>
 #include <vector>
+namespace cp::detail {
+template <class W>
+using MinHeap = std::priority_queue<std::pair<W, int>, std::vector<std::pair<W, int>>,
+                                    std::greater<std::pair<W, int>>>;
+
+// d starts at infinity. Each settled vertex is scanned once. Updating parents
+// only on strict improvements prevents cycles even along zero-cost arcs.
+template <class W, class Heap = MinHeap<W>, class Scan>
+void heap_dijkstra(std::vector<W> &d, const std::vector<int> &sources, Scan scan, int target = -1) {
+    Heap q;
+    for (int s : sources) {
+        assert(0 <= s && s < (int)d.size());
+        if (d[s] == 0) continue;
+        d[s] = 0;
+        q.emplace(0, s);
+    }
+    while (!q.empty()) {
+        auto [du, u] = q.top();
+        q.pop();
+        if (d[u] != du) continue;
+        if (u == target) break;
+        scan(u, [&](int v, W w) {
+            assert(w >= 0);
+            if (d[v] <= du || w >= d[v] - du) return false;
+            d[v] = du + w;
+            q.emplace(d[v], v);
+            return true;
+        });
+    }
+}
+} // namespace cp::detail
+#endif
+#include <algorithm>
+#include <limits>
+#include <set>
 namespace cp {
-/**
- * @brief K-Shortest-Path
- *
- * @see https://qiita.com/nariaki3551/items/821dc6ffdc552d3d5f22
- */
-template <typename T>
+// Yen. Original interface adapted from ei1333/library (Unlicense). A path is identified
+// by its edge ids, so parallel edges are distinct even on an undirected graph.
+template <class T>
 std::vector<std::pair<T, std::vector<int>>> k_shortest_path(const AdjGraph<T> &g, int s, int t,
                                                             int k) {
+    using Route = std::pair<T, std::vector<int>>;
+    constexpr T INF = std::numeric_limits<T>::max();
     if (k <= 0) return {};
-    assert(s != t);
-    int N = (int)g.size();
-    int M = 0;
-    for (int i = 0; i < N; i++) M += (int)g[i].size();
-    std::vector<int> latte(M), malta(M);
-    std::vector<T> cost(M);
-    for (int i = 0; i < N; i++) {
-        for (auto &e : g[i]) {
-            latte[e.idx] = i;
-            malta[e.idx] = e.to;
-            cost[e.idx] = e.cost;
+    if (s == t) return {{0, {}}};
+    int n = g.size();
+    std::vector<int> other(g.es), ban(g.es, -1);
+    std::vector<T> weight(g.es);
+    for (const auto &row : g.g)
+        for (auto e : row) {
+            assert(e.cost >= 0);
+            other[e.idx] = e.from ^ e.to;
+            weight[e.idx] = e.cost;
+        }
+    std::vector<bool> blocked(n);
+    std::vector<Route> ans;
+    std::set<Route> candidates;
+    auto spur = [&](int u, T base, const std::vector<int> &prefix, int step) {
+        std::vector<T> d(n, INF);
+        std::vector<int> par(n, -1), pe(n, -1);
+        detail::heap_dijkstra(
+            d, {u},
+            [&](int v, auto relax) {
+                for (auto e : g[v])
+                    if (!blocked[e.to] && ban[e.idx] != step && relax(e.to, e.cost))
+                        par[e.to] = v, pe[e.to] = e.idx;
+            },
+            t);
+        if (d[t] >= INF - base) return;
+        auto ids = prefix;
+        for (int x = t; x != u; x = par[x]) ids.push_back(pe[x]);
+        std::reverse(ids.begin() + prefix.size(), ids.end());
+        candidates.emplace(base + d[t], std::move(ids));
+    };
+    int step = 0;
+    spur(s, 0, {}, step);
+    while (!candidates.empty()) {
+        ans.push_back(std::move(candidates.extract(candidates.begin()).value()));
+        if ((int)ans.size() == k) break;
+        std::fill(blocked.begin(), blocked.end(), false);
+        std::vector<int> prefix, matching;
+        for (int i = 0; i < (int)ans.size(); i++) matching.push_back(i);
+        int u = s;
+        T base = 0;
+        for (int id : ans.back().second) {
+            ++step;
+            int cnt = 0;
+            // Forbid the next edge of every answer sharing this prefix.
+            for (int i : matching) {
+                int e = ans[i].second[prefix.size()];
+                ban[e] = step;
+                if (e == id) matching[cnt++] = i;
+            }
+            matching.resize(cnt);
+            spur(u, base, prefix, step);
+            blocked[u] = true;
+            prefix.push_back(id);
+            base += weight[id];
+            u ^= other[id];
         }
     }
-    const auto INF = std::numeric_limits<T>::max();
-    std::vector<int> dame(M, -1);
-    int timestamp = 0;
-    auto shortest_path = [&](std::vector<T> &dist, std::vector<int> &from, std::vector<int> &id,
-                             int st) {
-        using Pi = std::pair<T, int>;
-        std::priority_queue<Pi, std::vector<Pi>, std::greater<>> que;
-        que.emplace(dist[st], st);
-        while (!que.empty()) {
-            T cost;
-            int idx;
-            std::tie(cost, idx) = que.top();
-            que.pop();
-            if (dist[idx] < cost) continue;
-            if (idx == t) return;
-            for (auto &e : g[idx]) {
-                auto next_cost = cost + e.cost;
-                if (dist[e.to] <= next_cost) continue;
-                if (dame[e.idx] == timestamp) continue;
-                dist[e.to] = next_cost;
-                from[e.to] = idx;
-                id[e.to] = e.idx;
-                que.emplace(dist[e.to], e.to);
-            }
-        }
-    };
-    auto restore = [](const std::vector<int> &es, const std::vector<int> &vs, int from, int to) {
-        std::vector<int> tap;
-        while (to != from) {
-            tap.emplace_back(es[to]);
-            to = vs[to];
-        }
-        std::reverse(std::begin(tap), std::end(tap));
-        return tap;
-    };
-
-    std::vector<T> dist(g.size(), INF);
-    std::vector<int> from(g.size(), -1), id(g.size(), -1);
-    dist[s] = 0;
-    shortest_path(dist, from, id, s);
-    if (dist[t] == INF) return {};
-
-    std::vector<std::pair<T, std::vector<int>>> A;
-    std::set<std::pair<T, std::vector<int>>> B;
-    A.emplace_back(dist[t], restore(id, from, s, t));
-
-    for (int i = 1; i < k; i++) {
-        dist.assign(g.size(), INF);
-        from.assign(g.size(), -1);
-        id.assign(g.size(), -1);
-        dist[s] = 0;
-        std::vector<int> candidate(A.size());
-        std::iota(std::begin(candidate), std::end(candidate), 0);
-        auto &last_path = A.back().second;
-        int cur = s;
-        for (int j = 0; j < last_path.size(); j++) {
-            for (auto &k : candidate) {
-                if (j < A[k].second.size()) dame[A[k].second[j]] = timestamp;
-            }
-            std::vector<T> dist2{dist};
-            std::vector<int> from2{from}, id2{id};
-            shortest_path(dist2, from2, id2, cur);
-            ++timestamp;
-            if (dist2[t] != INF) {
-                auto path = restore(id2, from2, s, t);
-                bool ok = true;
-                for (auto &p : candidate) {
-                    if (path == A[p].second) {
-                        ok = false;
-                        break;
-                    }
-                }
-                if (ok) B.emplace(dist2[t], path);
-            }
-            std::vector<int> accept;
-            for (auto &k : candidate) {
-                if (j < A[k].second.size() && A[k].second[j] == last_path[j]) {
-                    accept.emplace_back(k);
-                }
-            }
-            dist[malta[last_path[j]]] = dist[latte[last_path[j]]] + cost[last_path[j]];
-            from[malta[last_path[j]]] = latte[last_path[j]];
-            id[malta[last_path[j]]] = last_path[j];
-            cur = malta[last_path[j]];
-            candidate = std::move(accept);
-        }
-        if (B.size()) {
-            A.emplace_back(*B.begin());
-            B.erase(B.begin());
-        }
-    }
-    return A;
+    return ans;
 }
+struct KShortestPath {
+    using W = long long;
+    struct Index {
+        int source;
+        std::vector<W> dist;
+        std::vector<std::vector<int>> ids;
+        std::vector<int> other;
+        W operator[](int i) const { return dist[i]; }
+        const std::vector<int> &edge_path(int i) const { return ids[i]; }
+        std::vector<int> path(int i) const {
+            std::vector<int> a{source};
+            for (int id : ids[i]) a.push_back(a.back() ^ other[id]);
+            return a;
+        }
+    };
+    explicit KShortestPath(int n) : g(n) {}
+    void reset(int n) { *this = KShortestPath(n); }
+    int arc(int u, int v, W w = 1) {
+        g.arc(u, v, w);
+        return g.es - 1;
+    }
+    int add(int u, int v, W w = 1) {
+        g.add(u, v, w);
+        return g.es - 1;
+    }
+    void read_arcs(int m, bool weighted = true, int base = 1, std::istream &in = std::cin) {
+        detail::read_arcs<W>(*this, m, weighted, base, in);
+    }
+    std::vector<W> work(int s, int t, int k) const {
+        std::vector<W> a;
+        for (auto &r : k_shortest_path(g, s, t, k)) a.push_back(r.first);
+        return a;
+    }
+    Index index(int s, int t, int k) const {
+        Index a{s, {}, {}, std::vector<int>(g.es)};
+        for (auto &row : g.g)
+            for (auto e : row) a.other[e.idx] = e.from ^ e.to;
+        for (auto &[d, ids] : k_shortest_path(g, s, t, k)) {
+            a.dist.push_back(d);
+            a.ids.push_back(std::move(ids));
+        }
+        return a;
+    }
+
+  private:
+    AdjGraph<W> g;
+};
 } // namespace cp
 #endif
