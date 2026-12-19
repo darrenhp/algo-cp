@@ -116,7 +116,7 @@ const api = {
   ],
   domino: [
     "domino_tilings<T>(grid)",
-    "带障碍棋盘，多米诺完整覆盖方案数。# 表示障碍，宽度小于 31，实际通常不超过 15。",
+    "带障碍棋盘，多米诺完整覆盖方案数。# 表示障碍，自动沿较短边扫描，短边小于 31，实际通常不超过 15。",
   ],
   dependency_knapsack: [
     "dependency_knapsack(W,parent,weight,value)",
@@ -135,8 +135,8 @@ const api = {
     "每个选项为 (掩码,非负费用)。返回最少费用和选项原下标，不能覆盖返回 nullopt。",
   ],
   permanent: [
-    "permanent<T>(matrix)",
-    "方阵的积和式，列排列逐项相乘再求和。0/1 方阵对应完美匹配计数。",
+    "permanent<T>(matrix) / permanent_ryser<T>(matrix)",
+    "方阵的积和式，列排列逐项相乘再求和。0/1 方阵对应完美匹配计数。Ryser 用 O(n) 额外空间，注意中间乘积溢出。",
   ],
   open_groups: [
     "group_ranges<T>(values,K)",
@@ -147,8 +147,8 @@ const api = {
     "枚举字母表中所有长度为 n 的字符串，返回各 LCS 长度的计数。字母表不重复，模式长 m<31，空间 O(σ2ᵐ)。",
   ],
   plug_cycle: [
-    "grid_cycles<T>(grid)",
-    "网格宽度最多 14。返回覆盖所有 . 格的无向单回路数，不区分起点或方向。其余格子阻塞。",
+    "grid_cycles<T>(grid) / grid_hamilton_paths<T>(grid, start, goal)",
+    "网格短边至多 14。统计覆盖所有 . 格的无向单回路或指定端点路径。坐标为原网格从 0 开始的 (行, 列)。",
   ],
   ordered_matching: [
     "ordered_matching<T>(n,m,cost)",
@@ -200,8 +200,8 @@ const api = {
   ],
   lis: ["lis_indices(a, strict=true)", "返回原数组下标。非降序列传 false。"],
   partition: [
-    "partition_min(cost)",
-    "cost 的长度为二的幂，返回所有集合的最小划分费用。",
+    "partition_min(cost[, &blocks]) / partition_max(cost[, &blocks])",
+    "返回所有子集的最优值。blocks 可选输出全集的最优划分，每个非空掩码代表一组。",
   ],
   monotone_minima: [
     "monotone_minima(n, m, cost)",
@@ -444,7 +444,9 @@ function mountBuilder(el, entries) {
       }),
     );
     a.download = example?.task
-      ? example.task.toLowerCase().replace(":", "") + ".cpp"
+      ? (example.task.length === 1 ? "dp" : "") +
+        example.task.toLowerCase().replace(":", "") +
+        ".cpp"
       : example
         ? "example.cpp"
         : "cp_dp.hpp";

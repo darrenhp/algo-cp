@@ -13,7 +13,7 @@ node tools/combine.js monge_check monge_k_edges monge_partition > "$out/monge.hp
 for file in snippets/*.hpp "$out/monge.hpp"; do
     "$compiler" -std=c++17 -x c++-header -fsyntax-only "$file"
 done
-for file in tests/*.cpp "$out"/*.cpp; do
+for file in tests/*.cpp tests/stress/grids.cpp "$out"/*.cpp; do
     "$compiler" -std=c++17 -O2 -Isnippets "$file" -o "$out/check"
     "$out/check"
 done

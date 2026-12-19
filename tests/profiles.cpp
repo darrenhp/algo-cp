@@ -9,6 +9,8 @@
 #include "open_groups.hpp"
 #include "palindrome_paths.hpp"
 #include "plug_cycle.hpp"
+#include "permanent.hpp"
+#include "partition.hpp"
 #include <algorithm>
 #include <cassert>
 #include <iostream>
@@ -18,6 +20,16 @@
 using namespace std;
 
 int main() {
+    assert(cp::grid_cycles<int>({string(2000,'.'),string(2000,'.')})==1);
+    assert(cp::domino_tilings<int>({string(2000,'.')})==1);
+    assert(cp::domino_tilings<int>({""})==1);
+    assert(cp::grid_hamilton_paths<int>({string(2000,'.')},{0,0},{0,1999})==1);
+    assert(cp::grid_hamilton_paths<int>({"..."},{0,0},{1,0})==0);
+    assert(cp::grid_hamilton_paths<int>({"#.."},{0,0},{0,2})==0);
+    assert(cp::grid_hamilton_paths<int>({"...","..."},{0,0},{1,2})==1);
+    assert(cp::grid_hamilton_paths<int>({"....","....","....","...."},{0,0},{0,3})==8);
+    assert(cp::permanent_ryser<int>({})==1);
+
     for (int h = 1; h <= 3; ++h)
         for (int w = 1; w <= 4; ++w) {
             int n = h * w;
@@ -65,6 +77,30 @@ int main() {
         return s;
     };
     for (int round = 0; round < 500; ++round) {
+        int masks = 1 << rnd(9);
+        vector<int> costs(masks), groups;
+        for (auto &v : costs) v = rnd(51) - 25;
+        for (int sign : {-1, 1}) {
+            auto dp = sign == 1 ? cp::partition_min(costs, &groups) : cp::partition_max(costs, &groups);
+            vector<int> slow(masks, 1000000);
+            slow[0] = 0;
+            for (int s = 1; s < masks; ++s) {
+                for (int t = s; t; t = (t - 1) & s)
+                    slow[s] = min(slow[s], sign * costs[t] + slow[s ^ t]);
+                assert(dp[s] == sign * slow[s]);
+            }
+            int used = 0, total = 0;
+            for (int block : groups) {
+                assert(block && !(used & block));
+                used |= block;
+                total += costs[block];
+            }
+            assert(used == masks - 1 && total == dp.back());
+        }
+        int mtx=rnd(10);
+        vector<vector<long long>> matrix(mtx,vector<long long>(mtx));
+        for(auto &row:matrix) for(auto &v:row) v=rnd(5)-2;
+        assert(cp::permanent(matrix)==cp::permanent_ryser(matrix));
         int h = 1 + rnd(5), w = 1 + rnd(6);
         vector<string> a(h);
         for (auto &s : a) s = word(w, 2);

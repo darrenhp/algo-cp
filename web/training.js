@@ -51,6 +51,8 @@ const training = `
 31|稀疏背包与 Pareto 前沿|Σ Sᵢ|容量很大，但有用的重量与收益组合较少。|若更轻的方案收益不低，则较重方案可永久删除。旧前沿和加上物品后平移的前沿各自有序，归并时只保留严格刷新收益的状态。相同重量只留收益最大者。|Sᵢ 是第 i 层前沿大小，最坏指数级。适用于重量不超过容量，恰好装满时不能这样删状态。|sparse_knapsack
 31|折半背包与维度选择|2^⌈n/2⌉|物品数少，容量与价值却都很大。|折半，各自维护稀疏前沿。左侧重量递增时，右侧能用的最大重量递减。两个指针各扫描一次。每半边建表的各层长度至多按 2 的幂增长，求和仍在同阶。|先检查题目三个约束分支。物品数大时，用较小的容量或总价值做下标。模板中每对先重量后价值，原题输入次序相反。|mitm_knapsack|abc032:D
 45|带权与非对称绝对误差拟合|n log n|调低和调高每单位的代价不同，要求结果非降。|一个折点存位置和斜率变化量。读到 a 时，将最多 above 单位的大于 a 的折点移动到 a，再在 a 增加 below 单位。每次至多拆开一个折点，整块弹出的总数为 O(n)。逆序限制前一项不超过后一项，即可还原。|below 是拟合值低于观测值时的单位费用。两侧取相同正整数权重即为加权绝对误差。权重不必逐个展开。|isotonic_l1
+42|Gray 码与 Ryser 积和式|n2ⁿ|完美匹配计数的 2ⁿ 大小数组占用太多内存。|对列集合 S，逐行计算 S 内元素和，再将各行结果相乘，得到只使用 S 中列的所有映射。按 (−1)^(n−集合大小) 容斥，恰好只留下所有列均被使用的排列。Gray 码每步只翻转一列，维护 n 个行和。|额外空间 O(n)。中间乘积与容斥累加可能远大于最终答案，推荐模整数。要求支持减法。|permanent
+52|插头 DP 与指定端点路径|hw·S|在障碍网格的指定起终点间，恰好一次访问每个可走格。|一般插头记录链的另一个端点。已有一端连到指定格时，令存活端点指向自身。普通格度数为 2，两个指定格度数为 1。两条都已连接指定格的链相接时，只能在最后一个有效格完成，且轮廓必须清空。|任何局部回路都无效。若端点相同，仅单个可走格时有一种路径。坐标从 0 开始，自动转置时无需交换输入坐标。|plug_cycle
 `.trim();
 Object.assign(usage, {
   sparse_knapsack: `cp::SparseKnapsack<long long,int> bag(1000000000LL,true);
@@ -259,12 +261,14 @@ Object.assign(usage, {
   deque_game: "auto diff = cp::deque_game<int>({10,80,90,30}); // 10",
   set_cover:
     "auto result = cp::set_cover<int>(3, {{3,4},{6,2},{7,9}}); // result->first == 6",
-  permanent: "auto ways = cp::permanent<int>({{1,1,0},{1,1,1},{0,1,1}}); // 3",
+  permanent: `std::vector<std::vector<long long>> a{{1,1,0},{1,1,1},{0,1,1}};
+auto count = cp::permanent(a); // 3
+auto low_memory = cp::permanent_ryser(a); // 3`,
   open_groups: "auto f = cp::group_ranges<int>({1,2,3},2); // {1,2,2}",
   lcs_distribution:
     'auto f = cp::lcs_distribution<int>("ab","ab",2); // {0,3,1}',
-  plug_cycle:
-    'auto ways = cp::grid_cycles<long long>({"...",".#.","..."}); // 1',
+  plug_cycle: `auto ways = cp::grid_cycles<long long>({"...",".#.","..."}); // 1
+auto paths = cp::grid_hamilton_paths<int>({"...","..."},{0,0},{1,2}); // 1`,
   ordered_matching:
     "int x[] = {1,4}, y[] = {0,3,9};\nauto ans = cp::ordered_matching<int>(2,3,[&](int i,int j){\n    int d = x[i]-y[j]; return d<0 ? -d : d;\n}); // *ans == 2",
   palindrome_paths: 'auto ways = cp::palindrome_paths<int>({"ab","ba"}); // 2',

@@ -65,7 +65,7 @@ assert.deepEqual(Object.keys(api).sort(), [...headers].sort());
 for (const recipe of Object.values(recipes)) {
   if (recipe.task) {
     assert(tasks.has(recipe.task), recipe.task);
-    assert(recipe.input?.includes("\n"), recipe.task);
+    assert(recipe.input?.trim() && !recipe.input.includes("\\n"), recipe.task);
   }
   for (const name of recipe.names)
     assert(headers.has(name) || sharedNames.includes(name), name);

@@ -231,6 +231,66 @@ int main() {
     };
   }
   const recipes = {
+    dpu: {
+      title: "AtCoder DP U · 集合划分",
+      task: "U",
+      names: ["partition"],
+      note: "每个子集去掉最低位后，累加该成员与其他成员的配对收益。partition_max 求所有无序分组的最大值。需要还原时传入 &blocks，每个掩码代表一组。",
+      input: "3\n0 7 -3\n7 0 2\n-3 2 0",
+      out: "7",
+      main: `#include <iostream>
+int main() {
+    int n;
+    std::cin >> n;
+    std::vector<std::vector<int>> a(n,std::vector<int>(n));
+    for (auto &row : a) for (auto &x : row) std::cin >> x;
+    std::vector<long long> gain(1<<n);
+    for (int s=1; s<(1<<n); ++s) {
+        int i = __builtin_ctz(s), rest = s&(s-1);
+        gain[s] = gain[rest];
+        for (int t=rest; t; t&=t-1) gain[s] += a[i][__builtin_ctz(t)];
+    }
+    std::cout << cp::partition_max(gain).back() << '\\n';
+}`,
+    },
+
+    cs2181: {
+      title: "CSES 2181 · 骨牌覆盖",
+      task: "cs:2181",
+      names: ["domino", "comb/modint"],
+      note: "读入矩形高和宽，模板沿较短的一边维护占用掩码。计数对 10⁹+7 取模。",
+      input: "4 7",
+      out: "781",
+      main: `#include <iostream>
+int main() {
+    int h,w;
+    std::cin >> h >> w;
+    std::vector<std::string> board(h,std::string(w,'.'));
+    std::cout << cp::domino_tilings<cp::ModInt<1000000007>>(board) << '\\n';
+}`,
+    },
+    dpo: {
+      title: "AtCoder DP O · 匹配计数",
+      task: "O",
+      names: ["permanent", "comb/modint"],
+      note: "每行必须匹配一个不同的列。Gray 码顺序每次只增删一列，使用线性额外空间。将 permanent_ryser 换成 permanent 可对照标准状压版本。",
+      input: "3\n1 1 0\n1 1 1\n0 1 1",
+      out: "3",
+      main: `#include <iostream>
+int main() {
+    int n;
+    std::cin >> n;
+    using M = cp::ModInt<1000000007>;
+    std::vector<std::vector<M>> a(n,std::vector<M>(n));
+    for (auto &row : a) for (auto &x : row) {
+        int value;
+        std::cin >> value;
+        x = value;
+    }
+    std::cout << cp::permanent_ryser(a) << '\\n';
+}`,
+    },
+
     cf713c: {
       title: "CF 713C · 严格递增拟合",
       task: "CF:713C",
@@ -443,16 +503,17 @@ int main() {
       out: "22",
     },
     frontier: {
-      title: "网格覆盖与单回路",
+      title: "骨牌、单回路与指定端点路径",
       names: ["domino", "plug_cycle", "comb/modint"],
-      note: "在 4×4 棋盘上分别统计多米诺覆盖数与无向 Hamilton 回路数。前者只记录占用，后者还要保存端点配对并禁止提前闭环。",
+      note: "在 4×4 棋盘上分别统计多米诺覆盖、无向 Hamilton 回路，以及左上角到右上角的 Hamilton 路径。路径模式把已连接指定端点的插头标成自配对。",
       main: `#include <iostream>
 int main() {
     std::vector<std::string> board(4,std::string(4,'.'));
     std::cout << cp::domino_tilings<cp::mint>(board) << ' '
-              << cp::grid_cycles<cp::mint>(board) << '\\n';
+              << cp::grid_cycles<cp::mint>(board) << ' '
+              << cp::grid_hamilton_paths<cp::mint>(board,{0,0},{0,3}) << '\\n';
 }`,
-      out: "36 6",
+      out: "36 6 8",
     },
     digits: {
       title: "数位 DP 区间计数与求和",
