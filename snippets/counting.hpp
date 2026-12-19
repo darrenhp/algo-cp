@@ -304,8 +304,11 @@ template <class M = mint> struct DP {
         V a(s+1); a[0] = 1;
         for (int x : weights) {
             assert(x > 0);
-            if(repeat) for (int i = x; i <= s; ++i) a[i] += a[i-x];
-            else for (int i = s; i >= x; --i) a[i] += a[i-x];
+            if(repeat) {
+                for (int i = x; i <= s; ++i) a[i] += a[i-x];
+            } else {
+                for (int i = s; i >= x; --i) a[i] += a[i-x];
+            }
         }
         return a;
     }
@@ -379,7 +382,8 @@ public:
         for (char c : bound) {
             assert('0' <= c && c <= '9');
             V b(d);
-            for (int i = 0; i < d; ++i) for (int j = 0; j < 10; ++j) b[(i+j)%d] += a[i];
+            for (int i = 0; i < d; ++i)
+                for (int j = 0; j < 10; ++j) b[(i+j)%d] += a[i];
             for (int j = 0; j < c-'0'; ++j) b[(eq+j)%d] += 1;
             eq = (eq+c-'0')%d;
             a.swap(b);
@@ -394,7 +398,8 @@ public:
         auto mul = [d](const Matrix &x, const Matrix &y) {
             Matrix z(d,V(d));
             for (int i = 0; i < d; ++i)
-                for (int k = 0; k < d; ++k) for (int j = 0; j < d; ++j) z[i][j] += x[i][k]*y[k][j];
+                for (int k = 0; k < d; ++k)
+                    for (int j = 0; j < d; ++j) z[i][j] += x[i][k]*y[k][j];
             return z;
         };
         for (; n; n >>= 1, a = mul(a,a)) if(n&1) r = mul(r,a);
@@ -413,7 +418,8 @@ public:
             V &b = dp[parent[i]];
             int m = int(b.size());
             b.resize(m+a.size()-1);
-            for (int j = m-1; j; --j) for (int k = 1; k < int(a.size()); ++k) b[j+k] += b[j]*a[k];
+            for (int j = m-1; j; --j)
+                for (int k = 1; k < int(a.size()); ++k) b[j+k] += b[j]*a[k];
             V().swap(a);
         }
         return ans;
@@ -546,7 +552,8 @@ template <class M = mint> struct Counting {
     }
     // Coefficients of f(x) in the binomial basis, given f(0),...,f(d).
     static std::vector<M> differences(std::vector<M> y) {
-        for (int k = 1; k < int(y.size()); ++k) for (int j = int(y.size())-1; j >= k; --j) y[j] -= y[j-1];
+        for (int k = 1; k < int(y.size()); ++k)
+            for (int j = int(y.size())-1; j >= k; --j) y[j] -= y[j-1];
         return y;
     }
     // Sum f(i) for 0 <= i < n using samples at 0,...,d.

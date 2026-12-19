@@ -119,12 +119,14 @@ template <class M = mint> struct FPS : std::vector<M> {
         return r;
     }
     FPS diff() const {
-        FPS r(std::max(0, len() - 1)); for (int i = 1; i < len(); ++i) r[i - 1] = (*this)[i] * i;
+        FPS r(std::max(0, len() - 1));
+        for (int i = 1; i < len(); ++i) r[i - 1] = (*this)[i] * i;
         return r;
     }
     FPS integral() const {
         M::reserve(len());
-        FPS r(len() + 1); for (int i = 0; i < len(); ++i) r[i + 1] = (*this)[i] / M(i + 1);
+        FPS r(len() + 1);
+        for (int i = 0; i < len(); ++i) r[i + 1] = (*this)[i] / M(i + 1);
         return r;
     }
     FPS inv(int n) const {
@@ -382,7 +384,8 @@ public:
             a[len() - 1 - i] = (*this)[i] * M::fac(i);
             b[i] = t * M::ifac(i);
         }
-        FPS r = (a * b).pre(len()).rev(); for (int i = 0; i < len(); ++i) r[i] *= M::ifac(i);
+        FPS r = (a * b).pre(len()).rev();
+        for (int i = 0; i < len(); ++i) r[i] *= M::ifac(i);
         return r;
     }
 };
@@ -404,7 +407,10 @@ public:
         if(!n) return y;
         // Keep only the current path of remainders, then use Horner near the leaves.
         auto visit = [&](auto &&self, int i, const F &f) -> void {
-            if(i >= n) { y[i-n] = f.eval(-tree[i][0]); return; }
+            if(i >= n) {
+                y[i-n] = f.eval(-tree[i][0]);
+                return;
+            }
             if(f.len() <= 32 || f.len() < tree[i].len()) {
                 self(self,2*i,f);
                 self(self,2*i+1,f);

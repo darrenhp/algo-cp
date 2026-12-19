@@ -328,7 +328,8 @@ public:
     M schur(int m) const {
         if(m < int(rows.size())) return 0;
         M r = inv_hooks;
-        for (int i = 0; i < int(rows.size()); ++i) for (int j = 0; j < rows[i]; ++j) r *= M(m)+j-i;
+        for (int i = 0; i < int(rows.size()); ++i)
+            for (int j = 0; j < rows[i]; ++j) r *= M(m)+j-i;
         return r;
     }
     // Weakly increasing rows, strictly increasing columns for repeated letters.
@@ -356,12 +357,14 @@ template <class M = mint> struct Classic {
     using V = std::vector<M>;
     static V pascal(int n) {
         V a(n+1); a[0] = 1;
-        for (int i = 1; i <= n; ++i) for (int j = i; j; --j) a[j] += a[j-1];
+        for (int i = 1; i <= n; ++i)
+            for (int j = i; j; --j) a[j] += a[j-1];
         return a;
     }
     static V eulerian(int n) {
         V a(n+1); a[0] = 1;
-        for (int i = 1; i <= n; ++i) for (int j = i-1; j; --j) a[j] = (j+1)*a[j]+(i-j)*a[j-1];
+        for (int i = 1; i <= n; ++i)
+            for (int j = i-1; j; --j) a[j] = (j+1)*a[j]+(i-j)*a[j-1];
         return a;
     }
     static M lah(int n, int k) {

@@ -355,9 +355,11 @@ template <class M = mint> struct Structures {
     // Maximal constant runs. allowed contains distinct positive lengths.
     static V runs(int n, M colors, const std::vector<int> &allowed) {
         V a(n+1); a[0] = 1;
-        for (int i = 1; i <= n; ++i) for (int d : allowed) {
-            assert(d > 0);
-            if(i >= d) a[i] += i == d ? colors : (colors-1)*a[i-d];
+        for (int i = 1; i <= n; ++i) {
+            for (int d : allowed) {
+                assert(d > 0);
+                if(i >= d) a[i] += i == d ? colors : (colors-1)*a[i-d];
+            }
         }
         return a;
     }

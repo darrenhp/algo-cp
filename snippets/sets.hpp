@@ -308,11 +308,16 @@ template <class M = mint> struct Sets {
     template <class T> static void sums(std::vector<T> &a, bool upper, bool inverse) {
         bits(a.size());
         int n = int(a.size());
-        for (int h = 1; h < n; h *= 2) for (int l = 0; l < n; l += 2*h) {
-            T *src = a.data()+l+(upper ? h : 0);
-            T *dst = a.data()+l+(upper ? 0 : h);
-            if(inverse) for (int j = 0; j < h; ++j) dst[j] -= src[j];
-            else for (int j = 0; j < h; ++j) dst[j] += src[j];
+        for (int h = 1; h < n; h *= 2) {
+            for (int l = 0; l < n; l += 2*h) {
+                T *src = a.data()+l+(upper ? h : 0);
+                T *dst = a.data()+l+(upper ? 0 : h);
+                if(inverse) {
+                    for (int j = 0; j < h; ++j) dst[j] -= src[j];
+                } else {
+                    for (int j = 0; j < h; ++j) dst[j] += src[j];
+                }
+            }
         }
     }
     static void subset_zeta(V &a) { sums(a,false,false); }
@@ -324,12 +329,15 @@ template <class M = mint> struct Sets {
         if(op != XOR) return sums(a,op==AND,inverse);
         bits(a.size());
         int n = int(a.size());
-        for (int h = 1; h < n; h *= 2)
-            for (int l = 0; l < n; l += 2*h) for (int i = l; i < l+h; ++i) {
-                M x = a[i], y = a[i+h];
-                a[i] = x+y;
-                a[i+h] = x-y;
+        for (int h = 1; h < n; h *= 2) {
+            for (int l = 0; l < n; l += 2*h) {
+                for (int i = l; i < l+h; ++i) {
+                    M x = a[i], y = a[i+h];
+                    a[i] = x+y;
+                    a[i+h] = x-y;
+                }
             }
+        }
         if(inverse) {
             M scale = M(n).inv();
             for (M &x : a) x *= scale;
@@ -352,7 +360,8 @@ template <class M = mint> struct Sets {
             total += count;
         }
         sums(freq,op==AND,false);
-        V r(freq.size()); for (int i = 0; i < int(r.size()); ++i) r[i] = M(2).pow(freq[i])-1;
+        V r(freq.size());
+        for (int i = 0; i < int(r.size()); ++i) r[i] = M(2).pow(freq[i])-1;
         transform(r,op,true);
         return r;
     }
@@ -387,11 +396,17 @@ template <class M = mint> struct Sets {
             x[off[s+1]-1] = a[s];
             y[off[s+1]-1] = b[s];
         }
-        for (int h = 1; h < n; h *= 2) for (int l = 0; l < n; l += 2*h)
-            for (int s = l; s < l+h; ++s) {
-                auto i = off[s+h];
-                for (auto j = off[s]; j < off[s+1]; ++i, ++j) x[i] += x[j], y[i] += y[j];
+        for (int h = 1; h < n; h *= 2) {
+            for (int l = 0; l < n; l += 2*h) {
+                for (int s = l; s < l+h; ++s) {
+                    auto i = off[s+h];
+                    for (auto j = off[s]; j < off[s+1]; ++i, ++j) {
+                        x[i] += x[j];
+                        y[i] += y[j];
+                    }
+                }
             }
+        }
         for (int s = 0; s < n; ++s) {
             int m = __builtin_popcount(s);
             M *u = x.data()+off[s], *v = y.data()+off[s];
@@ -402,12 +417,15 @@ template <class M = mint> struct Sets {
                 u[i] = sum;
             }
         }
-        for (int h = 1; h < n; h *= 2) for (int l = 0; l < n; l += 2*h)
-            for (int s = l; s < l+h; ++s) {
-                int m = __builtin_popcount(s);
-                M *dst = x.data()+off[s+h], *src = x.data()+off[s]+1;
-                for (int i = 0; i < std::min(m,k-m); ++i) dst[i] -= src[i];
+        for (int h = 1; h < n; h *= 2) {
+            for (int l = 0; l < n; l += 2*h) {
+                for (int s = l; s < l+h; ++s) {
+                    int m = __builtin_popcount(s);
+                    M *dst = x.data()+off[s+h], *src = x.data()+off[s]+1;
+                    for (int i = 0; i < std::min(m,k-m); ++i) dst[i] -= src[i];
+                }
             }
+        }
         V ans(n); for (int s = 0; s < n; ++s) ans[s] = x[off[s]];
         return ans;
     }

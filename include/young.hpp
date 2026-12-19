@@ -37,7 +37,8 @@ public:
     M schur(int m) const {
         if(m < int(rows.size())) return 0;
         M r = inv_hooks;
-        for (int i = 0; i < int(rows.size()); ++i) for (int j = 0; j < rows[i]; ++j) r *= M(m)+j-i;
+        for (int i = 0; i < int(rows.size()); ++i)
+            for (int j = 0; j < rows[i]; ++j) r *= M(m)+j-i;
         return r;
     }
     // Weakly increasing rows, strictly increasing columns for repeated letters.

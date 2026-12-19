@@ -3,6 +3,7 @@
 #include "../include/sieve.hpp"
 #include "../include/automaton.hpp"
 #include "../include/trees.hpp"
+#include "../include/paths.hpp"
 #include "../include/counting.hpp"
 #include "../include/series.hpp"
 #include "../include/online.hpp"
@@ -120,7 +121,28 @@ void twelve() {
         for (int i = 0; i < 4; ++i) for (int j = 0; j < 3; ++j) check(table[i][j]==seen[i][j].size());
     }
 }
+void corridor_checks() {
+    // Enumerate right/up paths on a 4 by 4 grid for every column interval.
+    std::vector<int> lo(4), hi(4);
+    for (int code = 0; code < (1<<16); ++code) {
+        for (int x = 0; x < 4; ++x) {
+            lo[x] = (code>>(4*x))&3;
+            hi[x] = (code>>(4*x+2))&3;
+        }
+        auto walk = [&](auto &&self, int x, int y) -> int {
+            if(y < lo[x] || y > hi[x]) return 0;
+            if(x == 3 && y == 3) return 1;
+            int ways = 0;
+            if(x < 3) ways += self(self,x+1,y);
+            if(y < 3) ways += self(self,x,y+1);
+            return ways;
+        };
+        check(Paths<>::corridor(3,lo,hi)==walk(walk,0,0));
+    }
+}
+
 int main() {
+    corridor_checks();
     using C = Counting<>;
     using E = ModInt<8>;
     rejects([]{ E::reserve(2); });

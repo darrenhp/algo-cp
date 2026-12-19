@@ -320,7 +320,8 @@ struct Order {
         std::vector<int> f;
         for (int v : a) {
             auto it = std::lower_bound(f.begin(),f.end(),v);
-            if(it == f.end()) f.push_back(v); else *it = v;
+            if(it == f.end()) f.push_back(v);
+            else *it = v;
         }
         return int(f.size());
     }
@@ -337,9 +338,11 @@ struct Order {
     // Invert zeta on a poset. lower[i] contains every strict predecessor once.
     template <class T> static std::vector<T> invert(
         const std::vector<std::vector<int>> &lower, std::vector<T> sums) {
-        for (int i = 0; i < int(sums.size()); ++i) for (int j : lower[i]) {
-            assert(j < i);
-            sums[i] -= sums[j];
+        for (int i = 0; i < int(sums.size()); ++i) {
+            for (int j : lower[i]) {
+                assert(j < i);
+                sums[i] -= sums[j];
+            }
         }
         return sums;
     }

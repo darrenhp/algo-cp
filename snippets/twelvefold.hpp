@@ -305,7 +305,8 @@ template <class M = mint> struct Twelvefold {
             for (int j = std::min(i,d); j; --j) s[j] = s[j-1]+s[j]*j;
             s[0] = 0;
         }
-        for (int j = 1; j <= d; ++j) for (int i = j; i <= n; ++i) p[i] += p[i-j];
+        for (int j = 1; j <= d; ++j)
+            for (int i = j; i <= n; ++i) p[i] += p[i-j];
         M partitions = 0, onto = k <= n ? s[k] : M(0);
         for (M x : s) partitions += x;
         M inject = n <= k ? M::falling(k,n) : M(0);

@@ -13,9 +13,11 @@ template <class M = mint> struct Holonomic {
         for (const auto &row : a) if(int(row.size()) != r) throw std::invalid_argument("square matrix required");
         for (int len = 1; len < h; len *= 2) {
             Matrix b(r,std::vector<F>(r));
-            for (int i = 0; i < r; ++i) for (int k = 0; k < r; ++k) if(!a[i][k].empty()) {
-                F left = a[i][k].shift(len);
-                for (int j = 0; j < r; ++j) if(!a[k][j].empty()) b[i][j] += left*a[k][j];
+            for (int i = 0; i < r; ++i) {
+                for (int k = 0; k < r; ++k) if(!a[i][k].empty()) {
+                    F left = a[i][k].shift(len);
+                    for (int j = 0; j < r; ++j) if(!a[k][j].empty()) b[i][j] += left*a[k][j];
+                }
             }
             a.swap(b);
         }
@@ -26,7 +28,10 @@ template <class M = mint> struct Holonomic {
         if(n < 0 || r < 1 || r > start) throw std::invalid_argument("invalid recurrence");
         if(n < start) return initial[n];
         int d = 0;
-        for (auto &f : p) { f.trim(); d = std::max(d,f.deg()); }
+        for (auto &f : p) {
+            f.trim();
+            d = std::max(d,f.deg());
+        }
         if(!d) {
             F c(r);
             for (int j = 0; j < r; ++j) c[j] = -p[j+1].at_or_zero(0)/p[0].at_or_zero(0);
@@ -45,13 +50,15 @@ template <class M = mint> struct Holonomic {
         F den = block({{p[0]}},h)[0][0], points(count);
         for (int i = 0; i < count; ++i) points[i] = start+1LL*i*h;
         ProductTree<M> tree(points);
-        for (auto &row : a) for (F &f : row) f = tree.eval(f);
+        for (auto &row : a)
+            for (F &f : row) f = tree.eval(f);
         den = tree.eval(den);
         F v(initial.rbegin(),initial.rbegin()+r), w(r);
         M scale = 1;
         for (int t = 0; t < count; ++t) {
             std::fill(w.begin(),w.end(),M(0));
-            for (int i = 0; i < r; ++i) for (int j = 0; j < r; ++j) w[i] += a[i][j][t]*v[j];
+            for (int i = 0; i < r; ++i)
+                for (int j = 0; j < r; ++j) w[i] += a[i][j][t]*v[j];
             v.swap(w); scale *= den[t];
         }
         for (long long t = 1LL*h*count; t < steps; ++t) {

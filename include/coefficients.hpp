@@ -93,11 +93,13 @@ template <class M = mint> struct Coefficients {
             size *= r[i]+1ULL;
         }
         F f(size); f[0] = 1;
-        for (int i = 0; i < n; ++i) for (int t = 0; t < r[i]; ++t) {
-            for (std::size_t s = size; s--;) if(f[s]) {
-                for (int j = 0; j < n; ++j) if(s/stride[j]%(r[j]+1ULL) < unsigned(r[j]))
-                    f[s+stride[j]] += f[s]*a[i][j];
-                f[s] = 0;
+        for (int i = 0; i < n; ++i) {
+            for (int t = 0; t < r[i]; ++t) {
+                for (std::size_t s = size; s--;) if(f[s]) {
+                    for (int j = 0; j < n; ++j) if(s/stride[j]%(r[j]+1ULL) < unsigned(r[j]))
+                        f[s+stride[j]] += f[s]*a[i][j];
+                    f[s] = 0;
+                }
             }
         }
         return f.back();

@@ -69,7 +69,8 @@ template <class M = mint> struct Series {
         F a(n+1);
         for (int i = 0; i <= n; ++i)
             for (int j = 0; j <= i; ++j) a[i] += M(2).pow(1LL*j*(i-j))*M::ifac(j)*M::ifac(i-j);
-        F r = (a.log(n+1)*M(2).inv()).exp(n+1); for (int i = 0; i <= n; ++i) r[i] *= M::fac(i);
+        F r = (a.log(n+1)*M(2).inv()).exp(n+1);
+        for (int i = 0; i <= n; ++i) r[i] *= M::fac(i);
         return r;
     }
 };

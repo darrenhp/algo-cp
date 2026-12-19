@@ -325,17 +325,24 @@ template <class M = mint> struct NTT {
             }
         }
         if(!inverse) {
-            for (int h = n/2; h; h /= 2) for (int i = 0; i < n; i += 2*h)
-                for (int j = i; j < i+h; ++j) {
-                    M x = a[j], y = a[j+h];
-                    a[j] = x+y; a[j+h] = (x-y)*roots[h+j-i];
+            for (int h = n/2; h; h /= 2) {
+                for (int i = 0; i < n; i += 2*h) {
+                    for (int j = i; j < i+h; ++j) {
+                        M x = a[j], y = a[j+h];
+                        a[j] = x+y;
+                        a[j+h] = (x-y)*roots[h+j-i];
+                    }
                 }
+            }
             return;
         }
-        for (int h = 1; h < n; h *= 2) for (int i = 0; i < n; i += 2 * h) {
-            for (int j = i; j < i + h; ++j) {
-                M x = a[j], y = roots[h+j-i] * a[j + h];
-                a[j] = x + y; a[j + h] = x - y;
+        for (int h = 1; h < n; h *= 2) {
+            for (int i = 0; i < n; i += 2 * h) {
+                for (int j = i; j < i + h; ++j) {
+                    M x = a[j], y = roots[h+j-i] * a[j + h];
+                    a[j] = x + y;
+                    a[j + h] = x - y;
+                }
             }
         }
         std::reverse(a.begin()+1,a.end());
@@ -377,7 +384,11 @@ template <class M = mint> struct NTT {
             if(std::min(len,cap) <= 24) return;
             int n = 1;
             while (n < len+cap-1) n *= 2;
-            if((fast = supports(n))) { data.resize(n); butterfly(data); }
+            fast = supports(n);
+            if(fast) {
+                data.resize(n);
+                butterfly(data);
+            }
         }
         V operator()(V b) const {
             if(int(b.size()) > cap) throw std::length_error("kernel: operand too long");
@@ -430,7 +441,8 @@ public:
         if(!supports(n)) {
             if(n > (1<<24)) throw std::length_error("CRT: need padded length <= 2^24");
             auto values = [](V &v) {
-                std::vector<int> r; r.reserve(v.size()); for (M x : v) r.push_back(x.val());
+                std::vector<int> r; r.reserve(v.size());
+                for (M x : v) r.push_back(x.val());
                 V().swap(v);
                 return r;
             };
@@ -454,9 +466,11 @@ inline std::vector<int> crt_convolution(std::vector<int> a, std::vector<int> b, 
     if(mod <= 0) throw std::invalid_argument("CRT: modulus must be positive");
     if(a.empty() || b.empty()) return {};
     if(a.size()+b.size()-1 > (1<<24)) throw std::length_error("CRT: need padded length <= 2^24");
-    for (auto *v : {&a,&b}) for (int &x : *v) {
-        x %= mod;
-        if(x < 0) x += mod;
+    for (auto *v : {&a,&b}) {
+        for (int &x : *v) {
+            x %= mod;
+            if(x < 0) x += mod;
+        }
     }
     constexpr int P = 167772161, Q = 469762049, R = 754974721;
     using B = ModInt<Q>;
@@ -593,12 +607,14 @@ template <class M = mint> struct FPS : std::vector<M> {
         return r;
     }
     FPS diff() const {
-        FPS r(std::max(0, len() - 1)); for (int i = 1; i < len(); ++i) r[i - 1] = (*this)[i] * i;
+        FPS r(std::max(0, len() - 1));
+        for (int i = 1; i < len(); ++i) r[i - 1] = (*this)[i] * i;
         return r;
     }
     FPS integral() const {
         M::reserve(len());
-        FPS r(len() + 1); for (int i = 0; i < len(); ++i) r[i + 1] = (*this)[i] / M(i + 1);
+        FPS r(len() + 1);
+        for (int i = 0; i < len(); ++i) r[i + 1] = (*this)[i] / M(i + 1);
         return r;
     }
     FPS inv(int n) const {
@@ -856,7 +872,8 @@ public:
             a[len() - 1 - i] = (*this)[i] * M::fac(i);
             b[i] = t * M::ifac(i);
         }
-        FPS r = (a * b).pre(len()).rev(); for (int i = 0; i < len(); ++i) r[i] *= M::ifac(i);
+        FPS r = (a * b).pre(len()).rev();
+        for (int i = 0; i < len(); ++i) r[i] *= M::ifac(i);
         return r;
     }
 };
@@ -878,7 +895,10 @@ public:
         if(!n) return y;
         // Keep only the current path of remainders, then use Horner near the leaves.
         auto visit = [&](auto &&self, int i, const F &f) -> void {
-            if(i >= n) { y[i-n] = f.eval(-tree[i][0]); return; }
+            if(i >= n) {
+                y[i-n] = f.eval(-tree[i][0]);
+                return;
+            }
             if(f.len() <= 32 || f.len() < tree[i].len()) {
                 self(self,2*i,f);
                 self(self,2*i+1,f);

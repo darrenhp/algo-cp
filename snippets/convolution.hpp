@@ -323,17 +323,24 @@ template <class M = mint> struct NTT {
             }
         }
         if(!inverse) {
-            for (int h = n/2; h; h /= 2) for (int i = 0; i < n; i += 2*h)
-                for (int j = i; j < i+h; ++j) {
-                    M x = a[j], y = a[j+h];
-                    a[j] = x+y; a[j+h] = (x-y)*roots[h+j-i];
+            for (int h = n/2; h; h /= 2) {
+                for (int i = 0; i < n; i += 2*h) {
+                    for (int j = i; j < i+h; ++j) {
+                        M x = a[j], y = a[j+h];
+                        a[j] = x+y;
+                        a[j+h] = (x-y)*roots[h+j-i];
+                    }
                 }
+            }
             return;
         }
-        for (int h = 1; h < n; h *= 2) for (int i = 0; i < n; i += 2 * h) {
-            for (int j = i; j < i + h; ++j) {
-                M x = a[j], y = roots[h+j-i] * a[j + h];
-                a[j] = x + y; a[j + h] = x - y;
+        for (int h = 1; h < n; h *= 2) {
+            for (int i = 0; i < n; i += 2 * h) {
+                for (int j = i; j < i + h; ++j) {
+                    M x = a[j], y = roots[h+j-i] * a[j + h];
+                    a[j] = x + y;
+                    a[j + h] = x - y;
+                }
             }
         }
         std::reverse(a.begin()+1,a.end());
@@ -375,7 +382,11 @@ template <class M = mint> struct NTT {
             if(std::min(len,cap) <= 24) return;
             int n = 1;
             while (n < len+cap-1) n *= 2;
-            if((fast = supports(n))) { data.resize(n); butterfly(data); }
+            fast = supports(n);
+            if(fast) {
+                data.resize(n);
+                butterfly(data);
+            }
         }
         V operator()(V b) const {
             if(int(b.size()) > cap) throw std::length_error("kernel: operand too long");
@@ -428,7 +439,8 @@ public:
         if(!supports(n)) {
             if(n > (1<<24)) throw std::length_error("CRT: need padded length <= 2^24");
             auto values = [](V &v) {
-                std::vector<int> r; r.reserve(v.size()); for (M x : v) r.push_back(x.val());
+                std::vector<int> r; r.reserve(v.size());
+                for (M x : v) r.push_back(x.val());
                 V().swap(v);
                 return r;
             };
@@ -452,9 +464,11 @@ inline std::vector<int> crt_convolution(std::vector<int> a, std::vector<int> b, 
     if(mod <= 0) throw std::invalid_argument("CRT: modulus must be positive");
     if(a.empty() || b.empty()) return {};
     if(a.size()+b.size()-1 > (1<<24)) throw std::length_error("CRT: need padded length <= 2^24");
-    for (auto *v : {&a,&b}) for (int &x : *v) {
-        x %= mod;
-        if(x < 0) x += mod;
+    for (auto *v : {&a,&b}) {
+        for (int &x : *v) {
+            x %= mod;
+            if(x < 0) x += mod;
+        }
     }
     constexpr int P = 167772161, Q = 469762049, R = 754974721;
     using B = ModInt<Q>;
@@ -494,7 +508,8 @@ struct Convolution {
             return f;
         };
         auto c = NTT<>::multiply(pack(a),pack(b));
-        Matrix r; for (int i = 0; i < int(c.size()); i += w) r.emplace_back(c.begin()+i,c.begin()+i+w);
+        Matrix r;
+        for (int i = 0; i < int(c.size()); i += w) r.emplace_back(c.begin()+i,c.begin()+i+w);
         return r;
     }
 };

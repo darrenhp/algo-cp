@@ -373,7 +373,8 @@ public:
                 }
                 if(col != i) {
                     scale = -scale;
-                    for (auto *m : {&a,&b}) for (auto &row : *m) std::swap(row[i],row[col]);
+                    for (auto *m : {&a,&b})
+                        for (auto &row : *m) std::swap(row[i],row[col]);
                 }
                 scale *= b[i][i];
                 M inv = b[i][i].inv();
@@ -382,7 +383,8 @@ public:
             }
         }
         for (int i = n-1; i >= 0; --i)
-            for (int j = 0; j < i; ++j) for (int l = 0; l < n; ++l) a[j][l] -= b[j][i]*a[i][l];
+            for (int j = 0; j < i; ++j)
+                for (int l = 0; l < n; ++l) a[j][l] -= b[j][i]*a[i][l];
         // Similarity reductions preserve det(xI+A). Zero below the subdiagonal.
         for (int i = 1; i < n; ++i) {
             int p = i;
@@ -447,13 +449,15 @@ public:
                 if(erased[i]) throw std::invalid_argument("minor: duplicate vertex");
                 erased[i] = true;
             }
-            std::vector<int> ids; for (int i = 0; i < n; ++i) if(!erased[i]) ids.push_back(i);
+            std::vector<int> ids;
+            for (int i = 0; i < n; ++i) if(!erased[i]) ids.push_back(i);
             return ids;
         };
         auto r = keep(rows), c = keep(cols);
         int d = int(r.size());
         Matrix a(d,std::vector<M>(d));
-        for (int i = 0; i < d; ++i) for (int j = 0; j < d; ++j) a[i][j] = lap.minor[r[i]][c[j]];
+        for (int i = 0; i < d; ++i)
+            for (int j = 0; j < d; ++j) a[i][j] = lap.minor[r[i]][c[j]];
         return T::det(std::move(a));
     }
     M fixed(const std::vector<int> &roots) const { return minor(roots,roots); }
@@ -495,8 +499,12 @@ template <class M = mint> struct Paths {
     static M corridor(int height, const std::vector<int> &lo, const std::vector<int> &hi) {
         assert(height >= 0 && !lo.empty() && lo.size()==hi.size());
         std::vector<M> f(height+1); f[0] = 1;
-        for (std::size_t x = 0; x < lo.size(); ++x) for (int y = 0; y <= height; ++y) {
-            if(y < lo[x] || y > hi[x]) f[y] = 0; else if(y) f[y] += f[y-1];
+        for (std::size_t x = 0; x < lo.size(); ++x) {
+            // Before updating, f[y] comes from the left and f[y-1] from below.
+            for (int y = 0; y <= height; ++y) {
+                if(y < lo[x] || y > hi[x]) f[y] = 0;
+                else if(y) f[y] += f[y-1];
+            }
         }
         return f.back();
     }

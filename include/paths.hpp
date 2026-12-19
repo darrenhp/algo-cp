@@ -28,8 +28,12 @@ template <class M = mint> struct Paths {
     static M corridor(int height, const std::vector<int> &lo, const std::vector<int> &hi) {
         assert(height >= 0 && !lo.empty() && lo.size()==hi.size());
         std::vector<M> f(height+1); f[0] = 1;
-        for (std::size_t x = 0; x < lo.size(); ++x) for (int y = 0; y <= height; ++y) {
-            if(y < lo[x] || y > hi[x]) f[y] = 0; else if(y) f[y] += f[y-1];
+        for (std::size_t x = 0; x < lo.size(); ++x) {
+            // Before updating, f[y] comes from the left and f[y-1] from below.
+            for (int y = 0; y <= height; ++y) {
+                if(y < lo[x] || y > hi[x]) f[y] = 0;
+                else if(y) f[y] += f[y-1];
+            }
         }
         return f.back();
     }

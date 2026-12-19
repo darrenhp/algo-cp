@@ -14,25 +14,31 @@ private:
             for (int j = 0; j <= h; ++j)
                 for (int i = 0; i <= d; ++i) neg[j*stride+i] = (i&1) ? -q[j*(d+1)+i] : q[j*(d+1)+i];
             F pos = neg;
-            for (int j = 0; j <= h; ++j) for (int i = 1; i <= d; i+=2) pos[j*stride+i] = -pos[j*stride+i];
+            for (int j = 0; j <= h; ++j)
+                for (int i = 1; i <= d; i+=2) pos[j*stride+i] = -pos[j*stride+i];
             F prod = std::move(pos)*neg;
             next.reserve((2*h+1)*(d/2+1));
-            for (int j = 0; j <= 2*h; ++j) for (int i = 0; i <= d; i+=2) next.push_back(prod[j*stride+i]);
+            for (int j = 0; j <= 2*h; ++j)
+                for (int i = 0; i <= d; i+=2) next.push_back(prod[j*stride+i]);
         }
         // p has y-degree < h. Odd/even extraction halves x precision.
         F forward(const F &p) const {
             F a((h-1)*stride+d+1), r;
-            for (int j = 0; j < h; ++j) for (int i = 0; i <= d; ++i) a[j*stride+i] = p[j*(d+1)+i];
+            for (int j = 0; j < h; ++j)
+                for (int i = 0; i <= d; ++i) a[j*stride+i] = p[j*(d+1)+i];
             a *= neg;
-            for (int j = 0; j < 2*h; ++j) for (int i = d&1; i <= d; i+=2) r.push_back(a[j*stride+i]);
+            for (int j = 0; j < 2*h; ++j)
+                for (int i = d&1; i <= d; i+=2) r.push_back(a[j*stride+i]);
             return r;
         }
         F transpose(const F &p) const {
             F a((2*h-1)*stride+d+1), r;
             int k = 0;
-            for (int j = 0; j < 2*h; ++j) for (int i = d&1; i <= d; i+=2) a[j*stride+i] = p[k++];
+            for (int j = 0; j < 2*h; ++j)
+                for (int i = d&1; i <= d; i+=2) a[j*stride+i] = p[k++];
             a *= neg.rev();
-            for (int j = 0; j < h; ++j) for (int i = 0; i <= d; ++i) r.push_back(a[neg.len()-1+j*stride+i]);
+            for (int j = 0; j < h; ++j)
+                for (int i = 0; i <= d; ++i) r.push_back(a[neg.len()-1+j*stride+i]);
             return r;
         }
     };
@@ -54,7 +60,8 @@ private:
     }
     static F denominator(const F &g, int n) {
         if(n <= 0 || g.at_or_zero(0)) throw std::invalid_argument("project: expected g(0)=0");
-        F q(2*n); q[0] = 1; for (int i = 1; i < n; ++i) q[n+i] = -g.at_or_zero(i);
+        F q(2*n); q[0] = 1;
+        for (int i = 1; i < n; ++i) q[n+i] = -g.at_or_zero(i);
         return q;
     }
 public:

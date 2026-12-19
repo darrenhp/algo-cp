@@ -26,9 +26,11 @@ template <class M = mint> struct Sequences {
     }
     static F partitions(int n) {
         F a(n + 1); a[0] = 1;
-        for (long long i = 1; i * (3 * i - 1) / 2 <= n; ++i) for (int s : {-1, 1}) {
-            long long j = i * (3 * i + s) / 2;
-            if(j <= n) a[j] = i % 2 ? -1 : 1;
+        for (long long i = 1; i * (3 * i - 1) / 2 <= n; ++i) {
+            for (int s : {-1, 1}) {
+                long long j = i * (3 * i + s) / 2;
+                if(j <= n) a[j] = i % 2 ? -1 : 1;
+            }
         }
         return a.inv(n + 1);
     }
@@ -59,9 +61,11 @@ template <class M = mint> struct Sequences {
         }
         M::reserve(limit);
         F logf(limit+1);
-        for (int w = 1; w <= limit; ++w) if(cnt[w]) for (int k = 1; k <= limit/w; ++k) {
-            M t = M(cnt[w])/M(k);
-            logf[k*w] += k%2 ? t : -t;
+        for (int w = 1; w <= limit; ++w) if(cnt[w]) {
+            for (int k = 1; k <= limit/w; ++k) {
+                M t = M(cnt[w])/M(k);
+                logf[k*w] += k%2 ? t : -t;
+            }
         }
         return logf.exp(limit+1)*M(2).pow(cnt[0]);
     }
@@ -75,7 +79,8 @@ template <class M = mint> struct Sequences {
     }
     // All k: sum_{j>=k} (-1)^(j-k) C(j-1,k-1) a[j], with a[0] = universe size.
     static F at_least(F a) {
-        F r = upper_inverse(std::move(a)); for (int i = r.len()-2; i >= 0; --i) r[i] += r[i+1];
+        F r = upper_inverse(std::move(a));
+        for (int i = r.len()-2; i >= 0; --i) r[i] += r[i+1];
         return r;
     }
 };

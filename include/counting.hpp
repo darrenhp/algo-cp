@@ -105,7 +105,8 @@ template <class M = mint> struct Counting {
     }
     // Coefficients of f(x) in the binomial basis, given f(0),...,f(d).
     static std::vector<M> differences(std::vector<M> y) {
-        for (int k = 1; k < int(y.size()); ++k) for (int j = int(y.size())-1; j >= k; --j) y[j] -= y[j-1];
+        for (int k = 1; k < int(y.size()); ++k)
+            for (int j = int(y.size())-1; j >= k; --j) y[j] -= y[j-1];
         return y;
     }
     // Sum f(i) for 0 <= i < n using samples at 0,...,d.

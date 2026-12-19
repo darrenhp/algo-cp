@@ -90,7 +90,8 @@ template <class M = mint> struct Probability {
                 M c = M::C(k,j);
                 for (int i = 0; i < n; ++i) rhs[k][i] += c*(f[j][i]-rhs[j][i]);
             }
-            for (int i = 0; i < n; ++i) for (int j = 0; j < n; ++j) f[k][i] += inv[i][j]*rhs[k][j];
+            for (int i = 0; i < n; ++i)
+                for (int j = 0; j < n; ++j) f[k][i] += inv[i][j]*rhs[k][j];
         }
         return f;
     }

@@ -306,7 +306,8 @@ class DivisorTransform {
             for (int j = 1; j <= last; ++j) {
                 int i = multiples != inverse ? last-j+1 : j;
                 T &x = multiples ? a[i] : a[i*p], &y = multiples ? a[i*p] : a[i];
-                if(inverse) x -= y; else x += y;
+                if(inverse) x -= y;
+                else x += y;
             }
         }
     }
@@ -389,7 +390,8 @@ struct Arithmetic {
         assert(a.size() == b.size());
         int n = int(a.size())-1;
         std::vector<T> r(n+1);
-        for (int i = 1; i <= n; ++i) for (int j = 1; j <= n/i; ++j) r[i*j] += a[i]*b[j];
+        for (int i = 1; i <= n; ++i)
+            for (int j = 1; j <= n/i; ++j) r[i*j] += a[i]*b[j];
         return r;
     }
     // Compatibility with the original flag-based API.

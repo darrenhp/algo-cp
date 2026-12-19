@@ -19,7 +19,7 @@ function pathLinks(t){
     return '<h2>学习路径</h2>建议先看'+(t.prev.length?links(t.prev):' · 可从本篇开始<br>')+
         '接下来学'+(t.next.length?links(t.next):' · <a href="#practice">选一道练习</a>')
 }
-const brute=new Set('online semi-online twelvefold unlabeled-boxes connected-subgraphs component-dist independent-poly matching-poly chromatic tree-edge linear-sieve automaton bounded-multi bracelet-inventory'.split(' '))
+const brute=new Set('corridor online semi-online twelvefold unlabeled-boxes connected-subgraphs component-dist independent-poly matching-poly chromatic tree-edge linear-sieve automaton bounded-multi bracelet-inventory'.split(' '))
 const multiChecks=new Set('box-product box-inv multi-bostan matrix-block holonomic-fast spectral-bostan'.split(' '))
 const timed=new Set(['online','compose','projection'])
 function statusLine(t){
