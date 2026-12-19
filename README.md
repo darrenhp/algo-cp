@@ -1,12 +1,12 @@
 # CP DS · 数据结构算法库
 
-[在线网站](https://darrenhp.github.io/cp_ds/) · [训练题单](https://darrenhp.github.io/cp_ds/#road) · [离线网站](docs/index.html) · [87 份 C++20 模板](snippets/) · [下载模板包](https://darrenhp.github.io/cp_ds/cp-ds-snippets.zip) · [分段路线](ROADMAP.md) · [随机对拍](tests/random.cpp)
+[在线网站](https://darrenhp.github.io/cp_ds/) · [训练题单](https://darrenhp.github.io/cp_ds/#road) · [离线网站](docs/index.html) · [91 份 C++20 模板](snippets/) · [下载模板包](https://darrenhp.github.io/cp_ds/cp-ds-snippets.zip) · [分段路线](ROADMAP.md) · [随机对拍](tests/random.cpp)
 
 下载仓库后用浏览器打开 `docs/index.html`，搜索、筛选、源码和交互示例均可离线使用。整包下载需保留同目录下的 ZIP。收藏、主题、已掌握模板与练习进度保存在当前浏览器。
 
 ## 从 2100 到 3000
 
-首页的「从题面选结构」按操作类型比较候选算法。点击线段树的叶子可以沿路径核对祖先区间和。训练题单按六档组织，收录 103 道去重后的相关练习与拓展题。CF 标签为建议学习难度，题目可能还需要额外建模。
+首页的「从题面选结构」按操作类型比较候选算法。点击线段树的叶子可以沿路径核对祖先区间和。训练题单按六档组织，收录 106 道去重后的相关练习与拓展题。CF 标签为建议学习难度，题目可能还需要额外建模。
 
 | 阶段 | 练习 | 复盘问题 |
 | --- | --- | --- |
@@ -73,6 +73,42 @@ int main() {
 
 使用 `MaxSubarrayMonoid<T>` 时单点用 `leaf(x)`，全负区间的答案仍须选择一个元素。`GcdMonoid<T>` 要求非负整数。`AddMinCountAction<T>` 在覆盖次数始终非负时，可用最小值和出现次数求未覆盖长度。`IndexedAffineAction<T>` 的 `progression(l,first,step)` 从位置 l 开始加等差数列，T 须能容纳下标和及中间乘积。
 
+## 位置变化与历史分支
+
+| 需要的操作 | 模板 | 代价与条件 |
+| --- | --- | --- |
+| 不改数组，在线查询出现次数最多的值 | [RangeMode](examples/range_mode.cpp) | O(n√n) 预处理，O(n) 空间，O(√n) 查询 |
+| 成组交换相邻的等长片段 | [XorSegTree](examples/xor_segtree.cpp) | 长度是二次幂。每次翻转一个下标位，用掩码累计 |
+| 跨版本切分和拼接 | [WeightBalancedTree](snippets/weight_balanced_tree.hpp) | 保留根编号，允许跨版本共享子树 |
+| 保留旧版并独立反转、更新一段 | [PersistentSequence](examples/persistent_sequence.cpp) | 复制对象共享根，编辑时只复制共享路径，期望 O(log n) |
+
+```cpp
+#include "snippets/actions.hpp"
+#include "snippets/persistent_sequence.hpp"
+
+int main() {
+    using A = cp::FlipInversions;
+    cp::PersistentSequence<A> a({A::leaf(1), A::leaf(1), A::leaf(0)});
+    auto b = a;
+    b.reverse(0, 3);
+    auto c = b;
+    c.apply(0, 3, true);
+    assert(a.all_prod().inv == 2);
+    assert(b.all_prod().inv == 0);
+    assert(c.all_prod().inv == 2);
+}
+```
+
+持久化序列的作用必须能逐元素施加，并与反转相容。绑定绝对下标的 `IndexedAffineAction` 不适合直接用于会改变位置的序列。
+
+在 [CF 1716E 实验](https://darrenhp.github.io/cp_ds/#xor_segtree) 中切换下标位，观察最优子段如何变化。该题只查全段，取块长 B=n 可以 O(1) 回答，每层占 n 个聚合值。若还要修改单点，默认 B 接近 √n。这里异或的是下标，`XorMonoid` 计算的则是元素值的异或和。
+
+## 直线何时生效
+
+1. [整线插入与查询](examples/line_container.cpp) 只需按顺序加线、查询，无需提前登记横坐标。
+2. [有限横坐标区间](examples/rollback_li_chao.cpp) 使用 `add_segment(l,r,a,b)`。先登记所有可能查询的横坐标，无覆盖时返回空值。
+3. [CF 678F](examples/rollback_li_chao_cf678f.cpp) 将每条直线的有效时间交给 `TimeSegmentTree`。回滚李超树的 `snapshot()` 和 `rollback(s)` 让退出子树时可以撤销该段新增的直线。
+
 ## 进阶组合练习
 
 | 题面 | 示例程序 | 容易出错的地方 |
@@ -96,6 +132,8 @@ int main() {
     assert(t.prod(0, 3).sum == 14);
 }
 ```
+
+`AffineMinMaxAction<MinMaxMonoid<T>>` 同时维护区间最小值和最大值，乘以负数时交换两端。`AssignAction<M>` 可把幺半群包装成覆盖规则，赋值用二进制幂计算重复合并的结果，在普通懒线段树上操作上界为 O(log² n)。
 
 普通懒线段树、可回滚懒线段树和动态开点懒线段树共用作用规则。动态开点额外需要 `A::initial(l,r)` 给出未修改区间的信息，也可通过第二个模板参数传入初始化函数。整数规则的长度和中间结果须可表示。
 
@@ -137,7 +175,7 @@ int main() {
 
 ## 实战题解
 
-搜索「实战题解」可找到 30 个模板对应的 32 份完整程序。详情页可切换模板用法、源码和题解，查看自测输入输出，或下载已展开依赖的单文件 C++20 程序。也可直接搜索题号或模板名，例如 `CF1100F`、`lazy_segtree`、`LazySegTree`。
+搜索「实战题解」可找到 35 个模板对应的 38 份完整程序。详情页可切换模板用法、源码和题解，查看自测输入输出，或下载已展开依赖的单文件 C++20 程序。也可直接搜索题号或模板名，例如 `CF1100F`、`lazy_segtree`、`LazySegTree`。
 
 | 原题 | 建模与实现 |
 | --- | --- |
@@ -203,19 +241,21 @@ CXX=clang++ python3 tools/build.py --test
 CXX=g++ python3 tools/build.py --test
 ```
 
-测试会逐份编译运行网页示例，再将所有头文件放进同一翻译单元执行随机对拍。[扩展测试](tests/extensions.cpp) 还会单独检查终止状态、非交换聚合、双向二分、历史分支和重复元素。构建脚本还会展开实战题解的头文件，逐组比对 [64 组自测数据](examples/cases.json) 的标准输出。题解未提交在线评测。
+测试会逐份编译运行网页示例，再将所有头文件放进同一翻译单元执行随机对拍。[扩展测试](tests/extensions.cpp) 还会单独检查终止状态、非交换聚合、双向二分、历史分支和重复元素。构建脚本还会展开实战题解的头文件，逐组比对 [76 组自测数据](examples/cases.json) 的标准输出。题解未提交在线评测。
 
 [进阶测试](tests/advanced.cpp) 用朴素数组检查版本隔离和区间变换，通过穷举染色检查时间分治的叶子状态。新增组合题解时，在文件开头连续包含所需的 snippets 头文件，第一份决定题解所在文章。构建时会按顺序展开所有头文件，测试与网页复制共用相同的程序内容。
 
-[组合测试](tests/composition.cpp) 比较同一规则下不同容器的结果，并检查历史回滚及区间合并的回调。[补充对拍](tests/coverage.cpp) 覆盖带修莫队、李超树、矩形查询和历史版本等。每次构建测试还会运行 [18 个网页组合示例](web/recipes.json)，并编译全量合并结果。发布前 CI 在 GCC 和 Clang 下运行测试，核对 ZIP 内容和 HTML，并在 Chromium 中检查网页行为。
+[组合测试](tests/composition.cpp) 比较同一规则下不同容器的结果，并检查历史回滚及区间合并的回调。[补充对拍](tests/coverage.cpp) 覆盖带修莫队、李超树、矩形查询和历史版本等。每次构建测试还会运行 [23 个网页组合示例](web/recipes.json)，并编译全量合并结果。发布前 CI 在 GCC 和 Clang 下运行测试，核对 ZIP 内容和 HTML，并在 Chromium 中检查网页行为。
 
 [进阶组合对拍](tests/advanced_composition.cpp) 覆盖重复键的区间排序、超大值域的只读查询、矩形权值叠加、带权约束回退和动态最大独立集。[CF 750E 校验](tests/cf750e.py) 用枚举保留子序列的方法检查 3,130 个小字符串。
 
 [序列与空间查询对拍](tests/sequence.cpp) 用朴素数组核对动态插入、删除、改值与排名，用历史数组核对拼接后的函数顺序，并用点集直接扫描核对在线矩形最大值。Library Checker 的 range_kth_smallest 仅测试小波矩阵的静态查询。
 
+[分支与回滚对拍](tests/branches.cpp) 核对历史版本隔离、翻转与标记复合、所有合法块长的异或置换、区间众数和直线回滚。实战程序还通过 [CF 1716E 的直接交换校验](tests/cf1716e.py) 与 [CF 678F 的有效直线扫描](tests/cf678f.py)。动态序列的官方题只操作一个版本，历史分支由本库测试覆盖。
+
 ### 复测 Library Checker 数据
 
-13 道题已在本地通过 276 组 [Library Checker 官方数据](https://github.com/yosupo06/library-checker-problems/tree/3fa0e478c1440b8cf2c0c119a49c3bca70b1cfb8/data_structure)。校验脚本从 [题解清单](examples/cases.json) 读取题名和组数，先核对输入与参考输出的哈希，再比对程序输出。可在仓库根目录用 Python、uv 和 C++ 编译器复测。
+17 道题已在本地通过 348 组 [Library Checker 官方数据](https://github.com/yosupo06/library-checker-problems/tree/3fa0e478c1440b8cf2c0c119a49c3bca70b1cfb8/data_structure)。校验脚本从 [题解清单](examples/cases.json) 读取题名和组数，先核对输入与参考输出的哈希，再比对程序输出。区间众数允许并列，校验时检查最优频数及返回值在区间内的实际频数。可在仓库根目录用 Python、uv 和 C++ 编译器复测。
 
 ```sh
 checker=$(mktemp -d)

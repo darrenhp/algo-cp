@@ -1663,14 +1663,14 @@
   {
     "id": "monoid",
     "title": "幺半群与函数复合",
-    "name": "AffineMonoid · SumMonoid · MinMonoid · MaxMonoid · ReverseMonoid · ProductMonoid · GcdMonoid · MaxSubarrayMonoid",
+    "name": "AffineMonoid · SumMonoid · MinMonoid · MaxMonoid · ReverseMonoid · ProductMonoid · GcdMonoid · MaxSubarrayMonoid · MinMaxMonoid · XorMonoid",
     "rating": 1900,
     "cost": "O(1) 合并",
     "category": "range",
     "origin": "CP DS",
     "desc": "用同一个 S、op、e 接口给线段树、不交稀疏表和双栈队列提供合并规则。",
     "idea": "把一个区间看成一个函数。左段是 f(x)=ax+b，右段是 g(x)=cx+d，先走左段再走右段得到 ca·x+cb+d。单位元为恒等函数。ReverseMonoid 交换参数，ProductMonoid 同时维护两个独立统计量。",
-    "note": "AffineMonoid<Mod> 的 S 可直接写 f(x)，系数和输入都应在 [0,Mod)。整数求和要自行选择足够宽的类型。MonoidBIT 要求可交换，不能维护有序函数复合。 GcdMonoid 接受非负整数。MaxSubarrayMonoid::leaf(x) 表示单个元素，best 要求选取非空子段。先用 empty 区分空区间。",
+    "note": "AffineMonoid<Mod> 的 S 可直接写 f(x)，系数和输入都应在 [0,Mod)。整数求和要自行选择足够宽的类型。MonoidBIT 要求可交换，不能维护有序函数复合。 GcdMonoid 接受非负整数。MaxSubarrayMonoid::leaf(x) 表示单个元素，best 要求选取非空子段。先用 empty 区分空区间。 MinMaxMonoid 的叶子为 {x,x}，空段最小值大于最大值。XorMonoid 合并的是元素值，与下标异或置换是两种操作。",
     "tip": "要双向维护函数链，可用 ProductMonoid<M,ReverseMonoid<M>>，每个叶子填 {f,f}。用两个不交换的函数检查方向。",
     "example": "using M=cp::AffineMonoid<>;\nusing Both=cp::ProductMonoid<M,cp::ReverseMonoid<M>>;\nM::S f{2,1},g{3,4};\nauto [forward,backward]=Both::op({f,f},{g,g});\nassert(forward(5)==37 && backward(5)==39);",
     "problem": "point_set_range_composite,range_set_range_composite",
@@ -1685,14 +1685,14 @@
   {
     "id": "actions",
     "title": "可复用懒标记规则",
-    "name": "AffineSumAction · FlipInversions · Acted Monoid · ModAffineSumAction · AddMinCountAction · IndexedAffineAction",
+    "name": "AffineSumAction · FlipInversions · Acted Monoid · ModAffineSumAction · AddMinCountAction · IndexedAffineAction · AffineMinMaxAction · AssignAction",
     "rating": 2100,
     "cost": "O(1) 映射",
     "category": "segment",
     "origin": "CP DS",
     "desc": "用一份作用规则驱动普通与可回滚懒线段树，涵盖区间加、乘、覆盖和二进制翻转。",
     "idea": "AffineSumAction 把覆盖 x 写为 0·v+x，加 x 写为 v+x。对区间和的常数项需要乘长度。FlipInversions 维护零、一和逆序对数，翻转后逆序对与顺序对互换。",
-    "note": "用 A::leaf(x) 创建单个元素。A::e() 表示空段，长度是零，不能用它初始化 n 个零。整数仿射不取模，保证中间值可表示。 ModAffineSumAction<Mod> 将和与长度对 Mod 取余，输入系数使用 [0,Mod)。三种规则均提供全零初值 initial(l,r)。 AddMinCountAction 同时维护最小值与其出现次数。IndexedAffineAction::leaf(i,x) 需要绝对下标，progression(l,first,step) 从 l 开始叠加等差数列。选择有符号整数类型，确保下标和与中间乘积也可表示。",
+    "note": "用 A::leaf(x) 创建单个元素。A::e() 表示空段，长度是零，不能用它初始化 n 个零。整数仿射不取模，保证中间值可表示。 ModAffineSumAction<Mod> 将和与长度对 Mod 取余，输入系数使用 [0,Mod)。三种规则均提供全零初值 initial(l,r)。 AddMinCountAction 同时维护最小值与其出现次数。IndexedAffineAction::leaf(i,x) 需要绝对下标，progression(l,first,step) 从 l 开始叠加等差数列。选择有符号整数类型，确保下标和与中间乘积也可表示。 AffineMinMaxAction 对负乘数交换最值。AssignAction<M> 用幺半群幂实现覆盖，映射 O(log n)，放入普通懒线段树后每次操作上界 O(log² n)。",
     "tip": "composition(f,g) 对应先 g 后 f。把赋值和加法的顺序互换，结果通常不同。普通区间复合的 op 则按从左到右执行。",
     "example": "using A=cp::AffineSumAction<>;\nauto f=A::composition(A::add(2),A::assign(4));\nassert(A::mapping(f,A::leaf(1)).sum==6);\nusing B=cp::FlipInversions;\nassert(B::op(B::leaf(1),B::leaf(0)).inv==1);",
     "problem": "at/practice2/practice2_l,luogu/P3372",
@@ -1995,6 +1995,104 @@
         "kth_smallest",
         "kth_largest",
         "range_freq",
+        "size"
+      ]
+    }
+  },
+  {
+    "id": "range_mode",
+    "title": "静态区间众数",
+    "name": "Range Mode · Block Decomposition",
+    "rating": 2500,
+    "cost": "查询 O(√n)",
+    "category": "offline",
+    "origin": "CP DS",
+    "desc": "预处理后在线查询区间内出现最多的值及其出现次数，允许多个并列答案。",
+    "idea": "把数组切成约 √n 个块，预处理每段连续完整块的众数与频数。若答案更优，该值必须出现在两端的零散部分。记录每个位置是本值的第几次出现，左端向右验证，右端向左验证。",
+    "note": "query(l,r) 要求非空，返回任一众数与其次数。预处理 O(n√n)，空间 O(n)。可以有负值。数组不支持修改。",
+    "tip": "已有频数 c 时，对左侧位置只看该值往后第 c 个位置是否仍在区间内。每成功一次，答案增加 1。两端合计不到两块，所以成功次数也不到两块。右端要从右向左对称检查。",
+    "example": "cp::RangeMode<int> t({2,3,2,1});\nauto [value,count]=t.query(0,3);\nassert(value==2 && count==2);",
+    "problem": "static_range_mode_query",
+    "api": {
+      "entry": "cp::RangeMode",
+      "calls": [
+        "query"
+      ]
+    }
+  },
+  {
+    "id": "rollback_li_chao",
+    "title": "可回滚李超树",
+    "name": "Rollback Li Chao Tree · Segment Add · Offline Deletion",
+    "rating": 2600,
+    "cost": "整线 O(log n)",
+    "category": "convex",
+    "origin": "CP DS",
+    "desc": "同时处理整条直线、有限定义域和生存时间。可取最小值或最大值，支持回退到快照。",
+    "idea": "只在登记的查询坐标上建树。节点保留中点更优的线，另一条线至多在一个子区间胜出。每次换线保存原下标，回滚按相反顺序恢复。有限定义域先拆成线段树上的若干区间。",
+    "note": "构造传入所有可能查询的横坐标。默认最小，模板参数 true 表示最大。add_segment(l,r,a,b) 作用于 [l,r)，O(log² n)。get(x) 返回 optional<__int128>，未覆盖时为空。只回滚到当前历史上的有效快照。",
+    "tip": "横坐标范围与有效时间是两个维度。CF 678F 用时间线段树安排插入和删除，李超树只负责某一时刻所有生效直线的最值。若只有插入且横坐标事先未知，另见 LineContainer。",
+    "example": "cp::RollbackLiChao<> t({-1,0,2});\nt.add_line(2,1);\nint s=t.snapshot();\nt.add_segment(0,2,0,-4);\nassert(t.get(0)==-4 && t.get(2)==5);\nt.rollback(s);\nassert(t.get(0)==1);",
+    "problem": "segment_add_get_min,cf/678/F,line_add_get_min",
+    "api": {
+      "entry": "cp::RollbackLiChao",
+      "calls": [
+        "add_line",
+        "add_segment",
+        "get",
+        "snapshot",
+        "rollback"
+      ]
+    }
+  },
+  {
+    "id": "xor_segtree",
+    "title": "异或下标线段树",
+    "name": "XOR Segment Tree · Index Permutation",
+    "rating": 2800,
+    "cost": "改点 O(B)",
+    "category": "segment",
+    "origin": "CP DS",
+    "desc": "按 i 从小到大合并 a[i xor mask]，支持非交换操作。用块长调节预处理、查询和更新代价。",
+    "idea": "对每个长度为 2^d 的对齐块，预存低 d 位的所有掩码结果。掩码最高位为 1 时对调左右儿子的合并顺序。查询把逻辑区间拆成不超过 B 的对齐块。块起点低位为零，起点 xor mask 同时给出物理块和块内排列。",
+    "note": "数组长度 n 和块长 B 都须为正的二次幂，B≤n。默认 B 接近 √n。预处理和空间 O(n log(B+1))，单点修改 O(B)，查询 O(n/B+log(B+1))。set 使用原始下标，prod(l,r,mask) 使用置换后的下标。",
+    "tip": "若始终查询全段且没有改点，传 B=n 使 all_prod(mask) 为 O(1)。若合并可交换，整块内部次序不影响答案，不必为所有掩码预存结果。",
+    "example": "struct M {using S=int; static int e(){return 0;} static int op(int a,int b){return a+b;}};\ncp::XorSegTree<M> t({1,2,3,4});\nassert(t.prod(0,2,2)==7);\nt.set(3,7);\nassert(t.prod(0,2,3)==10);",
+    "problem": "cf/1716/E",
+    "api": {
+      "entry": "cp::XorSegTree",
+      "calls": [
+        "set",
+        "prod",
+        "all_prod"
+      ]
+    }
+  },
+  {
+    "id": "persistent_sequence",
+    "title": "可持久化懒标记序列",
+    "name": "Persistent Sequence · Copy-on-Write Implicit Treap",
+    "rating": 2900,
+    "cost": "期望 O(log n)",
+    "category": "version",
+    "origin": "CP DS",
+    "desc": "复制对象即可保留历史版本。每个版本可独立插入、删除、反转、区间变换和查询。",
+    "idea": "隐式 Treap 按左子树大小定位下标。复制序列只共享根，写入前检查节点是否由多个版本共享，共享时复制。每个节点同时保存正向和反向的积。区间翻转时交换子树和两份积，查询只携带尚未下传的变换。",
+    "note": "输入数组中的每一项须为一个叶子的状态。复制对象 O(1)，单调栈构建 O(n)。每次编辑期望新增 O(log n) 个节点，未共享路径可原地修改。引用计数归零后释放。erase(i) 返回原叶子，set(i,x) 接受叶子状态。",
+    "tip": "作用必须能逐元素执行，且与翻转相容。AffineSumAction、ModAffineSumAction 和 FlipInversions 都适合。IndexedAffineAction 绑定旧下标，移动元素后会失效。若只需要在版本间拼接片段，可使用 WeightBalancedTree。",
+    "example": "struct A {\n    using S=int; using F=int;\n    static S e(){return 0;}\n    static S op(S a,S b){return a+b;}\n    static F id(){return 1;}\n    static F composition(F f,F g){return f*g;}\n    static S mapping(F f,S x){return f*x;}\n};\ncp::PersistentSequence<A> a({1,2,3});\nauto b=a;\nb.apply(0,2,3); b.reverse(0,3);\nassert(a.get(1)==2 && b.get(1)==6);",
+    "problem": "dynamic_sequence_range_affine_range_sum,range_reverse_range_sum",
+    "api": {
+      "entry": "cp::PersistentSequence",
+      "calls": [
+        "insert",
+        "erase",
+        "set",
+        "apply",
+        "reverse",
+        "get",
+        "prod",
+        "all_prod",
         "size"
       ]
     }

@@ -213,6 +213,7 @@ const choices = [
     "persistent_affine",
     "persistent_treap",
     "weight_balanced_tree",
+    "persistent_sequence",
   ],
   [
     "更新很难直接合并",
@@ -256,11 +257,12 @@ const choices = [
     "lazy_treap",
   ],
   [
-    "直线最小值",
-    "斜率递减时维护单调凸包。任意顺序插入时可用动态凸包，限制生效区间时选李超树。",
+    "直线与线段最值",
+    "斜率递减时维护单调凸包。任意顺序插入时可用动态凸包，限制横坐标时选李超树，按时间删除可配合回滚。",
     "monotone_cht",
     "line_container",
     "li_chao",
+    "rollback_li_chao",
   ],
   [
     "静态区间聚合",
@@ -287,9 +289,17 @@ const choices = [
     "history_max",
   ],
   [
+    "异或置换与区间反转",
+    "整组按下标位交换，用异或掩码。任意子段反转用隐式 Treap。需要保留历史分支时，复制可持久化序列。",
+    "xor_segtree",
+    "lazy_treap",
+    "persistent_sequence",
+  ],
+  [
     "区间统计难合并",
-    "窗口单向滑动可双栈聚合。任意区间能增删就考虑莫队，有修改再引入时间维。",
+    "静态众数可预处理完整块。窗口单向滑动可双栈聚合。任意区间能增删就考虑莫队，有修改再引入时间维。",
     "swag",
+    "range_mode",
     "mo",
     "mo_updates",
     "rollback_mo",
@@ -877,7 +887,59 @@ function matrixLab() {
   split.oninput = sample.onchange = update;
   update();
 }
+function xorLab() {
+  const a = [5, -8, 4, -2, 3, -6, 2, -1],
+    controls = $("#xor-buttons");
+  let mask = 0;
+  function update() {
+    const order = a.map((_, i) => i ^ mask);
+    let best = 0,
+      l = 0,
+      r = 0;
+    for (let i = 0; i < a.length; i++) {
+      let total = 0;
+      for (let j = i; j < a.length; j++) {
+        total += a[order[j]];
+        if (total > best) {
+          best = total;
+          l = i;
+          r = j + 1;
+        }
+      }
+    }
+    for (const button of controls.querySelectorAll("[data-bit]"))
+      button.setAttribute(
+        "aria-pressed",
+        String(Boolean(mask & (1 << Number(button.dataset.bit)))),
+      );
+    const cells = (values, highlight = false) =>
+      `<div class="cells">${values.map((v, i) => `<span class="${highlight && i >= l && i < r ? "chosen" : ""}">${v}</span>`).join("")}</div>`;
+    $("#xor-result").innerHTML =
+      `<strong>mask = ${mask}（${mask.toString(2).padStart(3, "0")}）</strong>
+    <p>原数组</p>${cells(a)}
+    <p>每个位置读取的原下标 i xor mask</p>${cells(order)}
+    <p>重排后 · 高亮为最优子段</p>${cells(
+      order.map((i) => a[i]),
+      true,
+    )}
+    <b>[${l}, ${r}) 的和为 ${best}</b>`;
+  }
+  controls.onclick = (event) => {
+    const b = event.target.closest("button");
+    if (!b) return;
+    event.stopPropagation();
+    mask =
+      b.dataset.bit === undefined ? 0 : mask ^ (1 << Number(b.dataset.bit));
+    update();
+  };
+  update();
+}
 function experiment(x) {
+  if (x.id === "xor_segtree")
+    return `<h2>翻转下标位，观察最大子段和</h2><div class="rank-lab">
+    <p>每次切换第 k 位，连续的两组长度 2^k 的元素互换。再次切换同一位即可撤销。</p>
+    <div class="actions" id="xor-buttons">${[0, 1, 2].map((k) => `<button data-bit="${k}">第 ${k} 位</button>`).join("")}<button>重置</button></div>
+    <div id="xor-result" aria-live="polite"></div></div>`;
   if (x.id === "tropical_matrix")
     return `<h2>枚举分割处的中间状态</h2><div class="rank-lab">
   <p>保留子序列 2017，且不能出现子序列 2016。拖动分割点，看最优路径在哪个状态交接。</p>
@@ -949,6 +1011,7 @@ function show(x) {
   ${x.solutions ? `<div class="actions">${x.solutions.map((s, i) => `<button data-mode="solution-${i}" data-reveal>${s.title} ↗</button>`).join("")}</div>` : ""}
   ${["partial_unionfind", "parallel_first_true"].includes(x.id) ? `<p>同题对照 · AGC002 D　<a href="#solution/partial_unionfind">逐问查询历史版本</a>　<a href="#solution/parallel_first_true">批量并行二分</a></p>` : ""}
   ${["dynamic_kth", "dynamic_wavelet_matrix"].includes(x.id) ? `<p>同题对照 · P2617　<a href="#solution/dynamic_kth_p2617">离线整体二分</a>　<a href="#solution/dynamic_wavelet_matrix_p2617">在线小波矩阵</a></p>` : ""}
+  ${["line_container", "li_chao", "rollback_li_chao"].includes(x.id) ? `<p>直线维护对照　<a href="#solution/line_container">只插入整线</a>　<a href="#solution/rollback_li_chao">限制横坐标</a>　<a href="#solution/rollback_li_chao_cf678f">允许删除</a></p>` : ""}
   ${apiPanel(x)}
   <h2>思路与推导</h2><p>${x.idea}</p>
   <h2>适用条件与边界</h2><p>${x.note}</p>
@@ -960,6 +1023,7 @@ function show(x) {
   <div class="origin">${x.name} · ${origin}</div>
   <div class="row more">${link(section[index - 1], "←")}${link(section[index + 1], "下一篇 ·")}</div></article>
   <section class="panel" id="snippet"></section>`;
+  if ($("#xor-result")) xorLab();
   if ($("#matrix-result")) matrixLab();
   if ($("#copy-result")) versionLab();
   if ($("#time-result")) timelineLab();

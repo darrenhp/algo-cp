@@ -202,6 +202,35 @@ const { chromium } = require("playwright"),
         id,
       );
     }
+    await page.evaluate(() => (location.hash = "xor_segtree"));
+    const source = [5, -8, 4, -2, 3, -6, 2, -1];
+    const cells = page.locator("#xor-result .cells").last();
+    let permutation = source.slice();
+    for (const k of [0, 1, 0, 2, 0, 1, 0, 2]) {
+      await page.locator(`#xor-buttons [data-bit="${k}"]`).click();
+      const w = 2 ** k;
+      for (let i = 0; i < 8; i += 2 * w) {
+        const pair = permutation.slice(i, i + 2 * w);
+        permutation.splice(i, 2 * w, ...pair.slice(w), ...pair.slice(0, w));
+      }
+      assert.deepEqual(
+        (await cells.locator("span").allTextContents()).map(Number),
+        permutation,
+      );
+      let best = 0,
+        ending = 0;
+      for (const x of permutation) {
+        ending = Math.max(0, ending + x);
+        best = Math.max(best, ending);
+      }
+      assert.equal(
+        (await cells.locator(".chosen").allTextContents()).reduce(
+          (s, x) => s + Number(x),
+          0,
+        ),
+        best,
+      );
+    }
     await page.evaluate(() => (location.hash = "dynamic_wavelet_matrix"));
     await page.waitForSelector("#wm-result strong");
     for (const [pos, v, l, r, k] of [

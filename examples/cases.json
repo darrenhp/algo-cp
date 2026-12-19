@@ -491,5 +491,99 @@
         "1000000000\n0\n"
       ]
     ]
+  },
+  "range_mode": {
+    "problem": "static_range_mode_query",
+    "title": "Library Checker · 静态区间众数",
+    "idea": "并列时允许输出任一众数。验证时既检查频数与最优值相同，也直接在原数组的位置表上核对输出元素出现的次数。",
+    "cases": [
+      [
+        "5 3\n4 2 4 4 1\n0 5\n1 4\n4 5\n",
+        "4 3\n4 2\n1 1\n"
+      ],
+      [
+        "3 2\n0 0 0\n0 1\n0 3\n",
+        "0 1\n0 3\n"
+      ]
+    ],
+    "officialCases": 11
+  },
+  "rollback_li_chao": {
+    "problem": "segment_add_get_min",
+    "title": "Library Checker · 线段加入与单点最小值",
+    "idea": "先读入操作以收集坐标，再按时间顺序插入线段。右端点不在定义域，查询没有覆盖时输出 INFINITY。",
+    "cases": [
+      [
+        "1 4\n0 3 2 1\n1 1\n1 3\n0 1 4 0 -4\n1 2\n",
+        "3\nINFINITY\n-4\n"
+      ],
+      [
+        "0 3\n1 -1\n0 -1 2 -3 4\n1 -1\n",
+        "INFINITY\n7\n"
+      ]
+    ],
+    "officialCases": 13
+  },
+  "rollback_li_chao_cf678f": {
+    "problem": "cf/678/F",
+    "title": "CF 678F · Lena and Queries",
+    "idea": "每对 (a,b) 对应一条直线。将插入操作的编号与删除时刻配对，把有效区间交给 TimeSegmentTree。叶子查询最大值，没有直线时输出 EMPTY SET。",
+    "cases": [
+      [
+        "8\n3 2\n1 1 4\n1 -1 3\n3 -2\n2 3\n3 -2\n2 2\n3 2\n",
+        "EMPTY SET\n5\n2\nEMPTY SET\n"
+      ],
+      [
+        "4\n1 0 7\n1 0 7\n2 1\n3 0\n",
+        "7\n"
+      ]
+    ]
+  },
+  "line_container": {
+    "problem": "line_add_get_min",
+    "title": "Library Checker · 任意顺序加入直线",
+    "idea": "按斜率维护下包络。查询横坐标无需预登记，按输入顺序直接回答。相同斜率只保留截距更小的直线。",
+    "cases": [
+      [
+        "1 3\n2 1\n1 3\n0 -1 4\n1 3\n",
+        "7\n1\n"
+      ],
+      [
+        "2 2\n1 5\n1 -2\n1 -1\n1 2\n",
+        "-3\n0\n"
+      ]
+    ],
+    "officialCases": 15
+  },
+  "xor_segtree": {
+    "problem": "cf/1716/E",
+    "title": "CF 1716E · Swap and Maximum Block",
+    "idea": "每次成对交换等价于将下标的第 k 位翻转，连续操作使用异或累计。设块长为整个数组，预处理所有掩码的非空最大子段和。题目允许空子段，所以答案还要和 0 取最大。",
+    "cases": [
+      [
+        "2\n5 -8 4 -2\n3\n0\n1\n0\n",
+        "7\n5\n7\n"
+      ],
+      [
+        "1\n-2 -3\n2\n0\n0\n",
+        "0\n0\n"
+      ]
+    ]
+  },
+  "persistent_sequence": {
+    "problem": "dynamic_sequence_range_affine_range_sum",
+    "title": "Library Checker · 动态序列区间仿射与求和",
+    "idea": "用 ModAffineSumAction 生成叶子。插入、删除和反转都会影响后续位置，操作始终以当前版本为准。该题只用一个版本，历史分支另用随机对拍检查。",
+    "cases": [
+      [
+        "3 7\n1 2 3\n2 0 3\n3 0 2 2 1\n4 0 3\n1 1\n0 1 4\n4 0 2\n4 1 3\n",
+        "13\n11\n5\n"
+      ],
+      [
+        "1 4\n5\n0 0 7\n3 0 2 0 8\n2 0 2\n4 0 2\n",
+        "16\n"
+      ]
+    ],
+    "officialCases": 33
   }
 }

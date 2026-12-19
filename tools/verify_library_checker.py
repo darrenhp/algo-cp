@@ -1,4 +1,5 @@
 """Run the standalone program against an already generated Library Checker data set."""
+from bisect import bisect_left
 import hashlib
 import json
 import os
@@ -15,6 +16,24 @@ PROBLEMS = {
     for name, item in json.loads((ROOT / "examples/cases.json").read_text()).items()
     if "officialCases" in item
 }
+
+
+def check_mode(src, actual, expected):
+    """Ties are valid. Check optimal frequency and membership independently."""
+    data = iter(map(int, src.read_bytes().split()))
+    n, q = next(data), next(data)
+    if len(actual) != 2 * q or len(expected) != 2 * q:
+        return False
+    positions = {}
+    for i in range(n):
+        positions.setdefault(next(data), []).append(i)
+    for i in range(q):
+        l, r = next(data), next(data)
+        value, count = int(actual[2*i]), int(actual[2*i+1])
+        indices = positions.get(value, [])
+        if count != int(expected[2*i+1]) or count != bisect_left(indices, r) - bisect_left(indices, l):
+            return False
+    return True
 
 
 def verify(directory):
@@ -36,7 +55,9 @@ def verify(directory):
             with src.open("rb") as f:
                 result = subprocess.run([str(binary)], stdin=f, stdout=subprocess.PIPE,
                                         check=True, timeout=20)
-            if result.stdout.split() != ref.read_bytes().split():
+            got, answer = result.stdout.split(), ref.read_bytes().split()
+            ok = check_mode(src, got, answer) if directory.name == "static_range_mode_query" else got == answer
+            if not ok:
                 raise AssertionError(f"Wrong answer: {name}")
     print(f"{source}: {len(inputs)} Library Checker cases passed", flush=True)
 

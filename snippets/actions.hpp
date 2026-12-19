@@ -1,5 +1,7 @@
 #pragma once
 #include <cassert>
+#include <optional>
+#include <utility>
 
 // CUT begin
 namespace cp {
@@ -100,6 +102,52 @@ template <class T = long long> struct IndexedAffineAction {
     static S mapping(F f, S x) {
         x.sum = f.mul * x.sum + f.slope * x.index_sum + f.bias * x.len;
         return x;
+    }
+};
+// 将任意幺半群变成区间覆盖规则。mapping 用二进制幂，O(log len)。
+template <class M> struct AssignAction {
+    using V = typename M::S;
+    struct S {
+        V value;
+        int len;
+    };
+    using F = std::optional<V>;
+    static S leaf(V x) { return {x, 1}; }
+    static S e() { return {M::e(), 0}; }
+    static S op(S a, S b) { return {M::op(a.value, b.value), a.len + b.len}; }
+    static F id() { return std::nullopt; }
+    static F composition(F f, F g) { return f ? f : g; }
+    static S mapping(F f, S s) {
+        if (!f) return s;
+        auto x = *f;
+        s.value = M::e();
+        for (int k = s.len; k; k >>= 1) {
+            if (k & 1) s.value = M::op(s.value, x);
+            if (k > 1) x = M::op(x, x);
+        }
+        return s;
+    }
+};
+// 复用提供 leaf(x)、op、e 且 S 为 (min,max) 的规则。乘以负数时交换端点。
+template <class M> struct AffineMinMaxAction {
+    using S = typename M::S;
+    using T = typename S::first_type;
+    struct F {
+        T a, b;
+    };
+    static S leaf(T x) { return M::leaf(x); }
+    static S e() { return M::e(); }
+    static S initial(long long l, long long r) { return l == r ? e() : leaf(T{}); }
+    static S op(S x, S y) { return M::op(x, y); }
+    static F id() { return {1, 0}; }
+    static F add(T x) { return {1, x}; }
+    static F multiply(T x) { return {x, 0}; }
+    static F assign(T x) { return {0, x}; }
+    static F composition(F f, F g) { return {f.a * g.a, f.a * g.b + f.b}; }
+    static S mapping(F f, S s) {
+        if (s.first > s.second) return s;
+        if (f.a < 0) std::swap(s.first, s.second);
+        return {f.a * s.first + f.b, f.a * s.second + f.b};
     }
 };
 struct FlipInversions {

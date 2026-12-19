@@ -1127,6 +1127,7 @@ footer div {
   font-weight: 600;
 }
 
+#xor-result .cells span,
 #wm-result .cells span {
   flex: 1;
 }

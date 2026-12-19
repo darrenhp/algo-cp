@@ -15,6 +15,17 @@ template <class T> struct SumMonoid {
     static S op(S a, S b) { return a + b; }
     static S e() { return S{}; }
 };
+template <class T> struct XorMonoid {
+    using S = T;
+    static S e() { return T{}; }
+    static S op(S a, S b) { return a ^ b; }
+};
+template <class T> struct MinMaxMonoid {
+    using S = std::pair<T, T>;
+    static S leaf(T x) { return {x, x}; }
+    static S e() { return {std::numeric_limits<T>::max(), std::numeric_limits<T>::lowest()}; }
+    static S op(S a, S b) { return {std::min(a.first, b.first), std::max(a.second, b.second)}; }
+};
 template <class T> struct MaxMonoid {
     using S = T;
     static S op(S a, S b) { return a < b ? b : a; }

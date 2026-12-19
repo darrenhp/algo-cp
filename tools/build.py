@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 import re
+import runpy
 from pathlib import Path
 import subprocess
 import tempfile
@@ -101,9 +102,10 @@ def test(items, chunks):
             for sol in x.get("solutions", []):
                 program = bundle([sources[k] for k in sol["headers"]], chunks) + "\n" + sol["body"]
                 cases = sol["cases"]
-                if sol["problem"] == "cf/750/E":
-                    import runpy
-                    brute = runpy.run_path(str(ROOT / "tests/cf750e.py"))["brute_case"]
+                problem = sol["problem"].replace("/", "").lower()
+                oracle = ROOT / "tests" / f"{problem}.py"
+                if oracle.is_file():
+                    brute = runpy.run_path(str(oracle))["brute_case"]
                     cases = cases + [brute()]
                 run("solution_" + sol["id"], program, cases)
 
@@ -134,7 +136,7 @@ int main() {
             code = bundle([sources[k] for k in recipe["headers"]], chunks)
             run(f"recipe_{i}", code + "\n" + recipe["body"])
         run("bundle", bundle(items, chunks) + "\nint main() {}")
-        for name in ("composition", "coverage", "extensions", "advanced", "advanced_composition", "sequence"):
+        for name in ("composition", "coverage", "extensions", "advanced", "advanced_composition", "sequence", "branches"):
             run(name, (ROOT / f"tests/{name}.cpp").read_text())
         programs = [s for x in items for s in x.get("solutions", [])]
         print(len(items), "templates,", len(RECIPES), "recipes,", len(programs), "solutions,",
