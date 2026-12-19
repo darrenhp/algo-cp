@@ -1,0 +1,87 @@
+const { chromium } = require("playwright"),
+  assert = require("node:assert");
+(async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto("file://" + process.cwd() + "/docs/index.html");
+    const n = await page.locator(".entry").count();
+    console.log(n, errors);
+    const items = require("../web/catalog.json");
+    assert.equal(n, items.length);
+    await page
+      .context()
+      .grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.locator('[data-save="chairman"]').click();
+    await page.locator('.entry a[href="#chairman"]').click();
+    await page.waitForSelector("#lab-result");
+    await page.locator("#lab-left").fill("7");
+    assert(
+      (await page.locator("#lab-result").innerText()).includes("答案为 3"),
+    );
+    await page.locator("[data-master]").click();
+    await page.locator("[data-run]").click();
+    assert(
+      (await page.evaluate(() => navigator.clipboard.readText())).includes(
+        "int main()",
+      ),
+    );
+    const download = page.waitForEvent("download");
+    await page.locator("[data-download]").click();
+    assert.equal((await download).suggestedFilename(), "chairman.hpp");
+    await page.reload();
+    assert.equal(
+      await page.locator("[data-master]").getAttribute("aria-pressed"),
+      "true",
+    );
+    await page.locator(".back").click();
+    await page.waitForSelector(".entry");
+    assert.equal(
+      await page.locator('[data-save="chairman"]').getAttribute("aria-pressed"),
+      "true",
+    );
+    await page.locator("#rating").selectOption("6");
+    assert.equal(
+      await page.locator(".entry").count(),
+      items.filter((x) => x.rating >= 2800).length,
+    );
+    await page.locator("#rating").selectOption("0");
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.locator('[data-leaf="4"]').click();
+      await page.locator('a[href="#road"]').first().click();
+      await page.waitForSelector(".task");
+      assert.equal(await page.locator(".task").count(), n);
+      await page.locator('nav a[href="#library"]').click();
+      await page.waitForSelector(".entry");
+      await page.locator("#search input").fill("beats");
+      await page.locator(".entry a").first().click();
+      await page.waitForSelector(".paper");
+      await page.locator("[data-mode=source]").click();
+      assert(
+        (await page.locator("pre").innerText()).includes(
+          "RangeChminChmaxAddRangeSum",
+        ),
+      );
+      await page.locator(".back").click();
+      await page.locator("#search input").fill("");
+      await page.waitForSelector(".entry");
+    }
+    for (const id of await page.evaluate(() => catalog.map((x) => x.id))) {
+      await page.evaluate((x) => (location.hash = x), id);
+      await page.waitForFunction((x) => current?.id === x, id);
+      assert(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        id,
+      );
+    }
+    assert.deepEqual(errors, []);
+    console.log("UI passed");
+  } finally {
+    await browser.close();
+  }
+})();

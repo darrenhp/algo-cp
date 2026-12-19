@@ -1,0 +1,963 @@
+[
+  {
+    "id": "fenwick",
+    "title": "树状数组与前缀二分",
+    "name": "Fenwick Tree · BIT",
+    "rating": 1600,
+    "cost": "O(log n)",
+    "category": "range",
+    "origin": "CP DS",
+    "desc": "单点加，区间求和，按累计频数找第 k 小。",
+    "idea": "内部位置 i 覆盖以 i 结尾的 lowbit(i) 项。查询时清掉最低位，修改时跳向包含该点的父块。二分从高位到低位尝试跳过一整块，每次只读一个块和。",
+    "note": "下标和 k 从 0 开始，sum(l,r) 查 [l,r)。kth 要求频数非负，越界返回 n。",
+    "tip": "频数为 [0,2,0,1] 时，排名 0、1 都落在位置 1。只要有负频数，跳块判断就可能失效。",
+    "example": "Fenwick<long long> f(4);\nf.add(1,2);\nf.add(3,1);\nassert(f.sum(1,3)==2 && f.kth(2)==3 && f.kth(3)==4);",
+    "problem": "point_add_range_sum,cf/1354/D",
+    "api": {
+      "entry": "Fenwick",
+      "calls": [
+        "add",
+        "sum",
+        "kth"
+      ]
+    }
+  },
+  {
+    "id": "range_bit",
+    "title": "双树状数组",
+    "name": "Range Add · Range Sum",
+    "rating": 1800,
+    "cost": "O(log n)",
+    "category": "range",
+    "origin": "CP DS",
+    "desc": "区间加和区间求和都只用两棵树。",
+    "idea": "令 d 为差分，前 r 项和中 d[i] 出现 r−i 次。拆成 r 倍的差分前缀和减去下标加权前缀和，两项都支持点改。",
+    "note": "从 0 开始，区间 [l,r)。乘积与累加均须落在 T 内。",
+    "tip": "右端点等于 n 时无需登记抵消事件。若还要区间最小值，这个线性拆分不够用。",
+    "example": "RangeBIT<long long> t(5);\nt.add(1,5,3);\nt.add(2,4,-1);\nassert(t.sum(0,5)==10);",
+    "problem": "luogu/P3372",
+    "api": {
+      "entry": "RangeBIT",
+      "calls": [
+        "add",
+        "sum"
+      ]
+    }
+  },
+  {
+    "id": "sparse_table",
+    "title": "稀疏表",
+    "name": "Sparse Table · RMQ",
+    "rating": 1600,
+    "cost": "O(1) 查询",
+    "category": "range",
+    "origin": "hitonanode/cplib-cpp/sparse_table/sparse_table.hpp",
+    "desc": "静态最值、GCD 与按位运算。",
+    "idea": "预处理每个起点长度为二次幂的块。取不超过区间长度的最大块长，从两端各取一块便能覆盖全部位置。",
+    "note": "prod(l,r) 左闭右开。op 需结合且幂等，空区间返回 e()。",
+    "tip": "求和会重复计算交叠部分。若运算只有结合律，改看不交稀疏表。",
+    "example": "sparse_table<int,+[](int a,int b){return a<b?a:b;},+[](){return 100;}> s({4,2,7});\nassert(s.prod(1,3)==2);",
+    "problem": "staticrmq",
+    "api": {
+      "entry": "sparse_table",
+      "calls": [
+        "prod"
+      ]
+    }
+  },
+  {
+    "id": "disjoint_sparse_table",
+    "title": "不交稀疏表",
+    "name": "Disjoint Sparse Table",
+    "rating": 2100,
+    "cost": "O(1) 查询",
+    "category": "range",
+    "origin": "hitonanode/cplib-cpp/sparse_table/disjoint_sparse_table.hpp",
+    "desc": "静态区间复合，支持没有逆元的结合运算。",
+    "idea": "在每层块中点两侧预存后缀与前缀。l 和 r−1 的最高不同位唯一确定把两点分开的层，拼接两段即可。",
+    "note": "查询非空 [l,r)，单点直接返回。预处理时间和空间 O(n log n)。",
+    "tip": "矩阵乘法可以直接使用，注意后缀要把新元素乘在左边。",
+    "example": "disj_sparse_table<int,+[](int a,int b){return a+b;}> s({3,5,2});\nassert(s.prod(0,3)==10);",
+    "problem": "static_range_sum",
+    "api": {
+      "entry": "disj_sparse_table",
+      "calls": [
+        "prod"
+      ]
+    }
+  },
+  {
+    "id": "swag",
+    "title": "双栈聚合队列",
+    "name": "SWAG · Sliding Window Aggregation",
+    "rating": 1900,
+    "cost": "均摊 O(1)",
+    "category": "range",
+    "origin": "hitonanode/cplib-cpp/data_structure/sliding_window_aggregation.hpp",
+    "desc": "支持队头删除、队尾插入与整队聚合。",
+    "idea": "前栈聚合从栈顶到栈底，后栈反过来。前栈空时把后栈全部倒入，每项最多转移一次，因此总工作量线性。",
+    "note": "pop 前队列非空。构造时传单位元，运算须结合。",
+    "tip": "窗口里存仿射函数时，按出队次序复合。用交换律成立的求和测试容易漏掉顺序错误。",
+    "example": "swag_queue<int,int,+[](int x){return x;},+[](int a,int b){return a+b;}> q(0);\nq.push(3);\nq.push(5);\nq.pop();\nassert(q.fold_all()==5);",
+    "problem": "queue_operate_all_composite",
+    "api": {
+      "entry": "swag_queue",
+      "calls": [
+        "push",
+        "pop",
+        "fold_all"
+      ]
+    }
+  },
+  {
+    "id": "segtree",
+    "title": "线段树与树上二分",
+    "name": "Segment Tree · max_right",
+    "rating": 1800,
+    "cost": "O(log n)",
+    "category": "segment",
+    "origin": "hitonanode/cplib-cpp/segmenttree/acl_segtree.hpp",
+    "desc": "单点赋值，区间聚合与首个失败位置。",
+    "idea": "迭代查询维护左右两个累积量，右侧新块总是前插。二分先跳过满足条件的整块，再在第一个失败的块中向下走。",
+    "note": "prod 查 [l,r)。谓词在单位元上为真，扩展区间时只能从真变假。",
+    "tip": "寻找首个大于 x 的数时维护最大值，谓词取最大值不超过 x。若返回 n，整个后缀均合法。",
+    "example": "atcoder::segtree<int,[](int a,int b){return a>b?a:b;},[](){return -1;}> s(std::vector<int>{2,7,3});\ns.set(0,1);\nassert(s.max_right(0,[](int v){return v<=3;})==1);",
+    "problem": "point_add_range_sum,cses/1143",
+    "api": {
+      "entry": "atcoder::segtree",
+      "calls": [
+        "set",
+        "max_right"
+      ]
+    }
+  },
+  {
+    "id": "affine_sum",
+    "title": "区间仿射与求和",
+    "name": "Lazy Segment Tree · Affine",
+    "rating": 2000,
+    "cost": "O(log n)",
+    "category": "segment",
+    "origin": "CP DS",
+    "desc": "一套懒标记同时表达加、乘、覆盖。",
+    "idea": "区间长度为 m，逐项执行 ax+b 后总和变成 aS+bm。旧标记 cx+d 后接新标记得到 acx+ad+b。每次下传都按时间顺序复合。",
+    "note": "apply(l,r,a,b) 作用于 [l,r)，默认模数 998244353，可通过模板参数指定其他模数。",
+    "tip": "先加 3 再乘 2 得到 2x+6。用 a=0 表示覆盖，不能用零标记表示无操作。",
+    "example": "AffineSum<> s({1,2,3});\ns.apply(0,3,1,3);\ns.apply(1,3,2,0);\nassert(s.sum(0,2)==14);",
+    "problem": "range_affine_range_sum,luogu/P3373",
+    "api": {
+      "entry": "AffineSum",
+      "calls": [
+        "apply",
+        "sum"
+      ]
+    }
+  },
+  {
+    "id": "beats",
+    "title": "吉司机线段树",
+    "name": "Segment Tree Beats",
+    "rating": 2600,
+    "cost": "均摊 O(log² n)",
+    "category": "segment",
+    "origin": "hitonanode/cplib-cpp/segmenttree/trees/range-chmin-chmax-add-range-sum.hpp",
+    "desc": "区间取小、取大、加法及求和。",
+    "idea": "设最大值 M 出现 c 次，严格次大值为 S。若 S 小于上限 x 且 x 小于 M，只有最大值组变化，和减少 (M−x)c。信息不足时标记失败并递归下传。",
+    "note": "使用 [l,r)，INF 要超过所有实际极值且为偏移预留空间。时间界为均摊。",
+    "tip": "在 [9,9,6,1] 上压到 7 可直接减 4。压到 6 时两组会合并，只知道最大值次数无法更新下一层极值。",
+    "example": "using B=RangeChminChmaxAddRangeSum<long long,(1LL<<60)>;\nB::segtree s(std::vector<B::S>{B::Gen(9),B::Gen(6),B::Gen(1)});\ns.apply(0,3,B::Chmin(6));\ns.apply(0,2,B::Add(1));\nassert(s.prod(0,3).sum==15);",
+    "problem": "range_chmin_chmax_add_range_sum,cf/438/D",
+    "api": {
+      "entry": "RangeChminChmaxAddRangeSum",
+      "calls": [
+        "apply",
+        "prod"
+      ]
+    }
+  },
+  {
+    "id": "merge_sort_tree",
+    "title": "归并树",
+    "name": "Merge Sort Tree",
+    "rating": 2000,
+    "cost": "O(log² n)",
+    "category": "segment",
+    "origin": "hitonanode/cplib-cpp/segmenttree/merge_sort_tree.hpp",
+    "desc": "统计静态区间内落在某个值域的元素数。",
+    "idea": "每个节点存区间排序结果，父节点由两个有序表归并得到。查询拆成对数个节点，各自二分阈值。",
+    "note": "从 0 开始，区间 [l,r)。cntLess 严格小于，cntLesseq 包含相等项。",
+    "tip": "值域 [a,b) 的频次等于两个严格前缀之差，避免计算 a−1 时下溢。",
+    "example": "merge_sort_tree<int> s({3,1,3,2});\nassert(s.cntLess(0,4,3)==2 && s.cntLesseq(0,3,3)==3);",
+    "problem": "static_range_frequency",
+    "api": {
+      "entry": "merge_sort_tree",
+      "calls": [
+        "cntLess",
+        "cntLesseq"
+      ]
+    }
+  },
+  {
+    "id": "merge_seg",
+    "title": "线段树合并与分裂",
+    "name": "Sparse Segment Tree · Meld and Split",
+    "rating": 2300,
+    "cost": "单改 O(log U)",
+    "category": "segment",
+    "origin": "CP DS",
+    "desc": "按值域拆出子集，合并多个频数集合，查询任意集合的第 k 小。",
+    "idea": "两个根之一为空时整棵接走。只有两边都存在才向下递归，每次这样的碰撞都会丢弃一个根，因此所有破坏性合并的总成本受建点数与合并次数之和限制。",
+    "note": "值域 [0,U)，根 0 为空。meld 消耗两个互不共享的输入根，合并后仅使用返回值。",
+    "tip": "split(p,l,r) 从 p 移走 [l,r) 内全部副本，返回独立根。只有边界路径需要拆节点，因此一次分裂新增 O(log U) 个节点，也应计入后续合并的总成本。",
+    "example": "MergeSeg s(8);\nint a=s.add(0,2),b=s.add(0,5);\nint c=s.meld(a,b);\nassert(s.kth(c,1)==5);\nint d=s.split(c,1,4);\nassert(s.kth(d,0)==2 && s.size(c)==1);",
+    "problem": "luogu/P5494,luogu/P4556",
+    "api": {
+      "entry": "MergeSeg",
+      "calls": [
+        "add",
+        "meld",
+        "kth",
+        "split",
+        "size"
+      ]
+    }
+  },
+  {
+    "id": "binary_trie",
+    "title": "01 字典树",
+    "name": "Binary Trie · XOR",
+    "rating": 1800,
+    "cost": "O(B)",
+    "category": "order",
+    "origin": "hitonanode/cplib-cpp/data_structure/binary_trie.hpp",
+    "desc": "最小异或值与异或小于阈值的计数。",
+    "idea": "从高到低尽量走与查询数相同的位，高位节省的代价大于所有低位之和。统计时若阈值当前位是 1，可直接收下异或位为 0 的整支。",
+    "note": "传入位数 B，键非负且小于 2^B，B 小于类型位宽。erase 删除该键全部副本。",
+    "tip": "xor_min 返回异或结果。若需要原键，再与查询数异或一次。空树返回转换到键类型的 −1。",
+    "example": "BinaryTrie<int> t(8);\nt.insert(5);\nt.insert(2);\nassert(t.xor_min(4)==1 && t.count_less_xor(4,3)==1);",
+    "problem": "set_xor_min,cf/665/E",
+    "api": {
+      "entry": "BinaryTrie",
+      "calls": [
+        "insert",
+        "xor_min",
+        "count_less_xor"
+      ]
+    }
+  },
+  {
+    "id": "fast_set",
+    "title": "64 叉有序集合",
+    "name": "Fast Set · Predecessor",
+    "rating": 2800,
+    "cost": "O(log₆₄ U)",
+    "category": "order",
+    "origin": "hitonanode/cplib-cpp/data_structure/fast_set.hpp",
+    "desc": "小整数值域的动态前驱与后继。",
+    "idea": "底层每个字保存 64 个键。上层每位表示下层对应字是否非空。当前字没有候选就向上跳，找到非空兄弟后沿最低或最高置位下降。",
+    "note": "键属于 [0,n)。next 和 prev 均包含自身，默认无解值分别为 n 和 −1。",
+    "tip": "重复插入会去重。多重集合另存频数，仅在频数跨过 0 时修改位图。",
+    "example": "fast_set s(130);\ns.insert(65);\ns.insert(129);\nassert(s.next(1)==65 && s.prev(128)==65);",
+    "problem": "predecessor_problem",
+    "api": {
+      "entry": "fast_set",
+      "calls": [
+        "insert",
+        "next",
+        "prev"
+      ]
+    }
+  },
+  {
+    "id": "wavelet_matrix",
+    "title": "小波矩阵",
+    "name": "Wavelet Matrix",
+    "rating": 2400,
+    "cost": "O(log n) 查询",
+    "category": "order",
+    "origin": "hitonanode/cplib-cpp/data_structure/wavelet_matrix.hpp",
+    "desc": "静态区间第 k 小、频数、前驱与后继。",
+    "idea": "每层按当前位稳定划分，位向量前缀计数把原区间投影到两个新连续区间。左支数量不超过 k 时跳到右支并扣除左支大小。",
+    "note": "k 从 0 开始，kth_smallest(l,r,k) 返回 optional。range_freq(l,r,y) 统计 [l,r) 中严格小于 y 的项。",
+    "tip": "用两次频数相减求值域计数。只需静态查询时，逐层位向量通常比每前缀复制树节点省空间。",
+    "example": "wavelet_matrix<int> w(std::vector<int>{5,1,5,2});\nassert(w.kth_smallest(1,4,1)==2 && w.range_freq(0,4,5)==2);",
+    "problem": "range_kth_smallest,static_range_frequency",
+    "api": {
+      "entry": "wavelet_matrix",
+      "calls": [
+        "kth_smallest",
+        "range_freq"
+      ]
+    }
+  },
+  {
+    "id": "meldable_heap",
+    "title": "可并左偏堆",
+    "name": "Meldable Heap · Leftist Tree",
+    "rating": 2300,
+    "cost": "O(log n)",
+    "category": "order",
+    "origin": "darrenhp-ex/meldable_heap.hpp",
+    "desc": "支持多堆合并、可持久化和整堆懒标记。",
+    "idea": "把到空节点距离较小的孩子放在右边。右脊长度为 d 至少需要指数级节点，合并只沿两条右脊递归。",
+    "note": "根编号 0 为空，默认大根堆。第二模板参数为 true 时保留旧版本，否则合并消耗输入。",
+    "tip": "每次递归返回后同时更新距离和大小。切换到小根堆时传 std::greater，不必给最小负数取反。",
+    "example": "Meldable_Heap<int,true> h;\nint a=h.push(0,3);\nint b=h.push(0,8);\nint c=h.meld(a,b);\nassert(h.top(c)==8 && h.size(a)==1);",
+    "problem": "luogu/P3377",
+    "api": {
+      "entry": "Meldable_Heap",
+      "calls": [
+        "push",
+        "meld",
+        "top",
+        "size"
+      ]
+    }
+  },
+  {
+    "id": "treap",
+    "title": "隐式 FHQ Treap",
+    "name": "Implicit Treap · Split and Merge",
+    "rating": 2300,
+    "cost": "期望 O(log n)",
+    "category": "order",
+    "origin": "CP DS",
+    "desc": "按位置插入删除，区间翻转与求和。",
+    "idea": "以中序次序表示序列，左子树大小给出根的相对排名。按 r 和 l 切两次就能隔离一段，修改子树根后按原顺序拼回。",
+    "note": "位置从 0 开始，区间 [l,r)。删除后节点留在池内，空间随累计插入数增长。",
+    "tip": "翻转时交换左右孩子并翻转标记。若维护函数复合等有方向的统计量，还要交换正反聚合值。",
+    "example": "SequenceTreap t;\nt.insert(0,2);\nt.insert(1,5);\nt.reverse(0,2);\nassert(t.sum(0,1)==5);\nt.erase(0);\nassert(t.sum(0,1)==2);",
+    "problem": "range_reverse_range_sum,dynamic_sequence_range_affine_range_sum",
+    "api": {
+      "entry": "SequenceTreap",
+      "calls": [
+        "insert",
+        "reverse",
+        "sum",
+        "erase"
+      ]
+    }
+  },
+  {
+    "id": "chairman",
+    "title": "主席树与区间第 k 小",
+    "name": "Persistent Frequency Tree",
+    "rating": 2100,
+    "cost": "O(log σ) 查询",
+    "category": "version",
+    "origin": "CP DS",
+    "desc": "按前缀建立版本，查询区间排名与频数。",
+    "idea": "第 i 个根记录前 i 项的值域直方图。两个根做差得到区间频数。每层只看左子树计数差，就能确定第 k 小在哪个儿子。",
+    "note": "k 从 0 开始，要求 0 ≤ k < r−l。count_less(l,r,x) 严格小于 x。",
+    "tip": "重复值共享叶子。若把频数换成最大值，两个前缀最大值无法相减恢复区间最大值。",
+    "example": "Chairman<int> s({4,1,4,2});\nassert(s.kth(1,4,1)==2 && s.count_less(0,4,4)==2);",
+    "problem": "range_kth_smallest,luogu/P3834",
+    "api": {
+      "entry": "Chairman",
+      "calls": [
+        "kth",
+        "count_less"
+      ]
+    }
+  },
+  {
+    "id": "persistent_segtree",
+    "title": "可持久化线段树",
+    "name": "Persistent Segment Tree",
+    "rating": 2200,
+    "cost": "O(log n)",
+    "category": "version",
+    "origin": "hitonanode/cplib-cpp/segmenttree/persistent_segtree.hpp",
+    "desc": "从任意版本单点赋值，保留历史区间积。",
+    "idea": "一次修改只影响叶子到根的链。复制链上节点，兄弟子树引用旧节点，故每个新版本只增加对数个节点。",
+    "note": "get_root() 取初始根。set 返回新根，prod 在指定根上查询 [l,r)。根不能跨对象使用。",
+    "tip": "保留根数组即可在任意时刻分叉。区别于主席树，查询单一版本无需聚合运算可逆。",
+    "example": "persistent_segtree<int,[](int a,int b){return a+b;},[](){return 0;}> s(3);\nauto a=s.get_root();\nauto b=s.set(a,1,7);\nassert(s.prod(a,0,3)==0 && s.prod(b,0,3)==7);",
+    "problem": "cses/1737,luogu/P3919",
+    "api": {
+      "entry": "persistent_segtree",
+      "calls": [
+        "get_root",
+        "set",
+        "prod"
+      ]
+    }
+  },
+  {
+    "id": "persistent_queue",
+    "title": "可持久化队列",
+    "name": "Persistent Queue",
+    "rating": 2200,
+    "cost": "O(D)",
+    "category": "version",
+    "origin": "hitonanode/cplib-cpp/data_structure/persistent_queue.hpp",
+    "desc": "历史版本上入队或出队。",
+    "idea": "把入队元素挂到旧队尾之下，版本只记尾节点和长度。队首就是从队尾上跳长度减一步的位置，出队只缩短长度。",
+    "note": "初始版本为 0，禁止空队出队。操作数小于 2^(D+1)，取 D=20 可处理百万次操作。",
+    "tip": "出队返回新版本号和弹出值。版本树分叉时，普通双栈队列的均摊证明可能失效。",
+    "example": "persistent_queue<int,20> q;\nint a=q.push(0,3);\nint b=q.push(a,7);\nassert(q.pop(b).second==3 && q.pop(a).second==3);",
+    "problem": "persistent_queue",
+    "api": {
+      "entry": "persistent_queue",
+      "calls": [
+        "push",
+        "pop"
+      ]
+    }
+  },
+  {
+    "id": "unionfind",
+    "title": "并查集",
+    "name": "Union Find · DSU",
+    "rating": 1300,
+    "cost": "均摊 O(α(n))",
+    "category": "version",
+    "origin": "hitonanode/cplib-cpp/unionfind/unionfind.hpp",
+    "desc": "只合并集合，同时维护大小。",
+    "idea": "小集合的根挂到大集合下，深度增加时所在集合至少翻倍。路径压缩进一步把查找路径拉到根上。",
+    "note": "元素为 [0,n)。unite 在真正合并时返回 true。",
+    "tip": "维护每个集合的和时，先取得两根的统计量，再写入合并后的实际根。",
+    "example": "UnionFind d(4);\nd.unite(1,3);\nassert(d.same(1,3) && d.count(1)==2);",
+    "problem": "unionfind",
+    "api": {
+      "entry": "UnionFind",
+      "calls": [
+        "unite",
+        "same",
+        "count"
+      ]
+    }
+  },
+  {
+    "id": "undo_unionfind",
+    "title": "可撤销并查集",
+    "name": "Rollback DSU",
+    "rating": 2000,
+    "cost": "O(log n)",
+    "category": "version",
+    "origin": "hitonanode/cplib-cpp/unionfind/undo_unionfind.hpp",
+    "desc": "按相反顺序撤回合并操作。",
+    "idea": "仅按大小合并，父链高度至多为对数。每次只改父指针和根大小，把旧值入栈即可常数时间撤回。",
+    "note": "每次 unite 包括重复合并都需要对应一次 undo。空历史不可撤销。",
+    "tip": "分治进入节点前保存 history.size()，退出时回退到原高度。路径压缩会让需要记录的改动增多。",
+    "example": "UndoUnionFind d(3);\nd.unite(0,1);\nd.unite(0,1);\nd.undo();\nassert(d.same(0,1));\nd.undo();\nassert(!d.same(0,1));",
+    "problem": "luogu/P5787,cf/1140/F",
+    "api": {
+      "entry": "UndoUnionFind",
+      "calls": [
+        "unite",
+        "undo",
+        "same"
+      ]
+    }
+  },
+  {
+    "id": "mo",
+    "title": "普通莫队",
+    "name": "Mo's Algorithm",
+    "rating": 1900,
+    "cost": "O(n√q + q log q)",
+    "category": "offline",
+    "origin": "hitonanode/cplib-cpp/other_algorithms/mos_algorithm.hpp",
+    "desc": "离线区间询问，只需能增删两端。",
+    "idea": "左端按块分组，块内按右端排序。块宽 B 时左端移动约 qB，右端扫描约 n²/B，平衡得 B 约为 n/√q。",
+    "note": "add_range(l,r) 登记 [l,r)。run 回调取元素下标，最后一个回调取询问编号。",
+    "tip": "求相等数对时加入 x 先加当前频数再递增。删除时先递减再减去剩余频数。",
+    "example": "MosAlgorithm m;\nm.add_range(1,4);\nint s=0;\nm.run([&](int i){s+=i;},[&](int i){s-=i;},[&](int){assert(s==6);});",
+    "problem": "cf/86/D,cf/617/E",
+    "api": {
+      "entry": "MosAlgorithm",
+      "calls": [
+        "add_range",
+        "run"
+      ]
+    }
+  },
+  {
+    "id": "mo_updates",
+    "title": "带修莫队",
+    "name": "Mo with Updates",
+    "rating": 2300,
+    "cost": "O(n⁵ᐟ³) 同阶",
+    "category": "offline",
+    "origin": "darrenhp-ex/mos/mos_with_update.hpp",
+    "desc": "把单点修改次数作为第三个移动坐标。",
+    "idea": "每个询问附上此前修改数。时间指针跨过一次修改时，若该点在窗口内，先删旧贡献再改值并加入新贡献。",
+    "note": "按时间交错登记 [l,r) 和赋值。对象借用数组并原地修改，运行后不会恢复原数组。内部替换使用右端增删回调，适合无序频数统计。",
+    "tip": "当数组、询问、修改同阶且回调常数时间时取块宽约 n 的三分之二次方。重复修改同一点必须按时间回退。",
+    "example": "std::vector<int> a{1,2};\nMosAlgorithmWithUpdate<int> m(a);\nm.add_range(0,2);\nm.add_update(0,5);\nm.add_range(0,2);\nint s=0;\nm.run([&](int i){s+=a[i];},[&](int i){s-=a[i];},[&](int i){assert(s==(i?7:3));});",
+    "problem": "luogu/P1903",
+    "api": {
+      "entry": "MosAlgorithmWithUpdate",
+      "calls": [
+        "add_range",
+        "add_update",
+        "run"
+      ]
+    }
+  },
+  {
+    "id": "parallel_bs",
+    "title": "整体二分求排名",
+    "name": "Parallel Binary Search",
+    "rating": 2300,
+    "cost": "O((n+q) log² n)",
+    "category": "offline",
+    "origin": "hitonanode/cplib-cpp/data_structure/range_kth_smallest_offline.hpp",
+    "desc": "一批第 k 小询问共享每轮扫描。",
+    "idea": "按值排序下标，每个询问维护答案排名上下界。把中点相同的询问放一起，扫描时用树状数组统计已激活位置数。",
+    "note": "k 从 0 开始，区间 [l,r)。solve 返回原数组下标，需再取值。",
+    "tip": "每轮都要重置树状数组。重复值的下标可以不同，校验时应比较最终元素值。",
+    "example": "std::vector<int> a{4,1,2};\nrange_kth_smallest s(a);\ns.add_query(0,3,1);\nassert(a[s.solve()[0]]==2);",
+    "problem": "range_kth_smallest",
+    "api": {
+      "entry": "range_kth_smallest",
+      "calls": [
+        "add_query",
+        "solve"
+      ]
+    }
+  },
+  {
+    "id": "inversions",
+    "title": "分块求区间逆序对",
+    "name": "Static Range Inversions",
+    "rating": 2500,
+    "cost": "O(√n) 查询",
+    "category": "offline",
+    "origin": "hitonanode/cplib-cpp/data_structure/static_range_inversion.hpp",
+    "desc": "静态序列支持在线询问逆序对数。",
+    "idea": "预存整块之间的逆序贡献和边缘前后缀贡献。查询时整段直接取表，两端不足一块的元素再单独计数。",
+    "note": "get(l,r) 查询非空 [l,r)，相等不计。预处理时间与空间均为 O(n√n)。",
+    "tip": "空间紧张且允许离线时可用莫队加频数树。右加统计较大项，左加统计较小项。",
+    "example": "StaticRangeInversion<int> s({3,1,2,2});\nassert(s.get(0,4)==3);",
+    "problem": "static_range_inversions_query",
+    "api": {
+      "entry": "StaticRangeInversion",
+      "calls": [
+        "get"
+      ]
+    }
+  },
+  {
+    "id": "cdq",
+    "title": "CDQ 分治与三维偏序",
+    "name": "CDQ Dominance",
+    "rating": 2400,
+    "cost": "O(n log² n)",
+    "category": "offline",
+    "origin": "CP DS",
+    "desc": "对每个点统计三个坐标均不大于它的其他点。",
+    "idea": "先按三元组字典序排序。递归返回时两半分别按 y 有序，把左半 y 合法的点加入树状数组，查询右半的 z 前缀。每对跨区间贡献只在首次分开的层计算。",
+    "note": "坐标可负，返回原输入顺序，排除自身。相同三元组互相计入。",
+    "tip": "先合并完全相同的点并保留权重，答案补上权重减一。若要严格小于，须逐维重新检查等号归属。",
+    "example": "auto v=dominance({{1,1,1},{2,1,2},{1,1,1}});\nassert((v==std::vector<int>{1,2,1}));",
+    "problem": "luogu/P3810",
+    "api": {
+      "entry": "dominance",
+      "calls": []
+    }
+  },
+  {
+    "id": "bit2d",
+    "title": "二维树状数组",
+    "name": "2D Fenwick · Rectangle Add",
+    "rating": 2100,
+    "cost": "O(log n log m)",
+    "category": "plane",
+    "origin": "darrenhp-ex/fenwick_trees/fenwick_2d_range_sum.hpp",
+    "desc": "稠密网格矩形加、矩形求和。",
+    "idea": "二维差分把矩形更新化成四角事件。前缀贡献是横纵覆盖次数的乘积，展开成常数、行、列、行列积四项，各用一棵树维护。",
+    "note": "参数按 r1,c1,r2,c2 排列，行列均从 0 开始，范围 [r1,r2) × [c1,c2)。",
+    "tip": "四张表需要 O(nm) 空间，坐标乘积也可能溢出。若只更新少数固定点，考虑离散化树套树。",
+    "example": "Fenwick2DRangeSum<long long> t(3,4);\nt.add_rect(0,1,2,4,2);\nassert(t.sum(0,0,3,4)==12);",
+    "problem": "luogu/P4514",
+    "api": {
+      "entry": "Fenwick2DRangeSum",
+      "calls": [
+        "add_rect",
+        "sum"
+      ]
+    }
+  },
+  {
+    "id": "range_tree",
+    "title": "树套树与矩形点权和",
+    "name": "Range Tree · BIT",
+    "rating": 2500,
+    "cost": "O(log² n)",
+    "category": "plane",
+    "origin": "hitonanode/cplib-cpp/segmenttree/rangetree_bit.hpp",
+    "desc": "预知可能修改的位置，在线加权与矩形求和。",
+    "idea": "外层按横坐标拆区间，每个节点仅存覆盖点的纵坐标，并在内部维护树状数组。一个点只在对数个节点出现。",
+    "note": "先 add_point 登记所有更新坐标，再 build。sum(xl,xr,yl,yr) 两维均为左闭右开。",
+    "tip": "不必登记询问边界。若没有在线依赖，按横坐标扫描加一维树状数组可节约空间。",
+    "example": "rangetree_bit<int,+[](int&a,int b){a+=b;},+[](int&a,int b){a-=b;},+[](){return 0;},int> t;\nt.add_point(1,2);\nt.build();\nt.add(1,2,7);\nassert(t.sum(0,2,0,3)==7);",
+    "problem": "point_add_rectangle_sum",
+    "api": {
+      "entry": "rangetree_bit",
+      "calls": [
+        "add_point",
+        "build",
+        "add",
+        "sum"
+      ]
+    }
+  },
+  {
+    "id": "rectangle_union",
+    "title": "扫描线与矩形面积并",
+    "name": "Sweep Line · Union Area",
+    "rating": 2100,
+    "cost": "O(n log n)",
+    "category": "plane",
+    "origin": "hitonanode/cplib-cpp/data_structure/area_of_union_of_rectangles.hpp",
+    "desc": "求多个轴对齐矩形覆盖的总面积。",
+    "idea": "相邻事件间覆盖长度恒定。节点记录最小覆盖次数及达到最小值的长度，根最小值为零时扣掉这段长度即可得到覆盖长度。",
+    "note": "add_rectangle(xl,xr,yl,yr) 传正面积矩形，面积和乘积须在类型范围内。",
+    "tip": "离散化后叶子表示相邻坐标间距，不能把每个间隔都当作长度 1。",
+    "example": "AreaOfUnionOfRectangles<long long> s;\ns.add_rectangle(0,2,0,2);\ns.add_rectangle(1,3,1,3);\nassert(s.solve()==7);",
+    "problem": "area_of_union_of_rectangles",
+    "api": {
+      "entry": "AreaOfUnionOfRectangles",
+      "calls": [
+        "add_rectangle",
+        "solve"
+      ]
+    }
+  },
+  {
+    "id": "kd_tree",
+    "title": "二维 KD 树",
+    "name": "KD Tree · Range Reporting",
+    "rating": 2400,
+    "cost": "最坏 O(n) 查询",
+    "category": "plane",
+    "origin": "hitonanode/cplib-cpp/data_structure/kd_tree_2d.hpp",
+    "desc": "报告落在矩形内的全部点编号。",
+    "idea": "递归划分点集，保存每个子树的包围盒。查询框完全包含时直接输出，完全分离时剪枝，只有相交边界才递归。",
+    "note": "get_rect(xmin,xmax,ymin,ymax) 用闭区间，传非空点集。输出顺序不保证有序。",
+    "tip": "若只要计数，报告全部点可能太慢。可改存子树大小，完整覆盖时直接累加。",
+    "example": "kd_tree<int> t({{0,1},{3,2},{5,4}});\nassert(t.get_rect(2,3,1,2).size()==1);",
+    "problem": "aoj/DSL_2_C",
+    "api": {
+      "entry": "kd_tree",
+      "calls": [
+        "get_rect",
+        "size"
+      ]
+    }
+  },
+  {
+    "id": "li_chao",
+    "title": "李超线段树",
+    "name": "Li Chao Tree",
+    "rating": 2300,
+    "cost": "O(log n) 整线",
+    "category": "convex",
+    "origin": "hitonanode/cplib-cpp/convex_hull_trick/li_chao_tree.hpp",
+    "desc": "动态插入直线或线段，查询给定横坐标的最小值。",
+    "idea": "两直线最多交一次。节点保留中点更优的线，另一条线只可能在某一半翻盘。查询沿根到叶比较所有候选即可。",
+    "note": "init 登记所有查询横坐标，get 结果先看 is_valid。add_segment 作用于 [xl,xr)，耗时 O(log² n)。",
+    "tip": "转移 (x−a)²+b 展开后剥离 x²，插入斜率 −2a、截距 a²+b 的直线。乘法比较可用 __int128。",
+    "example": "li_chao_tree<long long,__int128> t;\nt.init({0,1,2});\nt.add_line(2,1);\nt.add_line(-1,5);\nassert(t.get(2).minval==3);",
+    "problem": "line_add_get_min,segment_add_get_min",
+    "api": {
+      "entry": "li_chao_tree",
+      "calls": [
+        "init",
+        "add_line",
+        "get"
+      ]
+    }
+  },
+  {
+    "id": "slope_trick",
+    "title": "斜率技巧",
+    "name": "Slope Trick · Convex DP",
+    "rating": 2600,
+    "cost": "O(log n) 加折点",
+    "category": "convex",
+    "origin": "hitonanode/cplib-cpp/other_algorithms/slope_trick.hpp",
+    "desc": "维护凸分段线性函数的最小值与最优区间。",
+    "idea": "把斜率每次增加 1 的位置视作折点。左右堆分别保存最优区间两侧折点，加入绝对值相当于同时加入两个方向的折线。",
+    "note": "初始函数恒为零。get_min 返回 min、lo、hi。位移和累计代价须留出足够数值范围。",
+    "tip": "两个观测值 2 和 7 的绝对误差和在整段 [2,7] 上都是 5。单调约束可通过前缀最小截平右侧。",
+    "example": "slope_trick<long long> s;\ns.add_abs(2);\ns.add_abs(7);\nauto q=s.get_min();\nassert(q.min==5 && q.lo==2 && q.hi==7);",
+    "problem": "cf/713/C,at/abc217/abc217_h",
+    "api": {
+      "entry": "slope_trick",
+      "calls": [
+        "add_abs",
+        "get_min"
+      ]
+    }
+  },
+  {
+    "id": "compress",
+    "title": "坐标离散化",
+    "name": "Coordinate Compression",
+    "rating": 1300,
+    "cost": "O(log n) 查询",
+    "category": "range",
+    "origin": "CP DS",
+    "desc": "稀疏键转为连续下标，支持阈值定位与反查。",
+    "idea": "排序去重后，小于 x 的不同键个数就是插入位置。用 upper 替代 lower 可以把相等的键也包括进去。",
+    "note": "id 对未登记的键返回 −1。lower 和 upper 可返回 size()，反查时不能传入尾后下标。",
+    "tip": "离散化只保序。求覆盖长度需要原坐标之差，不能直接减排名。",
+    "example": "Compress<int> c({9,-2,9,5});\nassert(c.id(5)==1 && c.lower(6)==2 && c[2]==9);",
+    "problem": "cf/670/C",
+    "api": {
+      "entry": "Compress",
+      "calls": [
+        "id",
+        "lower"
+      ]
+    }
+  },
+  {
+    "id": "window_min",
+    "title": "单调队列",
+    "name": "Sliding Window Minimum",
+    "rating": 1500,
+    "cost": "O(n)",
+    "category": "range",
+    "origin": "CP DS",
+    "desc": "返回每个定长窗口内最左最小值的下标。",
+    "idea": "新元素比队尾小时，更晚过期且更优，队尾永远不会成为答案。每个下标至多入队出队各一次。",
+    "note": "窗口长 k 为正，超过数组长度时返回空。下标从 0 开始。",
+    "tip": "若希望取最右最小值，在弹出队尾时也删除相等项。两种写法在需要恢复方案时有区别。",
+    "example": "auto p=window_min<int>({2,1,1,3},2);\nassert((p==std::vector<int>{1,1,2}));",
+    "problem": "luogu/P1886,cf/514/D",
+    "api": {
+      "entry": "window_min",
+      "calls": []
+    }
+  },
+  {
+    "id": "max_subarray",
+    "title": "动态最大子段和",
+    "name": "Maximum Subarray Sum",
+    "rating": 1900,
+    "cost": "O(log n)",
+    "category": "segment",
+    "origin": "CP DS",
+    "desc": "单点赋值后查询非空连续子段的最大和。",
+    "idea": "最优段要么在某一侧，要么跨过中点。跨界值由左侧最大后缀和右侧最大前缀相加得到。再保存总和，就能递推新前后缀。",
+    "note": "best(l,r) 要求非空 [l,r)。答案允许为负，区间和需在 long long 内。",
+    "tip": "全负序列能区分是否允许空段。若允许空段，最后对答案和 0 取最大即可。",
+    "example": "MaxSubarray s({-4,-1,2,3});\nassert(s.best(0,2)==-1);\ns.set(1,4);\nassert(s.best(0,4)==9);",
+    "problem": "luogu/P4513,cses/1190",
+    "api": {
+      "entry": "MaxSubarray",
+      "calls": [
+        "best",
+        "set"
+      ]
+    }
+  },
+  {
+    "id": "history_max",
+    "title": "历史最大值线段树",
+    "name": "Historical Maximum · Lazy Tags",
+    "rating": 2800,
+    "cost": "O(log n)",
+    "category": "segment",
+    "origin": "CP DS",
+    "desc": "区间加与覆盖，查询当前最大值和曾经的最大值。",
+    "idea": "把一串操作在第一次覆盖处分开。覆盖前任一瞬间的值都等于原值加某个前缀和，因此只记最大前缀增量。覆盖后的峰值无关原值，另存绝对峰值。",
+    "note": "非空 [l,r)，历史包括初值。所有中间值和标记增量须在 long long 内。",
+    "tip": "先加 9、减 7、再覆盖为 0，当前值已丢掉第一次加法的峰值。下传时先用旧当前值刷新历史，再写最终值。",
+    "example": "HistoryMax h({1,-5});\nh.add(0,2,9);\nh.add(0,2,-7);\nh.assign(0,2,0);\nassert(h.history(1,2)==4 && h.max(0,2)==0);",
+    "problem": "luogu/P4314",
+    "api": {
+      "entry": "HistoryMax",
+      "calls": [
+        "add",
+        "assign",
+        "history",
+        "max"
+      ]
+    }
+  },
+  {
+    "id": "odt",
+    "title": "珂朵莉树与区间赋值",
+    "name": "ODT · Ordered Disjoint Intervals",
+    "rating": 2200,
+    "cost": "O(log n + s)",
+    "category": "order",
+    "origin": "CP DS",
+    "desc": "维护连续等值段，支持赋值与枚举相交段。",
+    "idea": "按每段左端点索引。赋值时切出右边界，删除覆盖范围内的起点，写入新起点再合并相等邻段。每次赋值只产生常数个新段。",
+    "note": "构造长度为正，使用 [l,r)。s 为访问段数。visit 的回调中不可修改结构。",
+    "tip": "反复查询交替的 0 和 1 会退化为线性。仅赋值时删除的段可均摊，反复遍历则不能这样计费。",
+    "example": "IntervalMap<int> t(5,0);\nt.assign(1,4,3);\nint s=0;\nt.visit(0,5,[&](int l,int r,int v){s+=(r-l)*v;});\nassert(s==9 && t.get(4)==0);",
+    "problem": "cf/896/C",
+    "api": {
+      "entry": "IntervalMap",
+      "calls": [
+        "assign",
+        "visit",
+        "get"
+      ]
+    }
+  },
+  {
+    "id": "blocks",
+    "title": "排序分块",
+    "name": "Square Root Decomposition",
+    "rating": 2000,
+    "cost": "O(√n log n)",
+    "category": "offline",
+    "origin": "CP DS",
+    "desc": "在线区间加与区间小于阈值的个数。",
+    "idea": "每块同时保存原序和排序副本。整块加只改偏移量，整块查询用扣掉偏移后的阈值二分。只有端点散块需要重排。",
+    "note": "区间 [l,r)，比较严格小于。阈值减偏移量和累加结果须在 T 内。",
+    "tip": "部分修改时直接改原序的基础值，不必清掉整块偏移。若逐元素把偏移写回，就要同步清零标记。",
+    "example": "SortedBlocks<long long> s({4,2,1,6});\ns.add(1,4,3);\nassert(s.count_less(0,4,5)==2);",
+    "problem": "luogu/P2801",
+    "api": {
+      "entry": "SortedBlocks",
+      "calls": [
+        "add",
+        "count_less"
+      ]
+    }
+  },
+  {
+    "id": "kinetic",
+    "title": "动态锦标赛树",
+    "name": "Kinetic Tournament Tree · KTT",
+    "rating": 2900,
+    "cost": "O(log n) 查询",
+    "category": "convex",
+    "origin": "CP DS · 参考 darrenhp-ex/kinetic_tournament.hpp",
+    "desc": "维护随时间变化的直线序列，支持单点换线和区间最小值。",
+    "idea": "每个节点记录当前胜者和下一次需要重算的时刻。若胜者斜率更大，两线的交点向上取整就是它失去优势的第一时刻。与子节点的失效时间取最小值，推进时间时跳过仍有效的整棵子树。",
+    "note": "非空 [l,r)，时间从 0 开始且单调不减。get 返回 __int128，argmin 在相等时先选斜率小者，再选下标小者。",
+    "tip": "set 与查询为对数时间。advance 与实际访问节点数成正比，单次可能线性。时间可以倒退时，这种跳过子树的依据失效。",
+    "example": "KineticMin t({{2,0},{-1,6}});\nt.advance(2);\nassert(t.argmin(0,2)==1 && t.get(0,2)==4);",
+    "problem": "line_add_get_min",
+    "api": {
+      "entry": "KineticMin",
+      "calls": [
+        "advance",
+        "argmin",
+        "get"
+      ]
+    }
+  },
+  {
+    "id": "persistent_trie",
+    "title": "可持久化 01 字典树",
+    "name": "Persistent Binary Trie",
+    "rating": 2300,
+    "cost": "O(B)",
+    "category": "version",
+    "origin": "CP DS",
+    "desc": "追加元素后查询任意历史区间的最大异或值。",
+    "idea": "每次沿新键的 B 个二进制位复制一条路径，其余分支共享旧节点。两版本对应分支的计数差为正，才表示目标区间中有候选。",
+    "note": "键与查询数是 B 位无符号数，B 至多 32。max_xor(l,r,x) 在非空 [l,r) 上返回异或值。",
+    "tip": "若题目给出一段后缀异或，先写为两个前缀异或和的异或，再把固定的右端前缀并入 x。别漏掉初始前缀 0。",
+    "example": "PersistentTrie<8> t;\nt.push(3);\nt.push(6);\nassert(t.max_xor(0,2,1)==7);",
+    "problem": "luogu/P4735",
+    "api": {
+      "entry": "PersistentTrie",
+      "calls": [
+        "push",
+        "max_xor"
+      ]
+    }
+  },
+  {
+    "id": "rollback_mo",
+    "title": "回滚莫队",
+    "name": "Rollback Mo · Maximum Distance",
+    "rating": 2400,
+    "cost": "O((n+q)√n + q log q)",
+    "category": "offline",
+    "origin": "CP DS",
+    "desc": "求每个区间中相等元素的最大间距。",
+    "idea": "删除最远点后难以恢复次优答案。把左端按块分组，在组内按右端递增处理。块外的右段只加入，左侧散块临时从右往左加入，记下新出现的键并在回答后撤销。",
+    "note": "输入值压缩到 [0,n)，询问 [l,r)。没有相等数对时返回 0。solve 按登记次序返回答案。",
+    "tip": "同一块内的短询问必须先做，否则右侧状态会污染结果。这里按右端排序，自然保证了这个顺序。",
+    "example": "RollbackMo m({1,0,1,1});\nm.add_range(0,4);\nassert(m.solve()[0]==3);",
+    "problem": "luogu/P5906",
+    "api": {
+      "entry": "RollbackMo",
+      "calls": [
+        "add_range",
+        "solve"
+      ]
+    }
+  },
+  {
+    "id": "top_k",
+    "title": "动态前 k 小之和",
+    "name": "Two Multisets · Top K",
+    "rating": 1900,
+    "cost": "O(log n) 增删",
+    "category": "order",
+    "origin": "CP DS",
+    "desc": "维护滑动窗口内最小的 k 个元素及其和。",
+    "idea": "用两个有序多重集合分隔排名。左侧任何数都不大于右侧任何数，且左侧大小为 k 与当前总数的较小者。每次插入或删除后最多移动一个边界元素。",
+    "note": "k 表示个数，允许为 0。erase 只删除一个副本，键不存在时返回 false。set_k 按实际移动的元素数付费。",
+    "tip": "求中位数绝对偏差时，设左侧含中位数 m。左侧代价为 m 乘左侧大小减左侧和，右侧则为右侧和减 m 乘右侧大小。",
+    "example": "SmallestSum<int> s(2);\ns.insert(5);\ns.insert(2);\ns.insert(2);\nassert(s.sum()==4);\ns.erase(2);\nassert(s.sum()==7);",
+    "problem": "at/abc281/abc281_e,cses/1077",
+    "api": {
+      "entry": "SmallestSum",
+      "calls": [
+        "insert",
+        "sum",
+        "erase"
+      ]
+    }
+  },
+  {
+    "id": "weighted_dsu",
+    "title": "带权并查集",
+    "name": "Potentialized Union Find",
+    "rating": 1700,
+    "cost": "均摊 O(α(n))",
+    "category": "version",
+    "origin": "CP DS",
+    "desc": "维护差值约束，检测矛盾并查询两点的相对值。",
+    "idea": "设 delta[x] 为 x 到根的势差。已知 y−x=w，则根 y 减根 x 等于 w+delta[x]−delta[y]。若按大小合并时反向挂接，根间差也要取反。",
+    "note": "merge(x,y,w) 加入 y−x=w，兼容则返回 true。diff(x,y) 在两个集合独立时返回空 optional。",
+    "tip": "设区间和为 w，把它写成前缀势差 P[r]−P[l]=w。给 n 个位置建 n+1 个前缀节点，就能检查多条区间和是否相容。",
+    "example": "WeightedDSU<long long> d(3);\nd.merge(0,1,4);\nd.merge(1,2,-2);\nassert(d.diff(0,2)==2 && !d.merge(0,2,3));",
+    "problem": "at/abc328/abc328_f,luogu/P2024",
+    "api": {
+      "entry": "WeightedDSU",
+      "calls": [
+        "merge",
+        "diff"
+      ]
+    }
+  },
+  {
+    "id": "dynamic_kth",
+    "title": "带修区间第 k 小",
+    "name": "Dynamic Range Kth · Parallel Binary Search",
+    "rating": 2600,
+    "cost": "O((n+q) log σ log n)",
+    "category": "offline",
+    "origin": "CP DS",
+    "desc": "混合单点赋值和排名询问，按原顺序输出答案。",
+    "idea": "把一次赋值拆成删除旧值与插入新值。按值域中点划分，沿时间扫描左半值域的修改，用位置树状数组计算当前区间有多少项落在左半。右侧询问扣除这部分数量，递归前撤回写入。",
+    "note": "query(l,r,k) 中 k 从 0 开始，范围 [l,r)。solve 离线返回所有答案。σ 是包括修改值在内的不同值数，额外空间 O(n+q)。",
+    "tip": "划分必须稳定。以 [4,1,4,2] 为例，排名 1 原本是 2。把 1 改成 7 后答案是 4。若修改被排到第一次查询前，两个答案就会错误地相同。",
+    "example": "DynamicKth<int> d({4,1,4,2});\nd.query(0,4,1);\nd.set(1,7);\nd.query(0,4,1);\nassert((d.solve()==std::vector<int>{2,4}));",
+    "problem": "luogu/P2617,luogu/P3332",
+    "api": {
+      "entry": "DynamicKth",
+      "calls": [
+        "query",
+        "set",
+        "solve"
+      ]
+    }
+  }
+]
