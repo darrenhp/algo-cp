@@ -43,6 +43,7 @@ const shared = (() => {
     "graph/tree/connected_knapsack",
     "graph/tree/distance_histogram",
     "graph/tree/dsu_on_tree",
+    "graph/tree/hld",
     "graph/tree/long_chain",
     "graph/tree/reroot",
     "graph/tree/static_top_tree",
@@ -103,6 +104,20 @@ SOFTWARE.
   }
   // Only process the include guards used in the pinned standalone files.
   // Keep the source's own conditional compilation and licensing comments.
+  // The HLD download also wraps C++20 TreeRanges and TreeSum. Keep only
+  // the self-contained HLD block, including its input and layout helpers.
+  function hldCore(raw) {
+    const lines = raw.replace(/\r/g, "").split("\n");
+    const start = lines.indexOf("#ifndef CPG_HLD");
+    if (start < 0) throw Error("未找到 CPG_HLD");
+    let depth = 0;
+    for (let i = start; i < lines.length; ++i) {
+      if (/^#if/.test(lines[i])) ++depth;
+      if (/^#endif/.test(lines[i]) && --depth === 0)
+        return lines.slice(start, i + 1).join("\n");
+    }
+    throw Error("CPG_HLD 未闭合");
+  }
   function render(names, sources) {
     const guards = new Set(),
       includes = new Set();
@@ -114,7 +129,8 @@ SOFTWARE.
         throw Error("无效头文件 " + name);
       const lines = [];
       let skip = 0;
-      for (const line of raw.replace(/\r/g, "").split("\n")) {
+      const source = name === "graph/tree/hld" ? hldCore(raw) : raw;
+      for (const line of source.replace(/\r/g, "").split("\n")) {
         if (skip) {
           if (/^#if/.test(line)) ++skip;
           if (/^#endif/.test(line)) --skip;
@@ -215,6 +231,111 @@ int main() {
     };
   }
   const recipes = {
+    cf815c: {
+      title: "CF 815C · 树上优惠券",
+      task: "CF:815C",
+      names: ["coupon_knapsack"],
+      note: "第 i 件商品可原价购买，使用优惠券时必须满足父券依赖。按购买件数计算所有最低价格，再从大到小检查预算。",
+      input: "4 7\n9 8\n5 3 1\n8 5 2\n4 1 1",
+      out: "3",
+      main: `#include <iostream>
+int main() {
+    int n;
+    long long budget;
+    std::cin >> n >> budget;
+    std::vector<int> parent(n,-1);
+    std::vector<long long> price(n), discount(n);
+    for (int i=0; i<n; ++i) {
+        std::cin >> price[i] >> discount[i];
+        if (i) {
+            std::cin >> parent[i];
+            --parent[i];
+        }
+    }
+    auto cost = cp::coupon_knapsack(parent,price,discount);
+    while (n && cost[n]>budget) --n;
+    std::cout << n << '\\n';
+}`,
+    },
+    cf932f: {
+      title: "CF 932F · 子树直线",
+      task: "CF:932F",
+      names: ["descendant_dp", "ds/line_container", "graph/tree/hld"],
+      note: "从 cp_graph 取父数组与遍历顺序，cp_ds 的动态凸包负责插线和查询。叶子代价为零，内部节点只能跳到真后代。",
+      input: "5\n2 -3 5 1 2\n1 -2 4 3 -1\n1 2\n1 3\n2 4\n2 5",
+      out: "-13 -9 0 0 0",
+      main: `#include <iostream>
+int main() {
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+    using T = long long;
+    int n;
+    std::cin >> n;
+    std::vector<T> a(n), b(n);
+    for (auto &x : a) std::cin >> x;
+    for (auto &x : b) std::cin >> x;
+    cp::HLD tree(n);
+    tree.read_tree();
+    tree.work();
+    auto dp = cp::descendant_dp<T,cp::LineContainer>(tree.par, tree.rev,
+        [&](int v, const auto &h, bool empty) {
+            return empty ? T(0) : T(h.get(a[v]));
+        },
+        [&](auto &h, int v, T cost) { h.add_line(b[v],cost); });
+    for (int i=0; i<n; ++i)
+        std::cout << dp[i] << (i+1==n ? '\\n' : ' ');
+}`,
+    },
+    cf613d: {
+      title: "CF 613D · 虚树断点",
+      task: "CF:613D",
+      names: ["virtual_separator", "graph/tree/hld"],
+      note: "预处理一次重链剖分。每次只处理本次关键点和相邻 DFS 序关键点的 LCA。输出最少删点数，相邻关键点无法分离时输出 −1。",
+      input: "5\n1 2\n2 3\n2 4\n4 5\n4\n3 1 3 5\n2 2 4\n1 3\n2 2 5",
+      out: "1\n-1\n0\n1",
+      main: `#include <iostream>
+int main() {
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+    int n,q;
+    std::cin >> n;
+    cp::HLD tree(n);
+    tree.read_tree();
+    tree.work();
+    std::cin >> q;
+    while (q--) {
+        int k;
+        std::cin >> k;
+        std::vector<int> keys(k);
+        for (int &v : keys) {
+            std::cin >> v;
+            --v;
+        }
+        std::cout << cp::virtual_separator(tree,keys) << '\\n';
+    }
+}`,
+    },
+    cf1499f: {
+      title: "CF 1499F · 森林直径",
+      task: "CF:1499F",
+      names: ["diameter_cuts", "comb/modint", "graph/tree/hld"],
+      note: "用重链剖分的 DFS 序重编号，保证每个父编号都小于孩子。按保留深度统计，使用 cp_comb 的模整数。",
+      input: "4 1\n1 4\n4 2\n2 3",
+      out: "5",
+      main: `#include <iostream>
+int main() {
+    int n,k;
+    std::cin >> n >> k;
+    cp::HLD tree(n);
+    tree.read_tree();
+    tree.work();
+    std::vector<int> parent(n,-1);
+    for (int i=1; i<n; ++i)
+        parent[i] = tree.in[tree.par[tree.rev[i]]];
+    std::cout << cp::diameter_cuts<cp::mint>(parent,k) << '\\n';
+}`,
+    },
+
     cf1175g: partitionExample("1175G", "最大值乘段长", null, "25"),
     cf868f: partitionExample("868F", "相等对数", "Pairs", "1"),
     cf833b: partitionExample("833B", "不同数", "Distinct", "4"),

@@ -31,6 +31,11 @@ try {
     pack(...recipes.offline.names),
   );
   console.log(run(path.join(__dirname, "offline.cpp")));
+  const trees = pack(...recipes.cf932f.names, ...recipes.cf613d.names);
+  assert(trees.includes("#define CPG_HLD"));
+  assert(!trees.includes("#define CPG_TREE_RANGES"));
+  fs.writeFileSync(path.join(dir, "trees.hpp"), trees);
+  console.log(run(path.join(__dirname, "trees.cpp")));
   for (const standard of [17, 20]) {
     const deps = sharedNames.filter((n) => standard === 20 || !cpp20.has(n));
     const merged = pack(

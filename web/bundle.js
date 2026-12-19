@@ -45,6 +45,23 @@ function combineHeaders(sources, compact = true) {
   };
 }
 const api = {
+  coupon_knapsack: [
+    "coupon_knapsack<T>(parent, price, discount)",
+    "返回恰买 0 到 n 件的最低费用。根编号 0，父编号小于子编号。折后价为原价减优惠额。",
+  ],
+  descendant_dp: [
+    "descendant_dp<T, Bag>(parent, order, query, insert)",
+    "按父先子后顺序的逆序计算。query(v, bag, empty) 只看到真后代，insert(bag, v, dp[v]) 可重复用于搬移。",
+  ],
+  terminal_cut: [
+    "terminal_cut(parent, marked, vertex, edge)",
+    "根编号 0，父编号小于子编号。edge[i] 对应父边，负费用禁止操作。无解返回 −1。",
+  ],
+  virtual_separator: [
+    "virtual_separator(tree, keys)",
+    "传入已预处理的 cp_graph HLD。删除最少非关键点，重复编号自动去重，无解返回 −1。",
+  ],
+
   offline_cht: [
     "OfflineCHT(slopes, points, mode, ranges).argmin(b, first=0)",
     "QueryRanges 限制每次查询的直线编号，LineRanges 限制每条线的查询编号。跳过编号小于 first 的线，无解返回 −1。",
@@ -303,7 +320,8 @@ function mountBuilder(el, entries) {
     example = null;
   async function update() {
     const id = ++version;
-    const picked = inputs.filter((i) => i.checked).map((i) => i.value);
+    const picked =
+      example?.names ?? inputs.filter((i) => i.checked).map((i) => i.value);
     pre.hidden = copy.disabled = download.disabled = retry.hidden = true;
     copy.textContent = example ? "复制完整程序" : "复制组合代码";
     download.textContent = example ? "下载 .cpp" : "下载 .hpp";
@@ -318,9 +336,9 @@ function mountBuilder(el, entries) {
         (example.input
           ? "<p>样例输入</p><pre class='sample-input'></pre>"
           : "") +
-        "<p>预期输出 <code>" +
+        "<p>预期输出</p><pre>" +
         example.out +
-        "</code></p>";
+        "</pre>";
       note.querySelector("pre").textContent = example.main;
       if (example.input)
         note.querySelector(".sample-input").textContent = example.input;
@@ -413,7 +431,11 @@ function mountBuilder(el, entries) {
         type: "text/plain",
       }),
     );
-    a.download = example ? "example.cpp" : "cp_dp.hpp";
+    a.download = example?.task
+      ? example.task.toLowerCase().replace(":", "") + ".cpp"
+      : example
+        ? "example.cpp"
+        : "cp_dp.hpp";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
