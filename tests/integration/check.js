@@ -60,11 +60,15 @@ try {
     assert(merged.includes("// C++" + standard));
     assert.equal(merged.match(/^#define CP_COMB_MODINT_HPP/gm).length, 1);
     assert.equal(merged.match(/^#define CPG_TREE_INPUT/gm).length, 1);
-    execFileSync(
-      cxx,
-      ["-std=c++" + standard, "-fsyntax-only", "-x", "c++-header", "-"],
-      { input: merged },
-    );
+    const header = path.join(dir, "all.hpp");
+    fs.writeFileSync(header, merged);
+    execFileSync(cxx, [
+      "-std=c++" + standard,
+      "-fsyntax-only",
+      "-x",
+      "c++-header",
+      header,
+    ]);
     console.log(
       "C++" + standard,
       deps.length,

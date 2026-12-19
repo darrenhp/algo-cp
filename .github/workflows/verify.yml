@@ -23,7 +23,7 @@ jobs:
     env:
       CXX: ${{ matrix.compiler }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - run: tests/run.sh
       - name: Verify pinned cross-library bundles
         if: matrix.compiler == 'g++'
@@ -37,7 +37,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - run: npm install --no-save --ignore-scripts playwright@1.66.1
       - run: node_modules/.bin/playwright install --with-deps chromium
       - run: |
