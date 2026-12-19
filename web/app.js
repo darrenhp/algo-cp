@@ -326,6 +326,7 @@ const complexity = (e) =>
   /依|一次|最小割/.test(e.time) ? e.time : "O(" + e.time.trim() + ")";
 async function detail(e) {
   const a = $("article");
+  modal.classList.toggle("with-source", Boolean(e.local || e.program));
   a.innerHTML =
     badge(e) +
     coverageTag(e) +
@@ -421,18 +422,24 @@ async function detail(e) {
     $("#contract").textContent = api[e.src][1];
     $("#example").textContent = usage[e.src];
   }
-  a.insertAdjacentHTML(
-    "beforeend",
+  const guide = document.createElement("section");
+  guide.className = "guide";
+  guide.setAttribute("aria-label", "推导与用法");
+  guide.append(...a.childNodes);
+  const sourcePane = document.createElement("section");
+  sourcePane.className = "source-pane";
+  sourcePane.setAttribute("aria-label", "C++ 源码");
+  a.append(guide, sourcePane);
+  sourcePane.innerHTML =
     '<div class="flex"><b>' +
-      file.split("/").pop() +
-      '</b><button class="primary" disabled id="copy">复制' +
-      (e.program ? "程序" : "模板") +
-      '</button><a download href="' +
-      file +
-      '">下载 ' +
-      (e.program ? ".cpp" : ".hpp") +
-      ' ↓</a></div><pre id="src">加载中…</pre>',
-  );
+    file.split("/").pop() +
+    '</b><button class="primary" disabled id="copy">复制' +
+    (e.program ? "程序" : "模板") +
+    '</button><a download href="' +
+    file +
+    '">下载 ' +
+    (e.program ? ".cpp" : ".hpp") +
+    ' ↓</a></div><pre id="src" tabindex="0">加载中…</pre>';
   const pre = $("#src"),
     btn = $("#copy");
   try {
@@ -447,7 +454,9 @@ async function detail(e) {
 }
 function code() {
   const examples = new Map(
-    Object.entries(shared.recipes).filter(([, r]) => r.task).map(([key, r]) => [r.task, key]),
+    Object.entries(shared.recipes)
+      .filter(([, r]) => r.task)
+      .map(([key, r]) => [r.task, key]),
   );
   main.innerHTML =
     hero(
@@ -554,8 +563,7 @@ function code() {
     let count = 0;
     for (const card of document.querySelectorAll(".program-card")) {
       const e = entries.find((x) => x.id === +card.dataset.id);
-      if (examples.has(e.task))
-        card.dataset.example = examples.get(e.task);
+      if (examples.has(e.task)) card.dataset.example = examples.get(e.task);
       card.hidden =
         (section >= 0 && e.g !== section) ||
         !(card.textContent + " " + (e.task || "")).toLowerCase().includes(q);

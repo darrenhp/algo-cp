@@ -153,3 +153,9 @@ c++ -std=c++17 -O2 offline.cpp -o offline && ./offline
 讲解与例子维护在 web/data.js 和 web/training.js，追加条目可保留原有数字链接。运行 `python3 tools/ratings.py` 从 Codeforces API 更新 web/ratings.js 中的评分快照。
 
 基础模板维护在 `snippets/`，带依赖的模板源码维护在 `modules/`。修改后运行 `python3 tools/build.py` 展开依赖并重建模板与例题两个 ZIP。生成的独立头文件保留模块级保护宏，可交叉包含。发布使用 gh-pages 分支根目录，通过测试后运行 `git push origin main main:gh-pages` 同步两个分支。
+
+## 阅读布局与浏览器检查
+
+大屏按浏览器的 CSS 视口宽度选择与 [cp_graph](https://darrenhp.github.io/cp_graph/) 一致的缩放档位。宽度至少 1550px 且高度至少 740px 时，本地模板和程序的推导、源码分栏显示，两侧可独立滚动。手机和较窄的桌面窗口使用单栏。
+
+启动本地静态服务器后，使用安装了 Playwright 和 Chromium 的 Node.js 环境运行 `node tests/browser.cjs http://127.0.0.1:8000/`。覆盖手机、笔记本、4K 和 5K，包含 2560×1440 两倍像素密度。

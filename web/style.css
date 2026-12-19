@@ -2,6 +2,8 @@
   box-sizing: border-box;
 }
 :root {
+  --scale: 1;
+  --page: 1536px;
   --ink: #172e30;
   --teal: #007866;
   --line: #dce5e2;
@@ -9,6 +11,7 @@
   --mint: #e3f5ed;
 }
 body {
+  zoom: var(--scale);
   margin: 0;
   color: var(--ink);
   background: #f7f9f8;
@@ -20,7 +23,7 @@ body {
     sans-serif;
 }
 .wrap {
-  width: min(1180px, 92%);
+  width: min(var(--page), 93%);
   margin: auto;
 }
 a {
@@ -303,7 +306,7 @@ dialog {
   border-radius: 16px;
   width: min(800px, 94%);
   padding: 0;
-  max-height: 89dvh;
+  max-height: calc(90dvh / var(--scale));
 }
 dialog::backdrop {
   background: #0b282c88;
@@ -703,4 +706,114 @@ button:disabled {
 }
 .io pre {
   min-height: 66px;
+}
+
+/* Same physical reading sizes as cp_graph, based on CSS viewport width. */
+@media (min-width: 2000px) {
+  :root {
+    --scale: 1.15;
+    --page: 1760px;
+  }
+}
+@media (min-width: 2700px) {
+  :root {
+    --scale: 1.4;
+  }
+}
+@media (min-width: 3600px) {
+  :root {
+    --scale: 1.75;
+  }
+}
+@media (min-width: 4500px) {
+  :root {
+    --scale: 2;
+    --page: 2050px;
+  }
+}
+@media (min-width: 901px) {
+  aside {
+    position: sticky;
+    top: 16px;
+    max-height: calc(100dvh / var(--scale) - 32px);
+    overflow: auto;
+  }
+  dialog.with-source {
+    width: min(1060px, 94%);
+  }
+}
+.guide,
+.source-pane {
+  min-width: 0;
+}
+.guide pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#close {
+  z-index: 2;
+}
+#src {
+  tab-size: 4;
+}
+@media (min-width: 1550px) and (min-height: 740px) {
+  dialog.with-source {
+    width: min(95%, 2040px);
+    overflow: hidden;
+  }
+  .with-source #close {
+    position: absolute;
+    right: 12px;
+    margin: 0;
+  }
+  .with-source article {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    padding: 0;
+    height: min(calc(88dvh / var(--scale)), 1340px);
+  }
+  .guide,
+  .source-pane {
+    padding: 28px;
+    overscroll-behavior: contain;
+    overflow: auto;
+  }
+  .guide {
+    font-size: 16px;
+    line-height: 1.8;
+  }
+  .source-pane {
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid var(--line);
+    background: #f7f9f8;
+    padding-top: 16px;
+  }
+  .source-pane .flex {
+    margin: 0 40px 14px 0;
+  }
+  #src {
+    margin: 0;
+    flex: 1;
+    font-size: 15px;
+  }
+  #apis,
+  #program-list .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .layout {
+    grid-template-columns: 248px minmax(0, 1fr);
+  }
+  .row strong {
+    font-size: 17px;
+  }
+  .row p,
+  aside button {
+    font-size: 15px;
+  }
+}
+@media (min-width: 4500px) {
+  dialog.with-source {
+    width: min(95%, 2250px);
+  }
 }
