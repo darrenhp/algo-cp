@@ -6,7 +6,7 @@
 #include <cassert>
 #include <cmath>
 
-namespace comb {
+namespace cp {
 template <class Real = double> struct FFT {
     using C = std::complex<Real>;
     static void transform(std::vector<C> &a, bool inverse = false) {
@@ -45,5 +45,5 @@ template <class Real = double> struct FFT {
         return r;
     }
 };
-} // namespace comb
+} // namespace cp
 #endif

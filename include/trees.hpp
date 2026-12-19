@@ -3,7 +3,7 @@
 #include <utility>
 #include <stdexcept>
 
-namespace comb {
+namespace cp {
 template <class M = mint> struct Trees {
     using Matrix = std::vector<std::vector<M>>;
     Matrix minor;
@@ -161,4 +161,4 @@ public:
         return T::pencil(lap.minor,std::move(b));
     }
 };
-} // namespace comb
+} // namespace cp

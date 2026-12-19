@@ -30,7 +30,7 @@
 #include "../snippets/structures.hpp"
 #include "../snippets/trees.hpp"
 #include "../snippets/young.hpp"
-using namespace comb;
+using namespace cp;
 int main(){
     assert((mint::C(5, 2) == 10 && mint::perm(5, 2) == 20));
     assert((Counting<>::bounded(5, 3, 2) == 3));
@@ -208,4 +208,6 @@ int main(){
     assert(([] { RootedForests<> g(3); g.edge(0,1,2); g.edge(1,2,3); return g.fixed({0,2})==5; }()));
     assert(([] { RootedForests<> g(3); g.edge(0,1); g.edge(1,2); return g.distribution()==std::vector<mint>({0,3,4,1}) && g.distribution({1,0,1})[2]==2; }()));
     assert((BinomialMod(1073741824,0).C(1000000000005LL,6)==823187456));
+    assert(([] { cp::Poly a{1,0,1}, b{0,1}; auto [g,u,v]=a.xgcd(b); auto t=u*a+v*b; t.trim(); return t==g && g==cp::Poly{1}; }()));
+    assert(([] { auto r=cp::Poly{1,2,3,5}.pade(); return r && r->first==cp::Poly({1,1}) && r->second==cp::Poly({1,-1,-1}); }()));
 }

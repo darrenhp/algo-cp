@@ -1,7 +1,7 @@
 #pragma once
 #include "modint.hpp"
 
-namespace comb {
+namespace cp {
 struct Order {
     // Maximum matching, left adjacency lists, right vertices [0,m).
     static int matching(const std::vector<std::vector<int>> &g, int m) {
@@ -55,4 +55,4 @@ struct Order {
         return sums;
     }
 };
-} // namespace comb
+} // namespace cp

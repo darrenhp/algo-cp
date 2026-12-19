@@ -1,5 +1,5 @@
 #include "online.hpp"
-using namespace comb;
+using namespace cp;
 
 int main() {
     int n;

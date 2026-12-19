@@ -8,7 +8,7 @@
 #include "../include/runtime_mod.hpp"
 #include <random>
 #include <numeric>
-using namespace comb;
+using namespace cp;
 using S = Structures<>;
 using C = Coefficients<>;
 using T = Trees<>;

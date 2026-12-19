@@ -1,7 +1,7 @@
 #pragma once
 #include "fps.hpp"
 
-namespace comb {
+namespace cp {
 // Kinoshita-Li via power projection and its transpose.
 // Pack x^i y^j at i + (2*d+1)*j before multiplying polynomials of x-degree d.
 template <class M = mint> struct Composition {
@@ -73,4 +73,4 @@ public:
         return g;
     }
 };
-} // namespace comb
+} // namespace cp

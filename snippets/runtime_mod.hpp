@@ -10,7 +10,7 @@
 #include <stdexcept>
 #include <utility>
 
-namespace comb {
+namespace cp {
 namespace detail {
 constexpr int add_mod(int a, int b, int p) { return a >= p-b ? a-(p-b) : a+b; }
 constexpr int sub_mod(int a, int b, int p) { return a < b ? a+(p-b) : a-b; }
@@ -227,11 +227,11 @@ public:
     }
 };
 using mint = ModInt<>;
-} // namespace comb
+} // namespace cp
 #endif
 #include <stdexcept>
 
-namespace comb {
+namespace cp {
 // Each Id has its own modulus. Discard all old values before changing it.
 template <int Id = 0> class RuntimeMod {
     using M = RuntimeMod;
@@ -268,5 +268,5 @@ public:
     static std::vector<M> batch_inv(const std::vector<M> &a) { return detail::batch_inverse(a); }
     M inv() const { return try_inv().value(); }
 };
-} // namespace comb
+} // namespace cp
 #endif

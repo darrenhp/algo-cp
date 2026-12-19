@@ -2,7 +2,7 @@
 #include "modint.hpp"
 #include <cmath>
 
-namespace comb {
+namespace cp {
 // Prefix sums on the distinct quotients floor(n/i), plus 0.
 // The table is indexed in increasing order of its arguments.
 template <class M = mint> class Min25 {
@@ -91,4 +91,4 @@ public:
         return sum(2,0,[](ll,int e,ll) { return M(e+1); });
     }
 };
-} // namespace comb
+} // namespace cp

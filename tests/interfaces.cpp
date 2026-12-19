@@ -8,7 +8,7 @@
 #include <random>
 #include <stdexcept>
 
-using namespace comb;
+using namespace cp;
 void require(bool ok) { if(!ok) throw std::logic_error("interface regression"); }
 template <class Error = std::invalid_argument, class F> void rejects(F f) {
     try { f(); } catch (const Error &) { return; }

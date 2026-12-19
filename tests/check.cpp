@@ -9,7 +9,7 @@
 #include <numeric>
 #include <random>
 
-using namespace comb;
+using namespace cp;
 int main() {
     std::mt19937 rng(2026);
     PrimePower<3, 27> pp;

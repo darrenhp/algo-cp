@@ -3,7 +3,7 @@
 #include <chrono>
 #include <random>
 #include <string>
-using namespace comb;
+using namespace cp;
 
 int main(int argc, char **argv) {
     if(argc != 3) return 1;

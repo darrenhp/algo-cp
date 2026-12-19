@@ -10,7 +10,7 @@
 #include <stdexcept>
 #include <utility>
 
-namespace comb {
+namespace cp {
 namespace detail {
 constexpr int add_mod(int a, int b, int p) { return a >= p-b ? a-(p-b) : a+b; }
 constexpr int sub_mod(int a, int b, int p) { return a < b ? a+(p-b) : a-b; }
@@ -227,12 +227,12 @@ public:
     }
 };
 using mint = ModInt<>;
-} // namespace comb
+} // namespace cp
 #endif
 #include <numeric>
 #include <utility>
 
-namespace comb {
+namespace cp {
 template <class M = mint> struct Burnside {
     // (cycle length d, number of rotations of that type = phi(d)), d divides n.
     static std::vector<std::pair<int,int>> rotations(int n) {
@@ -307,5 +307,5 @@ template <class M = mint> struct Burnside {
         return ans/n;
     }
 };
-} // namespace comb
+} // namespace cp
 #endif

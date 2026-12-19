@@ -6,16 +6,18 @@
 
 ## 从题面开始
 
-- [决策索引](https://darrenhp.github.io/cp_comb/#decide) 有 39 个题面分支。先问条件能否独立选择、对象能否交换、合并状态是否丢信息，再查看朴素做法、提速依据和反例。
-- [建模与转换](https://darrenhp.github.io/cp_comb/#model) 从对象是否有标号、首个违规点、带权选择、等价关系和递推结构等题面特征切入，逐步建立模型，包含 40 个案例。每篇附变式、解答、样例和可复制下载的完整 C++17 程序。
+- [决策索引](https://darrenhp.github.io/cp_comb/#decide) 有 40 个题面分支。先问条件能否独立选择、对象能否交换、合并状态是否丢信息，再查看朴素做法、提速依据和反例。
+- [建模与转换](https://darrenhp.github.io/cp_comb/#model) 从对象是否有标号、首个违规点、带权选择、等价关系和递推结构等题面特征切入，逐步建立模型，包含 41 个案例。每篇附变式、解答、样例和可复制下载的完整 C++17 程序。
 - [分配实验](https://darrenhp.github.io/cp_comb/#experiment) 可调整物品数、盒子数和上限，对照枚举、容斥与生成函数。
 - [反演实验](https://darrenhp.github.io/cp_comb/#fixed-lab) 按排列长度和目标不动点数对比恰好数、至少数、钦定数。
 - [集合反演实验](https://darrenhp.github.io/cp_comb/#set-lab) 改变成员、目标和并交规则，对照逐位变换与暴力枚举。
 - [组合数变形](https://darrenhp.github.io/cp_comb/#transforms) 按求和式特征查询 34 条公式，包含广义二项式、上下标变换、差分、反演、单位根筛与模数条件。
 - [题单](https://darrenhp.github.io/cp_comb/#practice) 提供 71 道题，支持按平台和专题筛选。28 道题共 641 组已用 [Library Checker 官方数据本地验证](verify/)。
-- 算法库有 11 个专题、176 篇讲解和 32 个可独立使用的 C++17 头文件。
+- 算法库有 11 个专题、178 篇讲解和 32 个可独立使用的 C++17 头文件。
 
 ## 使用模板
+
+所有 C++17 模板统一使用命名空间 `cp`。可以直接写 `cp::mint`、`cp::Poly`，或在自己的代码中写 `using namespace cp;`。更新本地片段时请整目录替换，旧版的命名空间前缀也要同步更新。
 
 ### Compro Snippet from File
 
@@ -39,7 +41,7 @@
 #include "sequences.hpp"
 
 int main() {
-    using namespace comb;
+    using namespace cp;
     mint::reserve(200000);
     std::cout << mint::C(10, 3) << '\n';              // 120
     std::cout << Counting<>::bounded(5, 3, 2) << '\n'; // 3
@@ -59,7 +61,7 @@ int main() {
 | [sequences](include/sequences.hpp) | Sequences，两类斯特林数、Bell 数、整数拆分、上下三角二项式变换 |
 | [sets](include/sets.hpp) | Sets、SetFPS，子集与超集反演、位运算卷积、不交子集卷积、集合幂级数求逆、指数、对数、复合与幂投影 |
 | [ntt](include/ntt.hpp) | NTT，原地变换、卷积、中间积与三模重构 |
-| [fps](include/fps.hpp) | FPS、Poly、ProductTree，原地运算、单点与多点求值、固定点集插值、微积分、逆、对数、指数、幂、开方、除法、GCD、扩展欧几里得、模逆和平移 |
+| [fps](include/fps.hpp) | FPS、Poly、ProductTree，原地运算、单点与多点求值、固定点集插值、微积分、逆、对数、指数、幂、开方、除法、Half-GCD、扩展欧几里得、Padé 逼近、模逆和平移 |
 | [lagrange](include/lagrange.hpp) | Lagrange，隐式树方程系数提取 |
 | [recurrence](include/recurrence.hpp) | Recurrence、LinearRecurrence，BM 推断、Kitamasa、Bostan–Mori 多次查询 |
 | [interpolation](include/interpolation.hpp) | Interpolation，连续整数点插值和幂和 |
@@ -109,7 +111,7 @@ int main() {
 #include "sets.hpp"
 #include "rook.hpp"
 #include "young.hpp"
-using namespace comb;
+using namespace cp;
 
 int main() {
     Poly f{1,2,3}, xs{0,1,2};
@@ -159,7 +161,7 @@ Min25 的构造参数是上界 N。若素数权值 f(p)=a+bp，使用 sum(a,b,�
 ~~~cpp
 #include "min25.hpp"
 int main() {
-    comb::Min25<> s(10);
+    cp::Min25<> s(10);
     auto coprime = s.sum(2,0,[](long long,int,long long){ return 2; });
     assert(coprime == 23);
     assert(s.divisors() == 27);
@@ -201,3 +203,10 @@ python3 -m http.server 8000 --directory dist
     for op in mul exp sqrt sparse-exp sparse-sqrt subset set-exp set-log; do
         /tmp/comb-series 17 "$op"
     done
+
+## 复测多项式辗转相除
+
+使用相邻的 Fibonacci 多项式，除法每轮恰好降一次。程序校验首一 GCD 及 Bézout 等式，预热后对三次运行取中位数。传入参数为较大多项式的次数。
+
+    c++ -O2 -DNDEBUG -std=c++17 -Iinclude benchmarks/euclid.cpp -o /tmp/cp-euclid
+    /tmp/cp-euclid 16384

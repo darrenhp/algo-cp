@@ -1,7 +1,7 @@
 #pragma once
 #include "fps.hpp"
 
-namespace comb {
+namespace cp {
 // Compatibility entry point for repeated evaluation and specialized point sets.
 template <class M = mint> struct Evaluation : ProductTree<M> {
     using F = FPS<M>;
@@ -48,4 +48,4 @@ template <class M = mint> struct Evaluation : ProductTree<M> {
         return e.interpolate(c);
     }
 };
-} // namespace comb
+} // namespace cp

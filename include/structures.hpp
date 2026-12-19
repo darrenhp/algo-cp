@@ -3,7 +3,7 @@
 #include <string>
 #include <stdexcept>
 
-namespace comb {
+namespace cp {
 template <class M = mint> struct Structures {
     using V = std::vector<M>;
     // Compatibility helpers for one-shot queries.
@@ -136,4 +136,4 @@ template <class M = mint> struct Structures {
         return s;
     }
 };
-} // namespace comb
+} // namespace cp

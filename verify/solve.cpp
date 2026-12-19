@@ -10,7 +10,7 @@
 #include "../include/prime_power.hpp"
 #include <string>
 
-using namespace comb;
+using namespace cp;
 Poly read(int n) {
     Poly a(n);
     for (auto &x : a) std::cin >> x;

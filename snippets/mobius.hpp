@@ -10,7 +10,7 @@
 #include <stdexcept>
 #include <utility>
 
-namespace comb {
+namespace cp {
 namespace detail {
 constexpr int add_mod(int a, int b, int p) { return a >= p-b ? a-(p-b) : a+b; }
 constexpr int sub_mod(int a, int b, int p) { return a < b ? a+(p-b) : a-b; }
@@ -227,13 +227,13 @@ public:
     }
 };
 using mint = ModInt<>;
-} // namespace comb
+} // namespace cp
 #endif
 #include <algorithm>
 #include <cassert>
 #include <vector>
 
-namespace comb {
+namespace cp {
 struct Mobius {
     std::vector<int> mu, prefix;
     explicit Mobius(int n) : mu(n+1), prefix(n+1) {
@@ -275,5 +275,5 @@ struct Mobius {
         return ans;
     }
 };
-} // namespace comb
+} // namespace cp
 #endif

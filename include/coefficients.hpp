@@ -2,7 +2,7 @@
 #include "fps.hpp"
 #include <stdexcept>
 
-namespace comb {
+namespace cp {
 template <class M = mint> struct Coefficients {
     using F = FPS<M>;
     using Matrix = std::vector<std::vector<M>>;
@@ -77,4 +77,4 @@ template <class M = mint> struct Coefficients {
         return f;
     }
 };
-} // namespace comb
+} // namespace cp

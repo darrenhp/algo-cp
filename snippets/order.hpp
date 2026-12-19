@@ -10,7 +10,7 @@
 #include <stdexcept>
 #include <utility>
 
-namespace comb {
+namespace cp {
 namespace detail {
 constexpr int add_mod(int a, int b, int p) { return a >= p-b ? a-(p-b) : a+b; }
 constexpr int sub_mod(int a, int b, int p) { return a < b ? a+(p-b) : a-b; }
@@ -227,10 +227,10 @@ public:
     }
 };
 using mint = ModInt<>;
-} // namespace comb
+} // namespace cp
 #endif
 
-namespace comb {
+namespace cp {
 struct Order {
     // Maximum matching, left adjacency lists, right vertices [0,m).
     static int matching(const std::vector<std::vector<int>> &g, int m) {
@@ -284,5 +284,5 @@ struct Order {
         return sums;
     }
 };
-} // namespace comb
+} // namespace cp
 #endif

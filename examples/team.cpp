@@ -1,5 +1,5 @@
 #include "sets.hpp"
-using namespace comb;
+using namespace cp;
 
 // k skills, n candidates, target mask. Count nonempty teams by union or intersection.
 int main() {

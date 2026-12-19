@@ -1,7 +1,7 @@
 #pragma once
 #include "fps.hpp"
 
-namespace comb {
+namespace cp {
 template <class M = mint> struct Lagrange {
     // T=x*phi(T). Return [x^n] T^k.
     static M coefficient(const FPS<M> &phi, int n, int k = 1) {
@@ -10,4 +10,4 @@ template <class M = mint> struct Lagrange {
         return M(k) / n * phi.pre(n-k+1).pow(n,n-k+1)[n-k];
     }
 };
-} // namespace comb
+} // namespace cp

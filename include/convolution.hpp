@@ -1,7 +1,7 @@
 #pragma once
 #include "ntt.hpp"
 
-namespace comb {
+namespace cp {
 struct Convolution {
     template <int P> static std::vector<int> residue(const std::vector<int> &a, const std::vector<int> &b) {
         return detail::residue<P>(a,b);
@@ -26,4 +26,4 @@ struct Convolution {
         return r;
     }
 };
-} // namespace comb
+} // namespace cp

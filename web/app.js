@@ -105,7 +105,7 @@ function article(t){
     <pre><code>${files[t.file].src}</code></pre>
     ${others.length?block('同一模板中的算法',others,'braces'):''}
     <a class="back" href="#library">返回算法库</a></article>`
-    $('#example').textContent='#include "'+t.file+'.hpp"\nusing namespace comb;\n\nint main() {\n    assert(('+t.example+'));\n}'
+    $('#example').textContent='#include "'+t.file+'.hpp"\nusing namespace cp;\n\nint main() {\n    assert(('+t.example+'));\n}'
     $('[data-group]').onclick=()=>{reset();category=t.group}
 }
 function roadmap(){
@@ -115,8 +115,8 @@ function roadmap(){
 }
 function guide(){
     main.innerHTML=`<article><h1>使用指南</h1><h2>在比赛中复制</h2>
-    <p>打开算法，点击「复制完整模板」。粘贴到 main 之前，在调用处使用 comb:: 前缀或引入命名空间。每份模板已包含标准库和本地依赖，重复插入由宏保护。</p>
-    <pre><code>using namespace comb;
+    <p>打开算法，点击「复制完整模板」。粘贴到 main 之前，在调用处使用 cp:: 前缀或引入命名空间。每份模板已包含标准库和本地依赖，重复插入由宏保护。</p>
+    <pre><code>using namespace cp;
 int main() {
     std::cout &lt;&lt; mint::C(10, 3) &lt;&lt; '\\n';
 }</code></pre>
@@ -320,7 +320,7 @@ function setLab(box){
         ${row('非空选法',relaxed)}
         ${['A','B','C'].map((t,i)=>row('减 '+t,backward[i+1])).join('')}
         ${row('枚举核对',brute)}</tbody></table></div>
-        <h2>对应模板</h2><pre><code>using S = comb::Sets&lt;&gt;;
+        <h2>对应模板</h2><pre><code>using S = cp::Sets&lt;&gt;;
 auto ans = S::selections({${freq.join(', ')}}, S::${upper?'AND':'OR'});
 std::cout &lt;&lt; ans[${target}];  // ${exact[target]}</code></pre>
         <p>试试加入 7 号再选空集。没有技能的人也能组成非空团队，空集掩码与空团队含义不同。</p>

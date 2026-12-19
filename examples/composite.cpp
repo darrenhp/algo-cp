@@ -1,5 +1,5 @@
 #include "prime_power.hpp"
-using namespace comb;
+using namespace cp;
 
 int main() {
     long long n;

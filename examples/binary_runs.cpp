@@ -1,5 +1,5 @@
 #include "recurrence.hpp"
-using namespace comb;
+using namespace cp;
 
 int main() {
     long long n;

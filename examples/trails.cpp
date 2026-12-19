@@ -1,5 +1,5 @@
 #include "graph_count.hpp"
-using namespace comb;
+using namespace cp;
 
 int main() {
     int n, m, s, t;

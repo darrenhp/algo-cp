@@ -1,7 +1,7 @@
 #pragma once
 #include "fps.hpp"
 
-namespace comb {
+namespace cp {
 template <class M> class LinearRecurrence;
 template <class M = mint> struct Recurrence {
     using F = FPS<M>;
@@ -126,4 +126,4 @@ public:
         return order() ? R::kitamasa(initial,c,n) : M(0);
     }
 };
-} // namespace comb
+} // namespace cp

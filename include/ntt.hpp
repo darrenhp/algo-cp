@@ -2,7 +2,7 @@
 #include "modint.hpp"
 #include <stdexcept>
 
-namespace comb {
+namespace cp {
 namespace detail {
 inline std::vector<int> crt_convolution(std::vector<int> a, std::vector<int> b, int mod);
 }
@@ -149,4 +149,4 @@ inline std::vector<int> crt_convolution(std::vector<int> a, std::vector<int> b, 
     return x;
 }
 } // namespace detail
-} // namespace comb
+} // namespace cp

@@ -2,7 +2,7 @@
 #include "trees.hpp"
 #include <utility>
 
-namespace comb {
+namespace cp {
 template <class M = mint> struct Paths {
     using Point = std::pair<int,int>;
     static M ways(Point a, Point b) {
@@ -47,4 +47,4 @@ template <class M = mint> struct Paths {
         return Trees<M>::det(std::move(a));
     }
 };
-} // namespace comb
+} // namespace cp

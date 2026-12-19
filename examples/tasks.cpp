@@ -1,5 +1,5 @@
 #include "sets.hpp"
-using namespace comb;
+using namespace cp;
 
 // The two rows give each worker's number of plans for each exact task set.
 int main() {

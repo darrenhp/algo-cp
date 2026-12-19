@@ -12,7 +12,7 @@
 #include <stdexcept>
 #include <utility>
 
-namespace comb {
+namespace cp {
 namespace detail {
 constexpr int add_mod(int a, int b, int p) { return a >= p-b ? a-(p-b) : a+b; }
 constexpr int sub_mod(int a, int b, int p) { return a < b ? a+(p-b) : a-b; }
@@ -229,12 +229,12 @@ public:
     }
 };
 using mint = ModInt<>;
-} // namespace comb
+} // namespace cp
 #endif
 #include <stdexcept>
 #include <utility>
 
-namespace comb {
+namespace cp {
 // Row i encodes forbidden columns as set bits. Build once for all hit counts.
 template <class M = mint> class RookBoard {
     using V = std::vector<M>;
@@ -266,12 +266,12 @@ public:
     V distribution() && { return std::move(exact); }
     M hits(int k = 0) const { return k < 0 || k >= int(exact.size()) ? M(0) : exact[k]; }
 };
-} // namespace comb
+} // namespace cp
 #endif
 #include <string>
 #include <stdexcept>
 
-namespace comb {
+namespace cp {
 template <class M = mint> struct Structures {
     using V = std::vector<M>;
     // Compatibility helpers for one-shot queries.
@@ -404,5 +404,5 @@ template <class M = mint> struct Structures {
         return s;
     }
 };
-} // namespace comb
+} // namespace cp
 #endif

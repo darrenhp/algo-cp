@@ -35,7 +35,7 @@ for(const [id,src] of headers){
     write('snippets/'+id+'.hpp',code)
 }
 const groups = [], topics = []
-let checks = Object.keys(files).map(id=>'#include "../snippets/'+id+'.hpp"').join('\n')+'\nusing namespace comb;\nint main(){\n'
+let checks = Object.keys(files).map(id=>'#include "../snippets/'+id+'.hpp"').join('\n')+'\nusing namespace cp;\nint main(){\n'
 let group
 for(const line of [read('web/topics.txt'),read('web/extended.txt')].map(s=>s.trim()).join('\n').split('\n')){
     if(line.startsWith('# ')){const name=line.slice(2);if(!groups.includes(name)) groups.push(name);group=groups.indexOf(name);continue}

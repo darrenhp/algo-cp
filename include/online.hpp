@@ -1,7 +1,7 @@
 #pragma once
 #include "fps.hpp"
 
-namespace comb {
+namespace cp {
 template <class M = mint> struct Online {
     using F = FPS<M>;
     F a, b, c;
@@ -38,4 +38,4 @@ template <class M = mint> struct Online {
         return seed;
     }
 };
-} // namespace comb
+} // namespace cp

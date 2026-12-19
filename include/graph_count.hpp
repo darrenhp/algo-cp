@@ -3,7 +3,7 @@
 #include <random>
 #include <numeric>
 
-namespace comb {
+namespace cp {
 template <class M = mint> struct GraphCount {
     using Edges = std::vector<std::pair<int,int>>;
     using Matrix = typename Trees<M>::Matrix;
@@ -79,4 +79,4 @@ template <class M = mint> struct GraphCount {
         return ans;
     }
 };
-} // namespace comb
+} // namespace cp

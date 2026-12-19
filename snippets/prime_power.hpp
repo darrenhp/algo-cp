@@ -14,7 +14,7 @@
 #include <stdexcept>
 #include <utility>
 
-namespace comb {
+namespace cp {
 namespace detail {
 constexpr int add_mod(int a, int b, int p) { return a >= p-b ? a-(p-b) : a+b; }
 constexpr int sub_mod(int a, int b, int p) { return a < b ? a+(p-b) : a-b; }
@@ -231,10 +231,10 @@ public:
     }
 };
 using mint = ModInt<>;
-} // namespace comb
+} // namespace cp
 #endif
 
-namespace comb {
+namespace cp {
 // Unit factorials modulo q=p^e. Both static and runtime moduli use this table.
 class PrimePowerTable {
     using ll = long long;
@@ -349,5 +349,5 @@ template <class... Factors> struct ExLucas {
         return x;
     }
 };
-} // namespace comb
+} // namespace cp
 #endif

@@ -16,7 +16,7 @@ headers = {p.stem for p in Path('snippets').glob('*.hpp')}
 assert headers == set(examples) == {p.stem for p in Path('include').glob('*.hpp')}
 with tempfile.TemporaryDirectory() as tmp:
     for name, expressions in examples.items():
-        code = f'#include "{name}.hpp"\nusing namespace comb;\nint main() {{\n'
+        code = f'#include "{name}.hpp"\nusing namespace cp;\nint main() {{\n'
         code += ''.join(f'    assert(({expr}));\n' for expr in expressions)
         code += '}\n'
         program = Path(tmp) / 'test'

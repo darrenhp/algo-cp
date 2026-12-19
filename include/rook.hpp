@@ -3,7 +3,7 @@
 #include <stdexcept>
 #include <utility>
 
-namespace comb {
+namespace cp {
 // Row i encodes forbidden columns as set bits. Build once for all hit counts.
 template <class M = mint> class RookBoard {
     using V = std::vector<M>;
@@ -35,4 +35,4 @@ public:
     V distribution() && { return std::move(exact); }
     M hits(int k = 0) const { return k < 0 || k >= int(exact.size()) ? M(0) : exact[k]; }
 };
-} // namespace comb
+} // namespace cp

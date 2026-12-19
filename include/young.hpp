@@ -3,7 +3,7 @@
 #include <stdexcept>
 #include <utility>
 
-namespace comb {
+namespace cp {
 // A fixed partition. Rows and columns use zero-based indices.
 template <class M = mint> class YoungDiagram {
     std::vector<int> rows, columns;
@@ -57,4 +57,4 @@ public:
         return ans;
     }
 };
-} // namespace comb
+} // namespace cp

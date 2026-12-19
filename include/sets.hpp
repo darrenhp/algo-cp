@@ -4,7 +4,7 @@
 #include <limits>
 #include <utility>
 
-namespace comb {
+namespace cp {
 template <class M = mint> struct Sets {
     using V = std::vector<M>;
     using Layers = std::vector<V>;
@@ -277,4 +277,4 @@ public:
     V project(const V &weights, int m) const { return S::project(a,weights,m); }
     V partitions() const { return S::partitions(a); }
 };
-} // namespace comb
+} // namespace cp

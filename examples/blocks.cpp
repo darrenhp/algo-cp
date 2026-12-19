@@ -1,5 +1,5 @@
 #include "sets.hpp"
-using namespace comb;
+using namespace cp;
 
 // Weight of all partitions into exactly r unordered nonempty blocks.
 int main() {

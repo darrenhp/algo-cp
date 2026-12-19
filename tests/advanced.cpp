@@ -4,7 +4,7 @@
 #include "../include/series.hpp"
 #include <random>
 
-using namespace comb;
+using namespace cp;
 int main() {
     std::mt19937 rng(127);
     using C = Composition<>;

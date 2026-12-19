@@ -1,5 +1,5 @@
 #include "sets.hpp"
-using namespace comb;
+using namespace cp;
 
 // a[S] counts objects that satisfy all conditions in S, possibly more.
 int main() {

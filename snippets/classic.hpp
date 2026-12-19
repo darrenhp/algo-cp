@@ -12,7 +12,7 @@
 #include <stdexcept>
 #include <utility>
 
-namespace comb {
+namespace cp {
 namespace detail {
 constexpr int add_mod(int a, int b, int p) { return a >= p-b ? a-(p-b) : a+b; }
 constexpr int sub_mod(int a, int b, int p) { return a < b ? a+(p-b) : a-b; }
@@ -229,12 +229,12 @@ public:
     }
 };
 using mint = ModInt<>;
-} // namespace comb
+} // namespace cp
 #endif
 #include <stdexcept>
 #include <utility>
 
-namespace comb {
+namespace cp {
 // A fixed partition. Rows and columns use zero-based indices.
 template <class M = mint> class YoungDiagram {
     std::vector<int> rows, columns;
@@ -288,10 +288,10 @@ public:
         return ans;
     }
 };
-} // namespace comb
+} // namespace cp
 #endif
 
-namespace comb {
+namespace cp {
 template <class M = mint> struct Classic {
     using V = std::vector<M>;
     static V pascal(int n) {
@@ -343,5 +343,5 @@ template <class M = mint> struct Classic {
     static M tableaux(const std::vector<int> &lambda) { return YoungDiagram<M>(lambda).tableaux(); }
     static M schur(const std::vector<int> &lambda, int m) { return YoungDiagram<M>(lambda).schur(m); }
 };
-} // namespace comb
+} // namespace cp
 #endif

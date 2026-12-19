@@ -5,7 +5,7 @@
 #include <stdexcept>
 #include <limits>
 
-namespace comb {
+namespace cp {
 template <class M = mint> struct DP {
     using V = std::vector<M>;
     using Matrix = std::vector<V>;
@@ -148,4 +148,4 @@ public:
         return total-1;
     }
 };
-} // namespace comb
+} // namespace cp

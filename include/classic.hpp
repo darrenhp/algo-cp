@@ -1,7 +1,7 @@
 #pragma once
 #include "young.hpp"
 
-namespace comb {
+namespace cp {
 template <class M = mint> struct Classic {
     using V = std::vector<M>;
     static V pascal(int n) {
@@ -53,4 +53,4 @@ template <class M = mint> struct Classic {
     static M tableaux(const std::vector<int> &lambda) { return YoungDiagram<M>(lambda).tableaux(); }
     static M schur(const std::vector<int> &lambda, int m) { return YoungDiagram<M>(lambda).schur(m); }
 };
-} // namespace comb
+} // namespace cp

@@ -7,7 +7,7 @@
 #include <random>
 #include <set>
 
-using namespace comb;
+using namespace cp;
 
 int main() {
     for (int m = 1; m <= 256; ++m) {

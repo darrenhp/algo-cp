@@ -4,7 +4,7 @@
 #include <cassert>
 #include <vector>
 
-namespace comb {
+namespace cp {
 struct Mobius {
     std::vector<int> mu, prefix;
     explicit Mobius(int n) : mu(n+1), prefix(n+1) {
@@ -46,4 +46,4 @@ struct Mobius {
         return ans;
     }
 };
-} // namespace comb
+} // namespace cp

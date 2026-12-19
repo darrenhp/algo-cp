@@ -10,7 +10,7 @@
 #include <stdexcept>
 #include <utility>
 
-namespace comb {
+namespace cp {
 namespace detail {
 constexpr int add_mod(int a, int b, int p) { return a >= p-b ? a-(p-b) : a+b; }
 constexpr int sub_mod(int a, int b, int p) { return a < b ? a+(p-b) : a-b; }
@@ -227,13 +227,13 @@ public:
     }
 };
 using mint = ModInt<>;
-} // namespace comb
+} // namespace cp
 #endif
 #include <stdexcept>
 #include <limits>
 #include <utility>
 
-namespace comb {
+namespace cp {
 template <class M = mint> struct Sets {
     using V = std::vector<M>;
     using Layers = std::vector<V>;
@@ -506,5 +506,5 @@ public:
     V project(const V &weights, int m) const { return S::project(a,weights,m); }
     V partitions() const { return S::partitions(a); }
 };
-} // namespace comb
+} // namespace cp
 #endif

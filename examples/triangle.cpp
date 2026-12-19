@@ -1,5 +1,5 @@
 #include "fps.hpp"
-using namespace comb;
+using namespace cp;
 
 // Square a polynomial of n ones under a non-NTT-friendly prime.
 int main() {

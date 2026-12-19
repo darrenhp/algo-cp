@@ -10,7 +10,7 @@
 #include <stdexcept>
 #include <utility>
 
-namespace comb {
+namespace cp {
 namespace detail {
 constexpr int add_mod(int a, int b, int p) { return a >= p-b ? a-(p-b) : a+b; }
 constexpr int sub_mod(int a, int b, int p) { return a < b ? a+(p-b) : a-b; }
@@ -227,11 +227,11 @@ public:
     }
 };
 using mint = ModInt<>;
-} // namespace comb
+} // namespace cp
 #endif
 #include <stdexcept>
 
-namespace comb {
+namespace cp {
 namespace detail {
 inline std::vector<int> crt_convolution(std::vector<int> a, std::vector<int> b, int mod);
 }
@@ -378,5 +378,5 @@ inline std::vector<int> crt_convolution(std::vector<int> a, std::vector<int> b, 
     return x;
 }
 } // namespace detail
-} // namespace comb
+} // namespace cp
 #endif

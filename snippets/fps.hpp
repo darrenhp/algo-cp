@@ -12,7 +12,7 @@
 #include <stdexcept>
 #include <utility>
 
-namespace comb {
+namespace cp {
 namespace detail {
 constexpr int add_mod(int a, int b, int p) { return a >= p-b ? a-(p-b) : a+b; }
 constexpr int sub_mod(int a, int b, int p) { return a < b ? a+(p-b) : a-b; }
@@ -229,11 +229,11 @@ public:
     }
 };
 using mint = ModInt<>;
-} // namespace comb
+} // namespace cp
 #endif
 #include <stdexcept>
 
-namespace comb {
+namespace cp {
 namespace detail {
 inline std::vector<int> crt_convolution(std::vector<int> a, std::vector<int> b, int mod);
 }
@@ -380,14 +380,14 @@ inline std::vector<int> crt_convolution(std::vector<int> a, std::vector<int> b, 
     return x;
 }
 } // namespace detail
-} // namespace comb
+} // namespace cp
 #endif
 #include <utility>
 #include <tuple>
 #include <initializer_list>
 #include <stdexcept>
 
-namespace comb {
+namespace cp {
 // Coefficients in ascending order. Precision n means modulo x^n.
 template <class M = mint> struct FPS : std::vector<M> {
     using V = std::vector<M>;
@@ -606,26 +606,83 @@ public:
         return {q, r};
     }
 private:
-    // Maintain a = x*A+y*B and b = u*A+v*B only when requested.
+    // Rows represent two consecutive remainders in the original basis.
+    struct Reduction {
+        FPS x{1}, y, u, v{1};
+        void step(const FPS &q) {
+            x -= q*u; y -= q*v;
+            x.swap(u); y.swap(v);
+        }
+        std::pair<FPS,FPS> apply(const FPS &a, const FPS &b) const {
+            FPS c = x*a+y*b, d = u*a+v*b;
+            c.trim(); d.trim();
+            return {std::move(c),std::move(d)};
+        }
+        Reduction operator*(const Reduction &b) const {
+            return {x*b.x+y*b.u, x*b.y+y*b.v, u*b.x+v*b.u, u*b.y+v*b.v};
+        }
+    };
+    // Trimmed inputs, deg a > deg b. Stop at the first pair with
+    // deg c >= m > deg d, where m = ceil(deg a / 2).
+    static Reduction half_gcd(const FPS &a, const FPS &b) {
+        int m = a.len()/2;
+        if(b.len() <= m) return {};
+        if(m <= 64) {
+            Reduction r;
+            FPS c = a, d = b;
+            while (d.len() > m) {
+                auto [q,t] = c.divmod(d);
+                r.step(q);
+                c = std::move(d); d = std::move(t);
+            }
+            return r;
+        }
+        Reduction r = half_gcd(a>>m,b>>m);
+        auto [c,d] = r.apply(a,b);
+        if(d.len() <= m) return r;
+        auto [q,t] = c.divmod(d);
+        r.step(q);
+        if(t.len() <= m) return r;
+        // Shift so halving deg(d)-shift lands exactly at m-shift.
+        int shift = 2*m-(d.len()-1);
+        return half_gcd(d>>shift,t>>shift)*r;
+    }
     template <bool Extended> static std::tuple<FPS,FPS,FPS> euclid(FPS a, FPS b) {
         a.trim(); b.trim();
-        FPS x,y,u,v;
-        if constexpr (Extended) x = {1}, v = {1};
+        // Finish the smaller problem first. Lift just its final Bezout
+        // row, instead of updating two long rows at every small division.
+        Reduction basis;
+        constexpr int cutoff = Extended ? 1024 : 8192;
+        if(!b.empty() && std::max(a.len(),b.len()) > cutoff) {
+            if(a.len() > b.len() && b.len() > a.len()/2) {
+                basis = half_gcd(a,b);
+                std::tie(a,b) = basis.apply(a,b);
+            }
+            if(!b.empty()) {
+                auto [q,t] = a.divmod(b);
+                if constexpr (Extended) basis.step(q);
+                a = std::move(b); b = std::move(t);
+            }
+            auto [g,x,y] = euclid<Extended>(std::move(a),std::move(b));
+            if constexpr (Extended) {
+                FPS u = x*basis.x+y*basis.u, v = x*basis.y+y*basis.v;
+                u.trim(); v.trim();
+                return {std::move(g),std::move(u),std::move(v)};
+            }
+            return {std::move(g),{},{}};
+        }
         while (!b.empty()) {
             auto [q,r] = a.divmod(b);
+            if constexpr (Extended) basis.step(q);
             a = std::move(b); b = std::move(r);
-            if constexpr (Extended) {
-                x -= q*u; y -= q*v;
-                x.swap(u); y.swap(v);
-            }
         }
         if(a.empty()) return {};
         M scale = a.back().inv(); a *= scale;
         if constexpr (Extended) {
-            x.trim(); y.trim();
-            x *= scale; y *= scale;
+            basis.x.trim(); basis.y.trim();
+            basis.x *= scale; basis.y *= scale;
         }
-        return {std::move(a),std::move(x),std::move(y)};
+        return {std::move(a),std::move(basis.x),std::move(basis.y)};
     }
 public:
     // Field coefficients. The gcd is monic, and gcd(0,0) is empty.
@@ -636,6 +693,17 @@ public:
         auto [g,x,y] = xgcd(d);
         if(g.deg() != 0) return std::nullopt;
         return x.divmod(d).second;
+    }
+    // [d-1/d] Pade approximant from exactly 2d coefficients, Q(0)=1.
+    std::optional<std::pair<FPS,FPS>> pade() const {
+        if(!len() || len()%2) throw std::invalid_argument("pade: expected 2d coefficients, d > 0");
+        FPS a(len()+1), b = *this; a.back() = 1; b.trim();
+        Reduction r = half_gcd(a,b);
+        FPS q = std::move(r.v); q.trim();
+        if(!q.at_or_zero(0)) return std::nullopt;
+        q /= q[0];
+        FPS p = b.mul_pre(q,len()/2); p.trim();
+        return std::make_pair(std::move(p),std::move(q));
     }
     // f(x+c)
     FPS shift(M c) const {
@@ -705,5 +773,5 @@ template <class M> FPS<M> FPS<M>::interpolate(const V &xs, const V &ys) {
     return ProductTree<M>(xs).interpolate(ys);
 }
 using Poly = FPS<>;
-} // namespace comb
+} // namespace cp
 #endif

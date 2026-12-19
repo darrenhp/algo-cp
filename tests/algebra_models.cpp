@@ -4,7 +4,7 @@
 #include <random>
 #include <climits>
 
-using namespace comb;
+using namespace cp;
 void check(bool ok) { if(!ok) throw std::logic_error("algebra model regression"); }
 
 template <class M> void polynomials() {

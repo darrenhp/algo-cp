@@ -3,7 +3,7 @@
 #include <random>
 #include <numeric>
 #include <climits>
-using namespace comb;
+using namespace cp;
 
 int main() {
     std::mt19937 gen(125);

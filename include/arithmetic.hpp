@@ -4,7 +4,7 @@
 #include <cmath>
 #include <utility>
 
-namespace comb {
+namespace cp {
 // Index 0 is ignored. Reuse the same prime list across transforms.
 class DivisorTransform {
     friend struct Arithmetic;
@@ -114,4 +114,4 @@ struct Arithmetic {
         return plan.convolve(std::move(a),std::move(b),g);
     }
 };
-} // namespace comb
+} // namespace cp

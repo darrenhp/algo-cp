@@ -2,7 +2,7 @@
 #include <stdexcept>
 #include "modint.hpp"
 
-namespace comb {
+namespace cp {
 template <class M = mint> struct Probability {
     using V = std::vector<M>;
     static V successes(const V &p) {
@@ -95,4 +95,4 @@ template <class M = mint> struct Probability {
         return f;
     }
 };
-} // namespace comb
+} // namespace cp

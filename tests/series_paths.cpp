@@ -2,7 +2,7 @@
 #include "../include/sets.hpp"
 #include <random>
 #include <stdexcept>
-using namespace comb;
+using namespace cp;
 
 void check(bool ok) { if(!ok) throw std::logic_error("series regression"); }
 

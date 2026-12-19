@@ -5,7 +5,7 @@
 #include <limits>
 #include "modint.hpp"
 
-namespace comb {
+namespace cp {
 // Unit factorials modulo q=p^e. Both static and runtime moduli use this table.
 class PrimePowerTable {
     using ll = long long;
@@ -120,4 +120,4 @@ template <class... Factors> struct ExLucas {
         return x;
     }
 };
-} // namespace comb
+} // namespace cp

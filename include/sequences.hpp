@@ -1,7 +1,7 @@
 #pragma once
 #include "fps.hpp"
 
-namespace comb {
+namespace cp {
 template <class M = mint> struct Sequences {
     using F = FPS<M>;
     static F stirling2(int n) {
@@ -71,4 +71,4 @@ template <class M = mint> struct Sequences {
         return r;
     }
 };
-} // namespace comb
+} // namespace cp

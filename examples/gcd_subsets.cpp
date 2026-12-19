@@ -1,5 +1,5 @@
 #include "arithmetic.hpp"
-using namespace comb;
+using namespace cp;
 
 int main() {
     int n, k, v;

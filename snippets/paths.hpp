@@ -12,7 +12,7 @@
 #include <stdexcept>
 #include <utility>
 
-namespace comb {
+namespace cp {
 namespace detail {
 constexpr int add_mod(int a, int b, int p) { return a >= p-b ? a-(p-b) : a+b; }
 constexpr int sub_mod(int a, int b, int p) { return a < b ? a+(p-b) : a-b; }
@@ -229,12 +229,12 @@ public:
     }
 };
 using mint = ModInt<>;
-} // namespace comb
+} // namespace cp
 #endif
 #include <utility>
 #include <stdexcept>
 
-namespace comb {
+namespace cp {
 template <class M = mint> struct Trees {
     using Matrix = std::vector<std::vector<M>>;
     Matrix minor;
@@ -392,11 +392,11 @@ public:
         return T::pencil(lap.minor,std::move(b));
     }
 };
-} // namespace comb
+} // namespace cp
 #endif
 #include <utility>
 
-namespace comb {
+namespace cp {
 template <class M = mint> struct Paths {
     using Point = std::pair<int,int>;
     static M ways(Point a, Point b) {
@@ -441,5 +441,5 @@ template <class M = mint> struct Paths {
         return Trees<M>::det(std::move(a));
     }
 };
-} // namespace comb
+} // namespace cp
 #endif

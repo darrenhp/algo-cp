@@ -4,7 +4,7 @@
 #include "../include/fps.hpp"
 #include <cstdlib>
 #include <numeric>
-using namespace comb;
+using namespace cp;
 
 void check(bool ok) { if(!ok) std::abort(); }
 

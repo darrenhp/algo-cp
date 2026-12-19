@@ -1,7 +1,7 @@
 #pragma once
 #include "modint.hpp"
 
-namespace comb {
+namespace cp {
 template <class M = mint> struct Interpolation {
     // y[i] = f(i), deg f < y.size()
     static M eval(const std::vector<M> &y, M x) {
@@ -22,4 +22,4 @@ template <class M = mint> struct Interpolation {
         return eval(y,n);
     }
 };
-} // namespace comb
+} // namespace cp

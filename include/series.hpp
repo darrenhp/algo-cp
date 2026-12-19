@@ -1,7 +1,7 @@
 #pragma once
 #include "fps.hpp"
 
-namespace comb {
+namespace cp {
 template <class M = mint> struct Series {
     using F = FPS<M>;
     // y' = a*y + b, y(0)=c
@@ -56,4 +56,4 @@ template <class M = mint> struct Series {
         return r;
     }
 };
-} // namespace comb
+} // namespace cp

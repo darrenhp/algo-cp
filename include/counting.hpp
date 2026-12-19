@@ -1,7 +1,7 @@
 #pragma once
 #include "dp.hpp"
 
-namespace comb {
+namespace cp {
 template <class M = mint> struct Counting {
     static M catalan(int n) { return M::C(2*n, n) - M::C(2*n, n-1); }
     static M ballot(int up, int down) {
@@ -174,4 +174,4 @@ template <class M = mint> struct Counting {
         return ans;
     }
 };
-} // namespace comb
+} // namespace cp

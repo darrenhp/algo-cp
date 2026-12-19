@@ -9,7 +9,7 @@
 #include "../include/dp.hpp"
 #include <random>
 
-using namespace comb;
+using namespace cp;
 int main() {
     std::mt19937 rng(31415);
     ExLucas<PrimePower<2,8>,PrimePower<3,9>,PrimePower<5,5>> ex;
