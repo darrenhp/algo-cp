@@ -2,6 +2,7 @@ const { readFileSync, writeFileSync, readdirSync } = require("fs");
 const assert = require("assert");
 const files = [
   "examples.js",
+  "guide.js",
   "topics.js",
   "problems.js",
   "dp.js",
@@ -10,6 +11,7 @@ const files = [
 ];
 const {
   examples,
+  coreGuide,
   topics,
   problems,
   lessons,
@@ -20,7 +22,7 @@ const {
   program,
 } = Function(
   files.map((f) => readFileSync(f, "utf8")).join("\n") +
-    "\nreturn {examples,topics,problems,lessons,dpExamples,dpTypes,dpCosts,saisSteps,program}",
+    "\nreturn {examples,coreGuide,topics,problems,lessons,dpExamples,dpTypes,dpCosts,saisSteps,program}",
 )();
 for (const word of ["banana", "mississippi"]) {
   const frames = [];
@@ -46,6 +48,10 @@ assert.deepStrictEqual(
     .map((f) => f + ".hpp")
     .sort(),
 );
+assert.deepStrictEqual(Object.keys(coreGuide).sort(), Object.keys(examples).sort());
+for (const [file, rows] of Object.entries(coreGuide)) {
+  assert(rows.length >= 2 && rows.every(([q, a]) => q && a), file);
+}
 for (const t of topics) {
   const item = lessons[t.title];
   assert(item && Object.values(item).every(Boolean), t.title);

@@ -566,10 +566,24 @@ t.tree_dp(win, [](int v, int c, int u, int &parent, int child) { parent |= !chil
 assert(!win[0]);`,
   子序列自动机: `subsequence_automaton<> a("aba");
 assert(a.distinct_count() == 6);
-assert(a.distinct_count(998244353, true) == 7);`,
+assert(a.distinct_count(998244353, true) == 7);
+// 每条边代表选择一个字符。仅计含偶数个 a 的子序列，含空串。
+using State = std::array<int, 2>;
+std::vector<State> f(a.size() + 1, State{1, 0});
+a.dag_dp(f, [](int, int c, int, State &x, const State &y) {
+  int flip = c == 0;
+  for (int i = 0; i < 2; ++i) x[i] += y[i ^ flip];
+});
+assert(f[0][0] == 4); // 空串、b、aa、aba`,
   "KMP 自动机与 DP": `cp::KmpDfa<2> dfa("aba"); // a、b
 assert(dfa.max_matches("a?a?a") == 2);
-assert(dfa.max_matches("a*a*a", '*') == 2);`,
+assert(dfa.max_matches("a*a*a", '*') == 2);
+// 只保留从未命中 aba 的路径，统计合法替换方案
+std::vector<int> f(dfa.size()); f[0] = 1;
+f = dfa.layers("a?a?a", f, 0, [&](int, int, int, int u, int x, int &y) {
+  if (u != dfa.size() - 1) y += x;
+});
+assert(std::accumulate(f.begin(), f.end(), 0) == 1);`,
   后缀自动机: `samlib::suffix_automaton<> sam;
 auto ids = sam.insert("ababa");
 samlib::link_tree tree(sam);

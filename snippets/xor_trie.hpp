@@ -14,6 +14,12 @@ struct XorTrie {
   };
   std::vector<Node> t{Node{}};
   std::vector<int> root{0};
+  int size() const { return (int)root.size() - 1; }
+  void reserve(int n) {
+    assert(n >= 0);
+    t.reserve(33ULL * n + 1); root.reserve(n + 1);
+  }
+  void clear() { t.resize(1); root.resize(1); }
   int clone(int v) {
     t.push_back(t[v]);
     ++t.back().cnt;
@@ -45,6 +51,22 @@ struct XorTrie {
     }
     return ans;
   }
+  // 统计 [l,r) 中 (a[i] xor x) < limit 的个数。允许上界 2^32。
+  int count_less(int l, int r, U x, std::uint64_t limit) const {
+    assert(0 <= l && l <= r && r <= size());
+    if (limit >> 32) return r - l;
+    int a = root[l], b = root[r], ans = 0;
+    for (int i = 31; i >= 0 && a != b; --i) {
+      int c = (x >> i) & 1;
+      if ((limit >> i) & 1) {
+        ans += t[t[b].ch[c]].cnt - t[t[a].ch[c]].cnt;
+        c ^= 1;
+      }
+      a = t[a].ch[c]; b = t[b].ch[c];
+    }
+    return ans;
+  }
+  U min_xor(int l, int r, U x) const { return kth(l, r, x, 0); }
   U max_xor(int l, int r, U x) const { return kth(l, r, x, r - l - 1); }
 
   // 返回 {最小可能的最大异或值, 一组实现它的 x}。

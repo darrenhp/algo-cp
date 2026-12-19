@@ -18,16 +18,18 @@ struct LZParse {
   template <class Edges>
   LZParse(int n, Edges edges) : dp(n + 1, std::numeric_limits<long long>::max()), last(n + 1) {
     dp[0] = 0;
-    for (int i = 0; i < n; ++i) if (dp[i] != std::numeric_limits<long long>::max()) {
+    for (int i = 0; i < n; ++i) if (i == 0 || last[i].length) {
       edges(i, [&](int d, int len, long long cost) {
         assert(0 <= d && d <= i && 0 < len && len <= n - i && cost >= 0);
-        if (cost < dp[i + len] - dp[i]) {
+        if (cost > std::numeric_limits<long long>::max() - dp[i]) return;
+        if (!last[i + len].length || cost < dp[i + len] - dp[i]) {
           dp[i + len] = dp[i] + cost;
           last[i + len] = {d, len, cost};
         }
       });
     }
   }
+  bool reachable() const { return dp.size() == 1 || last.back().length != 0; }
   std::vector<Token> tokens() const {
     std::vector<Token> ans;
     for (int i = (int)dp.size() - 1; i;) {

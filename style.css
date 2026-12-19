@@ -770,6 +770,7 @@ select {
   line-height: 1.9;
   font-weight: 550;
 }
+#api,
 #method {
   border-top: 1px solid var(--line);
   margin-top: 24px;

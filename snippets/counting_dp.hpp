@@ -10,6 +10,9 @@ namespace cp {
 // 按字母种类插入。Pascal 三角不要求 mod 是素数。
 inline int bounded_words(const std::vector<int> &freq, int k, int mod = 998244353) {
   assert(k >= 0 && mod > 0);
+  long long total = 0;
+  for (int limit : freq) { assert(limit >= 0); total += limit; }
+  if (total < k) return 0;
   std::vector<std::vector<int>> choose(k + 1);
   for (int i = 0; i <= k; ++i) {
     choose[i].assign(i + 1, 1 % mod);
@@ -17,8 +20,7 @@ inline int bounded_words(const std::vector<int> &freq, int k, int mod = 99824435
       choose[i][j] = (choose[i - 1][j] + 0LL + choose[i - 1][j - 1]) % mod;
   }
   std::vector<int> f(k + 1); f[0] = 1 % mod;
-  for (int limit : freq) {
-    assert(limit >= 0);
+  for (int limit : freq) if (limit) {
     for (int i = k; i >= 0; --i)
       for (int j = 1; j <= std::min(limit, k - i); ++j)
         f[i + j] = (f[i + j] + 1LL * f[i] * choose[i + j][j]) % mod;
@@ -45,6 +47,9 @@ template <class S> int distinct_subsequences(const S &s, int mod = 998244353) {
     last = old;
   }
   return (f + 0LL + mod - 1) % mod;
+}
+template <std::size_t N> int distinct_subsequences(const char (&s)[N], int mod = 998244353) {
+  return distinct_subsequences(std::string_view(s, N - (s[N - 1] == 0)), mod);
 }
 // 每段至多 k 个坏字符，窗口和维护所有合法前驱的方案数。
 template <class Bad> int count_splits(std::string_view s, int k, Bad bad, int mod = 998244353) {

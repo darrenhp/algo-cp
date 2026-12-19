@@ -2,17 +2,23 @@
 #include <array>
 #include <cassert>
 #include <string>
+#include <string_view>
 #include <vector>
 template <int Sigma = 26, int Offset = 'a'> struct subsequence_automaton {
 public:
   subsequence_automaton() : subsequence_automaton(std::string{}) {}
 
-  // 针对 std::string 的构造函数
-  explicit subsequence_automaton(const std::string &s) { build(s); }
+  template <std::size_t N> explicit subsequence_automaton(const char (&s)[N]) { build(s); }
+  explicit subsequence_automaton(std::string_view s) { build(s); }
 
   // 针对任意整型/字符型 vector 的构造函数
   template <class T> explicit subsequence_automaton(const std::vector<T> &s) { build(s); }
 
+  static int symbol(char x) { return static_cast<unsigned char>(x); }
+  template <class T> static int symbol(T x) { return static_cast<int>(x); }
+  template <std::size_t N> void build(const char (&s)[N]) {
+    build(std::string_view(s, N - (s[N - 1] == 0)));
+  }
   // 构建自动机: 时间复杂度 O(N * Sigma), 空间复杂度 O(N * Sigma)
   template <class Container> void build(const Container &s) {
     _n = static_cast<int>(s.size());
@@ -21,7 +27,7 @@ public:
 
     for (int i = _n - 1; i >= 0; --i) {
       _nxt[i] = _nxt[i + 1];
-      int c = static_cast<int>(s[i]) - Offset;
+      int c = symbol(s[i]) - Offset;
       assert(0 <= c && c < Sigma);
       _nxt[i][c] = i + 1;
     }
@@ -30,15 +36,18 @@ public:
   // 状态转移查询: 当前在状态 u (0 <= u <= n)，读入字符 c 后的下一个状态
   // 状态 0 为初始状态；状态 i (1 <= i <= n) 对应原序列下标 i - 1 的字符
   // 若无法匹配，返回 _n + 1
-  int next(int u, int c) const {
+  template <class T> int next(int u, T c) const {
     assert(0 <= u && u <= _n + 1);
-    int idx = c - Offset;
+    int idx = symbol(c) - Offset;
     assert(0 <= idx && idx < Sigma);
     if (u > _n) return _n + 1;
     return _nxt[u][idx];
   }
 
   // 判定序列 t 是否为原序列的子序列: 时间复杂度 O(|t|)
+  template <std::size_t N> bool is_subsequence(const char (&s)[N]) const {
+    return is_subsequence(std::string_view(s, N - (s[N - 1] == 0)));
+  }
   template <class Container> bool is_subsequence(const Container &t) const {
     int u = 0;
     for (const auto &ch : t) {
@@ -57,15 +66,18 @@ public:
   // 返回原序列长度
   int size() const { return _n; }
 
-  // 每种下一字符只选最早一次出现。返回不同子序列数，默认不计空串。
+  // f[0..n] 由调用者初始化。每种字符只走最早可用位置，跳过死状态。
+  template <class T, class Merge> void dag_dp(std::vector<T> &f, Merge merge) const {
+    assert((int)f.size() == _n + 1);
+    for (int v = _n; v >= 0; --v) for (int c = 0; c < Sigma; ++c) {
+      int u = _nxt[v][c];
+      if (u <= _n) merge(v, c, u, f[v], f[u]);
+    }
+  }
   int distinct_count(int mod = 1000000007, bool include_empty = false) const {
     assert(mod > 0);
-    std::vector<int> f(_n + 2);
-    for (int i = _n; i >= 0; --i) {
-      long long x = 1;
-      for (int u : _nxt[i]) x = (x + f[u]) % mod;
-      f[i] = x % mod;
-    }
+    std::vector<int> f(_n + 1, 1 % mod);
+    dag_dp(f, [mod](int, int, int, int &x, int y) { x = (x + 0LL + y) % mod; });
     return (f[0] + 0LL + mod - !include_empty) % mod;
   }
 

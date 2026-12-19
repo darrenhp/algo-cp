@@ -27,8 +27,8 @@ assert(a.sa == b.sa && b.lcp(1, 3) == 3);
 | [Trie](https://darrenhp.github.io/cp_string/#dp/49) | `tree_dp` | 倒序合并有效子树，可传背包数组 |
 | [SAM](https://darrenhp.github.io/cp_string/#dp/47) | `dag_dp`、`link_tree::fold_up` | 分清字符边和后缀链接 |
 | [AC 自动机](https://darrenhp.github.io/cp_string/#dp/24) | `fold_up`、`fold_down`、`layers`、`count_avoiding` | 失配树按 BFS 序处理，补全字符边后按读入长度分层 |
-| [KMP](https://darrenhp.github.io/cp_string/#dp/16) | `max_matches` | 保留接受态的出边，允许重叠 |
-| [子序列自动机](https://darrenhp.github.io/cp_string/#dp/10) | `distinct_count` | 每个字符只选最早的可用位置 |
+| [KMP](https://darrenhp.github.io/cp_string/#dp/16) | `max_matches`、`layers` | 保留接受态的出边，允许重叠 |
+| [子序列自动机](https://darrenhp.github.io/cp_string/#dp/10) | `distinct_count`、`dag_dp` | 每个字符只选最早的可用位置 |
 | [回文划分](https://darrenhp.github.io/cp_string/#dp/33) | `partition_dp`、`min_parts`、`count_parts` | 任意段代价用 Manacher，加一段的统一转移用 Eertree |
 
 ## 从 2100 到 3000
@@ -62,6 +62,21 @@ CXX=g++ sh tests/check.sh --standalone
 
 用浏览器访问 http://localhost:8000/ 。测试需要 Node.js 和 GCC，包括独立头文件语法检查、小串随机对拍、SAM 组件测试和网站调用示例。页面直接加载 snippets 下的源文件，无需构建。topics.js 以追加顺序分配链接编号，新增专题请追加至末尾，在 dp.js 提供同名讲解，并在 app.js 的 groups 登记编号。发布时将通过测试的版本推送至 gh-pages 分支根目录。
 
+### 模板设计与验证范围
+
+[接口速查数据](guide.js) 覆盖 30 个头文件。每个专题的「接口速查」介绍常用入口、扩展方式和边界条件。模板按需组合，独立使用无需安装整个库。带依赖的示例由 [programs.js](programs.js) 拼接。
+
+| 需求 | 直接调用 | 自定义状态或转移 |
+|---|---|---|
+| 单模式匹配 | KMP.find_all、counts | scan 保留跨块状态，KmpDfa.layers 枚举每层转移 |
+| 不同子序列 | distinct_count | dag_dp 只走每种字符最早的可行位置 |
+| 回文划分 | Eertree.min_parts | 任意区间定价用 Manacher.partition_dp，统一费用可用 Eertree.partition_dp |
+| 文本内出现 | SubstringIndex.count、first | visit_ranges 分段处理，occurrences 输出排序后的所有位置 |
+| 后缀树 | longest_repeated | fold_up 汇总叶子，fold_down 继承祖先信息 |
+| 异或区间统计 | XorTrie.kth、count_less | 通过 root 的两个版本作差访问子树频次 |
+
+[接口回归测试](tests/review.cpp) 覆盖字面量与高位字节、分块 KMP、区间出现统计、动态 LCP、异或排名、编码恢复等。所有模板均运行网页示例。下列 8 道题另有 Library Checker 本地验证，不能据此推断所有扩展接口都通过了在线评测。
+
 ### 核心接口与复现
 
 Trie、AC、PAM 和 SAM 的字符串入口按无符号字节解码。小写字母使用默认参数，全字节串使用模板参数 `<256, 0>`。多组数据可以先 `reserve(总输入长度)` 再反复 `clear()`，清空后旧编号失效。AC 和 SAM 支持 `scan` 分块读取，SAM 要同时保留状态和匹配长度。各专题的「接口速查」和「基础用法」包含更多说明。
@@ -71,7 +86,7 @@ Trie、AC、PAM 和 SAM 的字符串入口按无符号字节解码。小写字�
 
 ```sh
 LC_DIR=/path/to/library-checker-problems
-(cd "$LC_DIR" && CXX=g++ CXXFLAGS="-O2 -std=c++17" python3 generate.py -p suffixarray number_of_substrings aho_corasick eertree)
+(cd "$LC_DIR" && CXX=g++ CXXFLAGS="-O2 -std=c++17" python3 generate.py -p suffixarray number_of_substrings aho_corasick eertree zalgorithm enumerate_palindromes lyndon_factorization runenumerate)
 CXX=g++ sh verify/check.sh "$LC_DIR"
 
 # 对同一串构造并统计不同子串数，取五次中位数。参数是串长、字母表大小（1 至 26）

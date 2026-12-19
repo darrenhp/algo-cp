@@ -13,9 +13,11 @@ assert(d[0] == 0 && d[3] == 0);`,
   substring_index: `// 同时引入 suffix_array.hpp
 cp::SuffixArray sa("banana", true);
 cp::SubstringIndex idx(sa.sa);
+assert(idx.count(sa, 1, 4, 0, 6) == 2);
+assert(idx.first(sa, 1, 4, 2, 6) == 3);
 assert(idx.occurrences(sa, 1, 4, 0, 6).size() == 2);`,
   lz_parse: `auto p = cp::LZParse::window("ababab", 8, 2, 8, [](int, int) { return 11LL; });
-assert(p.dp.back() == 27);`,
+assert(p.reachable() && p.dp.back() == 27);`,
   suffix_tree: `// 同时引入 suffix_array.hpp
 cp::SuffixArray sa("banana");
 cp::SuffixTree tree(sa.sa, sa.height);
@@ -93,17 +95,26 @@ assert(hits == f);`,
 assert(z[2] == 3);`,
   kmp: `cp::KMP p("aba");
 assert(p.find_all("ababa") == std::vector<int>({0, 2}));
-assert(p.counts()[1] == 2);`,
+assert(p.counts()[1] == 2);
+assert(p.counts("ababa")[3] == 2);
+int hits = 0;
+auto visit = [&](int j) { hits += j == 3; };
+int state = p.scan("ab", visit);
+p.scan("aba", visit, state);
+assert(hits == 2);`,
   kmp_dfa: `cp::KmpDfa<> dfa("aba");
 int j = 0;
 for (char c : std::string("ababa")) j = dfa.step(j, c);
 assert(j == 3);`,
   rolling_hash: `cp::RollingHash h("banana");
 assert(h.get(1, 4) == h.get(3, 6));
-assert(h.lcp(1, h, 3) == 3);`,
+assert(h.lcp(1, h, 3) == 3);
+h.pop();
+assert(h.size() == 5);`,
   dynamic_hash: `cp::DynamicHash h("abc");
 h.set(2, 'a');
-assert(h.is_pal(0, 3));`,
+assert(h.is_pal(0, 3));
+assert(h.lcp(0, 2) == 1);`,
   trie: `cp::Trie<> t;
 t.insert("app");
 t.insert("apple");
@@ -116,16 +127,19 @@ assert(children == 1); // apple 仍在`,
   xor_trie: `cp::XorTrie t;
 t.push(3);
 t.push(6);
-assert(t.max_xor(0, 2, 1) == 7);`,
+assert(t.max_xor(0, 2, 1) == 7);
+assert(t.min_xor(0, 2, 1) == 2);
+assert(t.count_less(0, 2, 1, 3) == 1);`,
   lyndon: `assert(cp::min_rotation("baca") == 3);
 auto parts = cp::lyndon("abab");
 assert(parts.size() == 2);`,
   sequence_dp: `assert(cp::lcs_length("abc", "ac") == 2);
 assert(cp::edit_distance("abc", "ac") == 1);`,
   subsequence_automaton: `subsequence_automaton<> a("abc");
-assert(a.is_subsequence(std::string("ac")));
+assert(a.is_subsequence("ac"));
 assert(a.next(0, 'c') == 3);`,
   manacher: `cp::Manacher m("abba");
+assert(m.lengths() == std::vector<int>({1, 0, 1, 4, 1, 0, 1}));
 assert(m.even[2] == 2 && m.is_pal(0, 4));`,
   bitset_match: `cp::BitsetMatch<1000> b("ababa");
 assert(b.match("a?a").count() == 2);

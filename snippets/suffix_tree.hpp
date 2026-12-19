@@ -50,6 +50,14 @@ struct SuffixTree {
       merge(p, v, f[p], f[v]);
     }
   }
+  int size() const { return order.size(); }
+  template <class T, class Inherit> void fold_down(std::vector<T> &f, Inherit inherit) const {
+    assert(f.size() == order.size());
+    for (int v : order) if (v) {
+      int p = parent[v];
+      inherit(p, v, f[p], f[v]);
+    }
+  }
   int longest_repeated(int k) const {
     assert(k > 0);
     std::vector<int> cnt(order.size());

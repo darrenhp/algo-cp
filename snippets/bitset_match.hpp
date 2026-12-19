@@ -12,27 +12,29 @@ template <int N, int Sigma = 26, int Base = 'a'> struct BitsetMatch {
   using Bits = std::bitset<N>;
   std::array<Bits, Sigma> pos{};
   int n;
+  static int code(unsigned char c) {
+    int x = c - Base;
+    assert(0 <= x && x < Sigma);
+    return x;
+  }
   explicit BitsetMatch(std::string_view s) : n(s.size()) {
     assert(n <= N);
-    for (int i = 0; i < n; ++i) set(i, s[i]);
+    for (int i = 0; i < n; ++i) pos[code(s[i])].set(i);
   }
   void set(int i, char c) {
-    assert(0 <= i && i < n && 0 <= c - Base && c - Base < Sigma);
+    assert(0 <= i && i < n);
     for (auto &b : pos) b.reset(i);
-    pos[c - Base].set(i);
+    pos[code(c)].set(i);
   }
-  // 非空模式，? 匹配一个字符；置位下标为起点
-  Bits match(std::string_view p) const {
+  // 非空模式，默认 ? 匹配一个字符，传 -1 关闭；置位下标为起点
+  Bits match(std::string_view p, int wildcard = '?') const {
     assert(!p.empty());
     if ((int)p.size() > n) return {};
     Bits ans;
     ans.set();
     ans >>= N - n + p.size() - 1;
-    for (int j = 0; j < (int)p.size(); ++j) if (p[j] != '?') {
-      int c = p[j] - Base;
-      assert(0 <= c && c < Sigma);
-      ans &= pos[c] >> j;
-    }
+    for (int j = 0; j < (int)p.size(); ++j)
+      if ((unsigned char)p[j] != wildcard) ans &= pos[code(p[j])] >> j;
     return ans;
   }
 };

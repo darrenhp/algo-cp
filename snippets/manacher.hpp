@@ -20,6 +20,15 @@ struct Manacher {
       }
     }
   }
+  // 依次返回字符中心、间隙中心的最长回文长度，空串返回空数组。
+  std::vector<int> lengths() const {
+    std::vector<int> ans; ans.reserve(2 * odd.size());
+    for (int i = 0; i < (int)odd.size(); ++i) {
+      if (i) ans.push_back(2 * even[i]);
+      ans.push_back(2 * odd[i] - 1);
+    }
+    return ans;
+  }
   bool is_pal(int l, int r) const {
     assert(0 <= l && l <= r && r <= (int)odd.size());
     int m = (l + r) / 2;

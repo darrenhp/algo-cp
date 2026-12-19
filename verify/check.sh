@@ -4,7 +4,7 @@ lc=$(cd "${1:?Pass the path to library-checker-problems}" && pwd)
 cd "$(dirname "$0")/.."
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-for task in suffixarray number_of_substrings aho_corasick eertree; do
+for task in suffixarray number_of_substrings aho_corasick eertree zalgorithm enumerate_palindromes lyndon_factorization runenumerate; do
   "${CXX:-g++}" -std=c++17 -O2 -Isnippets "verify/$task.cpp" -o "$tmp/run"
   n=0
   for input in "$lc/string/$task/in/"*.in; do

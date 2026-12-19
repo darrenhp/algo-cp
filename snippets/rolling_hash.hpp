@@ -26,8 +26,13 @@ struct RollingHash {
   }
   std::vector<U> pref{0}, pw{1};
   explicit RollingHash(std::string_view s = {}) {
+    reserve(s.size());
     for (unsigned char c : s) push(c);
   }
+  int size() const { return (int)pref.size() - 1; }
+  void reserve(int n) { assert(n >= 0); pref.reserve(n + 1); pw.reserve(n + 1); }
+  void pop() { assert(size()); pref.pop_back(); pw.pop_back(); }
+  void clear() { pref.resize(1); pw.resize(1); }
   void push(unsigned char c) {
     pw.push_back(mul(pw.back(), base()));
     pref.push_back((mul(pref.back(), base()) + c + 1) % mod);
@@ -37,6 +42,7 @@ struct RollingHash {
     return (pref[r] + mod - mul(pref[l], pw[r - l])) % mod;
   }
   int lcp(int i, const RollingHash &b, int j) const {
+    assert(0 <= i && i <= size() && 0 <= j && j <= b.size());
     int l = 0, r = std::min((int)pref.size() - i, (int)b.pref.size() - j);
     while (l + 1 < r) {
       int m = (l + r) / 2;

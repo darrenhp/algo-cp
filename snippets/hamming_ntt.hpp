@@ -59,6 +59,7 @@ inline std::vector<int> hamming_distances(std::string_view text, std::string_vie
     used[c] = true;
     ++valid;
   }
+  if (!valid) return std::vector<int>(n - m + 1);
   std::vector<int> a(len), b(len), sum(len);
   for (int c = 0; c < 256; ++c) if (used[c]) {
     std::fill(a.begin(), a.end(), 0);
