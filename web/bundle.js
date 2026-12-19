@@ -45,6 +45,110 @@ function combineHeaders(sources, compact = true) {
   };
 }
 const api = {
+  independent_path: [
+    "independent_path(a)",
+    "返回最大权值与选中下标，允许空选。",
+  ],
+  grid_paths: [
+    "grid_paths<T>(grid)",
+    "右移或下移。# 是障碍，返回从左上角到右下角的路径数。",
+  ],
+  dag_fold: [
+    "dag_fold(g, relax)",
+    "零基邻接表，按拓扑序执行 relax(u,v)，返回拓扑序。有环返回 nullopt 且不执行任何回调。",
+  ],
+  interval_merge: [
+    "interval_merge<T>(n, merge[, &split])",
+    "merge(l,k,r) 返回合并半开区间 [l,k) 与 [k,r) 的额外代价。可输出最左切点表。",
+  ],
+  value_knapsack: [
+    "value_knapsack(capacity, items)",
+    "非负重量和非负整数价值。每件最多用一次，返回可达的最大总价值。",
+  ],
+  digit_dp: [
+    "digit_dp<T, WithSum>(lo, hi, states, start, step)",
+    "十进制闭区间。step(s,d) 返回新状态或 −1 拒绝。忽略前导零，整数零单独读一个 0。按终态返回 count 和可选的 sum。",
+  ],
+  extremum_partition: [
+    "extremum_partition<T>(keys,reward[,extreme,better])",
+    "每段取极值下标的收益。默认使用最右侧最小值，求最大总收益。两个比较器均为严格比较。返回所有前缀的答案。",
+  ],
+  domino: [
+    "domino_tilings<T>(grid)",
+    "带障碍棋盘，多米诺完整覆盖方案数。# 表示障碍，宽度小于 31，实际通常不超过 15。",
+  ],
+  dependency_knapsack: [
+    "dependency_knapsack(W,parent,weight,value)",
+    "编号不要求拓扑序，根用 −1，可传入多棵树。返回各容量上限的最优值。时间与空间均为 O(nW)。",
+  ],
+  stacking: [
+    "best_stack<T>(blocks)",
+    "每块用 (自重,上方可承重,价值) 表示，可重排。返回最大总价值，空塔合法。",
+  ],
+  deque_game: [
+    "deque_game(a)",
+    "每轮从两端取一个，必须取完。返回先手得分减后手得分。",
+  ],
+  set_cover: [
+    "set_cover<T>(n, items)",
+    "每个选项为 (掩码,非负费用)。返回最少费用和选项原下标，不能覆盖返回 nullopt。",
+  ],
+  permanent: [
+    "permanent<T>(matrix)",
+    "方阵的积和式，列排列逐项相乘再求和。0/1 方阵对应完美匹配计数。",
+  ],
+  open_groups: [
+    "group_ranges<T>(values,K)",
+    "统计有身份元素的无序分组。返回极差和恰为 0 到 K 的方案数分布。",
+  ],
+  lcs_distribution: [
+    "lcs_distribution<T>(pattern,alphabet,n)",
+    "枚举字母表中所有长度为 n 的字符串，返回各 LCS 长度的计数。字母表不重复，模式长 m<31，空间 O(σ2ᵐ)。",
+  ],
+  plug_cycle: [
+    "grid_cycles<T>(grid)",
+    "网格宽度最多 14。返回覆盖所有 . 格的无向单回路数，不区分起点或方向。其余格子阻塞。",
+  ],
+  ordered_matching: [
+    "ordered_matching<T>(n,m,cost)",
+    "将 n 行依次匹配到严格递增的 m 列子序列，返回最小费用。n>m 时返回 nullopt。",
+  ],
+  palindrome_paths: [
+    "palindrome_paths<T>(grid)",
+    "每个格子是一个字符，向右或下走。建议先转置使行数不超过列数，时间 O(h²(h+w))。",
+  ],
+  digit_permutations: [
+    "digit_permutations<T>(digits,mod)",
+    "数字字符串非空，不允许前导零。每个不同排列只计一次，返回各余数的方案数。",
+  ],
+  keyboard_layout: [
+    "keyboard_layout(text,m[,first])",
+    "字符从 first 开始连续编号，默认从 a 开始。返回最小距离和及从左到右的字母编号。",
+  ],
+  diameter_cuts: [
+    "diameter_cuts<T>(parent,k)",
+    "根为 0，parent[0]=−1，其他父亲编号小于孩子。统计每个连通块直径至多 k 的删边方案。",
+  ],
+  and_segments: [
+    "and_segments<T>(n,B,rules)",
+    "每条约束为 (l,r,x)，要求半开区间 [l,r) 的按位与为 x。B 不超过 32。",
+  ],
+  lcis: [
+    "lcis(a,b)",
+    "返回一组最长公共严格上升子序列的两列原下标。不可变前驱结点最坏占用 O(nm) 空间。",
+  ],
+  hu_tucker: [
+    "hu_tucker(weights)",
+    "非负权重，保持叶子顺序，返回最小合并代价。时间 O(n log n)，空间 O(n)，不输出合并树。",
+  ],
+  knapsack2d: [
+    "Knapsack2D<T>(W,H)",
+    "二维容量上限，支持 once(w,h,v) 和 unlimited(w,h,v)。单个费用可为零，完全背包不允许两项都是零。",
+  ],
+  tropical_power: [
+    "tropical_power(matrix,k,inf[,better])",
+    "恰走 k 步的全点对最优费用。最大化时传入负无穷和 std::greater<>{}。所有有限路径和须可表示且不同于哨兵。",
+  ],
   rollback_knapsack: [
     "RollbackKnapsack<T>(W[, neg_inf])",
     "snapshot() 创建检查点。rollback(s) 恢复并消费该检查点及其后所有检查点。支持 once、bounded、unlimited、group 与只读下标。",
@@ -141,6 +245,10 @@ const presets = [
   ["凸卷积背包", ["minplus", "weight_knapsack", "knapsack"]],
   ["保序拟合", ["isotonic", "isotonic_l1"]],
   ["预算分配", ["allocation", "threshold_allocation"]],
+  ["多维与依赖背包", ["knapsack2d", "dependency_knapsack", "value_knapsack"]],
+  ["轮廓与插头", ["domino", "plug_cycle"]],
+  ["区间合并", ["interval_merge", "knuth", "hu_tucker"]],
+  ["数位与重排", ["digit_dp", "digit_permutations"]],
 ];
 function mountBuilder(el, entries) {
   const { recipes, sharedNames, cpp20 } = shared;

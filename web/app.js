@@ -18,6 +18,7 @@ const entries = (basic + "\n" + advanced + "\n" + training)
       src,
       task,
       local: !!usage[src],
+      program: programs[id],
     };
   })
   .sort((x, y) => x.b - y.b);
@@ -142,6 +143,14 @@ function hero(k, title, desc, extra = "") {
     "</section>"
   );
 }
+const coverage = (e) =>
+  e.local ? "本地模板" : e.src ? "跨库组件" : e.program ? "完整程序" : "仅讲解";
+const coverageTag = (e) =>
+  '<span class="coverage ' +
+  (e.local ? "own" : e.src ? "linked" : e.program ? "program" : "notes") +
+  '">' +
+  coverage(e) +
+  "</span>";
 const badge = (e) =>
   '<span class="badge b' + e.b + '">' + bands[e.b] + "</span>";
 const link = (url, title) =>
@@ -177,7 +186,7 @@ function library() {
     '<div class="layout"><aside></aside><section><div class="tools"><input aria-label="搜索" type="search" placeholder="搜索算法、题号或关键词…" /><select aria-label="筛选">' +
     (practice
       ? '<option value="">全部题目</option><option value="new">未做</option><option value="done">已做</option>'
-      : '<option value="">全部内容</option><option value="new">未掌握</option><option value="done">已掌握</option><option value="local">独立模板</option><option value="task">附训练题</option>') +
+      : '<option value="">全部内容</option><option value="new">未掌握</option><option value="done">已掌握</option><option value="local">本地模板</option><option value="linked">跨库组件</option><option value="program">完整程序</option><option value="task">附训练题</option>') +
     '</select></div><div class="chips"></div><div id="results"></div></section></div>';
   if (practice)
     $("#blind").onchange = () => {
@@ -244,6 +253,8 @@ function results() {
           new: !finished(e),
           done: finished(e),
           local: e.local,
+          linked: !e.local && !!e.src,
+          program: !!e.program,
           task: e.task,
         }[mode]) &&
       [
@@ -251,7 +262,17 @@ function results() {
         label(e.task),
         ratings[e.task]?.title,
         ratings[e.task]?.score,
-        ...(hidden ? [] : [e.name, e.hint, e.idea, e.src, e.pit, groups[e.g]]),
+        ...(hidden
+          ? []
+          : [
+              e.name,
+              e.hint,
+              e.idea,
+              e.src,
+              e.pit,
+              groups[e.g],
+              ...(api[e.src] || []),
+            ]),
       ]
         .join(" ")
         .toLowerCase()
@@ -280,7 +301,9 @@ function results() {
             "</span><div><strong>" +
             (done.has(e.name) ? "✓ " : "") +
             e.name +
-            "</strong><p>" +
+            "</strong>" +
+            coverageTag(e) +
+            "<p>" +
             e.hint +
             '</p></div><span class="cost">' +
             complexity(e) +
@@ -305,6 +328,7 @@ async function detail(e) {
   const a = $("article");
   a.innerHTML =
     badge(e) +
+    coverageTag(e) +
     "　" +
     groups[e.g] +
     " · " +
@@ -375,19 +399,40 @@ async function detail(e) {
   };
   if (!modal.open) modal.showModal();
   modal.scrollTop = 0;
-  if (!e.local) return;
-  const file = "snippets/" + e.src + ".hpp";
+  if (!e.local && !e.program) return;
+  const file = e.program
+    ? "examples/" + e.program.file + ".cpp"
+    : "snippets/" + e.src + ".hpp";
+  if (e.program) {
+    a.insertAdjacentHTML(
+      "beforeend",
+      '<h3>完整程序 · C++17</h3><p id="spec"></p><div class="io"><div><h3>示例输入</h3><pre id="stdin"></pre></div><div><h3>示例输出</h3><pre id="stdout"></pre></div></div>',
+    );
+    $("#spec").textContent =
+      e.program.title || "按原题格式读写标准输入输出。以下数据用于本地测试。";
+    $("#stdin").textContent = e.program.input;
+    $("#stdout").textContent = e.program.output;
+  } else {
+    a.insertAdjacentHTML(
+      "beforeend",
+      '<h3>接口</h3><pre id="sig"></pre><p id="contract"></p><h3>调用示例</h3><pre id="example"></pre>',
+    );
+    $("#sig").textContent = api[e.src][0];
+    $("#contract").textContent = api[e.src][1];
+    $("#example").textContent = usage[e.src];
+  }
   a.insertAdjacentHTML(
     "beforeend",
-    '<h3>接口</h3><pre id="sig"></pre><p id="contract"></p><h3>调用示例</h3><pre id="example"></pre><div class="flex"><b>' +
-      e.src +
-      '.hpp</b><button class="primary" disabled id="copy">复制模板</button><a download href="' +
+    '<div class="flex"><b>' +
+      file.split("/").pop() +
+      '</b><button class="primary" disabled id="copy">复制' +
+      (e.program ? "程序" : "模板") +
+      '</button><a download href="' +
       file +
-      '">下载 .hpp ↓</a></div><pre id="src">加载中…</pre>',
+      '">下载 ' +
+      (e.program ? ".cpp" : ".hpp") +
+      ' ↓</a></div><pre id="src">加载中…</pre>',
   );
-  $("#sig").textContent = api[e.src][0];
-  $("#contract").textContent = api[e.src][1];
-  $("#example").textContent = usage[e.src];
   const pre = $("#src"),
     btn = $("#copy");
   try {
@@ -404,15 +449,20 @@ function code() {
   main.innerHTML =
     hero(
       "C++17 / 20 • HEADER ONLY",
-      "独立模板库",
-      "可单独复制，也可组合五个专题库，下载完整示例程序。",
+      "动态规划模板库",
+      templates.length +
+        " 份独立模板 · " +
+        shared.sharedNames.length +
+        " 份跨库组件 · " +
+        Object.keys(shared.recipes).length +
+        " 个可运行示例",
     ) +
-    '<div class="flex"><a class="primary" style="padding:9px 16px;border-radius:8px" download href="cp-dp-snippets.zip">下载本地模板 ZIP ↓</a>' +
+    '<div class="flex"><a class="primary" style="padding:9px 16px;border-radius:8px" download href="cp-dp-snippets.zip">下载本地模板 ZIP ↓</a><a download href="cp-dp-examples.zip">下载 18 个独立程序 ↓</a>' +
     link(
       "https://github.com/darrenhp/cp_dp/tree/main/snippets",
       "snippets 目录",
     ) +
-    '</div><div id="builder"></div><div class="tools"><input id="api-search" type="search" placeholder="查找本地或跨库算法、文件名、API…" aria-label="查找模板"></div><div class="flex shared-hits" id="library-hits" hidden></div><div class="grid" id="apis">' +
+    '</div><div id="builder"></div><div class="tools"><input id="api-search" type="search" placeholder="查找本地或跨库算法、文件名、API…" aria-label="查找模板"></div><div class="flex shared-hits" id="library-hits" hidden></div><div id="api-groups" class="chips"></div><p class="muted" id="api-total" aria-live="polite"></p><div class="grid" id="apis">' +
     templates
       .map(
         (e) =>
@@ -427,7 +477,21 @@ function code() {
           ".hpp</p><code></code></button>",
       )
       .join("") +
-    '</div><div class="panel"><b>搭配使用</b><p>添加编译选项 -std=c++17 -Isnippets，按需包含头文件。也可将 snippets 目录设为 Compro Snippet from File 的片段目录。已有专题的实现保留在各自仓库。</p><div class="flex">' +
+    '</div><section id="program-list"><h2>完整程序</h2><p class="muted">按题面读写输入输出，含测试样例。点击查看推导和源码。</p><div class="grid">' +
+    entries
+      .filter((e) => e.program)
+      .map(
+        (e) =>
+          '<button class="program-card" data-id="' +
+          e.id +
+          '"><strong>' +
+          e.name +
+          "</strong><br><code>" +
+          e.program.file +
+          ".cpp</code></button>",
+      )
+      .join("") +
+    '</div></section><div class="panel"><b>搭配使用</b><p>添加编译选项 -std=c++17 -Isnippets，按需包含头文件。也可将 snippets 目录设为 Compro Snippet from File 的片段目录。已有专题的实现保留在各自仓库。</p><div class="flex">' +
     ["graph", "comb", "ds", "game", "string"]
       .map((r) => link("https://github.com/darrenhp/cp_" + r, "cp_" + r))
       .join("") +
@@ -438,18 +502,32 @@ function code() {
     (card, i) =>
       (card.querySelector("code").textContent = api[templates[i].src][0]),
   );
-  $("#api-search").oninput = (ev) => {
-    const q = ev.target.value.toLowerCase().trim();
+  let section = -1;
+  const apply = () => {
+    const q = $("#api-search").value.toLowerCase().trim();
+    $("#api-groups").innerHTML = ["全部专题", ...groups]
+      .map(
+        (g, i) =>
+          '<button class="' +
+          (section === i - 1 ? "active" : "") +
+          '" data-section="' +
+          (i - 1) +
+          '">' +
+          g +
+          "</button>",
+      )
+      .join("");
     const hits = $("#library-hits");
-    const related = q
-      ? shared.sharedNames.filter((n) => {
-          const title = entries
-            .filter((e) => e.src === n)
-            .map((e) => e.name)
-            .join(" ");
-          return ("cp_" + n + " " + title).toLowerCase().includes(q);
-        })
-      : [];
+    const related =
+      q || section >= 0
+        ? shared.sharedNames.filter((n) => {
+            const articles = entries.filter((e) => e.src === n);
+            if (section >= 0 && !articles.some((e) => e.g === section))
+              return false;
+            const title = articles.map((e) => e.name).join(" ");
+            return ("cp_" + n + " " + title).toLowerCase().includes(q);
+          })
+        : [];
     hits.hidden = !related.length;
     hits.innerHTML = related
       .map(
@@ -463,16 +541,40 @@ function code() {
       .join("");
     cards.forEach(
       (card, i) =>
-        (card.hidden = ![
-          card.textContent,
-          ...api[templates[i].src],
-          usage[templates[i].src],
-        ]
-          .join(" ")
-          .toLowerCase()
-          .includes(q)),
+        (card.hidden =
+          (section >= 0 && templates[i].g !== section) ||
+          ![card.textContent, ...api[templates[i].src], usage[templates[i].src]]
+            .join(" ")
+            .toLowerCase()
+            .includes(q)),
     );
+    let count = 0;
+    for (const card of document.querySelectorAll(".program-card")) {
+      const e = entries.find((x) => x.id === +card.dataset.id);
+      card.hidden =
+        (section >= 0 && e.g !== section) ||
+        !(card.textContent + " " + (e.task || "")).toLowerCase().includes(q);
+      if (!card.hidden) count++;
+    }
+    $("#program-list").hidden = !count;
+    $("#api-total").textContent =
+      "完整程序 " +
+      count +
+      " · " +
+      "本地模板 " +
+      cards.filter((c) => !c.hidden).length +
+      " / " +
+      templates.length +
+      (q || section >= 0 ? " · 匹配的跨库组件 " + related.length : "");
   };
+  $("#api-search").oninput = apply;
+  $("#api-groups").onclick = (ev) => {
+    if ("section" in ev.target.dataset) {
+      section = +ev.target.dataset.section;
+      apply();
+    }
+  };
+  apply();
 }
 function road() {
   main.innerHTML =

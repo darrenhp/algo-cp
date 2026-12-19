@@ -39,8 +39,9 @@ for path in sorted(modules.glob('*.hpp')):
         target.write_text(text)
 
 if not check:
-    with ZipFile(root / 'cp-dp-snippets.zip', 'w') as archive:
-        for path in sorted(snippets.glob('*.hpp')):
-            info = ZipInfo('snippets/' + path.name)
-            info.external_attr = 0o100644 << 16
-            archive.writestr(info, path.read_bytes(), compress_type=ZIP_DEFLATED)
+    for folder, suffix in [('snippets', '*.hpp'), ('examples', '*.cpp')]:
+        with ZipFile(root / f'cp-dp-{folder}.zip', 'w') as archive:
+            for path in sorted((root / folder).glob(suffix)):
+                info = ZipInfo(folder + '/' + path.name)
+                info.external_attr = 0o100644 << 16
+                archive.writestr(info, path.read_bytes(), compress_type=ZIP_DEFLATED)

@@ -5,6 +5,7 @@ out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
 compiler=${CXX:-c++}
 python3 tools/build.py --check
+node tests/programs.js "$out"
 node tests/catalog.js "$out" > "$out/examples.cpp"
 node tools/combine.js monge_check monge_k_edges monge_partition > "$out/monge.hpp"
 for file in snippets/*.hpp "$out/monge.hpp"; do
@@ -16,3 +17,5 @@ for file in tests/*.cpp "$out"/*.cpp; do
 done
 python3 -m zipfile -e cp-dp-snippets.zip "$out"
 diff -r snippets "$out/snippets"
+python3 -m zipfile -e cp-dp-examples.zip "$out"
+diff -r examples "$out/examples"

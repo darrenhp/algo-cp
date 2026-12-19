@@ -19,6 +19,34 @@ int main() {
 
 本地运行 `python3 -m http.server 8000`，打开 http://localhost:8000/ 。运行 `tests/run.sh` 检查目录和题号、头文件独立编译、示例、随机对拍及 ZIP 内容。需要 Node.js、Python 3 与 GCC 或 Clang。平方距离变换、罚金还原与大范围二分使用 GCC / Clang 的 `__int128`。
 
+## 模板与例题覆盖
+
+[模板库](https://darrenhp.github.io/cp_dp/#code)可以按专题和接口检索。算法库中的 136 篇笔记按所附代码分成三类。同一份实现可能关联多篇笔记。
+
+| 入口 | 文件与用途 |
+|---|---|
+| [本地模板](snippets/) | 50 份独立头文件，适合直接包含或复制。[下载模板 ZIP](https://darrenhp.github.io/cp_dp/cp-dp-snippets.zip) |
+| [跨库组件](web/shared.js) | 44 份固定版本的组件。部分提供转移所需的数据结构，具体建模仍需按题意完成 |
+| [完整程序](examples/) | 18 份单独编译的 C++17 程序，示例输入与预期输出见 [programs.js](web/programs.js)。[下载例题 ZIP](https://darrenhp.github.io/cp_dp/cp-dp-examples.zip) |
+
+常用模型可以直接从下表选入口。
+
+| 模型 | 头文件 | 注意事项 |
+|---|---|---|
+| 数位 DP | digit_dp、digit_permutations | 区间统计使用十进制字符串。前者可选数值和，后者按余数统计不同的合法排列 |
+| 轮廓线与插头 | domino、plug_cycle | 输入矩形网格，尽量令宽度最小。回路模板宽度至多 14 |
+| 区间合并 | interval_merge、knuth、hu_tucker | 通用切口代价、具有双侧决策界的区间、非负相邻权重分别使用三种接口 |
+| 背包 | knapsack、knapsack2d、value_knapsack、dependency_knapsack、weight_knapsack、rollback_knapsack | 分别处理数量与分组、双容量、价值维度、祖先依赖、少数重量、离线回滚 |
+| 计数 | lcs_distribution、open_groups、permanent、and_segments、diameter_cuts | T 可用整数或支持所需运算的模整数，计数可能迅速溢出 |
+| 还原方案 | lcis、keyboard_layout、set_cover、independent_path、ordered_matching | 前四个返回下标或排列。ordered_matching 只返回最小费用 |
+
+完整程序按原题输入格式运行。没有关联题目的 remove_window 使用第一行 n 和 k，第二行 n 个整数。用以下命令单独运行一题。
+
+```sh
+c++ -std=c++17 -O2 examples/cf1542d.cpp -o /tmp/priority
+printf '3\n+ 2\n+ 3\n-\n' | /tmp/priority
+```
+
 ## 组合模板
 
 在[模板库](https://darrenhp.github.io/cp_dp/#code)展开「组合模板」，按 API、题型或文件名查找。选好后会自动加入依赖，合并重复定义和标准头。复制结果可粘贴在全局作用域。命令行复用同一套合并逻辑，Node.js 18+ 无需安装依赖。
@@ -58,10 +86,14 @@ int main() {
 
 ## 跨库组合
 
-[模板组合器](https://darrenhp.github.io/cp_dp/#code)支持 24 份本地头文件和 41 份外部模板。外部模块按需从 GitHub Raw 读取，版本固定在 [web/shared.js](web/shared.js) 列出的 Git 提交。本地 ZIP 只含 cp_dp 的独立实现。外部代码保留原命名空间和许可说明，其中 cp_game 的取分游戏接口使用 `cpgame`。组合文件与同一批独立片段不要重复引入同一翻译单元。
+[模板组合器](https://darrenhp.github.io/cp_dp/#code)支持 50 份本地头文件和 44 份外部组件。外部模块按需从 GitHub Raw 读取，版本固定在 [web/shared.js](web/shared.js) 列出的 Git 提交。本地 ZIP 只含 cp_dp 的独立实现。外部代码保留原命名空间和许可说明，其中 cp_game 的取分游戏接口使用 `cpgame`。组合文件与同一批独立片段不要重复引入同一翻译单元。
 
 | 可运行示例 | 命令行键 | 组合内容 |
 |---|---|---|
+| [石子合并](https://darrenhp.github.io/cp_dp/#code?recipe=merge) | `merge` | 三次方区间 DP、Knuth 与 Hu–Tucker |
+| [网格覆盖与回路](https://darrenhp.github.io/cp_dp/#code?recipe=frontier) | `frontier` | 轮廓线、插头与模整数 |
+| [数位区间](https://darrenhp.github.io/cp_dp/#code?recipe=digits) | `digits` | 双边界数位 DP 统计数量与数值和 |
+| [DP 套 DP](https://darrenhp.github.io/cp_dp/#code?recipe=lcs) | `lcs` | LCS 状态分布与逐串核对 |
 | [离线增删背包](https://darrenhp.github.io/cp_dp/#code?recipe=offline) | `offline` | 分层快照与 cp_ds 时间线段树 |
 | [斜率优化交叉验证](https://darrenhp.github.io/cp_dp/#code?recipe=frog) | `frog` | 在线 Monge 与 cp_ds 单调凸包 |
 | [多棵树的分组预算](https://darrenhp.github.io/cp_dp/#code?recipe=forest) | `forest` | 分组背包与 cp_graph 树上连通背包 |
@@ -76,12 +108,12 @@ c++ -std=c++17 -O2 offline.cpp -o offline && ./offline
 
 命令行优先通过 `git show` 读取同级仓库的指定提交，不读取未提交修改。可用 `CP_REPOS` 指定存放各仓库的父目录。本地缺少提交时自动请求 GitHub Raw，设置 `CP_OFFLINE=1` 可关闭网络回退。使用 Node.js 18+。
 
-本地模板和五个示例均使用 C++17。以下五个外部模块使用 C++20 位运算接口，选择后组合器会自动提示编译标准。
+本地模板和九个组合示例均使用 C++17。以下五个外部模块使用 C++20 位运算接口，选择后组合器会自动提示编译标准。
 
 - `ds/doubling`、`ds/dynamic_bitset`、`ds/fenwick_monoid`、`ds/lazy_segtree`
 - `graph/tree/long_chain`
 
-`tests/run.sh` 只运行本库测试。另运行 `node tests/integration/check.js` 可以编译并执行五套跨库示例，核对随机离线背包结果，并用 C++17 和 C++20 分别编译对应的组合。
+`tests/run.sh` 只运行本库测试。另运行 `node tests/integration/check.js` 可以编译并执行九套组合示例，核对随机离线背包结果，并用 C++17 和 C++20 分别编译对应的组合。
 
 ## 学习入口
 
@@ -96,4 +128,4 @@ c++ -std=c++17 -O2 offline.cpp -o offline && ./offline
 
 讲解与例子维护在 web/data.js 和 web/training.js，追加条目可保留原有数字链接。运行 `python3 tools/ratings.py` 从 Codeforces API 更新 web/ratings.js 中的评分快照。
 
-基础模板维护在 `snippets/`，带依赖的模板源码维护在 `modules/`。修改后运行 `python3 tools/build.py` 展开依赖并重建 ZIP。生成的独立头文件保留模块级保护宏，可交叉包含。发布使用 gh-pages 分支根目录，通过测试后运行 `git push origin main main:gh-pages` 同步两个分支。
+基础模板维护在 `snippets/`，带依赖的模板源码维护在 `modules/`。修改后运行 `python3 tools/build.py` 展开依赖并重建模板与例题两个 ZIP。生成的独立头文件保留模块级保护宏，可交叉包含。发布使用 gh-pages 分支根目录，通过测试后运行 `git push origin main main:gh-pages` 同步两个分支。

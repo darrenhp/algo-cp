@@ -16,6 +16,8 @@ const shared = (() => {
     "comb/paths",
     "comb/recurrence",
     "comb/sets",
+    "comb/probability",
+    "comb/sequences",
     "ds/doubling",
     "ds/dynamic_bitset",
     "ds/fenwick_monoid",
@@ -48,6 +50,7 @@ const shared = (() => {
     "string/palindrome_dp",
     "string/sam",
     "string/sequence_dp",
+    "string/eertree",
   ];
   const cpp20 = new Set([
     "ds/doubling",
@@ -183,6 +186,69 @@ SOFTWARE.
     return result;
   }
   const recipes = {
+    merge: {
+      title: "石子合并三种算法",
+      names: ["interval_merge", "knuth", "hu_tucker"],
+      note: "同一组非负石子，分别用三次方、平方和 O(n log n) 的算法求最优合并费用。Knuth 的区间右端点为闭端点，另外两份用前缀边界或直接传权重。",
+      main: `#include <iostream>
+int main() {
+    std::vector<long long> a{1,3,2,6};
+    std::vector<long long> s{0};
+    for (auto x : a) s.push_back(s.back()+x);
+    int n = a.size();
+    auto slow = cp::interval_merge<long long>(n, [&](int l,int,int r) {
+        return s[r]-s[l];
+    });
+    cp::Knuth<long long> mid(n, [&](int l,int r){ return s[r+1]-s[l]; });
+    auto fast = cp::hu_tucker(a);
+    if (slow != fast || mid.dp[0][n-1] != fast) return 1;
+    std::cout << fast << '\\n';
+}`,
+      out: "22",
+    },
+    frontier: {
+      title: "网格覆盖与单回路",
+      names: ["domino", "plug_cycle", "comb/modint"],
+      note: "在 4×4 棋盘上分别统计多米诺覆盖数与无向 Hamilton 回路数。前者只记录占用，后者还要保存端点配对并禁止提前闭环。",
+      main: `#include <iostream>
+int main() {
+    std::vector<std::string> board(4,std::string(4,'.'));
+    std::cout << cp::domino_tilings<cp::mint>(board) << ' '
+              << cp::grid_cycles<cp::mint>(board) << '\\n';
+}`,
+      out: "36 6",
+    },
+    digits: {
+      title: "数位 DP 区间计数与求和",
+      names: ["digit_dp", "comb/modint"],
+      note: "统计 1 到 100 中包含数字 3 的整数及其和。状态 1 表示已见过 3。模板可直接替换为更长的十进制字符串。",
+      main: `#include <iostream>
+int main() {
+    auto f = cp::digit_dp<cp::mint,true>("1","100",2,0,
+        [](int s,int d){ return int(s || d==3); });
+    std::cout << f[1].count << ' ' << f[1].sum << '\\n';
+}`,
+      out: "19 792",
+    },
+    lcs: {
+      title: "DP 套 DP 与暴力核对",
+      names: ["lcs_distribution", "string/sequence_dp"],
+      note: "统计二元字母表上的长度为 4 的串与 ab 的 LCS 长度分布，再用逐串 LCS 核对所有桶。",
+      main: `#include <iostream>
+int main() {
+    auto f = cp::lcs_distribution<int>("ab","ab",4);
+    std::vector<int> check(3);
+    for (int s = 0; s < 16; ++s) {
+        std::string t(4,'a');
+        for (int j=0; j<4; ++j) t[j] += s>>j&1;
+        ++check[cp::lcs_length("ab",t)];
+    }
+    if (f != check) return 1;
+    std::cout << f[0] << ' ' << f[1] << ' ' << f[2] << '\\n';
+}`,
+      out: "0 5 11",
+    },
+
     offline: {
       title: "离线增删背包",
       names: ["rollback_knapsack", "ds/time_segment_tree"],

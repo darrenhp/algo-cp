@@ -13,7 +13,8 @@ const { sharedNames, recipes } = require("../web/shared.js");
 const tasks = new Set(),
   titles = new Set(),
   headers = new Set();
-for (const row of rows.split("\n")) {
+const programs = require("../web/programs.js");
+for (const [id, row] of rows.split("\n").entries()) {
   const parts = row.split("|");
   const [key, name, time, hint, idea, pit, src, task] = parts;
   assert(parts.length >= 7 && parts.length <= 8, name);
@@ -27,6 +28,7 @@ for (const row of rows.split("\n")) {
     if (task.startsWith("CF:"))
       assert(ratings[task]?.score && ratings[task].title, task);
   }
+  assert.equal(Boolean(programs[id]), !src, name);
   if (src.includes("/")) assert(sharedNames.includes(src), src);
   if (src && !src.includes("/")) {
     assert(usage[src], src);

@@ -653,3 +653,54 @@ button:disabled {
   overflow-wrap: anywhere;
   font-size: 14px;
 }
+.coverage {
+  display: inline-block;
+  font-size: 11px;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  margin-left: 9px;
+  padding: 1px 6px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.coverage.own {
+  color: var(--teal);
+  background: #f2fcf8;
+}
+.coverage.linked {
+  color: #425f97;
+  background: #f6f9ff;
+}
+.coverage.notes {
+  color: var(--low);
+}
+#api-groups {
+  margin-bottom: 10px;
+}
+#api-total {
+  font-size: 14px;
+}
+.coverage.program {
+  color: #774815;
+  background: #fff8ed;
+}
+.program-card {
+  text-align: left;
+  padding: 16px 18px;
+}
+.program-card code {
+  color: var(--teal);
+}
+.io {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 12px;
+}
+.io > div {
+  min-width: 0;
+}
+.io pre {
+  min-height: 66px;
+}
