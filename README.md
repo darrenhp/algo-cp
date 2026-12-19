@@ -170,3 +170,9 @@ c++ -std=c++17 -O2 offline.cpp -o offline && ./offline
 clang++ -std=c++17 -O1 -g -Isnippets -fsanitize=address,undefined -fno-sanitize-recover=all tests/stress/differential.cpp -o /tmp/check-dp
 /tmp/check-dp 123 60
 ```
+
+## 盲练与复习
+
+[训练题单](https://darrenhp.github.io/cp_dp/#practice) 默认隐藏算法标签。按评分、平台或状态筛选后，点击「随机抽题」从当前结果中选题。盲练时点击「提示」先看状态线索，之后逐步查看算法、转移和边界，也可以直接打开完整讲解。
+
+「待复习」包含看提示完成、看题解完成和待重做。「已做」保留旧版二值记录，不计入独立完成。进度保存在当前浏览器。导出 JSON 包含题目状态和已掌握的笔记，导入仅补充本机缺少的记录，冲突时保留本机状态。

@@ -817,3 +817,48 @@ button:disabled {
     width: min(95%, 2250px);
   }
 }
+.practice-bar {
+  gap: 10px;
+}
+#practice-count {
+  margin-right: auto;
+  color: var(--low);
+  font-size: 14px;
+}
+.practice-row select {
+  padding: 6px 10px;
+  font-size: 13px;
+}
+.practice-row select.independent {
+  background: var(--mint);
+  color: var(--teal);
+}
+.practice-row select:is(.hint, .editorial, .retry) {
+  background: #fff6e7;
+  color: #774915;
+}
+#progress-message:not(:empty) {
+  margin-bottom: 12px;
+  color: var(--low);
+}
+#drawn .flex {
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--mint);
+}
+#drawn a {
+  margin-right: auto;
+}
+@media (max-width: 600px) {
+  .practice-bar {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .practice-bar button {
+    padding: 7px;
+  }
+  #practice-count {
+    order: 4;
+    flex-basis: 100%;
+  }
+}

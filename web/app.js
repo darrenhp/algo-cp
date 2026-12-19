@@ -42,7 +42,7 @@ const scoreBand = (e) =>
   [1201, 1600, 1900, 2200, 2500, 2800, Infinity].findIndex(
     (x) => ratings[e.task].score < x,
   );
-const solved = new Set(JSON.parse(localStorage.getItem("cpdp-solved") || "[]"));
+const progress = trainingProgress(entries, () => localStorage);
 let actual = true,
   blind = true;
 function practiceRow(e, i) {
@@ -52,14 +52,105 @@ function practiceRow(e, i) {
  <div><strong>${link(problem(e.task), caption)}</strong>
  ${blind ? "" : "<p>" + e.name + "</p>"}</div>
  ${actual ? '<span class="badge b' + scoreBand(e) + '">CF ' + cf.score + "</span>" : badge(e)}
- <button data-id="${e.id}">提示</button><button class="${solved.has(e.task) ? "primary" : ""}" data-solve="${e.task}">${solved.has(e.task) ? "✓ 已做" : "未做"}</button></div>`;
+ <button data-id="${e.id}">提示</button><select aria-label="${label(e.task)} 训练状态" data-task="${e.task}" class="${progress.status(e.task)}">${Object.entries(
+   progress.labels,
+ )
+   .map(
+     ([key, text]) =>
+       '<option value="' +
+       key +
+       '" ' +
+       (progress.status(e.task) === key ? "selected" : "") +
+       ">" +
+       text +
+       "</option>",
+   )
+   .join("")}</select></div>`;
 }
 function practiceOptions() {
   return `<div class="flex practice-options"><button data-type="rated" class="${actual ? "primary" : ""}">CF 题目评分 · ${rated.length}</button>
  <button data-type="all" class="${actual ? "" : "primary"}">全平台 · ${tasks.length}</button>
  <label><input type="checkbox" id="blind" ${blind ? "checked" : ""}> 隐藏算法提示</label></div>
- <p class="muted">${actual ? "评分来自 " + link("https://codeforces.com/api/problemset.problems", "Codeforces API") + "，采集于 " + ratingDate + "。" : "分档按专题的建议学习顺序排列。"} 点击题名打开原题，做题进度保存在本机。</p>`;
+ <p class="muted">${actual ? "评分来自 " + link("https://codeforces.com/api/problemset.problems", "Codeforces API") + "，采集于 " + ratingDate + "。" : "分档按专题的建议学习顺序排列。"} 点击题名打开原题，做题进度保存在本机。</p>
+ <div class="practice-bar flex"><button class="primary" id="draw">随机抽题</button><span id="practice-count"></span>
+ <button id="export-progress">导出进度</button><button id="import-progress" title="合并记录，保留本机已有状态">导入进度</button>
+ <input hidden type="file" id="progress-file" accept=".json,application/json"></div>
+ <p role="status" id="progress-message"></p><div id="drawn"></div>`;
 }
+function mountPractice() {
+  const message = $("#progress-message");
+  message.textContent = progress.warning;
+  $("#blind").onchange = () => {
+    blind = $("#blind").checked;
+    results();
+  };
+  $("#export-progress").onclick = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(
+      new Blob([progress.dump()], { type: "application/json" }),
+    );
+    a.download = "cp-dp-progress.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  $("#import-progress").onclick = () => $("#progress-file").click();
+  $("#progress-file").onchange = async (ev) => {
+    const f = ev.target.files[0];
+    if (!f) return;
+    ev.target.value = "";
+    try {
+      if (f.size > 1000000) throw Error("文件过大。");
+      const added = progress.merge(await f.text());
+      message.textContent =
+        "新增 " + added + " 条记录，已保留本机已有状态。" + progress.warning;
+      if (page === "practice") results();
+    } catch {
+      message.textContent = "导入失败。请选择 CP DP 导出的有效 JSON 进度文件。";
+    }
+  };
+  $("#results").onchange = (ev) => {
+    const t = ev.target.dataset.task;
+    if (!t) return;
+    progress.record(t, ev.target.value);
+    message.textContent = progress.warning;
+    results();
+    const row = [...document.querySelectorAll("[data-task]")].find(
+      (x) => x.dataset.task === t,
+    );
+    row?.focus({ preventScroll: true });
+  };
+}
+function stepHint(e, step) {
+  const steps = [
+    ["识别状态", e.hint],
+    ["选择算法", e.name + " · " + complexity(e)],
+    ["推导与转移", e.idea],
+    ["边界与反例", e.pit],
+  ];
+  const a = $("article");
+  modal.classList.remove("with-source");
+  a.innerHTML =
+    '<span class="tag">' +
+    label(e.task) +
+    "</span><h2>分步提示</h2>" +
+    steps
+      .slice(0, step)
+      .map(([title, body]) => "<h3>" + title + "</h3><p>" + body + "</p>")
+      .join("") +
+    '<div class="flex">' +
+    (step < steps.length
+      ? '<button class="primary" id="next-hint">下一步 · ' +
+        steps[step][0] +
+        "</button>"
+      : "") +
+    '<button id="full-hint">查看完整讲解</button></div>';
+  if (!modal.open) modal.showModal();
+  if (step === 1) modal.scrollTop = 0;
+  if ($("#next-hint")) $("#next-hint").onclick = () => stepHint(e, step + 1);
+  $("#full-hint").onclick = () => detail(e);
+  ($("#next-hint") || $("#full-hint")).focus();
+}
+
 function problem(t) {
   if (t.startsWith("CF:"))
     return (
@@ -160,7 +251,7 @@ let band = -1,
   query = "",
   mode = "",
   page = "";
-let done = new Set(JSON.parse(localStorage.getItem("cpdp-v1") || "[]"));
+const done = progress.done;
 function library() {
   const practice = page === "practice";
   main.innerHTML =
@@ -185,14 +276,10 @@ function library() {
     (practice ? practiceOptions() : "") +
     '<div class="layout"><aside></aside><section><div class="tools"><input aria-label="搜索" type="search" placeholder="搜索算法、题号或关键词…" /><select aria-label="筛选">' +
     (practice
-      ? '<option value="">全部题目</option><option value="new">未做</option><option value="done">已做</option>'
+      ? '<option value="">全部题目</option><option value="new">未做</option><option value="done">已做</option><option value="independent">独立完成</option><option value="review">待复习</option><option value="retry">待重做</option>'
       : '<option value="">全部内容</option><option value="new">未掌握</option><option value="done">已掌握</option><option value="local">本地模板</option><option value="linked">跨库组件</option><option value="program">完整程序</option><option value="task">附训练题</option>') +
     '</select></div><div class="chips"></div><div id="results"></div></section></div>';
-  if (practice)
-    $("#blind").onchange = () => {
-      blind = $("#blind").checked;
-      results();
-    };
+  if (practice) mountPractice();
   const input = $(".tools input"),
     select = $("select");
   input.value = query;
@@ -211,7 +298,8 @@ function results() {
   const practice = page === "practice",
     byScore = practice && actual;
   const pool = practice ? (actual ? rated : tasks) : entries;
-  const finished = (e) => (practice ? solved.has(e.task) : done.has(e.name));
+  const finished = (e) =>
+    practice ? progress.solved(e.task) : done.has(e.name);
   const hidden = practice && blind;
   $("aside").hidden = hidden;
   $(".layout").classList.toggle("blind", hidden);
@@ -250,8 +338,11 @@ function results() {
       (hidden || group < 0 || e.g === group) &&
       (!mode ||
         {
-          new: !finished(e),
+          new: practice ? progress.status(e.task) === "new" : !finished(e),
           done: finished(e),
+          independent: progress.status(e.task) === "independent",
+          review: progress.review(e.task),
+          retry: progress.status(e.task) === "retry",
           local: e.local,
           linked: !e.local && !!e.src,
           program: !!e.program,
@@ -279,6 +370,38 @@ function results() {
         .replace(/[ :]/g, "")
         .includes(query.toLowerCase().replace(/[ :]/g, "")),
   );
+  if (practice) {
+    $("#drawn").replaceChildren();
+    $("#practice-count").textContent =
+      "当前筛选 " +
+      list.length +
+      " 题 · 独立完成 " +
+      list.filter((e) => progress.status(e.task) === "independent").length +
+      " · 待复习 " +
+      list.filter((e) => progress.review(e.task)).length;
+    const draw = $("#draw");
+    draw.disabled = !list.length;
+    let last = -1;
+    draw.onclick = () => {
+      let i = Math.floor(
+        Math.random() * (list.length - (last >= 0 && list.length > 1 ? 1 : 0)),
+      );
+      if (last >= 0 && list.length > 1 && i >= last) ++i;
+      last = i;
+      const e = list[i];
+      $("#drawn").innerHTML =
+        '<div class="flex"><b>本次抽题</b>' +
+        link(
+          problem(e.task),
+          label(e.task) + " · " + (ratings[e.task]?.title || "打开题面"),
+        ) +
+        '<button data-id="' +
+        e.id +
+        '">提示</button><button id="locate-task">定位记录</button></div>';
+      $("#locate-task").onclick = () =>
+        document.querySelector('[data-task="' + e.task + '"]').focus();
+    };
+  }
   $("#results").innerHTML =
     '<div class="title"><h2>' +
     ((!hidden && groups[group]) || (practice ? "训练题目" : "全部专题")) +
@@ -394,7 +517,8 @@ async function detail(e) {
   $("#mark").onclick = () => {
     if (done.has(e.name)) done.delete(e.name);
     else done.add(e.name);
-    localStorage.setItem("cpdp-v1", JSON.stringify([...done]));
+    progress.save();
+    if (progress.warning) $("#mark").title = progress.warning;
     $("#mark").textContent = done.has(e.name) ? "✓ 已掌握" : "标为已掌握";
     if ($("#results")) results();
   };
@@ -752,7 +876,8 @@ function render() {
   if (page === "code" && !id && queryString)
     $("#builder").openSelection(new URLSearchParams(queryString));
   const e = entries.find((x) => x.id === Number(id));
-  if (e) detail(e);
+  if (e && page === "practice" && blind && e.task) stepHint(e, 1);
+  else if (e) detail(e);
   else modal.close();
 }
 main.onclick = (ev) => {
@@ -763,13 +888,6 @@ main.onclick = (ev) => {
     actual = d.type === "rated";
     reset();
     library();
-    return;
-  }
-  if ("solve" in d) {
-    if (solved.has(d.solve)) solved.delete(d.solve);
-    else solved.add(d.solve);
-    localStorage.setItem("cpdp-solved", JSON.stringify([...solved]));
-    results();
     return;
   }
   if ("example" in d) {
@@ -801,13 +919,18 @@ main.onclick = (ev) => {
     results();
   }
 };
-$("#close").onclick = () => modal.close();
-modal.onclick = (e) => {
-  if (e.target === modal) modal.close();
-};
-modal.onclose = () => {
+function closeDetail() {
   if (/^#\w+\/\d+$/.test(location.hash))
     history.replaceState(null, "", "#" + page);
+  modal.close();
+}
+$("#close").onclick = closeDetail;
+modal.onclick = (e) => {
+  if (e.target === modal) closeDetail();
+};
+modal.oncancel = (e) => {
+  e.preventDefault();
+  closeDetail();
 };
 window.onhashchange = render;
 render();

@@ -65,6 +65,33 @@ const url = process.argv[2] || "http://127.0.0.1:8765/";
           width + " " + route,
         );
       }
+      if (width === 375 || width === 2560) {
+        await page.click('a[href="#practice"]');
+        await page.click("#draw");
+        await page.click("#drawn [data-id]");
+        await page.waitForSelector("#next-hint");
+        assert.equal(await page.locator("article #src").count(), 0);
+        await page.click("#next-hint");
+        assert.equal(await page.locator("article h3").count(), 2);
+        await page.click("#full-hint");
+        await page.waitForSelector("#mark");
+        await page.click("#close");
+        await page.selectOption('[data-task="CF:1175G"]', "editorial");
+        await page.reload();
+        await page.selectOption(".tools select", "review");
+        assert.equal(await page.locator(".practice-row").count(), 1);
+        const dl = page.waitForEvent("download");
+        await page.click("#export-progress");
+        const file = await (await dl).path();
+        await page.selectOption('[data-task="CF:1175G"]', "new");
+        assert.equal(await page.locator(".practice-row").count(), 0);
+        await page.setInputFiles("#progress-file", file);
+        await page.waitForSelector('[data-task="CF:1175G"]');
+        assert.equal(
+          await page.inputValue('[data-task="CF:1175G"]'),
+          "editorial",
+        );
+      }
       console.log("layout passed", width, height, dpr);
       await page.close();
     }
