@@ -22,8 +22,7 @@ struct mf_pushrelabel {
             return a > b ? a : b;
         }
         int pop() {
-            if (!se or (so and odd_[so - 1].second > even_[se - 1].second))
-                return odd_[--so].first;
+            if (!se or (so and odd_[so - 1].second > even_[se - 1].second)) return odd_[--so].first;
             return even_[--se].first;
         }
     } pque;
@@ -66,8 +65,7 @@ struct mf_pushrelabel {
         return ret;
     }
 
-    std::vector<int> dist;
-    std::vector<int> dcnt;
+    std::vector<int> dist, dcnt;
     std::vector<Cap> excess;
     int gap;
     void global_relabeling(int t) {

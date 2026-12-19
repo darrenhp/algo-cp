@@ -21,12 +21,10 @@ struct Blossom {
         while (true) {
             u = base[u];
             seen[u] = true;
-            if (mate[u] < 0)
-                break;
+            if (mate[u] < 0) break;
             u = p[mate[u]];
         }
-        while (!seen[base[v]])
-            v = p[mate[base[v]]];
+        while (!seen[base[v]]) v = p[mate[base[v]]];
         return base[v];
     }
     bool augment(int s) {
@@ -38,8 +36,7 @@ struct Blossom {
         for (int i = 0; i < (int)q.size(); ++i) {
             int u = q[i];
             for (int v : g[u]) {
-                if (base[u] == base[v] || mate[u] == v)
-                    continue;
+                if (base[u] == base[v] || mate[u] == v) continue;
                 if (outer[v]) {
                     int b = lca(u, v);
                     std::vector<bool> inside(n);
@@ -54,12 +51,10 @@ struct Blossom {
                     };
                     mark(u, v);
                     mark(v, u);
-                    for (int x = 0; x < n; ++x)
-                        if (inside[base[x]]) {
-                            base[x] = b;
-                            if (!outer[x])
-                                outer[x] = true, q.push_back(x);
-                        }
+                    for (int x = 0; x < n; ++x) if (inside[base[x]]) {
+                        base[x] = b;
+                        if (!outer[x]) outer[x] = true, q.push_back(x);
+                    }
                 } else if (p[v] < 0) {
                     p[v] = u;
                     if (mate[v] < 0) {
@@ -81,9 +76,7 @@ struct Blossom {
     int work() {
         mate.assign(n, -1);
         int ans = 0;
-        for (int s = 0; s < n; ++s)
-            if (mate[s] < 0)
-                ans += augment(s);
+        for (int s = 0; s < n; ++s) if (mate[s] < 0) ans += augment(s);
         return ans;
     }
 };

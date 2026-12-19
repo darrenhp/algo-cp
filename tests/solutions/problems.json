@@ -1,0 +1,11 @@
+{
+  "graph": ["Shortest Routes I", "https://cses.fi/problemset/task/1671", "read_arcs 默认读取从 1 编号的有向带权边，从 0 跑一次 Dijkstra。"],
+  "hld": ["Path Queries", "https://cses.fi/problemset/task/1138", "先 work 再写点权。修改用绝对值 set，询问根到目标的闭路径和。"],
+  "reroot": ["Tree Distances II", "https://cses.fi/problemset/task/1133", "点权和边长默认为 1，直接输出 TreeDist 的全根距离和。"],
+  "centroid_decomposition": ["Fixed-Length Paths I", "https://cses.fi/problemset/task/2080", "在重心处按子树分批统计深度，先查 k−d 再插入，避免重复计数。"],
+  "nearest_marked": ["Xenia and Tree", "https://codeforces.com/problemset/problem/342/E", "建好点分树后激活 0 号点，重复染红使用 set，查询最近红点距离。"],
+  "strongly_connected_components": ["Planets and Kingdoms", "https://cses.fi/problemset/task/1683", "work 求出分量数，输出时把 cmp 中的编号加一。"],
+  "maxflow": ["Download Speed", "https://cses.fi/problemset/task/1694", "每条连接单独建有向容量边，保留平行边。源汇取首尾节点。"],
+  "mincostflow_nonegativeloop": ["Parcel Delivery", "https://cses.fi/problemset/task/2121", "限制增广总量为 k，实际流量不足时输出 −1。"],
+  "link_cut": ["Vertex Add Path Sum", "https://judge.yosupo.jp/problem/dynamic_tree_vertex_add_path_sum", "题目从 0 编号。换边先 cut 后 link，单点累加用 add_value。"]
+}

@@ -38,15 +38,13 @@ struct TreeDecompositionWidth2 {
         std::queue<int> que;
         for (int i = 0; i < N; i++) {
             deg[i] = (int)g[i].size();
-            if (deg[i] <= 2)
-                que.emplace(i);
+            if (deg[i] <= 2) que.emplace(i);
         }
 
         std::vector<std::set<int>> exists(N);
         for (int i = 0; i < N; i++) {
             for (auto &j : g[i]) {
-                if (i < j)
-                    exists[i].emplace(j);
+                if (i < j) exists[i].emplace(j);
             }
         }
 
@@ -55,8 +53,7 @@ struct TreeDecompositionWidth2 {
         while (!que.empty()) {
             int idx = que.front();
             que.pop();
-            if (deg[idx] > 2 || used[idx] != -1)
-                continue;
+            if (deg[idx] > 2 || used[idx] != -1) continue;
 
             DecompNode r;
             r.bag.emplace_back(idx);
@@ -75,8 +72,7 @@ struct TreeDecompositionWidth2 {
             } else if (v == -1) {
                 --deg[u];
             } else {
-                if (u > v)
-                    std::swap(u, v);
+                if (u > v) std::swap(u, v);
                 if (!exists[u].count(v)) {
                     g[u].emplace_back(v);
                     g[v].emplace_back(u);
@@ -88,8 +84,7 @@ struct TreeDecompositionWidth2 {
             }
 
             for (auto &to : g[idx]) {
-                if (deg[to] <= 2)
-                    que.emplace(to);
+                if (deg[to] <= 2) que.emplace(to);
             }
 
             used[idx] = (int)ret.size();
@@ -97,8 +92,7 @@ struct TreeDecompositionWidth2 {
             ret.emplace_back(r);
         }
         for (int i = 0; i < N; i++) {
-            if (deg[i] > 0)
-                return {};
+            if (deg[i] > 0) return {};
         }
         ret.front() = ret.back();
         ret.pop_back();

@@ -24,13 +24,11 @@ struct Chordal {
         omega = 0;
         std::vector<int> score(n), mark(n, -1), pos(n);
         std::priority_queue<std::pair<int, int>> pq;
-        for (int u = 0; u < n; u++)
-            pq.emplace(0, u);
+        for (int u = 0; u < n; u++) pq.emplace(0, u);
         while (!pq.empty()) {
             auto [k, u] = pq.top();
             pq.pop();
-            if (color[u] != -1)
-                continue;
+            if (color[u] != -1) continue;
             pos[u] = peo.size();
             peo.push_back(u);
             for (int v : g[u]) {
@@ -40,8 +38,7 @@ struct Chordal {
                     pq.emplace(++score[v], v);
             }
             int c = 0;
-            while (mark[c] == u)
-                ++c;
+            while (mark[c] == u) ++c;
             color[u] = c;
             omega = std::max(omega, c + 1);
         }
@@ -49,17 +46,13 @@ struct Chordal {
         std::vector<std::vector<int>> children(n);
         for (int u : peo) {
             int p = -1;
-            for (int v : g[u])
-                if (pos[v] < pos[u] && (p < 0 || pos[p] < pos[v]))
-                    p = v;
-            if (p != -1)
-                children[p].push_back(u);
+            for (int v : g[u]) if (pos[v] < pos[u] && (p < 0 || pos[p] < pos[v])) p = v;
+            if (p != -1) children[p].push_back(u);
         }
         mark.assign(n, -1);
         for (int p : peo) {
             mark[p] = p;
-            for (int v : g[p])
-                mark[v] = p;
+            for (int v : g[p]) mark[v] = p;
             for (int u : children[p])
                 for (int v : g[u]) {
                     if (pos[v] < pos[u] && mark[v] != p) {

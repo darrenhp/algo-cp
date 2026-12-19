@@ -16,18 +16,15 @@ struct UnionFind {
 
     bool unite(int x, int y) {
         x = find(x), y = find(y);
-        if (x == y)
-            return false;
-        if (data[x] > data[y])
-            std::swap(x, y);
+        if (x == y) return false;
+        if (data[x] > data[y]) std::swap(x, y);
         data[x] += data[y];
         data[y] = x;
         return true;
     }
 
     int find(int k) {
-        if (data[k] < 0)
-            return (k);
+        if (data[k] < 0) return (k);
         return data[k] = find(data[k]);
     }
 
@@ -87,16 +84,13 @@ struct BipartiteFlow {
             ++time_stamp;
             int flow = 0;
             for (int i = 0; i < (int)n; i++) {
-                if (match_l[i] == -1)
-                    flow += find_min_dist_augment_path(i);
+                if (match_l[i] == -1) flow += find_min_dist_augment_path(i);
             }
-            if (flow == 0)
-                break;
+            if (flow == 0) break;
         }
         std::vector<std::pair<int, int>> ret;
         for (int i = 0; i < (int)n; i++) {
-            if (match_l[i] >= 0)
-                ret.emplace_back(i, match_l[i]);
+            if (match_l[i] >= 0) ret.emplace_back(i, match_l[i]);
         }
         return ret;
     }
@@ -117,16 +111,13 @@ struct BipartiteFlow {
         int dummy_size = (int)n - matching_size;
         BipartiteFlow aux(n, m + dummy_size);
         for (int i = 0; i < (int)n; i++) {
-            for (auto &j : g[i])
-                aux.add_edge(i, j);
-            for (int j = 0; j < dummy_size; j++)
-                aux.add_edge(i, m + j);
+            for (auto &j : g[i]) aux.add_edge(i, j);
+            for (int j = 0; j < dummy_size; j++) aux.add_edge(i, m + j);
         }
         auto es = aux.lex_left_perfect_matching();
         std::vector<std::pair<int, int>> ret;
         for (auto &[a, b] : es) {
-            if (b < (int)m)
-                ret.emplace_back(a, b);
+            if (b < (int)m) ret.emplace_back(a, b);
         }
         return ret;
     }
@@ -148,38 +139,33 @@ struct BipartiteFlow {
         auto res = build_risidual_graph();
         std::vector<std::vector<int>> r_res(n + m + 2);
         for (int i = 0; i < (int)(n + m + 2); i++) {
-            for (auto &j : res[i])
-                r_res[j].emplace_back(i);
+            for (auto &j : res[i]) r_res[j].emplace_back(i);
         }
         std::queue<int> que;
         std::vector<int> visited(n + m + 2, -1);
         auto expand_left = [&](int t) {
-            if (visited[t] != -1)
-                return;
+            if (visited[t] != -1) return;
             que.emplace(t);
             visited[t] = 1;
             while (!que.empty()) {
                 int idx = que.front();
                 que.pop();
                 for (auto &to : r_res[idx]) {
-                    if (visited[to] != -1)
-                        continue;
+                    if (visited[to] != -1) continue;
                     visited[to] = 1;
                     que.emplace(to);
                 }
             }
         };
         auto expand_right = [&](int t) {
-            if (visited[t] != -1)
-                return;
+            if (visited[t] != -1) return;
             que.emplace(t);
             visited[t] = 0;
             while (!que.empty()) {
                 int idx = que.front();
                 que.pop();
                 for (auto &to : res[idx]) {
-                    if (visited[to] != -1)
-                        continue;
+                    if (visited[to] != -1) continue;
                     visited[to] = 0;
                     que.emplace(to);
                 }
@@ -191,12 +177,10 @@ struct BipartiteFlow {
         for (auto &t : ord) {
             if (t < (int)n) {
                 expand_left(t);
-                if (visited[t] & 1)
-                    ret.emplace_back(t);
+                if (visited[t] & 1) ret.emplace_back(t);
             } else {
                 expand_right(t);
-                if (~visited[t] & 1)
-                    ret.emplace_back(t);
+                if (~visited[t] & 1) ret.emplace_back(t);
             }
         }
         return ret;
@@ -215,22 +199,12 @@ struct BipartiteFlow {
 
     std::vector<std::pair<int, int>> min_edge_cover() {
         auto es = max_matching();
-        for (int i = 0; i < (int)n; i++) {
-            if (match_l[i] >= 0) {
-                continue;
-            }
-            if (g[i].empty()) {
-                return {};
-            }
+        for (int i = 0; i < (int)n; i++) if (match_l[i] < 0) {
+            if (g[i].empty()) return {};
             es.emplace_back(i, g[i][0]);
         }
-        for (int i = 0; i < (int)m; i++) {
-            if (match_r[i] >= 0) {
-                continue;
-            }
-            if (rg[i].empty()) {
-                return {};
-            }
+        for (int i = 0; i < (int)m; i++) if (match_r[i] < 0) {
+            if (rg[i].empty()) return {};
             es.emplace_back(rg[i][0], i);
         }
         return es;
@@ -238,8 +212,7 @@ struct BipartiteFlow {
 
     // left: [0,n), right: [n,n+m), S: n+m, T: n+m+1
     std::vector<std::vector<int>> build_risidual_graph() {
-        if (!matched)
-            max_matching();
+        if (!matched) max_matching();
         const std::size_t S = n + m;
         const std::size_t T = n + m + 1;
         std::vector<std::vector<int>> ris(n + m + 2);
@@ -270,8 +243,7 @@ struct BipartiteFlow {
     std::vector<std::pair<int, int>> lex_left_perfect_matching() {
         auto es = max_matching();
         assert(es.size() == n);
-        for (auto &vs : g)
-            std::sort(std::begin(vs), std::end(vs));
+        for (auto &vs : g) std::sort(std::begin(vs), std::end(vs));
         es.clear();
         for (int i = 0; i < (int)n; i++) {
             match_r[match_l[i]] = -1;
@@ -294,8 +266,7 @@ struct BipartiteFlow {
             int idx = que.front();
             que.pop();
             for (auto &to : res[idx]) {
-                if (visited[to])
-                    continue;
+                if (visited[to]) continue;
                 visited[to] = true;
                 que.emplace(to);
             }
@@ -394,19 +365,14 @@ template <bool directed> struct ColoringEulerTrail {
 
     std::vector<std::vector<int>> enumerate_eulerian_trail() {
         if (directed) {
-            for (auto &p : deg)
-                if (p != 0)
-                    return {};
+            for (auto &p : deg) if (p != 0) return {};
         } else {
-            for (auto &p : deg)
-                if (p & 1)
-                    return {};
+            for (auto &p : deg) if (p & 1) return {};
         }
         used_edge.assign(M, 0);
         std::vector<std::vector<int>> ret;
         for (int i = 0; i < (int)g.size(); i++) {
-            if (g[i].empty() || used_vertex[i])
-                continue;
+            if (g[i].empty() || used_vertex[i]) continue;
             ret.emplace_back(go(i));
         }
         return ret;
@@ -414,24 +380,20 @@ template <bool directed> struct ColoringEulerTrail {
 
     std::vector<std::vector<int>> enumerate_semi_eulerian_trail() {
         UnionFind uf(g.size());
-        for (auto &p : es)
-            uf.unite(p.first, p.second);
+        for (auto &p : es) uf.unite(p.first, p.second);
         std::vector<std::vector<int>> group(g.size());
-        for (int i = 0; i < (int)g.size(); i++)
-            group[uf.find(i)].emplace_back(i);
+        for (int i = 0; i < (int)g.size(); i++) group[uf.find(i)].emplace_back(i);
         std::vector<std::vector<int>> ret;
         used_edge.assign(M, 0);
         for (auto &vs : group) {
-            if (vs.empty())
-                continue;
+            if (vs.empty()) continue;
             int latte = -1, malta = -1;
             if (directed) {
                 for (auto &p : vs) {
                     if (std::abs(deg[p]) > 1) {
                         return {};
                     } else if (deg[p] == 1) {
-                        if (latte >= 0)
-                            return {};
+                        if (latte >= 0) return {};
                         latte = p;
                     }
                 }
@@ -448,8 +410,7 @@ template <bool directed> struct ColoringEulerTrail {
                 }
             }
             ret.emplace_back(go(latte == -1 ? vs.front() : latte));
-            if (ret.back().empty())
-                ret.pop_back();
+            if (ret.back().empty()) ret.pop_back();
         }
         return ret;
     }
@@ -467,8 +428,7 @@ template <bool directed> struct ColoringEulerTrail {
             } else {
                 auto e = g[idx].back();
                 g[idx].pop_back();
-                if (used_edge[e.second])
-                    continue;
+                if (used_edge[e.second]) continue;
                 used_edge[e.second] = true;
                 st.emplace(e);
             }
@@ -520,8 +480,7 @@ struct BipartiteEdgeColoring {
             que.pop();
             auto q = que.top();
             que.pop();
-            if (p.first + q.first > k)
-                continue;
+            if (p.first + q.first > k) continue;
             p.first += q.first;
             uf.unite(p.second, q.second);
             que.emplace(p);
@@ -533,10 +492,8 @@ struct BipartiteEdgeColoring {
         std::valarray<int> deg[2];
         deg[0] = std::valarray<int>(L);
         deg[1] = std::valarray<int>(R);
-        for (auto &p : A)
-            deg[0][p]++;
-        for (auto &p : B)
-            deg[1][p]++;
+        for (auto &p : A) deg[0][p]++;
+        for (auto &p : B) deg[1][p]++;
 
         int k = std::max(deg[0].max(), deg[1].max());
 
@@ -549,12 +506,8 @@ struct BipartiteEdgeColoring {
         int ptr[] = {0, 0};
         id[0] = std::vector<int>(L);
         id[1] = std::vector<int>(R);
-        for (int i = 0; i < L; i++)
-            if (uf[0].find(i) == i)
-                id[0][i] = ptr[0]++;
-        for (int i = 0; i < R; i++)
-            if (uf[1].find(i) == i)
-                id[1][i] = ptr[1]++;
+        for (int i = 0; i < L; i++) if (uf[0].find(i) == i) id[0][i] = ptr[0]++;
+        for (int i = 0; i < R; i++) if (uf[1].find(i) == i) id[1][i] = ptr[1]++;
 
         /* step 2 */
         int N = std::max(ptr[0], ptr[1]);
@@ -576,8 +529,7 @@ struct BipartiteEdgeColoring {
         int j = 0;
         for (int i = 0; i < N; i++) {
             while (deg[0][i] < k) {
-                while (deg[1][j] == k)
-                    ++j;
+                while (deg[1][j] == k) ++j;
                 C.emplace_back(i);
                 D.emplace_back(j);
                 ++deg[0][i];
@@ -596,13 +548,11 @@ struct BipartiteEdgeColoring {
             return;
         } else if ((k & 1) == 0) {
             ColoringEulerTrail<false> et(g.n + g.n);
-            for (auto &p : ord)
-                et.add_edge(g.A[p], g.B[p] + g.n);
+            for (auto &p : ord) et.add_edge(g.A[p], g.B[p] + g.n);
             auto paths = et.enumerate_eulerian_trail();
             std::vector<int> path;
             for (auto &ps : paths) {
-                for (auto &e : ps)
-                    path.emplace_back(ord[e]);
+                for (auto &e : ps) path.emplace_back(ord[e]);
             }
             std::vector<int> beet[2];
             for (int i = 0; i < (int)path.size(); i++) {
@@ -612,8 +562,7 @@ struct BipartiteEdgeColoring {
             rec(beet[1], k / 2);
         } else {
             BipartiteFlow flow(g.n, g.n);
-            for (auto &i : ord)
-                flow.add_edge(g.A[i], g.B[i]);
+            for (auto &i : ord) flow.add_edge(g.A[i], g.B[i]);
             flow.max_matching();
             std::vector<int> beet;
             ans.emplace_back();
@@ -641,8 +590,7 @@ struct BipartiteEdgeColoring {
 
     std::vector<std::vector<int>> build() {
         ans.clear();
-        if (A.empty())
-            return {};
+        if (A.empty()) return {};
         g = build_k_regular_graph();
         std::vector<int> ord(g.A.size());
         std::iota(ord.begin(), ord.end(), 0);
@@ -650,9 +598,7 @@ struct BipartiteEdgeColoring {
         std::vector<std::vector<int>> res;
         for (int i = 0; i < (int)ans.size(); i++) {
             res.emplace_back();
-            for (auto &j : ans[i])
-                if (j < (int)A.size())
-                    res.back().emplace_back(j);
+            for (auto &j : ans[i]) if (j < (int)A.size()) res.back().emplace_back(j);
         }
         return res;
     }

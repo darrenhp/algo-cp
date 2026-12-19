@@ -5,6 +5,7 @@
 #include <climits>
 #include <deque>
 #include <functional>
+#include <iostream>
 #include <numeric>
 #include <queue>
 #include <utility>
@@ -26,6 +27,38 @@ struct Graph {
     std::vector<Edge> edges;
     std::vector<std::vector<Arc>> adj;
     explicit Graph(int n) : n(n), adj(n) {}
+    void reset(int vertices) { *this = Graph(vertices); }
+    // Append m edges. Convert input labels to 0-based during extraction.
+    void read(int m, bool weighted = false, bool directed = false, int base = 1,
+              std::istream &in = std::cin) {
+        for (int i = 0; i < m; i++) {
+            int u, v;
+            W w = 1;
+            if (!(in >> u >> v) || (weighted && !(in >> w))) return;
+            if (directed)
+                arc(u - base, v - base, w);
+            else
+                add(u - base, v - base, w);
+        }
+    }
+    void read_arcs(int m, bool weighted = true, int base = 1, std::istream &in = std::cin) {
+        read(m, weighted, true, base, in);
+    }
+    void read_tree(std::istream &in = std::cin, int base = 1) {
+        read(n - 1, false, false, base, in);
+    }
+    template <class Tree> Tree tree(int root = 0) const {
+        assert((int)edges.size() == n - 1);
+        Tree t(n);
+        for (auto [u, v, w] : edges) {
+            if constexpr (requires { t.add(u, v, w); })
+                t.add(u, v, w);
+            else
+                t.add(u, v);
+        }
+        t.work(root);
+        return t;
+    }
     const auto &operator[](int u) const { return adj[u]; }
     int arc(int u, int v, W w = 1) {
         assert(0 <= u && u < n && 0 <= v && v < n);
@@ -56,8 +89,7 @@ struct Graph {
         std::vector<int> path(int v) const {
             std::vector<int> a;
             if (dist[v] != INF)
-                for (; v != -1; v = par[v])
-                    a.push_back(v);
+                for (; v != -1; v = par[v]) a.push_back(v);
             std::reverse(a.begin(), a.end());
             return a;
         }
@@ -67,24 +99,20 @@ struct Graph {
     Paths bfs(const std::vector<int> &sources, bool binary = false) const {
         Paths p(n);
         std::deque<int> q;
-        for (int s : sources)
-            if (p.dist[s] == INF) {
-                p.dist[s] = 0;
-                q.push_back(s);
-            }
+        for (int s : sources) if (p.dist[s] == INF) {
+            p.dist[s] = 0;
+            q.push_back(s);
+        }
         std::vector<bool> done(n);
         while (!q.empty()) {
             int u = q.front();
             q.pop_front();
-            if (done[u])
-                continue;
+            if (done[u]) continue;
             done[u] = true;
             for (auto [v, i, w] : adj[u]) {
-                if (!binary)
-                    w = 1;
+                if (!binary) w = 1;
                 assert(w == 0 || w == 1);
-                if (p.dist[v] <= p.dist[u] + w)
-                    continue;
+                if (p.dist[v] <= p.dist[u] + w) continue;
                 p.dist[v] = p.dist[u] + w;
                 p.par[v] = u;
                 p.pe[v] = i;
@@ -102,20 +130,17 @@ struct Graph {
         Paths p(n);
         using P = std::pair<W, int>;
         std::priority_queue<P, std::vector<P>, std::greater<P>> q;
-        for (int s : sources)
-            if (p.dist[s] == INF) {
-                p.dist[s] = 0;
-                q.emplace(0, s);
-            }
+        for (int s : sources) if (p.dist[s] == INF) {
+            p.dist[s] = 0;
+            q.emplace(0, s);
+        }
         while (!q.empty()) {
             auto [d, u] = q.top();
             q.pop();
-            if (d != p.dist[u])
-                continue;
+            if (d != p.dist[u]) continue;
             for (auto [v, i, w] : adj[u]) {
                 assert(w >= 0);
-                if (w >= p.dist[v] - d)
-                    continue;
+                if (w >= p.dist[v] - d) continue;
                 p.dist[v] = d + w;
                 p.par[v] = u;
                 p.pe[v] = i;
@@ -128,15 +153,10 @@ struct Graph {
     std::vector<int> topo() const {
         std::vector<int> deg(n), a;
         for (auto &row : adj)
-            for (auto e : row)
-                ++deg[e.to];
-        for (int u = 0; u < n; ++u)
-            if (!deg[u])
-                a.push_back(u);
+            for (auto e : row) ++deg[e.to];
+        for (int u = 0; u < n; ++u) if (!deg[u]) a.push_back(u);
         for (int i = 0; i < (int)a.size(); ++i)
-            for (auto e : adj[a[i]])
-                if (!--deg[e.to])
-                    a.push_back(e.to);
+            for (auto e : adj[a[i]]) if (!--deg[e.to]) a.push_back(e.to);
         return a; // size < n iff cyclic
     }
     // Undirected only. Returns a minimum spanning forest and original edge ids.
@@ -145,8 +165,7 @@ struct Graph {
         std::iota(ids.begin(), ids.end(), 0);
         std::sort(ids.begin(), ids.end(), [&](int i, int j) { return edges[i].w < edges[j].w; });
         auto root = [&](int u) {
-            while (p[u] >= 0)
-                u = p[u];
+            while (p[u] >= 0) u = p[u];
             return u;
         };
         W sum = 0;
@@ -154,10 +173,8 @@ struct Graph {
             auto [u, v, w] = edges[i];
             u = root(u);
             v = root(v);
-            if (u == v)
-                continue;
-            if (p[u] > p[v])
-                std::swap(u, v);
+            if (u == v) continue;
+            if (p[u] > p[v]) std::swap(u, v);
             p[u] += p[v];
             p[v] = u;
             sum += w;

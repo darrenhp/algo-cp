@@ -38,11 +38,11 @@ template <typename Weight = long long> struct MinimumSpanningArborescence {
         static unsigned len;
         using ptr = int;
         struct node {
-        private:
+          private:
             Weight add, val;
             int id;
 
-        public:
+          public:
             ptr l, r;
             node(Weight val, int id_) : add(0), val(val), id(id_), l(-1), r(-1) {}
             node() = default;
@@ -76,7 +76,7 @@ template <typename Weight = long long> struct MinimumSpanningArborescence {
             return len++;
         }
 
-    public:
+      public:
         skew_heap() : root(-1), sz(0) {}
         void push(Weight value, int id_) {
             root = _meld(_new_node(value, id_), root);
@@ -102,8 +102,8 @@ template <typename Weight = long long> struct MinimumSpanningArborescence {
 
     Weight ret;
     bool feasible = false;
-    MinimumSpanningArborescence(const int N,
-                                const std::vector<std::tuple<int, int, Weight>> &edges, int r) {
+    MinimumSpanningArborescence(const int N, const std::vector<std::tuple<int, int, Weight>> &edges,
+                                int r) {
         assert(r >= 0 and r < N);
         std::vector<short> used(N);
         std::vector<skew_heap> incoming_edges(N);

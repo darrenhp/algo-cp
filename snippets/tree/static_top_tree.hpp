@@ -78,8 +78,7 @@ template <typename G> struct StaticTopTree {
 
     explicit StaticTopTree(G &g, int r = 0) : edge_to_vs(g.size() ? g.size() - 1 : 0), g(g) {
         std::size_t e_sz = 0;
-        for (std::size_t i = 0; i < g.size(); i++)
-            e_sz += g[i].size();
+        for (std::size_t i = 0; i < g.size(); i++) e_sz += g[i].size();
         if (e_sz + 1 != g.size()) {
             throw std::runtime_error("`g` must be a directed tree.");
         }
@@ -120,16 +119,13 @@ template <typename G> struct StaticTopTree {
         } else {
             vs[k] = {t, l, r};
         }
-        if (l != -1)
-            vs[l].p = k;
-        if (r != -1)
-            vs[r].p = k;
+        if (l != -1) vs[l].p = k;
+        if (r != -1) vs[r].p = k;
         return k;
     }
 
     P merge_forRake(const std::vector<P> &a) {
-        if (a.size() == 1)
-            return a[0];
+        if (a.size() == 1) return a[0];
         int size_sum = 0;
         for (auto &[_, size] : a) {
             size_sum += size;
@@ -145,8 +141,7 @@ template <typename G> struct StaticTopTree {
     }
 
     P merge_forCompress(const std::vector<std::pair<P, int>> &a) {
-        if (a.size() == 1)
-            return a[0].first;
+        if (a.size() == 1) return a[0].first;
         int size_sum = 0;
         for (auto &[it, _] : a) {
             size_sum += it.second;
@@ -258,8 +253,7 @@ template <typename TreeDPInfo, typename G> struct StaticTopTreeDP {
     }
 
     void dfs(int u) {
-        if (u == -1)
-            return;
+        if (u == -1) return;
         dfs(g[u].l);
         dfs(g[u].r);
         modify(u);

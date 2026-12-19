@@ -90,8 +90,7 @@ template <typename T = int> struct TreeDiameter : AdjGraph<T> {
     std::pair<T, int> dfs(int idx, int par) {
         std::pair<T, int> ret(0, idx);
         for (auto &e : g[idx]) {
-            if (e.to == par)
-                continue;
+            if (e.to == par) continue;
             auto cost = dfs(e.to, idx);
             cost.first += e.cost;
             if (ret < cost) {

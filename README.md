@@ -38,11 +38,11 @@ int main() {
 }
 ```
 
-- 自写模板放在 `cp` 命名空间。默认从 0 编号，区间左闭右开。树模板要求非空连通树，先建边再预处理。使用 1-based 输入时在读入处减一。
+- 自写模板放在 `cp` 命名空间。默认从 0 编号，区间左闭右开。树模板要求非空连通树，先建边再预处理。手动处理 1-based 输入时在读入处减一，read_tree 默认已转换。
 - `Graph` 提供统一边编号、邻接遍历、BFS、0-1 BFS、多源 Dijkstra、路径还原、拓扑排序和 Kruskal。专用结构保留自己的边类型和 API，使用时可直接复制模板页示例。
 - `HLD::path` 按 u 到 v 的顺序调用回调，第三个参数表示该段需反向读取。`TreeSum` 用双树状数组实现区间加和，重复 work 会将点权清零。非交换运算可直接使用 LazyHLD，支持方向敏感的聚合与懒标记。
-- `Reroot::work` 用前后缀排除儿子，合并运算须满足结合律并提供单位元。`TreeDist` 已封装加权距离和，使用 setWeight、add、work、ans。
-- 递归版 SCC、Lowlink、流等在超长链上需注意栈空间。注意最短路 INF、总容量、费用乘积以及矩阵运算的整数范围。
+- `Reroot::work` 用前后缀排除儿子，合并运算须满足结合律并提供单位元。`TreeDist` 已封装加权距离和，使用 set（兼容 setWeight）、add、work、ans。
+- SCC 和 Dinic 已使用显式栈。Lowlink 等递归实现仍需注意超长链的栈空间。注意最短路 INF、总容量、费用乘积以及矩阵运算的整数范围。
 
 ## 接口选择与复用
 
@@ -81,6 +81,28 @@ int main() {
 | [flow](snippets/flow/) | Dinic、HLPP、费用流、上下界、b-flow、容量缩放、最大权闭合子图、次模图割、Stoer–Wagner、Gomory–Hu |
 | [matching](snippets/matching/) | Hopcroft–Karp、无权与带权带花树、矩形指派、DM 分解、二分图边染色、最小点覆盖、DAG 路径覆盖 |
 | [optimization](snippets/optimization/) | 重构树、曼哈顿 MST 候选边、最小树形图、矩阵树、斯坦纳树、拟阵交、团、独立集、Borůvka、严格次小生成树、色数、BEST、LGV、TSP |
+
+## 接口和题解验收
+
+[接口测试](tests/interface.cpp) 用 C++20 concepts 检查调用签名，运行时覆盖多测重置、0/1 起点输入、同一张图转多种树结构、换根和边权模式。另有 1000 组随机有向图，用传递闭包核对强连通分量与环，用枚举割核对 Dinic 限流、续流和最小割。
+
+| 操作 | 统一调用 |
+| --- | --- |
+| 多测重置 | 本轮验收的九份模板均支持构造时给点数和后续 `reset(n)` |
+| 读树 | `read_tree()` 读 n−1 条从 1 编号的无权边。输入从 0 编号时用 `read_tree(cin, 0)` |
+| 一树多用 | 无向树建在 `cp::Graph g` 上，分别包含目标头文件后用 `g.tree<cp::HLD>(root)` 或 `g.tree<cp::TreeDist>()`。HLD 距离按边数，TreeDist 保留边长 |
+| 点值与路径和 | `TreeSum` 和 `LinkCut` 共用 `set(u,x)`、`get(u)`、`prod_path(u,v)` |
+| 有向边 | `SCC::arc(u,v)`、`Dinic<>::arc(u,v,cap)`、`CostFlow<>::arc(u,v,cap,cost)` |
+
+[九份完整题解](tests/solutions/) 覆盖 Graph、HLD、换根、点分治与点分树、SCC、最大流、费用流、LCT。详情页切至“实战题解”即可复制含模板的完整程序。验收会原样展开第一行 include，脱离仓库头文件编译，逐份运行 32 组固定种子的小图对拍及 20 万点长链和星形测试。最大流的宽图改用源汇间 n−2 条两边路径。动态结构的大图只做少量操作，测得的峰值不代表所有更新序列的内存上界。
+
+`python3 tools/quality.py` 在 macOS 或 Linux 上复验，依赖系统 /usr/bin/time，Linux 需要 GNU time。加 `--record` 才会更新本地实测数据，再运行 `python3 tools/build.py` 发布到离线页。源码、题解或验收脚本改变后，构建会隐藏过期记录。数据包含启动与输入输出，未向 OJ 提交。
+
+可选浏览器验收使用 Node.js、Chrome 和 playwright-core。安装依赖后在仓库根目录运行 `node tests/browser.cjs`，检查 360 至 5120 像素的八档宽度、收藏与进度，并逐字核对模板和完整题解的复制结果。
+
+## 精简排版
+
+短判断、简单循环和筛选条件尽量在 100 列内写完。相邻同类型容器可合并声明和初始化，如 `std::vector<int> mate(nr, -1), mate_inv(nc, -1);`。多分支保留清晰的作用域。使用 clang-format 23 和 `python3 tools/compact.py` 格式化并同步模板，条件取反和变量合并由人工检查。
 
 ## 构建与测试
 

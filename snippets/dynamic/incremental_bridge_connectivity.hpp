@@ -56,7 +56,9 @@ struct IncrementalBridgeConnectivity {
         std::unordered_set<int> us;
         while (true) {
             if (x != -1) {
-                if (!us.insert(x).second) { return x; }
+                if (!us.insert(x).second) {
+                    return x;
+                }
                 x = _bicon_par(x);
             }
             std::swap(x, y);

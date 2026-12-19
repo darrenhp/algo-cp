@@ -41,6 +41,8 @@ template <class Cap> struct mf_graph {
     mf_graph() : _n(0) {}
     mf_graph(int n) : _n(n), g(n) {}
 
+    void reset(int n) { *this = mf_graph(n); }
+    int arc(int u, int v, Cap cap) { return add_edge(u, v, cap); }
     int add_edge(int from, int to, Cap cap) {
         assert(0 <= from && from < _n);
         assert(0 <= to && to < _n);
@@ -70,7 +72,9 @@ template <class Cap> struct mf_graph {
     std::vector<edge> edges() {
         int m = int(pos.size());
         std::vector<edge> result;
-        for (int i = 0; i < m; i++) { result.push_back(get_edge(i)); }
+        for (int i = 0; i < m; i++) {
+            result.push_back(get_edge(i));
+        }
         return result;
     }
     void change_edge(int i, Cap new_cap, Cap new_flow) {
@@ -102,22 +106,42 @@ template <class Cap> struct mf_graph {
             }
         }
     }
-    Cap _dfs(int v, int s, Cap up) {
-        if (v == s) return up;
-        Cap res = 0;
-        int level_v = level[v];
-        for (int &i = iter[v]; i < int(g[v].size()); i++) {
-            _edge &e = g[v][i];
-            if (level_v <= level[e.to] || g[e.to][e.rev].cap == 0) continue;
-            Cap d = _dfs(e.to, s, std::min(up - res, g[e.to][e.rev].cap));
-            if (d <= 0) continue;
-            g[v][i].cap += d;
-            g[e.to][e.rev].cap -= d;
-            res += d;
-            if (res == up) return res;
+    // One blocking flow. Traverse admissible edges backwards from t.
+    Cap _dfs(int t, int s, Cap limit) {
+        struct Frame {
+            int v;
+            Cap limit, sent;
+        };
+        std::vector<Frame> stack{{t, limit, 0}};
+        while (true) {
+            auto &cur = stack.back();
+            int v = cur.v;
+            int &i = iter[v];
+            if (v == s) cur.sent = cur.limit;
+            if (cur.sent < cur.limit) {
+                while (i < (int)g[v].size()) {
+                    auto &e = g[v][i];
+                    if (level[e.to] + 1 == level[v] && g[e.to][e.rev].cap > 0) break;
+                    ++i;
+                }
+                if (i < (int)g[v].size()) {
+                    auto &e = g[v][i];
+                    Cap take = std::min(cur.limit - cur.sent, g[e.to][e.rev].cap);
+                    stack.push_back({e.to, take, 0});
+                    continue;
+                }
+                level[v] = _n;
+            }
+            Cap sent = cur.sent;
+            stack.pop_back();
+            if (stack.empty()) return sent;
+            auto &parent = stack.back();
+            auto &e = g[parent.v][iter[parent.v]];
+            e.cap += sent;
+            g[v][e.rev].cap -= sent;
+            parent.sent += sent;
+            if (parent.sent < parent.limit) ++iter[parent.v];
         }
-        level[v] = _n;
-        return res;
     }
 
     Cap flow(int s, int t) { return flow(s, t, std::numeric_limits<Cap>::max()); }
@@ -180,8 +204,10 @@ template <class Cap> struct mf_graph {
     std::vector<std::pair<int, int>> pos;
     std::vector<std::vector<_edge>> g;
 };
+namespace cp {
+template <class Cap = long long> using Dinic = ::mf_graph<Cap>;
+}
 #endif
-
 
 template <class VarName = int, class Cost = long long> class SubmodularOptimizationViaGraphCut {
     struct Bipartite {
@@ -230,9 +256,7 @@ template <class VarName = int, class Cost = long long> class SubmodularOptimizat
     };
 
     struct Submodular {
-        static bool Check(Cost f00, Cost f01, Cost f10, Cost f11) {
-            return f00 + f11 <= f01 + f10;
-        }
+        static bool Check(Cost f00, Cost f01, Cost f10, Cost f11) { return f00 + f11 <= f01 + f10; }
 
         static bool Check(const std::array<Cost, 4> &f) { return Check(f[0], f[1], f[2], f[3]); }
 
@@ -275,7 +299,7 @@ template <class VarName = int, class Cost = long long> class SubmodularOptimizat
         return to_internal_idx.at(name);
     }
 
-public:
+  public:
     SubmodularOptimizationViaGraphCut() {}
 
     // Impose constant `cost`
@@ -430,8 +454,8 @@ public:
             internal_vars.emplace_back(idx, tf);
         }
         std::sort(internal_vars.begin(), internal_vars.end());
-        internal_vars.erase(
-            std::unique(internal_vars.begin(), internal_vars.end()), internal_vars.end());
+        internal_vars.erase(std::unique(internal_vars.begin(), internal_vars.end()),
+                            internal_vars.end());
         satisfy_all[internal_vars] += penalty;
     }
 
@@ -525,7 +549,9 @@ public:
                 ResolveBinary(idx1, idx2, {Cost{}, (C + E) - (A + G), Cost{}, Cost{}});
 
                 base -= P;
-                if (P) { actual_require_all[{std::vector<int>{idx1, idx2, idx3}, true}] += P; }
+                if (P) {
+                    actual_require_all[{std::vector<int>{idx1, idx2, idx3}, true}] += P;
+                }
             } else {
                 base += H;
                 ResolveUnary(idx1, {C - G, Cost{}});
@@ -536,7 +562,9 @@ public:
                 ResolveBinary(idx1, idx2, {Cost{}, Cost{}, (D + F) - (B + H), Cost{}});
 
                 base += P;
-                if (P) { actual_require_all[{std::vector<int>{idx1, idx2, idx3}, false}] += -P; }
+                if (P) {
+                    actual_require_all[{std::vector<int>{idx1, idx2, idx3}, false}] += -P;
+                }
             }
         };
 
@@ -556,8 +584,8 @@ public:
 
         for (auto [indices, f] : ternary) {
             auto [idx1, idx2, idx3] = indices;
-            f = Transpose<8>(
-                f, (flipped.at(idx1) << 2) | (flipped.at(idx2) << 1) | flipped.at(idx3));
+            f = Transpose<8>(f,
+                             (flipped.at(idx1) << 2) | (flipped.at(idx2) << 1) | flipped.at(idx3));
             ResolveTernary(idx1, idx2, idx3, f);
         }
 

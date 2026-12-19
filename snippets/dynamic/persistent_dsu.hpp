@@ -14,8 +14,7 @@ struct PersistentDSU {
     explicit PersistentDSU(int n) : par(n, -1), when(n, INT_MAX), history(n, {{0, 1}}) {}
     int root(int u, int t) const {
         assert(t >= 0 && t <= time);
-        while (when[u] <= t)
-            u = par[u];
+        while (when[u] <= t) u = par[u];
         return u;
     }
     bool same(int u, int v, int t) const { return root(u, t) == root(v, t); }
@@ -27,10 +26,8 @@ struct PersistentDSU {
         u = root(u, time);
         v = root(v, time);
         ++time;
-        if (u == v)
-            return time;
-        if (par[u] > par[v])
-            std::swap(u, v);
+        if (u == v) return time;
+        if (par[u] > par[v]) std::swap(u, v);
         par[u] += par[v];
         par[v] = u;
         when[v] = time;

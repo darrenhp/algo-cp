@@ -15,11 +15,12 @@ template <class T> struct Result {
 };
 
 template <class T>
-T augment(int nr, int nc, const std::vector<std::vector<T>> &C, std::vector<T> &f, std::vector<T> &g,
-          int s, // source row
-          std::vector<int> &mate,
-          std::vector<int> &mate_inv, // duplicates are allowed (used for k-best algorithms)
-          int fixed_rows = 0 // Ignore first rows and corresponding columns (used for k-best algorithms)
+T augment(
+    int nr, int nc, const std::vector<std::vector<T>> &C, std::vector<T> &f, std::vector<T> &g,
+    int s, // source row
+    std::vector<int> &mate,
+    std::vector<int> &mate_inv, // duplicates are allowed (used for k-best algorithms)
+    int fixed_rows = 0 // Ignore first rows and corresponding columns (used for k-best algorithms)
 ) {
 
     assert(0 <= s and s < nr);
@@ -149,8 +150,7 @@ template <class T> Result<T> _solve(int nr, int nc, const std::vector<std::vecto
 
     assert(nr <= nc);
 
-    std::vector<int> mate(nr, -1);
-    std::vector<int> mate_inv(nc, -1);
+    std::vector<int> mate(nr, -1), mate_inv(nc, -1);
     std::vector<T> f(nr), g(nc); // dual variables, f[i] + g[j] <= C[i][j] holds
 
     if (nr == 0 or nc == 0) return {T(), mate, f, g};
@@ -326,8 +326,8 @@ template <class T> struct best_assignments {
             mate_inv.at(mate.at(s)) = -1;
             mate.at(s) = -1;
 
-            auto aug = linear_sum_assignment::augment(
-                nr_, nc_, Ctmp_, f, g, s, mate, mate_inv, fixed_rows);
+            auto aug = linear_sum_assignment::augment(nr_, nc_, Ctmp_, f, g, s, mate, mate_inv,
+                                                      fixed_rows);
 
             for (int j = 0; j < nc_; ++j) {
                 if (mate_inv.at(j) < 0) { // nrows < ncols

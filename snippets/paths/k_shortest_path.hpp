@@ -71,13 +71,11 @@ namespace cp {
 template <typename T>
 std::vector<std::pair<T, std::vector<int>>> k_shortest_path(const AdjGraph<T> &g, int s, int t,
                                                             int k) {
-    if (k <= 0)
-        return {};
+    if (k <= 0) return {};
     assert(s != t);
     int N = (int)g.size();
     int M = 0;
-    for (int i = 0; i < N; i++)
-        M += (int)g[i].size();
+    for (int i = 0; i < N; i++) M += (int)g[i].size();
     std::vector<int> latte(M), malta(M);
     std::vector<T> cost(M);
     for (int i = 0; i < N; i++) {
@@ -100,16 +98,12 @@ std::vector<std::pair<T, std::vector<int>>> k_shortest_path(const AdjGraph<T> &g
             int idx;
             std::tie(cost, idx) = que.top();
             que.pop();
-            if (dist[idx] < cost)
-                continue;
-            if (idx == t)
-                return;
+            if (dist[idx] < cost) continue;
+            if (idx == t) return;
             for (auto &e : g[idx]) {
                 auto next_cost = cost + e.cost;
-                if (dist[e.to] <= next_cost)
-                    continue;
-                if (dame[e.idx] == timestamp)
-                    continue;
+                if (dist[e.to] <= next_cost) continue;
+                if (dame[e.idx] == timestamp) continue;
                 dist[e.to] = next_cost;
                 from[e.to] = idx;
                 id[e.to] = e.idx;
@@ -131,8 +125,7 @@ std::vector<std::pair<T, std::vector<int>>> k_shortest_path(const AdjGraph<T> &g
     std::vector<int> from(g.size(), -1), id(g.size(), -1);
     dist[s] = 0;
     shortest_path(dist, from, id, s);
-    if (dist[t] == INF)
-        return {};
+    if (dist[t] == INF) return {};
 
     std::vector<std::pair<T, std::vector<int>>> A;
     std::set<std::pair<T, std::vector<int>>> B;
@@ -149,8 +142,7 @@ std::vector<std::pair<T, std::vector<int>>> k_shortest_path(const AdjGraph<T> &g
         int cur = s;
         for (int j = 0; j < last_path.size(); j++) {
             for (auto &k : candidate) {
-                if (j < A[k].second.size())
-                    dame[A[k].second[j]] = timestamp;
+                if (j < A[k].second.size()) dame[A[k].second[j]] = timestamp;
             }
             std::vector<T> dist2{dist};
             std::vector<int> from2{from}, id2{id};
@@ -165,8 +157,7 @@ std::vector<std::pair<T, std::vector<int>>> k_shortest_path(const AdjGraph<T> &g
                         break;
                     }
                 }
-                if (ok)
-                    B.emplace(dist2[t], path);
+                if (ok) B.emplace(dist2[t], path);
             }
             std::vector<int> accept;
             for (auto &k : candidate) {

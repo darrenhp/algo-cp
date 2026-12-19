@@ -13,19 +13,16 @@ struct SubtreeTypes {
         std::vector<int> par(n, -1), a{root}, id(n);
         for (int i = 0; i < (int)a.size(); i++) {
             int u = a[i];
-            for (int v : g[u])
-                if (v != par[u]) {
-                    par[v] = u;
-                    a.push_back(v);
-                }
+            for (int v : g[u]) if (v != par[u]) {
+                par[v] = u;
+                a.push_back(v);
+            }
         }
         assert((int)a.size() == n);
         for (int i = n - 1; i >= 0; i--) {
             int u = a[i];
             std::vector<int> children;
-            for (int v : g[u])
-                if (v != par[u])
-                    children.push_back(id[v]);
+            for (int v : g[u]) if (v != par[u]) children.push_back(id[v]);
             std::sort(children.begin(), children.end());
             id[u] = types.try_emplace(children, (int)types.size()).first->second;
         }

@@ -14,8 +14,8 @@ struct BipartiteMatching {
     std::vector<std::vector<int>> to; // Adjacency list
     std::vector<int> dist;            // dist[i] = (Distance from i'th node)
     std::vector<int> match;           // match[i] = (Partner of i'th node) or -1 (No partner)
-    std::vector<int> used, vv;
-    std::vector<int> color; // color of each node(checking bipartition): 0/1/-1(not determined)
+    std::vector<int> used, vv,
+        color; // color of each node(checking bipartition): 0/1/-1(not determined)
 
     BipartiteMatching() = default;
     BipartiteMatching(int V_) : V(V_), to(V_), match(V_, -1), used(V_), color(V_, -1) {}

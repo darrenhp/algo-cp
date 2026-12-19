@@ -37,16 +37,13 @@ struct BipartiteFlow {
             ++time_stamp;
             int flow = 0;
             for (int i = 0; i < (int)n; i++) {
-                if (match_l[i] == -1)
-                    flow += find_min_dist_augment_path(i);
+                if (match_l[i] == -1) flow += find_min_dist_augment_path(i);
             }
-            if (flow == 0)
-                break;
+            if (flow == 0) break;
         }
         std::vector<std::pair<int, int>> ret;
         for (int i = 0; i < (int)n; i++) {
-            if (match_l[i] >= 0)
-                ret.emplace_back(i, match_l[i]);
+            if (match_l[i] >= 0) ret.emplace_back(i, match_l[i]);
         }
         return ret;
     }
@@ -67,16 +64,13 @@ struct BipartiteFlow {
         int dummy_size = (int)n - matching_size;
         BipartiteFlow aux(n, m + dummy_size);
         for (int i = 0; i < (int)n; i++) {
-            for (auto &j : g[i])
-                aux.add_edge(i, j);
-            for (int j = 0; j < dummy_size; j++)
-                aux.add_edge(i, m + j);
+            for (auto &j : g[i]) aux.add_edge(i, j);
+            for (int j = 0; j < dummy_size; j++) aux.add_edge(i, m + j);
         }
         auto es = aux.lex_left_perfect_matching();
         std::vector<std::pair<int, int>> ret;
         for (auto &[a, b] : es) {
-            if (b < (int)m)
-                ret.emplace_back(a, b);
+            if (b < (int)m) ret.emplace_back(a, b);
         }
         return ret;
     }
@@ -98,38 +92,33 @@ struct BipartiteFlow {
         auto res = build_risidual_graph();
         std::vector<std::vector<int>> r_res(n + m + 2);
         for (int i = 0; i < (int)(n + m + 2); i++) {
-            for (auto &j : res[i])
-                r_res[j].emplace_back(i);
+            for (auto &j : res[i]) r_res[j].emplace_back(i);
         }
         std::queue<int> que;
         std::vector<int> visited(n + m + 2, -1);
         auto expand_left = [&](int t) {
-            if (visited[t] != -1)
-                return;
+            if (visited[t] != -1) return;
             que.emplace(t);
             visited[t] = 1;
             while (!que.empty()) {
                 int idx = que.front();
                 que.pop();
                 for (auto &to : r_res[idx]) {
-                    if (visited[to] != -1)
-                        continue;
+                    if (visited[to] != -1) continue;
                     visited[to] = 1;
                     que.emplace(to);
                 }
             }
         };
         auto expand_right = [&](int t) {
-            if (visited[t] != -1)
-                return;
+            if (visited[t] != -1) return;
             que.emplace(t);
             visited[t] = 0;
             while (!que.empty()) {
                 int idx = que.front();
                 que.pop();
                 for (auto &to : res[idx]) {
-                    if (visited[to] != -1)
-                        continue;
+                    if (visited[to] != -1) continue;
                     visited[to] = 0;
                     que.emplace(to);
                 }
@@ -141,12 +130,10 @@ struct BipartiteFlow {
         for (auto &t : ord) {
             if (t < (int)n) {
                 expand_left(t);
-                if (visited[t] & 1)
-                    ret.emplace_back(t);
+                if (visited[t] & 1) ret.emplace_back(t);
             } else {
                 expand_right(t);
-                if (~visited[t] & 1)
-                    ret.emplace_back(t);
+                if (~visited[t] & 1) ret.emplace_back(t);
             }
         }
         return ret;
@@ -165,22 +152,12 @@ struct BipartiteFlow {
 
     std::vector<std::pair<int, int>> min_edge_cover() {
         auto es = max_matching();
-        for (int i = 0; i < (int)n; i++) {
-            if (match_l[i] >= 0) {
-                continue;
-            }
-            if (g[i].empty()) {
-                return {};
-            }
+        for (int i = 0; i < (int)n; i++) if (match_l[i] < 0) {
+            if (g[i].empty()) return {};
             es.emplace_back(i, g[i][0]);
         }
-        for (int i = 0; i < (int)m; i++) {
-            if (match_r[i] >= 0) {
-                continue;
-            }
-            if (rg[i].empty()) {
-                return {};
-            }
+        for (int i = 0; i < (int)m; i++) if (match_r[i] < 0) {
+            if (rg[i].empty()) return {};
             es.emplace_back(rg[i][0], i);
         }
         return es;
@@ -188,8 +165,7 @@ struct BipartiteFlow {
 
     // left: [0,n), right: [n,n+m), S: n+m, T: n+m+1
     std::vector<std::vector<int>> build_risidual_graph() {
-        if (!matched)
-            max_matching();
+        if (!matched) max_matching();
         const std::size_t S = n + m;
         const std::size_t T = n + m + 1;
         std::vector<std::vector<int>> ris(n + m + 2);
@@ -220,8 +196,7 @@ struct BipartiteFlow {
     std::vector<std::pair<int, int>> lex_left_perfect_matching() {
         auto es = max_matching();
         assert(es.size() == n);
-        for (auto &vs : g)
-            std::sort(std::begin(vs), std::end(vs));
+        for (auto &vs : g) std::sort(std::begin(vs), std::end(vs));
         es.clear();
         for (int i = 0; i < (int)n; i++) {
             match_r[match_l[i]] = -1;
@@ -244,8 +219,7 @@ struct BipartiteFlow {
             int idx = que.front();
             que.pop();
             for (auto &to : res[idx]) {
-                if (visited[to])
-                    continue;
+                if (visited[to]) continue;
                 visited[to] = true;
                 que.emplace(to);
             }
@@ -317,19 +291,17 @@ struct DAGPathCover {
     void arc(int u, int v) { edges.emplace_back(u, v); }
     std::vector<std::vector<int>> work() const {
         BipartiteFlow g(n, n);
-        for (auto [u, v] : edges)
-            g.add_edge(u, v);
+        for (auto [u, v] : edges) g.add_edge(u, v);
         g.max_matching();
         std::vector<std::vector<int>> paths;
         int count = 0;
-        for (int s = 0; s < n; s++)
-            if (g.match_r[s] == -1) {
-                paths.emplace_back();
-                for (int u = s; u != -1; u = g.match_l[u]) {
-                    paths.back().push_back(u);
-                    ++count;
-                }
+        for (int s = 0; s < n; s++) if (g.match_r[s] == -1) {
+            paths.emplace_back();
+            for (int u = s; u != -1; u = g.match_l[u]) {
+                paths.back().push_back(u);
+                ++count;
             }
+        }
         assert(count == n);
         return paths;
     }

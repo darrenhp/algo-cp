@@ -21,20 +21,16 @@ struct DSUOnTree {
             st.pop_back();
             tin[u] = ord.size();
             ord.push_back(u);
-            for (int v : g[u])
-                if (p[v] == -2)
-                    p[v] = u, st.push_back(v);
+            for (int v : g[u]) if (p[v] == -2) p[v] = u, st.push_back(v);
         }
         assert((int)ord.size() == n);
         for (int i = n - 1; i > 0; i--) {
             int u = ord[i], v = p[u];
             sz[v] += sz[u];
-            if (heavy[v] < 0 || sz[u] > sz[heavy[v]])
-                heavy[v] = u;
+            if (heavy[v] < 0 || sz[u] > sz[heavy[v]]) heavy[v] = u;
         }
         auto change = [&](int u, int delta) {
-            for (int i = tin[u]; i < tin[u] + sz[u]; i++)
-                update(ord[i], delta);
+            for (int i = tin[u]; i < tin[u] + sz[u]; i++) update(ord[i], delta);
         };
         struct Task {
             int u;
@@ -46,19 +42,14 @@ struct DSUOnTree {
             tasks.pop_back();
             if (!finish) {
                 tasks.push_back({u, keep, true});
-                if (heavy[u] >= 0)
-                    tasks.push_back({heavy[u], true, false});
+                if (heavy[u] >= 0) tasks.push_back({heavy[u], true, false});
                 for (int v : g[u])
-                    if (p[v] == u && v != heavy[u])
-                        tasks.push_back({v, false, false});
+                    if (p[v] == u && v != heavy[u]) tasks.push_back({v, false, false});
             } else {
-                for (int v : g[u])
-                    if (p[v] == u && v != heavy[u])
-                        change(v, 1);
+                for (int v : g[u]) if (p[v] == u && v != heavy[u]) change(v, 1);
                 update(u, 1);
                 answer(u);
-                if (!keep)
-                    change(u, -1);
+                if (!keep) change(u, -1);
             }
         }
     }

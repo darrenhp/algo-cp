@@ -65,18 +65,15 @@ struct UnionFind {
 
     bool unite(int x, int y) {
         x = find(x), y = find(y);
-        if (x == y)
-            return false;
-        if (data[x] > data[y])
-            std::swap(x, y);
+        if (x == y) return false;
+        if (data[x] > data[y]) std::swap(x, y);
         data[x] += data[y];
         data[y] = x;
         return true;
     }
 
     int find(int k) {
-        if (data[k] < 0)
-            return (k);
+        if (data[k] < 0) return (k);
         return data[k] = find(data[k]);
     }
 
@@ -121,8 +118,7 @@ struct BridgeTracker {
         std::unordered_set<int> used;
         for (;;) {
             if (x != size()) {
-                if (!used.insert(x).second)
-                    return x;
+                if (!used.insert(x).second) return x;
                 x = par(x);
             }
             std::swap(x, y);
@@ -166,8 +162,7 @@ struct BridgeTracker {
             compress(x, w);
             compress(y, w);
         } else {
-            if (cc.size(x) > cc.size(y))
-                std::swap(x, y);
+            if (cc.size(x) > cc.size(y)) std::swap(x, y);
             link(x, y);
             cc.unite(x, y);
             ++bridge;
@@ -200,14 +195,12 @@ template <typename T = int> struct ThreeEdgeConnectedComponents : AdjGraph<T> {
         low.assign(g.size(), g.size());
         for (std::size_t from = 0; from < g.size(); from++) {
             for (auto &to : g[from]) {
-                if ((T)from < to)
-                    bcc.add_edge(from, to);
+                if ((T)from < to) bcc.add_edge(from, to);
             }
         }
         int cnt = 0;
         for (std::size_t i = 0; i < g.size(); i++) {
-            if (used[i])
-                continue;
+            if (used[i]) continue;
             std::vector<int> tmp;
             dfs(i, -1, tmp, cnt);
             cnt++;
@@ -215,8 +208,7 @@ template <typename T = int> struct ThreeEdgeConnectedComponents : AdjGraph<T> {
         std::vector<int> id(g.size(), -1);
         cnt = 0;
         for (std::size_t i = 0; i < g.size(); i++) {
-            if (id[uf.find(i)] == -1)
-                id[uf.find(i)] = cnt++;
+            if (id[uf.find(i)] == -1) id[uf.find(i)] = cnt++;
         }
         group.resize(cnt);
         for (std::size_t i = 0; i < g.size(); i++) {
@@ -227,16 +219,14 @@ template <typename T = int> struct ThreeEdgeConnectedComponents : AdjGraph<T> {
     int operator[](const int &k) { return uf.find(k); }
 
   private:
-    std::vector<int> used;
-    std::vector<int> in, out, low, deg;
+    std::vector<int> used, in, out, low, deg;
     BridgeTracker bcc;
     UnionFind uf;
 
     void absorb(std::vector<int> &path, int v, int w = -1) {
         while (!path.empty()) {
             int x = path.back();
-            if (w != -1 && (in[x] > in[w] or in[w] >= out[x]))
-                break;
+            if (w != -1 && (in[x] > in[w] or in[w] >= out[x])) break;
             path.pop_back();
             uf.unite(v, x);
             deg[v] += deg[x] - 2;
@@ -247,8 +237,7 @@ template <typename T = int> struct ThreeEdgeConnectedComponents : AdjGraph<T> {
         used[idx] = 1;
         in[idx] = low[idx] = k++;
         for (auto &to : g[idx]) {
-            if (idx == to || bcc.find(idx) != bcc.find(to))
-                continue;
+            if (idx == to || bcc.find(idx) != bcc.find(to)) continue;
             deg[idx]++;
             if (to == p) {
                 p = -1;
@@ -267,8 +256,7 @@ template <typename T = int> struct ThreeEdgeConnectedComponents : AdjGraph<T> {
             } else {
                 std::vector<int> ps;
                 dfs(to, idx, ps, k);
-                if (deg[to] == 2)
-                    ps.pop_back();
+                if (deg[to] == 2) ps.pop_back();
                 if (low[to] < low[idx]) {
                     low[idx] = low[to];
                     absorb(path, idx);

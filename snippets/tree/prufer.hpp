@@ -21,9 +21,7 @@ struct Prufer {
             neighbor[v] ^= u;
         }
         Heap leaves;
-        for (int u = 0; u < n; u++)
-            if (degree[u] == 1)
-                leaves.push(u);
+        for (int u = 0; u < n; u++) if (degree[u] == 1) leaves.push(u);
         for (int i = 0; i < n - 2; i++) {
             assert(!leaves.empty());
             int u = leaves.top();
@@ -31,8 +29,7 @@ struct Prufer {
             int v = neighbor[u];
             code.push_back(v);
             neighbor[v] ^= u;
-            if (--degree[v] == 1)
-                leaves.push(v);
+            if (--degree[v] == 1) leaves.push(v);
         }
         return code;
     }
@@ -44,15 +41,12 @@ struct Prufer {
             ++degree[v];
         }
         Heap leaves;
-        for (int u = 0; u < n; u++)
-            if (degree[u] == 1)
-                leaves.push(u);
+        for (int u = 0; u < n; u++) if (degree[u] == 1) leaves.push(u);
         Edges edges;
         for (int v : code) {
             edges.emplace_back(leaves.top(), v);
             leaves.pop();
-            if (--degree[v] == 1)
-                leaves.push(v);
+            if (--degree[v] == 1) leaves.push(v);
         }
         int u = leaves.top();
         leaves.pop();

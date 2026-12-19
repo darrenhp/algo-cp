@@ -49,14 +49,14 @@ template <typename T = long long> struct SegmentEdgeShortestPath {
         from_vs.clear(), to_vs.clear();
         _add_dfs(1, from_l, from_r, 0, h, from_vs);
         _add_dfs(1, to_l, to_r, 0, h, to_vs);
-        for (auto &x : from_vs)
-            if (x < h) x += h * 2;
+        for (auto &x : from_vs) if (x < h) x += h * 2;
         for (const auto s : from_vs) {
-            for (const auto t : to_vs) { to[s].emplace_back(t, len); }
+            for (const auto t : to_vs) {
+                to[s].emplace_back(t, len);
+            }
         }
     }
-    std::vector<T> dist;
-    std::vector<T> _d_tmp;
+    std::vector<T> dist, _d_tmp;
     void solve01dfs(int s) {
         assert(s >= 0 and s < V);
         s += h;

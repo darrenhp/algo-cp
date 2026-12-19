@@ -22,17 +22,15 @@ struct FourCycles {
         std::vector<int> last(n, -1), count(n);
         // u is the unique largest vertex. Pair two distinct paths u-v-w.
         for (int u = 0; u < n; u++)
-            for (int v : g[u])
-                if (lower(v, u)) {
-                    for (int w : g[v])
-                        if (lower(w, u)) {
-                            if (last[w] != u) {
-                                last[w] = u;
-                                count[w] = 0;
-                            }
-                            ans += count[w]++;
-                        }
+            for (int v : g[u]) if (lower(v, u)) {
+                for (int w : g[v]) if (lower(w, u)) {
+                    if (last[w] != u) {
+                        last[w] = u;
+                        count[w] = 0;
+                    }
+                    ans += count[w]++;
                 }
+            }
         return ans;
     }
 };

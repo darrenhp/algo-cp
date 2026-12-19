@@ -18,9 +18,7 @@ struct DistanceHistogram {
     }
     static W power(W a, int k, int mod) {
         W b = 1;
-        for (; k; k >>= 1, a = a * a % mod)
-            if (k & 1)
-                b = b * a % mod;
+        for (; k; k >>= 1, a = a * a % mod) if (k & 1) b = b * a % mod;
         return b;
     }
     static void ntt(std::vector<int> &a, int mod, bool invert) {
@@ -32,13 +30,11 @@ struct DistanceHistogram {
                 bit >>= 1;
             }
             j ^= bit;
-            if (i < j)
-                std::swap(a[i], a[j]);
+            if (i < j) std::swap(a[i], a[j]);
         }
         for (int len = 2; len <= m; len *= 2) {
             W step = power(3, (mod - 1) / len, mod);
-            if (invert)
-                step = power(step, mod - 2, mod);
+            if (invert) step = power(step, mod - 2, mod);
             for (int i = 0; i < m; i += len) {
                 W w = 1;
                 for (int j = 0; j < len / 2; j++) {
@@ -51,8 +47,7 @@ struct DistanceHistogram {
         }
         if (invert) {
             W inv = power(m, mod - 2, mod);
-            for (int &x : a)
-                x = x * inv % mod;
+            for (int &x : a) x = x * inv % mod;
         }
     }
     static std::vector<W> square(const std::vector<int> &a) {
@@ -60,19 +55,16 @@ struct DistanceHistogram {
         std::vector<W> ans(2 * m - 1);
         if (m <= 48) {
             for (int i = 0; i < m; i++)
-                for (int j = 0; j < m; j++)
-                    ans[i + j] += W(a[i]) * a[j];
+                for (int j = 0; j < m; j++) ans[i + j] += W(a[i]) * a[j];
             return ans;
         }
         int h = 1;
-        while (h < 2 * m - 1)
-            h *= 2;
+        while (h < 2 * m - 1) h *= 2;
         auto calc = [&](int mod) {
             auto v = a;
             v.resize(h);
             ntt(v, mod, false);
-            for (int &x : v)
-                x = W(x) * x % mod;
+            for (int &x : v) x = W(x) * x % mod;
             ntt(v, mod, true);
             return v;
         };
@@ -94,11 +86,10 @@ struct DistanceHistogram {
             for (int i = 0; i < (int)a.size(); i++) {
                 int u = a[i];
                 sz[u] = 1;
-                for (int v : g[u])
-                    if (!dead[v] && v != par[u]) {
-                        par[v] = u;
-                        a.push_back(v);
-                    }
+                for (int v : g[u]) if (!dead[v] && v != par[u]) {
+                    par[v] = u;
+                    a.push_back(v);
+                }
             }
             int c = r;
             for (int i = (int)a.size() - 1; i >= 0; i--) {
@@ -112,35 +103,27 @@ struct DistanceHistogram {
             dead[c] = true;
             auto apply = [&](const std::vector<int> &count, int sign) {
                 auto conv = square(count);
-                for (int d = 1; d < n && d < (int)conv.size(); d++)
-                    ans[d] += sign * conv[d];
+                for (int d = 1; d < n && d < (int)conv.size(); d++) ans[d] += sign * conv[d];
             };
             std::vector<int> all{1};
-            for (int v : g[c])
-                if (!dead[v]) {
-                    tasks.push_back(v);
-                    std::vector<int> b(1);
-                    std::vector<std::tuple<int, int, int>> st{{v, c, 1}};
-                    while (!st.empty()) {
-                        auto [u, p, d] = st.back();
-                        st.pop_back();
-                        if ((int)b.size() <= d)
-                            b.resize(d + 1);
-                        ++b[d];
-                        for (int w : g[u])
-                            if (w != p && !dead[w])
-                                st.emplace_back(w, u, d + 1);
-                    }
-                    if (all.size() < b.size())
-                        all.resize(b.size());
-                    for (int d = 1; d < (int)b.size(); d++)
-                        all[d] += b[d];
-                    apply(b, -1);
+            for (int v : g[c]) if (!dead[v]) {
+                tasks.push_back(v);
+                std::vector<int> b(1);
+                std::vector<std::tuple<int, int, int>> st{{v, c, 1}};
+                while (!st.empty()) {
+                    auto [u, p, d] = st.back();
+                    st.pop_back();
+                    if ((int)b.size() <= d) b.resize(d + 1);
+                    ++b[d];
+                    for (int w : g[u]) if (w != p && !dead[w]) st.emplace_back(w, u, d + 1);
                 }
+                if (all.size() < b.size()) all.resize(b.size());
+                for (int d = 1; d < (int)b.size(); d++) all[d] += b[d];
+                apply(b, -1);
+            }
             apply(all, 1);
         }
-        for (auto &x : ans)
-            x /= 2;
+        for (auto &x : ans) x /= 2;
         return ans;
     }
 };

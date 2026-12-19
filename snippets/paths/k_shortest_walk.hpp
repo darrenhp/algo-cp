@@ -29,8 +29,7 @@ struct KShortestWalk {
         in[v].push_back(i);
     }
     std::vector<W> work(int s, int t, int k) const {
-        if (k <= 0)
-            return {};
+        if (k <= 0) return {};
         using P = std::pair<W, int>;
         std::priority_queue<P, std::vector<P>, std::greater<P>> q;
         std::vector<W> d(n, INF);
@@ -40,8 +39,7 @@ struct KShortestWalk {
         while (!q.empty()) {
             auto [dist, v] = q.top();
             q.pop();
-            if (dist != d[v])
-                continue;
+            if (dist != d[v]) continue;
             order.push_back(v);
             for (int i : in[v]) {
                 auto [u, _, w] = edges[i];
@@ -53,25 +51,20 @@ struct KShortestWalk {
                 }
             }
         }
-        if (d[s] == INF)
-            return {};
+        if (d[s] == INF) return {};
         std::vector<W> ans{d[s]};
-        if (k == 1)
-            return ans;
+        if (k == 1) return ans;
         struct Node {
             W delta;
             int to, l, r, rank;
         };
         std::vector<Node> heap{{0, 0, 0, 0, 0}};
         auto meld = [&](auto &&self, int a, int b) -> int {
-            if (!a || !b)
-                return a ? a : b;
-            if (heap[a].delta > heap[b].delta)
-                std::swap(a, b);
+            if (!a || !b) return a ? a : b;
+            if (heap[a].delta > heap[b].delta) std::swap(a, b);
             Node x = heap[a];
             x.r = self(self, x.r, b);
-            if (heap[x.l].rank < heap[x.r].rank)
-                std::swap(x.l, x.r);
+            if (heap[x.l].rank < heap[x.r].rank) std::swap(x.l, x.r);
             x.rank = heap[x.r].rank + 1;
             heap.push_back(x);
             return (int)heap.size() - 1;
@@ -79,19 +72,16 @@ struct KShortestWalk {
         // root[u] contains all deviations along the shortest tree path u -> t.
         std::vector<int> root(n);
         for (int u : order) {
-            if (u != t)
-                root[u] = root[edges[tree[u]].v];
+            if (u != t) root[u] = root[edges[tree[u]].v];
             for (int i : out[u]) {
                 auto [_, v, w] = edges[i];
-                if (i == tree[u] || d[v] == INF)
-                    continue;
+                if (i == tree[u] || d[v] == INF) continue;
                 heap.push_back({d[v] + w - d[u], v, 0, 0, 1});
                 root[u] = meld(meld, root[u], (int)heap.size() - 1);
             }
         }
         auto offer = [&](W base, int x) {
-            if (x && base + heap[x].delta < INF)
-                q.emplace(base + heap[x].delta, x);
+            if (x && base + heap[x].delta < INF) q.emplace(base + heap[x].delta, x);
         };
         offer(d[s], root[s]);
         while (!q.empty() && (int)ans.size() < k) {

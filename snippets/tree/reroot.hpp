@@ -1,6 +1,7 @@
 #ifndef CPG_REROOT
 #define CPG_REROOT
 #include <cassert>
+#include <iostream>
 #include <utility>
 #include <vector>
 namespace cp {
@@ -13,6 +14,14 @@ struct Reroot {
     int n;
     std::vector<std::vector<Edge>> g;
     explicit Reroot(int n) : n(n), g(n) {}
+    void reset(int vertices) { *this = Reroot(vertices); }
+    void read_tree(std::istream &in = std::cin, int base = 1) {
+        for (int i = 1; i < n; ++i) {
+            int u, v;
+            if (!(in >> u >> v)) return;
+            add(u - base, v - base);
+        }
+    }
     void add(int u, int v, W w = 1) {
         g[u].push_back({v, w});
         g[v].push_back({u, w});
@@ -25,18 +34,14 @@ struct Reroot {
         par[root] = -1;
         for (int i = 0; i < (int)ord.size(); i++) {
             int u = ord[i];
-            for (auto [v, w] : g[u])
-                if (par[v] == -2)
-                    par[v] = u, ord.push_back(v);
+            for (auto [v, w] : g[u]) if (par[v] == -2) par[v] = u, ord.push_back(v);
         }
         assert((int)ord.size() == n);
         std::vector<T> down(n, e), up(n, e), ans(n, e), pre;
         for (int i = n - 1; i >= 0; --i) {
             int u = ord[i];
             T a = e;
-            for (auto [v, w] : g[u])
-                if (v != par[u])
-                    a = merge(a, lift(down[v], v, u, w));
+            for (auto [v, w] : g[u]) if (v != par[u]) a = merge(a, lift(down[v], v, u, w));
             down[u] = finish(a, u);
         }
         for (int u : ord) {
@@ -44,14 +49,12 @@ struct Reroot {
                 return x.to == par[u] ? up[u] : lift(down[x.to], x.to, u, x.w);
             };
             pre.assign(1, e);
-            for (auto x : g[u])
-                pre.push_back(merge(pre.back(), msg(x)));
+            for (auto x : g[u]) pre.push_back(merge(pre.back(), msg(x)));
             ans[u] = finish(pre.back(), u);
             T suf = e;
             for (int i = (int)g[u].size() - 1; i >= 0; --i) {
                 auto [v, w] = g[u][i];
-                if (v != par[u])
-                    up[v] = lift(finish(merge(pre[i], suf), u), u, v, w);
+                if (v != par[u]) up[v] = lift(finish(merge(pre[i], suf), u), u, v, w);
                 suf = merge(msg(g[u][i]), suf);
             }
         }
@@ -61,6 +64,8 @@ struct Reroot {
 struct TreeDist : Reroot {
     std::vector<W> weight, ans;
     explicit TreeDist(int n) : Reroot(n), weight(n, 1) {}
+    void reset(int vertices) { *this = TreeDist(vertices); }
+    void set(int u, W w) { setWeight(u, w); }
     void setWeight(int u, W w) { weight[u] = w; }
     // ans[u] = sum_v weight[v] * dist(u,v)
     const std::vector<W> &work(int root = 0) {
@@ -77,8 +82,7 @@ struct TreeDist : Reroot {
             },
             root);
         ans.resize(n);
-        for (int i = 0; i < n; ++i)
-            ans[i] = a[i].second;
+        for (int i = 0; i < n; ++i) ans[i] = a[i].second;
         return ans;
     }
 };

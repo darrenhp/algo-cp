@@ -22,8 +22,7 @@ struct DifferenceConstraints {
     bool work() {
         x.assign(n, 0);
         cycle.clear();
-        if (!n)
-            return true;
+        if (!n) return true;
         std::vector<int> prev(n, -1);
         int last = -1;
         for (int round = 0; round < n; round++) {
@@ -36,11 +35,9 @@ struct DifferenceConstraints {
                     last = v;
                 }
             }
-            if (last < 0)
-                return true;
+            if (last < 0) return true;
         }
-        for (int i = 0; i < n; i++)
-            last = edges[prev[last]].u;
+        for (int i = 0; i < n; i++) last = edges[prev[last]].u;
         int u = last;
         do {
             cycle.push_back(prev[u]);

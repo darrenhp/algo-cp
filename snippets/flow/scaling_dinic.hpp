@@ -35,8 +35,7 @@ template <typename flow_t> struct DinicCapacityScaling {
         : INF(std::numeric_limits<flow_t>::max()), graph(V), max_cap(0) {}
 
     void add_edge(int from, int to, flow_t cap, int idx = -1) {
-        if (from == to)
-            return;
+        if (from == to) return;
         max_cap = std::max(max_cap, cap);
         graph[from].emplace_back(edge{to, cap, (int)graph[to].size(), false, idx});
         graph[to].emplace_back(edge{from, 0, (int)graph[from].size() - 1, true, idx});
@@ -61,8 +60,7 @@ template <typename flow_t> struct DinicCapacityScaling {
     }
 
     flow_t find_augment_path(int idx, const int t, flow_t base, flow_t flow) {
-        if (idx == t)
-            return flow;
+        if (idx == t) return flow;
         flow_t sum = 0;
         for (int &i = iter[idx]; i < (int)graph[idx].size(); i++) {
             edge &e = graph[idx][i];
@@ -72,8 +70,7 @@ template <typename flow_t> struct DinicCapacityScaling {
                     e.cap -= d;
                     graph[e.to][e.rev].cap += d;
                     sum += d;
-                    if (flow - sum < base)
-                        break;
+                    if (flow - sum < base) break;
                 }
             }
         }
@@ -81,10 +78,8 @@ template <typename flow_t> struct DinicCapacityScaling {
     }
 
     flow_t max_flow(int s, int t) {
-        if (s == t)
-            return flow_t(0);
-        if (max_cap == flow_t(0))
-            return flow_t(0);
+        if (s == t) return flow_t(0);
+        if (max_cap == flow_t(0)) return flow_t(0);
         flow_t flow = 0;
         for (int i = 63 - __builtin_clzll(max_cap); i >= 0; i--) {
             flow_t now = flow_t(1) << i;
@@ -99,8 +94,7 @@ template <typename flow_t> struct DinicCapacityScaling {
     void output() {
         for (int i = 0; i < graph.size(); i++) {
             for (auto &e : graph[i]) {
-                if (e.isrev)
-                    continue;
+                if (e.isrev) continue;
                 auto &rev_e = graph[e.to][e.rev];
                 std::cout << i << "->" << e.to << " (flow: " << rev_e.cap << "/"
                           << e.cap + rev_e.cap << ")" << std::endl;

@@ -20,38 +20,31 @@ struct Hamilton {
     }
     // t=-1: any endpoint. t=s: close the tour.
     std::pair<W, std::vector<int>> work(int s, int t = -1) const {
-        if (n == 1)
-            return {0, {s}};
+        if (n == 1) return {0, {s}};
         int all = (1 << n) - 1;
         std::vector<W> dp((std::size_t)(all + 1) * n, INF);
         auto at = [&](int mask, int u) -> W & { return dp[(std::size_t)mask * n + u]; };
         at(1 << s, s) = 0;
-        for (int mask = 1; mask <= all; mask++)
-            if (mask >> s & 1) {
-                for (int u = 0; u < n; u++)
-                    if (at(mask, u) != INF) {
-                        for (int v = 0; v < n; v++)
-                            if (!(mask >> v & 1) && w[u][v] != INF) {
-                                W &dst = at(mask | (1 << v), v);
-                                dst = std::min(dst, at(mask, u) + w[u][v]);
-                            }
-                    }
-            }
-        W ans = INF;
-        int last = -1;
-        for (int u = 0; u < n; u++)
-            if (t < 0 || t == s || t == u) {
-                W extra = t == s ? w[u][s] : 0;
-                if (at(all, u) != INF && extra != INF && at(all, u) + extra < ans) {
-                    ans = at(all, u) + extra;
-                    last = u;
+        for (int mask = 1; mask <= all; mask++) if (mask >> s & 1) {
+            for (int u = 0; u < n; u++) if (at(mask, u) != INF) {
+                for (int v = 0; v < n; v++) if (!(mask >> v & 1) && w[u][v] != INF) {
+                    W &dst = at(mask | (1 << v), v);
+                    dst = std::min(dst, at(mask, u) + w[u][v]);
                 }
             }
-        if (last < 0)
-            return {INF, {}};
+        }
+        W ans = INF;
+        int last = -1;
+        for (int u = 0; u < n; u++) if (t < 0 || t == s || t == u) {
+            W extra = t == s ? w[u][s] : 0;
+            if (at(all, u) != INF && extra != INF && at(all, u) + extra < ans) {
+                ans = at(all, u) + extra;
+                last = u;
+            }
+        }
+        if (last < 0) return {INF, {}};
         std::vector<int> path;
-        if (t == s)
-            path.push_back(s);
+        if (t == s) path.push_back(s);
         while (last != s) {
             path.push_back(last);
             W d = at(all, last);

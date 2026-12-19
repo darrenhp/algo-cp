@@ -23,23 +23,18 @@ template <int P = 998244353> struct MatrixTree {
         W ans = 1;
         for (int i = 0; i < n - 1; i++) {
             int k = i;
-            while (k < n - 1 && !b[k][i])
-                k++;
-            if (k == n - 1)
-                return 0;
+            while (k < n - 1 && !b[k][i]) k++;
+            if (k == n - 1) return 0;
             if (k != i) {
                 std::swap(b[k], b[i]);
                 ans = P - ans;
             }
             W x = b[i][i], inv = 1;
             ans = ans * x % P;
-            for (int t = P - 2; t; t /= 2, x = x * x % P)
-                if (t & 1)
-                    inv = inv * x % P;
+            for (int t = P - 2; t; t /= 2, x = x * x % P) if (t & 1) inv = inv * x % P;
             for (int j = i + 1; j < n - 1; j++) {
                 W f = b[j][i] * inv % P;
-                for (int l = i; l < n - 1; l++)
-                    b[j][l] = (b[j][l] - f * b[i][l] % P + P) % P;
+                for (int l = i; l < n - 1; l++) b[j][l] = (b[j][l] - f * b[i][l] % P + P) % P;
             }
         }
         return ans;

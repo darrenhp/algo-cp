@@ -23,26 +23,22 @@ struct Dominator {
                 continue;
             }
             int v = g[u][ptr[u]++];
-            if (dfn[v] < 0)
-                par[v] = u, st.push_back(v);
+            if (dfn[v] < 0) par[v] = u, st.push_back(v);
         }
         std::vector<std::vector<int>> pred(n), bucket(n);
         for (int u : ord)
-            for (int v : g[u])
-                pred[v].push_back(u);
+            for (int v : g[u]) pred[v].push_back(u);
         std::vector<int> anc(n, -1), best(n), semi(n), idom(n, -1);
         std::iota(best.begin(), best.end(), 0);
         semi = best;
         auto less = [&](int u, int v) { return dfn[semi[u]] < dfn[semi[v]]; };
         auto eval = [&](int v) {
-            for (int x = v; anc[x] >= 0 && anc[anc[x]] >= 0; x = anc[x])
-                st.push_back(x);
+            for (int x = v; anc[x] >= 0 && anc[anc[x]] >= 0; x = anc[x]) st.push_back(x);
             while (!st.empty()) {
                 int x = st.back();
                 st.pop_back();
                 int y = anc[x];
-                if (less(best[y], best[x]))
-                    best[x] = best[y];
+                if (less(best[y], best[x])) best[x] = best[y];
                 anc[x] = anc[y];
             }
             return best[v];
@@ -51,8 +47,7 @@ struct Dominator {
             int u = ord[i], p = par[u];
             for (int v : pred[u]) {
                 int w = eval(v);
-                if (dfn[semi[w]] < dfn[semi[u]])
-                    semi[u] = semi[w];
+                if (dfn[semi[w]] < dfn[semi[u]]) semi[u] = semi[w];
             }
             bucket[semi[u]].push_back(u);
             anc[u] = p;
@@ -63,9 +58,7 @@ struct Dominator {
             bucket[p].clear();
         }
         idom[root] = root;
-        for (int u : ord)
-            if (idom[u] != semi[u])
-                idom[u] = idom[idom[u]];
+        for (int u : ord) if (idom[u] != semi[u]) idom[u] = idom[idom[u]];
         return idom;
     }
 };

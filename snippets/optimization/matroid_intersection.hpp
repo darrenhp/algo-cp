@@ -27,14 +27,11 @@ struct shortest_path {
     std::vector<std::tuple<int, int, T>> edges;
 
     void build_() {
-        if (int(tos.size()) == E and int(head.size()) == V + 1)
-            return;
+        if (int(tos.size()) == E and int(head.size()) == V + 1) return;
         tos.resize(E);
         head.assign(V + 1, 0);
-        for (const auto &e : edges)
-            ++head[std::get<0>(e) + 1];
-        for (int i = 0; i < V; ++i)
-            head[i + 1] += head[i];
+        for (const auto &e : edges) ++head[std::get<0>(e) + 1];
+        for (int i = 0; i < V; ++i) head[i + 1] += head[i];
         auto cur = head;
         for (const auto &e : edges) {
             tos[cur[std::get<0>(e)]++] = std::make_pair(std::get<1>(e), std::get<2>(e));
@@ -47,8 +44,7 @@ struct shortest_path {
         assert(0 <= t and t < V);
         edges.emplace_back(s, t, w);
         ++E;
-        if (w > 0 and wmax > 0 and wmax != w)
-            single_positive_weight = false;
+        if (w > 0 and wmax > 0 and wmax != w) single_positive_weight = false;
         wmin = std::min(wmin, w);
         wmax = std::max(wmax, w);
     }
@@ -79,10 +75,8 @@ struct shortest_path {
             int v;
             std::tie(d, v) = pq.top();
             pq.pop();
-            if (t == v)
-                return;
-            if (dist[v] < d)
-                continue;
+            if (t == v) return;
+            if (dist[v] < d) continue;
             for (int e = head[v]; e < head[v + 1]; ++e) {
                 const auto &nx = tos[e];
                 T dnx = d + nx.second;
@@ -108,18 +102,15 @@ struct shortest_path {
             int r = INVALID;
             T dr = INF;
             for (int i = 0; i < V; i++) {
-                if (!fixed[i] and dist[i] < dr)
-                    r = i, dr = dist[i];
+                if (!fixed[i] and dist[i] < dr) r = i, dr = dist[i];
             }
-            if (r == INVALID or r == t)
-                break;
+            if (r == INVALID or r == t) break;
             fixed[r] = true;
             int nxt;
             T dx;
             for (int e = head[r]; e < head[r + 1]; ++e) {
                 std::tie(nxt, dx) = tos[e];
-                if (dist[nxt] > dist[r] + dx)
-                    dist[nxt] = dist[r] + dx, prev[nxt] = r;
+                if (dist[nxt] > dist[r] + dx) dist[nxt] = dist[r] + dx, prev[nxt] = r;
             }
         }
     }
@@ -135,17 +126,14 @@ struct shortest_path {
         for (int l = 0; l < nb_loop; l++) {
             bool upd = false;
             for (int v = 0; v < V; v++) {
-                if (dist[v] == INF)
-                    continue;
+                if (dist[v] == INF) continue;
                 for (int e = head[v]; e < head[v + 1]; ++e) {
                     const auto &nx = tos[e];
                     T dnx = dist[v] + nx.second;
-                    if (dist[nx.first] > dnx)
-                        dist[nx.first] = dnx, prev[nx.first] = v, upd = true;
+                    if (dist[nx.first] > dnx) dist[nx.first] = dnx, prev[nx.first] = v, upd = true;
                 }
             }
-            if (!upd)
-                return true;
+            if (!upd) return true;
         }
         return false;
     }
@@ -198,8 +186,7 @@ struct shortest_path {
         q[qr++] = s;
         while (ql < qr) {
             int v = q[ql++];
-            if (v == t)
-                return;
+            if (v == t) return;
             for (int e = head[v]; e < head[v + 1]; ++e) {
                 const auto &nx = tos[e];
                 T dnx = dist[v] + nx.second;
@@ -230,16 +217,13 @@ struct shortest_path {
         int cur = 0;
         T dcur = 0;
         for (; ninq; ++cur, ++dcur) {
-            if (cur == wmax + 1)
-                cur = 0;
+            if (cur == wmax + 1) cur = 0;
             while (!q[cur].empty()) {
                 int v = q[cur].back().first;
                 T dnow = q[cur].back().second;
                 q[cur].pop_back(), --ninq;
-                if (v == t)
-                    return;
-                if (dist[v] < dnow)
-                    continue;
+                if (v == t) return;
+                if (dist[v] < dnow) continue;
 
                 for (int e = head[v]; e < head[v + 1]; ++e) {
                     const auto &nx = tos[e];
@@ -247,8 +231,7 @@ struct shortest_path {
                     if (dist[nx.first] > dnx) {
                         dist[nx.first] = dnx, prev[nx.first] = v;
                         int nxtcur = cur + int(nx.second);
-                        if (nxtcur >= int(q.size()))
-                            nxtcur -= q.size();
+                        if (nxtcur >= int(q.size())) nxtcur -= q.size();
                         q[nxtcur].emplace_back(nx.first, dnx), ++ninq;
                     }
                 }
@@ -264,8 +247,7 @@ struct shortest_path {
         build_();
         dist.assign(V, INF), prev.assign(V, INVALID);
         dist[s] = 0;
-        std::vector<int> indeg(V, 0);
-        std::vector<int> q(V * 2);
+        std::vector<int> indeg(V, 0), q(V * 2);
         int ql = 0, qr = 0;
         q[qr++] = s;
         while (ql < qr) {
@@ -273,8 +255,7 @@ struct shortest_path {
             for (int e = head[now]; e < head[now + 1]; ++e) {
                 const auto &nx = tos[e];
                 ++indeg[nx.first];
-                if (indeg[nx.first] == 1)
-                    q[qr++] = nx.first;
+                if (indeg[nx.first] == 1) q[qr++] = nx.first;
             }
         }
         ql = qr = 0;
@@ -286,8 +267,7 @@ struct shortest_path {
                 --indeg[nx.first];
                 if (dist[nx.first] > dist[now] + nx.second)
                     dist[nx.first] = dist[now] + nx.second, prev[nx.first] = now;
-                if (indeg[nx.first] == 0)
-                    q[qr++] = nx.first;
+                if (indeg[nx.first] == 0) q[qr++] = nx.first;
             }
         }
         return *std::max_element(indeg.begin(), indeg.end()) == 0;
@@ -298,12 +278,10 @@ struct shortest_path {
     std::vector<int> retrieve_path(int goal) const {
         assert(int(prev.size()) == V);
         assert(0 <= goal and goal < V);
-        if (dist[goal] == INF)
-            return {};
+        if (dist[goal] == INF) return {};
         std::vector<int> ret{goal};
         while (prev[goal] != INVALID) {
-            if ((int)ret.size() >= V)
-                return {}; // reachable negative cycle
+            if ((int)ret.size() >= V) return {}; // reachable negative cycle
             goal = prev[goal];
             ret.push_back(goal);
         }
@@ -335,17 +313,13 @@ struct shortest_path {
     std::vector<std::vector<T>> floyd_warshall() {
         build_();
         std::vector<std::vector<T>> dist2d(V, std::vector<T>(V, INF));
-        for (int i = 0; i < V; ++i)
-            dist2d[i][i] = 0;
-        for (auto [u, v, w] : edges)
-            dist2d[u][v] = std::min(dist2d[u][v], w);
+        for (int i = 0; i < V; ++i) dist2d[i][i] = 0;
+        for (auto [u, v, w] : edges) dist2d[u][v] = std::min(dist2d[u][v], w);
         for (int k = 0; k < V; k++) {
             for (int i = 0; i < V; i++) {
-                if (dist2d[i][k] == INF)
-                    continue;
+                if (dist2d[i][k] == INF) continue;
                 for (int j = 0; j < V; j++) {
-                    if (dist2d[k][j] == INF)
-                        continue;
+                    if (dist2d[k][j] == INF) continue;
                     dist2d[i][j] = std::min(dist2d[i][j], dist2d[i][k] + dist2d[k][j]);
                 }
             }
@@ -419,8 +393,8 @@ bool matroid_intersection_augment(Matroid1 &m1, Matroid2 &m2, std::vector<bool> 
 // Algorithm based on http://dopal.cs.uec.ac.jp/okamotoy/lect/2015/matroid/
 // Complexity: O(Cn^2 + n^3) (C : circuit query, non-weighted)
 template <class Matroid1, class Matroid2, class T = int>
-std::vector<bool>
-MatroidIntersection(Matroid1 matroid1, Matroid2 matroid2, std::vector<T> weights = {}) {
+std::vector<bool> MatroidIntersection(Matroid1 matroid1, Matroid2 matroid2,
+                                      std::vector<T> weights = {}) {
     const int n = matroid1.size();
     assert(matroid2.size() == n);
     assert(weights.empty() or (int) weights.size() == n);
@@ -439,7 +413,8 @@ MatroidIntersection(Matroid1 matroid1, Matroid2 matroid2, std::vector<T> weights
         }
     }
 
-    while (matroid_intersection_augment(matroid1, matroid2, I, weights)) {}
+    while (matroid_intersection_augment(matroid1, matroid2, I, weights)) {
+    }
     return I;
 }
 #endif
@@ -462,7 +437,7 @@ class GraphicMatroid {
     std::vector<Vertex> vprev;
     std::vector<int> depth, root;
 
-public:
+  public:
     GraphicMatroid(int V, const std::vector<std::pair<Vertex, Vertex>> &edges_)
         : M(edges_.size()), V(V), to(V), edges(edges_) {
         for (int e = 0; e < int(edges_.size()); e++) {
@@ -529,12 +504,11 @@ class PartitionMatroid {
     using Element = int;
     int M;
     std::vector<std::vector<Element>> parts;
-    std::vector<int> belong;
-    std::vector<int> R;
+    std::vector<int> belong, R;
     std::vector<int> cnt;
     std::vector<std::vector<Element>> circuits;
 
-public:
+  public:
     // parts: partition of [0, 1, ..., M - 1]
     // R: only R[i] elements from parts[i] can be chosen for each i.
     PartitionMatroid(int M, const std::vector<std::vector<int>> &parts_, const std::vector<int> &R_)

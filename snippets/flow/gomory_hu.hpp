@@ -30,6 +30,8 @@ template <class Cap> struct mf_graph {
     mf_graph() : _n(0) {}
     mf_graph(int n) : _n(n), g(n) {}
 
+    void reset(int n) { *this = mf_graph(n); }
+    int arc(int u, int v, Cap cap) { return add_edge(u, v, cap); }
     int add_edge(int from, int to, Cap cap) {
         assert(0 <= from && from < _n);
         assert(0 <= to && to < _n);
@@ -59,7 +61,9 @@ template <class Cap> struct mf_graph {
     std::vector<edge> edges() {
         int m = int(pos.size());
         std::vector<edge> result;
-        for (int i = 0; i < m; i++) { result.push_back(get_edge(i)); }
+        for (int i = 0; i < m; i++) {
+            result.push_back(get_edge(i));
+        }
         return result;
     }
     void change_edge(int i, Cap new_cap, Cap new_flow) {
@@ -91,22 +95,42 @@ template <class Cap> struct mf_graph {
             }
         }
     }
-    Cap _dfs(int v, int s, Cap up) {
-        if (v == s) return up;
-        Cap res = 0;
-        int level_v = level[v];
-        for (int &i = iter[v]; i < int(g[v].size()); i++) {
-            _edge &e = g[v][i];
-            if (level_v <= level[e.to] || g[e.to][e.rev].cap == 0) continue;
-            Cap d = _dfs(e.to, s, std::min(up - res, g[e.to][e.rev].cap));
-            if (d <= 0) continue;
-            g[v][i].cap += d;
-            g[e.to][e.rev].cap -= d;
-            res += d;
-            if (res == up) return res;
+    // One blocking flow. Traverse admissible edges backwards from t.
+    Cap _dfs(int t, int s, Cap limit) {
+        struct Frame {
+            int v;
+            Cap limit, sent;
+        };
+        std::vector<Frame> stack{{t, limit, 0}};
+        while (true) {
+            auto &cur = stack.back();
+            int v = cur.v;
+            int &i = iter[v];
+            if (v == s) cur.sent = cur.limit;
+            if (cur.sent < cur.limit) {
+                while (i < (int)g[v].size()) {
+                    auto &e = g[v][i];
+                    if (level[e.to] + 1 == level[v] && g[e.to][e.rev].cap > 0) break;
+                    ++i;
+                }
+                if (i < (int)g[v].size()) {
+                    auto &e = g[v][i];
+                    Cap take = std::min(cur.limit - cur.sent, g[e.to][e.rev].cap);
+                    stack.push_back({e.to, take, 0});
+                    continue;
+                }
+                level[v] = _n;
+            }
+            Cap sent = cur.sent;
+            stack.pop_back();
+            if (stack.empty()) return sent;
+            auto &parent = stack.back();
+            auto &e = g[parent.v][iter[parent.v]];
+            e.cap += sent;
+            g[v][e.rev].cap -= sent;
+            parent.sent += sent;
+            if (parent.sent < parent.limit) ++iter[parent.v];
         }
-        level[v] = _n;
-        return res;
     }
 
     Cap flow(int s, int t) { return flow(s, t, std::numeric_limits<Cap>::max()); }
@@ -169,6 +193,9 @@ template <class Cap> struct mf_graph {
     std::vector<std::pair<int, int>> pos;
     std::vector<std::vector<_edge>> g;
 };
+namespace cp {
+template <class Cap = long long> using Dinic = ::mf_graph<Cap>;
+}
 #endif
 
 /*
@@ -199,41 +226,37 @@ SOFTWARE.
 #include <tuple>
 namespace cp {
 struct GomoryHu {
-  using W = long long;
-  int n;
-  std::vector<std::tuple<int, int, W>> edges;
-  explicit GomoryHu(int n) : n(n) {}
-  void add(int u, int v, W w) {
-    if (u != v)
-      edges.emplace_back(u, v, w);
-  }
-  // Minimum edge weight on a tree path equals the pairwise min-cut.
-  std::vector<std::tuple<int, int, W>> work() const {
-    std::vector<int> p(n);
-    std::vector<W> cost(n);
-    for (int u = 1; u < n; u++) {
-      int v = p[u];
-      mf_graph<W> f(n);
-      for (auto [x, y, w] : edges) {
-        f.add_edge(x, y, w);
-        f.add_edge(y, x, w);
-      }
-      cost[u] = f.flow(u, v);
-      auto side = f.min_cut(u);
-      for (int j = 1; j < n; j++)
-        if (j != u && p[j] == v && side[j])
-          p[j] = u;
-      if (side[p[v]]) {
-        p[u] = p[v];
-        p[v] = u;
-        std::swap(cost[u], cost[v]);
-      }
+    using W = long long;
+    int n;
+    std::vector<std::tuple<int, int, W>> edges;
+    explicit GomoryHu(int n) : n(n) {}
+    void add(int u, int v, W w) {
+        if (u != v) edges.emplace_back(u, v, w);
     }
-    std::vector<std::tuple<int, int, W>> t;
-    for (int i = 1; i < n; i++)
-      t.emplace_back(i, p[i], cost[i]);
-    return t;
-  }
+    // Minimum edge weight on a tree path equals the pairwise min-cut.
+    std::vector<std::tuple<int, int, W>> work() const {
+        std::vector<int> p(n);
+        std::vector<W> cost(n);
+        for (int u = 1; u < n; u++) {
+            int v = p[u];
+            mf_graph<W> f(n);
+            for (auto [x, y, w] : edges) {
+                f.add_edge(x, y, w);
+                f.add_edge(y, x, w);
+            }
+            cost[u] = f.flow(u, v);
+            auto side = f.min_cut(u);
+            for (int j = 1; j < n; j++) if (j != u && p[j] == v && side[j]) p[j] = u;
+            if (side[p[v]]) {
+                p[u] = p[v];
+                p[v] = u;
+                std::swap(cost[u], cost[v]);
+            }
+        }
+        std::vector<std::tuple<int, int, W>> t;
+        for (int i = 1; i < n; i++) t.emplace_back(i, p[i], cost[i]);
+        return t;
+    }
 };
 } // namespace cp
 #endif

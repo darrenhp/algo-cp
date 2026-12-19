@@ -155,8 +155,7 @@ MinimumSteinerTreeDense(int n, const std::vector<std::tuple<int, int, T>> &edges
     std::sort(sorted_edges.begin(), sorted_edges.end(),
               [&](const auto &l, const auto &r) { return std::get<2>(l) < std::get<2>(r); });
 
-    std::vector<int> is_edge_used(sorted_edges.size(), -1);
-    std::vector<int> is_banned(n, -1);
+    std::vector<int> is_edge_used(sorted_edges.size(), -1), is_banned(n, -1);
 
     T best_cost = T{};
     int best_ban_set = -1;
@@ -210,9 +209,9 @@ MinimumSteinerTreeDense(int n, const std::vector<std::tuple<int, int, T>> &edges
 }
 
 template <class T>
-std::pair<T, std::vector<int>>
-MinimumSteinerTree(int n, const std::vector<std::tuple<int, int, T>> &edges,
-                   const std::vector<int> &terminals) {
+std::pair<T, std::vector<int>> MinimumSteinerTree(int n,
+                                                  const std::vector<std::tuple<int, int, T>> &edges,
+                                                  const std::vector<int> &terminals) {
     const int m = edges.size(), k = terminals.size();
     auto use_dp = [&]() -> bool {
         if (n - k > 30) return true;

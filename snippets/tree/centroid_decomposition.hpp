@@ -1,26 +1,29 @@
 #ifndef CPG_TREE_CENTROID_DECOMPOSITION_HPP
 #define CPG_TREE_CENTROID_DECOMPOSITION_HPP
 // hitonanode/cplib-cpp/tree/centroid_decomposition.hpp
+#include <algorithm>
 #include <cassert>
+#include <iostream>
 #include <utility>
 #include <vector>
 
 // Centroid Decomposition
 // Verification: https://yukicoder.me/problems/no/2892
-// find_current_centroids(int r, int conn_size): Enumerate centroid(s) of the subtree which `r` belongs to.
+// find_current_centroids(int r, int conn_size): Enumerate centroid(s) of the subtree which `r`
+// belongs to.
 struct CentroidDecomposition {
     int V;
     std::vector<std::vector<int>> to;
 
-private:
-    std::vector<int> is_alive;
-    std::vector<int> subtree_size;
+  private:
+    std::vector<int> is_alive, subtree_size, par, order;
 
-    template <class F> void decompose(int r, int conn_size, F callback) {
+    template <class F> void decompose(int r, int conn_size, F &callback, int prev) {
 
         const int c = find_current_centroids(r, conn_size).first;
         is_alive.at(c) = 0;
 
+        parent[c] = prev;
         callback(c);
 
         for (int nxt : to.at(c)) {
@@ -28,12 +31,27 @@ private:
             int next_size = subtree_size.at(nxt);
             if (subtree_size.at(nxt) > subtree_size.at(c))
                 next_size = subtree_size.at(r) - subtree_size.at(c);
-            decompose(nxt, next_size, callback);
+            decompose(nxt, next_size, callback, c);
         }
     }
 
-public:
-    CentroidDecomposition(int v = 0) : V(v), to(v), is_alive(v, 1), subtree_size(v) {}
+  public:
+    std::vector<int> parent;
+    bool alive(int u) const { return is_alive[u]; }
+    void read_tree(std::istream &in = std::cin, int base = 1) {
+        for (int i = 1; i < V; ++i) {
+            int u, v;
+            if (!(in >> u >> v)) return;
+            add(u - base, v - base);
+        }
+    }
+    void add(int u, int v) { add_edge(u, v); }
+    void reset(int n) { *this = CentroidDecomposition(n); }
+    const std::vector<int> &work(int root = 0) {
+        run(root, [](int) {});
+        return parent;
+    }
+    CentroidDecomposition(int v = 0) : V(v), to(v), is_alive(v, 1), subtree_size(v), par(v) {}
 
     CentroidDecomposition(int v, const std::vector<std::pair<int, int>> &tree_edges)
         : CentroidDecomposition(v) {
@@ -53,39 +71,42 @@ public:
 
         int c1 = -1, c2 = -1;
 
-        auto rec_search = [&](auto &&self, int now, int prv) -> void {
-            bool is_centroid = true;
-            subtree_size.at(now) = 1;
-            for (int nxt : to.at(now)) {
-                if (nxt == prv or !is_alive.at(nxt)) continue;
-                self(self, nxt, now);
-                subtree_size.at(now) += subtree_size.at(nxt);
-                if (subtree_size.at(nxt) > thres) is_centroid = false;
+        order.assign(1, r);
+        par[r] = -1;
+        for (int i = 0; i < (int)order.size(); ++i) {
+            int u = order[i];
+            subtree_size[u] = 1;
+            for (int v : to[u]) if (v != par[u] && alive(v)) {
+                par[v] = u;
+                order.push_back(v);
             }
-            if (conn_size - subtree_size.at(now) > thres) is_centroid = false;
-
-            if (is_centroid) (c1 < 0 ? c1 : c2) = now;
-        };
-        rec_search(rec_search, r, -1);
-
+        }
+        assert((int)order.size() == conn_size);
+        for (auto it = order.rbegin(); it != order.rend(); ++it) {
+            int u = *it;
+            bool ok = conn_size - subtree_size[u] <= thres;
+            for (int v : to[u]) if (v != par[u] && alive(v) && subtree_size[v] > thres) ok = false;
+            if (ok) (c1 < 0 ? c1 : c2) = u;
+            if (par[u] != -1) subtree_size[par[u]] += subtree_size[u];
+        }
         return {c1, c2};
     }
 
-    template <class F> void run(int r, F callback) {
-        int conn_size = 0;
-
-        auto rec = [&](auto &&self, int now, int prv) -> void {
-            ++conn_size;
-            is_alive.at(now) = 1;
-
-            for (int nxt : to.at(now)) {
-                if (nxt == prv) continue;
-                self(self, nxt, now);
+    // Only the centroid recursion remains, with logarithmic depth.
+    template <class F> void run(int r, F &&callback) {
+        assert(0 <= r && r < V);
+        std::fill(is_alive.begin(), is_alive.end(), 1);
+        parent.assign(V, -1);
+        order.assign(1, r);
+        par[r] = -1;
+        for (int i = 0; i < (int)order.size(); ++i) {
+            int u = order[i];
+            for (int v : to[u]) if (v != par[u]) {
+                par[v] = u;
+                order.push_back(v);
             }
-        };
-        rec(rec, r, -1);
-
-        decompose(r, conn_size, callback);
+        }
+        decompose(r, (int)order.size(), callback, -1);
     }
 
     std::vector<int> centroid_decomposition(int r) {
@@ -94,6 +115,9 @@ public:
         return res;
     }
 };
+namespace cp {
+using Centroid = ::CentroidDecomposition;
+}
 #endif
 
 /*

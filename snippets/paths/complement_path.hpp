@@ -80,8 +80,7 @@ template <typename T> struct ComplementShortestPath : AdjGraph<T> {
     }
 
     T query(int s, int t) const {
-        if (s == t)
-            return 0;
+        if (s == t) return 0;
         if (!dists[s].empty()) {
             return dists[s][t];
         } else if (!dists[t].empty()) {

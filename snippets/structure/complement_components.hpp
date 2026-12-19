@@ -14,8 +14,7 @@ struct ComplementComponents {
     }
     std::vector<std::vector<int>> work() const {
         std::list<int> unseen;
-        for (int i = 0; i < n; i++)
-            unseen.push_back(i);
+        for (int i = 0; i < n; i++) unseen.push_back(i);
         std::vector<int> mark(n, -1);
         std::vector<std::vector<int>> res;
         while (!unseen.empty()) {
@@ -24,8 +23,7 @@ struct ComplementComponents {
             auto &q = res.back();
             for (int i = 0; i < (int)q.size(); i++) {
                 int u = q[i];
-                for (int v : g[u])
-                    mark[v] = u;
+                for (int v : g[u]) mark[v] = u;
                 for (auto it = unseen.begin(); it != unseen.end();) {
                     if (mark[*it] == u)
                         ++it;

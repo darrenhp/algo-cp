@@ -1,8 +1,8 @@
 #ifndef CPG_GRAPH_EULERIAN_TRAIL_HPP
 #define CPG_GRAPH_EULERIAN_TRAIL_HPP
 // hitonanode/cplib-cpp/graph/eulerian_trail.hpp
-#include <cassert>
 #include <algorithm>
+#include <cassert>
 #include <utility>
 #include <vector>
 

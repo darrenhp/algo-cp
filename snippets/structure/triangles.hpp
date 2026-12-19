@@ -19,18 +19,14 @@ struct Triangles {
     template <class F> void work(F emit) const {
         std::vector<std::vector<int>> out(n);
         for (auto [u, v] : edges) {
-            if (std::tie(deg[u], u) > std::tie(deg[v], v))
-                std::swap(u, v);
+            if (std::tie(deg[u], u) > std::tie(deg[v], v)) std::swap(u, v);
             out[u].push_back(v);
         }
         std::vector<int> mark(n, -1);
         for (int u = 0; u < n; u++) {
+            for (int v : out[u]) mark[v] = u;
             for (int v : out[u])
-                mark[v] = u;
-            for (int v : out[u])
-                for (int w : out[v])
-                    if (mark[w] == u)
-                        emit(u, v, w);
+                for (int w : out[v]) if (mark[w] == u) emit(u, v, w);
         }
     }
 };

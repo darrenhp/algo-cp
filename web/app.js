@@ -309,12 +309,44 @@ function guide() {
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
 }
-function codePanel(x, source) {
+function verification(x) {
+  const s = x.solution;
+  if (!s) return "";
+  const stat = (label, v) =>
+    `<div><strong>${label}</strong>　${v.ms} ms · ${v.mib} MiB</div>`;
+  return `<h2>实战验证</h2>
+    <div class="note checks"><a target="_blank" rel="noopener" href="${s.url}">${esc(s.title)} ↗</a>
+    <p>${s.tip}</p>
+    <button data-mode="solution" data-reveal>查看实战题解 →</button>
+    <p>接口检查通过 · ${s.trials} 组小图对拍 · ${s.n / 10000} 万点压力测试</p>
+    ${stat("长链", s.chain)}${stat(x.id === "maxflow" ? "双层并行路径" : "星形", s.star)}
+    <details><summary>测试环境与范围</summary>
+    <p>${esc(s.machine)} · C++20 -O2</p>
+    <p>单次本地运行，耗时含进程启动和输入输出，内存为峰值 RSS。只验证所示题解与输入形状，未提交在线评测。</p>
+    <a href="https://github.com/darrenhp/cp_graph/blob/main/tools/cases.py" target="_blank" rel="noopener">查看数据生成与判定方法 ↗</a></details></div>`;
+}
+function codePanel(x, mode) {
+  const solution = mode === "solution";
+  const options = [
+    ["sample", "模板示例"],
+    ["source", fileName(x)],
+  ];
+  if (x.solution) options.push(["solution", "实战题解"]);
+  const text = solution
+    ? x.solution.body
+    : mode === "source"
+      ? x.code
+      : x.example;
   $("#snippet").innerHTML =
-    `<div class="tabs"><button data-mode="sample" class="${source ? "" : "active"}">模板示例</button><button data-mode="source" class="${source ? "active" : ""}">${fileName(x)}</button></div>
-  <pre tabindex="0">${highlight(source ? x.code : x.example)}</pre>
+    `<div class="tabs">${options.map(([key, name]) => `<button data-mode="${key}" class="${mode === key ? "active" : ""}">${name}</button>`).join("")}</div>
+    <pre tabindex="0">${highlight(text)}</pre>
+    ${
+      solution
+        ? `<div class="actions"><button class="primary" data-solution="${x.id}">${icon("copy", 16)}复制完整题解</button><a href="${x.solution.url}" target="_blank" rel="noopener">${esc(x.solution.title)} ↗</a></div><small>仅展示调用代码，复制时自动在开头加入完整模板。</small>`
+        : `
   <div class="actions"><button class="primary" data-copy="${x.id}">${icon("copy", 16)}复制完整模板</button><button data-run="${x.id}">复制可运行示例</button><button data-example="${x.id}">复制示例</button><button data-download="${x.id}">下载</button></div>
-  <small>可运行示例包含全部依赖及 main，使用 C++20。断言通过时无输出。</small>`;
+  <small>可运行示例包含全部依赖及 main，使用 C++20。断言通过时无输出。</small>`
+    }`;
 }
 function mastery(x) {
   return `<button data-master aria-pressed="${done.has(x.id)}">${done.has(x.id) ? "✓ 已掌握" : "标记为已掌握"}</button>`;
@@ -340,11 +372,12 @@ function show(x) {
   <h2>思路与推导</h2><p>${x.idea}</p>
   <h2>适用条件与边界</h2><p>${x.note}</p>
   <h2>建模与实现</h2><p>${x.tip}</p>
+  ${verification(x)}
   <hr><h2 id="practice">相关练习与拓展</h2><div class="exercises">${exercises(x, true)}</div>
   <div class="origin">${x.name} · ${origin}</div>
   <div class="row more">${link(section[index - 1], "←")}${link(section[index + 1], "下一篇 ·")}</div></article>
   <section class="panel" id="snippet"></section>`;
-  codePanel(x, tab === "templates");
+  codePanel(x, tab === "templates" ? "source" : "sample");
   document.title = x.title + " · CP Graph";
   const toc = $(".toc"),
     active = $(".toc .active");
@@ -443,7 +476,8 @@ document.addEventListener("click", (e) => {
     location.hash = "library";
   }
   if (d.mode && current) {
-    codePanel(current, d.mode === "source");
+    codePanel(current, d.mode);
+    if ("reveal" in d) $("#snippet").scrollIntoView({ block: "nearest" });
     return;
   }
   if ("master" in d && current) {
@@ -455,7 +489,7 @@ document.addEventListener("click", (e) => {
   }
   if (d.scroll) {
     const target = $("#" + d.scroll);
-    if (d.scroll === "snippet") codePanel(current, false);
+    if (d.scroll === "snippet") codePanel(current, "sample");
     target.scrollIntoView({ block: "nearest" });
     return;
   }
@@ -479,8 +513,9 @@ document.addEventListener("click", (e) => {
     }
   }
   const x = catalog.find(
-    (x) => x.id === (d.example || d.copy || d.download || d.run),
+    (x) => x.id === (d.example || d.copy || d.download || d.run || d.solution),
   );
+  if (d.solution) return copy(x.code + "\n" + x.solution.body);
   if (d.run)
     return copy(
       x.code +

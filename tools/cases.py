@@ -1,0 +1,159 @@
+"""Independent small-instance oracles for the nine complete programs."""
+
+import itertools
+import random
+
+
+def lines(rows):
+    return "".join(" ".join(map(str, row)) + "\n" for row in rows)
+
+
+def path(edges, u, v):
+    queue = [[u]]
+    for p in queue:
+        if p[-1] == v:
+            return p
+        for a, b in edges:
+            if b == p[-1]:
+                a, b = b, a
+            if a == p[-1] and b not in p:
+                queue.append(p + [b])
+    return []
+
+
+def small(key, seed):
+    r = random.Random(seed)
+    n = r.randint(2, 7)
+    vertices = range(n)
+    edges = [(r.randrange(v), v) for v in range(1, n)]
+    tree = lines((u + 1, v + 1) for u, v in edges)
+    if key in ("graph", "strongly_connected_components"):
+        arcs = edges + [(r.randrange(n), r.randrange(n)) for _ in range(seed % 16)]
+        arcs = [(u, v, r.randint(1, 25)) for u, v in arcs]
+        d = [[0 if i == j else 10**6 for j in vertices] for i in vertices]
+        for u, v, w in arcs:
+            d[u][v] = min(d[u][v], w)
+        for k, i, j in itertools.product(vertices, repeat=3):
+            d[i][j] = min(d[i][j], d[i][k] + d[k][j])
+        header = f"{n} {len(arcs)}\n"
+        if key == "graph":
+            return header + lines((u + 1, v + 1, w) for u, v, w in arcs), d[0]
+        # Canonical representative for each equivalence class.
+        ids = [
+            min(j for j in vertices if d[i][j] < 10**6 and d[j][i] < 10**6)
+            for i in vertices
+        ]
+        return header + lines((u + 1, v + 1) for u, v, w in arcs), ids
+    if key in ("maxflow", "mincostflow_nonegativeloop"):
+        arcs = [(r.randrange(n), r.randrange(n)) for _ in range(5)]
+        arcs += [(0, n - 1), (0, n - 1)]
+        arcs = [(u, v, r.randint(1, 2), r.randint(1, 9)) for u, v in arcs]
+        if key == "maxflow":
+
+            def cut(mask):
+                return sum(
+                    c for u, v, c, w in arcs if (mask >> u) & 1 and not (mask >> v) & 1
+                )
+
+            best = min(cut(mask) for mask in range(1, 1 << (n - 1), 2))
+            return f"{n} 7\n" + lines((u + 1, v + 1, c) for u, v, c, w in arcs), [best]
+        demand = seed % 5 + 1
+        best = 10**6
+        for flows in itertools.product(*(range(c + 1) for u, v, c, w in arcs)):
+            balance = [0] * n
+            cost = 0
+            for (u, v, c, w), f in zip(arcs, flows):
+                balance[u] -= f
+                balance[v] += f
+                cost += f * w
+            if balance == [-demand] + [0] * (n - 2) + [demand]:
+                best = min(best, cost)
+        return f"{n} 7 {demand}\n" + lines(
+            (u + 1, v + 1, c, w) for u, v, c, w in arcs
+        ), [best if best < 10**6 else -1]
+    if key == "reroot":
+        return f"{n}\n" + tree, [
+            sum(len(path(edges, u, v)) - 1 for v in vertices) for u in vertices
+        ]
+    if key == "centroid_decomposition":
+        k = r.randrange(1, n)
+        count = sum(
+            len(path(edges, u, v)) == k + 1
+            for u, v in itertools.combinations(vertices, 2)
+        )
+        return f"{n} {k}\n" + tree, [count]
+    weights = [r.randrange(1, 20) for _ in vertices]
+    data = f"{n} 24\n"
+    if key != "nearest_marked":
+        data += lines([weights])
+    data += lines(edges) if key == "link_cut" else tree
+    red, ans, ops = {0}, [], []
+    for i in range(24):
+        u, v, x = r.randrange(n), r.randrange(n), r.randrange(1, 20)
+        if key == "link_cut" and i % 4 == 0:
+            a, b = edges.pop(r.randrange(len(edges)))
+            u, v = r.choice(
+                [(s, t) for s in vertices for t in vertices if not path(edges, s, t)]
+            )
+            edges.append((u, v))
+            ops.append((0, a, b, u, v))
+        elif i % 2 == 0:
+            if key == "nearest_marked":
+                red.add(u)
+                ops.append((1, u + 1))
+            elif key == "hld":
+                weights[u] = x
+                ops.append((1, u + 1, x))
+            else:
+                weights[u] += x
+                ops.append((1, u, x))
+        elif key == "nearest_marked":
+            ans.append(min(len(path(edges, u, w)) - 1 for w in red))
+            ops.append((2, u + 1))
+        else:
+            if key == "hld":
+                v = 0
+                ops.append((2, u + 1))
+            else:
+                ops.append((2, u, v))
+            ans.append(sum(weights[w] for w in path(edges, u, v)))
+    return data + lines(ops), ans
+
+
+def large(key, star, n):
+    def edges():
+        return ((1 if star else i, i + 1) for i in range(1, n))
+
+    d = 1 if star else n - 1
+    if key == "graph":
+        return f"{n} {n - 1}\n" + lines((u, v, 1) for u, v in edges()), [0] + [1] * (
+            n - 1
+        ) if star else list(range(n))
+    if key == "maxflow":
+        if star:
+            return f"{n} {2 * (n - 2)}\n" + lines(
+                e for i in range(2, n) for e in [(1, i, 1), (i, n, 1)]
+            ), [n - 2]
+        return f"{n} {n - 1}\n" + lines((u, v, 1) for u, v in edges()), [1]
+    if key == "mincostflow_nonegativeloop":
+        return f"{n} {n - 1} 1\n" + lines((u, v, 1, 1) for u, v in edges()), [d]
+    tree = lines(edges())
+    if key == "strongly_connected_components":
+        return f"{n} {n - 1}\n" + tree, list(range(n))
+    if key == "centroid_decomposition":
+        return f"{n} 2\n" + tree, [(n - 1) * (n - 2) // 2 if star else n - 2]
+    if key == "reroot":
+        ans = (
+            [n - 1] + [2 * n - 3] * (n - 1)
+            if star
+            else [i * (i + 1) // 2 + (n - i) * (n - i - 1) // 2 for i in range(n)]
+        )
+        return f"{n}\n" + tree, ans
+    if key == "nearest_marked":
+        return f"{n} 3\n" + tree + f"2 {n}\n1 {n}\n2 {n}\n", [d, 0]
+    data = f"{n} 3\n" + lines([[1] * n])
+    if key == "hld":
+        return data + tree + f"2 {n}\n1 1 3\n2 {n}\n", [d + 1, d + 3]
+    return data + lines(
+        (u - 1, v - 1) for u, v in edges()
+    ) + f"2 0 {n - 1}\n1 0 2\n2 0 {n - 1}\n", [d + 1, d + 3]

@@ -21,27 +21,22 @@ struct DirectedGraphSCC {
     int V; // # of Vertices
     std::vector<std::vector<int>> to, from;
     std::vector<int> used; // Only true/false
-    std::vector<int> vs;
-    std::vector<int> cmp;
+    std::vector<int> vs, cmp;
     int scc_num = -1;
 
     DirectedGraphSCC(int V = 0) : V(V), to(V), from(V), cmp(V) {}
 
-    void _dfs(int v) {
-        used[v] = true;
-        for (auto t : to[v])
-            if (!used[t]) _dfs(t);
-        vs.push_back(v);
+    void arc(int u, int v) { add_edge(u, v); }
+    int work() { return FindStronglyConnectedComponents(); }
+    bool same(int u, int v) const {
+        assert(scc_num >= 0);
+        return cmp[u] == cmp[v];
     }
-    void _rdfs(int v, int k) {
-        used[v] = true;
-        cmp[v] = k;
-        for (auto t : from[v])
-            if (!used[t]) _rdfs(t, k);
-    }
+    void reset(int n) { *this = DirectedGraphSCC(n); }
 
     void add_edge(int from_, int to_) {
         assert(from_ >= 0 and from_ < V and to_ >= 0 and to_ < V);
+        scc_num = -1;
         to[from_].push_back(to_);
         from[to_].push_back(from_);
     }
@@ -49,51 +44,71 @@ struct DirectedGraphSCC {
     // Detect strongly connected components and return # of them.
     // Also, assign each vertex `v` the scc id `cmp[v]` (0-indexed)
     int FindStronglyConnectedComponents() {
+        // Keep a cursor for every vertex, as a recursive DFS would.
         used.assign(V, false);
         vs.clear();
-        for (int v = 0; v < V; v++)
-            if (!used[v]) _dfs(v);
-        used.assign(V, false);
+        std::vector<int> next(V), stack;
+        for (int u = 0; u < V; u++) if (!used[u]) {
+            stack.push_back(u);
+            used[u] = true;
+            while (!stack.empty()) {
+                int v = stack.back();
+                if (next[v] == (int)to[v].size()) {
+                    vs.push_back(v);
+                    stack.pop_back();
+                } else {
+                    int w = to[v][next[v]++];
+                    if (!used[w]) {
+                        used[w] = true;
+                        stack.push_back(w);
+                    }
+                }
+            }
+        }
+        cmp.assign(V, -1);
         scc_num = 0;
-        for (int i = (int)vs.size() - 1; i >= 0; i--)
-            if (!used[vs[i]]) _rdfs(vs[i], scc_num++);
+        for (auto it = vs.rbegin(); it != vs.rend(); ++it) if (cmp[*it] == -1) {
+            cmp[*it] = scc_num;
+            stack.push_back(*it);
+            while (!stack.empty()) {
+                int v = stack.back();
+                stack.pop_back();
+                for (int w : from[v]) if (cmp[w] == -1) {
+                    cmp[w] = scc_num;
+                    stack.push_back(w);
+                }
+            }
+            ++scc_num;
+        }
         return scc_num;
     }
 
-    // Find and output the vertices that form a closed cycle.
-    // output: {v_1, ..., v_C}, where C is the length of cycle,
-    //         {} if there's NO cycle (graph is DAG)
-    int _c, _init;
-    std::vector<int> _ret_cycle;
-    bool _dfs_detectcycle(int now, bool b0) {
-        if (now == _init and b0) return true;
-        for (auto nxt : to[now])
-            if (cmp[nxt] == _c and !used[nxt]) {
-                _ret_cycle.emplace_back(nxt), used[nxt] = 1;
-                if (_dfs_detectcycle(nxt, true)) return true;
-                _ret_cycle.pop_back();
-            }
-        return false;
-    }
+    // An internal arc u->v and any return path v->u form a cycle.
     std::vector<int> DetectCycle() {
-        int ns = FindStronglyConnectedComponents();
-        for (int v = 0; v < V; v++) {
-            if (std::find(to[v].begin(), to[v].end(), v) != to[v].end()) return {v};
-        }
-        if (ns == V) return {};
-        std::vector<int> cnt(ns);
-        for (auto x : cmp) cnt[x]++;
-        _c = std::find_if(cnt.begin(), cnt.end(), [](int x) { return x > 1; }) - cnt.begin();
-        _init = std::find(cmp.begin(), cmp.end(), _c) - cmp.begin();
-        used.assign(V, false);
-        _ret_cycle.clear();
-        _dfs_detectcycle(_init, false);
-        return _ret_cycle;
+        work();
+        for (int u = 0; u < V; ++u)
+            for (int v : to[u]) if (same(u, v)) {
+                if (u == v) return {u};
+                std::vector<int> p(V, -1), q{v};
+                p[v] = v;
+                for (int i = 0; i < (int)q.size() && p[u] < 0; i++) {
+                    for (int w : to[q[i]]) if (same(u, w) && p[w] < 0) {
+                        p[w] = q[i];
+                        q.push_back(w);
+                    }
+                }
+                std::vector<int> cycle{u};
+                while (cycle.back() != v) cycle.push_back(p[cycle.back()]);
+                std::reverse(cycle.begin(), cycle.end());
+                return cycle;
+            }
+        return {};
     }
 
     // After calling `FindStronglyConnectedComponents()`, generate a new graph by uniting all
     // vertices belonging to the same component(The resultant graph is DAG).
     DirectedGraphSCC GenerateTopologicalGraph() {
+        if (scc_num < 0) work();
         DirectedGraphSCC newgraph(scc_num);
         for (int s = 0; s < V; s++)
             for (auto t : to[s]) {
@@ -109,6 +124,7 @@ struct DirectedGraphSCC {
 // - Vertices [0, nb_sat_vars) means `Ai`
 // - vertices [nb_sat_vars, 2 * nb_sat_vars) means `not Ai`
 struct SATSolver : DirectedGraphSCC {
+    void reset(int variables) { *this = SATSolver(variables); }
     int nb_sat_vars;
     std::vector<int> solution;
     SATSolver(int nb_variables = 0)
@@ -132,8 +148,11 @@ struct SATSolver : DirectedGraphSCC {
         return true;
     }
 };
+namespace cp {
+using SCC = ::DirectedGraphSCC;
+using TwoSat = ::SATSolver;
+} // namespace cp
 #endif
-
 
 // edges[i] = (s, t) means that the edge (s, t) is added at i-th tick.
 // Return the earliest tick when the edge (s, t) is included in a cycle.

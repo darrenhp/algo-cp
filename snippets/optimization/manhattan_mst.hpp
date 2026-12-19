@@ -1,19 +1,17 @@
 #ifndef CPG_GRAPH_MANHATTAN_MST_HPP
 #define CPG_GRAPH_MANHATTAN_MST_HPP
 // hitonanode/cplib-cpp/graph/manhattan_mst.hpp
-#include <cassert>
 #include <algorithm>
+#include <cassert>
 #include <map>
 #include <numeric>
 #include <tuple>
 #include <vector>
 
 // CUT begin
-// Manhattan MST: 二次元平面上の頂点たちのマンハッタン距離による minimum spanning tree の O(N) 本の候補辺を列挙
-// Complexity: O(N log N)
-// output: [(weight_uv, u, v), ...]
-// Verified: https://judge.yosupo.jp/problem/manhattanmst, https://www.codechef.com/problems/HKRMAN
-// Reference:
+// Manhattan MST: 二次元平面上の頂点たちのマンハッタン距離による minimum spanning tree の O(N)
+// 本の候補辺を列挙 Complexity: O(N log N) output: [(weight_uv, u, v), ...] Verified:
+// https://judge.yosupo.jp/problem/manhattanmst, https://www.codechef.com/problems/HKRMAN Reference:
 // [1] H. Zhou, N. Shenoy, W. Nicholls,
 //     "Efficient minimum spanning tree construction without Delaunay triangulation,"
 //     Information Processing Letters, 81(5), 271-276, 2002.

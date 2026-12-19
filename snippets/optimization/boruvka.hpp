@@ -16,18 +16,15 @@ struct UnionFind {
 
     bool unite(int x, int y) {
         x = find(x), y = find(y);
-        if (x == y)
-            return false;
-        if (data[x] > data[y])
-            std::swap(x, y);
+        if (x == y) return false;
+        if (data[x] > data[y]) std::swap(x, y);
         data[x] += data[y];
         data[y] = x;
         return true;
     }
 
     int find(int k) {
-        if (data[k] < 0)
-            return (k);
+        if (data[k] < 0) return (k);
         return data[k] = find(data[k]);
     }
 
@@ -86,8 +83,7 @@ template <typename T> struct Boruvka {
                     con = true;
                 }
             }
-            if (!con)
-                return INF;
+            if (!con) return INF;
         }
         return ret;
     }

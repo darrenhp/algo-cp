@@ -39,6 +39,8 @@ struct MinCostFlow {
         static_assert(std::numeric_limits<Cap>::max() > 0, "max() must be greater than 0");
     }
 
+    void reset(int n) { *this = MinCostFlow(n); }
+    int arc(int u, int v, Cap cap, Cost cost) { return add_edge(u, v, cap, cost); }
     int add_edge(int from, int to, Cap cap, Cost cost) {
         assert(0 <= from && from < _n);
         assert(0 <= to && to < _n);
@@ -139,20 +141,16 @@ struct MinCostFlow {
                 std::vector<int> st;
                 st.reserve(_n);
                 for (int i = 0; i < _n; i++) {
-                    if (!deg_in[i])
-                        st.push_back(i);
+                    if (!deg_in[i]) st.push_back(i);
                 }
                 for (int n = 0; n < _n; n++) {
-                    if (int(st.size()) == n)
-                        return false; // Not DAG
+                    if (int(st.size()) == n) return false; // Not DAG
                     int now = st[n];
                     for (int i = g.start[now]; i < g.start[now + 1]; i++) {
                         const auto &e = g.elist[i];
-                        if (!e.cap)
-                            continue;
+                        if (!e.cap) continue;
                         deg_in[e.to]--;
-                        if (deg_in[e.to] == 0)
-                            st.push_back(e.to);
+                        if (deg_in[e.to] == 0) st.push_back(e.to);
                         if (dual_dist[e.to].first >= dual_dist[now].first + e.cost)
                             dual_dist[e.to].first = dual_dist[now].first + e.cost;
                     }
@@ -162,15 +160,13 @@ struct MinCostFlow {
             if (!check_dag) {
                 // Retain the fast DAG path. Otherwise initialize from a virtual
                 // source with zero-cost arcs to all vertices.
-                for (auto &d : dual_dist)
-                    d.first = 0;
+                for (auto &d : dual_dist) d.first = 0;
                 for (int pass = 0; pass < _n; ++pass) {
                     bool changed = false;
                     for (int u = 0; u < _n; ++u) {
                         for (int i = g.start[u]; i < g.start[u + 1]; ++i) {
                             const auto &e = g.elist[i];
-                            if (!e.cap)
-                                continue;
+                            if (!e.cap) continue;
                             Cost cand = dual_dist[u].first + e.cost;
                             if (cand < dual_dist[e.to].first) {
                                 dual_dist[e.to].first = cand;
@@ -178,15 +174,12 @@ struct MinCostFlow {
                             }
                         }
                     }
-                    if (!changed)
-                        break;
-                    if (pass == _n - 1)
-                        throw std::domain_error("negative cost cycle");
+                    if (!changed) break;
+                    if (pass == _n - 1) throw std::domain_error("negative cost cycle");
                 }
             }
             auto dt = dual_dist[t].first;
-            for (int v = 0; v < _n; v++)
-                dual_dist[v].first -= dt;
+            for (int v = 0; v < _n; v++) dual_dist[v].first -= dt;
         }
         std::vector<int> prev_e(_n);
         std::vector<bool> vis(_n);
@@ -225,19 +218,16 @@ struct MinCostFlow {
                     que.pop_back();
                     heap_r--;
                 }
-                if (vis[v])
-                    continue;
+                if (vis[v]) continue;
                 vis[v] = true;
-                if (v == t)
-                    break;
+                if (v == t) break;
                 // dist[v] = shortest(s, v) + dual[s] - dual[v]
                 // dist[v] >= 0 (all reduced cost are positive)
                 // dist[v] <= (n-1)C
                 Cost dual_v = dual_dist[v].first, dist_v = dual_dist[v].second;
                 for (int i = g.start[v]; i < g.start[v + 1]; i++) {
                     auto e = g.elist[i];
-                    if (!e.cap)
-                        continue;
+                    if (!e.cap) continue;
                     // |-dual[e.to] + dual[v]| <= (n-1)C
                     // cost <= C - -(n-1)C + 0 = nC
                     Cost cost = e.cost - dual_dist[e.to].first + dual_v;
@@ -253,13 +243,10 @@ struct MinCostFlow {
                     }
                 }
             }
-            if (!vis[t]) {
-                return false;
-            }
+            if (!vis[t]) return false;
 
             for (int v = 0; v < _n; v++) {
-                if (!vis[v])
-                    continue;
+                if (!vis[v]) continue;
                 // dual[v] = dual[v] - dist[t] + dist[v]
                 //         = dual[v] - (shortest(s, t) + dual[s] - dual[t]) +
                 //         (shortest(s, v) + dual[s] - dual[v]) = - shortest(s,
@@ -274,8 +261,7 @@ struct MinCostFlow {
         bool first_aug = true;
         std::vector<std::pair<Cap, Cost>> result = {{Cap(0), Cost(0)}};
         while (flow < flow_limit) {
-            if (!dual_ref())
-                break;
+            if (!dual_ref()) break;
             Cap c = flow_limit - flow;
             for (int v = t; v != s; v = g.elist[prev_e[v]].to) {
                 c = std::min(c, g.elist[g.elist[prev_e[v]].rev].cap);
@@ -298,6 +284,9 @@ struct MinCostFlow {
         return result;
     }
 };
+namespace cp {
+template <class Cap = long long, class Cost = long long> using CostFlow = ::MinCostFlow<Cap, Cost>;
+}
 #endif
 
 /*

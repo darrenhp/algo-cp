@@ -10,8 +10,7 @@ struct RollbackDSU {
     int components;
     explicit RollbackDSU(int n) : p(n, -1), components(n) {}
     int root(int u) const {
-        while (p[u] >= 0)
-            u = p[u];
+        while (p[u] >= 0) u = p[u];
         return u;
     }
     bool same(int u, int v) const { return root(u) == root(v); }
@@ -20,10 +19,8 @@ struct RollbackDSU {
     bool unite(int u, int v) {
         u = root(u);
         v = root(v);
-        if (u == v)
-            return false;
-        if (p[u] > p[v])
-            std::swap(u, v);
+        if (u == v) return false;
+        if (p[u] > p[v]) std::swap(u, v);
         log.emplace_back(v, p[v]);
         p[u] += p[v];
         p[v] = u;
@@ -44,25 +41,21 @@ struct OfflineConnectivity {
     int n, q, h = 1;
     std::vector<std::vector<std::pair<int, int>>> seg;
     OfflineConnectivity(int n, int q) : n(n), q(q) {
-        while (h < q)
-            h *= 2;
+        while (h < q) h *= 2;
         seg.resize(2 * h);
     }
     void add(int l, int r, int u, int v) {
         assert(0 <= l && l <= r && r <= q);
         for (l += h, r += h; l < r; l /= 2, r /= 2) {
-            if (l & 1)
-                seg[l++].emplace_back(u, v);
-            if (r & 1)
-                seg[--r].emplace_back(u, v);
+            if (l & 1) seg[l++].emplace_back(u, v);
+            if (r & 1) seg[--r].emplace_back(u, v);
         }
     }
     template <class F> void work(F query) const {
         RollbackDSU d(n);
         auto visit = [&](auto &&self, int i) -> void {
             int s = d.snapshot();
-            for (auto [u, v] : seg[i])
-                d.unite(u, v);
+            for (auto [u, v] : seg[i]) d.unite(u, v);
             if (i < h) {
                 self(self, 2 * i);
                 self(self, 2 * i + 1);

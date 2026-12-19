@@ -16,8 +16,7 @@ template <typename Matrix> int chromatic_number(Matrix &g) {
     std::vector<int> es(N);
     for (int i = 0; i < (int)g.size(); i++) {
         for (int j = 0; j < (int)g.size(); j++) {
-            if (g[i][j] != 0)
-                es[i] |= 1 << j;
+            if (g[i][j] != 0) es[i] |= 1 << j;
         }
     }
     std::vector<int> ind(1 << N);
@@ -32,8 +31,7 @@ template <typename Matrix> int chromatic_number(Matrix &g) {
     }
     std::vector<std::pair<unsigned, int>> hist;
     for (int i = 1; i <= (1 << N); i++) {
-        if (cnt[i])
-            hist.emplace_back(i, cnt[i]);
+        if (cnt[i]) hist.emplace_back(i, cnt[i]);
     }
     constexpr int mods[] = {1000000007, 1000000011, 1000000021};
     int ret = N;
@@ -44,8 +42,7 @@ template <typename Matrix> int chromatic_number(Matrix &g) {
             for (auto &[i, x] : buf) {
                 sum += (x = std::int64_t(x) * i % mods[k]);
             }
-            if (sum % mods[k])
-                ret = c;
+            if (sum % mods[k]) ret = c;
         }
     }
     return ret;

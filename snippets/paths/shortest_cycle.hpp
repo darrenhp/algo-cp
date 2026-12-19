@@ -47,8 +47,7 @@ template <bool DIRECTED, typename T> struct shortest_cycle {
         assert(0 <= r and r < V);
         dist.assign(V, T());
         prv.assign(V, -1);
-        std::vector<int> prve(V, -1);
-        std::vector<int> orig(V, -1);
+        std::vector<int> prve(V, -1), orig(V, -1);
 
         auto reached = [&](int i) { return i == r or prv.at(i) != -1; };
 

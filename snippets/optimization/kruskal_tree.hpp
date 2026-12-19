@@ -33,8 +33,7 @@ struct KruskalTree {
         for (auto [w, u, v] : edges) {
             u = root(u);
             v = root(v);
-            if (u == v)
-                continue;
+            if (u == v) continue;
             int x = p.size();
             weight.push_back(w);
             size.push_back(size[u] + size[v]);
@@ -45,15 +44,12 @@ struct KruskalTree {
         up = {par};
         for (int k = 1; (1LL << k) < (int)p.size(); k++) {
             up.push_back(par);
-            for (int i = 0; i < (int)p.size(); i++)
-                up[k][i] = up[k - 1][up[k - 1][i]];
+            for (int i = 0; i < (int)p.size(); i++) up[k][i] = up[k - 1][up[k - 1][i]];
         }
     }
     // Component containing u after all edges of weight <= w have arrived.
     int component(int u, W w) const {
-        for (int i = (int)up.size() - 1; i >= 0; --i)
-            if (weight[up[i][u]] <= w)
-                u = up[i][u];
+        for (int i = (int)up.size() - 1; i >= 0; --i) if (weight[up[i][u]] <= w) u = up[i][u];
         return u;
     }
 };

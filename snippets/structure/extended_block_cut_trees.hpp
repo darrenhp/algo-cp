@@ -8,7 +8,8 @@
 // Construct block cut tree (or forest) from a given graph
 // Complexity: O(N + M), N = |vertices|, M = |edges|
 // based on this idea: https://x.com/noshi91/status/1529858538650374144
-// based on this implementation: https://ssrs-cp.github.io/cp_library/graph/extended_block_cut_tree.hpp.html
+// based on this implementation:
+// https://ssrs-cp.github.io/cp_library/graph/extended_block_cut_tree.hpp.html
 struct extended_block_cut_trees {
     int N;                            // number of vertices
     int B;                            // number of blocks
@@ -64,11 +65,15 @@ struct extended_block_cut_trees {
                 }
             }
 
-            if (!ok and dist[now] > 0) { add_edge(now, current_b); }
+            if (!ok and dist[now] > 0) {
+                add_edge(now, current_b);
+            }
         };
 
         for (int i = 0; i < N; ++i) {
-            if (dist[i] == 0) { rec2(rec2, i, B - 1); }
+            if (dist[i] == 0) {
+                rec2(rec2, i, B - 1);
+            }
             if (adj[i].empty()) {
                 to.push_back({});
                 ++B;
@@ -107,7 +112,7 @@ struct extended_block_cut_trees {
         return edges;
     }
 
-private:
+  private:
     void add_edge(int vertex, int block) {
         assert(0 <= vertex and vertex < N);
         assert(0 <= block and block < B);

@@ -32,23 +32,17 @@ template <bool Directed = false> struct EulerPath {
         int start = -1, ends = 0;
         for (int u = 0; u < n; u++) {
             if (Directed) {
-                if (deg[u] < -1 || deg[u] > 1)
-                    return std::nullopt;
-                if (deg[u] == 1)
-                    start = u;
+                if (deg[u] < -1 || deg[u] > 1) return std::nullopt;
+                if (deg[u] == 1) start = u;
                 ends += deg[u] != 0;
             } else if (deg[u] % 2) {
-                if (start < 0 || s == u)
-                    start = u;
+                if (start < 0 || s == u) start = u;
                 ++ends;
             }
         }
-        if (ends != 0 && ends != 2)
-            return std::nullopt;
-        if (start >= 0 && s >= 0 && s != start)
-            return std::nullopt;
-        if (s < 0)
-            s = start >= 0 ? start : edges.empty() ? 0 : edges.front().first;
+        if (ends != 0 && ends != 2) return std::nullopt;
+        if (start >= 0 && s >= 0 && s != start) return std::nullopt;
+        if (s < 0) s = start >= 0 ? start : edges.empty() ? 0 : edges.front().first;
         std::vector<std::pair<int, int>> st{{s, -1}};
         std::vector<bool> used(edges.size());
         Result a;
@@ -56,8 +50,7 @@ template <bool Directed = false> struct EulerPath {
             auto [u, i] = st.back();
             if (g[u].empty()) {
                 a.vertices.push_back(u);
-                if (i >= 0)
-                    a.ids.push_back(i);
+                if (i >= 0) a.ids.push_back(i);
                 st.pop_back();
             } else {
                 auto [v, j] = g[u].back();
@@ -68,8 +61,7 @@ template <bool Directed = false> struct EulerPath {
                 }
             }
         }
-        if (a.ids.size() != edges.size())
-            return std::nullopt;
+        if (a.ids.size() != edges.size()) return std::nullopt;
         std::reverse(a.vertices.begin(), a.vertices.end());
         std::reverse(a.ids.begin(), a.ids.end());
         return a;

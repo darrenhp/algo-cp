@@ -23,10 +23,12 @@ class fast_set {
     static int bsf(uint64_t x) { return __builtin_ctzll(x); }
     static int bsr(uint64_t x) { return 63 - __builtin_clzll(x); }
 
-public:
+  public:
     // 0 以上 n_ 未満の整数が入れられる sorted set を作成
     fast_set(int n_) : n(n_), cnt(0) {
-        do { n_ = (n_ + B - 1) / B, _d.push_back(std::vector<uint64_t>(n_)); } while (n_ > 1);
+        do {
+            n_ = (n_ + B - 1) / B, _d.push_back(std::vector<uint64_t>(n_));
+        } while (n_ > 1);
     }
 
     bool contains(int i) const {
@@ -129,8 +131,7 @@ template <typename T> struct StaticRMQ {
     std::vector<std::vector<T>> data;
     std::vector<int> lgx_table;
     StaticRMQ() = default;
-    StaticRMQ(const std::vector<T> &sequence, T defaultT)
-        : N(sequence.size()), defaultT(defaultT) {
+    StaticRMQ(const std::vector<T> &sequence, T defaultT) : N(sequence.size()), defaultT(defaultT) {
         lgx_table.resize(N + 1);
         for (int i = 2; i < N + 1; i++) lgx_table[i] = lgx_table[i >> 1] + 1;
         lgN = lgx_table[N] + 1;
@@ -150,7 +151,6 @@ template <typename T> struct StaticRMQ {
     }
 };
 #endif
-
 
 // Data structure maintaining "compressed graph" of subsets of the vertices of a tree
 // Known as "auxiliary tree" and "virtual tree"
@@ -197,7 +197,7 @@ class auxiliary_tree {
         _child.at(tpar).erase(tchild);
     }
 
-public:
+  public:
     int n() const { return n_; }
 
     int original_root() const { return root_; }
@@ -260,7 +260,8 @@ public:
             // Add one vertex to empty set.
             _auxiliary_root = t;
 
-        } else if (const int next_root = _get_lca(_auxiliary_root, t); next_root != _auxiliary_root) {
+        } else if (const int next_root = _get_lca(_auxiliary_root, t);
+                   next_root != _auxiliary_root) {
 
             // New node is outside the current tree. Update root.
             if (next_root != t) {

@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 from shared import sync
+from quality import attach
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"
@@ -32,6 +33,7 @@ def catalog():
         raise ValueError(f"Unused notes: {list(notes)}")
     if paths:
         raise ValueError(f"Missing entries: {paths}")
+    attach(result)
     return result
 
 
@@ -53,7 +55,7 @@ def test(items, standalone=False):
         includes = "".join(f'#include "{it["path"]}"\n' for it in items)
         cases = "".join(f'{{\n#line 1 "{it["id"]}"\n{it["example"]}\n}}\n' for it in items)
         src.write_text(includes + '#include <cassert>\nint main(){\n' + cases + '}\n')
-        for file in [src, ROOT / 'tests/random.cpp', ROOT / 'tests/review.cpp']:
+        for file in [src, ROOT / 'tests/random.cpp', ROOT / 'tests/review.cpp', ROOT / 'tests/interface.cpp']:
             subprocess.run(cc + [str(file), '-o', str(exe)], check=True)
             subprocess.run([str(exe)], check=True)
             print(file.name, "passed")

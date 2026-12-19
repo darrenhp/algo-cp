@@ -78,10 +78,8 @@ template <typename T> struct PlusMinusOneRMQ {
             int r = std::min(l + backet, n);
             bidx[i] = l;
             for (int j = l + 1; j < r; j++) {
-                if (vs[j] < vs[bidx[i]])
-                    bidx[i] = j;
-                if (vs[j - 1] < vs[j])
-                    bbit[i] |= 1 << (j - l - 1);
+                if (vs[j] < vs[bidx[i]]) bidx[i] = j;
+                if (vs[j - 1] < vs[j]) bbit[i] |= 1 << (j - l - 1);
             }
         }
         F f = [values = vs](int a, int b) { return values[a] < values[b] ? a : b; };
@@ -116,15 +114,13 @@ template <typename T> struct PlusMinusOneRMQ {
         int pos = lb * backet + lookup[bbit[lb]][l % backet][backet];
         if (r % backet > 0) {
             int sub = rb * backet + lookup[bbit[rb]][0][r % backet];
-            if (vs[sub] < vs[pos])
-                pos = sub;
+            if (vs[sub] < vs[pos]) pos = sub;
         }
         if (lb + 1 == rb) {
             return {vs[pos], pos};
         } else {
             int sub = st.fold(lb + 1, rb);
-            if (vs[sub] < vs[pos])
-                pos = sub;
+            if (vs[sub] < vs[pos]) pos = sub;
             return {vs[pos], pos};
         }
     }
@@ -210,8 +206,7 @@ template <typename T = int> struct PMORMQLowestCommonAncestor : AdjGraph<T> {
     }
 
     int lca(int x, int y) const {
-        if (in[x] > in[y])
-            std::swap(x, y);
+        if (in[x] > in[y]) std::swap(x, y);
         return ord[st.fold(in[x], in[y] + 1).second];
     }
 

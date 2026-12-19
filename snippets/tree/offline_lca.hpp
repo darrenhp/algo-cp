@@ -16,18 +16,15 @@ struct UnionFind {
 
     bool unite(int x, int y) {
         x = find(x), y = find(y);
-        if (x == y)
-            return false;
-        if (data[x] > data[y])
-            std::swap(x, y);
+        if (x == y) return false;
+        if (data[x] > data[y]) std::swap(x, y);
         data[x] += data[y];
         data[y] = x;
         return true;
     }
 
     int find(int k) {
-        if (data[k] < 0)
-            return (k);
+        if (data[k] < 0) return (k);
         return data[k] = find(data[k]);
     }
 
@@ -115,8 +112,7 @@ std::vector<int> offline_lca(const AdjGraph<T> &g, std::vector<std::pair<int, in
     std::vector<int> st(n), mark(n), ptr(n), ans(qs.size(), -1);
     int top = 0;
     st[top] = root;
-    for (auto &[l, r] : qs)
-        mark[l]++, mark[r]++;
+    for (auto &[l, r] : qs) mark[l]++, mark[r]++;
     std::vector<std::vector<std::pair<int, int>>> q(n);
     for (int i = 0; i < n; i++) {
         q[i].reserve(mark[i]);
