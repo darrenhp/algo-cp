@@ -10,7 +10,6 @@ int main() {
     auto f = Online<>::cdq(seed, kernel);
     // 也可直接求 F = 1/(1-K)。
     assert(f == (Poly{1} - kernel).inv(n));
-    for (int i = 0; i < n; ++i)
-        std::cout << (i ? " " : "") << f[i];
+    for (int i = 0; i < n; ++i) std::cout << (i ? " " : "") << f[i];
     std::cout << std::endl;
 }

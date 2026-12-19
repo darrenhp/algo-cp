@@ -9,22 +9,21 @@ template <class M = mint> struct Structures {
     // board[i] has bit j set iff position (i,j) is forbidden.
     static V rooks(const std::vector<unsigned> &board) {
         int n = int(board.size());
-        if (n >= 31) throw std::length_error("rook board too large");
+        if(n >= 31) throw std::length_error("rook board too large");
         int size = 1<<n;
         V f(size), r(n+1);
         f[0] = 1;
         for (unsigned row : board) {
-            if (row >= unsigned(size)) throw std::invalid_argument("column outside board");
-            for (int s = size-1; s >= 0; --s) if (f[s])
-                for (unsigned u = row & ~unsigned(s); u; u &= u-1)
-                    f[s|(u&-u)] += f[s];
+            if(row >= unsigned(size)) throw std::invalid_argument("column outside board");
+            for (int s = size-1; s >= 0; --s) if(f[s])
+                for (unsigned u = row & ~unsigned(s); u; u &= u-1) f[s|(u&-u)] += f[s];
         }
         for (int s = 0; s < size; ++s) r[__builtin_popcount(s)] += f[s];
         return r;
     }
     static M hits(const std::vector<unsigned> &board, int k = 0) {
         int n = int(board.size());
-        if (k < 0 || k > n) return 0;
+        if(k < 0 || k > n) return 0;
         V r = rooks(board);
         M ans = 0;
         for (int j = k; j <= n; ++j) {
@@ -35,8 +34,8 @@ template <class M = mint> struct Structures {
     }
     // Number of permutations with l left and r right records.
     static M records(int n, int l, int r) {
-        if (!n) return l == 0 && r == 0;
-        if (l <= 0 || r <= 0 || l > n || r > n-l+1) return 0;
+        if(!n) return l == 0 && r == 0;
+        if(l <= 0 || r <= 0 || l > n || r > n-l+1) return 0;
         int k = l+r-2;
         V a(k+1);
         a[0] = 1;
@@ -50,22 +49,21 @@ template <class M = mint> struct Structures {
     static V runs(int n, M colors, const std::vector<int> &allowed) {
         V a(n+1);
         a[0] = 1;
-        for (int i = 1; i <= n; ++i)
-            for (int d : allowed) {
-                assert(d > 0);
-                if (i >= d) a[i] += i == d ? colors : (colors-1)*a[i-d];
-            }
+        for (int i = 1; i <= n; ++i) for (int d : allowed) {
+            assert(d > 0);
+            if(i >= d) a[i] += i == d ? colors : (colors-1)*a[i-d];
+        }
         return a;
     }
     // Inclusion-exclusion on bonds between successive copies of each symbol.
     static M separated(const std::vector<int> &counts) {
         V a{1};
-        for (int c : counts) if (c) {
+        for (int c : counts) if(c) {
             assert(c > 0);
             V b(a.size()+c);
             for (int j = 1; j <= c; ++j) {
                 M t = M::C(c-1,j-1)*M::ifac(j);
-                if ((c-j)%2) t = -t;
+                if((c-j)%2) t = -t;
                 for (int i = 0; i < int(a.size()); ++i) b[i+j] += t*a[i];
             }
             a.swap(b);
@@ -78,7 +76,7 @@ template <class M = mint> struct Structures {
     // Weight each occurrence by z. z=0 forbids the word.
     static V cluster(int n, M alphabet, const std::string &word, M z = 0) {
         int m = int(word.size());
-        if (!m) throw std::invalid_argument("empty word");
+        if(!m) throw std::invalid_argument("empty word");
         std::vector<int> pi(m), offsets;
         for (int i = 1; i < m; ++i) {
             int j = pi[i-1];
@@ -89,7 +87,7 @@ template <class M = mint> struct Structures {
         V f(n+1), tail(n+1);
         f[0] = 1;
         for (int i = 1; i <= n; ++i) {
-            if (i >= m) {
+            if(i >= m) {
                 tail[i] = f[i-m];
                 for (int d : offsets) tail[i] += tail[i-d];
                 tail[i] *= z-1;
@@ -112,9 +110,9 @@ template <class M = mint> struct Structures {
     // Rooted unlabeled trees: (n-1)r[n] = sum b[j]r[n-j].
     static V rooted(int n) {
         V r(n+1), b(n+1);
-        if (n) r[1] = 1;
+        if(n) r[1] = 1;
         for (int i = 1; i <= n; ++i) {
-            if (i > 1) {
+            if(i > 1) {
                 for (int j = 1; j < i; ++j) r[i] += b[j]*r[i-j];
                 r[i] /= i-1;
             }
@@ -136,22 +134,22 @@ template <class M = mint> struct Structures {
         std::vector<int> p{-1};
         int u = 0;
         for (char c : s) {
-            if (c == '(') {
+            if(c == '(') {
                 p.push_back(u);
                 u = int(p.size())-1;
-            } else if (c == ')' && u) u = p[u];
+            } else if(c == ')' && u) u = p[u];
             else throw std::invalid_argument("invalid Dyck word");
         }
-        if (u) throw std::invalid_argument("unclosed edge");
+        if(u) throw std::invalid_argument("unclosed edge");
         return p;
     }
     static std::string dyck(const std::vector<int> &p) {
-        if (p.empty() || p[0] != -1) throw std::invalid_argument("root required");
+        if(p.empty() || p[0] != -1) throw std::invalid_argument("root required");
         int u = 0;
         std::string s;
         for (int i = 1; i < int(p.size()); ++i) {
             while (u != p[i]) {
-                if (!u) throw std::invalid_argument("not preorder");
+                if(!u) throw std::invalid_argument("not preorder");
                 s += ')';
                 u = p[u];
             }

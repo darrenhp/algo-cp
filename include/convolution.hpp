@@ -11,7 +11,7 @@ struct Convolution {
     }
     using Matrix = std::vector<std::vector<mint>>;
     static Matrix bivariate(const Matrix &a, const Matrix &b) {
-        if (a.empty() || b.empty() || a[0].empty() || b[0].empty()) return {};
+        if(a.empty() || b.empty() || a[0].empty() || b[0].empty()) return {};
         int w = int(a[0].size()+b[0].size()-1);
         auto pack = [w](const Matrix &m) {
             std::vector<mint> f((m.size()-1)*w+m[0].size());

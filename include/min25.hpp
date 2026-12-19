@@ -24,7 +24,7 @@ public:
         while (root*root > n) --root;
         end = int(root+n/(root+1)+1);
         std::vector<bool> composite(root+1);
-        for (int i = 2; i <= root; ++i) if (!composite[i]) {
+        for (int i = 2; i <= root; ++i) if(!composite[i]) {
             primes.push_back(i);
             for (ll j = 1LL*i*i; j <= root; j += i) composite[j] = true;
         }
@@ -41,8 +41,7 @@ public:
         for (ll p : primes) {
             M hp = g[p]-g[p-1];
             int lo = lower_index(p*p);
-            for (int i = end-1; i >= lo; --i)
-                g[i] -= hp*(g[index(value(i)/p)]-g[p-1]);
+            for (int i = end-1; i >= lo; --i) g[i] -= hp*(g[index(value(i)/p)]-g[p-1]);
         }
         return g;
     }
@@ -50,7 +49,7 @@ public:
     Table affine(M a, M b) const {
         Table g = sieve([](ll x) { return M(x); });
         for (M &v : g) v *= a;
-        if (b != M(0)) {
+        if(b != M(0)) {
             Table h = sieve([](ll x) {
                 return x%2 ? M(x)*M((x+1)/2) : M(x/2)*M(x+1);
             });
@@ -72,12 +71,11 @@ public:
             std::vector<M> powers;
             for (ll q = p; ; q *= p, ++e) {
                 powers.push_back(power(p,e,q));
-                if (q > n/p) break;
+                if(q > n/p) break;
             }
             for (int i = end-1; i >= lo; --i) {
                 ll x = value(i)/p;
-                for (int j = 0; x >= p; ++j, x /= p)
-                    g[i] += powers[j]*(g[index(x)]-base)+powers[j+1];
+                for (int j = 0; x >= p; ++j, x /= p) g[i] += powers[j]*(g[index(x)]-base)+powers[j+1];
             }
         }
         for (int i = 1; i < end; ++i) g[i] += M(1);

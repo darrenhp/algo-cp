@@ -19,7 +19,7 @@ template <int P = 998244353> class ModInt {
 public:
     static constexpr int mod() { return P; }
     constexpr ModInt() = default;
-    constexpr ModInt(ll x) : v(int(x % P)) { if (v < 0) v += P; }
+    constexpr ModInt(ll x) : v(int(x % P)) { if(v < 0) v += P; }
     constexpr int val() const { return v; }
     explicit constexpr operator bool() const { return v != 0; }
     constexpr M operator-() const { return v ? P - v : 0; }
@@ -28,7 +28,7 @@ public:
         return *this;
     }
     constexpr M &operator-=(M b) {
-        if ((v -= b.v) < 0) v += P;
+        if((v -= b.v) < 0) v += P;
         return *this;
     }
     constexpr M &operator*=(M b) { v = ll(v) * b.v % P; return *this; }
@@ -43,7 +43,7 @@ public:
     friend std::ostream &operator<<(std::ostream &s, M a) { return s << a.v; }
     friend std::istream &operator>>(std::istream &s, M &a) {
         ll x;
-        if (s >> x) a = x;
+        if(s >> x) a = x;
         return s;
     }
     std::optional<M> try_inv() const {
@@ -53,7 +53,7 @@ public:
             a -= q * b; std::swap(a, b);
             x -= q * y; std::swap(x, y);
         }
-        if (a != 1) return std::nullopt;
+        if(a != 1) return std::nullopt;
         return M(x);
     }
     // One inversion of the total product. All entries must be units.
@@ -67,10 +67,10 @@ public:
     }
     // C(n,l),...,C(n,r), including zero padding past n. Prime P, r < P.
     static std::vector<M> binomial_range(ll n, int l, int r) {
-        if (l > r) return {};
+        if(l > r) return {};
         assert(n >= 0 && l >= 0 && r < P);
         std::vector<M> row(r-l+1);
-        if (l <= n) {
+        if(l <= n) {
             reserve(r);
             row[0] = C_large(n,l);
             for (int k = l; k < r && k < n; ++k) row[k+1-l] = row[k-l]*(n-k)/(k+1);
@@ -78,19 +78,19 @@ public:
         return row;
     }
     M inv() const {
-        if (v && v < int(f.size())) return f[v - 1] * g[v];
+        if(v && v < int(f.size())) return f[v - 1] * g[v];
         return try_inv().value();
     }
     M pow(ll k) const {
         M a = k < 0 ? inv() : *this, r = 1;
         unsigned long long n = k < 0 ? 0ULL - k : k;
-        for (; n; n >>= 1, a *= a) if (n & 1) r *= a;
+        for (; n; n >>= 1, a *= a) if(n & 1) r *= a;
         return r;
     }
     // Tonelli-Shanks. Return the smaller root, if it exists.
     std::optional<M> sqrt() const {
-        if (!v || P == 2) return *this;
-        if (pow((P - 1) / 2) != 1) return std::nullopt;
+        if(!v || P == 2) return *this;
+        if(pow((P - 1) / 2) != 1) return std::nullopt;
         int q = P - 1, s = 0, z = 2;
         while (!(q & 1)) q >>= 1, ++s;
         while (M(z).pow((P - 1) / 2) == 1) ++z;
@@ -108,15 +108,15 @@ public:
         static const M root = [] {
             int n = P - 1;
             std::vector<int> primes;
-            for (int i = 2; i <= n / i; ++i) if (n % i == 0) {
+            for (int i = 2; i <= n / i; ++i) if(n % i == 0) {
                 primes.push_back(i);
                 while (n % i == 0) n /= i;
             }
-            if (n > 1) primes.push_back(n);
+            if(n > 1) primes.push_back(n);
             for (int a = 1; ; ++a) {
                 bool ok = true;
-                for (int p : primes) if (M(a).pow((P - 1) / p) == 1) ok = false;
-                if (ok) return M(a);
+                for (int p : primes) if(M(a).pow((P - 1) / p) == 1) ok = false;
+                if(ok) return M(a);
             }
         }();
         return root;
@@ -124,9 +124,9 @@ public:
     // Cache up to n inclusive. Each specialization owns its tables.
     static void reserve(int n) {
         assert(0 <= n && n < P);
-        if (f.empty()) f = g = {1};
+        if(f.empty()) f = g = {1};
         int l = int(f.size());
-        if (n < l) return;
+        if(n < l) return;
         n = int(std::min<ll>(P - 1, std::max<ll>(n, 2LL * l - 1)));
         f.resize(n + 1); g.resize(n + 1);
         for (int i = l; i <= n; ++i) f[i] = f[i - 1] * i;
@@ -136,22 +136,22 @@ public:
     static M fac(int n) { reserve(n); return f[n]; }
     static M ifac(int n) { reserve(n); return g[n]; }
     static M perm(int n, int k) {
-        if (k < 0 || k > n) return 0;
+        if(k < 0 || k > n) return 0;
         reserve(n);
         return f[n] * g[n - k];
     }
     static M C(int n, int k) {
-        if (k < 0 || k > n) return 0;
+        if(k < 0 || k > n) return 0;
         reserve(n);
         return f[n] * g[k] * g[n - k];
     }
     static M H(int n, int k) {
-        if (n <= 0) return n == 0 && k == 0;
+        if(n <= 0) return n == 0 && k == 0;
         return k < 0 ? M(0) : C(n - 1 + k, k);
     }
     // Huge n, small k. Cache only min(k,n-k).
     static M C_large(ll n, ll k) {
-        if (k < 0 || k > n) return 0;
+        if(k < 0 || k > n) return 0;
         k = std::min(k, n - k);
         assert(k < P);
         M r = ifac(int(k));
@@ -159,10 +159,10 @@ public:
         return r;
     }
     static M lucas(ll n, ll k) {
-        if (k < 0 || k > n) return 0;
+        if(k < 0 || k > n) return 0;
         M r = 1;
         for (; k; k /= P, n /= P) {
-            if (k % P > n % P) return 0;
+            if(k % P > n % P) return 0;
             r *= C(n % P, k % P);
         }
         return r;
@@ -179,7 +179,7 @@ public:
     }
     // Generalized upper argument in F_P. Distinct from C(-1,k)=0.
     static M generalized(M x, int k) {
-        if (k < 0) return 0;
+        if(k < 0) return 0;
         assert(k < P);
         M r = ifac(k);
         for (int i = 0; i < k; ++i) r *= x-i;
@@ -187,7 +187,7 @@ public:
     }
     static std::vector<M> binomial_series(M x, int n) {
         assert(0 <= n && n <= P);
-        if (!n) return {};
+        if(!n) return {};
         reserve(n-1);
         std::vector<M> a(n,1);
         for (int i = 1; i < n; ++i) a[i] = a[i-1]*(x-(i-1))/M(i);
@@ -218,12 +218,11 @@ template <class M = mint> struct Burnside {
                 n /= p;
                 phi *= q == 1 ? p-1 : p;
                 q *= p;
-                for (int i = 0; i < size; ++i)
-                    types.emplace_back(types[i].first*q, types[i].second*phi);
+                for (int i = 0; i < size; ++i) types.emplace_back(types[i].first*q, types[i].second*phi);
             } while (n%p == 0);
         };
-        for (int p = 2; p <= n/p; ++p) if (n%p == 0) add(p);
-        if (n > 1) add(n);
+        for (int p = 2; p <= n/p; ++p) if(n%p == 0) add(p);
+        if(n > 1) add(n);
         return types;
     }
     // Number of colorings of a cycle up to rotation, optionally reflection.
@@ -231,8 +230,8 @@ template <class M = mint> struct Burnside {
         assert(n > 0);
         M s = 0;
         for (auto [d, count] : rotations(n)) s += count*colors.pow(n/d);
-        if (!reflect) return s / n;
-        if (n % 2) s += n * colors.pow(n/2+1);
+        if(!reflect) return s / n;
+        if(n % 2) s += n * colors.pow(n/2+1);
         else s += (n/2) * (colors.pow(n/2) + colors.pow(n/2+1));
         return s / n / 2;
     }
@@ -240,8 +239,7 @@ template <class M = mint> struct Burnside {
     static M binary(int n, int k) {
         assert(n > 0 && k >= 0 && k <= n);
         M r = 0;
-        for (auto [d, count] : rotations(n))
-            if (k%d == 0) r += count*M::C(n/d,k/d);
+        for (auto [d, count] : rotations(n)) if(k%d == 0) r += count*M::C(n/d,k/d);
         return r/n;
     }
     // Unlabeled simple graphs via cycle types of vertex permutations.
@@ -250,7 +248,7 @@ template <class M = mint> struct Burnside {
         M r = 0;
         std::vector<int> parts;
         auto dfs = [&](auto &&self, int rem, int lo, int rep, M w, long long orbits) -> void {
-            if (!rem) { r += w*M(2).pow(orbits); return; }
+            if(!rem) { r += w*M(2).pow(orbits); return; }
             for (int d = lo; d <= rem; ++d) {
                 int cnt = d == lo ? rep+1 : 1;
                 long long extra = d/2;
@@ -270,12 +268,12 @@ template <class M = mint> struct Burnside {
             assert(c >= 0 && c < M::mod()-n);
             n += c;
         }
-        if (!n) return 1;
+        if(!n) return 1;
         M ans = 0;
         for (auto [d,phi] : rotations(n)) {
             M t = M::fac(n/d);
             for (int c : counts) {
-                if (c%d) { t = 0; break; }
+                if(c%d) { t = 0; break; }
                 t *= M::ifac(c/d);
             }
             ans += t*phi;

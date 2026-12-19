@@ -8,7 +8,7 @@ namespace comb {
 struct Mobius {
     std::vector<int> mu, prefix;
     explicit Mobius(int n) : mu(n+1), prefix(n+1) {
-        if (n) mu[1] = 1;
+        if(n) mu[1] = 1;
         for (int i = 1; i <= n; ++i) {
             for (long long j = 2LL*i; j <= n; j += i) mu[j] -= mu[i];
             prefix[i] = prefix[i-1] + mu[i];
@@ -30,9 +30,9 @@ struct Mobius {
     template <class M> M primitive_words(int n, M colors) const {
         assert(n > 0 && n < int(mu.size()));
         M ans = 0;
-        for (int i = 1; i <= n/i; ++i) if (n%i == 0) {
+        for (int i = 1; i <= n/i; ++i) if(n%i == 0) {
             ans += mu[i]*colors.pow(n/i);
-            if (i != n/i) ans += mu[n/i]*colors.pow(i);
+            if(i != n/i) ans += mu[n/i]*colors.pow(i);
         }
         return ans;
     }

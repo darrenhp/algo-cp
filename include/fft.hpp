@@ -15,7 +15,7 @@ template <class Real = double> struct FFT {
             int b = n/2;
             while (j&b) j ^= b, b /= 2;
             j ^= b;
-            if (i < j) std::swap(a[i],a[j]);
+            if(i < j) std::swap(a[i],a[j]);
         }
         for (int h = 1; h < n; h *= 2) {
             Real angle = std::acos(Real(-1))*(inverse ? -1 : 1)/h;
@@ -28,10 +28,10 @@ template <class Real = double> struct FFT {
                 }
             }
         }
-        if (inverse) for (C &x : a) x /= Real(n);
+        if(inverse) for (C &x : a) x /= Real(n);
     }
     static std::vector<Real> multiply(const std::vector<Real> &a, const std::vector<Real> &b) {
-        if (a.empty() || b.empty()) return {};
+        if(a.empty() || b.empty()) return {};
         int size = int(a.size()+b.size()-1), n = 1;
         while (n < size) n *= 2;
         std::vector<C> x(n), y(n);

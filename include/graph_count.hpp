@@ -12,21 +12,21 @@ template <class M = mint> struct GraphCount {
         assert(0 <= root && root < n);
         Matrix a(n-1,std::vector<M>(n-1));
         auto id = [root](int i) { return i-(i>root); };
-        for (auto [u,v] : e) if (u != root) {
+        for (auto [u,v] : e) if(u != root) {
             a[id(u)][id(u)] += 1;
-            if (v != root) a[id(u)][id(v)] -= 1;
+            if(v != root) a[id(u)][id(v)] -= 1;
         }
         return Trees<M>::det(a);
     }
     // Count cyclic Euler tours on active vertices, with a specified first edge.
     static M best(int n, const Edges &e) {
-        if (e.empty()) return 1;
+        if(e.empty()) return 1;
         std::vector<int> out(n), in(n), id(n);
         for (auto [u,v] : e) ++out[u], ++in[v];
-        if (in != out) return 0;
+        if(in != out) return 0;
         int m = 0;
         M r = 1;
-        for (int i = 0; i < n; ++i) if (out[i]) {
+        for (int i = 0; i < n; ++i) if(out[i]) {
             id[i] = m++;
             r *= M::fac(out[i]-1);
         }
@@ -36,11 +36,11 @@ template <class M = mint> struct GraphCount {
     }
     // Randomized one-sided test for general graph perfect matching.
     static bool tutte(int n, const Edges &e, unsigned seed = std::random_device{}()) {
-        if (n%2) return false;
+        if(n%2) return false;
         std::mt19937 rng(seed);
         std::uniform_int_distribution<int> dist(0,M::mod()-1);
         Matrix a(n,std::vector<M>(n));
-        for (auto [u,v] : e) if (u != v) {
+        for (auto [u,v] : e) if(u != v) {
             M x = dist(rng);
             a[u][v] += x;
             a[v][u] -= x;
@@ -56,9 +56,9 @@ template <class M = mint> struct GraphCount {
         M r = 1;
         for (auto [u,v] : edges) {
             u = find(find,u); v = find(find,v);
-            if (u == v) r += r;
+            if(u == v) r += r;
             else {
-                if (p[u] > p[v]) std::swap(u,v);
+                if(p[u] > p[v]) std::swap(u,v);
                 p[u] += p[v]; p[v] = u;
             }
         }

@@ -6,7 +6,7 @@ template <class M = mint> struct Interpolation {
     // y[i] = f(i), deg f < y.size()
     static M eval(const std::vector<M> &y, M x) {
         int n = int(y.size());
-        if (x.val() < n) return y[x.val()];
+        if(x.val() < n) return y[x.val()];
         std::vector<M> pre(n+1,1);
         for (int i = 0; i < n; ++i) pre[i+1] = pre[i] * (x-i);
         M suffix = 1, r = 0;

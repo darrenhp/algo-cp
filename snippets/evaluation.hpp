@@ -23,7 +23,7 @@ template <int P = 998244353> class ModInt {
 public:
     static constexpr int mod() { return P; }
     constexpr ModInt() = default;
-    constexpr ModInt(ll x) : v(int(x % P)) { if (v < 0) v += P; }
+    constexpr ModInt(ll x) : v(int(x % P)) { if(v < 0) v += P; }
     constexpr int val() const { return v; }
     explicit constexpr operator bool() const { return v != 0; }
     constexpr M operator-() const { return v ? P - v : 0; }
@@ -32,7 +32,7 @@ public:
         return *this;
     }
     constexpr M &operator-=(M b) {
-        if ((v -= b.v) < 0) v += P;
+        if((v -= b.v) < 0) v += P;
         return *this;
     }
     constexpr M &operator*=(M b) { v = ll(v) * b.v % P; return *this; }
@@ -47,7 +47,7 @@ public:
     friend std::ostream &operator<<(std::ostream &s, M a) { return s << a.v; }
     friend std::istream &operator>>(std::istream &s, M &a) {
         ll x;
-        if (s >> x) a = x;
+        if(s >> x) a = x;
         return s;
     }
     std::optional<M> try_inv() const {
@@ -57,7 +57,7 @@ public:
             a -= q * b; std::swap(a, b);
             x -= q * y; std::swap(x, y);
         }
-        if (a != 1) return std::nullopt;
+        if(a != 1) return std::nullopt;
         return M(x);
     }
     // One inversion of the total product. All entries must be units.
@@ -71,10 +71,10 @@ public:
     }
     // C(n,l),...,C(n,r), including zero padding past n. Prime P, r < P.
     static std::vector<M> binomial_range(ll n, int l, int r) {
-        if (l > r) return {};
+        if(l > r) return {};
         assert(n >= 0 && l >= 0 && r < P);
         std::vector<M> row(r-l+1);
-        if (l <= n) {
+        if(l <= n) {
             reserve(r);
             row[0] = C_large(n,l);
             for (int k = l; k < r && k < n; ++k) row[k+1-l] = row[k-l]*(n-k)/(k+1);
@@ -82,19 +82,19 @@ public:
         return row;
     }
     M inv() const {
-        if (v && v < int(f.size())) return f[v - 1] * g[v];
+        if(v && v < int(f.size())) return f[v - 1] * g[v];
         return try_inv().value();
     }
     M pow(ll k) const {
         M a = k < 0 ? inv() : *this, r = 1;
         unsigned long long n = k < 0 ? 0ULL - k : k;
-        for (; n; n >>= 1, a *= a) if (n & 1) r *= a;
+        for (; n; n >>= 1, a *= a) if(n & 1) r *= a;
         return r;
     }
     // Tonelli-Shanks. Return the smaller root, if it exists.
     std::optional<M> sqrt() const {
-        if (!v || P == 2) return *this;
-        if (pow((P - 1) / 2) != 1) return std::nullopt;
+        if(!v || P == 2) return *this;
+        if(pow((P - 1) / 2) != 1) return std::nullopt;
         int q = P - 1, s = 0, z = 2;
         while (!(q & 1)) q >>= 1, ++s;
         while (M(z).pow((P - 1) / 2) == 1) ++z;
@@ -112,15 +112,15 @@ public:
         static const M root = [] {
             int n = P - 1;
             std::vector<int> primes;
-            for (int i = 2; i <= n / i; ++i) if (n % i == 0) {
+            for (int i = 2; i <= n / i; ++i) if(n % i == 0) {
                 primes.push_back(i);
                 while (n % i == 0) n /= i;
             }
-            if (n > 1) primes.push_back(n);
+            if(n > 1) primes.push_back(n);
             for (int a = 1; ; ++a) {
                 bool ok = true;
-                for (int p : primes) if (M(a).pow((P - 1) / p) == 1) ok = false;
-                if (ok) return M(a);
+                for (int p : primes) if(M(a).pow((P - 1) / p) == 1) ok = false;
+                if(ok) return M(a);
             }
         }();
         return root;
@@ -128,9 +128,9 @@ public:
     // Cache up to n inclusive. Each specialization owns its tables.
     static void reserve(int n) {
         assert(0 <= n && n < P);
-        if (f.empty()) f = g = {1};
+        if(f.empty()) f = g = {1};
         int l = int(f.size());
-        if (n < l) return;
+        if(n < l) return;
         n = int(std::min<ll>(P - 1, std::max<ll>(n, 2LL * l - 1)));
         f.resize(n + 1); g.resize(n + 1);
         for (int i = l; i <= n; ++i) f[i] = f[i - 1] * i;
@@ -140,22 +140,22 @@ public:
     static M fac(int n) { reserve(n); return f[n]; }
     static M ifac(int n) { reserve(n); return g[n]; }
     static M perm(int n, int k) {
-        if (k < 0 || k > n) return 0;
+        if(k < 0 || k > n) return 0;
         reserve(n);
         return f[n] * g[n - k];
     }
     static M C(int n, int k) {
-        if (k < 0 || k > n) return 0;
+        if(k < 0 || k > n) return 0;
         reserve(n);
         return f[n] * g[k] * g[n - k];
     }
     static M H(int n, int k) {
-        if (n <= 0) return n == 0 && k == 0;
+        if(n <= 0) return n == 0 && k == 0;
         return k < 0 ? M(0) : C(n - 1 + k, k);
     }
     // Huge n, small k. Cache only min(k,n-k).
     static M C_large(ll n, ll k) {
-        if (k < 0 || k > n) return 0;
+        if(k < 0 || k > n) return 0;
         k = std::min(k, n - k);
         assert(k < P);
         M r = ifac(int(k));
@@ -163,10 +163,10 @@ public:
         return r;
     }
     static M lucas(ll n, ll k) {
-        if (k < 0 || k > n) return 0;
+        if(k < 0 || k > n) return 0;
         M r = 1;
         for (; k; k /= P, n /= P) {
-            if (k % P > n % P) return 0;
+            if(k % P > n % P) return 0;
             r *= C(n % P, k % P);
         }
         return r;
@@ -183,7 +183,7 @@ public:
     }
     // Generalized upper argument in F_P. Distinct from C(-1,k)=0.
     static M generalized(M x, int k) {
-        if (k < 0) return 0;
+        if(k < 0) return 0;
         assert(k < P);
         M r = ifac(k);
         for (int i = 0; i < k; ++i) r *= x-i;
@@ -191,7 +191,7 @@ public:
     }
     static std::vector<M> binomial_series(M x, int n) {
         assert(0 <= n && n <= P);
-        if (!n) return {};
+        if(!n) return {};
         reserve(n-1);
         std::vector<M> a(n,1);
         for (int i = 1; i < n; ++i) a[i] = a[i-1]*(x-(i-1))/M(i);
@@ -220,20 +220,19 @@ template <class M = mint> struct NTT {
     static bool supports(std::size_t n) {
         static const bool prime = [] {
             int p = M::mod();
-            for (int d = 2; d <= p/d; ++d) if (p%d == 0) return false;
+            for (int d = 2; d <= p/d; ++d) if(p%d == 0) return false;
             return p >= 2;
         }();
         return prime && n && !(n & (n-1)) && (M::mod()-1)%n == 0;
     }
     static void transform(V &a, bool inverse = false) {
-        if (!supports(a.size()))
-            throw std::invalid_argument("NTT: unsupported modulus or transform length");
+        if(!supports(a.size())) throw std::invalid_argument("NTT: unsupported modulus or transform length");
         int n = int(a.size());
         for (int i = 1, j = 0; i < n; ++i) {
             int b = n >> 1;
             while (j & b) j ^= b, b >>= 1;
             j ^= b;
-            if (i < j) std::swap(a[i], a[j]);
+            if(i < j) std::swap(a[i], a[j]);
         }
         // Stage h uses roots[h+j] = omega_(2h)^j. Inversion uses the
         // same forward transform, with frequency indices negated.
@@ -247,26 +246,23 @@ template <class M = mint> struct NTT {
                 roots[j+1] = roots[j/2]*w;
             }
         }
-        for (int h = 1; h < n; h *= 2) {
-            for (int i = 0; i < n; i += 2 * h) {
-                for (int j = i; j < i + h; ++j) {
-                    M x = a[j], y = roots[h+j-i] * a[j + h];
-                    a[j] = x + y; a[j + h] = x - y;
-                }
+        for (int h = 1; h < n; h *= 2) for (int i = 0; i < n; i += 2 * h) {
+            for (int j = i; j < i + h; ++j) {
+                M x = a[j], y = roots[h+j-i] * a[j + h];
+                a[j] = x + y; a[j + h] = x - y;
             }
         }
-        if (inverse) {
+        if(inverse) {
             std::reverse(a.begin()+1,a.end());
             M scale = M(n).inv();
             for (M &x : a) x *= scale;
         }
     }
     static V multiply(V a, V b) {
-        if (a.empty() || b.empty()) return {};
-        if (a.size()+b.size()-1 > (1u<<30))
-            throw std::length_error("NTT: result too long");
+        if(a.empty() || b.empty()) return {};
+        if(a.size()+b.size()-1 > (1u<<30)) throw std::length_error("NTT: result too long");
         int len = int(a.size()+b.size()-1);
-        if (std::min(a.size(), b.size()) <= 24) {
+        if(std::min(a.size(), b.size()) <= 24) {
             V c(len);
             for (int i = 0; i < int(a.size()); ++i)
                 for (int j = 0; j < int(b.size()); ++j) c[i + j] += a[i] * b[j];
@@ -274,8 +270,8 @@ template <class M = mint> struct NTT {
         }
         int n = 1;
         while (n < len) n *= 2;
-        if (!supports(n)) {
-            if (n > (1<<24)) throw std::length_error("CRT: need padded length <= 2^24");
+        if(!supports(n)) {
+            if(n > (1<<24)) throw std::length_error("CRT: need padded length <= 2^24");
             auto values = [](V &v) {
                 std::vector<int> r;
                 r.reserve(v.size());
@@ -287,7 +283,7 @@ template <class M = mint> struct NTT {
             return V(c.begin(),c.end());
         }
         a.resize(n); b.resize(n);
-        if (a == b) {
+        if(a == b) {
             V().swap(b);
             transform(a);
             for (M &x : a) x *= x;
@@ -310,13 +306,12 @@ template <int P> inline std::vector<int> residue(const std::vector<int> &a, cons
 }
 // Nonnegative residues, padded length <= 2^24. Reconstruct in mixed radix.
 inline std::vector<int> crt_convolution(std::vector<int> a, std::vector<int> b, int mod) {
-    if (mod <= 0) throw std::invalid_argument("CRT: modulus must be positive");
-    if (a.empty() || b.empty()) return {};
-    if (a.size()+b.size()-1 > (1<<24))
-        throw std::length_error("CRT: need padded length <= 2^24");
+    if(mod <= 0) throw std::invalid_argument("CRT: modulus must be positive");
+    if(a.empty() || b.empty()) return {};
+    if(a.size()+b.size()-1 > (1<<24)) throw std::length_error("CRT: need padded length <= 2^24");
     for (auto *v : {&a,&b}) for (int &x : *v) {
         x %= mod;
-        if (x < 0) x += mod;
+        if(x < 0) x += mod;
     }
     constexpr int P = 167772161, Q = 469762049, R = 754974721;
     using B = ModInt<Q>;
@@ -353,19 +348,19 @@ template <class M = mint> struct FPS : std::vector<M> {
     FPS rev() const { return FPS(this->rbegin(), this->rend()); }
     void trim() { while (len() && !this->back()) this->pop_back(); }
     friend FPS operator+(FPS a, const FPS &b) {
-        if (a.len() < b.len()) a.resize(b.len());
+        if(a.len() < b.len()) a.resize(b.len());
         for (int i = 0; i < b.len(); ++i) a[i] += b[i];
         return a;
     }
     friend FPS operator-(FPS a, const FPS &b) {
-        if (a.len() < b.len()) a.resize(b.len());
+        if(a.len() < b.len()) a.resize(b.len());
         for (int i = 0; i < b.len(); ++i) a[i] -= b[i];
         return a;
     }
     friend FPS operator*(FPS a, FPS b) { return NTT<M>::multiply(std::move(a), std::move(b)); }
     FPS mul_pre(const FPS &b, int n) const {
         assert(n >= 0);
-        if (!n) return {};
+        if(!n) return {};
         V r = NTT<M>::multiply(V(this->begin(),this->begin()+std::min(n,len())),
                                V(b.begin(),b.begin()+std::min(n,b.len())));
         r.resize(n);
@@ -394,7 +389,7 @@ template <class M = mint> struct FPS : std::vector<M> {
     }
     FPS log(int n) const {
         assert(at_or_zero(0) == 1);
-        if (!n) return {};
+        if(!n) return {};
         return pre(n).diff().mul_pre(inv(n-1),n-1).integral();
     }
     FPS exp(int n) const {
@@ -408,10 +403,10 @@ template <class M = mint> struct FPS : std::vector<M> {
     }
     FPS pow(long long k, int n) const {
         assert(k >= 0);
-        if (!k) return FPS{1}.pre(n);
+        if(!k) return FPS{1}.pre(n);
         int i = 0;
         while (i < len() && !(*this)[i]) ++i;
-        if (i == len() || !n || i > (n - 1) / k) return FPS(n);
+        if(i == len() || !n || i > (n - 1) / k) return FPS(n);
         int shift = int(i * k), m = n - shift;
         M c = (*this)[i];
         FPS u(this->begin() + i, this->end());
@@ -423,10 +418,10 @@ template <class M = mint> struct FPS : std::vector<M> {
         assert(M::mod() != 2);
         int i = 0;
         while (i < n && !at_or_zero(i)) ++i;
-        if (i == n) return FPS(n);
-        if (i & 1) return std::nullopt;
+        if(i == n) return FPS(n);
+        if(i & 1) return std::nullopt;
         auto c = (*this)[i].sqrt();
-        if (!c) return std::nullopt;
+        if(!c) return std::nullopt;
         FPS u(this->begin() + i, this->end()), g{*c};
         while (g.len() < n - i) {
             int m = std::min(n - i, g.len() * 2);
@@ -440,7 +435,7 @@ template <class M = mint> struct FPS : std::vector<M> {
         a.trim(); d.trim();
         assert(d.len());
         int n = a.len() - d.len() + 1;
-        if (n <= 0) return {{}, a};
+        if(n <= 0) return {{}, a};
         FPS q = (a.rev().pre(n) * d.rev().inv(n)).pre(n).rev();
         FPS r = a - q * d;
         r.trim();
@@ -486,15 +481,14 @@ template <class M = mint> struct Evaluation {
         F d = eval(tree[1].diff());
         std::vector<F> a(2*n);
         for (int i = 0; i < n; ++i) a[n+i] = {y[i]/d[i]};
-        for (int i = n-1; i; --i)
-            a[i] = a[i*2]*tree[i*2+1]+a[i*2+1]*tree[i*2];
+        for (int i = n-1; i; --i) a[i] = a[i*2]*tree[i*2+1]+a[i*2+1]*tree[i*2];
         return a[1].pre(n);
     }
     // f(a*q^i), i=0..m-1
     static F geometric(F f, M a, M q, int m) {
         int n = f.len();
-        if (!m || !n) return F(m);
-        if (!q) {
+        if(!m || !n) return F(m);
+        if(!q) {
             F y(m,f[0]);
             y[0] = 0;
             for (int i = n-1; i >= 0; --i) y[0] = y[0]*a+f[i];
@@ -515,14 +509,14 @@ template <class M = mint> struct Evaluation {
     // Convert ordinary coefficients to falling factorial coefficients and back.
     static F basis(const F &a, bool to_falling) {
         int n = a.len();
-        if (!n) return {};
+        if(!n) return {};
         F x(n), b(n), c(n);
         for (int i = 0; i < n; ++i) {
             x[i] = i;
             b[i] = to_falling && i%2 ? -M::ifac(i) : M::ifac(i);
         }
         Evaluation e(x);
-        if (to_falling) {
+        if(to_falling) {
             c = e.eval(a);
             for (int i = 0; i < n; ++i) c[i] *= M::ifac(i);
             return (b*c).pre(n);

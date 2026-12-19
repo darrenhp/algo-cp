@@ -13,9 +13,9 @@ template <class M = mint> struct Trees {
     void edge(int i, int j, M w = 1) {
         int last = int(minor.size());
         assert(0 <= i && i <= last && 0 <= j && j <= last);
-        if (i != last) minor[i][i] += w;
-        if (j != last) minor[j][j] += w;
-        if (i != last && j != last) minor[i][j] -= w, minor[j][i] -= w;
+        if(i != last) minor[i][i] += w;
+        if(j != last) minor[j][j] += w;
+        if(i != last && j != last) minor[i][j] -= w, minor[j][i] -= w;
     }
     static M det(Matrix a) {
         int n = int(a.size());
@@ -23,8 +23,8 @@ template <class M = mint> struct Trees {
         for (int i = 0; i < n; ++i) {
             int j = i;
             while (j < n && !a[j][i]) ++j;
-            if (j == n) return 0;
-            if (i != j) std::swap(a[i], a[j]), ans = -ans;
+            if(j == n) return 0;
+            if(i != j) std::swap(a[i], a[j]), ans = -ans;
             ans *= a[i][i];
             M inv = a[i][i].inv();
             for (int r = i+1; r < n; ++r) {
@@ -37,10 +37,10 @@ template <class M = mint> struct Trees {
     M count() const { return det(minor); }
     static M cayley(int n) { return n == 1 ? M(1) : M(n).pow(n-2); }
     static M degrees(std::vector<int> d) {
-        if (d.size() == 1) return d[0] == 0;
+        if(d.size() == 1) return d[0] == 0;
         long long sum = 0;
         for (int &v : d) {
-            if (v < 1) return 0;
+            if(v < 1) return 0;
             sum += --v;
         }
         return sum == int(d.size()) - 2 ? M::multinomial(d) : M(0);
@@ -52,7 +52,7 @@ template <class M = mint> struct Trees {
         M scale = 1;
         for (int i = 0; i < n; ++i) {
             for (;;) {
-                for (int j = 0; j < i; ++j) if (M t = b[i][j]) {
+                for (int j = 0; j < i; ++j) if(M t = b[i][j]) {
                     for (int l = 0; l < n; ++l) {
                         a[i][l] -= t*a[j][l];
                         b[i][l] -= t*b[j][l];
@@ -60,16 +60,15 @@ template <class M = mint> struct Trees {
                 }
                 int col = i;
                 while (col < n && !b[i][col]) ++col;
-                if (col == n) {
+                if(col == n) {
                     // Multiplying this constant row by x adds one known factor.
-                    if (++shift > n) return std::vector<M>(n+1);
+                    if(++shift > n) return std::vector<M>(n+1);
                     a[i].swap(b[i]);
                     continue;
                 }
-                if (col != i) {
+                if(col != i) {
                     scale = -scale;
-                    for (auto *m : {&a,&b})
-                        for (auto &row : *m) std::swap(row[i],row[col]);
+                    for (auto *m : {&a,&b}) for (auto &row : *m) std::swap(row[i],row[col]);
                 }
                 scale *= b[i][i];
                 M inv = b[i][i].inv();
@@ -78,14 +77,13 @@ template <class M = mint> struct Trees {
             }
         }
         for (int i = n-1; i >= 0; --i)
-            for (int j = 0; j < i; ++j)
-                for (int l = 0; l < n; ++l) a[j][l] -= b[j][i]*a[i][l];
+            for (int j = 0; j < i; ++j) for (int l = 0; l < n; ++l) a[j][l] -= b[j][i]*a[i][l];
         // Similarity reductions preserve det(xI+A). Zero below the subdiagonal.
         for (int i = 1; i < n; ++i) {
             int p = i;
             while (p < n && !a[p][i-1]) ++p;
-            if (p == n) continue;
-            if (p != i) {
+            if(p == n) continue;
+            if(p != i) {
                 a[p].swap(a[i]);
                 for (auto &row : a) std::swap(row[p],row[i]);
             }
@@ -106,7 +104,7 @@ template <class M = mint> struct Trees {
             for (int j = i; j >= 0; --j) {
                 M t = prod*a[j][i];
                 for (int k = 0; k <= j; ++k) f[i+1][k] += t*f[j][k];
-                if (j) prod *= -a[j][j-1];
+                if(j) prod *= -a[j][j-1];
             }
         }
         auto &r = f.back();

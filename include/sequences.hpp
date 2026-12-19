@@ -14,8 +14,8 @@ template <class M = mint> struct Sequences {
     }
     // Unsigned first kind: rising factorial.
     static F stirling1(int n) {
-        if (!n) return {1};
-        if (n % 2) return stirling1(n - 1) * F{n - 1, 1};
+        if(!n) return {1};
+        if(n % 2) return stirling1(n - 1) * F{n - 1, 1};
         F a = stirling1(n / 2);
         return a * a.shift(n / 2);
     }
@@ -29,17 +29,16 @@ template <class M = mint> struct Sequences {
     static F partitions(int n) {
         F a(n + 1);
         a[0] = 1;
-        for (long long i = 1; i * (3 * i - 1) / 2 <= n; ++i)
-            for (int s : {-1, 1}) {
-                long long j = i * (3 * i + s) / 2;
-                if (j <= n) a[j] = i % 2 ? -1 : 1;
-            }
+        for (long long i = 1; i * (3 * i - 1) / 2 <= n; ++i) for (int s : {-1, 1}) {
+            long long j = i * (3 * i + s) / 2;
+            if(j <= n) a[j] = i % 2 ? -1 : 1;
+        }
         return a.inv(n + 1);
     }
     // Lower: b[i] = sum_{j<=i} C(i,j)*a[j].
     // Upper: b[i] = sum_{j>=i} C(j,i)*a[j] (Taylor shift).
     static F binomial(F a, bool inverse = false, bool upper = false) {
-        if (upper) return a.shift(inverse ? -1 : 1);
+        if(upper) return a.shift(inverse ? -1 : 1);
         int n = a.len();
         F b(n);
         for (int i = 0; i < n; ++i) {
@@ -60,15 +59,14 @@ template <class M = mint> struct Sequences {
         std::vector<int> cnt(limit+1);
         for (int w : weights) {
             assert(w >= 0);
-            if (w <= limit) ++cnt[w];
+            if(w <= limit) ++cnt[w];
         }
         M::reserve(limit);
         F logf(limit+1);
-        for (int w = 1; w <= limit; ++w) if (cnt[w])
-            for (int k = 1; k <= limit/w; ++k) {
-                M t = M(cnt[w])/M(k);
-                logf[k*w] += k%2 ? t : -t;
-            }
+        for (int w = 1; w <= limit; ++w) if(cnt[w]) for (int k = 1; k <= limit/w; ++k) {
+            M t = M(cnt[w])/M(k);
+            logf[k*w] += k%2 ? t : -t;
+        }
         return logf.exp(limit+1)*M(2).pow(cnt[0]);
     }
     // All k: sum_{j>=k} (-1)^(j-k) C(j-1,k-1) a[j], with a[0] = universe size.

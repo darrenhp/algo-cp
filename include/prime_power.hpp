@@ -13,7 +13,7 @@ class PrimePowerTable {
     std::vector<int> f, inv;
     int power(ll a, int n) const {
         ll r = 1;
-        for (; n; n >>= 1, a = a*a%q) if (n&1) r = r*a%q;
+        for (; n; n >>= 1, a = a*a%q) if(n&1) r = r*a%q;
         return int(r);
     }
 public:
@@ -31,17 +31,17 @@ public:
     // a must be coprime to q.
     int inverse(int a) const { return power(a,q-q/p-1); }
     int C(ll n, ll k) const {
-        if (k < 0 || k > n) return 0;
+        if(k < 0 || k > n) return 0;
         ll r = n-k, result = 1;
         int v = 0;
         while (n) {
             // Full blocks contribute f[q-1]^(floor(n/q)-floor(k/q)-floor(r/q)).
             ll x = n/q, y = k/q, z = r/q;
-            if (x != y+z) result = result*f.back()%q;
+            if(x != y+z) result = result*f.back()%q;
             result = result*f[n-x*q]%q*inv[k-y*q]%q*inv[r-z*q]%q;
             n /= p; k /= p; r /= p;
             v += int(n-k-r);
-            if (v >= exponent) return 0;
+            if(v >= exponent) return 0;
         }
         return int(result*power(p,v)%q);
     }
@@ -72,17 +72,16 @@ public:
             weights.push_back(a*tables.back().inverse(a%q));
         };
         int rest = m;
-        for (int p = 2; p <= rest/p; ++p) if (rest%p == 0) {
+        for (int p = 2; p <= rest/p; ++p) if(rest%p == 0) {
             int q = 1;
             do { rest /= p; q *= p; } while (rest%p == 0);
             add(p,q);
         }
-        if (rest > 1) add(rest,rest);
+        if(rest > 1) add(rest,rest);
     }
     int C(long long n, long long k) const {
         long long r = 0;
-        for (int i = 0; i < int(tables.size()); ++i)
-            r = (r+1LL*weights[i]*tables[i].C(n,k))%m;
+        for (int i = 0; i < int(tables.size()); ++i) r = (r+1LL*weights[i]*tables[i].C(n,k))%m;
         return int(r);
     }
 };

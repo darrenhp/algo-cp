@@ -15,12 +15,11 @@ template <class M = mint> struct Burnside {
                 n /= p;
                 phi *= q == 1 ? p-1 : p;
                 q *= p;
-                for (int i = 0; i < size; ++i)
-                    types.emplace_back(types[i].first*q, types[i].second*phi);
+                for (int i = 0; i < size; ++i) types.emplace_back(types[i].first*q, types[i].second*phi);
             } while (n%p == 0);
         };
-        for (int p = 2; p <= n/p; ++p) if (n%p == 0) add(p);
-        if (n > 1) add(n);
+        for (int p = 2; p <= n/p; ++p) if(n%p == 0) add(p);
+        if(n > 1) add(n);
         return types;
     }
     // Number of colorings of a cycle up to rotation, optionally reflection.
@@ -28,8 +27,8 @@ template <class M = mint> struct Burnside {
         assert(n > 0);
         M s = 0;
         for (auto [d, count] : rotations(n)) s += count*colors.pow(n/d);
-        if (!reflect) return s / n;
-        if (n % 2) s += n * colors.pow(n/2+1);
+        if(!reflect) return s / n;
+        if(n % 2) s += n * colors.pow(n/2+1);
         else s += (n/2) * (colors.pow(n/2) + colors.pow(n/2+1));
         return s / n / 2;
     }
@@ -37,8 +36,7 @@ template <class M = mint> struct Burnside {
     static M binary(int n, int k) {
         assert(n > 0 && k >= 0 && k <= n);
         M r = 0;
-        for (auto [d, count] : rotations(n))
-            if (k%d == 0) r += count*M::C(n/d,k/d);
+        for (auto [d, count] : rotations(n)) if(k%d == 0) r += count*M::C(n/d,k/d);
         return r/n;
     }
     // Unlabeled simple graphs via cycle types of vertex permutations.
@@ -47,7 +45,7 @@ template <class M = mint> struct Burnside {
         M r = 0;
         std::vector<int> parts;
         auto dfs = [&](auto &&self, int rem, int lo, int rep, M w, long long orbits) -> void {
-            if (!rem) { r += w*M(2).pow(orbits); return; }
+            if(!rem) { r += w*M(2).pow(orbits); return; }
             for (int d = lo; d <= rem; ++d) {
                 int cnt = d == lo ? rep+1 : 1;
                 long long extra = d/2;
@@ -67,12 +65,12 @@ template <class M = mint> struct Burnside {
             assert(c >= 0 && c < M::mod()-n);
             n += c;
         }
-        if (!n) return 1;
+        if(!n) return 1;
         M ans = 0;
         for (auto [d,phi] : rotations(n)) {
             M t = M::fac(n/d);
             for (int c : counts) {
-                if (c%d) { t = 0; break; }
+                if(c%d) { t = 0; break; }
                 t *= M::ifac(c/d);
             }
             ans += t*phi;

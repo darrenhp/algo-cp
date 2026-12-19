@@ -19,19 +19,19 @@ template <class M = mint> struct FPS : std::vector<M> {
     FPS rev() const { return FPS(this->rbegin(), this->rend()); }
     void trim() { while (len() && !this->back()) this->pop_back(); }
     friend FPS operator+(FPS a, const FPS &b) {
-        if (a.len() < b.len()) a.resize(b.len());
+        if(a.len() < b.len()) a.resize(b.len());
         for (int i = 0; i < b.len(); ++i) a[i] += b[i];
         return a;
     }
     friend FPS operator-(FPS a, const FPS &b) {
-        if (a.len() < b.len()) a.resize(b.len());
+        if(a.len() < b.len()) a.resize(b.len());
         for (int i = 0; i < b.len(); ++i) a[i] -= b[i];
         return a;
     }
     friend FPS operator*(FPS a, FPS b) { return NTT<M>::multiply(std::move(a), std::move(b)); }
     FPS mul_pre(const FPS &b, int n) const {
         assert(n >= 0);
-        if (!n) return {};
+        if(!n) return {};
         V r = NTT<M>::multiply(V(this->begin(),this->begin()+std::min(n,len())),
                                V(b.begin(),b.begin()+std::min(n,b.len())));
         r.resize(n);
@@ -60,7 +60,7 @@ template <class M = mint> struct FPS : std::vector<M> {
     }
     FPS log(int n) const {
         assert(at_or_zero(0) == 1);
-        if (!n) return {};
+        if(!n) return {};
         return pre(n).diff().mul_pre(inv(n-1),n-1).integral();
     }
     FPS exp(int n) const {
@@ -74,10 +74,10 @@ template <class M = mint> struct FPS : std::vector<M> {
     }
     FPS pow(long long k, int n) const {
         assert(k >= 0);
-        if (!k) return FPS{1}.pre(n);
+        if(!k) return FPS{1}.pre(n);
         int i = 0;
         while (i < len() && !(*this)[i]) ++i;
-        if (i == len() || !n || i > (n - 1) / k) return FPS(n);
+        if(i == len() || !n || i > (n - 1) / k) return FPS(n);
         int shift = int(i * k), m = n - shift;
         M c = (*this)[i];
         FPS u(this->begin() + i, this->end());
@@ -89,10 +89,10 @@ template <class M = mint> struct FPS : std::vector<M> {
         assert(M::mod() != 2);
         int i = 0;
         while (i < n && !at_or_zero(i)) ++i;
-        if (i == n) return FPS(n);
-        if (i & 1) return std::nullopt;
+        if(i == n) return FPS(n);
+        if(i & 1) return std::nullopt;
         auto c = (*this)[i].sqrt();
-        if (!c) return std::nullopt;
+        if(!c) return std::nullopt;
         FPS u(this->begin() + i, this->end()), g{*c};
         while (g.len() < n - i) {
             int m = std::min(n - i, g.len() * 2);
@@ -106,7 +106,7 @@ template <class M = mint> struct FPS : std::vector<M> {
         a.trim(); d.trim();
         assert(d.len());
         int n = a.len() - d.len() + 1;
-        if (n <= 0) return {{}, a};
+        if(n <= 0) return {{}, a};
         FPS q = (a.rev().pre(n) * d.rev().inv(n)).pre(n).rev();
         FPS r = a - q * d;
         r.trim();

@@ -6,7 +6,7 @@ template <class M = mint> struct Series {
     using F = FPS<M>;
     // y' = a*y + b, y(0)=c
     static F ode(F a, F b, M c, int n) {
-        if (!n) return {};
+        if(!n) return {};
         F e = a.pre(n-1).integral().exp(n);
         return (e*(F{c}+(b.pre(n)*e.inv(n)).pre(n-1).integral())).pre(n);
     }
@@ -58,8 +58,7 @@ template <class M = mint> struct Series {
     static F bipartite(int n) {
         F a(n+1);
         for (int i = 0; i <= n; ++i)
-            for (int j = 0; j <= i; ++j)
-                a[i] += M(2).pow(1LL*j*(i-j))*M::ifac(j)*M::ifac(i-j);
+            for (int j = 0; j <= i; ++j) a[i] += M(2).pow(1LL*j*(i-j))*M::ifac(j)*M::ifac(i-j);
         F r = (a.log(n+1)*M(2).inv()).exp(n+1);
         for (int i = 0; i <= n; ++i) r[i] *= M::fac(i);
         return r;

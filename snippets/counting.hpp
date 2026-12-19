@@ -21,7 +21,7 @@ template <int P = 998244353> class ModInt {
 public:
     static constexpr int mod() { return P; }
     constexpr ModInt() = default;
-    constexpr ModInt(ll x) : v(int(x % P)) { if (v < 0) v += P; }
+    constexpr ModInt(ll x) : v(int(x % P)) { if(v < 0) v += P; }
     constexpr int val() const { return v; }
     explicit constexpr operator bool() const { return v != 0; }
     constexpr M operator-() const { return v ? P - v : 0; }
@@ -30,7 +30,7 @@ public:
         return *this;
     }
     constexpr M &operator-=(M b) {
-        if ((v -= b.v) < 0) v += P;
+        if((v -= b.v) < 0) v += P;
         return *this;
     }
     constexpr M &operator*=(M b) { v = ll(v) * b.v % P; return *this; }
@@ -45,7 +45,7 @@ public:
     friend std::ostream &operator<<(std::ostream &s, M a) { return s << a.v; }
     friend std::istream &operator>>(std::istream &s, M &a) {
         ll x;
-        if (s >> x) a = x;
+        if(s >> x) a = x;
         return s;
     }
     std::optional<M> try_inv() const {
@@ -55,7 +55,7 @@ public:
             a -= q * b; std::swap(a, b);
             x -= q * y; std::swap(x, y);
         }
-        if (a != 1) return std::nullopt;
+        if(a != 1) return std::nullopt;
         return M(x);
     }
     // One inversion of the total product. All entries must be units.
@@ -69,10 +69,10 @@ public:
     }
     // C(n,l),...,C(n,r), including zero padding past n. Prime P, r < P.
     static std::vector<M> binomial_range(ll n, int l, int r) {
-        if (l > r) return {};
+        if(l > r) return {};
         assert(n >= 0 && l >= 0 && r < P);
         std::vector<M> row(r-l+1);
-        if (l <= n) {
+        if(l <= n) {
             reserve(r);
             row[0] = C_large(n,l);
             for (int k = l; k < r && k < n; ++k) row[k+1-l] = row[k-l]*(n-k)/(k+1);
@@ -80,19 +80,19 @@ public:
         return row;
     }
     M inv() const {
-        if (v && v < int(f.size())) return f[v - 1] * g[v];
+        if(v && v < int(f.size())) return f[v - 1] * g[v];
         return try_inv().value();
     }
     M pow(ll k) const {
         M a = k < 0 ? inv() : *this, r = 1;
         unsigned long long n = k < 0 ? 0ULL - k : k;
-        for (; n; n >>= 1, a *= a) if (n & 1) r *= a;
+        for (; n; n >>= 1, a *= a) if(n & 1) r *= a;
         return r;
     }
     // Tonelli-Shanks. Return the smaller root, if it exists.
     std::optional<M> sqrt() const {
-        if (!v || P == 2) return *this;
-        if (pow((P - 1) / 2) != 1) return std::nullopt;
+        if(!v || P == 2) return *this;
+        if(pow((P - 1) / 2) != 1) return std::nullopt;
         int q = P - 1, s = 0, z = 2;
         while (!(q & 1)) q >>= 1, ++s;
         while (M(z).pow((P - 1) / 2) == 1) ++z;
@@ -110,15 +110,15 @@ public:
         static const M root = [] {
             int n = P - 1;
             std::vector<int> primes;
-            for (int i = 2; i <= n / i; ++i) if (n % i == 0) {
+            for (int i = 2; i <= n / i; ++i) if(n % i == 0) {
                 primes.push_back(i);
                 while (n % i == 0) n /= i;
             }
-            if (n > 1) primes.push_back(n);
+            if(n > 1) primes.push_back(n);
             for (int a = 1; ; ++a) {
                 bool ok = true;
-                for (int p : primes) if (M(a).pow((P - 1) / p) == 1) ok = false;
-                if (ok) return M(a);
+                for (int p : primes) if(M(a).pow((P - 1) / p) == 1) ok = false;
+                if(ok) return M(a);
             }
         }();
         return root;
@@ -126,9 +126,9 @@ public:
     // Cache up to n inclusive. Each specialization owns its tables.
     static void reserve(int n) {
         assert(0 <= n && n < P);
-        if (f.empty()) f = g = {1};
+        if(f.empty()) f = g = {1};
         int l = int(f.size());
-        if (n < l) return;
+        if(n < l) return;
         n = int(std::min<ll>(P - 1, std::max<ll>(n, 2LL * l - 1)));
         f.resize(n + 1); g.resize(n + 1);
         for (int i = l; i <= n; ++i) f[i] = f[i - 1] * i;
@@ -138,22 +138,22 @@ public:
     static M fac(int n) { reserve(n); return f[n]; }
     static M ifac(int n) { reserve(n); return g[n]; }
     static M perm(int n, int k) {
-        if (k < 0 || k > n) return 0;
+        if(k < 0 || k > n) return 0;
         reserve(n);
         return f[n] * g[n - k];
     }
     static M C(int n, int k) {
-        if (k < 0 || k > n) return 0;
+        if(k < 0 || k > n) return 0;
         reserve(n);
         return f[n] * g[k] * g[n - k];
     }
     static M H(int n, int k) {
-        if (n <= 0) return n == 0 && k == 0;
+        if(n <= 0) return n == 0 && k == 0;
         return k < 0 ? M(0) : C(n - 1 + k, k);
     }
     // Huge n, small k. Cache only min(k,n-k).
     static M C_large(ll n, ll k) {
-        if (k < 0 || k > n) return 0;
+        if(k < 0 || k > n) return 0;
         k = std::min(k, n - k);
         assert(k < P);
         M r = ifac(int(k));
@@ -161,10 +161,10 @@ public:
         return r;
     }
     static M lucas(ll n, ll k) {
-        if (k < 0 || k > n) return 0;
+        if(k < 0 || k > n) return 0;
         M r = 1;
         for (; k; k /= P, n /= P) {
-            if (k % P > n % P) return 0;
+            if(k % P > n % P) return 0;
             r *= C(n % P, k % P);
         }
         return r;
@@ -181,7 +181,7 @@ public:
     }
     // Generalized upper argument in F_P. Distinct from C(-1,k)=0.
     static M generalized(M x, int k) {
-        if (k < 0) return 0;
+        if(k < 0) return 0;
         assert(k < P);
         M r = ifac(k);
         for (int i = 0; i < k; ++i) r *= x-i;
@@ -189,7 +189,7 @@ public:
     }
     static std::vector<M> binomial_series(M x, int n) {
         assert(0 <= n && n <= P);
-        if (!n) return {};
+        if(!n) return {};
         reserve(n-1);
         std::vector<M> a(n,1);
         for (int i = 1; i < n; ++i) a[i] = a[i-1]*(x-(i-1))/M(i);
@@ -219,7 +219,7 @@ template <class M = mint> struct DP {
         a[0] = 1;
         for (int x : weights) {
             assert(x > 0);
-            if (repeat) for (int i = x; i <= s; ++i) a[i] += a[i-x];
+            if(repeat) for (int i = x; i <= s; ++i) a[i] += a[i-x];
             else for (int i = s; i >= x; --i) a[i] += a[i-x];
         }
         return a;
@@ -227,7 +227,7 @@ template <class M = mint> struct DP {
 private:
     // Multiply by 1+x+...+x^cap. Entries above the reachable degree are zero.
     static void window(V &a, std::size_t cap, std::size_t &degree) {
-        if (!cap) return;
+        if(!cap) return;
         degree = std::min(a.size()-1, degree+cap);
         for (std::size_t j = 1; j <= degree; ++j) a[j] += a[j-1];
         for (std::size_t j = degree; j > cap; --j) a[j] -= a[j-cap-1];
@@ -235,21 +235,20 @@ private:
 public:
     // Count lo[i] <= x[i] <= hi[i]. Use the closer endpoint as the origin.
     static M ranges(long long sum, const std::vector<int> &lo, const std::vector<int> &hi) {
-        if (lo.size() != hi.size()) throw std::invalid_argument("ranges: size mismatch");
+        if(lo.size() != hi.size()) throw std::invalid_argument("ranges: size mismatch");
         long long low = 0, high = 0;
         for (std::size_t i = 0; i < lo.size(); ++i) {
-            if (lo[i] > hi[i]) return 0;
+            if(lo[i] > hi[i]) return 0;
             low += lo[i];
             high += hi[i];
         }
-        if (sum < low || sum > high) return 0;
+        if(sum < low || sum > high) return 0;
         long long target = std::min(sum-low, high-sum);
-        if (!target) return 1;
+        if(!target) return 1;
         V a(target+1);
         a[0] = 1;
         std::size_t degree = 0;
-        for (std::size_t i = 0; i < lo.size(); ++i)
-            window(a, static_cast<long long>(hi[i])-lo[i], degree);
+        for (std::size_t i = 0; i < lo.size(); ++i) window(a, static_cast<long long>(hi[i])-lo[i], degree);
         return a.back();
     }
     static V inversions(int n, int k) {
@@ -264,10 +263,10 @@ public:
     static M inversion_count(int n, long long k) {
         assert(n >= 0);
         long long total = 1LL*n*(n-1)/2;
-        if (k < 0 || k > total) return 0;
+        if(k < 0 || k > total) return 0;
         k = std::min(k,total-k);
-        if (!k) return 1;
-        if (k > std::numeric_limits<int>::max()) throw std::length_error("inversion_count: degree too large");
+        if(!k) return 1;
+        if(k > std::numeric_limits<int>::max()) throw std::length_error("inversion_count: degree too large");
         return inversions(n,int(k)).back();
     }
     // signs[i] compares p[i] to p[i+1]. The new last rank is zero-based.
@@ -275,7 +274,7 @@ public:
         V a{1};
         a.reserve(signs.size()+1);
         for (char c : signs) {
-            if (c != '<' && c != '>') throw std::invalid_argument("expected < or >");
+            if(c != '<' && c != '>') throw std::invalid_argument("expected < or >");
             M total = 0;
             for (M x : a) total += x;
             M prefix = 0;
@@ -298,8 +297,7 @@ public:
         for (char c : bound) {
             assert('0' <= c && c <= '9');
             V b(d);
-            for (int i = 0; i < d; ++i)
-                for (int j = 0; j < 10; ++j) b[(i+j)%d] += a[i];
+            for (int i = 0; i < d; ++i) for (int j = 0; j < 10; ++j) b[(i+j)%d] += a[i];
             for (int j = 0; j < c-'0'; ++j) b[(eq+j)%d] += 1;
             eq = (eq+c-'0')%d;
             a.swap(b);
@@ -315,11 +313,10 @@ public:
         auto mul = [d](const Matrix &x, const Matrix &y) {
             Matrix z(d,V(d));
             for (int i = 0; i < d; ++i)
-                for (int k = 0; k < d; ++k)
-                    for (int j = 0; j < d; ++j) z[i][j] += x[i][k]*y[k][j];
+                for (int k = 0; k < d; ++k) for (int j = 0; j < d; ++j) z[i][j] += x[i][k]*y[k][j];
             return z;
         };
-        for (; n; n >>= 1, a = mul(a,a)) if (n&1) r = mul(r,a);
+        for (; n; n >>= 1, a = mul(a,a)) if(n&1) r = mul(r,a);
         return r;
     }
     // Number of connected nonempty vertex subsets by size. parent[0]=-1.
@@ -330,13 +327,12 @@ public:
         for (int i = n-1; i >= 0; --i) {
             V &a = dp[i];
             for (int j = 1; j < int(a.size()); ++j) ans[j] += a[j];
-            if (!i) break;
+            if(!i) break;
             assert(0 <= parent[i] && parent[i] < i);
             V &b = dp[parent[i]];
             int m = int(b.size());
             b.resize(m+a.size()-1);
-            for (int j = m-1; j; --j)
-                for (int k = 1; k < int(a.size()); ++k) b[j+k] += b[j]*a[k];
+            for (int j = m-1; j; --j) for (int k = 1; k < int(a.size()); ++k) b[j+k] += b[j]*a[k];
             V().swap(a);
         }
         return ans;
@@ -373,7 +369,7 @@ template <class M = mint> struct Counting {
         return up < down ? M(0) : M::C(up+down, down) - M::C(up+down, down-1);
     }
     static M narayana(int n, int peaks) {
-        if (!n) return peaks == 0;
+        if(!n) return peaks == 0;
         return M::C(n, peaks) * M::C(n, peaks-1) / n;
     }
     static M derange(int n) {
@@ -386,8 +382,8 @@ template <class M = mint> struct Counting {
     }
     // k nonnegative parts, each <= cap.
     static M bounded(int sum, int k, int cap) {
-        if (!k) return sum == 0;
-        if (sum < 0 || 1LL * k * cap < sum) return 0;
+        if(!k) return sum == 0;
+        if(sum < 0 || 1LL * k * cap < sum) return 0;
         M r = 0;
         for (int j = 0; j <= k && j * (cap + 1LL) <= sum; ++j) {
             M t = M::C(k,j) * M::H(k, sum - j * (cap + 1LL));
@@ -397,7 +393,7 @@ template <class M = mint> struct Counting {
     }
     // a[j] counts ways to mark j true events, not ways with >= j events.
     static M exactly(const std::vector<M> &a, int k) {
-        if (k < 0) return 0;
+        if(k < 0) return 0;
         M r = 0;
         for (int j = k; j < int(a.size()); ++j) {
             M t = M::C(j,k) * a[j];
@@ -423,8 +419,7 @@ template <class M = mint> struct Counting {
     static M avoid_events(int n, const std::vector<M> &intersection) {
         assert(n >= 0 && n < 31 && int(intersection.size()) == (1<<n));
         M r = 0;
-        for (int s = 0; s < (1<<n); ++s)
-            r += __builtin_parity(s) ? -intersection[s] : intersection[s];
+        for (int s = 0; s < (1<<n); ++s) r += __builtin_parity(s) ? -intersection[s] : intersection[s];
         return r;
     }
     // Different inclusive bounds per labeled box, O(2^m) after factorials.
@@ -434,14 +429,14 @@ template <class M = mint> struct Counting {
         long long rem = sum;
         for (int i = 0; i < n; ++i) {
             assert(lo[i] >= 0);
-            if (hi[i] < lo[i]) return 0;
+            if(hi[i] < lo[i]) return 0;
             rem -= lo[i];
         }
-        if (rem < 0) return 0;
+        if(rem < 0) return 0;
         assert(!n || rem+n-1 < M::mod());
         auto dfs = [&](auto &&self, int i, long long s) -> M {
-            if (s < 0) return 0;
-            if (i == n) return M::H(n,int(s));
+            if(s < 0) return 0;
+            if(i == n) return M::H(n,int(s));
             return self(self,i+1,s)-self(self,i+1,s-(hi[i]-lo[i])-1);
         };
         return dfs(dfs,0,rem);
@@ -450,10 +445,10 @@ template <class M = mint> struct Counting {
     static M ranges_large(long long sum, const std::vector<long long> &hi) {
         int n = int(hi.size());
         assert(n < M::mod());
-        if (!n) return sum == 0;
+        if(!n) return sum == 0;
         auto dfs = [&](auto &&self, int i, long long s) -> M {
-            if (s < 0) return 0;
-            if (i == n) {
+            if(s < 0) return 0;
+            if(i == n) {
                 // C(s+n-1,n-1), even when s+n-1 exceeds LLONG_MAX.
                 M ways = M::ifac(n-1), base = s;
                 for (int j = 1; j < n; ++j) ways *= base+j;
@@ -461,15 +456,14 @@ template <class M = mint> struct Counting {
             }
             assert(hi[i] >= 0);
             M r = self(self,i+1,s);
-            if (s > hi[i]) r -= self(self,i+1,s-hi[i]-1);
+            if(s > hi[i]) r -= self(self,i+1,s-hi[i]-1);
             return r;
         };
         return dfs(dfs,0,sum);
     }
     // Coefficients of f(x) in the binomial basis, given f(0),...,f(d).
     static std::vector<M> differences(std::vector<M> y) {
-        for (int k = 1; k < int(y.size()); ++k)
-            for (int j = int(y.size())-1; j >= k; --j) y[j] -= y[j-1];
+        for (int k = 1; k < int(y.size()); ++k) for (int j = int(y.size())-1; j >= k; --j) y[j] -= y[j-1];
         return y;
     }
     static M moment(long long n, int d) {
@@ -494,29 +488,29 @@ template <class M = mint> struct Counting {
     // k positions among n, distance between successive choices at least gap.
     static M spaced(int n, int k, int gap) {
         assert(n >= 0 && k >= 0 && gap >= 1);
-        if (!k) return 1;
+        if(!k) return 1;
         long long limit = n-1LL*(gap-1)*(k-1);
         return limit < k ? M(0) : M::C(int(limit),k);
     }
     // Prime modulus. Remove fixed variables before comparing work estimates.
     static M ranges_auto(long long s, const std::vector<int> &lo, const std::vector<int> &hi) {
-        if (lo.size() != hi.size()) throw std::invalid_argument("ranges: size mismatch");
+        if(lo.size() != hi.size()) throw std::invalid_argument("ranges: size mismatch");
         std::vector<long long> caps;
         long long l = 0, h = 0;
         for (std::size_t i = 0; i < lo.size(); ++i) {
-            if (lo[i] > hi[i]) return 0;
+            if(lo[i] > hi[i]) return 0;
             l += lo[i];
             h += hi[i];
-            if (lo[i] != hi[i]) caps.push_back(1LL*hi[i]-lo[i]);
+            if(lo[i] != hi[i]) caps.push_back(1LL*hi[i]-lo[i]);
         }
-        if (s < l || s > h) return 0;
+        if(s < l || s > h) return 0;
         long long d = std::min(s-l,h-s);
         int n = int(caps.size());
-        if (d == 0 || n == 1) return 1;
-        if (n < M::mod()) {
+        if(d == 0 || n == 1) return 1;
+        if(n < M::mod()) {
             auto mm = std::minmax_element(caps.begin(),caps.end());
-            if (*mm.first >= d) return M::C_large(d+n-1,n-1);
-            if (*mm.first == *mm.second) {
+            if(*mm.first >= d) return M::C_large(d+n-1,n-1);
+            if(*mm.first == *mm.second) {
                 M r = 0;
                 long long w = caps[0]+1;
                 for (int j = 0; j <= d/w; ++j) {
@@ -526,7 +520,7 @@ template <class M = mint> struct Counting {
                 }
                 return r;
             }
-            if (n < 31 && (1LL<<n) <= d) return ranges_large(d,caps);
+            if(n < 31 && (1LL<<n) <= d) return ranges_large(d,caps);
         }
         return DP<M>::ranges(s,lo,hi);
     }

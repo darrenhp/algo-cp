@@ -19,7 +19,7 @@ template <int P = 998244353> class ModInt {
 public:
     static constexpr int mod() { return P; }
     constexpr ModInt() = default;
-    constexpr ModInt(ll x) : v(int(x % P)) { if (v < 0) v += P; }
+    constexpr ModInt(ll x) : v(int(x % P)) { if(v < 0) v += P; }
     constexpr int val() const { return v; }
     explicit constexpr operator bool() const { return v != 0; }
     constexpr M operator-() const { return v ? P - v : 0; }
@@ -28,7 +28,7 @@ public:
         return *this;
     }
     constexpr M &operator-=(M b) {
-        if ((v -= b.v) < 0) v += P;
+        if((v -= b.v) < 0) v += P;
         return *this;
     }
     constexpr M &operator*=(M b) { v = ll(v) * b.v % P; return *this; }
@@ -43,7 +43,7 @@ public:
     friend std::ostream &operator<<(std::ostream &s, M a) { return s << a.v; }
     friend std::istream &operator>>(std::istream &s, M &a) {
         ll x;
-        if (s >> x) a = x;
+        if(s >> x) a = x;
         return s;
     }
     std::optional<M> try_inv() const {
@@ -53,7 +53,7 @@ public:
             a -= q * b; std::swap(a, b);
             x -= q * y; std::swap(x, y);
         }
-        if (a != 1) return std::nullopt;
+        if(a != 1) return std::nullopt;
         return M(x);
     }
     // One inversion of the total product. All entries must be units.
@@ -67,10 +67,10 @@ public:
     }
     // C(n,l),...,C(n,r), including zero padding past n. Prime P, r < P.
     static std::vector<M> binomial_range(ll n, int l, int r) {
-        if (l > r) return {};
+        if(l > r) return {};
         assert(n >= 0 && l >= 0 && r < P);
         std::vector<M> row(r-l+1);
-        if (l <= n) {
+        if(l <= n) {
             reserve(r);
             row[0] = C_large(n,l);
             for (int k = l; k < r && k < n; ++k) row[k+1-l] = row[k-l]*(n-k)/(k+1);
@@ -78,19 +78,19 @@ public:
         return row;
     }
     M inv() const {
-        if (v && v < int(f.size())) return f[v - 1] * g[v];
+        if(v && v < int(f.size())) return f[v - 1] * g[v];
         return try_inv().value();
     }
     M pow(ll k) const {
         M a = k < 0 ? inv() : *this, r = 1;
         unsigned long long n = k < 0 ? 0ULL - k : k;
-        for (; n; n >>= 1, a *= a) if (n & 1) r *= a;
+        for (; n; n >>= 1, a *= a) if(n & 1) r *= a;
         return r;
     }
     // Tonelli-Shanks. Return the smaller root, if it exists.
     std::optional<M> sqrt() const {
-        if (!v || P == 2) return *this;
-        if (pow((P - 1) / 2) != 1) return std::nullopt;
+        if(!v || P == 2) return *this;
+        if(pow((P - 1) / 2) != 1) return std::nullopt;
         int q = P - 1, s = 0, z = 2;
         while (!(q & 1)) q >>= 1, ++s;
         while (M(z).pow((P - 1) / 2) == 1) ++z;
@@ -108,15 +108,15 @@ public:
         static const M root = [] {
             int n = P - 1;
             std::vector<int> primes;
-            for (int i = 2; i <= n / i; ++i) if (n % i == 0) {
+            for (int i = 2; i <= n / i; ++i) if(n % i == 0) {
                 primes.push_back(i);
                 while (n % i == 0) n /= i;
             }
-            if (n > 1) primes.push_back(n);
+            if(n > 1) primes.push_back(n);
             for (int a = 1; ; ++a) {
                 bool ok = true;
-                for (int p : primes) if (M(a).pow((P - 1) / p) == 1) ok = false;
-                if (ok) return M(a);
+                for (int p : primes) if(M(a).pow((P - 1) / p) == 1) ok = false;
+                if(ok) return M(a);
             }
         }();
         return root;
@@ -124,9 +124,9 @@ public:
     // Cache up to n inclusive. Each specialization owns its tables.
     static void reserve(int n) {
         assert(0 <= n && n < P);
-        if (f.empty()) f = g = {1};
+        if(f.empty()) f = g = {1};
         int l = int(f.size());
-        if (n < l) return;
+        if(n < l) return;
         n = int(std::min<ll>(P - 1, std::max<ll>(n, 2LL * l - 1)));
         f.resize(n + 1); g.resize(n + 1);
         for (int i = l; i <= n; ++i) f[i] = f[i - 1] * i;
@@ -136,22 +136,22 @@ public:
     static M fac(int n) { reserve(n); return f[n]; }
     static M ifac(int n) { reserve(n); return g[n]; }
     static M perm(int n, int k) {
-        if (k < 0 || k > n) return 0;
+        if(k < 0 || k > n) return 0;
         reserve(n);
         return f[n] * g[n - k];
     }
     static M C(int n, int k) {
-        if (k < 0 || k > n) return 0;
+        if(k < 0 || k > n) return 0;
         reserve(n);
         return f[n] * g[k] * g[n - k];
     }
     static M H(int n, int k) {
-        if (n <= 0) return n == 0 && k == 0;
+        if(n <= 0) return n == 0 && k == 0;
         return k < 0 ? M(0) : C(n - 1 + k, k);
     }
     // Huge n, small k. Cache only min(k,n-k).
     static M C_large(ll n, ll k) {
-        if (k < 0 || k > n) return 0;
+        if(k < 0 || k > n) return 0;
         k = std::min(k, n - k);
         assert(k < P);
         M r = ifac(int(k));
@@ -159,10 +159,10 @@ public:
         return r;
     }
     static M lucas(ll n, ll k) {
-        if (k < 0 || k > n) return 0;
+        if(k < 0 || k > n) return 0;
         M r = 1;
         for (; k; k /= P, n /= P) {
-            if (k % P > n % P) return 0;
+            if(k % P > n % P) return 0;
             r *= C(n % P, k % P);
         }
         return r;
@@ -179,7 +179,7 @@ public:
     }
     // Generalized upper argument in F_P. Distinct from C(-1,k)=0.
     static M generalized(M x, int k) {
-        if (k < 0) return 0;
+        if(k < 0) return 0;
         assert(k < P);
         M r = ifac(k);
         for (int i = 0; i < k; ++i) r *= x-i;
@@ -187,7 +187,7 @@ public:
     }
     static std::vector<M> binomial_series(M x, int n) {
         assert(0 <= n && n <= P);
-        if (!n) return {};
+        if(!n) return {};
         reserve(n-1);
         std::vector<M> a(n,1);
         for (int i = 1; i < n; ++i) a[i] = a[i-1]*(x-(i-1))/M(i);
@@ -212,22 +212,21 @@ template <class M = mint> struct Structures {
     // board[i] has bit j set iff position (i,j) is forbidden.
     static V rooks(const std::vector<unsigned> &board) {
         int n = int(board.size());
-        if (n >= 31) throw std::length_error("rook board too large");
+        if(n >= 31) throw std::length_error("rook board too large");
         int size = 1<<n;
         V f(size), r(n+1);
         f[0] = 1;
         for (unsigned row : board) {
-            if (row >= unsigned(size)) throw std::invalid_argument("column outside board");
-            for (int s = size-1; s >= 0; --s) if (f[s])
-                for (unsigned u = row & ~unsigned(s); u; u &= u-1)
-                    f[s|(u&-u)] += f[s];
+            if(row >= unsigned(size)) throw std::invalid_argument("column outside board");
+            for (int s = size-1; s >= 0; --s) if(f[s])
+                for (unsigned u = row & ~unsigned(s); u; u &= u-1) f[s|(u&-u)] += f[s];
         }
         for (int s = 0; s < size; ++s) r[__builtin_popcount(s)] += f[s];
         return r;
     }
     static M hits(const std::vector<unsigned> &board, int k = 0) {
         int n = int(board.size());
-        if (k < 0 || k > n) return 0;
+        if(k < 0 || k > n) return 0;
         V r = rooks(board);
         M ans = 0;
         for (int j = k; j <= n; ++j) {
@@ -238,8 +237,8 @@ template <class M = mint> struct Structures {
     }
     // Number of permutations with l left and r right records.
     static M records(int n, int l, int r) {
-        if (!n) return l == 0 && r == 0;
-        if (l <= 0 || r <= 0 || l > n || r > n-l+1) return 0;
+        if(!n) return l == 0 && r == 0;
+        if(l <= 0 || r <= 0 || l > n || r > n-l+1) return 0;
         int k = l+r-2;
         V a(k+1);
         a[0] = 1;
@@ -253,22 +252,21 @@ template <class M = mint> struct Structures {
     static V runs(int n, M colors, const std::vector<int> &allowed) {
         V a(n+1);
         a[0] = 1;
-        for (int i = 1; i <= n; ++i)
-            for (int d : allowed) {
-                assert(d > 0);
-                if (i >= d) a[i] += i == d ? colors : (colors-1)*a[i-d];
-            }
+        for (int i = 1; i <= n; ++i) for (int d : allowed) {
+            assert(d > 0);
+            if(i >= d) a[i] += i == d ? colors : (colors-1)*a[i-d];
+        }
         return a;
     }
     // Inclusion-exclusion on bonds between successive copies of each symbol.
     static M separated(const std::vector<int> &counts) {
         V a{1};
-        for (int c : counts) if (c) {
+        for (int c : counts) if(c) {
             assert(c > 0);
             V b(a.size()+c);
             for (int j = 1; j <= c; ++j) {
                 M t = M::C(c-1,j-1)*M::ifac(j);
-                if ((c-j)%2) t = -t;
+                if((c-j)%2) t = -t;
                 for (int i = 0; i < int(a.size()); ++i) b[i+j] += t*a[i];
             }
             a.swap(b);
@@ -281,7 +279,7 @@ template <class M = mint> struct Structures {
     // Weight each occurrence by z. z=0 forbids the word.
     static V cluster(int n, M alphabet, const std::string &word, M z = 0) {
         int m = int(word.size());
-        if (!m) throw std::invalid_argument("empty word");
+        if(!m) throw std::invalid_argument("empty word");
         std::vector<int> pi(m), offsets;
         for (int i = 1; i < m; ++i) {
             int j = pi[i-1];
@@ -292,7 +290,7 @@ template <class M = mint> struct Structures {
         V f(n+1), tail(n+1);
         f[0] = 1;
         for (int i = 1; i <= n; ++i) {
-            if (i >= m) {
+            if(i >= m) {
                 tail[i] = f[i-m];
                 for (int d : offsets) tail[i] += tail[i-d];
                 tail[i] *= z-1;
@@ -315,9 +313,9 @@ template <class M = mint> struct Structures {
     // Rooted unlabeled trees: (n-1)r[n] = sum b[j]r[n-j].
     static V rooted(int n) {
         V r(n+1), b(n+1);
-        if (n) r[1] = 1;
+        if(n) r[1] = 1;
         for (int i = 1; i <= n; ++i) {
-            if (i > 1) {
+            if(i > 1) {
                 for (int j = 1; j < i; ++j) r[i] += b[j]*r[i-j];
                 r[i] /= i-1;
             }
@@ -339,22 +337,22 @@ template <class M = mint> struct Structures {
         std::vector<int> p{-1};
         int u = 0;
         for (char c : s) {
-            if (c == '(') {
+            if(c == '(') {
                 p.push_back(u);
                 u = int(p.size())-1;
-            } else if (c == ')' && u) u = p[u];
+            } else if(c == ')' && u) u = p[u];
             else throw std::invalid_argument("invalid Dyck word");
         }
-        if (u) throw std::invalid_argument("unclosed edge");
+        if(u) throw std::invalid_argument("unclosed edge");
         return p;
     }
     static std::string dyck(const std::vector<int> &p) {
-        if (p.empty() || p[0] != -1) throw std::invalid_argument("root required");
+        if(p.empty() || p[0] != -1) throw std::invalid_argument("root required");
         int u = 0;
         std::string s;
         for (int i = 1; i < int(p.size()); ++i) {
             while (u != p[i]) {
-                if (!u) throw std::invalid_argument("not preorder");
+                if(!u) throw std::invalid_argument("not preorder");
                 s += ')';
                 u = p[u];
             }

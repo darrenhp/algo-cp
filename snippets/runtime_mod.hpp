@@ -19,7 +19,7 @@ template <int P = 998244353> class ModInt {
 public:
     static constexpr int mod() { return P; }
     constexpr ModInt() = default;
-    constexpr ModInt(ll x) : v(int(x % P)) { if (v < 0) v += P; }
+    constexpr ModInt(ll x) : v(int(x % P)) { if(v < 0) v += P; }
     constexpr int val() const { return v; }
     explicit constexpr operator bool() const { return v != 0; }
     constexpr M operator-() const { return v ? P - v : 0; }
@@ -28,7 +28,7 @@ public:
         return *this;
     }
     constexpr M &operator-=(M b) {
-        if ((v -= b.v) < 0) v += P;
+        if((v -= b.v) < 0) v += P;
         return *this;
     }
     constexpr M &operator*=(M b) { v = ll(v) * b.v % P; return *this; }
@@ -43,7 +43,7 @@ public:
     friend std::ostream &operator<<(std::ostream &s, M a) { return s << a.v; }
     friend std::istream &operator>>(std::istream &s, M &a) {
         ll x;
-        if (s >> x) a = x;
+        if(s >> x) a = x;
         return s;
     }
     std::optional<M> try_inv() const {
@@ -53,7 +53,7 @@ public:
             a -= q * b; std::swap(a, b);
             x -= q * y; std::swap(x, y);
         }
-        if (a != 1) return std::nullopt;
+        if(a != 1) return std::nullopt;
         return M(x);
     }
     // One inversion of the total product. All entries must be units.
@@ -67,10 +67,10 @@ public:
     }
     // C(n,l),...,C(n,r), including zero padding past n. Prime P, r < P.
     static std::vector<M> binomial_range(ll n, int l, int r) {
-        if (l > r) return {};
+        if(l > r) return {};
         assert(n >= 0 && l >= 0 && r < P);
         std::vector<M> row(r-l+1);
-        if (l <= n) {
+        if(l <= n) {
             reserve(r);
             row[0] = C_large(n,l);
             for (int k = l; k < r && k < n; ++k) row[k+1-l] = row[k-l]*(n-k)/(k+1);
@@ -78,19 +78,19 @@ public:
         return row;
     }
     M inv() const {
-        if (v && v < int(f.size())) return f[v - 1] * g[v];
+        if(v && v < int(f.size())) return f[v - 1] * g[v];
         return try_inv().value();
     }
     M pow(ll k) const {
         M a = k < 0 ? inv() : *this, r = 1;
         unsigned long long n = k < 0 ? 0ULL - k : k;
-        for (; n; n >>= 1, a *= a) if (n & 1) r *= a;
+        for (; n; n >>= 1, a *= a) if(n & 1) r *= a;
         return r;
     }
     // Tonelli-Shanks. Return the smaller root, if it exists.
     std::optional<M> sqrt() const {
-        if (!v || P == 2) return *this;
-        if (pow((P - 1) / 2) != 1) return std::nullopt;
+        if(!v || P == 2) return *this;
+        if(pow((P - 1) / 2) != 1) return std::nullopt;
         int q = P - 1, s = 0, z = 2;
         while (!(q & 1)) q >>= 1, ++s;
         while (M(z).pow((P - 1) / 2) == 1) ++z;
@@ -108,15 +108,15 @@ public:
         static const M root = [] {
             int n = P - 1;
             std::vector<int> primes;
-            for (int i = 2; i <= n / i; ++i) if (n % i == 0) {
+            for (int i = 2; i <= n / i; ++i) if(n % i == 0) {
                 primes.push_back(i);
                 while (n % i == 0) n /= i;
             }
-            if (n > 1) primes.push_back(n);
+            if(n > 1) primes.push_back(n);
             for (int a = 1; ; ++a) {
                 bool ok = true;
-                for (int p : primes) if (M(a).pow((P - 1) / p) == 1) ok = false;
-                if (ok) return M(a);
+                for (int p : primes) if(M(a).pow((P - 1) / p) == 1) ok = false;
+                if(ok) return M(a);
             }
         }();
         return root;
@@ -124,9 +124,9 @@ public:
     // Cache up to n inclusive. Each specialization owns its tables.
     static void reserve(int n) {
         assert(0 <= n && n < P);
-        if (f.empty()) f = g = {1};
+        if(f.empty()) f = g = {1};
         int l = int(f.size());
-        if (n < l) return;
+        if(n < l) return;
         n = int(std::min<ll>(P - 1, std::max<ll>(n, 2LL * l - 1)));
         f.resize(n + 1); g.resize(n + 1);
         for (int i = l; i <= n; ++i) f[i] = f[i - 1] * i;
@@ -136,22 +136,22 @@ public:
     static M fac(int n) { reserve(n); return f[n]; }
     static M ifac(int n) { reserve(n); return g[n]; }
     static M perm(int n, int k) {
-        if (k < 0 || k > n) return 0;
+        if(k < 0 || k > n) return 0;
         reserve(n);
         return f[n] * g[n - k];
     }
     static M C(int n, int k) {
-        if (k < 0 || k > n) return 0;
+        if(k < 0 || k > n) return 0;
         reserve(n);
         return f[n] * g[k] * g[n - k];
     }
     static M H(int n, int k) {
-        if (n <= 0) return n == 0 && k == 0;
+        if(n <= 0) return n == 0 && k == 0;
         return k < 0 ? M(0) : C(n - 1 + k, k);
     }
     // Huge n, small k. Cache only min(k,n-k).
     static M C_large(ll n, ll k) {
-        if (k < 0 || k > n) return 0;
+        if(k < 0 || k > n) return 0;
         k = std::min(k, n - k);
         assert(k < P);
         M r = ifac(int(k));
@@ -159,10 +159,10 @@ public:
         return r;
     }
     static M lucas(ll n, ll k) {
-        if (k < 0 || k > n) return 0;
+        if(k < 0 || k > n) return 0;
         M r = 1;
         for (; k; k /= P, n /= P) {
-            if (k % P > n % P) return 0;
+            if(k % P > n % P) return 0;
             r *= C(n % P, k % P);
         }
         return r;
@@ -179,7 +179,7 @@ public:
     }
     // Generalized upper argument in F_P. Distinct from C(-1,k)=0.
     static M generalized(M x, int k) {
-        if (k < 0) return 0;
+        if(k < 0) return 0;
         assert(k < P);
         M r = ifac(k);
         for (int i = 0; i < k; ++i) r *= x-i;
@@ -187,7 +187,7 @@ public:
     }
     static std::vector<M> binomial_series(M x, int n) {
         assert(0 <= n && n <= P);
-        if (!n) return {};
+        if(!n) return {};
         reserve(n-1);
         std::vector<M> a(n,1);
         for (int i = 1; i < n; ++i) a[i] = a[i-1]*(x-(i-1))/M(i);
@@ -213,16 +213,16 @@ template <int Id = 0> class RuntimeMod {
     int v = 0;
 public:
     static void set_mod(int m) {
-        if (m < 2) throw std::invalid_argument("modulus must be >=2");
+        if(m < 2) throw std::invalid_argument("modulus must be >=2");
         p = m;
     }
     static int mod() { return p; }
-    RuntimeMod(long long x = 0) : v(int(x%p)) { if (v < 0) v += p; }
+    RuntimeMod(long long x = 0) : v(int(x%p)) { if(v < 0) v += p; }
     int val() const { return v; }
     explicit operator bool() const { return v != 0; }
     M operator-() const { return M(-v); }
     M &operator+=(M b) { v = v >= p-b.v ? v-(p-b.v) : v+b.v; return *this; }
-    M &operator-=(M b) { if ((v -= b.v) < 0) v += p; return *this; }
+    M &operator-=(M b) { if((v -= b.v) < 0) v += p; return *this; }
     M &operator*=(M b) { v = int(1LL*v*b.v%p); return *this; }
     M &operator/=(M b) { return *this *= b.inv(); }
     friend M operator+(M a, M b) { return a += b; }
@@ -234,7 +234,7 @@ public:
     friend std::ostream &operator<<(std::ostream &s, M a) { return s << a.v; }
     friend std::istream &operator>>(std::istream &s, M &a) {
         long long x;
-        if (s >> x) a = x;
+        if(s >> x) a = x;
         return s;
     }
     std::optional<M> try_inv() const {
@@ -249,8 +249,7 @@ public:
     M inv() const { return try_inv().value(); }
     M pow(long long k) const {
         M a = k < 0 ? inv() : *this, r = 1;
-        for (auto e = k < 0 ? 0ULL-k : static_cast<unsigned long long>(k); e; e >>= 1, a *= a)
-            if (e&1) r *= a;
+        for (auto e = k < 0 ? 0ULL-k : static_cast<unsigned long long>(k); e; e >>= 1, a *= a) if(e&1) r *= a;
         return r;
     }
 };

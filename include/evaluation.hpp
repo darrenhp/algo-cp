@@ -24,15 +24,14 @@ template <class M = mint> struct Evaluation {
         F d = eval(tree[1].diff());
         std::vector<F> a(2*n);
         for (int i = 0; i < n; ++i) a[n+i] = {y[i]/d[i]};
-        for (int i = n-1; i; --i)
-            a[i] = a[i*2]*tree[i*2+1]+a[i*2+1]*tree[i*2];
+        for (int i = n-1; i; --i) a[i] = a[i*2]*tree[i*2+1]+a[i*2+1]*tree[i*2];
         return a[1].pre(n);
     }
     // f(a*q^i), i=0..m-1
     static F geometric(F f, M a, M q, int m) {
         int n = f.len();
-        if (!m || !n) return F(m);
-        if (!q) {
+        if(!m || !n) return F(m);
+        if(!q) {
             F y(m,f[0]);
             y[0] = 0;
             for (int i = n-1; i >= 0; --i) y[0] = y[0]*a+f[i];
@@ -53,14 +52,14 @@ template <class M = mint> struct Evaluation {
     // Convert ordinary coefficients to falling factorial coefficients and back.
     static F basis(const F &a, bool to_falling) {
         int n = a.len();
-        if (!n) return {};
+        if(!n) return {};
         F x(n), b(n), c(n);
         for (int i = 0; i < n; ++i) {
             x[i] = i;
             b[i] = to_falling && i%2 ? -M::ifac(i) : M::ifac(i);
         }
         Evaluation e(x);
-        if (to_falling) {
+        if(to_falling) {
             c = e.eval(a);
             for (int i = 0; i < n; ++i) c[i] *= M::ifac(i);
             return (b*c).pre(n);

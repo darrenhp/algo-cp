@@ -8,7 +8,7 @@ template <class M = mint> struct Counting {
         return up < down ? M(0) : M::C(up+down, down) - M::C(up+down, down-1);
     }
     static M narayana(int n, int peaks) {
-        if (!n) return peaks == 0;
+        if(!n) return peaks == 0;
         return M::C(n, peaks) * M::C(n, peaks-1) / n;
     }
     static M derange(int n) {
@@ -21,8 +21,8 @@ template <class M = mint> struct Counting {
     }
     // k nonnegative parts, each <= cap.
     static M bounded(int sum, int k, int cap) {
-        if (!k) return sum == 0;
-        if (sum < 0 || 1LL * k * cap < sum) return 0;
+        if(!k) return sum == 0;
+        if(sum < 0 || 1LL * k * cap < sum) return 0;
         M r = 0;
         for (int j = 0; j <= k && j * (cap + 1LL) <= sum; ++j) {
             M t = M::C(k,j) * M::H(k, sum - j * (cap + 1LL));
@@ -32,7 +32,7 @@ template <class M = mint> struct Counting {
     }
     // a[j] counts ways to mark j true events, not ways with >= j events.
     static M exactly(const std::vector<M> &a, int k) {
-        if (k < 0) return 0;
+        if(k < 0) return 0;
         M r = 0;
         for (int j = k; j < int(a.size()); ++j) {
             M t = M::C(j,k) * a[j];
@@ -58,8 +58,7 @@ template <class M = mint> struct Counting {
     static M avoid_events(int n, const std::vector<M> &intersection) {
         assert(n >= 0 && n < 31 && int(intersection.size()) == (1<<n));
         M r = 0;
-        for (int s = 0; s < (1<<n); ++s)
-            r += __builtin_parity(s) ? -intersection[s] : intersection[s];
+        for (int s = 0; s < (1<<n); ++s) r += __builtin_parity(s) ? -intersection[s] : intersection[s];
         return r;
     }
     // Different inclusive bounds per labeled box, O(2^m) after factorials.
@@ -69,14 +68,14 @@ template <class M = mint> struct Counting {
         long long rem = sum;
         for (int i = 0; i < n; ++i) {
             assert(lo[i] >= 0);
-            if (hi[i] < lo[i]) return 0;
+            if(hi[i] < lo[i]) return 0;
             rem -= lo[i];
         }
-        if (rem < 0) return 0;
+        if(rem < 0) return 0;
         assert(!n || rem+n-1 < M::mod());
         auto dfs = [&](auto &&self, int i, long long s) -> M {
-            if (s < 0) return 0;
-            if (i == n) return M::H(n,int(s));
+            if(s < 0) return 0;
+            if(i == n) return M::H(n,int(s));
             return self(self,i+1,s)-self(self,i+1,s-(hi[i]-lo[i])-1);
         };
         return dfs(dfs,0,rem);
@@ -85,10 +84,10 @@ template <class M = mint> struct Counting {
     static M ranges_large(long long sum, const std::vector<long long> &hi) {
         int n = int(hi.size());
         assert(n < M::mod());
-        if (!n) return sum == 0;
+        if(!n) return sum == 0;
         auto dfs = [&](auto &&self, int i, long long s) -> M {
-            if (s < 0) return 0;
-            if (i == n) {
+            if(s < 0) return 0;
+            if(i == n) {
                 // C(s+n-1,n-1), even when s+n-1 exceeds LLONG_MAX.
                 M ways = M::ifac(n-1), base = s;
                 for (int j = 1; j < n; ++j) ways *= base+j;
@@ -96,15 +95,14 @@ template <class M = mint> struct Counting {
             }
             assert(hi[i] >= 0);
             M r = self(self,i+1,s);
-            if (s > hi[i]) r -= self(self,i+1,s-hi[i]-1);
+            if(s > hi[i]) r -= self(self,i+1,s-hi[i]-1);
             return r;
         };
         return dfs(dfs,0,sum);
     }
     // Coefficients of f(x) in the binomial basis, given f(0),...,f(d).
     static std::vector<M> differences(std::vector<M> y) {
-        for (int k = 1; k < int(y.size()); ++k)
-            for (int j = int(y.size())-1; j >= k; --j) y[j] -= y[j-1];
+        for (int k = 1; k < int(y.size()); ++k) for (int j = int(y.size())-1; j >= k; --j) y[j] -= y[j-1];
         return y;
     }
     static M moment(long long n, int d) {
@@ -129,29 +127,29 @@ template <class M = mint> struct Counting {
     // k positions among n, distance between successive choices at least gap.
     static M spaced(int n, int k, int gap) {
         assert(n >= 0 && k >= 0 && gap >= 1);
-        if (!k) return 1;
+        if(!k) return 1;
         long long limit = n-1LL*(gap-1)*(k-1);
         return limit < k ? M(0) : M::C(int(limit),k);
     }
     // Prime modulus. Remove fixed variables before comparing work estimates.
     static M ranges_auto(long long s, const std::vector<int> &lo, const std::vector<int> &hi) {
-        if (lo.size() != hi.size()) throw std::invalid_argument("ranges: size mismatch");
+        if(lo.size() != hi.size()) throw std::invalid_argument("ranges: size mismatch");
         std::vector<long long> caps;
         long long l = 0, h = 0;
         for (std::size_t i = 0; i < lo.size(); ++i) {
-            if (lo[i] > hi[i]) return 0;
+            if(lo[i] > hi[i]) return 0;
             l += lo[i];
             h += hi[i];
-            if (lo[i] != hi[i]) caps.push_back(1LL*hi[i]-lo[i]);
+            if(lo[i] != hi[i]) caps.push_back(1LL*hi[i]-lo[i]);
         }
-        if (s < l || s > h) return 0;
+        if(s < l || s > h) return 0;
         long long d = std::min(s-l,h-s);
         int n = int(caps.size());
-        if (d == 0 || n == 1) return 1;
-        if (n < M::mod()) {
+        if(d == 0 || n == 1) return 1;
+        if(n < M::mod()) {
             auto mm = std::minmax_element(caps.begin(),caps.end());
-            if (*mm.first >= d) return M::C_large(d+n-1,n-1);
-            if (*mm.first == *mm.second) {
+            if(*mm.first >= d) return M::C_large(d+n-1,n-1);
+            if(*mm.first == *mm.second) {
                 M r = 0;
                 long long w = caps[0]+1;
                 for (int j = 0; j <= d/w; ++j) {
@@ -161,7 +159,7 @@ template <class M = mint> struct Counting {
                 }
                 return r;
             }
-            if (n < 31 && (1LL<<n) <= d) return ranges_large(d,caps);
+            if(n < 31 && (1LL<<n) <= d) return ranges_large(d,caps);
         }
         return DP<M>::ranges(s,lo,hi);
     }

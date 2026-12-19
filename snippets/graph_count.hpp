@@ -21,7 +21,7 @@ template <int P = 998244353> class ModInt {
 public:
     static constexpr int mod() { return P; }
     constexpr ModInt() = default;
-    constexpr ModInt(ll x) : v(int(x % P)) { if (v < 0) v += P; }
+    constexpr ModInt(ll x) : v(int(x % P)) { if(v < 0) v += P; }
     constexpr int val() const { return v; }
     explicit constexpr operator bool() const { return v != 0; }
     constexpr M operator-() const { return v ? P - v : 0; }
@@ -30,7 +30,7 @@ public:
         return *this;
     }
     constexpr M &operator-=(M b) {
-        if ((v -= b.v) < 0) v += P;
+        if((v -= b.v) < 0) v += P;
         return *this;
     }
     constexpr M &operator*=(M b) { v = ll(v) * b.v % P; return *this; }
@@ -45,7 +45,7 @@ public:
     friend std::ostream &operator<<(std::ostream &s, M a) { return s << a.v; }
     friend std::istream &operator>>(std::istream &s, M &a) {
         ll x;
-        if (s >> x) a = x;
+        if(s >> x) a = x;
         return s;
     }
     std::optional<M> try_inv() const {
@@ -55,7 +55,7 @@ public:
             a -= q * b; std::swap(a, b);
             x -= q * y; std::swap(x, y);
         }
-        if (a != 1) return std::nullopt;
+        if(a != 1) return std::nullopt;
         return M(x);
     }
     // One inversion of the total product. All entries must be units.
@@ -69,10 +69,10 @@ public:
     }
     // C(n,l),...,C(n,r), including zero padding past n. Prime P, r < P.
     static std::vector<M> binomial_range(ll n, int l, int r) {
-        if (l > r) return {};
+        if(l > r) return {};
         assert(n >= 0 && l >= 0 && r < P);
         std::vector<M> row(r-l+1);
-        if (l <= n) {
+        if(l <= n) {
             reserve(r);
             row[0] = C_large(n,l);
             for (int k = l; k < r && k < n; ++k) row[k+1-l] = row[k-l]*(n-k)/(k+1);
@@ -80,19 +80,19 @@ public:
         return row;
     }
     M inv() const {
-        if (v && v < int(f.size())) return f[v - 1] * g[v];
+        if(v && v < int(f.size())) return f[v - 1] * g[v];
         return try_inv().value();
     }
     M pow(ll k) const {
         M a = k < 0 ? inv() : *this, r = 1;
         unsigned long long n = k < 0 ? 0ULL - k : k;
-        for (; n; n >>= 1, a *= a) if (n & 1) r *= a;
+        for (; n; n >>= 1, a *= a) if(n & 1) r *= a;
         return r;
     }
     // Tonelli-Shanks. Return the smaller root, if it exists.
     std::optional<M> sqrt() const {
-        if (!v || P == 2) return *this;
-        if (pow((P - 1) / 2) != 1) return std::nullopt;
+        if(!v || P == 2) return *this;
+        if(pow((P - 1) / 2) != 1) return std::nullopt;
         int q = P - 1, s = 0, z = 2;
         while (!(q & 1)) q >>= 1, ++s;
         while (M(z).pow((P - 1) / 2) == 1) ++z;
@@ -110,15 +110,15 @@ public:
         static const M root = [] {
             int n = P - 1;
             std::vector<int> primes;
-            for (int i = 2; i <= n / i; ++i) if (n % i == 0) {
+            for (int i = 2; i <= n / i; ++i) if(n % i == 0) {
                 primes.push_back(i);
                 while (n % i == 0) n /= i;
             }
-            if (n > 1) primes.push_back(n);
+            if(n > 1) primes.push_back(n);
             for (int a = 1; ; ++a) {
                 bool ok = true;
-                for (int p : primes) if (M(a).pow((P - 1) / p) == 1) ok = false;
-                if (ok) return M(a);
+                for (int p : primes) if(M(a).pow((P - 1) / p) == 1) ok = false;
+                if(ok) return M(a);
             }
         }();
         return root;
@@ -126,9 +126,9 @@ public:
     // Cache up to n inclusive. Each specialization owns its tables.
     static void reserve(int n) {
         assert(0 <= n && n < P);
-        if (f.empty()) f = g = {1};
+        if(f.empty()) f = g = {1};
         int l = int(f.size());
-        if (n < l) return;
+        if(n < l) return;
         n = int(std::min<ll>(P - 1, std::max<ll>(n, 2LL * l - 1)));
         f.resize(n + 1); g.resize(n + 1);
         for (int i = l; i <= n; ++i) f[i] = f[i - 1] * i;
@@ -138,22 +138,22 @@ public:
     static M fac(int n) { reserve(n); return f[n]; }
     static M ifac(int n) { reserve(n); return g[n]; }
     static M perm(int n, int k) {
-        if (k < 0 || k > n) return 0;
+        if(k < 0 || k > n) return 0;
         reserve(n);
         return f[n] * g[n - k];
     }
     static M C(int n, int k) {
-        if (k < 0 || k > n) return 0;
+        if(k < 0 || k > n) return 0;
         reserve(n);
         return f[n] * g[k] * g[n - k];
     }
     static M H(int n, int k) {
-        if (n <= 0) return n == 0 && k == 0;
+        if(n <= 0) return n == 0 && k == 0;
         return k < 0 ? M(0) : C(n - 1 + k, k);
     }
     // Huge n, small k. Cache only min(k,n-k).
     static M C_large(ll n, ll k) {
-        if (k < 0 || k > n) return 0;
+        if(k < 0 || k > n) return 0;
         k = std::min(k, n - k);
         assert(k < P);
         M r = ifac(int(k));
@@ -161,10 +161,10 @@ public:
         return r;
     }
     static M lucas(ll n, ll k) {
-        if (k < 0 || k > n) return 0;
+        if(k < 0 || k > n) return 0;
         M r = 1;
         for (; k; k /= P, n /= P) {
-            if (k % P > n % P) return 0;
+            if(k % P > n % P) return 0;
             r *= C(n % P, k % P);
         }
         return r;
@@ -181,7 +181,7 @@ public:
     }
     // Generalized upper argument in F_P. Distinct from C(-1,k)=0.
     static M generalized(M x, int k) {
-        if (k < 0) return 0;
+        if(k < 0) return 0;
         assert(k < P);
         M r = ifac(k);
         for (int i = 0; i < k; ++i) r *= x-i;
@@ -189,7 +189,7 @@ public:
     }
     static std::vector<M> binomial_series(M x, int n) {
         assert(0 <= n && n <= P);
-        if (!n) return {};
+        if(!n) return {};
         reserve(n-1);
         std::vector<M> a(n,1);
         for (int i = 1; i < n; ++i) a[i] = a[i-1]*(x-(i-1))/M(i);
@@ -218,9 +218,9 @@ template <class M = mint> struct Trees {
     void edge(int i, int j, M w = 1) {
         int last = int(minor.size());
         assert(0 <= i && i <= last && 0 <= j && j <= last);
-        if (i != last) minor[i][i] += w;
-        if (j != last) minor[j][j] += w;
-        if (i != last && j != last) minor[i][j] -= w, minor[j][i] -= w;
+        if(i != last) minor[i][i] += w;
+        if(j != last) minor[j][j] += w;
+        if(i != last && j != last) minor[i][j] -= w, minor[j][i] -= w;
     }
     static M det(Matrix a) {
         int n = int(a.size());
@@ -228,8 +228,8 @@ template <class M = mint> struct Trees {
         for (int i = 0; i < n; ++i) {
             int j = i;
             while (j < n && !a[j][i]) ++j;
-            if (j == n) return 0;
-            if (i != j) std::swap(a[i], a[j]), ans = -ans;
+            if(j == n) return 0;
+            if(i != j) std::swap(a[i], a[j]), ans = -ans;
             ans *= a[i][i];
             M inv = a[i][i].inv();
             for (int r = i+1; r < n; ++r) {
@@ -242,10 +242,10 @@ template <class M = mint> struct Trees {
     M count() const { return det(minor); }
     static M cayley(int n) { return n == 1 ? M(1) : M(n).pow(n-2); }
     static M degrees(std::vector<int> d) {
-        if (d.size() == 1) return d[0] == 0;
+        if(d.size() == 1) return d[0] == 0;
         long long sum = 0;
         for (int &v : d) {
-            if (v < 1) return 0;
+            if(v < 1) return 0;
             sum += --v;
         }
         return sum == int(d.size()) - 2 ? M::multinomial(d) : M(0);
@@ -257,7 +257,7 @@ template <class M = mint> struct Trees {
         M scale = 1;
         for (int i = 0; i < n; ++i) {
             for (;;) {
-                for (int j = 0; j < i; ++j) if (M t = b[i][j]) {
+                for (int j = 0; j < i; ++j) if(M t = b[i][j]) {
                     for (int l = 0; l < n; ++l) {
                         a[i][l] -= t*a[j][l];
                         b[i][l] -= t*b[j][l];
@@ -265,16 +265,15 @@ template <class M = mint> struct Trees {
                 }
                 int col = i;
                 while (col < n && !b[i][col]) ++col;
-                if (col == n) {
+                if(col == n) {
                     // Multiplying this constant row by x adds one known factor.
-                    if (++shift > n) return std::vector<M>(n+1);
+                    if(++shift > n) return std::vector<M>(n+1);
                     a[i].swap(b[i]);
                     continue;
                 }
-                if (col != i) {
+                if(col != i) {
                     scale = -scale;
-                    for (auto *m : {&a,&b})
-                        for (auto &row : *m) std::swap(row[i],row[col]);
+                    for (auto *m : {&a,&b}) for (auto &row : *m) std::swap(row[i],row[col]);
                 }
                 scale *= b[i][i];
                 M inv = b[i][i].inv();
@@ -283,14 +282,13 @@ template <class M = mint> struct Trees {
             }
         }
         for (int i = n-1; i >= 0; --i)
-            for (int j = 0; j < i; ++j)
-                for (int l = 0; l < n; ++l) a[j][l] -= b[j][i]*a[i][l];
+            for (int j = 0; j < i; ++j) for (int l = 0; l < n; ++l) a[j][l] -= b[j][i]*a[i][l];
         // Similarity reductions preserve det(xI+A). Zero below the subdiagonal.
         for (int i = 1; i < n; ++i) {
             int p = i;
             while (p < n && !a[p][i-1]) ++p;
-            if (p == n) continue;
-            if (p != i) {
+            if(p == n) continue;
+            if(p != i) {
                 a[p].swap(a[i]);
                 for (auto &row : a) std::swap(row[p],row[i]);
             }
@@ -311,7 +309,7 @@ template <class M = mint> struct Trees {
             for (int j = i; j >= 0; --j) {
                 M t = prod*a[j][i];
                 for (int k = 0; k <= j; ++k) f[i+1][k] += t*f[j][k];
-                if (j) prod *= -a[j][j-1];
+                if(j) prod *= -a[j][j-1];
             }
         }
         auto &r = f.back();
@@ -339,21 +337,21 @@ template <class M = mint> struct GraphCount {
         assert(0 <= root && root < n);
         Matrix a(n-1,std::vector<M>(n-1));
         auto id = [root](int i) { return i-(i>root); };
-        for (auto [u,v] : e) if (u != root) {
+        for (auto [u,v] : e) if(u != root) {
             a[id(u)][id(u)] += 1;
-            if (v != root) a[id(u)][id(v)] -= 1;
+            if(v != root) a[id(u)][id(v)] -= 1;
         }
         return Trees<M>::det(a);
     }
     // Count cyclic Euler tours on active vertices, with a specified first edge.
     static M best(int n, const Edges &e) {
-        if (e.empty()) return 1;
+        if(e.empty()) return 1;
         std::vector<int> out(n), in(n), id(n);
         for (auto [u,v] : e) ++out[u], ++in[v];
-        if (in != out) return 0;
+        if(in != out) return 0;
         int m = 0;
         M r = 1;
-        for (int i = 0; i < n; ++i) if (out[i]) {
+        for (int i = 0; i < n; ++i) if(out[i]) {
             id[i] = m++;
             r *= M::fac(out[i]-1);
         }
@@ -363,11 +361,11 @@ template <class M = mint> struct GraphCount {
     }
     // Randomized one-sided test for general graph perfect matching.
     static bool tutte(int n, const Edges &e, unsigned seed = std::random_device{}()) {
-        if (n%2) return false;
+        if(n%2) return false;
         std::mt19937 rng(seed);
         std::uniform_int_distribution<int> dist(0,M::mod()-1);
         Matrix a(n,std::vector<M>(n));
-        for (auto [u,v] : e) if (u != v) {
+        for (auto [u,v] : e) if(u != v) {
             M x = dist(rng);
             a[u][v] += x;
             a[v][u] -= x;
@@ -383,9 +381,9 @@ template <class M = mint> struct GraphCount {
         M r = 1;
         for (auto [u,v] : edges) {
             u = find(find,u); v = find(find,v);
-            if (u == v) r += r;
+            if(u == v) r += r;
             else {
-                if (p[u] > p[v]) std::swap(u,v);
+                if(p[u] > p[v]) std::swap(u,v);
                 p[u] += p[v]; p[v] = u;
             }
         }

@@ -12,14 +12,13 @@ template <class M = mint> struct Recurrence {
         for (int i = 0; i < a.len(); ++i) {
             M err = a[i];
             for (int j = 1; j <= l; ++j) err += p[j] * a[i - j];
-            if (!err) { ++gap; continue; }
+            if(!err) { ++gap; continue; }
             F old = p;
             p.resize(std::max(p.len(), gap + b.len()));
             M scale = err / last;
             for (int j = 0; j < b.len(); ++j) p[j + gap] -= scale * b[j];
-            if (2 * l <= i) {
-                b = old; last = err; l = i + 1 - l; gap = 1;
-            } else ++gap;
+            if(2 * l <= i) { b = old; last = err; l = i + 1 - l; gap = 1; }
+            else ++gap;
         }
         F c(l);
         for (int j = 0; j < l; ++j) c[j] = -p[j + 1];
@@ -53,17 +52,14 @@ template <class M = mint> struct Recurrence {
         assert(d > 0 && a.len() >= d && n >= 0);
         auto mul = [&](const F &u, const F &v) {
             F z(2*d-1);
-            for (int i = 0; i < d; ++i)
-                for (int j = 0; j < d; ++j) z[i+j] += u[i]*v[j];
-            for (int i = 2*d-2; i >= d; --i)
-                for (int j = 1; j <= d; ++j) z[i-j] += z[i]*c[j-1];
+            for (int i = 0; i < d; ++i) for (int j = 0; j < d; ++j) z[i+j] += u[i]*v[j];
+            for (int i = 2*d-2; i >= d; --i) for (int j = 1; j <= d; ++j) z[i-j] += z[i]*c[j-1];
             return z.pre(d);
         };
         F x(d), r(d);
         r[0] = 1;
-        if (d == 1) x[0] = c[0];
-        else x[1] = 1;
-        for (; n; n >>= 1, x = mul(x,x)) if (n&1) r = mul(r,x);
+        if(d == 1) x[0] = c[0]; else x[1] = 1;
+        for (; n; n >>= 1, x = mul(x,x)) if(n&1) r = mul(r,x);
         M ans = 0;
         for (int i = 0; i < d; ++i) ans += a[i]*r[i];
         return ans;

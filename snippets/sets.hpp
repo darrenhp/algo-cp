@@ -19,7 +19,7 @@ template <int P = 998244353> class ModInt {
 public:
     static constexpr int mod() { return P; }
     constexpr ModInt() = default;
-    constexpr ModInt(ll x) : v(int(x % P)) { if (v < 0) v += P; }
+    constexpr ModInt(ll x) : v(int(x % P)) { if(v < 0) v += P; }
     constexpr int val() const { return v; }
     explicit constexpr operator bool() const { return v != 0; }
     constexpr M operator-() const { return v ? P - v : 0; }
@@ -28,7 +28,7 @@ public:
         return *this;
     }
     constexpr M &operator-=(M b) {
-        if ((v -= b.v) < 0) v += P;
+        if((v -= b.v) < 0) v += P;
         return *this;
     }
     constexpr M &operator*=(M b) { v = ll(v) * b.v % P; return *this; }
@@ -43,7 +43,7 @@ public:
     friend std::ostream &operator<<(std::ostream &s, M a) { return s << a.v; }
     friend std::istream &operator>>(std::istream &s, M &a) {
         ll x;
-        if (s >> x) a = x;
+        if(s >> x) a = x;
         return s;
     }
     std::optional<M> try_inv() const {
@@ -53,7 +53,7 @@ public:
             a -= q * b; std::swap(a, b);
             x -= q * y; std::swap(x, y);
         }
-        if (a != 1) return std::nullopt;
+        if(a != 1) return std::nullopt;
         return M(x);
     }
     // One inversion of the total product. All entries must be units.
@@ -67,10 +67,10 @@ public:
     }
     // C(n,l),...,C(n,r), including zero padding past n. Prime P, r < P.
     static std::vector<M> binomial_range(ll n, int l, int r) {
-        if (l > r) return {};
+        if(l > r) return {};
         assert(n >= 0 && l >= 0 && r < P);
         std::vector<M> row(r-l+1);
-        if (l <= n) {
+        if(l <= n) {
             reserve(r);
             row[0] = C_large(n,l);
             for (int k = l; k < r && k < n; ++k) row[k+1-l] = row[k-l]*(n-k)/(k+1);
@@ -78,19 +78,19 @@ public:
         return row;
     }
     M inv() const {
-        if (v && v < int(f.size())) return f[v - 1] * g[v];
+        if(v && v < int(f.size())) return f[v - 1] * g[v];
         return try_inv().value();
     }
     M pow(ll k) const {
         M a = k < 0 ? inv() : *this, r = 1;
         unsigned long long n = k < 0 ? 0ULL - k : k;
-        for (; n; n >>= 1, a *= a) if (n & 1) r *= a;
+        for (; n; n >>= 1, a *= a) if(n & 1) r *= a;
         return r;
     }
     // Tonelli-Shanks. Return the smaller root, if it exists.
     std::optional<M> sqrt() const {
-        if (!v || P == 2) return *this;
-        if (pow((P - 1) / 2) != 1) return std::nullopt;
+        if(!v || P == 2) return *this;
+        if(pow((P - 1) / 2) != 1) return std::nullopt;
         int q = P - 1, s = 0, z = 2;
         while (!(q & 1)) q >>= 1, ++s;
         while (M(z).pow((P - 1) / 2) == 1) ++z;
@@ -108,15 +108,15 @@ public:
         static const M root = [] {
             int n = P - 1;
             std::vector<int> primes;
-            for (int i = 2; i <= n / i; ++i) if (n % i == 0) {
+            for (int i = 2; i <= n / i; ++i) if(n % i == 0) {
                 primes.push_back(i);
                 while (n % i == 0) n /= i;
             }
-            if (n > 1) primes.push_back(n);
+            if(n > 1) primes.push_back(n);
             for (int a = 1; ; ++a) {
                 bool ok = true;
-                for (int p : primes) if (M(a).pow((P - 1) / p) == 1) ok = false;
-                if (ok) return M(a);
+                for (int p : primes) if(M(a).pow((P - 1) / p) == 1) ok = false;
+                if(ok) return M(a);
             }
         }();
         return root;
@@ -124,9 +124,9 @@ public:
     // Cache up to n inclusive. Each specialization owns its tables.
     static void reserve(int n) {
         assert(0 <= n && n < P);
-        if (f.empty()) f = g = {1};
+        if(f.empty()) f = g = {1};
         int l = int(f.size());
-        if (n < l) return;
+        if(n < l) return;
         n = int(std::min<ll>(P - 1, std::max<ll>(n, 2LL * l - 1)));
         f.resize(n + 1); g.resize(n + 1);
         for (int i = l; i <= n; ++i) f[i] = f[i - 1] * i;
@@ -136,22 +136,22 @@ public:
     static M fac(int n) { reserve(n); return f[n]; }
     static M ifac(int n) { reserve(n); return g[n]; }
     static M perm(int n, int k) {
-        if (k < 0 || k > n) return 0;
+        if(k < 0 || k > n) return 0;
         reserve(n);
         return f[n] * g[n - k];
     }
     static M C(int n, int k) {
-        if (k < 0 || k > n) return 0;
+        if(k < 0 || k > n) return 0;
         reserve(n);
         return f[n] * g[k] * g[n - k];
     }
     static M H(int n, int k) {
-        if (n <= 0) return n == 0 && k == 0;
+        if(n <= 0) return n == 0 && k == 0;
         return k < 0 ? M(0) : C(n - 1 + k, k);
     }
     // Huge n, small k. Cache only min(k,n-k).
     static M C_large(ll n, ll k) {
-        if (k < 0 || k > n) return 0;
+        if(k < 0 || k > n) return 0;
         k = std::min(k, n - k);
         assert(k < P);
         M r = ifac(int(k));
@@ -159,10 +159,10 @@ public:
         return r;
     }
     static M lucas(ll n, ll k) {
-        if (k < 0 || k > n) return 0;
+        if(k < 0 || k > n) return 0;
         M r = 1;
         for (; k; k /= P, n /= P) {
-            if (k % P > n % P) return 0;
+            if(k % P > n % P) return 0;
             r *= C(n % P, k % P);
         }
         return r;
@@ -179,7 +179,7 @@ public:
     }
     // Generalized upper argument in F_P. Distinct from C(-1,k)=0.
     static M generalized(M x, int k) {
-        if (k < 0) return 0;
+        if(k < 0) return 0;
         assert(k < P);
         M r = ifac(k);
         for (int i = 0; i < k; ++i) r *= x-i;
@@ -187,7 +187,7 @@ public:
     }
     static std::vector<M> binomial_series(M x, int n) {
         assert(0 <= n && n <= P);
-        if (!n) return {};
+        if(!n) return {};
         reserve(n-1);
         std::vector<M> a(n,1);
         for (int i = 1; i < n; ++i) a[i] = a[i-1]*(x-(i-1))/M(i);
@@ -213,7 +213,7 @@ template <class M = mint> struct Sets {
     enum Op { OR, AND, XOR };
 
     static int bits(std::size_t n) {
-        if (!n || (n & (n-1)) || n > (1u<<30))
+        if(!n || (n & (n-1)) || n > (1u<<30))
             throw std::invalid_argument("Sets: expected 2^k entries, 0 <= k <= 30");
         return __builtin_ctz(unsigned(n));
     }
@@ -221,13 +221,12 @@ template <class M = mint> struct Sets {
     template <class T> static void sums(std::vector<T> &a, bool upper, bool inverse) {
         bits(a.size());
         int n = int(a.size());
-        for (int h = 1; h < n; h *= 2)
-            for (int l = 0; l < n; l += 2*h) {
-                T *src = a.data()+l+(upper ? h : 0);
-                T *dst = a.data()+l+(upper ? 0 : h);
-                if (inverse) for (int j = 0; j < h; ++j) dst[j] -= src[j];
-                else for (int j = 0; j < h; ++j) dst[j] += src[j];
-            }
+        for (int h = 1; h < n; h *= 2) for (int l = 0; l < n; l += 2*h) {
+            T *src = a.data()+l+(upper ? h : 0);
+            T *dst = a.data()+l+(upper ? 0 : h);
+            if(inverse) for (int j = 0; j < h; ++j) dst[j] -= src[j];
+            else for (int j = 0; j < h; ++j) dst[j] += src[j];
+        }
     }
     static void subset_zeta(V &a) { sums(a,false,false); }
     static void subset_mobius(V &a) { sums(a,false,true); }
@@ -235,23 +234,22 @@ template <class M = mint> struct Sets {
     static void superset_mobius(V &a) { sums(a,true,true); }
 
     static void transform(V &a, Op op = OR, bool inverse = false) {
-        if (op != XOR) return sums(a,op==AND,inverse);
+        if(op != XOR) return sums(a,op==AND,inverse);
         bits(a.size());
         int n = int(a.size());
         for (int h = 1; h < n; h *= 2)
-            for (int l = 0; l < n; l += 2*h)
-                for (int i = l; i < l+h; ++i) {
-                    M x = a[i], y = a[i+h];
-                    a[i] = x+y;
-                    a[i+h] = x-y;
-                }
-        if (inverse) {
+            for (int l = 0; l < n; l += 2*h) for (int i = l; i < l+h; ++i) {
+                M x = a[i], y = a[i+h];
+                a[i] = x+y;
+                a[i+h] = x-y;
+            }
+        if(inverse) {
             M scale = M(n).inv();
             for (M &x : a) x *= scale;
         }
     }
     static V convolve(V a, V b, Op op) {
-        if (a.size() != b.size()) throw std::invalid_argument("Sets: size mismatch");
+        if(a.size() != b.size()) throw std::invalid_argument("Sets: size mismatch");
         transform(a,op); transform(b,op);
         for (int i = 0; i < int(a.size()); ++i) a[i] *= b[i];
         transform(a,op,true);
@@ -259,10 +257,10 @@ template <class M = mint> struct Sets {
     }
     // Frequency of each mask -> counts of nonempty indexed subsets by exact OR or AND.
     static V selections(std::vector<long long> freq, Op op = OR) {
-        if (op == XOR) throw std::invalid_argument("selections: use OR or AND");
+        if(op == XOR) throw std::invalid_argument("selections: use OR or AND");
         long long total = 0;
         for (auto count : freq) {
-            if (count < 0 || count > std::numeric_limits<long long>::max()-total)
+            if(count < 0 || count > std::numeric_limits<long long>::max()-total)
                 throw std::invalid_argument("Sets: invalid frequencies");
             total += count;
         }
@@ -282,22 +280,21 @@ template <class M = mint> struct Sets {
         return r;
     }
     static V subset(const V &a, const V &b) {
-        if (a.size() != b.size()) throw std::invalid_argument("Sets: size mismatch");
+        if(a.size() != b.size()) throw std::invalid_argument("Sets: size mismatch");
         int k = bits(a.size()), n = int(a.size());
         auto x = ranked_zeta(a), y = ranked_zeta(b);
         V r(n), z(n);
         for (int j = 0; j <= k; ++j) {
             std::fill(z.begin(),z.end(),M(0));
-            for (int l = 0; l <= j; ++l)
-                for (int i = 0; i < n; ++i) z[i] += x[l][i]*y[j-l][i];
+            for (int l = 0; l <= j; ++l) for (int i = 0; i < n; ++i) z[i] += x[l][i]*y[j-l][i];
             subset_mobius(z);
-            for (int i = 0; i < n; ++i) if (__builtin_popcount(i) == j) r[i] = z[i];
+            for (int i = 0; i < n; ++i) if(__builtin_popcount(i) == j) r[i] = z[i];
         }
         return r;
     }
     // Store only ranks 0..popcount(mask) in the two zeta tables.
     static V subset_compact(const V &a, const V &b) {
-        if (a.size() != b.size()) throw std::invalid_argument("Sets: size mismatch");
+        if(a.size() != b.size()) throw std::invalid_argument("Sets: size mismatch");
         int k = bits(a.size()), n = int(a.size());
         std::vector<std::size_t> off(n+1);
         for (int s = 0; s < n; ++s) off[s+1] = off[s]+1+__builtin_popcount(s);
@@ -306,27 +303,25 @@ template <class M = mint> struct Sets {
             x[off[s+1]-1] = a[s];
             y[off[s+1]-1] = b[s];
         }
-        for (int h = 1; h < n; h *= 2)
-            for (int s = 0; s < n; ++s) if (s&h) {
-                auto i = off[s], j = off[s-h];
-                for (; j < off[s-h+1]; ++i, ++j) x[i] += x[j], y[i] += y[j];
-            }
+        for (int h = 1; h < n; h *= 2) for (int s = 0; s < n; ++s) if(s&h) {
+            auto i = off[s], j = off[s-h];
+            for (; j < off[s-h+1]; ++i, ++j) x[i] += x[j], y[i] += y[j];
+        }
         for (int d = 0; d <= k; ++d) {
             for (int s = 0; s < n; ++s) {
                 int m = __builtin_popcount(s);
                 z[s] = 0;
-                for (int j = std::max(0,d-m); j <= std::min(d,m); ++j)
-                    z[s] += x[off[s]+j]*y[off[s]+d-j];
+                for (int j = std::max(0,d-m); j <= std::min(d,m); ++j) z[s] += x[off[s]+j]*y[off[s]+d-j];
             }
             subset_mobius(z);
-            for (int s = 0; s < n; ++s) if (__builtin_popcount(s)==d) ans[s] = z[s];
+            for (int s = 0; s < n; ++s) if(__builtin_popcount(s)==d) ans[s] = z[s];
         }
         return ans;
     }
     // Split by highest bit: exp(a + t*b) = exp(a) * (1+t*b), t^2=0.
     static V exp(const V &a) {
         bits(a.size());
-        if (a[0] != 0) throw std::invalid_argument("Sets::exp needs a[0]=0");
+        if(a[0] != 0) throw std::invalid_argument("Sets::exp needs a[0]=0");
         V r{1};
         for (int h = 1; h < int(a.size()); h *= 2) {
             V b = subset(r,V(a.begin()+h,a.begin()+2*h));
@@ -336,7 +331,7 @@ template <class M = mint> struct Sets {
     }
     static V log(const V &a) {
         bits(a.size());
-        if (a[0] != 1) throw std::invalid_argument("Sets::log needs a[0]=1");
+        if(a[0] != 1) throw std::invalid_argument("Sets::log needs a[0]=1");
         V r{0}, inv{1};
         for (int h = 1; h < int(a.size()); h *= 2) {
             V b = subset(inv,V(a.begin()+h,a.begin()+2*h));
@@ -349,7 +344,7 @@ template <class M = mint> struct Sets {
     // d[j] = f^(j)(a[0]). Each new variable consumes one derivative.
     static V from_derivatives(const V &a, const V &d) {
         int k = bits(a.size());
-        if (int(d.size()) <= k) throw std::invalid_argument("Sets: missing derivatives");
+        if(int(d.size()) <= k) throw std::invalid_argument("Sets: missing derivatives");
         Layers r(k+1);
         for (int j = 0; j <= k; ++j) r[j] = {d[j]};
         for (int h = 1; h < int(a.size()); h *= 2, --k) {
@@ -369,7 +364,7 @@ template <class M = mint> struct Sets {
         return from_derivatives(a,d);
     }
     static V pow(const V &a, long long m) {
-        if (m < 0) throw std::invalid_argument("Sets::pow needs a nonnegative exponent");
+        if(m < 0) throw std::invalid_argument("Sets::pow needs a nonnegative exponent");
         V d(bits(a.size())+1);
         M falling = 1;
         for (int j = 0; j < int(d.size()) && j <= m; ++j) {
@@ -391,8 +386,8 @@ template <class M = mint> struct Sets {
     // Transpose of compose: r[i] = dot(w,a^i) for 0 <= i < m.
     static V project(const V &a, const V &w, int m) {
         int k = bits(a.size());
-        if (w.size()!=a.size() || m < 0) throw std::invalid_argument("Sets::project: invalid size");
-        if (!m) return {};
+        if(w.size()!=a.size() || m < 0) throw std::invalid_argument("Sets::project: invalid size");
+        if(!m) return {};
         Layers weights{w};
         for (int h = int(a.size())/2; h; h /= 2) {
             V b(a.begin()+h,a.begin()+2*h);
