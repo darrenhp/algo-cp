@@ -364,6 +364,92 @@ const { chromium } = require("playwright"),
     await page.locator('.paper a[href="#solution/dynamic_segtree_2d"]').click();
     await page.waitForSelector("#snippet [data-solution]");
     assert(await page.evaluate(() => current.id === "dynamic_segtree_2d"));
+    await page.setViewportSize({ width: 2560, height: 1440 });
+    await page.locator('nav a[href="#library"]').click();
+    await page.locator('[data-inspect="range_add_gcd"]').click();
+    assert(
+      (await page.locator("#bench pre").innerText()).includes(
+        "cp::RangeAddGCD",
+      ),
+    );
+    await page.locator('nav a[href="#templates"]').click();
+    await page.waitForSelector(".filelist");
+    for (const [width, height] of [
+      [5120, 2880],
+      [2560, 1440],
+      [1920, 1080],
+      [1440, 900],
+      [390, 844],
+    ]) {
+      await page.setViewportSize({ width, height });
+      const metrics = await page.evaluate(() => {
+        const rect = (s) => document.querySelector(s).getBoundingClientRect();
+        return {
+          width: document.documentElement.scrollWidth,
+          panel: rect("#bench").width,
+          left: rect("#bench").left,
+          end: rect(".filelist").right,
+          height: rect(".file-row [data-quick]").height,
+        };
+      });
+      assert(metrics.width <= width);
+      if (width >= 1440) {
+        assert(metrics.left >= metrics.end && metrics.height < width * 0.04);
+        if (width >= 2560) assert(metrics.panel > width * 0.47);
+      }
+    }
+    await page.setViewportSize({ width: 2560, height: 1440 });
+    await search.fill("segtree");
+    const fileId = () =>
+      page
+        .locator(".file-row [aria-current=true]")
+        .getAttribute("data-inspect");
+    const prev = await fileId();
+    await search.press("ArrowDown");
+    assert.notEqual(await fileId(), prev);
+    await search.press("ArrowUp");
+    assert.equal(await fileId(), prev);
+    await search.fill("range_add_gcd");
+    await page.locator('[data-pick="range_add_gcd"]').check();
+    await search.fill("max_subarray");
+    await page.locator('[data-pick="max_subarray"]').check();
+    await page.locator('[data-export="copy"]').click();
+    const merged = await page.evaluate(() => navigator.clipboard.readText());
+    assert.equal(merged.match(/struct segtree \{/g)?.length, 1);
+    assert(
+      merged.includes("class RangeAddGCD") &&
+        merged.includes("class MaxSubarray"),
+    );
+    const waiting = page.waitForEvent("download");
+    await page.locator('[data-export="file"]').click();
+    const downloaded = await waiting;
+    assert.equal(downloaded.suggestedFilename(), "cp_bundle.hpp");
+    assert.equal(
+      require("node:fs").readFileSync(await downloaded.path(), "utf8"),
+      "#pragma once\n" + merged,
+    );
+    await page.reload();
+    await page.waitForSelector('[data-remove="range_add_gcd"]');
+    await page.locator('[data-remove="range_add_gcd"]').click();
+    await page.locator('[data-remove="max_subarray"]').click();
+    assert(await page.locator('[data-bench="merge"]').isDisabled());
+    await page.locator('.file-row [data-inspect="range_add_gcd"]').click();
+    await page.locator('[data-bench="sample"]').click();
+    assert(
+      (await page.locator("#bench pre").innerText()).includes("int main()"),
+    );
+    await page.locator('.file-row [data-quick="range_add_gcd"]').click();
+    const header = await page.evaluate(() => navigator.clipboard.readText());
+    assert(
+      !header.includes("int main()") && header.includes("class RangeAddGCD"),
+    );
+    await page.locator('nav a[href="#road"]').click();
+    await page.waitForSelector(".task");
+    const rows = page.locator(".stage:has(.task)").first().locator(".row");
+    assert.equal(
+      (await rows.nth(0).boundingBox()).y,
+      (await rows.nth(1).boundingBox()).y,
+    );
     assert.deepEqual(errors, []);
     console.log("UI passed");
   } finally {

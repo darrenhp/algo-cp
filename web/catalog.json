@@ -1251,9 +1251,9 @@
     "origin": "CP DS",
     "desc": "按键插入、删除单个副本、排名与第 k 小。",
     "idea": "搜索树按键有序，随机优先级维持堆序。相同的值压成一个节点，子树大小包含所有副本。查排名时每次向右跨过左子树和当前键。",
-    "note": "rank(x) 返回严格小于 x 的数量，kth 从 0 起且不能越界。删除缺失键返回 false。节点池空间随累计建点数增长。",
+    "note": "rank(x) 返回排在 x 前的数量，rank_upper(x) 包含所有同键副本。kth 从 0 起。删除缺失键返回 false，最后一个副本删除后复用槽位。node_count() 是已分配槽位数。 lower_bound 和 upper_bound 无结果时返回空 optional。第二个模板参数可传比较器，构造时可指定随机种子。",
     "tip": "严格前驱的下标是 rank(x)−1，先判断非负。用隐式 Treap 维护序列位置时，中序不保证按键排序，无法直接套用。",
-    "example": "cp::OrderedTreap<int> t;\nt.insert(4);\nt.insert(1);\nt.insert(1);\nassert(t.rank(4)==2 && t.kth(1)==1);\nt.erase(1);\nassert(t.kth(1)==4);",
+    "example": "cp::OrderedTreap<int> t;\nt.insert(4);\nt.insert(1);\nt.insert(1);\nassert(t.rank(4)==2 && t.kth(1)==1);\nt.erase(1);\nassert(t.kth(1)==4);\nassert(t.count(1)==1 && t.upper_bound(1)==4);",
     "problem": "luogu/P3369,luogu/P6136",
     "api": {
       "entry": "cp::OrderedTreap",
@@ -1261,7 +1261,12 @@
         "insert",
         "rank",
         "kth",
-        "erase"
+        "erase",
+        "count",
+        "rank_upper",
+        "lower_bound",
+        "upper_bound",
+        "node_count"
       ]
     }
   },
@@ -1549,10 +1554,10 @@
     "category": "version",
     "origin": "CP DS",
     "desc": "在任意历史版本插入、删除、按键查排名或按排名查键。",
-    "idea": "随机优先级确定树形，相同键共用一个计数。修改沿搜索路径重建节点，离开递归时只旋转局部副本。未变化的孩子直接引用旧编号，因此从同一个版本分叉不会彼此影响。",
-    "note": "版本 0 为空。erase 只删一个副本，键不存在也返回新版本号。rank(v,x) 统计严格小于 x 的元素，kth(v,k) 要求 0 ≤ k < size(v)。查询不分配节点。",
+    "idea": "与 OrderedTreap 共用搜索和旋转。相同键共用计数，修改时只复制变化路径上的节点。插入向上旋转时，提升的节点刚由本次插入创建，可以直接重接左右子树。",
+    "note": "版本 0 为空。erase 只删一个副本，键不存在也返回新版本号。rank(v,x) 统计严格小于 x 的元素，kth(v,k) 要求 0 ≤ k < size(v)。查询不分配节点。 lower_bound 和 upper_bound 无结果时返回空 optional。第二个模板参数可传比较器，构造时可指定随机种子。",
     "tip": "若题目把每次操作都编号，查询操作也要继承来源根。可另存一个题面编号到模板版本的映射，避免把操作次数误当成修改次数。",
-    "example": "cp::PersistentTreap<int> t;\nint a=t.insert(0,4), b=t.insert(a,1);\nint c=t.erase(b,4);\nassert(t.kth(b,1)==4 && t.size(c)==1 && t.rank(a,4)==0);",
+    "example": "cp::PersistentTreap<int> t;\nint a=t.insert(0,4), b=t.insert(a,1);\nint c=t.erase(b,4);\nassert(t.kth(b,1)==4 && t.size(c)==1 && t.rank(a,4)==0);\nint d=t.fork(b);\nassert(t.count(d,4)==1 && t.lower_bound(c,2)==std::nullopt);",
     "problem": "luogu/P3835,luogu/P3369",
     "api": {
       "entry": "cp::PersistentTreap",
@@ -1560,7 +1565,14 @@
         "insert",
         "erase",
         "kth",
-        "rank"
+        "rank",
+        "count",
+        "rank_upper",
+        "lower_bound",
+        "upper_bound",
+        "node_count",
+        "fork",
+        "versions"
       ]
     }
   },

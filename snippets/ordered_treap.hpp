@@ -1,113 +1,175 @@
 #pragma once
 #include <cassert>
+#include <cstdint>
+#include <deque>
+#include <functional>
+#include <optional>
 #include <random>
+#include <type_traits>
+#include <utility>
 #include <vector>
 
 // CUT begin
 namespace cp {
-
-// 有序多重集 Treap · 期望 O(log n) · CP DS
-// rank(x) 返回严格小于 x 的数量，kth 从 0 起且不能越界。删除缺失键返回 false。节点池空间随累计建点数增长。
-// cp::OrderedTreap<int> t;
-// t.insert(4);
-// t.insert(1);
-// t.insert(1);
-// assert(t.rank(4)==2 && t.kth(1)==1);
-// t.erase(1);
-// assert(t.kth(1)==4);
-template <class T> class OrderedTreap {
+namespace detail {
+// 两种有序树只在写入时区别对待节点。持久化时只复制发生变化的路径。
+template <class T, class Compare, bool Persistent> class OrderedTree {
     struct Node {
         T x;
-        unsigned priority;
-        int l = 0, r = 0, cnt = 1, sz = 1;
+        std::uint32_t priority;
+        int l = -1, r = -1, cnt = 1, size = 1;
     };
-    std::vector<Node> t;
-    int root = -1;
-    std::mt19937 rng{std::random_device{}()};
-    int size_of(int p) const { return p < 0 ? 0 : t[p].sz; }
+    std::conditional_t<Persistent, std::deque<Node>, std::vector<Node>> pool;
+    int free_head = -1;
+    std::mt19937_64 rng;
+    [[no_unique_address]] Compare less;
+    int create(const T &x) {
+        if constexpr (!Persistent) {
+            if (free_head >= 0) {
+                int p = free_head;
+                free_head = pool[p].l;
+                pool[p] = Node{x, std::uint32_t(rng())};
+                return p;
+            }
+        }
+        pool.push_back({x, std::uint32_t(rng())});
+        return int(pool.size()) - 1;
+    }
+    int writable(int p) {
+        if constexpr (!Persistent) return p;
+        pool.push_back(pool[p]);
+        return int(pool.size()) - 1;
+    }
     int pull(int p) {
-        auto &u = t[p];
-        u.sz = u.cnt + size_of(u.l) + size_of(u.r);
+        auto &u = pool[p];
+        u.size = u.cnt + size(u.l) + size(u.r);
         return p;
     }
     int join(int a, int b) {
         if (a < 0) return b;
         if (b < 0) return a;
-        if (t[a].priority < t[b].priority) {
-            t[b].l = join(a, t[b].l);
-            return pull(b);
+        if (pool[a].priority > pool[b].priority) {
+            a = writable(a);
+            pool[a].r = join(pool[a].r, b);
+            return pull(a);
         }
-        t[a].r = join(t[a].r, b);
-        return pull(a);
-    }
-    int put(int p, const T &x) {
-        if (p < 0) {
-            t.push_back({x, unsigned(rng()), -1, -1});
-            return int(t.size()) - 1;
-        }
-        if (x < t[p].x) {
-            int q = put(t[p].l, x);
-            t[p].l = q;
-            if (t[q].priority > t[p].priority) {
-                t[p].l = t[q].r;
-                t[q].r = pull(p);
-                return pull(q);
-            }
-        } else if (t[p].x < x) {
-            int q = put(t[p].r, x);
-            t[p].r = q;
-            if (t[q].priority > t[p].priority) {
-                t[p].r = t[q].l;
-                t[q].l = pull(p);
-                return pull(q);
-            }
-        } else
-            ++t[p].cnt;
-        return pull(p);
-    }
-    int remove(int p, const T &x) {
-        if (p < 0) return -1;
-        if (x < t[p].x)
-            t[p].l = remove(t[p].l, x);
-        else if (t[p].x < x)
-            t[p].r = remove(t[p].r, x);
-        else if (!--t[p].cnt)
-            return join(t[p].l, t[p].r);
-        return pull(p);
+        b = writable(b);
+        pool[b].l = join(a, pool[b].l);
+        return pull(b);
     }
 
   public:
-    int size() const { return size_of(root); }
-    void insert(T x) { root = put(root, x); }
-    bool erase(T x) {
-        int before = size();
-        root = remove(root, x);
-        return before != size();
+    explicit OrderedTree(std::uint64_t seed, Compare cmp) : rng(seed), less(std::move(cmp)) {}
+    int nodes() const { return int(pool.size()); }
+    int size(int p) const { return p < 0 ? 0 : pool[p].size; }
+    int change(int p, const T &x, int delta) {
+        if (p < 0) return delta < 0 ? -1 : create(x);
+        bool left = less(x, pool[p].x);
+        if (!left && !less(pool[p].x, x)) {
+            if (delta < 0 && pool[p].cnt == 1) {
+                int q = join(pool[p].l, pool[p].r);
+                if constexpr (!Persistent) {
+                    pool[p].l = free_head;
+                    free_head = p;
+                }
+                return q;
+            }
+            p = writable(p);
+            pool[p].cnt += delta;
+            return pull(p);
+        }
+        // 递归可能扩容，返回前只保存编号。
+        int old = left ? pool[p].l : pool[p].r;
+        int q = change(old, x, delta);
+        if constexpr (Persistent)
+            if (q == old) return p;
+        p = writable(p);
+        int &link = left ? pool[p].l : pool[p].r;
+        link = q;
+        if (q < 0 || pool[q].priority <= pool[p].priority) return pull(p);
+        // 只有插入的新节点能越过原父节点。此处 q 属于当前编辑，可直接旋转。
+        assert(delta > 0);
+        int &inner = left ? pool[q].r : pool[q].l;
+        link = inner;
+        inner = pull(p);
+        return pull(q);
     }
-    int rank(T x) const {
-        int ans = 0, p = root;
+    int rank(int p, const T &x, bool upper = false) const {
+        int ans = 0;
         while (p >= 0) {
-            if (t[p].x < x) {
-                ans += size_of(t[p].l) + t[p].cnt;
-                p = t[p].r;
+            const auto &u = pool[p];
+            if (upper ? !less(x, u.x) : less(u.x, x)) {
+                ans += size(u.l) + u.cnt;
+                p = u.r;
             } else
-                p = t[p].l;
+                p = u.l;
         }
         return ans;
     }
-    T kth(int k) const {
-        assert(0 <= k && k < size());
-        int p = root;
-        while (true) {
-            int l = size_of(t[p].l);
-            if (k < l)
-                p = t[p].l;
-            else if (k < l + t[p].cnt)
-                return t[p].x;
+    int count(int p, const T &x) const {
+        while (p >= 0) {
+            const auto &u = pool[p];
+            if (less(x, u.x))
+                p = u.l;
+            else if (less(u.x, x))
+                p = u.r;
             else
-                k -= l + t[p].cnt, p = t[p].r;
+                return u.cnt;
+        }
+        return 0;
+    }
+    T kth(int p, int k) const {
+        assert(0 <= k && k < size(p));
+        for (;;) {
+            const auto &u = pool[p];
+            int l = size(u.l);
+            if (k < l)
+                p = u.l;
+            else if (k < l + u.cnt)
+                return u.x;
+            else
+                k -= l + u.cnt, p = u.r;
         }
     }
+    std::optional<T> bound(int p, const T &x, bool upper) const {
+        int ans = -1;
+        while (p >= 0) {
+            const auto &u = pool[p];
+            if (upper ? less(x, u.x) : !less(u.x, x))
+                ans = p, p = u.l;
+            else
+                p = u.r;
+        }
+        if (ans < 0) return std::nullopt;
+        return pool[ans].x;
+    }
 };
+} // namespace detail
 
+// 相等键共享节点，删完后槽位可复用。k 从 0 开始，顺序由 Compare 决定。
+// cp::OrderedTreap<int> t;
+// t.insert(4); t.insert(1); t.insert(1);
+// assert(t.rank(4)==2 && t.count(1)==2 && t.upper_bound(1)==4);
+template <class T, class Compare = std::less<T>> class OrderedTreap {
+    detail::OrderedTree<T, Compare, false> tree;
+    int root = -1;
+
+  public:
+    OrderedTreap() : OrderedTreap(std::random_device{}()) {}
+    explicit OrderedTreap(std::uint64_t seed, Compare cmp = {}) : tree(seed, std::move(cmp)) {}
+    int size() const { return tree.size(root); }
+    int node_count() const { return tree.nodes(); }
+    void insert(const T &x) { root = tree.change(root, x, 1); }
+    bool erase(const T &x) {
+        int before = size();
+        root = tree.change(root, x, -1);
+        return before != size();
+    }
+    int rank(const T &x) const { return tree.rank(root, x); }
+    int rank_upper(const T &x) const { return tree.rank(root, x, true); }
+    int count(const T &x) const { return tree.count(root, x); }
+    T kth(int k) const { return tree.kth(root, k); }
+    std::optional<T> lower_bound(const T &x) const { return tree.bound(root, x, false); }
+    std::optional<T> upper_bound(const T &x) const { return tree.bound(root, x, true); }
+};
 } // namespace cp

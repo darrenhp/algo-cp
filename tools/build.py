@@ -165,7 +165,7 @@ int main() {
             (Path(tmp) / (x["id"] + ".hpp")).write_bytes(standalone(x))
         run("expanded", "".join(f'#include "{x["id"]}.hpp"\n' for x in reversed(items))
             + "int main() {}")
-        for name in ("composition", "coverage", "extensions", "advanced", "advanced_composition", "sequence", "branches", "beats_versions", "fenwick_composition", "persistent_composition"):
+        for name in ("composition", "coverage", "extensions", "advanced", "advanced_composition", "sequence", "branches", "beats_versions", "fenwick_composition", "persistent_composition", "treap_composition"):
             run(name, (ROOT / f"tests/{name}.cpp").read_text())
         programs = [s for x in items for s in x.get("solutions", [])]
         print(len(items), "templates,", len(RECIPES), "recipes,", len(programs), "solutions,",

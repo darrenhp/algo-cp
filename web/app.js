@@ -452,19 +452,125 @@ let current = null,
 $("#rating").innerHTML = bands
   .map((name, i) => `<option value="${i}">${esc(name)}</option>`)
   .join("");
+const wideScreen = matchMedia("(min-width: 1920px)");
+const persistedFiles = read("picked", []);
+const picked = new Set(
+  (Array.isArray(persistedFiles) ? persistedFiles : []).filter((id) =>
+    catalog.some((x) => x.id === id),
+  ),
+);
+let shown = [],
+  previewId = "",
+  benchMode = "source",
+  exportText = "";
+function fileList(xs) {
+  return `<section class="files"><div class="row"><h2>模板库 <small>${xs.length}</small></h2><span>勾选文件合并导出</span></div>
+  <div class="filelist panel">${xs
+    .map(
+      (x) => `<div class="file-row">
+    <input type="checkbox" aria-label="合并 ${fileName(x)}" data-pick="${x.id}" ${picked.has(x.id) ? "checked" : ""}>
+    <button data-inspect="${x.id}" aria-controls="bench"><strong>${x.title}</strong><code>${fileName(x)}</code></button>
+    <button data-quick="${x.id}" title="复制 ${fileName(x)}">${icon("copy", 16)}复制</button></div>`,
+    )
+    .join("")}</div></section>`;
+}
+function preview() {
+  const bench = $("#bench"),
+    editing = tab === "templates";
+  const show =
+    editing ||
+    (wideScreen.matches &&
+      ["library", "saved"].includes(tab) &&
+      shown.length > 0);
+  bench.hidden = !show;
+  $("#layout").classList.toggle("with-preview", show);
+  if (!show) {
+    bench.replaceChildren();
+    return;
+  }
+  const x = shown.find((t) => t.id === previewId) ?? shown[0];
+  previewId = x?.id ?? "";
+  for (const b of document.querySelectorAll("#cards [data-inspect]")) {
+    const active = b.dataset.inspect === previewId;
+    b.setAttribute("aria-current", String(active));
+    b.parentElement.classList.toggle("previewing", active);
+  }
+  if (!editing) {
+    bench.innerHTML = `<div class="row"><span class="caption">${icon("code", 17)} 模板速览</span>${badge(x)}</div>
+      <h2><a href="#${x.id}">${x.title} ↗</a></h2>
+      <p>${esc(x.desc)}</p>
+      <div class="meta"><code class="file">${fileName(x)}</code>${esc(x.cost)}</div>
+      <pre tabindex="0">${highlight(x.example)}</pre>
+      <div class="actions"><button class="primary" data-quick="${x.id}">${icon("copy", 16)}复制模板</button><button data-sample="${x.id}">复制可运行示例</button><a href="#${x.id}">查看讲解 →</a></div>
+      <h3>使用边界</h3><p>${esc(x.note)}</p>
+      <div class="exercises">${exercises(x)}</div>`;
+    return;
+  }
+  const files = [...picked].map((id) => byId.get(id));
+  if (!files.length && benchMode === "merge") benchMode = "source";
+  if (!x && files.length) benchMode = "merge";
+  const merge = benchMode === "merge",
+    sample = benchMode === "sample";
+  exportText = merge ? bundle(files) : !x ? "" : sample ? runnable(x) : x.code;
+  const title = merge
+    ? "cp_bundle.hpp"
+    : !x
+      ? ""
+      : sample
+        ? x.id + ".cpp"
+        : fileName(x);
+  const selected = files.length
+    ? `<div class="picked">${files.map((t) => `<button data-remove="${t.id}" title="移除 ${fileName(t)}">${fileName(t)} ×</button>`).join("")}</div>`
+    : "";
+  bench.innerHTML = `<div class="row"><span class="caption">${icon("code", 18)} ${title || "模板预览"}</span>${x && !merge ? `<a href="#${x.id}">查看讲解 ↗</a>` : ""}</div>
+    <div class="tabs">${[
+      ["source", "完整源码", x],
+      ["sample", "可运行示例", x],
+      ["merge", "合并预览 · " + files.length, files.length],
+    ]
+      .map(
+        ([id, label, enabled]) =>
+          `<button data-bench="${id}" aria-pressed="${benchMode === id}" ${enabled ? "" : "disabled"}>${label}</button>`,
+      )
+      .join("")}</div>
+    ${selected}
+    ${
+      exportText
+        ? `<div class="row export"><small>${exportText.trimEnd().split("\n").length} 行 · ${sample ? "包含 main" : merge ? "共享依赖已去重" : "已展开依赖"}</small><div class="actions"><button class="primary" data-export="copy">${icon("copy", 16)}${merge ? "复制合并代码" : "复制代码"}</button><button data-export="file" data-name="${title}">下载 ${sample ? ".cpp" : ".hpp"}</button></div></div>
+    <pre tabindex="0">${highlight(exportText)}</pre>`
+        : "<p>选择一个模板查看源码。</p>"
+    }`;
+}
+function inspect(id) {
+  previewId = id;
+  if (benchMode === "merge") benchMode = "source";
+  preview();
+}
+function selectFile(id, active) {
+  if (active) picked.add(id);
+  else picked.delete(id);
+  write("picked", [...picked]);
+  const box = document.querySelector(`[data-pick="${id}"]`);
+  if (box) box.checked = active;
+  benchMode = picked.size ? "merge" : "source";
+  preview();
+}
+function runnable(x) {
+  return (
+    x.code +
+    "\nint main() {\n    " +
+    x.example.replaceAll("\n", "\n    ") +
+    "\n}\n"
+  );
+}
+wideScreen.addEventListener("change", () => {
+  if (!current) preview();
+});
 function listing(xs) {
+  if (tab === "templates") return fileList(xs);
   const buckets =
-    tab === "templates" || input.value || $("#sort").value !== "default"
-      ? [
-          [
-            tab === "templates"
-              ? "模板库"
-              : input.value
-                ? "搜索结果"
-                : groups[group],
-            xs,
-          ],
-        ]
+    input.value || $("#sort").value !== "default"
+      ? [[input.value ? "搜索结果" : groups[group], xs]]
       : Object.keys(groups)
           .slice(1)
           .map((k) => [groups[k], xs.filter((x) => x.category === k)]);
@@ -478,7 +584,7 @@ function listing(xs) {
       .filter(([, a]) => a.length)
       .map(
         ([title, a]) =>
-          `<section class="bucket"><h2>${icon("core")} ${title} <small>${a.length}</small></h2><div class="panel">${a.map((x) => `<div class="entry"><a href="${urlFor(x)}">${done.has(x.id) ? icon("check", 15) : ""}${x.title}</a><code>${fileName(x)}</code><span class="complexity">${x.cost}</span>${badge(x)}${tab === "templates" ? `<button data-copy="${x.id}">${icon("copy", 15)}复制</button>` : favorite(x)}</div>`).join("")}</div></section>`,
+          `<section class="bucket"><h2>${icon("core")} ${title} <small>${a.length}</small></h2><div class="panel">${a.map((x) => `<div class="entry"><a href="${urlFor(x)}">${done.has(x.id) ? icon("check", 15) : ""}${x.title}</a><code>${fileName(x)}</code><span class="complexity">${x.cost}</span>${badge(x)}<div class="entry-tools"><button data-inspect="${x.id}" aria-controls="bench" title="预览 ${fileName(x)}">${icon("code", 17)}</button><button data-quick="${x.id}" title="复制 ${fileName(x)}">${icon("copy", 16)}</button>${favorite(x)}</div></div>`).join("")}</div></section>`,
       )
       .join("")
   );
@@ -559,11 +665,14 @@ function render() {
     };
     xs.sort((a, b) => score(a) - score(b));
   }
+  home.dataset.tab = tab;
+  shown = xs;
   $("#cards").innerHTML = xs.length
     ? tab === "road"
       ? training(xs)
       : listing(xs)
     : `<section class="empty">${tab === "saved" && !saved.size ? "还没有收藏。点击模板右上角的书签即可保存。" : "没有匹配的模板，请调整筛选条件。"}<button data-reset>查看全部模板</button></section>`;
+  preview();
 }
 function highlight(code) {
   return esc(code).replace(
@@ -574,7 +683,7 @@ function highlight(code) {
 }
 function guide() {
   $("#detail").innerHTML =
-    `<div class="heading"><h2>使用指南</h2><button data-close title="关闭">×</button></div><div class="content"><h3>复制与提交</h3><p>将完整模板粘贴在 main 前，再把调用示例放进 main。按 C++20 编译。模板统一使用 <code>namespace cp</code>，例如 <code>cp::UnionFind d(n);</code>。默认下标和排名从 0 开始，序列使用左闭右开区间。二维查询请核对各篇的边界约定。头文件已展开本地依赖。收藏多份模板后，在「我的收藏」里按当前筛选结果合并复制或下载，自动去掉重复的标准头和共享实现。</p><h3>多测复用</h3><p>每组数据在局部作用域创建对象，节点池和版本编号随对象一起释放。带修莫队会修改传入数组。</p><h3>Compro Snippet from File</h3><p>把 VS Code 扩展的 snippetDirectory 设为仓库中 snippets 的绝对路径，snippetExtensions 设为 ["hpp"]。重新打开编辑器后运行 Insert snippet。</p><h3>训练与搜索</h3><p>CF 评分为建议学习难度，并非官方题目评分。训练路线按阶段分组，勾选已掌握的算法。进度、主题和收藏只保存在当前浏览器。搜索“实战题解”可以集中查看带输入输出的完整程序。文件名可省略下划线，也可以直接输入 CF1100F。按 / 或 Ctrl / ⌘ + K 搜索，Esc 关闭详情。</p></div>`;
+    `<div class="heading"><h2>使用指南</h2><button data-close title="关闭">×</button></div><div class="content"><h3>复制与提交</h3><p>将完整模板粘贴在 main 前，再把调用示例放进 main。按 C++20 编译。模板统一使用 <code>namespace cp</code>，例如 <code>cp::UnionFind d(n);</code>。默认下标和排名从 0 开始，序列使用左闭右开区间。二维查询请核对各篇的边界约定。头文件已展开本地依赖。收藏多份模板后，在「我的收藏」里按当前筛选结果合并复制或下载，自动去掉重复的标准头和共享实现。</p><h3>模板库</h3><p>在搜索框用上下方向键切换文件。勾选多份模板可以跨分类合并，筛选不丢失选择。合并预览会自动展开并去重共享依赖，点文件名旁的 × 移除。</p><h3>多测复用</h3><p>每组数据在局部作用域创建对象，节点池和版本编号随对象一起释放。带修莫队会修改传入数组。</p><h3>Compro Snippet from File</h3><p>把 VS Code 扩展的 snippetDirectory 设为仓库中 snippets 的绝对路径，snippetExtensions 设为 ["hpp"]。重新打开编辑器后运行 Insert snippet。</p><h3>训练与搜索</h3><p>CF 评分为建议学习难度，并非官方题目评分。训练路线按阶段分组，勾选已掌握的算法。进度、主题和收藏只保存在当前浏览器。搜索“实战题解”可以集中查看带输入输出的完整程序。文件名可省略下划线，也可以直接输入 CF1100F。按 / 或 Ctrl / ⌘ + K 搜索，Esc 关闭详情。</p></div>`;
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
 }
@@ -1187,6 +1296,28 @@ document.addEventListener("click", (e) => {
   const btn = e.target.closest("button");
   if (!btn) return;
   const d = btn.dataset;
+  if (d.inspect) {
+    inspect(d.inspect);
+    if (tab === "templates" && matchMedia("(max-width:1199px)").matches)
+      $("#bench").scrollIntoView({ block: "nearest" });
+    return;
+  }
+  if (d.quick) return copy(byId.get(d.quick).code);
+  if (d.sample) return copy(runnable(byId.get(d.sample)));
+  if (d.remove) return selectFile(d.remove, false);
+  if (d.bench) {
+    benchMode = d.bench;
+    preview();
+    $(`[data-bench="${benchMode}"]`).focus({ preventScroll: true });
+    return;
+  }
+  if (d.export)
+    return d.export === "copy"
+      ? copy(exportText)
+      : download(
+          d.name,
+          (benchMode === "sample" ? "" : "#pragma once\n") + exportText,
+        );
   if ("recipe" in d) {
     const r = recipes[+d.recipe];
     return copy(bundle(r.headers.map((id) => byId.get(id))) + "\n" + r.body);
@@ -1269,13 +1400,7 @@ document.addEventListener("click", (e) => {
     (x) => x.id === (d.example || d.copy || d.download || d.run),
   );
 
-  if (d.run)
-    return copy(
-      x.code +
-        "\nint main() {\n    " +
-        x.example.replaceAll("\n", "\n    ") +
-        "\n}\n",
-    );
+  if (d.run) return copy(runnable(x));
   if (d.copy || d.example) return copy(d.copy ? x.code : x.example);
   if (d.download) return download(fileName(x), "#pragma once\n" + x.code);
   render();
@@ -1285,6 +1410,8 @@ document.addEventListener("click", (e) => {
 });
 document.onchange = (e) => {
   if (e.target === input || e.target.closest(".rank-lab")) return;
+  if (e.target.dataset.pick)
+    return selectFile(e.target.dataset.pick, e.target.checked);
   if (e.target.id === "rating") level = Number(e.target.value);
   const id = e.target.dataset.solved;
   if (id) {
@@ -1300,9 +1427,29 @@ document.onchange = (e) => {
   }
   render();
 };
-input.oninput = render;
+input.oninput = () => {
+  previewId = "";
+  render();
+};
 document.onkeydown = (e) => {
   if (dialog.open) return;
+  if (
+    !current &&
+    tab === "templates" &&
+    document.activeElement === input &&
+    shown.length &&
+    ["ArrowDown", "ArrowUp"].includes(e.key)
+  ) {
+    e.preventDefault();
+    const i = shown.findIndex((t) => t.id === previewId);
+    inspect(
+      shown[
+        (i + shown.length + (e.key === "ArrowDown" ? 1 : -1)) % shown.length
+      ].id,
+    );
+    $("#cards [aria-current=true]")?.scrollIntoView({ block: "nearest" });
+    return;
+  }
   if (current && e.key === "Escape") {
     closeDetail();
     return;
@@ -1313,7 +1460,7 @@ document.onkeydown = (e) => {
   ) {
     e.preventDefault();
     if (current) {
-      location.hash = "library";
+      location.hash = tab === "templates" ? "templates" : "library";
       window.addEventListener("hashchange", () => input.focus(), {
         once: true,
       });
