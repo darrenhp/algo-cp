@@ -177,6 +177,12 @@
     scroll-padding-top: calc(var(--header-height) + 1.5rem);
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
   body, h1, h2, h3, h4, p, ul, ol, pre, figure, blockquote {
     margin: 0;
   }
@@ -202,6 +208,11 @@
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--accent-soft);
+    color: var(--text-primary);
   }
 
   h1, h2, h3, h4 {
@@ -347,6 +358,11 @@
     padding: 0.68rem 0.74rem;
   }
 
+  table small {
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
   tr:last-child td {
     border-block-end: 0;
   }
@@ -406,6 +422,43 @@
     min-block-size: var(--header-height);
     background-color: var(--bg-surface);
     border-block-end: 1px solid var(--border-subtle);
+  }
+
+  .reading-progress {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: -1px;
+    block-size: 2.5px;
+    background: linear-gradient(90deg, var(--accent), color-mix(in oklab, var(--accent) 55%, #78dfc1));
+    transform-origin: left center;
+    transform: scaleX(0);
+    pointer-events: none;
+  }
+
+  .back-to-top {
+    position: fixed;
+    inset-inline-end: max(1.15rem, calc((100vw - 1160px) / 2 - 3.6rem));
+    inset-block-end: 1.4rem;
+    z-index: 90;
+    display: grid;
+    place-items: center;
+    inline-size: 2.55rem;
+    block-size: 2.55rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-surface);
+    color: var(--accent-ink);
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(7, 18, 24, 0.12);
+    transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease;
+  }
+
+  .back-to-top:hover {
+    border-color: var(--accent);
+    background-color: var(--accent-soft);
+    transform: translateY(-2px);
   }
 
   .header-inner {
@@ -873,6 +926,13 @@
     color: var(--accent-ink);
   }
 
+  .inline-outline-link.is-active {
+    border-color: var(--accent);
+    background-color: var(--accent-soft);
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+
   .ref-sources-details {
     margin-block: 1.25rem;
     padding: 0.85rem 1.15rem;
@@ -1050,6 +1110,40 @@
     padding: 0 1rem;
     cursor: pointer;
     outline: none;
+  }
+
+  .cat-count-pill {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.9rem;
+    padding-inline: 0.85rem;
+    border-radius: 11px;
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .cat-reset-btn {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.9rem;
+    padding-inline: 0.95rem;
+    border-radius: 11px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--text-body);
+    font: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .cat-reset-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent-ink);
   }
 
   .cat-group + .cat-group,
@@ -1247,9 +1341,58 @@
     background-color: color-mix(in oklab, var(--win-bg) 55%, var(--bg-surface));
   }
 
-  .callout.warning {
+  .callout.warning,
+  .callout.callout-warn {
     border-inline-start-color: var(--draw);
     background-color: color-mix(in oklab, var(--draw-bg) 55%, var(--bg-surface));
+  }
+
+  /* Formula display boxes & compact grid cards used in Omnibus chapters */
+  .formula-box {
+    margin-block: 1.25rem;
+    padding: 0.85rem 1.1rem;
+    background-color: var(--bg-canvas);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+  }
+
+  .formula-box .katex-display {
+    margin-block: 0.25rem;
+  }
+
+  .formula-caption {
+    margin-block-start: 0.5rem;
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+    text-align: center;
+  }
+
+  .formula-grid,
+  .grid-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15.5rem, 1fr));
+    gap: 0.9rem;
+    margin-block: 1.15rem;
+  }
+
+  .formula-item,
+  .mini-card {
+    padding: 0.95rem 1.1rem;
+    background-color: var(--bg-canvas);
+    border: 1px solid var(--border-subtle);
+    border-radius: 11px;
+  }
+
+  .formula-item h3,
+  .mini-card h3 {
+    margin-block: 0 0.4rem;
+    font-size: 0.98rem;
+    color: var(--accent-ink);
+  }
+
+  .formula-item p:last-child,
+  .mini-card p:last-child {
+    margin-block-end: 0;
   }
 
   .callout-title {
@@ -1567,7 +1710,7 @@
   }
 
   .pager-link {
-    padding: 0.55rem 0.95rem;
+    padding: 0.6rem 1rem;
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
     background-color: var(--bg-surface);
@@ -1575,11 +1718,13 @@
     color: var(--text-primary);
     font-size: 0.9rem;
     font-weight: 600;
+    transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
   }
 
   .pager-link:hover {
     border-color: var(--accent);
-    color: var(--accent);
+    background-color: var(--accent-soft);
+    color: var(--accent-ink);
   }
 
   .site-footer {
@@ -1654,8 +1799,45 @@
   }
 
   @media (forced-colors: active) {
-    .callout, .topic-card, .code-block, .lab-panel, .badge, .code-modal {
+    .callout, .topic-card, .code-block, .lab-panel, .badge, .code-modal, .formula-box, .formula-item, .mini-card {
       border: 1px solid CanvasText;
+    }
+  }
+
+  @media print {
+    .site-header,
+    #sidebar,
+    #drawer-backdrop,
+    #back-to-top,
+    .crumb-toc-btn,
+    .inline-outline,
+    .chapter-pager,
+    .copy-btn,
+    .code-modal,
+    .code-modal-trigger {
+      display: none !important;
+    }
+
+    body {
+      background: #fff !important;
+      color: #000 !important;
+    }
+
+    .wrap,
+    .reading-sheet {
+      width: 100% !important;
+      max-inline-size: none !important;
+      border: 0 !important;
+      padding: 0 !important;
+      background: #fff !important;
+    }
+
+    .code-block,
+    .diagram-figure,
+    .table-wrap,
+    .callout,
+    .formula-box {
+      break-inside: avoid;
     }
   }
 
@@ -1794,6 +1976,23 @@
     overflow: auto;
     padding: 1rem 1.2rem;
     overscroll-behavior: contain;
+  }
+
+  .copy-btn[aria-pressed="true"] {
+    background-color: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .code-modal-actions .copy-btn[aria-pressed="true"] {
+    background-color: #16453e;
+    border-color: #58dabc;
+    color: #58dabc;
+  }
+
+  .code-modal-body.is-wrapped pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 
   .code-modal-body pre {

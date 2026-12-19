@@ -123,7 +123,7 @@ function ensureStyles() {
     .pm-pill[aria-pressed="true"] {
       background-color: var(--accent-soft);
       border-color: var(--accent);
-      color: var(--accent);
+      color: var(--accent-ink);
     }
     .pm-table-wrap {
       overflow: auto;
@@ -177,7 +177,7 @@ function ensureStyles() {
       font-size: 0.82rem;
       font-weight: 600;
       text-decoration: none;
-      color: var(--accent);
+      color: var(--accent-ink);
     }
     .pm-chapter-link:hover {
       text-decoration: underline;
@@ -1467,8 +1467,10 @@ const TOPIC_FILTERS = [
   "SG 代数与变形",
   "Nimber 与博弈计数",
   "删边与不平等博弈",
+  "超现实数与不平等树串",
   "有环图与猫鼠追逐",
   "区间 / 树形与结构 DP",
+  "随机 / 时机与一般和博弈",
   "构造与去博弈化",
   "经典模型与拓扑"
 ];
@@ -2349,6 +2351,127 @@ const PROBLEM_DB = [
     chapterId: "onag-ww-ferguson-epilogue",
     chapterLabel: "24. ONAG/WW3/Ferguson 终章",
     cpp: "cpp/onag_ww_ferguson_epilogue.hpp"
+  },
+  {
+    id: "AGC016F",
+    title: "Games on DAG",
+    platform: "AtCoder",
+    topic: "Nimber 与博弈计数",
+    level: "AGC F / ★2500",
+    model: "补集状压 DP 统计 SG(0)=SG(1) 的子图数：按 SG=0 独立集 S 与 SG≥1 集合 T 分层转移 O(N·3^N)",
+    chapterId: "cp-omnibus-complement-ulam",
+    chapterLabel: "23. 补图/谎言/追逃收官",
+    cpp: "cpp/cp_ultimate_ext.hpp"
+  },
+  {
+    id: "ARC105D",
+    title: "Let's Play Nim",
+    platform: "AtCoder",
+    topic: "构造与去博弈化",
+    level: "ARC D / ★1900",
+    model: "N 奇后手先走 Nim 霸占最大盘必胜；N 偶当且仅当袋子可两两配对相等时后手镜像迫使异或为 0 获胜",
+    chapterId: "cp-omnibus-complement-ulam",
+    chapterLabel: "23. 补图/谎言/追逃收官",
+    cpp: "cpp/cp_matrix_solutions.hpp"
+  },
+  {
+    id: "CF1110G",
+    title: "Tree-Tac-Toe",
+    platform: "Codeforces",
+    topic: "区间 / 树形与结构 DP",
+    level: "Div.1+2 G / ★2600",
+    model: "初始白点挂接三叶爪归约为空树：判 deg≥4、deg=3 且含≥2 个非叶邻点，或双 deg=3 点边距离为偶数",
+    chapterId: "cp-omnibus-complement-ulam",
+    chapterLabel: "23. 补图/谎言/追逃收官",
+    cpp: "cpp/cp_advanced_games.hpp"
+  },
+  {
+    id: "CF1194D",
+    title: "1-2-K Game",
+    platform: "Codeforces",
+    topic: "SG 代数与变形",
+    level: "Edu D / ★1700",
+    model: "k%3≠0 时周期 3；k%3=0 时周期 k+1，令 r=n mod (k+1)，仅 r%3=0 且 r≠k 为必败态",
+    chapterId: "cp-omnibus-complement-ulam",
+    chapterLabel: "23. 补图/谎言/追逃收官",
+    cpp: "cpp/take_break_sg.hpp"
+  },
+  {
+    id: "CF1363C",
+    title: "Game On Leaves",
+    platform: "Codeforces",
+    topic: "构造与去博弈化",
+    level: "Div.2 C / ★1600",
+    model: "特判 deg(x)≤1 一步直胜；否则双方避开暴露 x 直到剩 3 点，故先手胜当且仅当 n 为偶数",
+    chapterId: "cp-omnibus-complement-ulam",
+    chapterLabel: "23. 补图/谎言/追逃收官",
+    cpp: "cpp/cp_matrix_solutions.hpp"
+  },
+  {
+    id: "洛谷 P1288",
+    title: "取数游戏 II",
+    platform: "洛谷 / 国内OJ",
+    topic: "经典模型与拓扑",
+    level: "普及+ / 提高",
+    model: "环上沿正权边清零封死退路：当且仅当顺/逆时针到首个 0 边的连续正权边数之一为奇数时先手必胜",
+    chapterId: "cp-omnibus-complement-ulam",
+    chapterLabel: "23. 补图/谎言/追逃收官",
+    cpp: "cpp/graph_game.hpp"
+  },
+  {
+    id: "ARC091F",
+    title: "Strange Nim",
+    platform: "AtCoder",
+    topic: "SG 代数与变形",
+    level: "ARC F / ★2400",
+    model: "单堆可取 1..⌊A/K⌋：商跳跃递推一次跨过 ⌊r/(q+1)⌋ 步，单堆 O(√A) 计算极大值域 SG",
+    chapterId: "cp-omnibus-complement-ulam",
+    chapterLabel: "23. 补图/谎言/追逃收官",
+    cpp: "cpp/take_break_sg.hpp"
+  },
+  {
+    id: "ABC255G",
+    title: "Constrained Nim",
+    platform: "AtCoder",
+    topic: "SG 代数与变形",
+    level: "ABC G / ★2400",
+    model: "M 条禁用转移 Nim：追踪被完全封锁全前驱的重复 SG 值维护全局双射偏移量，O((N+M) log M)",
+    chapterId: "cp-omnibus-complement-ulam",
+    chapterLabel: "23. 补图/谎言/追逃收官",
+    cpp: "cpp/take_break_sg.hpp"
+  },
+  {
+    id: "CF768E",
+    title: "Game of Stones",
+    platform: "Codeforces",
+    topic: "SG 代数与变形",
+    level: "★2100",
+    model: "同堆禁取重复步长：SG 精确等于满足 k(k+1)/2 ≤ s 的最大三角数序号 k（0,1,1,2,2,2,…）",
+    chapterId: "cp-omnibus-complement-ulam",
+    chapterLabel: "23. 补图/谎言/追逃收官",
+    cpp: "cpp/take_break_sg.hpp"
+  },
+  {
+    id: "CF812E",
+    title: "Sagheer and Apple Tree",
+    platform: "Codeforces",
+    topic: "SG 代数与变形",
+    level: "Div.2 E / ★2000",
+    model: "到叶距离偶节点等价阶梯 Nim 有效堆，开局按总异或 X 分类统计一次交换成必败态方案数",
+    chapterId: "cp-omnibus-complement-ulam",
+    chapterLabel: "23. 补图/谎言/追逃收官",
+    cpp: "cpp/cp_matrix_solutions.hpp"
+  },
+  {
+    id: "洛谷 P2599",
+    title: "[ZJOI2009] 取石子游戏",
+    platform: "洛谷 / 国内OJ",
+    topic: "区间 / 树形与结构 DP",
+    level: "省选 / NOI-",
+    model: "双端取任意石子：维护区间左/右端唯一必败石子阈值 L[l][r] 与 R[l][r] 实现 O(N²) 递推",
+    chapterId: "cp-omnibus-complement-ulam",
+    chapterLabel: "23. 补图/谎言/追逃收官",
+    cpp: "cpp/cp_advanced_games.hpp"
   }
 ];
 
@@ -2510,6 +2633,13 @@ export function initProblemMatrix(options = {}) {
 
   topicSel.addEventListener("change", applyFilter);
   searchInput.addEventListener("input", applyFilter);
+  searchInput.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && searchInput.value) {
+      ev.preventDefault();
+      searchInput.value = "";
+      applyFilter();
+    }
+  });
 
   resetBtn?.addEventListener("click", () => {
     activePlatform = "全部";

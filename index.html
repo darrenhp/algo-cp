@@ -40,7 +40,7 @@
 
         <div class="search-box">
           <label for="topic-search" class="visually-hidden">搜索知识点、定理或例题</label>
-          <input type="search" id="topic-search" placeholder="搜索定理 / 专题 ( / )..." autocomplete="off">
+          <input type="search" id="topic-search" placeholder="搜索定理 / 专题 ( / )..." autocomplete="off" aria-keyshortcuts="/ Control+k Meta+k" title="按 / 或 Ctrl+K 搜索，方向键选择，Esc 关闭">
           <div id="search-results" class="search-results" role="listbox" aria-label="搜索结果" hidden></div>
         </div>
 
@@ -55,6 +55,7 @@
         </a>
       </div>
     </div>
+    <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
   </header>
 
   <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
@@ -96,6 +97,8 @@
     </footer>
   </main>
 
+  <button type="button" id="back-to-top" class="back-to-top" aria-label="返回顶部" title="返回顶部" hidden>↑</button>
+
   <dialog id="code-modal" class="code-modal" closedby="any" aria-labelledby="code-modal-title">
     <div class="code-modal-shell">
       <header class="code-modal-header">
@@ -104,6 +107,8 @@
           <span id="code-modal-meta" class="code-modal-meta"></span>
         </div>
         <div class="code-modal-actions">
+          <button type="button" id="code-modal-wrap" class="copy-btn" aria-pressed="false" title="切换长行自动折行">自动换行</button>
+          <button type="button" id="code-modal-top" class="copy-btn" title="回到源码顶部">顶部 ↑</button>
           <button type="button" id="code-modal-copy" class="copy-btn">复制代码</button>
           <a id="code-modal-dl" class="copy-btn" href="#" download>下载文件</a>
           <form method="dialog" style="display:inline">

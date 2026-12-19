@@ -16,7 +16,7 @@ export const ICG_CHAPTERS = [
         <div class="stats">
           <span>24 篇专题精讲</span>
           <span>28 个 C++20 模板</span>
-          <span>79 道全解真题</span>
+          <span>90 道全解真题</span>
           <span>7 大交互沙盒</span>
         </div>
       </div>
@@ -33,7 +33,7 @@ export const ICG_CHAPTERS = [
           <hr>
           <h3>实战与代码</h3>
           <a class="aside-link" href="#interactive-lab">交互式实验室 (7)<span>25</span></a>
-          <a class="aside-link" href="#problem-index">高阶真题矩阵 (79)<span>26</span></a>
+          <a class="aside-link" href="#problem-index">高阶真题矩阵 (90)<span>26</span></a>
           <a class="aside-link" href="#cpp-library">C++20 模板库 (28)<span>27</span></a>
         </aside>
 
@@ -51,6 +51,8 @@ export const ICG_CHAPTERS = [
                 <option value="3">原著 / 前沿完全体</option>
               </select>
             </label>
+            <span class="cat-count-pill" id="cat-count" aria-live="polite">显示 24 / 24 篇</span>
+            <button type="button" class="cat-reset-btn" id="cat-reset" hidden>重置筛选</button>
           </div>
 
           <div id="cat-results">
