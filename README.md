@@ -1,12 +1,12 @@
 # CP DS · 数据结构算法库
 
-[在线网站](https://darrenhp.github.io/cp_ds/) · [训练题单](https://darrenhp.github.io/cp_ds/#road) · [离线网站](docs/index.html) · [78 份 C++20 模板](snippets/) · [下载模板包](https://darrenhp.github.io/cp_ds/cp-ds-snippets.zip) · [分段路线](ROADMAP.md) · [随机对拍](tests/random.cpp)
+[在线网站](https://darrenhp.github.io/cp_ds/) · [训练题单](https://darrenhp.github.io/cp_ds/#road) · [离线网站](docs/index.html) · [83 份 C++20 模板](snippets/) · [下载模板包](https://darrenhp.github.io/cp_ds/cp-ds-snippets.zip) · [分段路线](ROADMAP.md) · [随机对拍](tests/random.cpp)
 
 下载仓库后用浏览器打开 `docs/index.html`，搜索、筛选、源码和交互示例均可离线使用。整包下载需保留同目录下的 ZIP。收藏、主题、已掌握模板与练习进度保存在当前浏览器。
 
 ## 从 2100 到 3000
 
-首页的「从题面选结构」按操作类型比较候选算法。点击线段树的叶子可以沿路径核对祖先区间和。训练题单按六档组织，收录 97 道去重后的相关练习与拓展题。CF 标签为建议学习难度，题目可能还需要额外建模。
+首页的「从题面选结构」按操作类型比较候选算法。点击线段树的叶子可以沿路径核对祖先区间和。训练题单按六档组织，收录 103 道去重后的相关练习与拓展题。CF 标签为建议学习难度，题目可能还需要额外建模。
 
 | 阶段 | 练习 | 复盘问题 |
 | --- | --- | --- |
@@ -46,6 +46,32 @@ int main() {
 
 对照 [单点修改](examples/point_set_range_composite.cpp) 和 [区间覆盖](examples/range_set_range_composite.cpp)，两份程序的查询完全相同。再看 [成段连边](examples/range_parallel_unionfind.cpp)，每次通过保留根与被并根的回调更新外部贡献。
 
+## 进阶组合练习
+
+| 题面 | 示例程序 | 容易出错的地方 |
+| --- | --- | --- |
+| 大坐标区间仿射 | [动态开点懒线段树](examples/dynamic_lazy_segtree.cpp) | 全零区间仍有长度。查询携带标记，不分配新节点 |
+| 按键排序后复合函数 | [区间排序线段树](examples/sortable_segtree.cpp) | 每段同时维护正向和反向积。相同键按元素初始编号比较，降序也反转编号 |
+| 带权约束可以撤销 | [可回滚带权并查集](examples/rollback_weighted_dsu.cpp) | `merge(x,y,w)` 表示 y 的势能减 x 的势能等于 w。拒绝冲突需主动回退 |
+| 先加矩形，再问矩形和 | [二维差分与扫描线](examples/rectangle_add_sum.cpp) | 所有查询看到全部更新。坐标相乘要留足位宽 |
+| 求最少删除次数 | [CF 750E](examples/tropical_matrix.cpp) | 已经得到 2017 后还要防止形成 2016 |
+
+在 [CF 750E 交互实验](https://darrenhp.github.io/cp_ds/#tropical_matrix) 里，先尝试把 `201676` 从 `201` 后面切开，再把分割点移到末尾。两个 6 都必须删除。用 `20162017` 试试，删除前面的某个匹配字符也能让第一个 6 失去作用。
+
+```cpp
+#include "snippets/actions.hpp"
+#include "snippets/dynamic_lazy_segtree.hpp"
+
+int main() {
+    using A = cp::AffineSumAction<>;
+    cp::DynamicLazySegTree<A> t(0, 1000000000000LL);
+    t.apply(1, 4, A::add(7));
+    assert(t.prod(0, 3).sum == 14);
+}
+```
+
+普通懒线段树、可回滚懒线段树和动态开点懒线段树共用作用规则。动态开点额外需要 `A::initial(l,r)` 给出未修改区间的信息，也可通过第二个模板参数传入初始化函数。整数规则的长度和中间结果须可表示。
+
 ## 倍增与区间修改
 
 | 题面 | 模板 | 关键约定 |
@@ -84,7 +110,7 @@ int main() {
 
 ## 实战题解
 
-搜索「实战题解」可找到 20 个模板对应的 21 份完整程序。详情页可切换模板用法、源码和题解，查看自测输入输出，或下载已展开依赖的单文件 C++20 程序。也可直接搜索题号或模板名，例如 `CF1100F`、`lazy_segtree`、`LazySegTree`。
+搜索「实战题解」可找到 25 个模板对应的 26 份完整程序。详情页可切换模板用法、源码和题解，查看自测输入输出，或下载已展开依赖的单文件 C++20 程序。也可直接搜索题号或模板名，例如 `CF1100F`、`lazy_segtree`、`LazySegTree`。
 
 | 原题 | 建模与实现 |
 | --- | --- |
@@ -150,27 +176,29 @@ CXX=clang++ python3 tools/build.py --test
 CXX=g++ python3 tools/build.py --test
 ```
 
-测试会逐份编译运行网页示例，再将所有头文件放进同一翻译单元执行随机对拍。[扩展测试](tests/extensions.cpp) 还会单独检查终止状态、非交换聚合、双向二分、历史分支和重复元素。构建脚本还会展开实战题解的头文件，逐组比对 [42 组自测数据](examples/cases.json) 的标准输出。题解未提交在线评测。
+测试会逐份编译运行网页示例，再将所有头文件放进同一翻译单元执行随机对拍。[扩展测试](tests/extensions.cpp) 还会单独检查终止状态、非交换聚合、双向二分、历史分支和重复元素。构建脚本还会展开实战题解的头文件，逐组比对 [52 组自测数据](examples/cases.json) 的标准输出。题解未提交在线评测。
 
 [进阶测试](tests/advanced.cpp) 用朴素数组检查版本隔离和区间变换，通过穷举染色检查时间分治的叶子状态。新增组合题解时，在文件开头连续包含所需的 snippets 头文件，第一份决定题解所在文章。构建时会按顺序展开所有头文件，测试与网页复制共用相同的程序内容。
 
-[组合测试](tests/composition.cpp) 比较同一规则下不同容器的结果，并检查历史回滚及区间合并的回调。[补充对拍](tests/coverage.cpp) 覆盖带修莫队、李超树、矩形查询和历史版本等。每次构建测试还会运行 [9 个网页组合示例](web/recipes.json)，并编译全量合并结果。发布前 CI 在 GCC 和 Clang 下运行测试，核对 ZIP 内容和 HTML，并在 Chromium 中检查网页行为。
+[组合测试](tests/composition.cpp) 比较同一规则下不同容器的结果，并检查历史回滚及区间合并的回调。[补充对拍](tests/coverage.cpp) 覆盖带修莫队、李超树、矩形查询和历史版本等。每次构建测试还会运行 [13 个网页组合示例](web/recipes.json)，并编译全量合并结果。发布前 CI 在 GCC 和 Clang 下运行测试，核对 ZIP 内容和 HTML，并在 Chromium 中检查网页行为。
+
+[进阶组合对拍](tests/advanced_composition.cpp) 覆盖重复键的区间排序、超大值域的只读查询、矩形权值叠加、带权约束回退和动态最大独立集。[CF 750E 校验](tests/cf750e.py) 用枚举保留子序列的方法检查 3,130 个小字符串。
 
 ### 复测 Library Checker 数据
 
-[持久化仿射题解](examples/persistent_affine.cpp) 已在本地通过 [Library Checker 官方数据](https://github.com/yosupo06/library-checker-problems/tree/3fa0e478c1440b8cf2c0c119a49c3bca70b1cfb8/data_structure/persistent_range_affine_range_sum) 的 26 组用例。[全可持久化并查集](examples/persistent_unionfind.cpp) 通过了同一版本的 14 组官方用例。区间并行并查集、单点修改与函数复合、区间覆盖与函数复合分别通过 29、16、23 组，共计五题 108 组。在仓库根目录执行以下命令可复测。生成器依赖 Python、uv 和 C++ 编译器。校验脚本先核对输入和参考输出的哈希，再逐项比对答案。
+9 道题已在本地通过 193 组 [Library Checker 官方数据](https://github.com/yosupo06/library-checker-problems/tree/3fa0e478c1440b8cf2c0c119a49c3bca70b1cfb8/data_structure)。校验脚本从 [题解清单](examples/cases.json) 读取题名和组数，先核对输入与参考输出的哈希，再比对程序输出。可在仓库根目录用 Python、uv 和 C++ 编译器复测。
 
 ```sh
 checker=$(mktemp -d)
 git clone --filter=blob:none --sparse https://github.com/yosupo06/library-checker-problems.git "$checker"
-git -C "$checker" sparse-checkout set common data_structure/persistent_range_affine_range_sum data_structure/persistent_unionfind \
-    data_structure/range_parallel_unionfind data_structure/point_set_range_composite data_structure/range_set_range_composite
 git -C "$checker" checkout 3fa0e478c1440b8cf2c0c119a49c3bca70b1cfb8
-for name in persistent_range_affine_range_sum persistent_unionfind range_parallel_unionfind point_set_range_composite range_set_range_composite; do
+python3 tools/verify_library_checker.py --list > "$checker/problems.txt"
+{ echo common; sed 's|^|data_structure/|' "$checker/problems.txt"; } | git -C "$checker" sparse-checkout set --stdin
+while read -r name; do
     problem="$checker/data_structure/$name"
-    (cd "$checker" && uv run --with colorlog python generate.py "$problem/info.toml")
-    python3 tools/verify_library_checker.py "$problem"
-done
+    (cd "$checker" && uv run --with colorlog python generate.py "$problem/info.toml") || break
+    python3 tools/verify_library_checker.py "$problem" || break
+done < "$checker/problems.txt"
 ```
 
 ### 浏览器验证

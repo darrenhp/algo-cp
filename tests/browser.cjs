@@ -202,6 +202,25 @@ const { chromium } = require("playwright"),
         id,
       );
     }
+    await page.evaluate(() => (location.hash = "tropical_matrix"));
+    const word = page.locator("#matrix-word"),
+      split = page.locator("#matrix-cut");
+    for (const [s, cost] of [
+      ["201676", 2],
+      ["20162017", 1],
+      ["2017", 0],
+      ["2016", -1],
+    ]) {
+      await word.selectOption(s);
+      for (let k = 0; k <= s.length; k++) {
+        await split.fill(String(k));
+        const result = await page.locator("#matrix-result strong").innerText();
+        assert(
+          result.includes(cost < 0 ? "答案为 -1" : "最少删除 " + cost),
+          result,
+        );
+      }
+    }
     await page.evaluate(() => (location.hash = "monoid"));
     await page.locator(".paper .chooser summary").first().click();
     await page.locator("[data-recipe]").first().click();

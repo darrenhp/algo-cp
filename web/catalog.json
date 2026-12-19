@@ -1685,14 +1685,14 @@
   {
     "id": "actions",
     "title": "可复用懒标记规则",
-    "name": "AffineSumAction · FlipInversions · Acted Monoid",
+    "name": "AffineSumAction · FlipInversions · Acted Monoid · ModAffineSumAction",
     "rating": 2100,
     "cost": "O(1) 映射",
     "category": "segment",
     "origin": "CP DS",
     "desc": "用一份作用规则驱动普通与可回滚懒线段树，涵盖区间加、乘、覆盖和二进制翻转。",
     "idea": "AffineSumAction 把覆盖 x 写为 0·v+x，加 x 写为 v+x。对区间和的常数项需要乘长度。FlipInversions 维护零、一和逆序对数，翻转后逆序对与顺序对互换。",
-    "note": "用 A::leaf(x) 创建单个元素。A::e() 表示空段，长度是零，不能用它初始化 n 个零。整数仿射不取模，保证中间值可表示。",
+    "note": "用 A::leaf(x) 创建单个元素。A::e() 表示空段，长度是零，不能用它初始化 n 个零。整数仿射不取模，保证中间值可表示。 ModAffineSumAction<Mod> 将和与长度对 Mod 取余，输入系数使用 [0,Mod)。三种规则均提供全零初值 initial(l,r)。",
     "tip": "composition(f,g) 对应先 g 后 f。把赋值和加法的顺序互换，结果通常不同。普通区间复合的 op 则按从左到右执行。",
     "example": "using A=cp::AffineSumAction<>;\nauto f=A::composition(A::add(2),A::assign(4));\nassert(A::mapping(f,A::leaf(1)).sum==6);\nusing B=cp::FlipInversions;\nassert(B::op(B::leaf(1),B::leaf(0)).inv==1);",
     "problem": "at/practice2/practice2_l,luogu/P3372",
@@ -1774,6 +1774,126 @@
         "apply",
         "prod",
         "rollback"
+      ]
+    }
+  },
+  {
+    "id": "dynamic_lazy_segtree",
+    "title": "动态开点懒线段树",
+    "name": "Dynamic Lazy Segment Tree · Sparse Range Updates",
+    "rating": 2400,
+    "cost": "O(log U)",
+    "category": "segment",
+    "origin": "CP DS",
+    "desc": "在十亿或万亿长度的区间上直接加、乘、覆盖。支持负坐标，查询不分配节点。",
+    "idea": "只在部分修改时建立两个子区间，并将原标记同时作用于它们。只读查询沿途携带祖先标记。走到尚未展开的区间时，直接计算交集的初始信息，再应用整条路径的作用。",
+    "note": "使用 LazySegTree 的规则 A，额外提供 A::initial(l,r) 或将自定义初始化函数作为第二模板参数。初值必须可按区间合并。若初始化 O(1)，q 次修改最多分配 O(1+q log(U+1)) 个节点。",
+    "tip": "全零区间的和为零，但长度仍是 r−l。把它初始化成 A::e() 会导致整段加法没有效果。整数规则要求区间长度及中间值可表示，模数规则的长度也对模数取余。",
+    "example": "struct A {\n    using S=long long; using F=long long;\n    static S initial(long long,long long){return 0;}\n    static S e(){return -1000000000000000LL;}\n    static S op(S x,S y){return x>y?x:y;}\n    static F id(){return 0;}\n    static S mapping(F f,S x){return x==e()?x:x+f;}\n    static F composition(F f,F g){return f+g;}\n};\ncp::DynamicLazySegTree<A> t(-1000000000000LL,1000000000000LL);\nt.apply(-3,8,7);\nauto n=t.node_count();\nassert(t.prod(-2,2)==7 && t.node_count()==n);",
+    "problem": "range_affine_range_sum_large_array",
+    "api": {
+      "entry": "cp::DynamicLazySegTree",
+      "calls": [
+        "apply",
+        "prod",
+        "get",
+        "all_prod",
+        "node_count"
+      ]
+    }
+  },
+  {
+    "id": "rollback_weighted_dsu",
+    "title": "可撤销带权并查集",
+    "name": "Rollback Weighted DSU · Potential Constraints",
+    "rating": 2400,
+    "cost": "O(log n)",
+    "category": "version",
+    "origin": "CP DS",
+    "desc": "维护整数差或模意义下的势差约束，支持快照、回退和全局矛盾判定。",
+    "idea": "每个点记录自身势能减去父亲势能。若 x、y 到各自根的势差为 u、v，则要满足 value[y]−value[x]=w，根 y 挂到根 x 时应存 w+u−v。反向挂接时取相反数。",
+    "note": "merge(x,y,w) 对新冲突返回 false，并把冲突计入历史。valid() 检查全局相容性。diff(x,y) 在不连通时返回 nullopt，存在冲突时只表示所选森林导出的势差。T 要支持加减、相等比较和零初始化。",
+    "tip": "有两种不同题意。拒绝非法约束时立即 rollback 到加入前。判断当前所有约束能否同时成立时，保留冲突直到其有效期结束。冗余且相容的约束不增加历史。",
+    "example": "cp::RollbackWeightedDSU<> d(3);\nd.merge(0,1,4); d.merge(1,2,-1);\nint s=d.snapshot();\nd.merge(0,2,9);\nassert(!d.valid());\nd.rollback(s);\nassert(d.valid() && d.diff(0,2)==3);",
+    "problem": "unionfind_with_potential",
+    "api": {
+      "entry": "cp::RollbackWeightedDSU",
+      "calls": [
+        "merge",
+        "diff",
+        "valid",
+        "snapshot",
+        "rollback"
+      ]
+    }
+  },
+  {
+    "id": "rectangle_add_sum",
+    "title": "离线矩形加与矩形和",
+    "name": "Static Rectangle Add Rectangle Sum",
+    "rating": 2600,
+    "cost": "O((n+q) log(n+q))",
+    "category": "plane",
+    "origin": "CP DS",
+    "desc": "在稀疏大坐标平面上批量加权，再查询矩形内的累计权值，重叠部分重复计入。",
+    "idea": "每次修改拆成四个带符号的差分角点。一点 (a,b,w) 对前缀 (x,y) 贡献 w(x−a)(y−b)。按 x 扫描，用 y 上的树状数组分别维护 w、wa、wb、wab。一次前缀查询即可算出这个双线性式。",
+    "note": "add 与 add_query 均按 xl,xr,yl,yr 传参，双轴左闭右开。solve 按询问编号返回结果。每个询问都看到全部修改，与登记顺序无关。空间 O(n+q)。",
+    "tip": "离散化只用于索引，距离仍要用原坐标。同 x 事件贡献为零。中间乘积和前缀累加可能远大于最终答案，大坐标时可用 __int128。若要求按时间交错生效，需要再处理时间维。",
+    "example": "cp::RectangleAddSum<> t;\nt.add(0,2,0,3,4);\nt.add_query(1,3,1,4);\nassert(t.solve()[0]==8);",
+    "problem": "static_rectangle_add_rectangle_sum",
+    "api": {
+      "entry": "cp::RectangleAddSum",
+      "calls": [
+        "add",
+        "add_query",
+        "solve"
+      ]
+    }
+  },
+  {
+    "id": "sortable_segtree",
+    "title": "区间排序与有序聚合",
+    "name": "Sortable Segment Tree · Range Sort Composite",
+    "rating": 2900,
+    "cost": "查询期望 O(log n)",
+    "category": "order",
+    "origin": "CP DS",
+    "desc": "按键对任意子段升序或降序排序，按当前位置聚合另一个值。支持单点修改和重复键。",
+    "idea": "每个有序段用一棵按键组织的随机 Treap，同时存正向和反向的聚合。外层线段树仅在段首放整段积。操作先按位置切出边界，排序时按键合并这些树。降序只需切换读取方向。",
+    "note": "构造参数为键数组、值数组和可选随机种子。sort(l,r,true) 降序。相同键按初始元素编号比较，降序也反转编号。set 保留元素编号。prod 会切开边界但不改变逻辑序列。空间 O(n)。",
+    "tip": "单次排序可能涉及很多段。把键和初始编号组成的有序对离散化，想象一棵固定值域树。按秩切分只会使一条路径上的区间被两段同时占用。两段合并后，每个共同占用的区间都少算一次。两段在合并顺序中每交替一次，就能找到一个不同的公共区间（相邻两键的最低公共祖先）。随机 Treap 沿交界处的搜索路径分裂，按每个交界期望 O(log n) 计，n 个元素、q 次操作的保守期望总界为 O((n+q) log²(n+q+1))。",
+    "example": "struct M {using S=int; static S op(S a,S b){return a+b;} static S e(){return 0;}};\ncp::SortableSegTree<M> t({3,1,2},{30,10,20});\nt.sort(0,3);\nassert(t.get(0).first==1 && t.prod(0,2)==30);\nt.sort(0,3,true);\nassert(t.get(0).second==30);",
+    "problem": "point_set_range_sort_range_composite",
+    "api": {
+      "entry": "cp::SortableSegTree",
+      "calls": [
+        "sort",
+        "set",
+        "get",
+        "prod"
+      ]
+    }
+  },
+  {
+    "id": "tropical_matrix",
+    "title": "动态 DP 与最优转移矩阵",
+    "name": "MaxPlus · MinPlus · Tropical Matrix",
+    "rating": 2600,
+    "cost": "合并 O(K³)",
+    "category": "segment",
+    "origin": "CP DS",
+    "desc": "用固定维度的最大加或最小加矩阵表示一段 DP 转移。支持在线改单点和查询子段。",
+    "idea": "行表示起点，列表示终点。两段拼接时枚举中间状态 k，将左右两段的代价相加，再对 k 取最优值。MaxPlus 取最大，MinPlus 取最小。矩阵乘法满足结合律，可以交给 SegTree。",
+    "note": "zero() 的所有状态都不可达，e() 允许零代价原地停留。不可达哨兵不参与加法。有限路径的和必须能用 T 表示且不等于哨兵。K 个状态的线段树占 O(nK²) 空间。",
+    "tip": "先用一个长度为 2 的序列验证行列方向。禁止跳过的状态不能从 e() 开始填表。单点改权后，只有根路径上的矩阵需要重算。",
+    "example": "using M=cp::MaxPlus<2>;\nauto a=M::zero();\na[0][0]=a[1][0]=0;\na[0][1]=5;\nauto b=M::op(a,a);\nassert(b[0][1]==5 && b[0][0]==5);",
+    "problem": "cf/750/E,luogu/P4719",
+    "api": {
+      "entry": "cp::MaxPlus",
+      "calls": [
+        "zero",
+        "e",
+        "op"
       ]
     }
   }

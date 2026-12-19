@@ -1109,3 +1109,20 @@ footer div {
 .split-lab code {
   overflow-wrap: anywhere;
 }
+
+#matrix-result table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.9em;
+}
+#matrix-result :is(th, td) {
+  text-align: center;
+  padding: 6px 2px;
+  border-bottom: 1px solid var(--border);
+}
+#matrix-result .opt {
+  background: var(--accent);
+  color: var(--card);
+  font-weight: 600;
+}

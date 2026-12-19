@@ -10,16 +10,19 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 
 
+PROBLEMS = {
+    item["problem"]: (name + ".cpp", item["officialCases"])
+    for name, item in json.loads((ROOT / "examples/cases.json").read_text()).items()
+    if "officialCases" in item
+}
+
+
 def verify(directory):
-    source = {"persistent_range_affine_range_sum": "persistent_affine.cpp",
-              "persistent_unionfind": "persistent_unionfind.cpp",
-              "range_parallel_unionfind": "range_parallel_unionfind.cpp",
-              "point_set_range_composite": "point_set_range_composite.cpp",
-              "range_set_range_composite": "range_set_range_composite.cpp"}[directory.name]
+    source, expected = PROBLEMS[directory.name]
     hashes = json.loads((directory / "hash.json").read_text())
     inputs = sorted(name for name in hashes if name.endswith(".in"))
-    if not inputs:
-        raise ValueError("No registered test inputs")
+    if len(inputs) != expected:
+        raise ValueError(f"{source}: expected {expected} registered cases, found {len(inputs)}")
     with tempfile.TemporaryDirectory() as temp:
         binary = Path(temp) / "test"
         subprocess.run([os.getenv("CXX", "c++"), "-std=c++20", "-O2", "-I", str(ROOT),
@@ -35,8 +38,14 @@ def verify(directory):
                                         check=True, timeout=20)
             if result.stdout.split() != ref.read_bytes().split():
                 raise AssertionError(f"Wrong answer: {name}")
-    print(f"{len(inputs)} Library Checker cases passed")
+    print(f"{source}: {len(inputs)} Library Checker cases passed", flush=True)
 
 
 if __name__ == "__main__":
-    verify(Path(sys.argv[1]))
+    if sys.argv[1:] == ["--list"]:
+        print(*PROBLEMS, sep="\n")
+    else:
+        for directory in sys.argv[1:]:
+            verify(Path(directory))
+        if len(sys.argv) == 1:
+            sys.exit("Pass generated problem directories or --list")

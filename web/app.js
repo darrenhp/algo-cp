@@ -163,6 +163,20 @@ $("#network").onkeydown = (e) => {
 };
 const choices = [
   [
+    "区间排序与动态 DP",
+    "键决定次序，值决定贡献。按键排序维护正反两个方向，固定顺序的 DP 则按中间状态合并转移矩阵。",
+    "sortable_segtree",
+    "monoid",
+    "tropical_matrix",
+  ],
+  [
+    "坐标很大，修改整段或整块",
+    "一维在线修改可以动态开点。二维矩形批量修改后求和，用扫描线累计差分。",
+    "dynamic_lazy_segtree",
+    "rectangle_add_sum",
+    "rectangle_union",
+  ],
+  [
     "相同合并规则，切换容器",
     "按下标依次复合函数可用同一份幺半群。静态查询、单点修改、滑窗和区间覆盖各有对应容器。",
     "monoid",
@@ -189,6 +203,7 @@ const choices = [
     "每个事件有生存期时，按时间分治。叶子需要判定异色约束或求最大异或时，配合相应的回滚结构。",
     "time_segment_tree",
     "rollback_parity",
+    "rollback_weighted_dsu",
     "rollback_xor_basis",
   ],
   [
@@ -762,7 +777,59 @@ function timelineLab() {
   slider.oninput = update;
   update();
 }
+function matrixLab() {
+  const split = $("#matrix-cut"),
+    sample = $("#matrix-word");
+  // Run the single-character DP from every start state to get a segment matrix.
+  function transitions(word) {
+    return Array.from({ length: 5 }, (_, i) => {
+      let row = Array(5).fill(Infinity);
+      row[i] = 0;
+      for (const c of word) {
+        const next = Array(5).fill(Infinity);
+        for (let j = 0; j <= 4; j++) {
+          next[j] = Math.min(next[j], row[j] + 1);
+          if (c === "6" && j >= 3) continue;
+          const k = c === "2017"[j] ? j + 1 : j;
+          next[k] = Math.min(next[k], row[j]);
+        }
+        row = next;
+      }
+      return row;
+    });
+  }
+  const fmt = (x) => (Number.isFinite(x) ? x : "∞");
+  function update() {
+    const word = sample.value;
+    split.max = word.length;
+    const k = Number(split.value);
+    const l = word.slice(0, k),
+      r = word.slice(k);
+    const left = transitions(l)[0],
+      right = transitions(r).map((row) => row[4]);
+    const cost = left.map((v, i) => v + right[i]),
+      best = Math.min(...cost);
+    const cell = (v, i) =>
+      `<td class="${cost[i] === best && Number.isFinite(best) ? "opt" : ""}">${fmt(v)}</td>`;
+    const row = (name, vs) =>
+      `<tr><th scope="row">${name}</th>${vs.map(cell).join("")}</tr>`;
+    $("#matrix-result").innerHTML =
+      `<p>左段 <code>${esc(l) || "ε"}</code>　右段 <code>${esc(r) || "ε"}</code></p>
+    <table><thead><tr><th>状态</th>${["ε", "2", "20", "201", "2017"].map((x) => `<th scope="col">${x}</th>`).join("")}</tr></thead>
+    <tbody>${row("左段", left)}${row("右段", right)}${row("合计", cost)}</tbody></table>
+    <p><strong>${Number.isFinite(best) ? "最少删除 " + best + " 个字符" : "无法保留 2017，答案为 -1"}</strong></p>`;
+  }
+  split.oninput = sample.onchange = update;
+  update();
+}
 function experiment(x) {
+  if (x.id === "tropical_matrix")
+    return `<h2>枚举分割处的中间状态</h2><div class="rank-lab">
+  <p>保留子序列 2017，且不能出现子序列 2016。拖动分割点，看最优路径在哪个状态交接。</p>
+  <label>字符串<select id="matrix-word"><option>201676</option><option>20162017</option><option>2017</option><option>2016</option></select></label>
+  <label>分割点<input type="range" min="0" max="6" value="3" id="matrix-cut"></label>
+  <div id="matrix-result" aria-live="polite"></div>
+  <small>每列对应已匹配的前缀，ε 为空。左段从空前缀出发，右段从本列走到 2017。∞ 表示不可达。</small></div>`;
   if (x.id === "persistent_affine")
     return `<h2>从两个版本拼出新数组</h2><div class="rank-lab split-lab"><p>原数组为 1 到 8。拖动端点，将 B 的一段复制到 A 的同一位置。原版本保持不变。</p>
  <label>左端 l<input type="range" id="copy-l" min="0" max="8" value="2"></label>
@@ -827,6 +894,7 @@ function show(x) {
   <div class="origin">${x.name} · ${origin}</div>
   <div class="row more">${link(section[index - 1], "←")}${link(section[index + 1], "下一篇 ·")}</div></article>
   <section class="panel" id="snippet"></section>`;
+  if ($("#matrix-result")) matrixLab();
   if ($("#copy-result")) versionLab();
   if ($("#time-result")) timelineLab();
   if ($("#lab-result")) rankLab();

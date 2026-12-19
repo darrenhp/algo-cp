@@ -318,5 +318,84 @@
         "0\n3\n"
       ]
     ]
+  },
+  "dynamic_lazy_segtree": {
+    "problem": "range_affine_range_sum_large_array",
+    "title": "Library Checker · 大数组区间仿射与求和",
+    "idea": "用 ModAffineSumAction 记录和与长度，在 [0,n) 上只建根。整段做 x → bx+c 时，和变为 b×sum+c×len。按新标记在左的顺序复合。",
+    "cases": [
+      [
+        "1000000000 4\n0 0 1000000000 0 3\n1 1 4\n0 2 5 2 1\n1 0 6\n",
+        "9\n30\n"
+      ],
+      [
+        "3 3\n1 0 3\n0 1 3 1 998244352\n1 0 3\n",
+        "0\n998244351\n"
+      ]
+    ],
+    "officialCases": 31
+  },
+  "rollback_weighted_dsu": {
+    "problem": "unionfind_with_potential",
+    "title": "Library Checker · 模势差约束",
+    "idea": "题目给的是 a[u]−a[v]，因此调用 merge(v,u,x)。冲突时回到操作前，随后只用已接受的约束回答询问。",
+    "cases": [
+      [
+        "3 6\n0 1 0 4\n0 2 1 5\n0 2 0 7\n1 2 0\n1 0 2\n1 1 1\n",
+        "1\n1\n0\n9\n998244344\n0\n"
+      ],
+      [
+        "2 3\n1 0 1\n0 0 0 1\n1 0 1\n",
+        "-1\n0\n-1\n"
+      ]
+    ],
+    "officialCases": 18
+  },
+  "rectangle_add_sum": {
+    "problem": "static_rectangle_add_rectangle_sum",
+    "title": "Library Checker · 静态矩形加与矩形和",
+    "idea": "输入为左、下、右、上，传入模板时调整成两组区间。用 __int128 累加差分贡献，最后才对 998244353 取余。",
+    "cases": [
+      [
+        "2 2\n0 0 3 2 4\n1 1 3 3 2\n0 0 3 3\n1 1 2 2\n",
+        "32\n6\n"
+      ],
+      [
+        "1 2\n2 1 6 3 7\n0 0 2 3\n3 0 5 3\n",
+        "0\n28\n"
+      ]
+    ],
+    "officialCases": 13
+  },
+  "sortable_segtree": {
+    "problem": "point_set_range_sort_range_composite",
+    "title": "Library Checker · 区间排序与函数复合",
+    "idea": "把 p 作为排序键，把仿射函数作为元素值。升序和降序对应反向的函数执行顺序，所以每个节点要同时保存两个方向的积。",
+    "cases": [
+      [
+        "2 5\n2 2 1\n1 3 4\n1 0 2 5\n2 0 2\n1 0 2 5\n3 0 2\n1 0 2 5\n",
+        "37\n39\n37\n"
+      ],
+      [
+        "3 3\n1 1 1\n2 1 2\n3 1 3\n0 1 0 2 0\n2 0 3\n1 0 2 4\n",
+        "9\n"
+      ]
+    ],
+    "officialCases": 23
+  },
+  "tropical_matrix": {
+    "problem": "cf/750/E",
+    "title": "CF 750E · New Year and Old Subsequence",
+    "idea": "状态 i 表示已经按顺序匹配 2017 的前 i 位。遇到下一位，保留会推进，删除花费 1 并停留。已匹配 201 后必须删除每个 6，包括已匹配 2017 的情况。查询最小加矩阵的 [0][4]。",
+    "cases": [
+      [
+        "6 3\n201676\n1 6\n1 5\n2 6\n",
+        "2\n1\n-1\n"
+      ],
+      [
+        "8 3\n20162017\n1 8\n1 4\n5 8\n",
+        "1\n-1\n0\n"
+      ]
+    ]
   }
 }
