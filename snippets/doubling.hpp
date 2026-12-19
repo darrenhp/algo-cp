@@ -39,7 +39,7 @@ template <class T, class Op> class Doubling {
         }
     }
     void reserve(U k) {
-        while (table.size() < std::bit_width(k)) {
+        while (int(table.size()) < std::bit_width(k)) {
             auto row = table.back();
             for (auto &e : row) {
                 if (e.to != -1) {

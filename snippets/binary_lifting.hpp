@@ -25,7 +25,7 @@ class BinaryLifting {
             check(v);
     }
     void reserve(U k) {
-        while (up.size() < std::bit_width(k)) {
+        while (int(up.size()) < std::bit_width(k)) {
             auto row = up.back();
             for (int &v : row) {
                 if (v != -1) v = up.back()[v];
