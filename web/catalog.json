@@ -1044,7 +1044,7 @@
     "origin": "CP DS",
     "desc": "同时得到终点和路径上的累计信息，支持按预算搜索。",
     "idea": "每块保存终点和从起点依次离开时的贡献。拼接两块时第二块从第一块的终点开始，按行走顺序合并，因此也适用于矩阵和函数复合。",
-    "note": "进入 -1 的最后一步计权，随后停止。max_right 要求单位元通过且谓词先真后假。按需扩层总计 O(n log K)，类型须容纳整个预处理表。",
+    "note": "进入 -1 的最后一步计权，随后停止。max_right 要求单位元通过且谓词先真后假。可传入自定义运算，或用 make_doubling<M>(to, weight) 复用幺半群。权值类型须容纳整个预处理表。",
     "tip": "权值为 3、2、4 且预算为 5 时可以走两步。若存在负权，超预算后可能重新合法，这时仅比较块总和不够，还需最大前缀和。",
     "example": "std::vector<int> to{1, 2, -1};\nstd::vector<long long> w{3, 2, 4};\nauto d = cp::make_doubling(to, w, [](auto a, auto b) { return a + b; }, 0LL);\nauto [v, s] = d.jump_prod(0, 2);\nassert(v == 2 && s == 5);\nassert(d.max_right(0, 10, [](auto x) { return x <= 5; }) == 2);\nassert(d.first_true(0, 10, [](auto x) { return x >= 8; }) == 3);",
     "problem": "cf/702/E,at/abc241/abc241_e",
@@ -1052,8 +1052,11 @@
       "entry": "cp::make_doubling",
       "calls": [
         "jump_prod",
+        "prod",
+        "jump",
         "max_right",
-        "first_true"
+        "first_true",
+        "reserve"
       ]
     }
   },

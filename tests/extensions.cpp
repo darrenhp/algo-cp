@@ -1,6 +1,7 @@
 #include "tests/seed.hpp"
 #include "snippets/binary_lifting.hpp"
 #include "snippets/doubling.hpp"
+#include "snippets/monoid.hpp"
 #include "snippets/dual_segtree.hpp"
 #include "snippets/dynamic_bitset.hpp"
 #include "snippets/dynamic_segtree.hpp"
@@ -34,6 +35,20 @@ int pick(int n) {
 void jumping() {
     BinaryLifting cycle({1, 2, 0});
     assert(cycle.jump(0, UINT64_MAX) == 0);
+    using U = std::uint64_t;
+    auto steps = make_doubling<SumMonoid<U>>({1, 2, 0}, {1, 1, 1});
+    assert(steps.jump(-1, UINT64_MAX) == -1);
+    assert(steps.prod(-1, UINT64_MAX) == 0);
+    for (U k : {U(0), U(1), U(1) << 63, UINT64_MAX - 1, UINT64_MAX}) {
+        assert(steps.prod(0, k) == k);
+        assert(steps.jump(0, k) == int(k % 3));
+        assert(steps.first_true(0, UINT64_MAX, [&](U s) { return s >= k; }) == k);
+        assert(steps.max_right(0, UINT64_MAX, [&](U s) { return s <= k; }) == k);
+    }
+    auto terminal = make_doubling<SumMonoid<U>>({1, -1}, {1, 1});
+    assert(terminal.first_true(0, UINT64_MAX, [](U s) { return s == 2; }) == 2);
+    assert(!terminal.first_true(0, UINT64_MAX, [](U s) { return s > 2; }));
+    assert(terminal.max_right(0, UINT64_MAX, [](U) { return true; }) == 2);
     auto word = make_doubling<string>({1, 2, 0}, {"a", "bc", "D"}, plus<string>{}, "");
     assert(word.prod(0, 5) == "abcDabc");
     for (int n = 1; n <= 35; n++) {

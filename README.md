@@ -146,7 +146,7 @@ int main() {
 | 题面 | 模板 | 关键约定 |
 | --- | --- | --- |
 | 从状态 v 出发，求第 k 步落点 | [BinaryLifting](snippets/binary_lifting.hpp) | 终止状态为 -1，支持 64 位无符号步数 |
-| 同时累加权值或按先后顺序复合 | [Doubling](snippets/doubling.hpp) | 离开状态时计权，终止后不再累计 |
+| 同时累加权值或按先后顺序复合 | [Doubling](snippets/doubling.hpp) | 离开状态时计权，终止后不再累计。`make_doubling<M>(to, weight)` 复用线段树的幺半群 |
 | 需要环、入环点和有向距离 | [CP Graph 的 FunctionalGraph](https://darrenhp.github.io/cp_graph/#functional_graph) | 每个点恰有一个后继 |
 | 区间变换与区间聚合 | [通用懒线段树](snippets/lazy_segtree.hpp) | composition(f,g) 先执行 g 再执行 f |
 | 区间变换与单点查询 | [对偶线段树](snippets/dual_segtree.hpp) | 按时间复合标记，无需区间合并 |
@@ -301,7 +301,7 @@ CXX=clang++ python3 tools/stress.py --sanitize --seed 1000 --rounds 20 treap_com
 
 [进阶测试](tests/advanced.cpp) 用朴素数组检查版本隔离和区间变换，通过穷举染色检查时间分治的叶子状态。新增组合题解时，在文件开头连续包含所需的 snippets 头文件，第一份决定题解所在文章。构建时会按顺序展开所有头文件，测试与网页复制共用相同的程序内容。
 
-[组合测试](tests/composition.cpp) 比较同一规则下不同容器的结果，并检查历史回滚及区间合并的回调。[补充对拍](tests/coverage.cpp) 覆盖带修莫队、李超树、矩形查询和历史版本等。每次构建测试还会运行 [30 个网页组合示例](web/recipes.json)，并编译全量合并结果。发布前 CI 在 GCC 和 Clang 下运行测试，核对 ZIP 内容和 HTML，并在 Chromium 中检查网页行为。
+[组合测试](tests/composition.cpp) 比较同一规则下不同容器的结果，并检查历史回滚及区间合并的回调。[补充对拍](tests/coverage.cpp) 覆盖带修莫队、李超树、矩形查询和历史版本等。每次构建测试还会运行 [31 个网页组合示例](web/recipes.json)，并编译全量合并结果。发布前 CI 在 GCC 和 Clang 下运行测试，核对 ZIP 内容和 HTML，并在 Chromium 中检查网页行为。
 
 [进阶组合对拍](tests/advanced_composition.cpp) 覆盖重复键的区间排序、超大值域的只读查询、矩形权值叠加、带权约束回退和动态最大独立集。[CF 750E 校验](tests/cf750e.py) 用枚举保留子序列的方法检查 3,130 个小字符串。
 

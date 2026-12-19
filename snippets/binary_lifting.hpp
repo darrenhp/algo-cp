@@ -3,6 +3,7 @@
 #include <cassert>
 #include <cstdint>
 #include <optional>
+#include <utility>
 #include <vector>
 
 // CUT begin
@@ -34,6 +35,7 @@ class BinaryLifting {
     }
     int jump(int v, U k) {
         check(v);
+        if (v == -1) return -1;
         reserve(k);
         while (k && v != -1) {
             v = up[std::countr_zero(k)][v];

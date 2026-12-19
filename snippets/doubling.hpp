@@ -53,6 +53,7 @@ template <class T, class Op> class Doubling {
     // 离开一个状态时累计一次权值，走到 -1 后不再累加
     std::pair<int, T> jump_prod(int v, U k) {
         check(v);
+        if (v == -1) return {-1, unit};
         reserve(k);
         T val = unit;
         while (k && v != -1) {
@@ -65,18 +66,21 @@ template <class T, class Op> class Doubling {
     }
     T prod(int v, U k) { return jump_prod(v, k).second; }
     int jump(int v, U k) { return jump_prod(v, k).first; }
-    // 在真实存在的步数内搜索，终点为 -1 的最后一步也计入
-    template <class Pred> U max_right(int v, U limit, Pred pred) {
+
+  private:
+    // 返回最后一个合法前缀的步数和落点，避免 first_true 再跳一次。
+    template <class Pred> std::pair<U, int> advance_while(int v, U limit, Pred &&pred) {
         check(v);
-        assert(pred(unit));
+        if (v == -1) return {0, -1};
         reserve(limit);
         T val = unit;
         U used = 0;
-        for (int d = std::bit_width(limit); d-- > 0 && v != -1;) {
+        for (int d = std::bit_width(limit); d-- > 0;) {
             U step = U(1) << d;
             if (step > limit - used) continue;
-            auto &e = table[d][v];
-            if (e.to == -1 && d > 0) continue;
+            const auto &e = table[d][v];
+            // 到达 -1 的块可能不足 2^d 步，先只走到最后一个有效状态。
+            if (e.to == -1) continue;
             T cand = op(val, e.val);
             if (pred(cand)) {
                 used += step;
@@ -84,21 +88,31 @@ template <class T, class Op> class Doubling {
                 v = e.to;
             }
         }
-        // 终点为 -1 的大块可能不足整块。补上恰好剩下的最后一步。
-        if (v != -1 && used < limit && table[0][v].to == -1 && pred(op(val, table[0][v].val)))
-            ++used;
-        return used;
+        const auto &last = table[0][v];
+        if (used < limit && last.to == -1 && pred(op(val, last.val))) return {used + 1, -1};
+        return {used, v};
+    }
+
+  public:
+    template <class Pred> U max_right(int v, U limit, Pred pred) {
+        assert(pred(unit));
+        return advance_while(v, limit, pred).first;
     }
     template <class Pred> std::optional<U> first_true(int v, U limit, Pred pred) {
         if (pred(unit)) return U(0);
-        U k = max_right(v, limit, [&](const T &x) { return !pred(x); });
-        if (k == limit || jump(v, k) == -1) return {};
+        auto [k, dest] = advance_while(v, limit, [&](const T &x) { return !pred(x); });
+        if (k == limit || dest == -1) return {};
         return k + 1;
     }
 };
 template <class T, class Op>
 auto make_doubling(const std::vector<int> &next, const std::vector<T> &w, Op op, T unit) {
     return Doubling<T, Op>(next, w, op, unit);
+}
+
+template <class M>
+auto make_doubling(const std::vector<int> &next, const std::vector<typename M::S> &weight) {
+    return make_doubling(next, weight, M::op, M::e());
 }
 
 } // namespace cp

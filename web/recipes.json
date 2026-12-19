@@ -244,5 +244,13 @@
       "actions"
     ],
     "body": "int main() {\n    using A = cp::FlipInversions;\n    cp::ImplicitTreap<A> t({A::leaf(1), A::leaf(0), A::leaf(1), A::leaf(0)});\n    t.move_range(1, 3, 0); // 0110\n    t.apply(0, 2, true);   // 1010\n    assert(t.prod(0, 4).inv == 3);\n    assert(t.prod_reverse(0, 4).inv == 1);\n    t.reverse(0, 4);\n    assert(t.get(0).ones == 0);\n}\n"
+  },
+  {
+    "title": "带权倍增 · 沿路径按顺序复合仿射变换",
+    "headers": [
+      "doubling",
+      "monoid"
+    ],
+    "body": "int main() {\n    using M = cp::AffineMonoid<>;\n    auto t = cp::make_doubling<M>({1, 2, -1}, {{2, 1}, {3, 4}, {1, 5}});\n    auto [v, f] = t.jump_prod(0, 2);\n    assert(v == 2 && f(5) == 37);\n    auto [end, g] = t.jump_prod(0, 100);\n    assert(end == -1 && g(5) == 42);\n}\n"
   }
 ]
