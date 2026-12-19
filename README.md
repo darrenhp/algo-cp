@@ -30,6 +30,23 @@
 
 在网站搜索 `lazy_segtree` 后可交换覆盖、加法和乘法的顺序，核对区间和与复合标记。搜索 `doubling` 可逐步观察转移块、落点与路径权值。
 
+## 实战题解
+
+搜索「实战题解」可找到 7 个专题中的 8 份完整程序。详情页可切换模板用法、源码和题解，查看自测输入输出，或下载已展开依赖的单文件 C++20 程序。也可直接搜索题号或模板名，例如 `CF1100F`、`lazy_segtree`、`LazySegTree`。
+
+| 原题 | 建模与实现 |
+| --- | --- |
+| [CF 702E](https://codeforces.com/problemset/problem/702/E) | [倍增同时累计和与最小值](examples/doubling_cf702e.cpp) |
+| [CF 1100F](https://codeforces.com/problemset/problem/1100/F) | [带位置线性基限制区间](examples/range_xor_basis.cpp) |
+| [AtCoder practice2 L](https://atcoder.jp/contests/practice2/tasks/practice2_l) | [懒标记翻转与逆序对](examples/lazy_segtree.cpp) |
+| [ABC241 E](https://atcoder.jp/contests/abc241/tasks/abc241_e) | [余数状态与非取模累计值](examples/doubling.cpp) |
+| [ABC281 E](https://atcoder.jp/contests/abc281/tasks/abc281_e) | [滑窗前 k 小之和](examples/top_k.cpp) |
+| [AtCoder DP Q](https://atcoder.jp/contests/dp/tasks/dp_q) | [前缀最大值优化 DP](examples/fenwick_monoid.cpp) |
+| [CSES 1750](https://cses.fi/problemset/task/1750/) | [跳转与编号转换](examples/binary_lifting.cpp) |
+| [CSES 1734](https://cses.fi/problemset/task/1734/) | [离线统计不同值](examples/range_distinct.cpp) |
+
+仓库里的 [examples/](examples/) 使用本地头文件。可在根目录运行 `clang++ -std=c++20 -I. examples/lazy_segtree.cpp -o /tmp/cp-ds-lazy` 编译程序。
+
 ## 比赛使用
 
 所有头文件平铺在 [snippets/](snippets/)，不依赖本地公共头。下载的头文件保留 `#pragma once`，网站复制的版本去掉这一行，便于直接贴到 main 前。点击「复制可运行示例」可以一起复制带断言的 main。
@@ -65,7 +82,7 @@ CXX=clang++ python3 tools/build.py --test
 CXX=g++ python3 tools/build.py --test
 ```
 
-测试会逐份编译运行网页示例，再将所有头文件放进同一翻译单元执行随机对拍。[扩展测试](tests/extensions.cpp) 还会单独检查终止状态、非交换聚合、双向二分、历史分支和重复元素。练习链接供训练使用，示例只覆盖接口调用，未提交在线评测。
+测试会逐份编译运行网页示例，再将所有头文件放进同一翻译单元执行随机对拍。[扩展测试](tests/extensions.cpp) 还会单独检查终止状态、非交换聚合、双向二分、历史分支和重复元素。构建脚本还会展开实战题解的头文件，逐组比对 [16 组自测数据](examples/cases.json) 的标准输出。题解未提交在线评测。
 
 安装 Playwright 与 Chromium 后可选运行 `node tests/browser.cjs`，检查离线页面、筛选、剪贴板、下载和移动端布局。
 

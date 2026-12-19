@@ -258,6 +258,19 @@ $("#choices").innerHTML =
     .join("") +
   '<section><b>树上路径、动态森林与连通性</b><p>树上及图论专题继续使用 CP Graph。</p><a href="https://darrenhp.github.io/cp_graph/#hld">树链剖分 ↗</a> <a href="https://darrenhp.github.io/cp_graph/#link_cut">LCT ↗</a> <a href="https://darrenhp.github.io/cp_graph/#offline_connectivity">动态连通性 ↗</a></section>';
 
+const solutionsByHash = new Map();
+for (const x of catalog) {
+  x.solutions?.forEach((sol, i) =>
+    solutionsByHash.set("solution/" + sol.id, { x, sol, i }),
+  );
+}
+$("#solutions summary").textContent = "实战题解 · " + solutionsByHash.size;
+$("#solution-list").innerHTML = [...solutionsByHash]
+  .map(
+    ([key, { x, sol }]) =>
+      `<a href="#${key}">${sol.title}<small>${x.title}</small></a>`,
+  )
+  .join("");
 function favorite(x) {
   const yes = saved.has(x.id);
   return `<button class="fav ${yes ? "selected" : ""}" data-save="${x.id}" title="${yes ? "取消收藏" : "收藏"}" aria-pressed="${yes}">${icon("save", 18, yes)}</button>`;
@@ -375,35 +388,49 @@ function listing(xs) {
     )
     .join("");
 }
+// Build once so typing only scans normalized strings, never the C++ sources.
+const normalize = (s) => s.toLowerCase().replace(/[\s_./-]+/g, "");
+const searchIndex = new Map(
+  catalog.map((x) => {
+    const solutions = x.solutions?.map((v) => v.title).join(" ") || "";
+    const names = [
+      x.id,
+      fileName(x),
+      x.title,
+      x.name,
+      x.api.entry,
+      ...(x.solutions || []).map((s) => s.problem),
+    ];
+    const fields = [
+      ...names,
+      x.path,
+      x.desc,
+      x.idea,
+      x.note,
+      x.example,
+      x.tip,
+      x.origin,
+      x.problem,
+      groups[x.category],
+      String(x.rating),
+      solutions,
+      x.solutions ? "实战题解" : "",
+    ];
+    return [
+      x,
+      { names: names.map(normalize), text: fields.map(normalize).join(" ") },
+    ];
+  }),
+);
 function render() {
   document
     .querySelectorAll("nav a")
     .forEach((a) => a.classList.toggle("active", a.hash === "#" + tab));
-  const terms = input.value.trim().toLowerCase().split(/\s+/);
+  const terms = input.value.trim().split(/\s+/).map(normalize).filter(Boolean);
   const pool = catalog.filter(
     (x) =>
       (tab !== "saved" || saved.has(x.id)) &&
-      terms.every((q) =>
-        [
-          x.title,
-          x.name,
-          x.path,
-          x.desc,
-          x.idea,
-          x.note,
-          x.example,
-          x.api.entry,
-          x.tip,
-          x.origin,
-          x.problem,
-          x.problem.replaceAll("/", ""),
-          groups[x.category],
-          x.rating,
-        ]
-          .join(" ")
-          .toLowerCase()
-          .includes(q),
-      ),
+      terms.every((q) => searchIndex.get(x).text.includes(q)),
   );
   const byGroup = (x) => group === "all" || x.category === group,
     byLevel = (x) => !level || band(x) === level;
@@ -417,7 +444,7 @@ function render() {
       )
       .join("") +
     "</div>";
-  $(".chooser").hidden = tab !== "library";
+  $("#indexes").hidden = tab !== "library";
   const xs = pool.filter((x) => byGroup(x) && byLevel(x));
   const cmp = {
     low: (a, b) => a.rating - b.rating,
@@ -425,6 +452,17 @@ function render() {
     az: (a, b) => a.name.localeCompare(b.name),
   }[$("#sort").value];
   if (cmp) xs.sort(cmp);
+  else if (terms.length) {
+    const key = terms.join("");
+    const score = (x) => {
+      const names = searchIndex.get(x).names;
+      if (names.includes(key)) return 0;
+      if (names.some((n) => n.startsWith(key))) return 1;
+      if (names.some((n) => n.includes(key))) return 2;
+      return 3;
+    };
+    xs.sort((a, b) => score(a) - score(b));
+  }
   $("#cards").innerHTML = xs.length
     ? tab === "road"
       ? training(xs)
@@ -440,21 +478,40 @@ function highlight(code) {
 }
 function guide() {
   $("#detail").innerHTML =
-    `<div class="heading"><h2>使用指南</h2><button data-close title="关闭">×</button></div><div class="content"><h3>复制与提交</h3><p>将完整模板粘贴在 main 前，再把调用示例放进 main。按 C++20 编译。默认下标和排名从 0 开始，序列使用左闭右开区间。二维查询请核对各篇的边界约定。头文件已展开本地依赖。</p><h3>多测复用</h3><p>每组数据在局部作用域创建对象，节点池和版本编号随对象一起释放。带修莫队会修改传入数组。</p><h3>Compro Snippet from File</h3><p>把 VS Code 扩展的 snippetDirectory 设为仓库中 snippets 的绝对路径，snippetExtensions 设为 ["hpp"]。重新打开编辑器后运行 Insert snippet。</p><h3>训练与搜索</h3><p>CF 评分为建议学习难度，并非官方题目评分。训练路线按阶段分组，勾选已掌握的算法。进度、主题和收藏只保存在当前浏览器。按 / 或 Ctrl / ⌘ + K 搜索，Esc 关闭详情。</p></div>`;
+    `<div class="heading"><h2>使用指南</h2><button data-close title="关闭">×</button></div><div class="content"><h3>复制与提交</h3><p>将完整模板粘贴在 main 前，再把调用示例放进 main。按 C++20 编译。默认下标和排名从 0 开始，序列使用左闭右开区间。二维查询请核对各篇的边界约定。头文件已展开本地依赖。</p><h3>多测复用</h3><p>每组数据在局部作用域创建对象，节点池和版本编号随对象一起释放。带修莫队会修改传入数组。</p><h3>Compro Snippet from File</h3><p>把 VS Code 扩展的 snippetDirectory 设为仓库中 snippets 的绝对路径，snippetExtensions 设为 ["hpp"]。重新打开编辑器后运行 Insert snippet。</p><h3>训练与搜索</h3><p>CF 评分为建议学习难度，并非官方题目评分。训练路线按阶段分组，勾选已掌握的算法。进度、主题和收藏只保存在当前浏览器。搜索“实战题解”可以集中查看带输入输出的完整程序。文件名可省略下划线，也可以直接输入 CF1100F。按 / 或 Ctrl / ⌘ + K 搜索，Esc 关闭详情。</p></div>`;
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
+}
+function solutionCode(x, i) {
+  return x.code + "\n" + x.solutions[i].body;
 }
 function codePanel(x, mode) {
   const options = [
     ["sample", "模板示例"],
     ["source", fileName(x)],
   ];
-  const text = mode === "source" ? x.code : x.example;
+  if (x.solutions) options.push(["solution", "实战题解"]);
+  const solving = mode.startsWith("solution");
+  const index = solving ? Number(mode.split("-")[1] || 0) : 0;
+  const sol = solving ? x.solutions[index] : null;
+  const text = sol ? sol.body : mode === "source" ? x.code : x.example;
+  const selector =
+    sol && x.solutions.length > 1
+      ? `<div class="actions">${x.solutions.map((s, i) => `<button data-mode="solution-${i}" aria-pressed="${i === index}">${s.title.split(" · ")[0]}</button>`).join("")}</div>`
+      : "";
+  const details = sol
+    ? `${selector}<div class="solution"><strong>${sol.title}</strong><p>${sol.idea}</p><div class="exercises">${exercises({ problem: sol.problem })}</div><details><summary>自测输入与输出 · ${sol.cases.length} 组</summary>${sol.cases.map(([stdin, out], i) => `<p>输入 ${i + 1}</p><pre>${esc(stdin)}</pre><p>预期输出</p><pre>${esc(out)}</pre>`).join("")}</details></div>`
+    : "";
   $("#snippet").innerHTML =
-    `<div class="tabs">${options.map(([key, name]) => `<button data-mode="${key}" class="${mode === key ? "active" : ""}">${name}</button>`).join("")}</div>
-    <pre tabindex="0">${highlight(text)}</pre>
+    `<div class="tabs">${options.map(([key, name]) => `<button data-mode="${key}" class="${(solving ? "solution" : mode) === key ? "active" : ""}">${name}</button>`).join("")}</div>
+    ${details}<pre tabindex="0">${highlight(text)}</pre>
+    ${
+      sol
+        ? `<div class="actions"><button class="primary" data-solution="${index}">复制完整题解</button><button data-cpp="${index}">下载 .cpp</button></div><small>展示调用代码，复制和下载时自动展开模板。使用自测数据本地验证，未提交在线评测。</small>`
+        : `
   <div class="actions"><button class="primary" data-copy="${x.id}">${icon("copy", 16)}复制完整模板</button><button data-run="${x.id}">复制可运行示例</button><button data-example="${x.id}">复制示例</button><button data-download="${x.id}">下载</button></div>
-  <small>可运行示例包含全部依赖及 main，使用 C++20。断言通过时无输出。</small>`;
+  <small>可运行示例包含全部依赖及 main，使用 C++20。断言通过时无输出。</small>`
+    }`;
 }
 function mastery(x) {
   return `<button data-master aria-pressed="${done.has(x.id)}">${done.has(x.id) ? "✓ 已掌握" : "标记为已掌握"}</button>`;
@@ -602,6 +659,7 @@ function show(x) {
   <div class="meta">${badge(x)} <span>${x.cost}</span> <a class="file" target="_blank" rel="noopener" href="https://github.com/darrenhp/cp_ds/blob/main/${x.path}">${fileName(x)} ↗</a></div>
   <div class="actions">${mastery(x)}<button data-scroll="practice">相关练习 ↓</button><button data-scroll="snippet">代码示例 ↓</button><a href="https://oi-wiki.org/ds/" target="_blank" rel="noopener">OI Wiki ↗</a></div>
   <p class="note">${x.desc}</p>
+  ${x.solutions ? `<div class="actions">${x.solutions.map((s, i) => `<button data-mode="solution-${i}" data-reveal>${s.title} ↗</button>`).join("")}</div>` : ""}
   ${apiPanel(x)}
   <h2>思路与推导</h2><p>${x.idea}</p>
   <h2>适用条件与边界</h2><p>${x.note}</p>
@@ -625,9 +683,10 @@ function show(x) {
 }
 function route() {
   const key = location.hash.slice(1) || "library";
+  const example = solutionsByHash.get(key);
   const x = /^map\/\d+$/.test(key)
     ? catalog[Number(key.slice(4)) - 1]
-    : catalog.find((v) => v.id === key);
+    : (example?.x ?? catalog.find((v) => v.id === key));
   if (key === "guide") {
     guide();
     return;
@@ -645,6 +704,10 @@ function route() {
       .forEach((a) => a.classList.toggle("active", a.hash === "#" + tab));
     show(x);
     window.scrollTo(0, 0);
+    if (example) {
+      codePanel(x, "solution-" + example.i);
+      $("#snippet").scrollIntoView({ block: "nearest" });
+    }
     return;
   }
   reader.replaceChildren();
@@ -673,6 +736,13 @@ dialog.oncancel = (e) => {
   closeDetail();
 };
 window.onhashchange = route;
+function download(name, text) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
 async function copy(code) {
   try {
     await navigator.clipboard.writeText(code);
@@ -718,7 +788,25 @@ document.addEventListener("click", (e) => {
   }
   if (d.mode && current) {
     codePanel(current, d.mode);
+    const selected = d.mode.startsWith("solution")
+      ? current.solutions[Number(d.mode.split("-")[1] || 0)]
+      : null;
+    if (selected || location.hash.startsWith("#solution/"))
+      history.replaceState(
+        null,
+        "",
+        selected ? "#solution/" + selected.id : urlFor(current),
+      );
     if ("reveal" in d) $("#snippet").scrollIntoView({ block: "nearest" });
+    return;
+  }
+  if ("solution" in d && current)
+    return copy(solutionCode(current, +d.solution));
+  if ("cpp" in d && current) {
+    download(
+      current.solutions[+d.cpp].id + ".cpp",
+      solutionCode(current, +d.cpp),
+    );
     return;
   }
   if ("master" in d && current) {
@@ -765,16 +853,7 @@ document.addEventListener("click", (e) => {
         "\n}\n",
     );
   if (d.copy || d.example) return copy(d.copy ? x.code : x.example);
-  if (d.download) {
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(
-      new Blob(["#pragma once\n", x.code], { type: "text/plain" }),
-    );
-    a.download = x.id + ".hpp";
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    return;
-  }
+  if (d.download) return download(fileName(x), "#pragma once\n" + x.code);
   render();
   document
     .querySelectorAll(".filters")

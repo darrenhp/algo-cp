@@ -90,6 +90,54 @@ const { chromium } = require("playwright"),
         "终点 2，累计权值 14",
       ),
     );
+    await page.locator(".back").click();
+    const search = page.locator("#search input");
+    await page.locator("#solutions summary").click();
+    await page
+      .locator('#solution-list a[href="#solution/lazy_segtree"]')
+      .click();
+    await page.waitForSelector(".solution");
+    assert(
+      (await page.locator(".solution").innerText()).includes("翻转与逆序对"),
+    );
+    await page.locator(".back").click();
+    await search.fill("LazySegTree");
+    assert.equal(
+      await page.locator(".entry a").first().getAttribute("href"),
+      "#lazy_segtree",
+    );
+    await search.fill("CF1100F");
+    assert.equal(
+      await page.locator('.entry a[href="#range_xor_basis"]').count(),
+      1,
+    );
+    await search.fill("实战题解");
+    assert.equal(await page.locator(".entry").count(), 7);
+    await page.locator('.entry a[href="#doubling"]').click();
+    await page.locator("[data-reveal]").last().click();
+    assert((await page.locator(".solution").innerText()).includes("702E"));
+    await page.locator("[data-solution]").click();
+    const program = await page.evaluate(() => navigator.clipboard.readText());
+    assert(
+      program.includes("class Doubling") &&
+        program.includes("int main()") &&
+        !program.includes('#include "snippets/'),
+    );
+    const cpp = page.waitForEvent("download");
+    await page.locator("[data-cpp]").click();
+    const file = await cpp;
+    assert.equal(file.suggestedFilename(), "doubling_cf702e.cpp");
+    assert.equal(
+      require("node:fs").readFileSync(await file.path(), "utf8"),
+      program,
+    );
+    await page.locator('#snippet [data-mode="solution-0"]').click();
+    assert((await page.locator(".solution").innerText()).includes("ABC241"));
+    assert(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
     for (const id of await page.evaluate(() => catalog.map((x) => x.id))) {
       await page.evaluate((x) => (location.hash = x), id);
       await page.waitForFunction((x) => current?.id === x, id);

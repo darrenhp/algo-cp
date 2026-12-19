@@ -24,6 +24,10 @@ template <int B = 64> class RangeXorBasis {
     std::vector<Basis> pref = {{}};
 
   public:
+    void reserve(int n) {
+        assert(n >= 0);
+        pref.reserve(std::size_t(n) + 1);
+    }
     void push(U x) {
         if constexpr (B < 64) assert((x >> B) == 0);
         int p = pref.size();

@@ -1040,3 +1040,59 @@ footer div {
 .rank-lab .cells .chosen {
   flex: 1.6;
 }
+.solution {
+  font-size: 14px;
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+.solution p {
+  margin: 6px 0;
+}
+.solution details {
+  margin: 10px 0;
+  color: var(--muted);
+}
+.solution summary {
+  cursor: pointer;
+}
+.solution pre {
+  min-height: 0;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+#indexes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 12px;
+}
+#indexes:has(details[open]) {
+  grid-template-columns: 1fr;
+}
+#solution-list {
+  display: grid;
+  gap: 6px 18px;
+  grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+  margin: 12px 0;
+}
+#solution-list a {
+  padding: 8px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+#solution-list a:hover {
+  background: var(--soft);
+}
+#solution-list small {
+  display: block;
+  color: var(--muted);
+  font-weight: 400;
+}
+@media (max-width: 580px) {
+  .chooser {
+    padding: 10px;
+    font-size: 13px;
+  }
+  #indexes {
+    gap: 0 6px;
+  }
+}

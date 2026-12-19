@@ -24,21 +24,44 @@ def catalog():
             raise ValueError(path)
     if paths:
         raise ValueError(paths)
+    examples = ROOT / "examples"
+    cases = json.loads((examples / "cases.json").read_text())
+    headers = {x["path"]: x for x in items}
+    for path in sorted(examples.glob("*.cpp")):
+        first, body = path.read_text().split("\n", 1)
+        header = first.removeprefix('#include "').removesuffix('"')
+        x = headers[header]
+        data = cases.pop(path.stem)
+        if data["problem"] not in x["problem"].split(",") or not data["cases"]:
+            raise ValueError(path)
+        x.setdefault("solutions", []).append(dict(data, body=body, id=path.stem))
+    if cases:
+        raise ValueError(f"Missing solution sources: {list(cases)}")
     return items
 
 
 def test(items):
     with tempfile.TemporaryDirectory() as tmp:
-        def run(name, code):
+        def run(name, code, cases=None):
             src = Path(tmp) / (name + ".cpp")
             src.write_text(code)
             exe = src.with_suffix("")
             subprocess.run([os.getenv("CXX", "c++"), "-std=c++20", "-I", str(ROOT),
                             str(src), "-o", str(exe)], check=True)
-            subprocess.run([str(exe)], check=True, timeout=20)
+            if cases is None:
+                subprocess.run([str(exe)], check=True, timeout=20)
+                return
+            for i, (stdin, expected) in enumerate(cases, 1):
+                result = subprocess.run([str(exe)], input=stdin, text=True,
+                                        stdout=subprocess.PIPE, check=True, timeout=20)
+                if result.stdout != expected:
+                    raise ValueError(f"{name} case {i}: {result.stdout!r} != {expected!r}")
 
         def check(x):
             run(x["id"], x["code"] + "\nint main() {\n" + x["example"] + "\n}\n")
+
+            for sol in x.get("solutions", []):
+                run("solution_" + sol["id"], x["code"] + "\n" + sol["body"], sol["cases"])
 
         with ThreadPoolExecutor(4) as pool:
             list(pool.map(check, items))
