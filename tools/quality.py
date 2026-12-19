@@ -19,9 +19,13 @@ TRIALS = 32
 
 
 def stress_size(key):
-    return {"johnson": 3000, "tree_mo": 40_000, "tree_mo_updates": 100_000}.get(
-        key, 200_000
-    )
+    return {
+        "dag_reachability": 50000,
+        "two_sat": 100000,
+        "johnson": 3000,
+        "tree_mo": 40_000,
+        "tree_mo_updates": 100_000,
+    }.get(key, 200_000)
 
 
 def sources():
@@ -85,7 +89,19 @@ def check(exe, key, case, measure=False):
         got = [
             {"none": 0, "at least one": 1, "any": 2}[x] for x in p.stdout.splitlines()
         ]
-    elif key == "failure_connectivity":
+    elif key == "two_sat":
+        tokens = p.stdout.split()
+        if tokens == ["IMPOSSIBLE"]:
+            got = [0]
+        else:
+            header, *rows = data.splitlines()
+            n, m = map(int, header.split())
+            assert len(tokens) == m and set(tokens) <= {"+", "-"} and len(rows) == n
+            for row in rows:
+                a, x, b, y = row.split()
+                assert tokens[int(x) - 1] == a or tokens[int(y) - 1] == b
+            got = [1]
+    elif key in ("failure_connectivity", "dag_reachability"):
         got = [{"YES": 1, "NO": 0}[x] for x in p.stdout.split()]
     else:
         got = list(map(int, p.stdout.split()))

@@ -1,235 +1,255 @@
 {
-  "sha256": "9213433f3a03035c8abb34ab32144ddf9af92ac8875bb9cc8fbdd8daa04fe0f8",
+  "sha256": "a7cfb803d34a2198e899d0653e7de89e290013cb13334a3a7ee20d9b4a0634b8",
   "machine": "Darwin arm64 \u00b7 g++-16 (Homebrew GCC 16.2.0) 16.2.0",
   "results": {
     "graph": {
       "chain": {
-        "ms": 43,
+        "ms": 31,
         "mib": 18.5
       },
       "star": {
-        "ms": 36,
+        "ms": 30,
         "mib": 23.6
       }
     },
     "hld": {
       "chain": {
-        "ms": 35,
-        "mib": 22.9
+        "ms": 29,
+        "mib": 22.8
       },
       "star": {
-        "ms": 30,
-        "mib": 25.4
+        "ms": 25,
+        "mib": 23.6
       }
     },
     "reroot": {
       "chain": {
-        "ms": 39,
-        "mib": 26.7
+        "ms": 69,
+        "mib": 28.2
       },
       "star": {
-        "ms": 33,
-        "mib": 33.2
+        "ms": 107,
+        "mib": 33.3
       }
     },
     "centroid_decomposition": {
       "chain": {
-        "ms": 52,
+        "ms": 130,
         "mib": 15.2
       },
       "star": {
-        "ms": 27,
-        "mib": 16.3
+        "ms": 51,
+        "mib": 16.9
       }
     },
     "nearest_marked": {
       "chain": {
-        "ms": 82,
-        "mib": 123.8
+        "ms": 98,
+        "mib": 123.9
       },
       "star": {
-        "ms": 32,
+        "ms": 37,
         "mib": 42.0
       }
     },
     "strongly_connected_components": {
       "chain": {
-        "ms": 32,
-        "mib": 22.8
+        "ms": 82,
+        "mib": 23.3
       },
       "star": {
-        "ms": 27,
+        "ms": 68,
         "mib": 19.9
       }
     },
     "maxflow": {
       "chain": {
-        "ms": 31,
-        "mib": 28.4
+        "ms": 79,
+        "mib": 29.0
       },
       "star": {
-        "ms": 41,
-        "mib": 33.0
+        "ms": 103,
+        "mib": 32.0
       }
     },
     "mincostflow_nonegativeloop": {
       "chain": {
-        "ms": 32,
-        "mib": 40.0
+        "ms": 75,
+        "mib": 39.7
       },
       "star": {
-        "ms": 30,
-        "mib": 44.3
+        "ms": 76,
+        "mib": 45.2
       }
     },
     "link_cut": {
       "chain": {
-        "ms": 29,
+        "ms": 54,
         "mib": 18.2
       },
       "star": {
-        "ms": 30,
+        "ms": 45,
         "mib": 18.2
       }
     },
     "shortest_path": {
       "chain": {
-        "ms": 35,
-        "mib": 18.5
+        "ms": 66,
+        "mib": 18.7
       },
       "star": {
-        "ms": 24,
-        "mib": 17.5
+        "ms": 48,
+        "mib": 17.9
       }
     },
     "shortest_dag": {
       "chain": {
-        "ms": 32,
-        "mib": 18.8
+        "ms": 66,
+        "mib": 22.3
       },
       "star": {
-        "ms": 30,
-        "mib": 20.5
+        "ms": 63,
+        "mib": 22.2
       }
     },
     "failure_connectivity": {
       "chain": {
-        "ms": 45,
-        "mib": 33.2
+        "ms": 139,
+        "mib": 33.7
       },
       "star": {
-        "ms": 40,
-        "mib": 28.1
+        "ms": 151,
+        "mib": 29.0
       }
     },
     "mst_sensitivity": {
       "chain": {
-        "ms": 67,
-        "mib": 66.8
+        "ms": 107,
+        "mib": 66.2
       },
       "star": {
-        "ms": 49,
-        "mib": 68.3
+        "ms": 138,
+        "mib": 67.7
       }
     },
     "mst_classification": {
       "chain": {
-        "ms": 40,
-        "mib": 33.8
+        "ms": 77,
+        "mib": 34.1
       },
       "star": {
-        "ms": 33,
-        "mib": 29.6
+        "ms": 52,
+        "mib": 31.9
       }
     },
     "implicit_graph": {
       "chain": {
-        "ms": 31,
+        "ms": 61,
         "mib": 16.5
       },
       "star": {
-        "ms": 65,
-        "mib": 30.6
+        "ms": 67,
+        "mib": 29.4
       }
     },
     "shortest_stats": {
       "chain": {
-        "ms": 37,
+        "ms": 46,
         "mib": 18.3
       },
       "star": {
-        "ms": 60,
-        "mib": 25.3
+        "ms": 49,
+        "mib": 23.7
       }
     },
     "johnson": {
       "chain": {
-        "ms": 96,
+        "ms": 144,
         "mib": 9.7
       },
       "star": {
-        "ms": 344,
+        "ms": 319,
         "mib": 9.7
       }
     },
     "long_chain": {
       "chain": {
-        "ms": 64,
-        "mib": 18.2
+        "ms": 52,
+        "mib": 18.9
       },
       "star": {
-        "ms": 61,
-        "mib": 19.1
+        "ms": 42,
+        "mib": 19.8
       }
     },
     "edge_decomposition": {
       "chain": {
-        "ms": 158,
-        "mib": 35.1
+        "ms": 95,
+        "mib": 35.8
       },
       "star": {
-        "ms": 158,
+        "ms": 126,
         "mib": 58.2
       }
     },
     "tree_mo": {
       "chain": {
-        "ms": 92,
+        "ms": 62,
         "mib": 9.7
       },
       "star": {
-        "ms": 136,
+        "ms": 86,
         "mib": 9.7
       }
     },
     "incremental_mst": {
       "chain": {
-        "ms": 208,
-        "mib": 52.7
+        "ms": 238,
+        "mib": 53.6
       },
       "star": {
-        "ms": 223,
+        "ms": 214,
         "mib": 52.4
       }
     },
     "expiry_connectivity": {
       "chain": {
-        "ms": 190,
-        "mib": 68.9
+        "ms": 123,
+        "mib": 66.2
       },
       "star": {
-        "ms": 190,
-        "mib": 68.0
+        "ms": 113,
+        "mib": 66.2
       }
     },
     "tree_mo_updates": {
       "chain": {
-        "ms": 422,
-        "mib": 15.3
+        "ms": 334,
+        "mib": 15.8
       },
       "star": {
-        "ms": 442,
-        "mib": 15.0
+        "ms": 371,
+        "mib": 15.5
+      }
+    },
+    "dag_reachability": {
+      "chain": {
+        "ms": 54,
+        "mib": 13.1
+      },
+      "star": {
+        "ms": 25,
+        "mib": 11.3
+      }
+    },
+    "two_sat": {
+      "chain": {
+        "ms": 40,
+        "mib": 23.0
+      },
+      "star": {
+        "ms": 40,
+        "mib": 20.4
       }
     }
   }

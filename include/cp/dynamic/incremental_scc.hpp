@@ -6,7 +6,7 @@
 #include <utility>
 #include <vector>
 
-#include "../structure/strongly_connected_components.hpp"
+#include "../detail/scc_index.hpp"
 
 // edges[i] = (s, t) means that the edge (s, t) is added at i-th tick.
 // Return the earliest tick when the edge (s, t) is included in a cycle.
@@ -37,11 +37,11 @@ inline std::vector<int> incremental_scc(const std::vector<std::pair<int, int>> &
 
         const int tmid = (tl + tr) / 2;
 
-        DirectedGraphSCC scc(n);
+        detail::SCCIndex scc(n);
         for (const auto &[tick, s, t] : e) {
             if (tick < tmid) scc.add_edge(compressed_idx.at(s), compressed_idx.at(t));
         }
-        scc.FindStronglyConnectedComponents();
+        scc.work();
 
         Edges left, right;
 

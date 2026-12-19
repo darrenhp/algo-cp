@@ -14,7 +14,7 @@ graph|Graph|add dijkstra path dijkstra_to edge_path|无向边或有向弧|距离
 potentialized_unionfind|PotentializedUnionFind|unite diff|两点间的势能差约束|同一集合内的势能差|d.reset(3)
 shortest_path|ShortestPath|arc work reachable path edge_path|有向或无向带权边|距离、点序列和原始边编号|g.reset(3)
 shortest_cycle|ShortestCycle|arc work|有向或无向图与指定点|经过该点的最短环长度和还原信息|g.reset(2)
-strongly_connected_components|SCC|arc work same|有向边|分量数与拓扑序分量编号|g.reset(2)
+strongly_connected_components|SCC|arc condense sum same dag|有向边和可选点权|拓扑编号、分组、去重后的缩点图和分量权值|g.reset(3)
 lowlink|Lowlink|add work bridge_forest|无向边，每条只录入一次|按边编号判桥，按顶点判割点|g.reset(3)
 eulerian_trail|EulerianTrail|arc work|各分量满足欧拉回路条件的图|分量回路集合，求解保留原图|g.reset(2)
 triangles|Triangles|add work|简单无向图|每个三角形回调一次|g.reset(3)
@@ -56,7 +56,7 @@ offline_lca|offline_lca|add|无向树邻接表和点对列表|按询问顺序返
 lca_rmq|PMORMQLowestCommonAncestor|add work lca|静态树|在线查询最近公共祖先|t.reset(3)
 k_shortest_path|k_shortest_path|arc|有向带权图、起终点和条数|简单路径的长度与边序列|g.reset(3)
 complement_path|ComplementShortestPath|add work query|简单无向原图|补图上两点的距离|g.reset(4)
-dag_reachability|offline_dag_reachability|arc|DAG 与询问列表|按询问顺序返回可达性|g.reset(3)
+dag_reachability|offline_reachability|arc|有向图与原始点号询问|按询问顺序返回可达性|g.reset(3)
 scaling_dinic|DinicCapacityScaling|arc flow min_cut|有向整数容量边|本次新增流量，满流后可取割的源侧|g.reset(3)
 boruvka|Boruvka|work find|点数和各分量最优出边的回调|生成树权重|g.reset(2)
 chromatic_number|chromatic_number|-|无向图邻接矩阵|最少顶点颜色数|-
@@ -91,3 +91,4 @@ edge_decomposition|EdgeDecomposition|add work for_each_split|带权或无权树|
 incremental_mst|IncrementalMST|add connected cost contains max_edge|依次加入的带权无向边|森林权和、选边状态与路径最重边号|g.reset(3)
 expiry_connectivity|ExpiryConnectivity|add work same|点数、时刻数和边生效区间|各时刻的连通性与分量数|g.reset(3,4)
 tree_mo_updates|TreeMoUpdates|add work query set query run|树、初始值和按时间排列的修改与询问|按原询问号回答路径统计|t.reset(2)
+two_sat|TwoSat|at_most_one force imply work|布尔变量数与约束|可行性、原变量取值或冲突变量|s.reset(4)

@@ -3,7 +3,7 @@
 // hitonanode/cplib-cpp/graph/dulmage_mendelsohn_decomposition.hpp
 #include "bipartite_matching.hpp"
 
-#include "../structure/strongly_connected_components.hpp"
+#include "../detail/scc_index.hpp"
 
 #include <cassert>
 #include <utility>
@@ -32,13 +32,13 @@ dulmage_mendelsohn(int L, int R, const std::vector<std::pair<int, int>> &edges) 
     for (auto p : edges) bm.add_edge(p.first, L + p.second);
     bm.solve();
 
-    DirectedGraphSCC scc(L + R);
+    detail::SCCIndex scc(L + R);
     for (auto p : edges) scc.add_edge(p.first, L + p.second);
     for (int l = 0; l < L; ++l) {
         if (bm.match[l] >= L) scc.add_edge(bm.match[l], l);
     }
 
-    int nscc = scc.FindStronglyConnectedComponents();
+    int nscc = scc.work();
     std::vector<int> cmp_map(nscc, -2);
 
     std::vector<int> vis(L + R), st;

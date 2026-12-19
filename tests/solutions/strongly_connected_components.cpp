@@ -7,11 +7,7 @@ int main() {
     int n, m;
     cin >> n >> m;
     cp::SCC g(n);
-    while (m--) {
-        int u, v;
-        cin >> u >> v;
-        g.arc(u - 1, v - 1);
-    }
+    g.read_arcs(m);
     cout << g.work() << '\n';
     for (int id : g.cmp) cout << id + 1 << ' ';
     cout << '\n';

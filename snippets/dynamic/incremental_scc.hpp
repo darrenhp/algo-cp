@@ -6,34 +6,76 @@
 #include <utility>
 #include <vector>
 
-#ifndef CPG_GRAPH_STRONGLY_CONNECTED_COMPONENTS_HPP
-#define CPG_GRAPH_STRONGLY_CONNECTED_COMPONENTS_HPP
-// hitonanode/cplib-cpp/graph/strongly_connected_components.hpp
-#include <algorithm>
+#ifndef CPG_SCC_INDEX
+#define CPG_SCC_INDEX
 #include <cassert>
 #include <vector>
+namespace cp::detail {
+template <class E> int endpoint(const E &e) {
+    if constexpr (requires { e.to; })
+        return e.to;
+    else
+        return e;
+}
+// Iterative Kosaraju adapted from hitonanode/cplib-cpp/graph/strongly_connected_components.hpp.
+template <class Adj>
+int scc_ids(const Adj &to, const std::vector<std::vector<int>> &from, std::vector<int> &cmp,
+            std::vector<int> &vs, std::vector<int> &used) {
+    int V = to.size(), scc_num;
+    // Keep a cursor for every vertex, as a recursive DFS would.
+    used.assign(V, false);
+    vs.clear();
+    std::vector<int> next(V), stack;
+    for (int u = 0; u < V; u++) if (!used[u]) {
+        stack.push_back(u);
+        used[u] = true;
+        while (!stack.empty()) {
+            int v = stack.back();
+            if (next[v] == (int)to[v].size()) {
+                vs.push_back(v);
+                stack.pop_back();
+            } else {
+                int w = endpoint(to[v][next[v]++]);
+                if (!used[w]) {
+                    used[w] = true;
+                    stack.push_back(w);
+                }
+            }
+        }
+    }
+    cmp.assign(V, -1);
+    scc_num = 0;
+    for (auto it = vs.rbegin(); it != vs.rend(); ++it) if (cmp[*it] == -1) {
+        cmp[*it] = scc_num;
+        stack.push_back(*it);
+        while (!stack.empty()) {
+            int v = stack.back();
+            stack.pop_back();
+            for (int w : from[v]) if (cmp[w] == -1) {
+                cmp[w] = scc_num;
+                stack.push_back(w);
+            }
+        }
+        ++scc_num;
+    }
+    return scc_num;
+}
 
-// CUT begin
-// Directed graph library to find strongly connected components （強連結成分分解）
-// 0-indexed directed graph
-// Complexity: O(V + E)
-namespace cp {
-struct DirectedGraphSCC {
+struct SCCIndex {
     int V; // # of Vertices
     std::vector<std::vector<int>> to, from;
     std::vector<int> used; // Only true/false
     std::vector<int> vs, cmp;
     int scc_num = -1;
 
-    DirectedGraphSCC(int V = 0) : V(V), to(V), from(V), cmp(V) {}
+    SCCIndex(int V = 0) : V(V), to(V), from(V), cmp(V) {}
 
-    void arc(int u, int v) { add_edge(u, v); }
+    void arc(int u, int v, long long = 1) { add_edge(u, v); }
     int work() { return FindStronglyConnectedComponents(); }
     bool same(int u, int v) const {
         assert(scc_num >= 0);
         return cmp[u] == cmp[v];
     }
-    void reset(int n) { *this = DirectedGraphSCC(n); }
 
     void add_edge(int from_, int to_) {
         assert(from_ >= 0 and from_ < V and to_ >= 0 and to_ < V);
@@ -45,117 +87,15 @@ struct DirectedGraphSCC {
     // Detect strongly connected components and return # of them.
     // Also, assign each vertex `v` the scc id `cmp[v]` (0-indexed)
     int FindStronglyConnectedComponents() {
-        // Keep a cursor for every vertex, as a recursive DFS would.
-        used.assign(V, false);
-        vs.clear();
-        std::vector<int> next(V), stack;
-        for (int u = 0; u < V; u++) if (!used[u]) {
-            stack.push_back(u);
-            used[u] = true;
-            while (!stack.empty()) {
-                int v = stack.back();
-                if (next[v] == (int)to[v].size()) {
-                    vs.push_back(v);
-                    stack.pop_back();
-                } else {
-                    int w = to[v][next[v]++];
-                    if (!used[w]) {
-                        used[w] = true;
-                        stack.push_back(w);
-                    }
-                }
-            }
-        }
-        cmp.assign(V, -1);
-        scc_num = 0;
-        for (auto it = vs.rbegin(); it != vs.rend(); ++it) if (cmp[*it] == -1) {
-            cmp[*it] = scc_num;
-            stack.push_back(*it);
-            while (!stack.empty()) {
-                int v = stack.back();
-                stack.pop_back();
-                for (int w : from[v]) if (cmp[w] == -1) {
-                    cmp[w] = scc_num;
-                    stack.push_back(w);
-                }
-            }
-            ++scc_num;
-        }
-        return scc_num;
+        return scc_num = detail::scc_ids(to, from, cmp, vs, used);
     }
-
-    // An internal arc u->v and any return path v->u form a cycle.
-    std::vector<int> DetectCycle() {
-        work();
-        for (int u = 0; u < V; ++u)
-            for (int v : to[u]) if (same(u, v)) {
-                if (u == v) return {u};
-                std::vector<int> p(V, -1), q{v};
-                p[v] = v;
-                for (int i = 0; i < (int)q.size() && p[u] < 0; i++) {
-                    for (int w : to[q[i]]) if (same(u, w) && p[w] < 0) {
-                        p[w] = q[i];
-                        q.push_back(w);
-                    }
-                }
-                std::vector<int> cycle{u};
-                while (cycle.back() != v) cycle.push_back(p[cycle.back()]);
-                std::reverse(cycle.begin(), cycle.end());
-                return cycle;
-            }
-        return {};
-    }
-
-    // After calling `FindStronglyConnectedComponents()`, generate a new graph by uniting all
-    // vertices belonging to the same component(The resultant graph is DAG).
-    DirectedGraphSCC GenerateTopologicalGraph() {
-        if (scc_num < 0) work();
-        DirectedGraphSCC newgraph(scc_num);
-        for (int s = 0; s < V; s++)
-            for (auto t : to[s]) {
-                if (cmp[s] != cmp[t]) newgraph.add_edge(cmp[s], cmp[t]);
-            }
-        return newgraph;
+    int operator[](int v) const {
+        assert(scc_num >= 0);
+        return cmp[v];
     }
 };
-
-// 2-SAT solver: Find a solution for  `(Ai v Aj) ^ (Ak v Al) ^ ... = true`
-// - `nb_sat_vars`: Number of variables
-// - Considering a graph with `2 * nb_sat_vars` vertices
-// - Vertices [0, nb_sat_vars) means `Ai`
-// - vertices [nb_sat_vars, 2 * nb_sat_vars) means `not Ai`
-struct SATSolver : DirectedGraphSCC {
-    void reset(int variables) { *this = SATSolver(variables); }
-    int nb_sat_vars;
-    std::vector<int> solution;
-    SATSolver(int nb_variables = 0)
-        : DirectedGraphSCC(nb_variables * 2), nb_sat_vars(nb_variables), solution(nb_sat_vars) {}
-    void clause(int x, bool a, int y, bool b) { add_x_or_y_constraint(a, x, b, y); }
-    bool work() { return run(); }
-    void add_x_or_y_constraint(bool is_x_true, int x, bool is_y_true, int y) {
-        assert(x >= 0 and x < nb_sat_vars);
-        assert(y >= 0 and y < nb_sat_vars);
-        if (!is_x_true) x += nb_sat_vars;
-        if (!is_y_true) y += nb_sat_vars;
-        add_edge((x + nb_sat_vars) % (nb_sat_vars * 2), y);
-        add_edge((y + nb_sat_vars) % (nb_sat_vars * 2), x);
-    }
-    // Solve the 2-SAT problem. If no solution exists, return `false`.
-    // Otherwise, dump one solution to `solution` and return `true`.
-    bool run() {
-        FindStronglyConnectedComponents();
-        for (int i = 0; i < nb_sat_vars; i++) {
-            if (cmp[i] == cmp[i + nb_sat_vars]) return false;
-            solution[i] = cmp[i] > cmp[i + nb_sat_vars];
-        }
-        return true;
-    }
-};
-using SCC = DirectedGraphSCC;
-using TwoSat = SATSolver;
-} // namespace cp
+} // namespace cp::detail
 #endif
-
 /*
 MIT License
 
@@ -209,11 +149,11 @@ inline std::vector<int> incremental_scc(const std::vector<std::pair<int, int>> &
 
         const int tmid = (tl + tr) / 2;
 
-        DirectedGraphSCC scc(n);
+        detail::SCCIndex scc(n);
         for (const auto &[tick, s, t] : e) {
             if (tick < tmid) scc.add_edge(compressed_idx.at(s), compressed_idx.at(t));
         }
-        scc.FindStronglyConnectedComponents();
+        scc.work();
 
         Edges left, right;
 

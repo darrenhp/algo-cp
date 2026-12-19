@@ -1,4 +1,5 @@
 #include "../detail/adj_graph.hpp"
+#include "../detail/condensation.hpp"
 #include <cassert>
 #ifndef CPG_EI_GRAPH_OTHERS_TOPOLOGICAL_SORT_HPP
 #define CPG_EI_GRAPH_OTHERS_TOPOLOGICAL_SORT_HPP
@@ -46,27 +47,16 @@ namespace cp {
  *
  */
 
-template <typename T>
-std::vector<int> offline_dag_reachability(const AdjGraph<T> &g,
-                                          std::vector<std::pair<int, int>> &qs) {
-    const int N = (int)g.size();
-    const int Q = (int)qs.size();
-    auto ord = topological_sort(g);
-    std::vector<int> ans(Q);
-    for (int l = 0; l < Q; l += 64) {
-        int r = std::min(Q, l + 64);
-        std::vector<std::uint64_t> dp(N);
-        for (int k = l; k < r; k++) {
-            dp[qs[k].first] |= std::uint64_t(1) << (k - l);
-        }
-        for (auto &idx : ord) {
-            for (auto &to : g[idx]) dp[to] |= dp[idx];
-        }
-        for (int k = l; k < r; k++) {
-            ans[k] = (dp[qs[k].second] >> (k - l)) & 1;
-        }
-    }
-    return ans;
+template <class T>
+std::vector<int> offline_dag_reachability(const AdjGraph<T> &g, const detail::ReachQueries &qs) {
+    auto order = topological_sort(g);
+    assert(order.size() == g.size());
+    return detail::dag_batch(g, order, qs);
+}
+// General directed graphs. Query endpoints always use original vertex ids.
+template <class T>
+std::vector<int> offline_reachability(const AdjGraph<T> &g, detail::ReachQueries qs) {
+    return Condensation::solve(g).reachable(std::move(qs));
 }
 } // namespace cp
 #endif

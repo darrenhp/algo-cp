@@ -21,5 +21,7 @@
   "tree_mo": ["Count on a tree II", "https://www.luogu.com.cn/problem/SP10707", "先离散化点权。移动区间时维护每种权值的出现次数，进入或离开最后一个同值点时更新种类数。"],
   "incremental_mst": ["MST Query", "https://atcoder.jp/contests/abc355/tasks/abc355_f", "初始树和后续边统一调用 add，每条新边加入后输出 cost。这里也支持大范围边权。"],
   "expiry_connectivity": ["Dynamic Connectivity", "https://cses.fi/problemset/task/2133/", "将每对端点规范为小编号在前。初始边从 0 生效，删除事件在当前时刻生效，遍历时输出包括初始状态在内的分量数。"],
-  "tree_mo_updates": ["糖果公园", "https://www.luogu.com.cn/problem/P4074", "按原顺序记录改色和询问。加入颜色 c 的第 k 个点时贡献 V[c] 乘 W[k]，移除时扣除对应贡献。"]
+  "tree_mo_updates": ["糖果公园", "https://www.luogu.com.cn/problem/P4074", "按原顺序记录改色和询问。加入颜色 c 的第 k 个点时贡献 V[c] 乘 W[k]，移除时扣除对应贡献。"],
+  "dag_reachability": ["Reachability Queries", "https://cses.fi/problemset/task/2143/", "一般有向图直接传入原始询问。先缩点，再选不同端点较少的一侧，每 64 个分量做一轮传播。"],
+  "two_sat": ["Giant Pizza", "https://cses.fi/problemset/task/1684/", "把每个人的两个愿望写成一条 clause。正号对应 true，负号对应 false，直接按原始变量顺序输出解。"]
 }

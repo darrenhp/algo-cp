@@ -1,6 +1,7 @@
 #ifndef CPG_GRAPH
 #define CPG_GRAPH
 #include "../detail/arc_input.hpp"
+#include "../detail/condensation.hpp"
 #include "../detail/kruskal.hpp"
 #include "../paths/implicit_graph.hpp"
 #include <algorithm>
@@ -93,6 +94,7 @@ struct Graph {
         t.work_edges(edges, root);
         return t;
     }
+    int size() const { return n; }
     const auto &operator[](int u) const { return adj[u]; }
     int arc(int u, int v, W w = 1) {
         assert(0 <= u && u < n && 0 <= v && v < n);
@@ -139,6 +141,7 @@ struct Graph {
     }
 
   public:
+    Condensation scc() const { return Condensation::solve(adj); }
     std::vector<int> topo() const {
         std::vector<int> deg(n), a;
         for (auto &row : adj)

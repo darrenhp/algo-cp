@@ -27,6 +27,29 @@ def small(key, seed):
     vertices = range(n)
     edges = [(r.randrange(v), v) for v in range(1, n)]
     tree = lines((u + 1, v + 1) for u, v in edges)
+    if key == "two_sat":
+        clauses = [
+            (r.choice("+-"), r.randrange(n), r.choice("+-"), r.randrange(n))
+            for _ in range(1 + seed % 22)
+        ]
+        ok = any(
+            all(bits[x] == a or bits[y] == b for a, x, b, y in clauses)
+            for bits in itertools.product("+-", repeat=n)
+        )
+        return f"{len(clauses)} {n}\n" + lines(
+            (a, x + 1, b, y + 1) for a, x, b, y in clauses
+        ), [int(ok)]
+    if key == "dag_reachability":
+        arcs = [(r.randrange(n), r.randrange(n)) for _ in range(seed + 1)]
+        qs = list(itertools.product(vertices, repeat=2))
+        d = [[i == j for j in vertices] for i in vertices]
+        for i, j in arcs:
+            d[i][j] = True
+        for k, i, j in itertools.product(vertices, repeat=3):
+            d[i][j] |= d[i][k] and d[k][j]
+        return f"{n} {len(arcs)} {len(qs)}\n" + lines(
+            (u + 1, v + 1) for u, v in arcs + qs
+        ), [int(d[i][j]) for i, j in qs]
     if key == "incremental_mst":
         es = [(u, v, r.randint(1, 10)) for u, v in edges]
         es += [(*r.sample(vertices, 2), r.randint(1, 10)) for _ in range(20)]
@@ -316,6 +339,18 @@ def large(key, star, n):
     def edges():
         return ((1 if star else i, i + 1) for i in range(1, n))
 
+    if key == "two_sat":
+        return f"{n} {n}\n+ 1 + 1\n" + lines(("-", u, "+", v) for u, v in edges()), [1]
+    if key == "dag_reachability":
+        # Distinct sources on the chain and many identical targets on the star.
+        qs = [
+            (n if i % 2 else 1, n) if star else (i, i + 1 if i < n else 1)
+            for i in range(1, n + 1)
+        ]
+        qs += [(i, 1) for i in range(1, n + 1)]
+        return f"{n} {n - 1} {len(qs)}\n" + lines(edges()) + lines(qs), [
+            int(u == v or (u == 1 if star else u < v)) for u, v in qs
+        ]
     if key == "incremental_mst":
         data = f"{n} {n - 1}\n" + lines((u, v, w) for w in (10, 1) for u, v in edges())
         return data, [10 * (n - 1) - 9 * i for i in range(1, n)]
