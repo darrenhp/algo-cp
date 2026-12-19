@@ -23,6 +23,8 @@ def stress_size(key):
         "dag_reachability": 50000,
         "two_sat": 100000,
         "johnson": 3000,
+        "vertex_cut": 100,
+        "max_closure": 1000,
         "tree_mo": 40_000,
         "tree_mo_updates": 100_000,
     }.get(key, 200_000)
@@ -105,6 +107,30 @@ def check(exe, key, case, measure=False):
         got = [{"YES": 1, "NO": 0}[x] for x in p.stdout.split()]
     else:
         got = list(map(int, p.stdout.split()))
+    if key == "vertex_cut":
+        header, *rows, prices = data.splitlines()
+        n, m = map(int, header.split())
+        costs = list(map(int, prices.split()))
+        cost, count, *selected = got
+        removed = set(selected)
+        assert len(removed) == count == len(selected) and all(
+            1 < u < n for u in selected
+        )
+        assert sum(costs[u - 1] for u in selected) == cost and len(rows) == m
+        adj = [[] for _ in range(n + 1)]
+        for row in rows:
+            u, v = map(int, row.split())
+            adj[u].append(v)
+            adj[v].append(u)
+        seen = {1}
+        queue = [1]
+        for u in queue:
+            for v in adj[u]:
+                if v not in removed and v not in seen:
+                    seen.add(v)
+                    queue.append(v)
+        assert n not in seen
+        got = [cost]
     if key == "shortest_path" and expected != [-1]:
         # Any simple optimal route is valid. Check the entire witness.
         header, *arcs = data.splitlines()

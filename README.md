@@ -1,6 +1,6 @@
 # CP Graph · cp_graph
 
-面向 Codeforces 2100 → 3000 训练的 GNU C++20 图论模板库。当前有 94 个可独立粘贴的头文件，覆盖 8 个专题。
+面向 Codeforces 2100 → 3000 训练的 GNU C++20 图论模板库。当前有 96 个可独立粘贴的头文件，覆盖 8 个专题。
 
 - **[在线网站](https://darrenhp.github.io/cp_graph/)**　[训练路线](https://darrenhp.github.io/cp_graph/#road) · [下载最新版](https://github.com/darrenhp/cp_graph/releases/latest)
 - **[离线网站](docs/index.html)**　直接在浏览器打开本地文件即可。支持搜索、CF 参考分段、复制、下载、收藏和训练打卡。收藏与进度只存在当前浏览器，移动文件后可能需要重新记录。
@@ -74,6 +74,41 @@ int main() {
 `directed<T>()` 用于纯有向图，`undirected<T>()` 用于纯无向图。目标需支持用点数构造，以及相应的 `arc` 或 `add`。转换按输入顺序重放每条边，保留重边和自环的输入顺序。目标只接受两个参数时忽略权值，接受三个参数时将边权传给第三个参数。注意目标的权值类型、容量范围和图结构前提。
 
 每个目标对象独立持有数据，构造时间为建图代价，额外空间取决于目标类型。求流修改自己的残量网络。只求一次时可直接构造求解器来节省内存。把例子中的 `Dinic<>` 换成 `PushRelabel<>` 或 `DinicCapacityScaling<>` 即可复用同一段求最大流的代码。这三种实现共用限流、清空流量、取边和最小割接口。
+
+### 直接求割集与项目收益 · v0.14
+
+```cpp
+#include <cp/flow/vertex_cut.hpp>
+#include <cp/flow/weighted_bipartite_cover.hpp>
+
+int main() {
+    cp::VertexCut g(4);
+    g.add(0, 1);
+    g.arc(1, 2);
+    g.arc(2, 3);
+    auto cut = g.work(0, 3, {0, 7, 2, 0});
+    assert(cut && cut->cost == 2 && cut->vertices.front() == 2);
+
+    cp::WeightedBipartiteCover b(1, 2);
+    b.add(0, 0);
+    b.add(0, 1);
+    auto r = b.work({8}, {3, 2});
+    assert(r.cost == 5 && r.independent.first.front() == 0);
+
+    cp::MaxClosure c(2);
+    c.set(0, -3);
+    c.set(1, -2);
+    int id = c.project(9, {0, 1});
+    auto [profit, picked] = c.work();
+    assert(profit == 4 && picked.back() == id);
+}
+```
+
+- `VertexCut` 默认删点费用为 1，支持 `set(u,w)`。源汇不能删，存在直达边时返回 `std::nullopt`。已经断开时最小费用为 0。零费用点也可能出现在方案里。
+- `WeightedBipartiteCover` 的两侧分别从 0 编号。点覆盖 `cover` 与独立集 `independent` 互补，两者均按左右部返回一对数组。
+- 以上两个模型要求费用非负。`MaxClosure` 接受有符号权值，`project` 创建收益点并登记全部依赖，返回的新编号可继续作为依赖。三个模型内部使用 128 位容量，返回的各项权值需落在 long long 范围内。
+
+[专项对拍](tests/models.cpp) 枚举小图的删除集合与覆盖集合，同时核对最优值和方案。树上操作则对照朴素数组逐步检查。
 
 ### 从原图直接做缩点、可达性和布尔约束 · v0.13
 
@@ -173,6 +208,17 @@ int main() {
 ```
 
 `work(a,root)` 按原点序读取初值。边模式的根位置固定为单位元，禁止给根设边权。传入单个初值时用 `work({value})`，指定根时用 `work(root)`。[组合测试](tests/composition.cpp) 对照枚举割、朴素路径和子树，覆盖三种最大流、换根、单点覆盖、仿射标记合成和非交换路径拼接。
+
+### 共用路径操作预设 · v0.14
+
+`cp::LazyHLD<Ops>` 和 `cp::PathLinkCut<Ops>` 共用下表。默认初值为 0，点值、极值和非模运算的中间结果需在 long long 范围内。
+
+| 路径修改 | 求和 | 最小值 | 最大值 |
+| --- | --- | --- | --- |
+| 加 x | `RangeAddSum` | `RangeAddMin` | `RangeAddMax` |
+| 赋值 x | `RangeAssignSum` | `RangeAssignMin` | `RangeAssignMax` |
+
+模意义下求和用 `cp::RangeAffineSum<998244353>`。`t.apply_path(u,v,{a,b})` 把每个点的 x 改为 ax+b。赋值用 `{0,b}`，加法用 `{1,b}`。初值和负数标记自动取模。边模式的空路径返回聚合单位元，最大值为 LLONG_MIN，最小值为 LLONG_MAX。
 
 ### 同一棵树切换静态和动态实现
 
@@ -466,13 +512,13 @@ int main() {
 | [tree](snippets/tree/) | 长链剖分、重链剖分、边分治、树上莫队与带修改莫队、静态与动态虚树、换根、树上距离和、点分治、最近标记点、笛卡尔树、启发式合并、静态 Top Tree、懒标记 HLD、树上差分、同构、树上背包、直径、Prüfer、LCA、距离直方图 |
 | [structure](snippets/structure/) | SCC、2-SAT、割点桥与双连通分量、圆方树、支配树、欧拉路径与回路、三四元环、函数图、三边连通、树宽二、弦图、补图连通性 |
 | [dynamic](snippets/dynamic/) | 泛型 LCT、增量 MST、动态最大权独立集 DP、离线动态连通性、增量桥、增量 SCC、部分可持久化并查集 |
-| [flow](snippets/flow/) | Dinic、HLPP、费用流、上下界、b-flow、容量缩放、最大权闭合子图、次模图割、Stoer–Wagner、Gomory–Hu |
+| [flow](snippets/flow/) | Dinic、HLPP、费用流、上下界、b-flow、容量缩放、最大权闭合子图、最小点割、二分图最小权点覆盖、次模图割、Stoer–Wagner、Gomory–Hu |
 | [matching](snippets/matching/) | Hopcroft–Karp、无权与带权带花树、矩形指派、DM 分解、二分图边染色、最小点覆盖、DAG 路径覆盖 |
 | [optimization](snippets/optimization/) | 重构树、曼哈顿 MST 候选边、最小树形图、矩阵树、斯坦纳树、拟阵交、团、独立集、Borůvka、严格次小生成树、MST 边分类与替换、最小生成树计数、色数、BEST、LGV、TSP |
 
 ## 接口和题解验收
 
-构建时对 82 个带重置语句的示例运行两轮，保留原对象并在中间执行网站显示的重置语句。[重复求解与方案验证](tests/reuse.cpp) 覆盖动态增删二分图边、加边后重求带权匹配、逐边枚举上下界与费用、删边删点判桥和割点。还以 20 万点长链验证 Lowlink、容量缩放最大流、带权树直径和 RMQ LCA。
+构建时对 84 个带重置语句的示例运行两轮，保留原对象并在中间执行网站显示的重置语句。[重复求解与方案验证](tests/reuse.cpp) 覆盖动态增删二分图边、加边后重求带权匹配、逐边枚举上下界与费用、删边删点判桥和割点。还以 20 万点长链验证 Lowlink、容量缩放最大流、带权树直径和 RMQ LCA。
 
 [接口测试](tests/interface.cpp) 用 C++20 concepts 检查调用签名，运行时覆盖多测重置、0/1 起点输入、同一张图转多种树结构、换根和边权模式。另有 1000 组随机有向图，用传递闭包核对强连通分量与环，用枚举割核对 Dinic 限流、续流和最小割。
 
@@ -484,7 +530,7 @@ int main() {
 | 点值与路径和 | `TreeSum`、`LazyHLD<RangeAddSum>` 和 `LinkCut` 共用 `set`、`get`、`add_value`、`apply_path`、`prod_path`、`dist`、`jump` |
 | 有向边 | `SCC::arc(u,v)`、`Dinic<>::arc(u,v,cap)`、`CostFlow<>::arc(u,v,cap,cost)` |
 
-[二十五份完整题解](tests/solutions/) 覆盖 Graph、HLD、换根、点分治与点分树、SCC、最大流、费用流、LCT、最短路还原、最短路必经点、删点连通性、MST 强制选边与边分类、分层最短路、最短路统计、Johnson、长链剖分、树上莫队、边分治、增量 MST、按到期时间维护连通性、带修改树上莫队、一般有向图可达性和 2-SAT。详情页切至“实战题解”即可复制含模板的完整程序。验收会原样展开第一行 include，脱离仓库头文件编译，逐份运行 32 组固定种子的小图对拍及长链和星形测试。Johnson 按题目上限使用 3000 点，每组计算全部起点。树上莫队每组使用 4 万点和 10 万次询问，带修改树上莫队使用 10 万点和 10 万次操作。可达性每组 5 万点和 10 万个询问，2-SAT 每组 10 万变量和 10 万子句。其余程序使用 20 万点。最大流的宽图改用源汇间 n−2 条两边路径。动态结构的大图只做少量操作，测得的峰值不代表所有更新序列的内存上界。
+[二十八份完整题解](tests/solutions/) 覆盖 Graph、HLD、换根、点分治与点分树、SCC、最大流、费用流、LCT、最短路还原、最短路必经点、删点连通性、MST 强制选边与边分类、分层最短路、最短路统计、Johnson、长链剖分、树上莫队、边分治、增量 MST、按到期时间维护连通性、带修改树上莫队、一般有向图可达性、2-SAT、最小点割、最大权闭合子图和路径最大值。详情页切至“实战题解”即可复制含模板的完整程序。验收会原样展开第一行 include，脱离仓库头文件编译，逐份运行 32 组固定种子的小图对拍及长链和星形测试。Johnson 按题目上限使用 3000 点，每组计算全部起点。树上莫队每组使用 4 万点和 10 万次询问，带修改树上莫队使用 10 万点和 10 万次操作。可达性每组 5 万点和 10 万个询问，2-SAT 每组 10 万变量和 10 万子句。最小点割用 100 点，最大权闭合子图用 1000 个原始点。其余程序使用 20 万点。最大流的宽图改用源汇间 n−2 条两边路径。动态结构的大图只做少量操作，测得的峰值不代表所有更新序列的内存上界。
 
 `python3 tools/quality.py` 在 macOS 或 Linux 上复验，依赖系统 /usr/bin/time，Linux 需要 GNU time。加 `--record` 才会更新本地实测数据，再运行 `python3 tools/build.py` 发布到离线页。源码、题解或验收脚本改变后，构建会隐藏过期记录。数据包含启动与输入输出，未向 OJ 提交。
 
@@ -501,7 +547,7 @@ int main() {
 ```sh
 python3 tools/build.py                      # 生成 docs/index.html
 CXX=g++-16 python3 tools/build.py --test     # 合并全部示例，并执行随机对拍
-CXX=g++-16 python3 tools/build.py --standalone  # 另逐个构建并运行 94 份示例
+CXX=g++-16 python3 tools/build.py --standalone  # 另逐个构建并运行 96 份示例
 ```
 
 修改 `include/cp/` 后运行 `python3 tools/shared.py --sync` 生成单文件，再运行 `python3 tools/build.py` 重建网站。构建和 CI 均检查生成结果。

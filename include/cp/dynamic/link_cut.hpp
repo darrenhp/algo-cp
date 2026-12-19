@@ -26,7 +26,7 @@ template <class Ops> struct PathLinkCut {
     static constexpr bool tagged = !std::is_same_v<F, detail::NoTag>;
     struct Node {
         int ch[2] = {-1, -1}, p = -1;
-        S val = Ops::identity(), sum = Ops::identity(), back = Ops::identity();
+        S val = detail::path_initial<Ops>(), sum = val, back = val;
         [[no_unique_address]] std::conditional_t<tagged, std::optional<F>, detail::NoTag> lazy;
         int size = 1;
         bool rev = false;
@@ -133,7 +133,7 @@ template <class Ops> struct PathLinkCut {
     void read_tree(std::istream &in = std::cin, int base = 1) {
         detail::read_tree(*this, t.size(), in, base);
     }
-    void work(int r = 0) { work(std::vector<W>(t.size(), Ops::identity()), r); }
+    void work(int r = 0) { work(std::vector<W>(t.size(), detail::path_initial<Ops>()), r); }
     void work(std::initializer_list<W> a, int r = 0) { work(std::vector<W>(a), r); }
     // Replace every vertex value without changing the represented forest.
     // Every auxiliary root starts one traversal; path-parent links are not children.
@@ -141,7 +141,7 @@ template <class Ops> struct PathLinkCut {
         assert(a.size() == t.size() && 0 <= r && r < (int)t.size());
         st.clear();
         for (int u = 0; u < (int)t.size(); ++u) {
-            t[u].val = a[u];
+            t[u].val = detail::path_value<Ops>(a[u]);
             if constexpr (tagged) t[u].lazy.reset();
             if (root(u)) st.push_back(u);
         }
@@ -171,7 +171,7 @@ template <class Ops> struct PathLinkCut {
     }
     void set(int u, W x) {
         access(u);
-        t[u].val = x;
+        t[u].val = detail::path_value<Ops>(x);
         pull(u);
     }
     W get(int u) {
@@ -192,7 +192,10 @@ template <class Ops> struct PathLinkCut {
         requires requires(S a) { a += x; }
     {
         access(u);
-        t[u].val += x;
+        if constexpr (requires { Ops::normalize(x); })
+            t[u].val = Ops::normalize(t[u].val + Ops::normalize(x));
+        else
+            t[u].val += x;
         pull(u);
     }
     void expose(int u, int v) {

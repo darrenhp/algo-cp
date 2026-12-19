@@ -27,6 +27,54 @@ def small(key, seed):
     vertices = range(n)
     edges = [(r.randrange(v), v) for v in range(1, n)]
     tree = lines((u + 1, v + 1) for u, v in edges)
+    if key == "lazy_hld":
+        a = [r.randint(1, 50) for _ in vertices]
+        data = f"{n} 40\n" + lines([a]) + tree
+        out = []
+        for i in range(40):
+            u, v = r.choices(vertices, k=2)
+            if i % 3:
+                data += f"2 {u + 1} {v + 1}\n"
+                out.append(max(a[x] for x in path(edges, u, v)))
+            else:
+                a[u] = r.randint(1, 50)
+                data += f"1 {u + 1} {a[u]}\n"
+        return data, out
+    if key == "max_closure":
+        a = [r.randint(1, 20) for _ in vertices]
+        projects = [
+            (u, v, r.randint(1, 24))
+            for u, v in itertools.combinations(vertices, 2)
+            if r.randrange(2) or (u, v) == (0, 1)
+        ]
+        best = max(
+            sum(w for u, v, w in projects if mask >> u & 1 and mask >> v & 1)
+            - sum(a[u] for u in vertices if mask >> u & 1)
+            for mask in range(1 << n)
+        )
+        return f"{n} {len(projects)}\n" + lines([a]) + lines(
+            (u + 1, v + 1, w) for u, v, w in projects
+        ), [best]
+    if key == "vertex_cut":
+        n = max(3, n)
+        pairs = [
+            (u, v)
+            for u, v in itertools.combinations(range(n), 2)
+            if v == u + 1 or ((u, v) != (0, n - 1) and r.randrange(3) == 0)
+        ]
+        a = [0] + [r.randint(1, 10**9) for _ in range(n - 2)] + [0]
+        best = min(
+            sum(a[u] for u in range(n) if mask >> u & 1)
+            for mask in range(0, 1 << (n - 1), 2)
+            if not path(
+                [(u, v) for u, v in pairs if not (mask >> u & 1 or mask >> v & 1)],
+                0,
+                n - 1,
+            )
+        )
+        return f"{n} {len(pairs)}\n" + lines((u + 1, v + 1) for u, v in pairs) + lines(
+            [a]
+        ), [best]
     if key == "two_sat":
         clauses = [
             (r.choice("+-"), r.randrange(n), r.choice("+-"), r.randrange(n))
@@ -339,6 +387,23 @@ def large(key, star, n):
     def edges():
         return ((1 if star else i, i + 1) for i in range(1, n))
 
+    if key == "vertex_cut":
+        pairs = (
+            [e for i in range(2, n) for e in [(1, i), (i, n)]]
+            if star
+            else list(edges())
+        )
+        return f"{n} {len(pairs)}\n" + lines(pairs) + lines(
+            [[0] + [1] * (n - 2) + [0]]
+        ), [n - 2 if star else 1]
+    if key == "max_closure":
+        return f"{n} {n - 1}\n" + lines([[1] * n]) + lines(
+            (u, v, 2) for u, v in edges()
+        ), [n - 2]
+    if key == "lazy_hld":
+        return f"{n} {n}\n" + lines([[1] * n]) + lines(
+            edges()
+        ) + "1 2 9\n" + f"2 1 {n}\n" * (n - 1), [1 if star else 9] * (n - 1)
     if key == "two_sat":
         return f"{n} {n}\n+ 1 + 1\n" + lines(("-", u, "+", v) for u, v in edges()), [1]
     if key == "dag_reachability":

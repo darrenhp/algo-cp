@@ -164,7 +164,12 @@ template <class Range> struct TreeRanges : HLD {
     bool edges;
     explicit TreeRanges(int n, bool edges = false) : HLD(n), edges(edges) {}
     void reset(int vertices) { *this = TreeRanges(vertices, edges); }
-    void work(int root = 0) { work(std::vector<S>(n, Range::identity()), root); }
+    void work(int root = 0) {
+        if constexpr (requires { Range::initial(); })
+            work(std::vector<S>(n, Range::initial()), root);
+        else
+            work(std::vector<S>(n, Range::identity()), root);
+    }
     void work(std::initializer_list<S> a, int root = 0) { work(std::vector<S>(a), root); }
     // Values use original vertex ids. In edge mode the root slot is always empty.
     void work(const std::vector<S> &a, int root = 0) {
@@ -194,7 +199,10 @@ template <class Range> struct TreeRanges : HLD {
     void add_value(int u, const S &x)
         requires requires(S a) { a + a; }
     {
-        set(u, get(u) + x);
+        if constexpr (requires { Range::normalize(x); })
+            set(u, get(u) + Range::normalize(x));
+        else
+            set(u, get(u) + x);
     }
     void apply_path(int u, int v, const F &f) {
         path(u, v, [&](int l, int r, bool) { data.apply(l, r, f); }, edges);

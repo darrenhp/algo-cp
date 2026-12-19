@@ -61,7 +61,9 @@ scaling_dinic|DinicCapacityScaling|arc flow min_cut|有向整数容量边|本次
 boruvka|Boruvka|work find|点数和各分量最优出边的回调|生成树权重|g.reset(2)
 chromatic_number|chromatic_number|-|无向图邻接矩阵|最少顶点颜色数|-
 tree_difference|TreeDifference|add work apply_path values|树边和批量路径增量|点或边的累计值快照|t.reset(3)
-max_closure|MaxClosure|imply work|点收益与依赖关系|最大收益和选中点集|g.reset(3)
+max_closure|MaxClosure|set project work|点收益与依赖关系|最大收益和选中点集|g.reset(3)
+vertex_cut|VertexCut|add arc work|图、源汇和可选点费用|最小费用与删除点集，或无解|g.reset(4)
+weighted_bipartite_cover|WeightedBipartiteCover|add work|两侧点权与跨部边|点覆盖、独立集和各自权值|g.reset(1,2)
 dag_path_cover|DAGPathCover|arc work|DAG|最小路径覆盖方案|g.reset(4)
 prufer|Prufer|decode encode|标号树或 Prüfer 序列|对应的序列或树边|-
 connected_knapsack|ConnectedKnapsack|add work|树、点权与容量|各大小下包含根的最大连通点集权重|t.reset(3)

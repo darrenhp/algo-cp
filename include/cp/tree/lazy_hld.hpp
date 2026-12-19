@@ -16,6 +16,12 @@ template <class Ops> struct LazyRanges {
     int h = 1;
     std::vector<Node> tree;
     std::vector<std::optional<F>> lazy;
+    static S initial() { return path_initial<Ops>(); }
+    static S normalize(S x) { return path_value<Ops>(x); }
+    static Node leaf(S x) {
+        x = normalize(x);
+        return {x, x};
+    }
     static S identity() { return Ops::identity(); }
     static S merge(const S &a, const S &b) { return Ops::merge(a, b); }
     static Node join(const Node &a, const Node &b) {
@@ -26,7 +32,7 @@ template <class Ops> struct LazyRanges {
         while (h < (int)a.size()) h *= 2;
         tree.assign(2 * h, {identity(), identity()});
         lazy.assign(h, std::nullopt);
-        for (int i = 0; i < (int)a.size(); ++i) tree[h + i] = {a[i], a[i]};
+        for (int i = 0; i < (int)a.size(); ++i) tree[h + i] = leaf(a[i]);
         for (int i = h - 1; i; --i) pull(i);
     }
     void apply(int l, int r, const F &f) {
@@ -39,7 +45,7 @@ template <class Ops> struct LazyRanges {
     }
     void set(int i, const S &x) {
         for (int k = h / 2; k; k /= 2) push((h + i) / (2 * k), 2 * k);
-        tree[h + i] = {x, x};
+        tree[h + i] = leaf(x);
         for (int j = (h + i) / 2; j; j /= 2) pull(j);
     }
 
