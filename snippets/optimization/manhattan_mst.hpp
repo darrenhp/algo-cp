@@ -15,6 +15,7 @@
 // [1] H. Zhou, N. Shenoy, W. Nicholls,
 //     "Efficient minimum spanning tree construction without Delaunay triangulation,"
 //     Information Processing Letters, 81(5), 271-276, 2002.
+namespace cp {
 template <typename T>
 std::vector<std::tuple<T, int, int>> manhattan_mst(std::vector<T> xs, std::vector<T> ys) {
     const int n = xs.size();
@@ -41,8 +42,6 @@ std::vector<std::tuple<T, int, int>> manhattan_mst(std::vector<T> xs, std::vecto
     std::sort(ret.begin(), ret.end());
     return ret;
 }
-namespace cp {
-using ::manhattan_mst;
 } // namespace cp
 #endif
 

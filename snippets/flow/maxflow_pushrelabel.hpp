@@ -60,6 +60,7 @@ template <class Cap, class Solver> struct ResidualOps {
 
 // Maxflow (push-relabel, highest-label)
 // Complexity: O(N^2 M^(1/2))
+namespace cp {
 template <class Cap, int GlobalRelabelFreq = 5, bool UseGapRelabeling = true>
 struct mf_pushrelabel
     : cp::detail::ResidualOps<Cap, mf_pushrelabel<Cap, GlobalRelabelFreq, UseGapRelabeling>> {
@@ -199,8 +200,7 @@ struct mf_pushrelabel
         }
     }
 };
-namespace cp {
-template <class T = long long> using PushRelabel = ::mf_pushrelabel<T>;
+template <class T = long long> using PushRelabel = mf_pushrelabel<T>;
 } // namespace cp
 #endif
 

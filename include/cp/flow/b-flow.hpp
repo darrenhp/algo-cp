@@ -11,6 +11,7 @@
 
 // Cost scaling
 // https://people.orie.cornell.edu/dpw/orie633/
+namespace cp {
 template <class Cap, class Cost, int SCALING = 1, int REFINEMENT_ITER = 20> struct mcf_costscaling {
     mcf_costscaling() = default;
     mcf_costscaling(int n) : _n(n), to(n), b(n), p(n) {}
@@ -146,12 +147,14 @@ template <class Cap, class Cost, int SCALING = 1, int REFINEMENT_ITER = 20> stru
         return result;
     }
 };
+} // namespace cp
 #endif
 
 #include <algorithm>
 #include <vector>
 
 // CUT begin
+namespace cp {
 template <typename CAP, typename COST> struct B_Flow {
     struct Input {
         int u, v;
@@ -214,8 +217,7 @@ template <typename CAP, typename COST> struct B_Flow {
         return {true, cost_bias + ret};
     }
 };
-namespace cp {
-template <class C = long long, class W = long long> using BFlow = ::B_Flow<C, W>;
+template <class C = long long, class W = long long> using BFlow = B_Flow<C, W>;
 } // namespace cp
 #endif
 

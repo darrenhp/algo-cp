@@ -11,6 +11,7 @@
 // Return : -1 (root), parent_idx (otherwise)
 // Example: [1, 0, 2] => [1, -1, 1]
 // Verified: https://judge.yosupo.jp/problem/cartesian_tree
+namespace cp {
 template <class T, class Cmp = std::less<T>>
 std::vector<int> cartesian_tree(const std::vector<T> &X) {
     const int n = X.size();
@@ -31,8 +32,6 @@ std::vector<int> cartesian_tree(const std::vector<T> &X) {
     for (; sz > 1; --sz) par[st[sz - 1]] = st[sz - 2];
     return par;
 };
-namespace cp {
-using ::cartesian_tree;
 } // namespace cp
 #endif
 

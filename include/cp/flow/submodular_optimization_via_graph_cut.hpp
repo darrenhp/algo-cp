@@ -11,6 +11,7 @@
 
 #include "maxflow.hpp"
 
+namespace cp {
 template <class VarName = int, class Cost = long long> class SubmodularOptimizationViaGraphCut {
     struct Bipartite {
         std::vector<std::vector<std::pair<int, bool>>> to;
@@ -453,8 +454,6 @@ template <class VarName = int, class Cost = long long> class SubmodularOptimizat
         return {true, total_cost, sol};
     }
 };
-namespace cp {
-using ::SubmodularOptimizationViaGraphCut;
 } // namespace cp
 #endif
 

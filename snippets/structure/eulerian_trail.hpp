@@ -8,6 +8,7 @@
 
 // CUT begin
 // This implementation is based on https://ei1333.github.io/library/graph/others/eulerian-trail.cpp
+namespace cp {
 template <bool directed> struct EulerianTrail {
     using Vertex = int;
     using Edge = int;
@@ -86,8 +87,6 @@ template <bool directed> struct EulerianTrail {
         return ord;
     }
 };
-namespace cp {
-using ::EulerianTrail;
 } // namespace cp
 #endif
 

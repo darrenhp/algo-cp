@@ -16,6 +16,7 @@
 // https://atcoder.jp/contests/abc414/tasks/abc414_g
 // https://atcoder.jp/contests/nadafes2022_day1/tasks/nadafes2022_day1_i
 // https://atcoder.jp/contests/nikkei2019-2-qual/tasks/nikkei2019_2_qual_d
+namespace cp {
 template <typename T = long long> struct SegmentEdgeShortestPath {
     int V;
     int h;
@@ -111,8 +112,6 @@ template <typename T = long long> struct SegmentEdgeShortestPath {
         std::copy(_d_tmp.begin() + h, _d_tmp.begin() + h + V, dist.begin());
     }
 };
-namespace cp {
-using ::SegmentEdgeShortestPath;
 } // namespace cp
 #endif
 

@@ -10,6 +10,7 @@
 #include <utility>
 #include <vector>
 
+namespace cp {
 struct lowlink {
     int V; // # of vertices
     int E; // # of edges
@@ -187,8 +188,7 @@ struct lowlink {
         return ret;
     }
 };
-namespace cp {
-using Lowlink = ::lowlink;
+using Lowlink = lowlink;
 } // namespace cp
 #endif
 
@@ -221,6 +221,7 @@ SOFTWARE.
 
 // Construct block cut tree (or forest) from a given graph
 // Complexity: O(N + M), N = |vertices|, M = |edges|
+namespace cp {
 struct extended_block_cut_trees {
     int N, B = 0;
     // [0,N) original vertices, [N,N+B) blocks. Self-loops have block -1.
@@ -297,7 +298,6 @@ struct extended_block_cut_trees {
         to[N + block].push_back(vertex);
     }
 };
-namespace cp {
-using BlockCutTree = ::extended_block_cut_trees;
+using BlockCutTree = extended_block_cut_trees;
 } // namespace cp
 #endif

@@ -11,6 +11,7 @@
 // Given graph must not have self-edges
 // Verified: https://judge.yosupo.jp/submission/1864 / https://yukicoder.me/problems/no/382
 // Reference: https://www.slideshare.net/wata_orz/ss-12131479
+namespace cp {
 template <int BS = 64> struct maximum_independent_set {
     static int find_first(const std::bitset<BS> &bits) {
 #ifdef __GLIBCXX__
@@ -157,8 +158,7 @@ struct maximum_independent_set_int_based {
         mis_dfs();
     }
 };
-namespace cp {
-template <int N = 64> using MaximumIndependentSet = ::maximum_independent_set<N>;
+template <int N = 64> using MaximumIndependentSet = maximum_independent_set<N>;
 } // namespace cp
 #endif
 

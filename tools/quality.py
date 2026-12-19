@@ -19,7 +19,9 @@ TRIALS = 32
 
 
 def stress_size(key):
-    return {"johnson": 3000, "tree_mo": 40_000}.get(key, 200_000)
+    return {"johnson": 3000, "tree_mo": 40_000, "tree_mo_updates": 100_000}.get(
+        key, 200_000
+    )
 
 
 def sources():

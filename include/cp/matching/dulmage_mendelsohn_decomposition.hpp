@@ -20,6 +20,7 @@
 // (2, 2, [(0,0), (0,1), (1,0)]) => [([],[]),([0,],[1,]),([1,],[0,]),([],[]),]
 // Complexity: O(N + (N + M) sqrt(N))
 // Verified: https://yukicoder.me/problems/no/1615
+namespace cp {
 inline std::vector<std::pair<std::vector<int>, std::vector<int>>>
 dulmage_mendelsohn(int L, int R, const std::vector<std::pair<int, int>> &edges) {
     for (auto p : edges) {
@@ -94,8 +95,6 @@ dulmage_mendelsohn(int L, int R, const std::vector<std::pair<int, int>> &edges) 
 
     return groups;
 }
-namespace cp {
-using ::dulmage_mendelsohn;
 } // namespace cp
 #endif
 

@@ -11,6 +11,7 @@
 // Verification: https://yukicoder.me/problems/no/2892
 // find_current_centroids(int r, int conn_size): Enumerate centroid(s) of the subtree which `r`
 // belongs to.
+namespace cp {
 struct CentroidDecomposition {
     int V;
     std::vector<std::vector<int>> to;
@@ -111,9 +112,8 @@ struct CentroidDecomposition {
         return res;
     }
 };
-namespace cp {
-using Centroid = ::CentroidDecomposition;
-}
+using Centroid = CentroidDecomposition;
+} // namespace cp
 #endif
 
 /*

@@ -15,6 +15,7 @@
 // n vertices, m edges, k terminals
 // Complexity: O(3^k n + 2^k m log m)
 // Verify: https://judge.yosupo.jp/problem/minimum_steiner_tree
+namespace cp {
 template <class T>
 std::pair<T, std::vector<int>>
 MinimumSteinerTreeDP(int n, const std::vector<std::tuple<int, int, T>> &edges,
@@ -221,9 +222,6 @@ std::pair<T, std::vector<int>> MinimumSteinerTree(int n,
     return (use_dp() ? MinimumSteinerTreeDP<T>(n, edges, terminals)
                      : MinimumSteinerTreeDense<T>(n, edges, terminals));
 }
-namespace cp {
-using ::MinimumSteinerTreeDense;
-using ::MinimumSteinerTreeDP;
 } // namespace cp
 #endif
 

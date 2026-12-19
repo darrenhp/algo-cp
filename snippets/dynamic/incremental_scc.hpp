@@ -17,6 +17,7 @@
 // Directed graph library to find strongly connected components （強連結成分分解）
 // 0-indexed directed graph
 // Complexity: O(V + E)
+namespace cp {
 struct DirectedGraphSCC {
     int V; // # of Vertices
     std::vector<std::vector<int>> to, from;
@@ -150,9 +151,8 @@ struct SATSolver : DirectedGraphSCC {
         return true;
     }
 };
-namespace cp {
-using SCC = ::DirectedGraphSCC;
-using TwoSat = ::SATSolver;
+using SCC = DirectedGraphSCC;
+using TwoSat = SATSolver;
 } // namespace cp
 #endif
 
@@ -185,6 +185,7 @@ SOFTWARE.
 // If the edge (s, t) is never included in a cycle or s == t, return M.
 // Complexity: O(M log M), where M = edges.size()
 // Verified: https://codeforces.com/contest/1989/submission/268026664
+namespace cp {
 inline std::vector<int> incremental_scc(const std::vector<std::pair<int, int>> &edges) {
     int N = 1;
     for (auto [s, t] : edges) N = std::max({N, s + 1, t + 1});
@@ -242,7 +243,5 @@ inline std::vector<int> incremental_scc(const std::vector<std::pair<int, int>> &
 
     return ret;
 }
-namespace cp {
-using ::incremental_scc;
 } // namespace cp
 #endif

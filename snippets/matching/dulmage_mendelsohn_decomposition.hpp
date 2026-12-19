@@ -77,6 +77,7 @@ inline int hopcroft_karp(const std::vector<std::vector<int>> &g, std::vector<int
 // https://ei1333.github.io/luzhiled/snippets/graph/hopcroft-karp.html
 // Complexity: O((V + E)sqrtV)
 // int solve(): enumerate maximum number of matching / return -1 (if graph is not bipartite)
+namespace cp {
 struct BipartiteMatching {
     int V = 0;
     std::vector<std::vector<int>> to; // Adjacency list
@@ -151,8 +152,6 @@ struct BipartiteMatching {
         return os << '}';
     }
 };
-namespace cp {
-using ::BipartiteMatching;
 } // namespace cp
 #endif
 
@@ -191,6 +190,7 @@ SOFTWARE.
 // Directed graph library to find strongly connected components （強連結成分分解）
 // 0-indexed directed graph
 // Complexity: O(V + E)
+namespace cp {
 struct DirectedGraphSCC {
     int V; // # of Vertices
     std::vector<std::vector<int>> to, from;
@@ -324,9 +324,8 @@ struct SATSolver : DirectedGraphSCC {
         return true;
     }
 };
-namespace cp {
-using SCC = ::DirectedGraphSCC;
-using TwoSat = ::SATSolver;
+using SCC = DirectedGraphSCC;
+using TwoSat = SATSolver;
 } // namespace cp
 #endif
 
@@ -347,6 +346,7 @@ using TwoSat = ::SATSolver;
 // (2, 2, [(0,0), (0,1), (1,0)]) => [([],[]),([0,],[1,]),([1,],[0,]),([],[]),]
 // Complexity: O(N + (N + M) sqrt(N))
 // Verified: https://yukicoder.me/problems/no/1615
+namespace cp {
 inline std::vector<std::pair<std::vector<int>, std::vector<int>>>
 dulmage_mendelsohn(int L, int R, const std::vector<std::pair<int, int>> &edges) {
     for (auto p : edges) {
@@ -421,7 +421,5 @@ dulmage_mendelsohn(int L, int R, const std::vector<std::pair<int, int>> &edges) 
 
     return groups;
 }
-namespace cp {
-using ::dulmage_mendelsohn;
 } // namespace cp
 #endif

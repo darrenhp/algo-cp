@@ -37,7 +37,28 @@ def public_headers():
     return sorted(p for p in SOURCE.glob("*/*.hpp") if p.parent.name != "detail")
 
 
+def check_namespace(p):
+    """Check named header scopes before expanding any local includes."""
+    s = re.sub(
+        r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'',
+        "",
+        p.read_text(),
+        flags=re.S,
+    )
+    d = 0
+    for i, ln in enumerate(s.splitlines(), 1):
+        if not ln.strip() or ln.lstrip().startswith("#"):
+            continue
+        if d == 0 and not re.match(r"namespace cp(?:::\w+)*\s*\{", ln.strip()):
+            raise ValueError(f"{p}:{i}: put declarations inside namespace cp")
+        d += ln.count("{") - ln.count("}")
+    if d:
+        raise ValueError(f"{p}: unbalanced namespace braces")
+
+
 def sync(write=False):
+    for path in SOURCE.glob("*/*.hpp"):
+        check_namespace(path)
     expected = set()
     for src in public_headers():
         dest = OUTPUT / src.relative_to(SOURCE)

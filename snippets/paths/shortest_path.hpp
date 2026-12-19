@@ -67,6 +67,7 @@ void heap_dijkstra(std::vector<W> &d, const std::vector<int> &sources, Scan scan
 #include <utility>
 #include <vector>
 
+namespace cp {
 template <typename T, T INF = std::numeric_limits<T>::max() / 2, int INVALID = -1>
 struct shortest_path {
     int V, E;
@@ -406,8 +407,7 @@ struct shortest_path {
         return;
     }
 };
-namespace cp {
-template <class T = long long> using ShortestPath = ::shortest_path<T>;
+template <class T = long long> using ShortestPath = shortest_path<T>;
 } // namespace cp
 #endif
 

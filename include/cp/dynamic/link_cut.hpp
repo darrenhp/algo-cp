@@ -1,50 +1,80 @@
 #ifndef CPG_LINK_CUT
 #define CPG_LINK_CUT
+#include "../detail/range_add_sum.hpp"
 #include "../detail/tree_input.hpp"
 #include <cassert>
 #include <initializer_list>
+#include <optional>
+#include <type_traits>
 #include <utility>
 #include <vector>
 namespace cp {
-// Dynamic forest, 0-based vertices. Vertex values, path addition, sums and order statistics.
-struct LinkCut {
-    using W = long long;
+namespace detail {
+struct NoTag {};
+template <class Ops, class = void> struct PathTag {
+    using type = NoTag;
+};
+template <class Ops> struct PathTag<Ops, std::void_t<typename Ops::F>> {
+    using type = typename Ops::F;
+};
+} // namespace detail
+// Same Ops contract as LazyHLD. Omit F for a point-update monoid.
+template <class Ops> struct PathLinkCut {
+    using S = typename Ops::S;
+    using W = S;
+    using F = typename detail::PathTag<Ops>::type;
+    static constexpr bool tagged = !std::is_same_v<F, detail::NoTag>;
     struct Node {
         int ch[2] = {-1, -1}, p = -1;
-        W val = 0, sum = 0, lazy = 0;
+        S val = Ops::identity(), sum = Ops::identity(), back = Ops::identity();
+        [[no_unique_address]] std::conditional_t<tagged, std::optional<F>, detail::NoTag> lazy;
         int size = 1;
         bool rev = false;
     };
     std::vector<Node> t;
     std::vector<int> st;
-    explicit LinkCut(int n) : t(n) {}
+    explicit PathLinkCut(int n) : t(n) {}
     bool root(int u) const {
         int p = t[u].p;
         return p < 0 || (t[p].ch[0] != u && t[p].ch[1] != u);
     }
     void pull(int u) {
-        t[u].sum = t[u].val;
-        t[u].size = 1;
-        for (int v : t[u].ch) if (v >= 0) {
-            t[u].sum += t[v].sum;
-            t[u].size += t[v].size;
+        auto &a = t[u];
+        a.sum = a.back = a.val;
+        a.size = 1;
+        int l = a.ch[0], r = a.ch[1];
+        if (l >= 0) {
+            a.sum = Ops::merge(t[l].sum, a.sum);
+            a.back = Ops::merge(a.back, t[l].back);
+            a.size += t[l].size;
+        }
+        if (r >= 0) {
+            a.sum = Ops::merge(a.sum, t[r].sum);
+            a.back = Ops::merge(t[r].back, a.back);
+            a.size += t[r].size;
         }
     }
-    void apply(int u, W x) {
-        t[u].val += x;
-        t[u].sum += t[u].size * x;
-        t[u].lazy += x;
+    void apply(int u, const F &x)
+        requires(tagged)
+    {
+        auto &a = t[u];
+        a.val = Ops::apply(x, a.val, 1);
+        a.sum = Ops::apply(x, a.sum, a.size);
+        a.back = Ops::apply(x, a.back, a.size);
+        a.lazy = a.lazy ? Ops::compose(x, *a.lazy) : x;
     }
     void flip(int u) {
         if (u < 0) return;
         std::swap(t[u].ch[0], t[u].ch[1]);
+        std::swap(t[u].sum, t[u].back);
         t[u].rev ^= 1;
     }
     void push(int u) {
-        if (t[u].lazy) {
-            for (int v : t[u].ch) if (v >= 0) apply(v, t[u].lazy);
-            t[u].lazy = 0;
-        }
+        if constexpr (tagged)
+            if (t[u].lazy) {
+                for (int v : t[u].ch) if (v >= 0) apply(v, *t[u].lazy);
+                t[u].lazy.reset();
+            }
         if (t[u].rev) {
             for (int v : t[u].ch) flip(v);
             t[u].rev = false;
@@ -98,12 +128,12 @@ struct LinkCut {
         splay(u);
         return u;
     }
-    void reset(int n) { *this = LinkCut(n); }
+    void reset(int n) { *this = PathLinkCut(n); }
     bool add(int u, int v) { return link(u, v); }
     void read_tree(std::istream &in = std::cin, int base = 1) {
         detail::read_tree(*this, t.size(), in, base);
     }
-    void work(int r = 0) { work(std::vector<W>(t.size()), r); }
+    void work(int r = 0) { work(std::vector<W>(t.size(), Ops::identity()), r); }
     void work(std::initializer_list<W> a, int r = 0) { work(std::vector<W>(a), r); }
     // Replace every vertex value without changing the represented forest.
     // Every auxiliary root starts one traversal; path-parent links are not children.
@@ -112,7 +142,7 @@ struct LinkCut {
         st.clear();
         for (int u = 0; u < (int)t.size(); ++u) {
             t[u].val = a[u];
-            t[u].lazy = 0;
+            if constexpr (tagged) t[u].lazy.reset();
             if (root(u)) st.push_back(u);
         }
         for (int i = 0; i < (int)st.size(); ++i)
@@ -153,11 +183,14 @@ struct LinkCut {
         W x = t[u].val;
         while (!root(u)) {
             u = t[u].p;
-            x += t[u].lazy;
+            if constexpr (tagged)
+                if (t[u].lazy) x = Ops::apply(*t[u].lazy, x, 1);
         }
         return x;
     }
-    void add_value(int u, W x) {
+    void add_value(int u, W x)
+        requires requires(S a) { a += x; }
+    {
         access(u);
         t[u].val += x;
         pull(u);
@@ -171,7 +204,9 @@ struct LinkCut {
         expose(u, v);
         return t[v].sum;
     }
-    void apply_path(int u, int v, W x) {
+    void apply_path(int u, int v, const F &x)
+        requires(tagged)
+    {
         expose(u, v);
         apply(v, x);
     }
@@ -199,5 +234,6 @@ struct LinkCut {
         }
     }
 };
+using LinkCut = PathLinkCut<RangeAddSum>;
 } // namespace cp
 #endif

@@ -13,6 +13,7 @@
 
 // Sorted set of integers [0, n)
 // Space complexity: (64 / 63) n + O(log n) bit
+namespace cp {
 class fast_set {
     static constexpr int B = 64;
 
@@ -112,6 +113,7 @@ class fast_set {
         rec(rec, _d.size() - 1, 0);
     }
 };
+} // namespace cp
 #endif
 
 #ifndef CPG_SPARSE_TABLE_RMQ_SPARSE_TABLE_HPP
@@ -124,6 +126,7 @@ class fast_set {
 // CUT begin
 // Range Minimum Query for static sequence by sparse table
 // Complexity: $O(N \log N)$ for precalculation, $O(1)$ per query
+namespace cp {
 template <typename T> struct StaticRMQ {
     inline T func(const T &l, const T &r) const noexcept { return std::min<T>(l, r); }
     int N, lgN;
@@ -150,11 +153,13 @@ template <typename T> struct StaticRMQ {
         return func(data[d][l], data[d][r - (1 << d)]);
     }
 };
+} // namespace cp
 #endif
 
 // Data structure maintaining "compressed graph" of subsets of the vertices of a tree
 // Known as "auxiliary tree" and "virtual tree"
 // https://noshi91.github.io/algorithm-encyclopedia/auxiliary-tree
+namespace cp {
 class auxiliary_tree {
 
     int n_ = 0;
@@ -383,8 +388,7 @@ class auxiliary_tree {
         _is_active.erase(t);
     }
 };
-namespace cp {
-using AuxiliaryTree = ::auxiliary_tree;
+using AuxiliaryTree = auxiliary_tree;
 } // namespace cp
 #endif
 

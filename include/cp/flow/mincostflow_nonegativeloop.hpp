@@ -13,6 +13,7 @@
 // Verified:
 // - SRM 770 Div1 Medium https://community.topcoder.com/stat?c=problem_statement&pm=15702
 // - CodeChef LTIME98 Ancient Magic https://www.codechef.com/problems/ANCT
+namespace cp {
 template <class Cap, class Cost, Cost INF_COST = std::numeric_limits<Cost>::max() / 2>
 struct MinCostFlow {
     template <class E> struct csr {
@@ -287,9 +288,8 @@ struct MinCostFlow {
         return result;
     }
 };
-namespace cp {
-template <class Cap = long long, class Cost = long long> using CostFlow = ::MinCostFlow<Cap, Cost>;
-}
+template <class Cap = long long, class Cost = long long> using CostFlow = MinCostFlow<Cap, Cost>;
+} // namespace cp
 #endif
 
 /*

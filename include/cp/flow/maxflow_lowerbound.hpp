@@ -11,6 +11,7 @@
 // https://snuke.hatenablog.com/entry/2016/07/10/043918
 // https://ei1333.github.io/library/graph/flow/maxflow-lower-bound.cpp
 // flush(s, t): Calculate maxflow (if solution exists), -1 (otherwise)
+namespace cp {
 template <typename Cap> struct MaxFlowLowerBound {
     using Maxflow = mf_graph<Cap>;
     int N;
@@ -69,8 +70,7 @@ template <typename Cap> struct MaxFlowLowerBound {
         return result;
     }
 };
-namespace cp {
-template <class T = long long> using BoundedFlow = ::MaxFlowLowerBound<T>;
+template <class T = long long> using BoundedFlow = MaxFlowLowerBound<T>;
 } // namespace cp
 #endif
 

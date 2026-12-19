@@ -6,6 +6,7 @@
 #include <tuple>
 #include <vector>
 
+namespace cp {
 namespace linear_sum_assignment {
 
 template <class T> struct Result {
@@ -355,8 +356,7 @@ template <class T> struct best_assignments {
         return ret.to_output(transpose);
     }
 };
-namespace cp {
-namespace assignment = ::linear_sum_assignment;
+namespace assignment = linear_sum_assignment;
 } // namespace cp
 #endif
 

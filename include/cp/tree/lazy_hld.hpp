@@ -1,5 +1,6 @@
 #ifndef CPG_LAZY_HLD
 #define CPG_LAZY_HLD
+#include "../detail/range_add_sum.hpp"
 #include "../detail/tree_ranges.hpp"
 #include <optional>
 namespace cp {
@@ -74,13 +75,5 @@ template <class Ops> struct LazyRanges {
 };
 } // namespace detail
 template <class Ops> using LazyHLD = TreeRanges<detail::LazyRanges<Ops>>;
-struct RangeAddSum {
-    using S = long long;
-    using F = long long;
-    static S identity() { return 0; }
-    static S merge(S a, S b) { return a + b; }
-    static S apply(F f, S a, int len) { return a + f * len; }
-    static F compose(F newer, F older) { return newer + older; }
-};
 } // namespace cp
 #endif

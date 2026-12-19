@@ -7,6 +7,7 @@
 #include <vector>
 
 // Potentialized UnionFind (Weighted UnionFind)
+namespace cp {
 template <class S> struct PotentializedUnionFind {
     std::vector<int> par, sz;
     std::vector<S> pot;
@@ -35,8 +36,6 @@ template <class S> struct PotentializedUnionFind {
     int count(int x) { return sz[find(x)]; }
     bool same(int s, int t) { return find(s) == find(t); }
 };
-namespace cp {
-using ::PotentializedUnionFind;
 } // namespace cp
 #endif
 

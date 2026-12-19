@@ -18,6 +18,7 @@
 // Complexity: O(2^sqrt(2m) * n)
 // Verify: https://judge.yosupo.jp/problem/enumerate_cliques (~1ms for n <= 100, m <= 100)
 // p.15, https://www.slideshare.net/wata_orz/ss-12131479
+namespace cp {
 struct enumerate_cliques {
     std::vector<std::vector<int>> to;
     std::vector<std::pair<int, int>> edges;
@@ -116,8 +117,7 @@ struct enumerate_cliques {
         }
     }
 };
-namespace cp {
-using Cliques = ::enumerate_cliques;
+using Cliques = enumerate_cliques;
 } // namespace cp
 #endif
 

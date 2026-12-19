@@ -113,6 +113,7 @@ template <class Cap, class Solver> struct ResidualOps {
 // CUT begin
 // MaxFlow based on AtCoder Library. Reference:
 // <https://atcoder.github.io/ac-library/production/document_ja/maxflow.html>
+namespace cp {
 template <class Cap> struct mf_graph : cp::detail::ResidualOps<Cap, mf_graph<Cap>> {
     auto &residual() { return g; }
     const auto &residual() const { return g; }
@@ -222,9 +223,8 @@ template <class Cap> struct mf_graph : cp::detail::ResidualOps<Cap, mf_graph<Cap
     std::vector<std::pair<int, int>> pos;
     std::vector<std::vector<_edge>> g;
 };
-namespace cp {
-template <class Cap = long long> using Dinic = ::mf_graph<Cap>;
-}
+template <class Cap = long long> using Dinic = mf_graph<Cap>;
+} // namespace cp
 #endif
 
 /*
@@ -259,6 +259,7 @@ SOFTWARE.
 // https://snuke.hatenablog.com/entry/2016/07/10/043918
 // https://ei1333.github.io/library/graph/flow/maxflow-lower-bound.cpp
 // flush(s, t): Calculate maxflow (if solution exists), -1 (otherwise)
+namespace cp {
 template <typename Cap> struct MaxFlowLowerBound {
     using Maxflow = mf_graph<Cap>;
     int N;
@@ -317,7 +318,6 @@ template <typename Cap> struct MaxFlowLowerBound {
         return result;
     }
 };
-namespace cp {
-template <class T = long long> using BoundedFlow = ::MaxFlowLowerBound<T>;
+template <class T = long long> using BoundedFlow = MaxFlowLowerBound<T>;
 } // namespace cp
 #endif

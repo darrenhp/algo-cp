@@ -1,40 +1,7 @@
 #ifndef CPG_GRAPH_INCREMENTAL_BRIDGE_CONNECTIVITY_HPP
 #define CPG_GRAPH_INCREMENTAL_BRIDGE_CONNECTIVITY_HPP
 // hitonanode/cplib-cpp/graph/incremental_bridge_connectivity.hpp
-#ifndef CPG_UNIONFIND_UNIONFIND_HPP
-#define CPG_UNIONFIND_UNIONFIND_HPP
-// hitonanode/cplib-cpp/unionfind/unionfind.hpp
-#include <algorithm>
-#include <numeric>
-#include <utility>
-#include <vector>
-
-// CUT begin
-// UnionFind Tree (0-indexed), based on size of each disjoint set
-struct UnionFind {
-    std::vector<int> par, cou;
-    UnionFind(int N = 0) : par(N), cou(N, 1) { iota(par.begin(), par.end(), 0); }
-    int find(int x) { return (par[x] == x) ? x : (par[x] = find(par[x])); }
-    bool unite(int x, int y) {
-        x = find(x), y = find(y);
-        if (x == y) return false;
-        if (cou[x] < cou[y]) std::swap(x, y);
-        par[y] = x, cou[x] += cou[y];
-        return true;
-    }
-    int count(int x) { return cou[find(x)]; }
-    bool same(int x, int y) { return find(x) == find(y); }
-    std::vector<std::vector<int>> groups() {
-        std::vector<std::vector<int>> ret(par.size());
-        for (int i = 0; i < int(par.size()); ++i) ret[find(i)].push_back(i);
-        ret.erase(std::remove_if(ret.begin(), ret.end(),
-                                 [&](const std::vector<int> &v) { return v.empty(); }),
-                  ret.end());
-        return ret;
-    }
-};
-#endif
-
+#include "../detail/union_find.hpp"
 #include <cassert>
 #include <numeric>
 #include <unordered_set>
@@ -45,6 +12,7 @@ struct UnionFind {
 // two-edge-connected components
 // Reference: <https://scrapbox.io/data-structures/Incremental_Bridge-Connectivity>
 //            <https://ei1333.github.io/library/graph/connected-components/incremental-bridge-connectivity.cpp>
+namespace cp {
 struct IncrementalBridgeConnectivity {
     int V;
     int nb_bridge;
@@ -83,7 +51,7 @@ struct IncrementalBridgeConnectivity {
             int lca = _lca(u, v);
             _compress(u, lca), _compress(v, lca);
         } else {
-            if (con.count(u) > con.count(v)) std::swap(u, v);
+            if (con.size(u) > con.size(v)) std::swap(u, v);
             for (int now = u, pre = v; now != -1;) {
                 int nxt = _bicon_par(now);
                 bbf[now] = pre, pre = now, now = nxt;
@@ -95,8 +63,6 @@ struct IncrementalBridgeConnectivity {
     bool two_edge_connected(int x, int y) { return bicon.same(x, y); }
     int find(int x) { return bicon.find(x); }
 };
-namespace cp {
-using ::IncrementalBridgeConnectivity;
 } // namespace cp
 #endif
 

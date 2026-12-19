@@ -113,6 +113,7 @@ template <class Cap, class Solver> struct ResidualOps {
 // CUT begin
 // MaxFlow based on AtCoder Library. Reference:
 // <https://atcoder.github.io/ac-library/production/document_ja/maxflow.html>
+namespace cp {
 template <class Cap> struct mf_graph : cp::detail::ResidualOps<Cap, mf_graph<Cap>> {
     auto &residual() { return g; }
     const auto &residual() const { return g; }
@@ -222,9 +223,8 @@ template <class Cap> struct mf_graph : cp::detail::ResidualOps<Cap, mf_graph<Cap
     std::vector<std::pair<int, int>> pos;
     std::vector<std::vector<_edge>> g;
 };
-namespace cp {
-template <class Cap = long long> using Dinic = ::mf_graph<Cap>;
-}
+template <class Cap = long long> using Dinic = mf_graph<Cap>;
+} // namespace cp
 #endif
 
 /*
@@ -259,6 +259,7 @@ SOFTWARE.
 
 // Cost scaling
 // https://people.orie.cornell.edu/dpw/orie633/
+namespace cp {
 template <class Cap, class Cost, int SCALING = 1, int REFINEMENT_ITER = 20> struct mcf_costscaling {
     mcf_costscaling() = default;
     mcf_costscaling(int n) : _n(n), to(n), b(n), p(n) {}
@@ -394,12 +395,14 @@ template <class Cap, class Cost, int SCALING = 1, int REFINEMENT_ITER = 20> stru
         return result;
     }
 };
+} // namespace cp
 #endif
 
 #include <algorithm>
 #include <vector>
 
 // CUT begin
+namespace cp {
 template <typename CAP, typename COST> struct B_Flow {
     struct Input {
         int u, v;
@@ -462,7 +465,6 @@ template <typename CAP, typename COST> struct B_Flow {
         return {true, cost_bias + ret};
     }
 };
-namespace cp {
-template <class C = long long, class W = long long> using BFlow = ::B_Flow<C, W>;
+template <class C = long long, class W = long long> using BFlow = B_Flow<C, W>;
 } // namespace cp
 #endif

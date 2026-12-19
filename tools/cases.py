@@ -27,6 +27,52 @@ def small(key, seed):
     vertices = range(n)
     edges = [(r.randrange(v), v) for v in range(1, n)]
     tree = lines((u + 1, v + 1) for u, v in edges)
+    if key == "incremental_mst":
+        es = [(u, v, r.randint(1, 10)) for u, v in edges]
+        es += [(*r.sample(vertices, 2), r.randint(1, 10)) for _ in range(20)]
+        ans = []
+        for end in range(n, len(es) + 1):
+            seen = {0}
+            cost = 0
+            while len(seen) < n:
+                w, u, v = min(
+                    (w, u, v) for u, v, w in es[:end] if (u in seen) != (v in seen)
+                )
+                seen.update([u, v])
+                cost += w
+            ans.append(cost)
+        return f"{n} 20\n" + lines((u + 1, v + 1, w) for u, v, w in es), ans
+    if key == "expiry_connectivity":
+        live = set(edges)
+        ans = [1]
+        ops = []
+        for _ in range(35):
+            u, v = r.sample(vertices, 2)
+            edge = tuple(sorted((u, v)))
+            ops.append((2 if edge in live else 1, u + 1, v + 1))
+            live.symmetric_difference_update({edge})
+            colors = list(vertices)
+            for a, b in live:
+                x, y = colors[a], colors[b]
+                colors = [x if c == y else c for c in colors]
+            ans.append(len(set(colors)))
+        return f"{n} {n - 1} 35\n" + tree + lines(ops), ans
+    if key == "tree_mo_updates":
+        v = [r.randint(1, 1000000) for _ in vertices]
+        w = sorted((r.randint(1, 1000000) for _ in vertices), reverse=True)
+        a = [r.randrange(n) for _ in vertices]
+        data = f"{n} {n} 40\n" + lines([v, w]) + tree + lines([[x + 1 for x in a]])
+        ops, ans = [], []
+        for i in range(40):
+            x, y = r.randrange(n), r.randrange(n)
+            op = r.randrange(2) if i else 1
+            ops.append((op, x + 1, y + 1))
+            if not op:
+                a[x] = y
+                continue
+            colors = [a[u] for u in path(edges, x, y)]
+            ans.append(sum(v[c] * sum(w[: colors.count(c)]) for c in set(colors)))
+        return data + lines(ops), ans
     if key == "long_chain":
         ans = []
         for u in vertices:
@@ -270,6 +316,28 @@ def large(key, star, n):
     def edges():
         return ((1 if star else i, i + 1) for i in range(1, n))
 
+    if key == "incremental_mst":
+        data = f"{n} {n - 1}\n" + lines((u, v, w) for w in (10, 1) for u, v in edges())
+        return data, [10 * (n - 1) - 9 * i for i in range(1, n)]
+    if key == "expiry_connectivity":
+        return f"{n} {n - 1} {n - 1}\n" + lines(edges()) + lines(
+            (2, v, u) for u, v in edges()
+        ), list(range(1, n + 1))
+    if key == "tree_mo_updates":
+        r = random.Random(4074)
+        data = (
+            f"{n} 2 {n}\n1 2\n" + lines([[1] * n]) + lines(edges()) + lines([[1] * n])
+        )
+        ops, ans = [], []
+        for i in range(1, n // 2 + 1):
+            u, v = sorted((r.randint(1, n), r.randint(1, n)))
+            ops.extend([(0, i, 2), (1, u, v)])
+            if star:
+                nodes = {u, v, 1} if u != v else {u}
+                ans.append(sum(1 + (x <= i) for x in nodes))
+            else:
+                ans.append(v - u + 1 + max(0, min(i, v) - u + 1))
+        return data + lines(ops), ans
     if key == "long_chain":
         return f"{n}\n" + lines(edges()), [int(star)] + [0] * (n - 1)
     if key == "tree_mo":

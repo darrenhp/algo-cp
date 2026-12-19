@@ -88,3 +88,6 @@ shortest_stats|ShortestStats|arc work|非负权图与起点|最短距离、方�
 long_chain|LongChain|add work dominant_depths up|无权树和根|子树众数深度、k 级祖先|t.reset(4)
 tree_mo|TreeMo|add work run|静态树、离线路径与增删回调|按原编号回答每个询问|t.reset(3)
 edge_decomposition|EdgeDecomposition|add work for_each_split|带权或无权树|每次平衡切分的两侧原点与距离|t.reset(3)
+incremental_mst|IncrementalMST|add connected cost contains max_edge|依次加入的带权无向边|森林权和、选边状态与路径最重边号|g.reset(3)
+expiry_connectivity|ExpiryConnectivity|add work same|点数、时刻数和边生效区间|各时刻的连通性与分量数|g.reset(3,4)
+tree_mo_updates|TreeMoUpdates|add work query set query run|树、初始值和按时间排列的修改与询问|按原询问号回答路径统计|t.reset(2)

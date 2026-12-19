@@ -52,15 +52,15 @@ void lifecycle() {
     assert(a.edge_path(1) == vector<int>{e} && a.reachable(2) && !a.reachable(3));
 
     // First augment A-X. Second requires B-X, X-A (reverse), A-Y.
-    MinCostFlow<int, long long> f(6);
-    f.add_edge(0, 1, 1, 0);
-    f.add_edge(0, 2, 1, 0);
-    f.add_edge(1, 3, 1, 5);
-    f.add_edge(1, 4, 1, 6);
-    f.add_edge(2, 3, 1, 7);
-    f.add_edge(0, 5, 1, 10);
-    f.add_edge(3, 5, 1, 0);
-    f.add_edge(4, 5, 1, 0);
+    cp::CostFlow<int, long long> f(6);
+    f.arc(0, 1, 1, 0);
+    f.arc(0, 2, 1, 0);
+    f.arc(1, 3, 1, 5);
+    f.arc(1, 4, 1, 6);
+    f.arc(2, 3, 1, 7);
+    f.arc(0, 5, 1, 10);
+    f.arc(3, 5, 1, 0);
+    f.arc(4, 5, 1, 0);
     assert(f.flow(0, 5, 1).second == 5);
     assert(f.flow(0, 5, 1).second == 8);
     assert(f.flow(0, 5, 1).second == 10);

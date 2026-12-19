@@ -110,6 +110,7 @@ template <class Cap, class Solver> struct ResidualOps {
 // CUT begin
 // MaxFlow based on AtCoder Library. Reference:
 // <https://atcoder.github.io/ac-library/production/document_ja/maxflow.html>
+namespace cp {
 template <class Cap> struct mf_graph : cp::detail::ResidualOps<Cap, mf_graph<Cap>> {
     auto &residual() { return g; }
     const auto &residual() const { return g; }
@@ -219,9 +220,8 @@ template <class Cap> struct mf_graph : cp::detail::ResidualOps<Cap, mf_graph<Cap
     std::vector<std::pair<int, int>> pos;
     std::vector<std::vector<_edge>> g;
 };
-namespace cp {
-template <class Cap = long long> using Dinic = ::mf_graph<Cap>;
-}
+template <class Cap = long long> using Dinic = mf_graph<Cap>;
+} // namespace cp
 #endif
 
 /*

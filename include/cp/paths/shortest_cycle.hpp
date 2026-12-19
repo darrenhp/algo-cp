@@ -14,6 +14,7 @@
 // Verified:
 // - https://yukicoder.me/submissions/594507
 // - ABC308Ex https://atcoder.jp/contests/abc308/submissions/43580864
+namespace cp {
 template <bool DIRECTED, typename T> struct shortest_cycle {
     int V;
     std::vector<std::vector<std::tuple<int, int, T>>> to; // (nxt, edge_idx, weight)
@@ -129,8 +130,7 @@ template <bool DIRECTED, typename T> struct shortest_cycle {
         return ret;
     }
 };
-namespace cp {
-template <bool Directed, class T = long long> using ShortestCycle = ::shortest_cycle<Directed, T>;
+template <bool Directed, class T = long long> using ShortestCycle = shortest_cycle<Directed, T>;
 } // namespace cp
 #endif
 

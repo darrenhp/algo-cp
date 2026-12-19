@@ -15,6 +15,7 @@
 // Reference:
 // [1] R. E. Tarjan, "Finding optimum branchings," Networks 7.1 (1977): 25-35.
 // - https://joisino.hatenablog.com/entry/2017/01/11/230141
+namespace cp {
 template <typename Weight = long long> struct MinimumSpanningArborescence {
     struct noswap_unionfind {
         std::vector<int> par;
@@ -172,8 +173,6 @@ template <typename Weight>
 std::vector<typename MinimumSpanningArborescence<Weight>::skew_heap::node>
     MinimumSpanningArborescence<Weight>::skew_heap::data = {};
 template <typename T> unsigned MinimumSpanningArborescence<T>::skew_heap::len = 0;
-namespace cp {
-using ::MinimumSpanningArborescence;
 } // namespace cp
 #endif
 

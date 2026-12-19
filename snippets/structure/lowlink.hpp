@@ -7,6 +7,7 @@
 #include <utility>
 #include <vector>
 
+namespace cp {
 struct lowlink {
     int V; // # of vertices
     int E; // # of edges
@@ -184,8 +185,7 @@ struct lowlink {
         return ret;
     }
 };
-namespace cp {
-using Lowlink = ::lowlink;
+using Lowlink = lowlink;
 } // namespace cp
 #endif
 

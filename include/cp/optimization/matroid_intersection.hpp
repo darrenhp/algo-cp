@@ -12,6 +12,7 @@
 //
 // Return `true` iff augmenting path is found.
 // Complexity: O(Cn + n^2) (C: circuit query)
+namespace cp {
 template <class Matroid1, class Matroid2, class T = int>
 bool matroid_intersection_augment(Matroid1 &m1, Matroid2 &m2, std::vector<bool> &I,
                                   const std::vector<T> &weights = {}) {
@@ -77,6 +78,7 @@ std::vector<bool> MatroidIntersection(Matroid1 matroid1, Matroid2 matroid2,
     }
     return I;
 }
+} // namespace cp
 #endif
 #ifndef CPG_COMBINATORIAL_OPT_MATROIDS_GRAPHIC_MATROID_HPP
 #define CPG_COMBINATORIAL_OPT_MATROIDS_GRAPHIC_MATROID_HPP
@@ -86,6 +88,7 @@ std::vector<bool> MatroidIntersection(Matroid1 matroid1, Matroid2 matroid2,
 #include <vector>
 
 // GraphicMatroid: subgraph of undirected graphs, without loops
+namespace cp {
 class GraphicMatroid {
     using Vertex = int;
     using Element = int;
@@ -152,6 +155,7 @@ class GraphicMatroid {
         return ret;
     }
 };
+} // namespace cp
 #endif
 #ifndef CPG_COMBINATORIAL_OPT_MATROIDS_PARTITION_MATROID_HPP
 #define CPG_COMBINATORIAL_OPT_MATROIDS_PARTITION_MATROID_HPP
@@ -160,6 +164,7 @@ class GraphicMatroid {
 #include <vector>
 
 // Partition matroid (partitional matroid) : direct sum of uniform matroids
+namespace cp {
 class PartitionMatroid {
     using Element = int;
     int M;
@@ -210,10 +215,6 @@ class PartitionMatroid {
         return {};
     }
 };
-namespace cp {
-using ::GraphicMatroid;
-using ::MatroidIntersection;
-using ::PartitionMatroid;
 } // namespace cp
 #endif
 
