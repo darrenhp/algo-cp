@@ -1166,3 +1166,92 @@ select {
 .chainTrace output {
   overflow-wrap: anywhere;
 }
+
+dialog:has(.builder) {
+  width: min(1440px, 94vw);
+}
+.buildGrid {
+  display: grid;
+  grid-template-columns: clamp(240px, 25vw, 350px) minmax(0, 1fr);
+  gap: 22px;
+}
+.builder label, .buildBar, .buildFilter, .buildPresets {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.buildPresets {
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.buildPresets [aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--mint);
+  border-color: var(--accent);
+}
+.buildFilter, .buildBar {
+  justify-content: space-between;
+  min-height: 42px;
+}
+.buildFilter input {
+  padding: 8px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.buildFilter button {
+  flex: none;
+}
+.builder input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin: 0;
+  accent-color: var(--accent);
+  appearance: auto;
+}
+.builder input:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.buildList {
+  overflow: auto;
+  max-height: 56dvh;
+  margin-top: 10px;
+}
+.buildList label {
+  cursor: pointer;
+  border-bottom: 1px solid var(--line);
+  padding: 10px 6px;
+  font-size: 14px;
+}
+.buildList label[hidden] { display: none; }
+.buildList label:has(:checked) { background: var(--mint); }
+.buildList small, .buildParts {
+  display: block;
+  font: 12px/1.6 var(--mono);
+  color: var(--sub);
+}
+.buildList i {
+  margin-left: auto;
+  color: var(--accent);
+  font-style: normal;
+  flex: none;
+}
+.buildOutput {
+  min-width: 0;
+}
+#bundlePreview {
+  height: 43dvh;
+  white-space: pre;
+  overflow: auto;
+  margin: 12px 0 0;
+}
+.buildOutput .options { margin-bottom: 0; }
+.builder button:disabled { opacity: .55; cursor: default; }
+@media (max-width: 760px) {
+  .buildGrid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .buildList { max-height: 24dvh; }
+  #bundlePreview { height: 24dvh; }
+  .buildBar { font-size: 13px; flex-wrap: wrap; }
+  dialog:has(.builder) article { padding: 12px; }
+}

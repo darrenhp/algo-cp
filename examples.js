@@ -34,7 +34,7 @@ assert(t.counts()[3] == 2);
 std::vector<long long> weight{0, 1, 2, 3, 4, 5};
 t.fold_up(weight, std::plus<long long>());
 assert(weight[3] == 8); // 结束位置 3、5（从 1 开始）`,
-  suffix_array: `using SA = cp::SuffixArray;
+  suffix_array: `using cp::SA;
 SA old("banana");                  // 保留倍增构造
 auto a = SA::sais("banana", true); // SA-IS + RMQ
 assert(a.sa == old.sa && a.height == old.height);
@@ -48,9 +48,9 @@ assert(z.compare(0, 2, 2, 3) > 0);
 std::vector<int> s{2, 0, 2, 0};
 auto b = SA::sais(s, 2);
 assert(b.sa == std::vector<int>({3, 1, 2, 0}));`,
-  sam: `cp::suffix_automaton<> sam;
+  sam: `cp::SAM<> sam;
 auto ids = sam.insert(std::string("ababa"));
-cp::link_tree tree(sam);
+cp::LinkTree tree(sam);
 auto count = sam.counts(ids);
 int v = tree.locate(sam, ids[2], 3); // [0,3)
 assert(count[v] == 2);
@@ -70,7 +70,7 @@ for (char c : std::string("aba")) {
   sam.hook.add_to_root(v, 1);
 }
 assert(sam.hook.value(sam.next(0, 0)) == 2);`,
-  eertree: `cp::Eertree<> pam("ababa");
+  eertree: `cp::PAM<> pam("ababa");
 assert(pam.t.size() - 2 == 5);
 assert(pam.counts()[pam.last] == 1);
 assert(pam.min_parts("abac") == 2);
@@ -79,7 +79,7 @@ pam.fold_down(depth, [](int x, int y) { return x + y; });
 assert(depth[pam.last] == 3); // a、aba、ababa
 using IntPAM = cp::Eertree<3, 0, int>;
 assert(IntPAM::min_parts({2, 0, 2}) == 1);`,
-  aho_corasick: `cp::AhoCorasick<> ac;
+  aho_corasick: `cp::AC<> ac;
 int a = ac.insert("he"), b = ac.insert("she");
 ac.build();
 auto f = ac.counts("shehe");
@@ -135,7 +135,7 @@ auto parts = cp::lyndon("abab");
 assert(parts.size() == 2);`,
   sequence_dp: `assert(cp::lcs_length("abc", "ac") == 2);
 assert(cp::edit_distance("abc", "ac") == 1);`,
-  subsequence_automaton: `cp::subsequence_automaton<> a("abc");
+  subsequence_automaton: `cp::Subseq<> a("abc");
 assert(a.is_subsequence("ac"));
 assert(a.next(0, 'c') == 3);`,
   manacher: `cp::Manacher m("abba");
@@ -176,7 +176,7 @@ cp::RangeSuccessor idx(sam, ids, cp::endpos_tree(6));
 assert(idx.next(0, 6, "ana") == "anan");
 assert(idx.next(0, 3, "ba") == "ban");
 assert(idx.next(0, 6, "z").empty());`,
-  fail_index: `cp::AhoCorasick<> ac;
+  fail_index: `cp::AC<> ac;
 int a = ac.insert("a"), ba = ac.insert("ba");
 ac.build();
 cp::ActivePatterns live(ac);

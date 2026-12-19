@@ -19,7 +19,7 @@ assert(a.sa == b.sa && b.lcp(1, 3) == 3);
 
 ## [DP 专题](https://darrenhp.github.io/cp_string/#dp)
 
-每篇给出一个建模任务、初始状态、转移、依赖顺序与边界样例。64 篇文章都提供对应任务的 DP 示例。代码区可切换到基础用法和各个头文件，DP 时间界与基础算法的复杂度分开标注。「复制可运行示例」将依赖和 main 合成一个文件，断言通过时没有输出。
+每篇给出一个建模任务、初始状态、转移、依赖顺序与边界样例。65 篇文章都提供对应任务的 DP 示例。代码区可切换到基础用法和各个头文件，DP 时间界与基础算法的复杂度分开标注。「复制可运行示例」将依赖和 main 合成一个文件，断言通过时没有输出。
 
 | 结构 | 接口 | 遍历方向 |
 | --- | --- | --- |
@@ -70,9 +70,39 @@ assert(a.sa == b.sa && b.lcp(1, 3) == 3);
 3. 用 710F、1207G 和 163E 练习在线分组、版本树回溯、失配树区间统计。
 4. 用 932G 练习回文等差链。用 914F 和 1037H 比较位集与出现位置索引。完成后再做 700E、906E 和 1043G。
 
+## 按需组合模板
+
+在[模板库](https://darrenhp.github.io/cp_string/#code)点「组合模板」，或从专题代码区进入。选中一个预设后可以继续增减组件。带「依赖」的选项由上层组件自动引入。精简模式去掉空行和整行注释，保留函数体和行尾提示。复制或下载的内容是 C++17 模板，不带 main。
+
+本地命令与网站共用 [bundler.js](bundler.js)，可在项目根目录执行以下命令。
+
+```sh
+# 只导出后缀自动机核心
+node tools/bundle.js sam_core --compact > /tmp/sam_core.hpp
+# 组合 SAM、链接树和倍增。binary_lifting 会自动带上 link_tree
+node tools/bundle.js sam_core binary_lifting > /tmp/locate.hpp
+# 多文档索引，自动带上 SAM、链接树和线段树合并
+node tools/bundle.js document_index > /tmp/docs.hpp
+# 将所有入口和组件各自导出到一个新目录，重复依赖由头文件保护宏处理
+node tools/bundle.js --compact --dir ./bundles
+```
+
+`snippets/` 保留原有文件路径和长名称。`modules/` 是维护 SAM 及可复用组件的源码。修改后运行 `node tools/bundle.js --write-sam` 更新兼容版 `snippets/sam.hpp`，测试会检查两者是否一致。命令行批量导出要求目标目录为空，以免覆盖用户文件。
+
+| 场景 | 接口与说明 |
+|---|---|
+| 只构建 SAM | `cp::SAM<> sam(s)`，也可用 `sam.build(s)` 清空重建。需要前缀编号时用空构造再 `insert(s)` |
+| 链接树汇总 | `sam.fold_up(f, op)` 和 `sam.fold_down(f, op)` 不建 HLD，反复查询可复用 `cp::LinkTree tree(sam)` |
+| 公共树操作 | `cp::LinkTree::from_ac(ac)`、`from_pam(pam)`、`from_border(border)`，子树区间为 `subtree(v)`，越根跳转和跨树 LCA 返回 −1 |
+| 多串最长公共子串 | `cp::longest_common_substring(words)` 在最短串上建 SAM，空集合或含空串时返回空串 |
+| 乘积 DP | `cp::product_dp(a,b,init,merge)` 左侧为 SAM 或子序列自动机，右侧还可用 AC、KMP DFA。两边需同一稠密字母表，乘积表使用 O(VW) 空间 |
+| 常用短名 | `cp::AC<>`、`cp::PAM<>`、`cp::Subseq<>`、`cp::SA::with_rmq(s)`、`cp::RH`、`cp::DRH` |
+
+对照阅读 [SAM 与 AC 的乘积图](https://darrenhp.github.io/cp_string/#dp/51) 与 [不同公共子序列计数](https://darrenhp.github.io/cp_string/#dp/64)。左侧的转移必须严格前进，右侧可有环。仅统计满足条件的路径时，用 init 指定允许停止的状态，merge 根据题意过滤转移。
+
 ## VS Code
 
-安装 Compro Snippet from File，在工作区 settings.json 中填写本机绝对路径并重载窗口。
+安装 Compro Snippet from File，在工作区 settings.json 中填写本机绝对路径并重载窗口。使用批量导出结果时，将路径末尾的 snippets 改为 bundles。
 
 ```json
 {
@@ -92,7 +122,7 @@ CXX=g++ sh tests/check.sh
 CXX=g++ sh tests/check.sh --standalone
 ```
 
-用浏览器访问 http://localhost:8000/ 。测试需要 Node.js 和 GCC，包括独立头文件语法检查、小串随机对拍、SAM 组件测试和网站调用示例。页面直接加载 snippets 下的源文件，无需构建。topics.js 以追加顺序分配链接编号，新增专题请追加至末尾，在 dp.js 提供同名讲解，并在 app.js 的 groups 登记编号。发布时将通过测试的版本推送至 gh-pages 分支根目录。
+用浏览器访问 http://localhost:8000/ 。测试需要 Node.js 和 GCC，包括独立头文件语法检查、小串随机对拍、SAM 组件测试和网站调用示例。页面直接加载 snippets 和 modules 下的源文件，无需前端构建。topics.js 以追加顺序分配链接编号，新增专题请追加至末尾，在 dp.js 提供同名讲解，并在 app.js 的 groups 登记编号。发布时将通过测试的版本推送至 gh-pages 分支根目录。
 
 ### 模板设计与验证范围
 

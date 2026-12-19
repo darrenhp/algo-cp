@@ -13,44 +13,39 @@ const extraHeaders = {
   online_ac: "aho_corasick",
 };
 function dependency(t) {
+  if (t.id === 64) return "product_dp";
   return t.title === "SAM 与 AC 的乘积图"
     ? "aho_corasick"
     : extraHeaders[t.file];
 }
-function program(t, load, usage = false) {
-  const deps = [dependency(t), t.file].filter(Boolean);
-  const includes = [
-    "algorithm",
-    "cassert",
-    "cmath",
-    "functional",
-    "numeric",
-    "string",
-    "unordered_map",
-    "unordered_set",
-    "vector",
-  ];
-  return Promise.all(deps.map(load)).then((headers) =>
-    [
-      ...includes.map((h) => "#include <" + h + ">"),
-      ...headers.map((h) => h.replace(/^#pragma once\s*/m, "")),
-      "int main() {",
-      ...(usage ? examples[t.file] : dpExamples[t.title])
-        .split("\n")
-        .map((line) => "    " + line),
-      "}",
-      "",
-    ].join("\n"),
-  );
+// 代码面板仍展示兼容版头文件，独立程序只打包本例所用的组件。
+function exampleParts(t, usage = false) {
+  if (t.file !== "sam") return [dependency(t), t.file].filter(Boolean);
+  if (usage) return ["link_tree", "substring_order"];
+  if (t.id === 51) return ["sam_core", "aho_corasick", "product_dp"];
+  if (t.id === 47) return ["substring_order"];
+  if (t.id === 29) return ["sam_lcs"];
+  return ["sam_core", "link_tree"];
+}
+async function program(t, load, usage = false) {
+  const deps = exampleParts(t, usage);
+  const headers = await bundle(deps, load);
+  const includes = ["algorithm", "cassert", "cmath", "functional", "numeric",
+    "string", "unordered_map", "unordered_set", "vector"];
+  return [
+    ...includes.filter(h => !headers.includes("#include <" + h + ">")).map(h => "#include <" + h + ">"),
+    headers,
+    "int main() {",
+    ...(usage ? examples[t.file] : dpExamples[t.title]).split("\n").map(line => "    " + line),
+    "}", "",
+  ].join("\n");
 }
 
-// 展开评测程序引用的本库头文件，保留标准库 include 和完整输入输出。
+// 评测程序若通过专门索引使用 SAM，按该索引的实际依赖展开。
 async function standaloneSolution(driver, load) {
   const include = /^#include "([a-z_0-9]+)\.hpp"$/gm;
-  const headers = new Map();
-  for (const [, name] of driver.matchAll(include)) {
-    if (!headers.has(name))
-      headers.set(name, (await load(name)).replace(/^#pragma once\s*/m, ""));
-  }
-  return driver.replace(include, (_, name) => headers.get(name));
+  const names = [...driver.matchAll(include)].map(m => m[1]);
+  const deps = names.some(x => x === "range_successor" || x === "document_index")
+    ? names.filter(x => x !== "sam") : names;
+  return await bundle(deps, load) + driver.replace(include, "").trimStart();
 }

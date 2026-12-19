@@ -3,7 +3,14 @@ set -eu
 cd "$(dirname "$0")/.."
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-for h in snippets/*.hpp; do
+node tools/bundle.js --check
+node tools/bundle.js --compact --dir "$tmp/bundles"
+# 多次插入有共同依赖的生成文件，验证 include guard 和模板组合。
+for h in "$tmp"/bundles/*.hpp; do
+  echo "#include \"$h\""
+done > "$tmp/all.cpp"
+"${CXX:-g++}" -std=c++17 -fsyntax-only "$tmp/all.cpp"
+for h in snippets/*.hpp modules/*.hpp; do
   echo "#include \"$h\"" | "${CXX:-g++}" -std=c++17 -x c++ -fsyntax-only -
 done
 for source in tests/*.cpp; do

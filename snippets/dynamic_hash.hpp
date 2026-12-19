@@ -68,4 +68,5 @@ struct DynamicHash {
   }
 };
 
+using DRH = DynamicHash;
 } // namespace cp

@@ -105,7 +105,7 @@ const groups = [
   ["前缀、匹配与周期", [6, 7, 15, 48, 16, 52, 20, 30, 36, 39]],
   ["哈希与位运算", [8, 26, 56, 27, 35]],
   ["字典树与 AC 自动机", [9, 49, 18, 24, 55, 28, 58, 59, 34, 38, 50, 53]],
-  ["序列与编辑距离", [10, 11, 43]],
+  ["序列与编辑距离", [10, 64, 11, 43]],
   ["回文与划分", [14, 19, 23, 33, 60, 61]],
   ["后缀数组与后缀树", [21, 54, 31, 37, 41, 45]],
   ["后缀自动机", [22, 47, 25, 29, 32, 57, 62, 63, 40, 51]],
@@ -156,6 +156,7 @@ function render() {
           t.problems.some(k => solutionTopics[k] === t.id) ? "题解 完整程序" : "",
           t.alias,
           t.file,
+          coreGuide[t.file]?.flat().join(" "),
           t.summary,
           dpTypes[t.id],
           t.id === 48 ? "board 树" : "",
@@ -204,7 +205,7 @@ function render() {
   $("#info").innerHTML = practice
     ? '按题目实际评分分档，勾选记录保存在当前浏览器。<button class="route-link" data-road>2100 → 3000 训练路线 ↗</button>　<button class="route-link" data-solutions>查看完整题解</button>'
     : code
-      ? 'C++17 · <a href="https://github.com/darrenhp/cp_string/tree/main/snippets">snippets/ ↗</a>　<button class="route-link" data-config>配置 Compro Snippet</button>'
+      ? 'C++17 · <a href="https://github.com/darrenhp/cp_string/tree/main/snippets">snippets/ ↗</a>　<button class="route-link" data-builder="sam_core">组合模板</button>　<button class="route-link" data-config>配置 Compro Snippet</button>'
       : page === "dp"
         ? '<details class="guide" open><summary>先确定依赖方向，再选转移顺序</summary><p>沿树边聚合子树信息，用子节点在前的顺序。继承祖先信息时反过来。SAM 字符边严格增加长度，可以逆拓扑计算；AC 和 KMP 的补全转移会成环，需要再加已读长度这一维。</p><p>计数从空方案 1 开始，不可达为 0。求最大值时不可达设为 −∞，最小值则用 +∞。先判断可达再加代价。下方难度沿用所属专题的学习分档。</p></details>'
         : "";
@@ -246,7 +247,7 @@ $("#rating").onchange = (e) => {
 const cache = {};
 function source(file) {
   if (!cache[file])
-    cache[file] = fetch("snippets/" + file + ".hpp?v=11")
+    cache[file] = fetch(partPath(file) + "?v=12")
       .then((r) => {
         if (!r.ok) throw Error();
         return r.text();
@@ -354,7 +355,7 @@ function detail(t, mode) {
   const siblings = groups.find(([, keys]) => keys.includes(id));
   const intro = `<section id="principle"><h3>思路与推导</h3><p>${esc(t.idea)}</p>${id === 54 ? saisGuide() : id === 21 ? '<p><a href="#map/54">继续阅读 SA-IS 线性构造与分步演示 →</a></p>' : ""}<h3>适用条件与边界</h3><p>${esc(t.note)}</p></section>`;
   const dp = `<section id="method"><h3>如何做 DP · ${dpTypes[id]}</h3><p class="callout">${esc(lesson.question)}</p><h4>01　状态与初始化</h4><p>${esc(lesson.state)}</p><h4>02　转移</h4><div class="formula">${esc(lesson.transition)}</div>${file === "border_tree" ? borderTrace(0) : id === 63 ? chainTrace() : ""}<h4>03　顺序、答案与复杂度</h4><p class="dpCost">本例时间　${esc(dpCosts[id])}</p><p>${esc(lesson.order)}</p><h4>04　手算与易错点</h4><p>${esc(lesson.example)}</p></section>`;
-  const tools = `<button class="primary" data-run="${id}">${icon("copy", 16)} 复制可运行示例</button><button class="pill" data-copy="${file}">复制头文件</button><a class="pill" id="download" href="snippets/${file}.hpp" download>下载</a>`;
+  const tools = `<button class="primary" data-run="${id}">${icon("copy", 16)} 复制可运行示例</button><button class="pill" data-builder="topic">组合模板</button><button class="pill" data-copy="${file}">复制头文件</button><a class="pill" id="download" href="snippets/${file}.hpp" download>下载</a>`;
   const side = `<section class="codePanel"><div class="codeNav"><button data-tab="demo">DP 示例</button><button data-tab="usage">基础用法</button><button data-tab="source" data-file="${file}">${file}.hpp</button>${extra ? `<button data-tab="dep" data-file="${extra}">${extra}.hpp</button>` : ""}</div>
  <pre id="demo">${highlightCpp(demo)}</pre><pre id="usage">${highlightCpp(examples[file])}</pre><pre id="source">加载中…</pre>${extra ? '<pre id="dep">加载中…</pre>' : ""}<div class="options">${tools}</div>
  <small>${extra ? `DP 示例依赖 ${file}.hpp 和 ${extra}.hpp，可分别切换查看。 ` : ""}可运行示例含全部依赖，使用 GNU C++17。断言通过时无输出。</small></section>`;
@@ -389,7 +390,7 @@ function setTab(tab, jump) {
   ).dataset.file;
   panel.querySelector("[data-run]").dataset.usage = tab === "usage" ? "1" : "0";
   panel.querySelector("[data-copy]").dataset.copy = name;
-  $("#download").href = "snippets/" + name + ".hpp";
+  $("#download").href = partPath(name);
   panel.scrollTop = 0;
   document
     .querySelectorAll(".codeNav button")
@@ -463,6 +464,11 @@ document.addEventListener("click", async (e) => {
     return;
   }
   const d = b.dataset;
+  if (d.builder) {
+    const parts = d.builder === "topic" ? exampleParts(current, $(".codePanel [data-run]").dataset.usage === "1") : [d.builder];
+    openBuilder(parts);
+    return;
+  }
   if (d.sais || d.wordChoice) {
     const box = b.closest(".saisTrace");
     const word = d.wordChoice || box.dataset.word;
@@ -513,17 +519,18 @@ document.addEventListener("click", async (e) => {
     if (d.done) b.textContent = set.has(key) ? "✓ 已掌握" : "标记为已掌握";
     else if (dialog.open || current) b.parentElement.outerHTML = problem(key);
   }
-  if (d.copy || d.run || d.solution) {
+  if (d.copy || d.run || d.solution || d.bundleCopy) {
     let code = "";
     try {
-      if (d.solution) {
-        const response = await fetch("verify/" + d.solution + ".cpp?v=11");
+      if (d.bundleCopy) code = $("#bundlePreview").textContent;
+      else if (d.solution) {
+        const response = await fetch("verify/" + d.solution + ".cpp?v=12");
         if (!response.ok) throw Error("读取评测程序失败");
         code = await standaloneSolution(await response.text(), source);
       } else if (d.run) code = await program(topics[d.run], source, d.usage === "1");
       else code = await source(d.copy);
       await navigator.clipboard.writeText(code);
-      $("#notice").textContent = d.solution ? "已复制完整程序（含输入输出）" : d.run
+      $("#notice").textContent = d.bundleCopy ? "已复制组合模板" : d.solution ? "已复制完整程序（含输入输出）" : d.run
         ? "已复制可运行示例"
         : "已复制 " + d.copy + ".hpp";
     } catch {
@@ -579,7 +586,7 @@ document.addEventListener("click", async (e) => {
       `<h2>Compro Snippet from File</h2><p>克隆仓库，将下方目录改成本机 snippets 的绝对路径，写入工作区 settings.json 后重载窗口。用命令面板的 Insert snippet 选择文件。</p><pre>{
   "compro-snippet-from-file.snippetDirectory": "/path/to/cp_string/snippets",
   "compro-snippet-from-file.snippetExtensions": ["hpp"]
-}</pre><p>默认使用 C++17、0 下标和左闭右开区间。稠密字母表默认为小写英文字母。示例若标注两个头文件，请同时插入。</p>`,
+}</pre><p>默认使用 C++17、0 下标和左闭右开区间。稠密字母表默认为小写英文字母。示例若标注两个头文件，请同时插入。也可以点击「组合模板」自动展开依赖。</p><p>按需生成适合直接插入的独立文件目录，可在仓库根目录运行以下命令，再把上面的路径指向新目录。</p><pre>node tools/bundle.js --dir ./bundles --compact</pre>`,
     );
 });
 route();

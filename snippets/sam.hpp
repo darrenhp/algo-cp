@@ -1,90 +1,29 @@
 #ifndef CP_STRING_SAM_HPP
 #define CP_STRING_SAM_HPP 1
-
-// ============================================================================
-//  cp —— AtCoder Library 风格的可组合 (广义) 后缀自动机工具箱   (C++17)
-//
-//  suffix_automaton 负责广义构建、匹配与按长度拓扑排序。
-//  根为 0，link(0) = -1，无转移也返回 -1。next 接受字符编号，go 接受字符。
-//  每次 insert 从根开始。保存所有返回的前缀编号，再按需构建静态组件。
-//
-//  字符边 DAG：dag_dp 逆拓扑合并，substring_order 查询第 k 小子串。
-//  后缀链接树：link_tree 提供重链剖分、LCA、子串定位与双向树 DP。
-//  binary_lifting 可替代重链剖分做定位。merge_segtree 用于合并结束位置集合。
-//  在线维护使用第三个模板参数 Hook，监听创建、克隆及父边变化。
-//
-//  cp::suffix_automaton<> sam;
-//  auto ids = sam.insert(s);
-//  cp::link_tree tree(sam);
-//  std::vector<int> cnt(sam.size());
-//  for (int v : ids) ++cnt[v];
-//  tree.fold_up(cnt, std::plus<int>());
-//  int v = tree.locate(sam, ids[r-1], r-l);  // 非空子串 [l,r)
-//  // cnt[v] 即该子串的出现次数。
-
+// 由 modules/ 生成。修改组件后运行 node tools/bundle.js --write-sam。
 #include <algorithm>
 #include <array>
 #include <cassert>
 #include <cstddef>
-#include <functional>
 #include <map>
 #include <string>
 #include <string_view>
 #include <type_traits>
-#include <tuple>
 #include <utility>
 #include <vector>
+#include <tuple>
+
+#ifndef CP_STRING_SAM_CORE_HPP
+#define CP_STRING_SAM_CORE_HPP
 
 namespace cp {
 
-// ============================================================================
-//  0. Hook —— SAM 结构变化时的在线通知
-//
-//  一个 Hook 需要提供三个成员函数 (全部可以是空函数):
-//    new_node(v)           节点 v 被创建 (普通节点或 clone，v
-//    总是递增的下一个编号) clone_node(c, q)      c 是 q 的克隆 (紧接在
-//    new_node(c) 之后，此时 q 的 link 还没改) set_link(v, old, nw)  v 的 link
-//    从 old 变为 nw；old == -1 表示 v 刚创建、首次设置
-//  一次 clone 产生的事件顺序是:
-//    new_node(c) -> clone_node(c,q) -> set_link(c,-1,f) -> set_link(q,f,c)   (f
-//    = 原 link[q])
-//  普通节点 cur: new_node(cur) ... 稍后 set_link(cur,-1,p)
-//  这足够用一个 LCT 在线维护整棵链接树 (见 sam_lct_hook.hpp)。
-// ============================================================================
 struct sam_no_hook {
   void new_node(int) {}
   void clone_node(int, int) {}
   void set_link(int, int, int) {}
 };
 
-// 每个节点一个 T，clone 时整体复制 (经典的 "first_pos" 之类就是这种数据)
-template <class T> struct sam_node_array {
-  std::vector<T> a;
-  void new_node(int) { a.emplace_back(); }
-  void clone_node(int c, int q) { a[c] = a[q]; }
-  void set_link(int, int, int) {}
-  T &operator[](int v) { return a[v]; }
-  const T &operator[](int v) const { return a[v]; }
-};
-
-// 把多个 Hook 串起来，事件依次转发。用 hook.get<I>() 取第 I 个。
-template <class... Hs> struct sam_hooks {
-  std::tuple<Hs...> hs;
-  void new_node(int v) {
-    std::apply([&](auto &...h) { (h.new_node(v), ...); }, hs);
-  }
-  void clone_node(int c, int q) {
-    std::apply([&](auto &...h) { (h.clone_node(c, q), ...); }, hs);
-  }
-  void set_link(int v, int o, int n) {
-    std::apply([&](auto &...h) { (h.set_link(v, o, n), ...); }, hs);
-  }
-  template <std::size_t I> auto &get() { return std::get<I>(hs); }
-};
-
-// ============================================================================
-//  1. suffix_automaton —— (广义) 后缀自动机核心
-// ============================================================================
 template <int SIGMA = 26, int OFFSET = 'a', class Hook = sam_no_hook> struct suffix_automaton {
 public:
   static constexpr int sigma = SIGMA;
@@ -92,6 +31,12 @@ public:
   Hook hook; // 在线事件钩子，默认什么都不做
 
   suffix_automaton() { clear(); }
+  explicit suffix_automaton(std::string_view s) { build(s); }
+  void build(std::string_view s) {
+    clear(); reserve(s.size());
+    int p = 0;
+    for (char ch : s) p = extend(p, code(ch));
+  }
   explicit suffix_automaton(int total_len) {
     clear();
     reserve(total_len);
@@ -103,11 +48,14 @@ public:
     new_node(0); // 根 = 0, link = -1
   }
   void reserve(int total_len) {
+    assert(total_len >= 0);
     std::size_t m = 2 * (std::size_t)total_len + 2;
     nxt_.reserve(m); len_.reserve(m); link_.reserve(m);
   }
 
   // ---- 只读访问 -----------------------------------------------------------
+  int states() const { return size(); }
+  int step_code(int v, int c) const { return next(v, c); }
   int size() const { return (int)len_.size(); }
   int len(int v) const { return len_[v]; }
   int link(int v) const { return link_[v]; }
@@ -128,14 +76,15 @@ public:
       for (int c = 0; c < SIGMA; ++c) if (nxt_[v][c] != -1 && !visit(c, nxt_[v][c])) break;
     }
   }
+  template <class Visit> void for_each_edge(int v, Visit visit) const {
+    visit_edges(v, [&](int c, int u) { visit(c, u); return true; });
+  }
   const std::vector<int> &lens() const { return len_; }
   const std::vector<int> &links() const { return link_; }
   static int code(char ch) { return static_cast<unsigned char>(ch) - OFFSET; }
 
   // ---- 构造 ---------------------------------------------------------------
-  // 在节点 p (某个字符串当前前缀的节点，新串用 0) 后追加字符
-  // c，返回新前缀所在节点。 广义 SAM 的 trie 式插入: 转移已存在时不会新建
-  // cur，可能直接返回已有节点或 clone。
+  // 在前缀状态 p 后追加编号 c，新串从根 0 开始。已有转移时可复用或拆点。
   int extend(int p, int c) {
     if (next(p, c) != -1) return split_(p, c);
     int cur = new_node(len_[p] + 1);
@@ -173,6 +122,21 @@ public:
     for (int v = n - 1; v >= 0; v--) ord[--cnt[len_[v]]] = v;
     return ord;
   }
+  // 长度降序，包含根。重复使用顺序时可直接缓存 order()。
+  template <class Visit> void for_each_desc(Visit visit) const {
+    auto ord = order();
+    for (int i = size() - 1; i >= 0; --i) visit(ord[i]);
+  }
+  template <class T, class Op> void fold_up(std::vector<T> &f, Op op) const {
+    assert((int)f.size() == size());
+    for_each_desc([&](int v) {
+      if (v) f[link(v)] = op(f[link(v)], f[v]);
+    });
+  }
+  template <class T, class Op> void fold_down(std::vector<T> &f, Op op) const {
+    assert((int)f.size() == size());
+    for (int v : order()) if (v) f[v] = op(f[link(v)], f[v]);
+  }
   long long distinct() const {
     long long ans = 0;
     for (int v = 1; v < size(); ++v) ans += len(v) - len(link(v));
@@ -182,8 +146,7 @@ public:
   std::vector<int> counts(const std::vector<int> &ids) const {
     std::vector<int> f(size());
     for (int v : ids) ++f[v];
-    auto ord = order();
-    for (int i = size() - 1; i; --i) f[link(ord[i])] += f[ord[i]];
+    fold_up(f, [](int x, int y) { return x + y; });
     return f;
   }
   // 状态和匹配长度必须一起保存，长度可能小于 len(v)。
@@ -214,14 +177,9 @@ public:
   // combine(v,c,u,f[v],f[u]) 原地更新 f[v]，c 是从 0 开始的字符编号。
   template <class T, class Combine> void dag_dp(std::vector<T> &f, Combine combine) const {
     assert((int)f.size() == size());
-    auto ord = order();
-    for (auto it = ord.rbegin(); it != ord.rend(); ++it) {
-      int v = *it;
-      visit_edges(v, [&](int c, int u) {
-        combine(v, c, u, f[v], f[u]);
-        return true;
-      });
-    }
+    for_each_desc([&](int v) {
+      for_each_edge(v, [&](int c, int u) { combine(v, c, u, f[v], f[u]); });
+    });
   }
 
 private:
@@ -256,10 +214,53 @@ private:
 };
 
 using sparse_suffix_automaton = suffix_automaton<0, 0>;
+template <int Sigma = 26, int Base = 'a', class Hook = sam_no_hook>
+using SuffixAutomaton = suffix_automaton<Sigma, Base, Hook>;
+template <int Sigma = 26, int Base = 'a', class Hook = sam_no_hook>
+using SAM = suffix_automaton<Sigma, Base, Hook>;
 
-// ============================================================================
-//  2. link_tree —— 链接树 (后缀树的反向树) 上的一切 "静态" 功能
-//
+} // namespace cp
+#endif // CP_STRING_SAM_CORE_HPP
+
+#ifndef CP_STRING_SAM_HOOKS_HPP
+#define CP_STRING_SAM_HOOKS_HPP
+
+namespace cp {
+
+// 每次拆点依次触发 new_node、clone_node 和两次 set_link。
+// 每个节点一个 T，clone 时整体复制 (经典的 "first_pos" 之类就是这种数据)
+template <class T> struct sam_node_array {
+  std::vector<T> a;
+  void new_node(int) { a.emplace_back(); }
+  void clone_node(int c, int q) { a[c] = a[q]; }
+  void set_link(int, int, int) {}
+  T &operator[](int v) { return a[v]; }
+  const T &operator[](int v) const { return a[v]; }
+};
+
+// 把多个 Hook 串起来，事件依次转发。用 hook.get<I>() 取第 I 个。
+template <class... Hs> struct sam_hooks {
+  std::tuple<Hs...> hs;
+  void new_node(int v) {
+    std::apply([&](auto &...h) { (h.new_node(v), ...); }, hs);
+  }
+  void clone_node(int c, int q) {
+    std::apply([&](auto &...h) { (h.clone_node(c, q), ...); }, hs);
+  }
+  void set_link(int v, int o, int n) {
+    std::apply([&](auto &...h) { (h.set_link(v, o, n), ...); }, hs);
+  }
+  template <std::size_t I> auto &get() { return std::get<I>(hs); }
+};
+
+} // namespace cp
+#endif // CP_STRING_SAM_HOOKS_HPP
+
+#ifndef CP_STRING_LINK_TREE_HPP
+#define CP_STRING_LINK_TREE_HPP
+
+namespace cp {
+
 //  只依赖 (parent 数组, 父在前的拓扑序)，因此对 PAM / AC 自动机的 fail
 //  树同样适用。 全程无递归 (链接树深度可达 n，递归 dfs 会爆栈)。
 //
@@ -273,7 +274,28 @@ public:
   std::vector<int> par, topo; // 父亲（根为 -1）、拓扑序（父在前）
   std::vector<int> dep, sz, tin, vtx, heavy, top;
 
-  link_tree() {}
+  link_tree() = default;
+  template <class AC> static link_tree from_ac(const AC &a) {
+    assert((int)a.order.size() == a.size());
+    std::vector<int> p(a.size(), -1);
+    for (int v = 1; v < a.size(); ++v) p[v] = a.t[v].fail;
+    return {std::move(p), a.order};
+  }
+  template <class PAM> static link_tree from_pam(const PAM &a) {
+    std::vector<int> p(a.size(), -1);
+    for (int v = 2; v < a.size(); ++v) p[v] = a.t[v].link;
+    return from_parent(std::move(p));
+  }
+  template <class Border> static link_tree from_border(const Border &a) {
+    auto p = a.parent; p[0] = -1;
+    return from_parent(std::move(p));
+  }
+  // 仅当父编号先于子编号时使用。森林中所有根的父亲均为 -1。
+  static link_tree from_parent(std::vector<int> p) {
+    std::vector<int> ord(p.size());
+    for (int v = 0; v < (int)p.size(); ++v) { assert(-1 <= p[v] && p[v] < v); ord[v] = v; }
+    return {std::move(p), std::move(ord)};
+  }
   template <class SAM> explicit link_tree(const SAM &sam) : link_tree(sam.links(), sam.order()) {}
   link_tree(std::vector<int> parent, std::vector<int> topological)
       : par(std::move(parent)), topo(std::move(topological)) {
@@ -314,18 +336,29 @@ public:
   int size() const { return (int)par.size(); }
   int tout(int v) const { return tin[v] + sz[v]; } // 子树区间 [tin, tout)
 
+  std::pair<int, int> subtree(int v) const { return {tin[v], tout(v)}; }
+  int jump(int v, int k) const {
+    assert(k >= 0);
+    if (k > dep[v]) return -1;
+    while (k > dep[v] - dep[top[v]]) {
+      k -= dep[v] - dep[top[v]] + 1;
+      v = par[top[v]];
+    }
+    return vtx[tin[v] - k];
+  }
   bool is_ancestor(int u, int v) const { // u 是 v 的祖先 (含自身)
     return tin[u] <= tin[v] && tin[v] < tin[u] + sz[u];
   }
-  int lca(int u, int v) const { // 要求同一棵树
+  int lca(int u, int v) const { // 不同树返回 -1
     while (top[u] != top[v]) {
       if (dep[top[u]] > dep[top[v]]) u = par[top[u]];
       else v = par[top[v]];
+      if (u < 0 || v < 0) return -1;
     }
     return dep[u] < dep[v] ? u : v;
   }
 
-  // 顶点路径 u..v 分解成若干 tin 半开区间 f(l, r)。区间顺序不保证
+  // 同一棵树内的顶点路径 u..v 分解成若干 tin 半开区间 f(l, r)。区间顺序不保证
   // (适用于可交换运算)。
   template <class F> void for_each_path(int u, int v, F f) const {
     while (top[u] != top[v]) {
@@ -372,6 +405,7 @@ public:
   //   出现次数:  fold_up(cnt, plus);     endpos 合并: fold_up(rt, [&](int x,int
   //   y){return seg.merge(x,y);})
   template <class T, class F> void fold_up(std::vector<T> &a, F op) const {
+    assert((int)a.size() == size());
     for (int i = size() - 1; i >= 0; i--) {
       int v = topo[i], p = par[v];
       if (p >= 0) a[p] = op(a[p], a[v]);
@@ -380,16 +414,23 @@ public:
   // 自顶向下: 按 "父在前" 依次执行  a[v] = op(a[par], a[v])   (根到 v
   // 路径上的前缀累积)
   template <class T, class F> void fold_down(std::vector<T> &a, F op) const {
+    assert((int)a.size() == size());
     for (int v : topo) {
       int p = par[v];
       if (p >= 0) a[v] = op(a[p], a[v]);
     }
   }
 };
+using LinkTree = link_tree;
 
-// ============================================================================
-//  3. binary_lifting —— 倍增版本 (想用 O(n log n) 内存换更小常数 / 更好写时用)
-// ============================================================================
+} // namespace cp
+#endif // CP_STRING_LINK_TREE_HPP
+
+#ifndef CP_STRING_BINARY_LIFTING_HPP
+#define CP_STRING_BINARY_LIFTING_HPP
+
+namespace cp {
+
 struct binary_lifting {
 public:
   binary_lifting() : LOG(0) {}
@@ -429,11 +470,16 @@ private:
   int LOG;
   std::vector<std::vector<int>> up;
 };
+using BinaryLifting = binary_lifting;
 
-// ============================================================================
-//  4. merge_segtree —— 可合并动态线段树 (用来存 endpos 集合)    ACL 风格: <S,
-//  op, e, combine_leaf = op>
-//
+} // namespace cp
+#endif // CP_STRING_BINARY_LIFTING_HPP
+
+#ifndef CP_STRING_MERGE_SEGTREE_HPP
+#define CP_STRING_MERGE_SEGTREE_HPP
+
+namespace cp {
+
 //  * 位置范围 [0, n)；根用 int 表示，0 = 空树 (全是 e())。
 //  * 每个 "根" 就是一个独立的集合，初始为 0。set/add 会修改 root。
 //  * merge(x, y)            : 【持久化】合并，x、y 之后仍可用 (新建节点，O(n
@@ -574,6 +620,16 @@ private:
 inline int count_sum(int x, int y) { return x + y; }
 inline int count_zero() { return 0; }
 using endpos_tree = merge_segtree<int, count_sum, count_zero>;
+template <class S, S (*op)(S, S), S (*e)(), S (*leaf)(S, S) = op>
+using MergeSegTree = merge_segtree<S, op, e, leaf>;
+
+} // namespace cp
+#endif // CP_STRING_MERGE_SEGTREE_HPP
+
+#ifndef CP_STRING_SUBSTRING_ORDER_HPP
+#define CP_STRING_SUBSTRING_ORDER_HPP
+
+namespace cp {
 
 // 静态字典序索引。引用的 SAM 必须保持存活且不再修改。
 // 默认按不同子串计数；传入所有前缀编号时按出现次数计数。
@@ -621,6 +677,73 @@ private:
     sam.dag_dp(ways, [](int, int, int, long long &x, long long y) { x += y; });
   }
 };
-} // namespace cp
 
+} // namespace cp
+#endif // CP_STRING_SUBSTRING_ORDER_HPP
+
+#ifndef CP_STRING_SAM_LCS_HPP
+#define CP_STRING_SAM_LCS_HPP
+
+namespace cp {
+// 选最短串建 SAM。每个串各做一次匹配与逆序传播，总时间 O(总长度)，固定字母表。
+template <int Sigma = 26, int Base = 'a'>
+std::string longest_common_substring(const std::vector<std::string> &words) {
+  if (words.empty()) return {};
+  auto it = std::min_element(words.begin(), words.end(),
+    [](const auto &a, const auto &b) { return a.size() < b.size(); });
+  if (it->empty()) return {};
+  if (words.size() == 1) return *it;
+  SAM<Sigma, Base> sam((int)it->size());
+  auto ids = sam.insert(*it), ord = sam.order(), best = sam.lens();
+  std::vector<int> cur(sam.size());
+  for (auto j = words.begin(); j != words.end(); ++j) if (j != it) {
+    std::fill(cur.begin(), cur.end(), 0);
+    sam.scan(*j, [&](int v, int len) { cur[v] = std::max(cur[v], len); });
+    for (int i = sam.size() - 1; i; --i) {
+      int v = ord[i], p = sam.link(v);
+      cur[p] = std::max(cur[p], std::min(cur[v], sam.len(p)));
+      best[v] = std::min(best[v], cur[v]);
+    }
+  }
+  // 前缀终点向父亲传播一个代表结束位置，克隆节点也会得到位置。
+  std::vector<int> end(sam.size(), -1);
+  for (int i = 0; i < (int)ids.size(); ++i) end[ids[i]] = i;
+  int ans = 0;
+  for (int i = sam.size() - 1; i; --i) {
+    int v = ord[i], p = sam.link(v);
+    end[p] = end[v];
+    if (best[v] > best[ans]) ans = v;
+  }
+  return it->substr(end[ans] + 1 - best[ans], best[ans]);
+}
+} // namespace cp
+#endif
+
+#ifndef CP_STRING_PRODUCT_DP_HPP
+#define CP_STRING_PRODUCT_DP_HPP
+
+namespace cp {
+// 左自动机必须是 DAG，右自动机允许有环。两侧使用相同的零起字符编号。
+// init(v,q) 为停在 (v,q) 的初值，merge(v,q,c,u,p,cur,next) 从 (u,p) 转移。
+template <class DAG, class DFA, class Init, class Merge>
+auto product_dp(const DAG &a, const DFA &b, Init init, Merge merge) {
+  static_assert(DAG::sigma == DFA::sigma && DAG::offset == DFA::offset && DAG::sigma > 0,
+                "product_dp requires matching dense alphabets");
+  using T = std::decay_t<decltype(init(0, 0))>;
+  using Row = std::vector<T>;
+  std::vector<Row> f(a.states());
+  for (int v = 0; v < a.states(); ++v) {
+    f[v].reserve(b.states());
+    for (int q = 0; q < b.states(); ++q) f[v].push_back(init(v, q));
+  }
+  a.dag_dp(f, [&](int v, int c, int u, Row &cur, const Row &next) {
+    for (int q = 0; q < b.states(); ++q) {
+      int p = b.step_code(q, c);
+      if (0 <= p && p < b.states()) merge(v, q, c, u, p, cur[q], next[p]);
+    }
+  });
+  return f;
+}
+} // namespace cp
+#endif
 #endif // CP_STRING_SAM_HPP

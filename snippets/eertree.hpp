@@ -52,6 +52,10 @@ template <int Sigma = 26, int Base = 'a', class Symbol = char> struct Eertree {
     ++t[last].hits;
     return last;
   }
+  // 每个等差组访问最长回文的节点，沿 series 链从长到短。
+  template <class Visit> void for_each_series(int v, Visit visit) const {
+    for (; v > 1; v = t[v].series) visit(v);
+  }
   // 按创建顺序沿后缀链接传播。空串根 1 接收汇总，虚根 0 不参与。
   template <class T, class Op> void fold_up(std::vector<T> &f, Op op) const {
     assert(f.size() == t.size());
@@ -109,4 +113,5 @@ template <int Sigma = 26, int Base = 'a', class Symbol = char> struct Eertree {
   }
 };
 
+template <int Sigma = 26, int Base = 'a', class Symbol = char> using PAM = Eertree<Sigma, Base, Symbol>;
 } // namespace cp

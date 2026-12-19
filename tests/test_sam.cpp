@@ -24,7 +24,7 @@ string rnd_str(int len, int sigma) {
 int seg_op(int a, int b) { return a + b; }
 int seg_e() { return 0; }
 using Seg = merge_segtree<int, seg_op, seg_e>;
-using SAM = suffix_automaton<3, 'a'>;
+using TestSAM = suffix_automaton<3, 'a'>;
 
 template <class A>
 int walk(const A& sam, const string& w) {
@@ -53,7 +53,7 @@ void test_core_and_tree() {
       ss.push_back(rnd_str(rnd(1, 16), sigma));
       total += ss.back().size();
     }
-    SAM sa;
+    TestSAM sa;
     vector<vector<int>> ids;
     for (auto& s : ss) ids.push_back(sa.insert(s));
     CHECK(sa.size() <= 2 * total + 1);
@@ -163,7 +163,7 @@ void test_match() {
   for (int it = 0; it < 3000; it++) {
     int sigma = rnd(1, 3);
     string s = rnd_str(rnd(1, 12), sigma), t = rnd_str(rnd(1, 14), sigma);
-    SAM sa;
+    TestSAM sa;
     sa.insert(s);
     auto mp = sa.match(t);
     for (int i = 0; i < (int)t.size(); i++) {
@@ -184,7 +184,7 @@ void test_segtree() {
     int sigma = rnd(1, 3);
     string s = rnd_str(rnd(1, 20), sigma);
     int n = s.size();
-    SAM sa;
+    TestSAM sa;
     auto ids = sa.insert(s);
     link_tree T(sa);
     Seg segP(n), segD(n);
@@ -305,13 +305,13 @@ void test_dag_dp() {
   for (int it = 0; it < 1500; it++) {
     int sigma = rnd(1, 3);
     string s = rnd_str(rnd(1, 14), sigma);
-    SAM sa;
+    TestSAM sa;
     sa.insert(s);
     auto ord = sa.order();
     vector<long long> g(sa.size(), 1);  // g[v] = 从 v 出发能走出的 (含空串) 串个数
     for (int i = (int)ord.size() - 1; i >= 0; i--) {
       int v = ord[i];
-      for (int c = 0; c < SAM::sigma; c++)
+      for (int c = 0; c < TestSAM::sigma; c++)
         if (sa.next(v, c) >= 0) g[v] += g[sa.next(v, c)];
     }
     set<string> subs;
@@ -326,7 +326,7 @@ void test_dag_dp() {
       int p = 0;
       string got;
       while (rem > 0) {
-        for (int c = 0; c < SAM::sigma; c++) {
+        for (int c = 0; c < TestSAM::sigma; c++) {
           int u = sa.next(p, c);
           if (u < 0) continue;
           if (rem <= g[u]) {

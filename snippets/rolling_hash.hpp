@@ -41,6 +41,7 @@ struct RollingHash {
     assert(0 <= l && l <= r && r < (int)pref.size());
     return (pref[r] + mod - mul(pref[l], pw[r - l])) % mod;
   }
+  int lcp(int i, int j) const { return lcp(i, *this, j); }
   int lcp(int i, const RollingHash &b, int j) const {
     assert(0 <= i && i <= size() && 0 <= j && j <= b.size());
     int l = 0, r = std::min((int)pref.size() - i, (int)b.pref.size() - j);
@@ -53,4 +54,5 @@ struct RollingHash {
   }
 };
 
+using RH = RollingHash;
 } // namespace cp

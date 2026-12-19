@@ -10,6 +10,12 @@ namespace cp {
 
 template <int Sigma = 26, int Base = 'a'> struct KmpDfa {
   std::vector<std::array<int, Sigma>> go;
+  int states() const { return size(); }
+  static constexpr int sigma = Sigma, offset = Base;
+  int step_code(int v, int c) const {
+    assert(0 <= c && c < Sigma);
+    return go[v][c];
+  }
   int size() const { return go.size(); }
   static int code(unsigned char ch) {
     int c = ch - Base;

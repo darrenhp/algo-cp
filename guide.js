@@ -12,6 +12,9 @@ const coreGuide = {
     ["整数序列怎样接入划分 DP？", "用 Eertree<K, 0, int> 处理 [0,K) 编号，push、min_parts、count_parts 和 partition_dp 共用这个字母表。每个节点分配 K 个转移槽，适合小字母表。"],
   ],
   sam: [
+    ["只需要 SAM 核心？", "cp::SAM<> sam(s) 直接建表，build(s) 清空后重建。需要保留前缀编号时用空构造再 insert(s)。fold_up、fold_down 直接沿后缀链接传播，for_each_desc 按长度降序访问，for_each_edge 枚举实际转移。"],
+    ["如何组合树和自动机？", "cp::LinkTree tree(sam) 提供 jump、subtree、lca 和重链路径分解，也能用 from_ac、from_pam、from_border 构造。cp::product_dp 左侧接受 SAM 或子序列自动机，右侧可用同字母表的 AC、KMP DFA、SAM 或子序列自动机。空间是两边状态数的乘积。"],
+    ["多串最长公共子串", "cp::longest_common_substring(words) 在最短串上建 SAM，返回任一最长公共子串。固定字母表时总时间与输入总长成正比。空集合或含空串时返回空串。"],
     ["固定数组还是稀疏转移？", "小写字母用 suffix_automaton<>，单步查询 O(1)。稀疏非负整数用 sparse_suffix_automaton，按有序 map 存边，单步 O(log(出度 + 2))。第 k 小整数序列用 kth_codes，选边时会顺序扫描出边。"],
     ["怎样避免保存整段匹配结果？", "scan(chunk, visit, state) 回调 visit(v, len)，返回的状态包含节点与实际匹配长度。两者都要传给下一块。整数流可逐个调用 advance(state, c)。"],
     ["计数走哪张图？", "出现次数用 counts(ids)，把每次 insert 返回的前缀编号拼起来，沿后缀链接向上累加。不同子串数直接用 distinct()。自定义字典序统计走 dag_dp，先算后继再更新当前点。"],
@@ -33,6 +36,7 @@ const coreGuide = {
     ["layers(text, f, zero, relax, wildcard)", "每层以 zero 清空下一行，再调用 relax(i,v,c,u,from,to)。回调要处理不可达状态。禁串计数跳过 u=m，最大命中数则累加 [u=m]。默认 ? 为通配符，传 −1 关闭。滚动数组占 O(m)，每个通配位置需要 O(mσ) 时间。"],
   ],
   subsequence_automaton: [
+    ["与另一台自动机同步转移", "cp::Subseq<> 是子序列自动机短名。size() 保留原序列长度，states() 包含初始状态。用 cp::product_dp 连接两台相同字母表的子序列自动机时，状态数为两侧 states() 的乘积。"],
     ["状态表示已消耗的字符数", "next(u,ch) 接收原字符，返回选中位置加一，失败返回 n+1。状态 n 合法。is_subsequence 支持字符串字面量，含末尾零字节的原始数据请显式传 string_view 和长度。"],
     ["dag_dp(f, merge)", "给 n+1 个有效状态赋初值，从后往前调用 merge(v,c,u,f[v],f[u])，c 为零起编号。每种字符只保留最早可选位置，因此按内容去重。建表时空均为 O(nσ)，若只求总数可用 counting_dp 的 distinct_subsequences。"],
   ],

@@ -7,6 +7,7 @@ const files = [
   "topics.js",
   "problems.js",
   "dp.js",
+  "bundler.js",
   "programs.js",
   "sais.js",
 ];
@@ -24,12 +25,13 @@ const {
   standaloneSolution,
   solutionTopics,
   chainStates,
+  partPath,
 } = Function(
   files.map((f) => readFileSync(f, "utf8")).join("\n") +
-    "\nreturn {examples,coreGuide,topics,problems,lessons,dpExamples,dpTypes,dpCosts,saisSteps,program,standaloneSolution,solutionTopics,chainStates}",
+    "\nreturn {examples,coreGuide,topics,problems,lessons,dpExamples,dpTypes,dpCosts,saisSteps,program,standaloneSolution,solutionTopics,chainStates,partPath}",
 )();
 for (const name of Object.keys(examples)) {
-  const header = readFileSync("snippets/" + name + ".hpp", "utf8");
+  const header = readFileSync(partPath(name), "utf8");
   assert.match(header, /^namespace cp \{/m, name);
 }
 for (const [s, length] of [["abc", 1], ["aaaaa", 5], ["ababa", 3], ["abracadabra", 3]]) {
@@ -82,9 +84,9 @@ if (process.argv[2]?.startsWith("--cf")) {
   const key = process.argv[2].slice(4).toUpperCase();
   assert(Object.hasOwn(solutionTopics, key));
   standaloneSolution(readFileSync("verify/cf" + key.toLowerCase() + ".cpp", "utf8"),
-    name => readFileSync("snippets/" + name + ".hpp", "utf8")).then(code => process.stdout.write(code));
+    name => readFileSync(partPath(name), "utf8")).then(code => process.stdout.write(code));
 } else if (process.argv[2]) {
-  const load = (file) => readFileSync("snippets/" + file + ".hpp", "utf8");
+  const load = (file) => readFileSync(partPath(file), "utf8");
   Promise.all(
     topics
       .concat(

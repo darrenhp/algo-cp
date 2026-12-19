@@ -66,6 +66,12 @@ public:
   }
 
   // 返回原序列长度
+  static constexpr int sigma = Sigma, offset = Offset;
+  int states() const { return _n + 1; } // 不含死状态
+  int step_code(int v, int c) const {
+    assert(0 <= v && v <= _n && 0 <= c && c < Sigma);
+    return _nxt[v][c];
+  }
   int size() const { return _n; }
 
   // f[0..n] 由调用者初始化。每种字符只走最早可用位置，跳过死状态。
@@ -88,4 +94,6 @@ private:
   std::vector<std::array<int, Sigma>> _nxt;
 };
 
+template <int Sigma = 26, int Base = 'a'> using SubsequenceAutomaton = subsequence_automaton<Sigma, Base>;
+template <int Sigma = 26, int Base = 'a'> using Subseq = subsequence_automaton<Sigma, Base>;
 } // namespace cp

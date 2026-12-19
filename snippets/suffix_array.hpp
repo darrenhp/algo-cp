@@ -13,6 +13,7 @@ struct SuffixArray {
   int n;
   std::vector<int> sa, rank, height;
   std::vector<std::vector<int>> st;
+  static SuffixArray with_rmq(std::string_view s) { return SuffixArray(s, true); }
   explicit SuffixArray(std::string_view s, bool rmq = false)
       : n(s.size()), sa(n), rank(n), height(n) {
     // 末尾追加唯一最小字符，将后缀排序转成循环移位排序
@@ -200,4 +201,5 @@ public:
   }
 };
 
+using SA = SuffixArray;
 } // namespace cp

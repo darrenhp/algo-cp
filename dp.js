@@ -65,6 +65,7 @@ SA-IS 诱导排序|建好 SA 后，如何在线性时间内求每个长度的不
 不相交翻转与方案恢复|等差链合并后怎样找回是哪个前缀转移过来的？|f[r] 为匹配原串前 r 位的最少翻转数，初值 f[0]=0。交错串只在偶数位置 2r 存入有效状态 (f[r],r)，奇数位置存无穷大。|在所有交错回文后缀中取最小二元组 (f[l],l)，付费候选为 f[l]+1。若 A[r−1]=B[r−1]，再用 f[r−1] 免费转移。|先在等差组中按二元组取最小，再统一比较免费转移，记录 prev[r]。从 n 沿前驱回溯，费用下降时才输出区间，最后反转区间列表。由于每次只接在已处理前缀之后，各段不会重叠。|目标 abxcd，当前 baxdc。先翻转 [0,2)，中间的 x 免费通过，再翻转 [3,5)。如果只求最少回文段数，就会把中间的 x 也收费。
 多文档区间最高词频|为什么线段树的叶子和内部节点需要两种不同的合并函数？|f[v,j] 是状态 v 代表的串在第 j 篇文档的出现次数。先给该文档每个前缀的终点加一。克隆点没有额外贡献，重复文档保留各自的编号。|按 len 降序把 f[v,j] 加给 f[link[v],j]。同一文档的叶子合并用加法，不同文档区间合并取次数最大者，平局取编号较小者。|每个状态保留持久化合并后的根。固定字母表下，文档总长 D 的建表时间和空间为 O(D log(m+1)+m)。扫描长度 n 的源串需要 O(n) 时间和空间。查询 [l,r) 时先检查匹配长度，再用重链定位状态，最后在文档树上查区间最优值。|文档 aaa、aa、aaa 中，aa 的重叠次数为 2、1、2。查全部文档返回编号 0 和次数 2，查后两篇返回编号 2 和次数 2。若叶子也取最大值，第一篇中的两次出现就会被合成一次。
 最长重复包含链|每个节点有很多祖先，为什么只要检查一个候选链尾？|f[v] 为根到 v 路径能选出的最长链长度，tail[v] 是达到该长度时最短的链尾。根上两者均为 0。令 p=link[v]，u=tail[p]。|若 u 为空，或 u 的代表串在 v 中还存在一次非末尾出现，则令 f[v]=f[p]+1、tail[v]=v。否则继承父状态的长度和链尾。|同一路径上越短的候选是越长候选的后缀。如果最短链尾都无法出现两次，更长的同分链尾也不行。用更短的链再接 v 至多追平父答案，继承父链尾更短。取 v 的一次出现 [L,R)，后缀已贡献一次，另一次只需在 [L,R−1) 中完整出现。|ababa 的一条最优链是 a → aba → ababa。两个 aba 从下标 0 和 2 开始，共享中间的 a。只删最后一位再查仍能找到第一个 aba，若删去整个末尾 aba 会错误排除重叠。
+不同公共子序列计数|如何同时去掉两条串中重复的下标选择？|f[i,j] 表示从两串分别消耗 i 和 j 位后能产生的不同公共后续串数。每个状态先放 1，代表立即停止。|对每种在两侧都能继续匹配的字符 c，令 u=nextA(i,c)、v=nextB(j,c)，则 f[i,j] 加上 f[u,v]。不同首字符的方案互不相交。|左侧每次转移都严格向后，因此按 i 降序即可，j 的遍历顺序不限。product_dp 自动跳过死状态。答案取 f[0,0] 减去空串，并在每次累加后取模。|aba 与 baa 的不同非空公共子序列是 a、b、aa、ba。若分别枚举两边的匹配下标，仅字符 a 就会被重复计算四次。
 `
     .trim()
     .split("\n")
@@ -77,6 +78,12 @@ SA-IS 诱导排序|建好 SA 后，如何在线性时间内求每个长度的不
 
 // 对应专题的调用示例，由 tests/check.sh 与页面共用。
 const dpExamples = {
+  "不同公共子序列计数": `cp::Subseq<2> a("aba"), b("baa");
+constexpr int mod = 1000000007;
+auto f = cp::product_dp(a, b,
+  [](int, int) { return 1; },
+  [](int, int, int, int, int, int &x, int y) { x = (x + y) % mod; });
+assert((f[0][0] + mod - 1) % mod == 4);`,
   "多文档区间最高词频": `cp::DocumentIndex<> index({"aaa", "aa", "aaa"});
 index.scan("zaaz");
 auto a = index.query(1, 3, 0, 3);
@@ -558,23 +565,17 @@ auto f = ac.layers(3, init, Row{}, [&](int, int, int, int u, const Row &x, Row &
 long long ans = 0;
 for (auto &x : f) ans += x[3];
 assert(ans % 998244353 == 4);`,
-  "SAM 与 AC 的乘积图": `// 同时引入 aho_corasick.hpp
-cp::suffix_automaton<2> sam;
-sam.insert("ababa");
-cp::AhoCorasick<2> ac;
-int ab = ac.insert("ab");
-ac.build();
-std::vector<int> bad(ac.t.size()); bad[ab] = 1;
+  "SAM 与 AC 的乘积图": `cp::SAM<2> sam("ababa");
+cp::AC<2> ac;
+int ab = ac.insert("ab"); ac.build();
+std::vector<int> bad(ac.size()); bad[ab] = 1;
 ac.fold_down(bad, std::bit_or<>());
-using Row = std::vector<long long>;
-std::vector<Row> f(sam.size(), Row(ac.t.size(), 1));
-sam.dag_dp(f, [&](int, int c, int, Row &a, const Row &b) {
-  for (int q : ac.order) {
-    int p = ac.t[q].go[c];
-    if (!bad[p]) a[q] += b[p];
-  }
-});
-long long ans = bad[0] ? 0 : f[0][0] - 1;
+auto f = cp::product_dp(sam, ac,
+  [&](int, int q) { return bad[q] ? 0LL : 1LL; }, // 允许停止
+  [&](int, int q, int, int, int, long long &x, long long y) {
+    if (!bad[q]) x += y;
+  });
+long long ans = f[0][0] - !bad[0]; // 排除空串
 assert(ans == 3);`,
   "线段树维护自动机 DP": `cp::KmpDfa<2> dfa("aa");
 constexpr int m = 3, neg = -1000000000;
@@ -709,7 +710,9 @@ int ans = 0;
 for (int v = 1; v < sam.size(); ++v)
   if (__builtin_popcountll(mask[v]) >= 2) ans = std::max(ans, sam.len(v));
 assert(ans == 1);`,
-  最长公共子串: `cp::suffix_automaton<> sam;
+  最长公共子串: `assert(cp::longest_common_substring({"abc", "xab", "aby"}) == "ab");
+// 展开写法，演示每个状态如何向父亲传播
+cp::SAM<> sam;
 sam.insert("abc");
 auto order = sam.order(), best = sam.lens();
 for (std::string s : {"xab", "aby"}) {
@@ -867,6 +870,7 @@ const dpTypes = [
   "最优方案恢复",
   "文档频次合并",
   "链接树贪心",
+  "乘积 DAG",
 ];
 
 // 这里列页面任务的时间界，和索引本身的建表、单次查询分开。
@@ -935,4 +939,5 @@ const dpCosts = [
   "O(n log n)，回溯 O(n)",
   "查询 O(log(V+1) + log(m+1))",
   "O(n log n) 时间与空间",
+  "O((n+1)(m+1)σ)",
 ];

@@ -10,6 +10,7 @@ namespace cp {
 
 template <int Sigma = 26, int Base = 'a'> struct AhoCorasick {
   static constexpr int sigma = Sigma, offset = Base;
+  int states() const { return size(); }
   int size() const { return t.size(); }
   void reserve(int n) { assert(n >= 0); t.reserve(n + 1); }
   void clear() { t.clear(); t.emplace_back(); order.clear(); }
@@ -123,4 +124,5 @@ template <int Sigma = 26, int Base = 'a'> struct AhoCorasick {
   }
 };
 
+template <int Sigma = 26, int Base = 'a'> using AC = AhoCorasick<Sigma, Base>;
 } // namespace cp
