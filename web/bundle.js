@@ -255,7 +255,10 @@ const api = {
     "isotonic_l2(a[, weight])",
     "返回最小二乘非降拟合序列。可传正权重，计算类型 long double。",
   ],
-  isotonic_l1: ["isotonic_l1(a)", "返回一组绝对误差最小的非降拟合序列。"],
+  isotonic_l1: [
+    "isotonic_l1(a[, weights]) / isotonic_asymmetric(a, below, above)",
+    "返回使总费用最小的非降序列。可为每个点给出不同的调低、调高单位费用，权重使用正整数。",
+  ],
   weighted_intervals: [
     "weighted_intervals(jobs)",
     "Job<X,T> 使用半开区间，返回 {最大收益, 按时间排列的原下标}。",

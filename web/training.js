@@ -50,6 +50,7 @@ const training = `
 43|带权树上关键点分离|n|允许删除普通点或切断边，要求各连通块至多包含一个关键点。|根保留时分为零个、一个可达关键点，根删除时单独记费用。接入孩子只允许两边可达数之和不超过一。删掉当前根时，每个孩子都可独立取最小状态。|删掉孩子根和保留孩子根但没有可达关键点，对父节点效果相同，对孩子自己的合并规则不同。负费用表示禁止操作。|terminal_cut
 31|稀疏背包与 Pareto 前沿|Σ Sᵢ|容量很大，但有用的重量与收益组合较少。|若更轻的方案收益不低，则较重方案可永久删除。旧前沿和加上物品后平移的前沿各自有序，归并时只保留严格刷新收益的状态。相同重量只留收益最大者。|Sᵢ 是第 i 层前沿大小，最坏指数级。适用于重量不超过容量，恰好装满时不能这样删状态。|sparse_knapsack
 31|折半背包与维度选择|2^⌈n/2⌉|物品数少，容量与价值却都很大。|折半，各自维护稀疏前沿。左侧重量递增时，右侧能用的最大重量递减。两个指针各扫描一次。每半边建表的各层长度至多按 2 的幂增长，求和仍在同阶。|先检查题目三个约束分支。物品数大时，用较小的容量或总价值做下标。模板中每对先重量后价值，原题输入次序相反。|mitm_knapsack|abc032:D
+45|带权与非对称绝对误差拟合|n log n|调低和调高每单位的代价不同，要求结果非降。|一个折点存位置和斜率变化量。读到 a 时，将最多 above 单位的大于 a 的折点移动到 a，再在 a 增加 below 单位。每次至多拆开一个折点，整块弹出的总数为 O(n)。逆序限制前一项不超过后一项，即可还原。|below 是拟合值低于观测值时的单位费用。两侧取相同正整数权重即为加权绝对误差。权重不必逐个展开。|isotonic_l1
 `.trim();
 Object.assign(usage, {
   sparse_knapsack: `cp::SparseKnapsack<long long,int> bag(1000000000LL,true);
@@ -78,7 +79,10 @@ auto d = cp::descendant_dp<int,int>({-1,0,1,0},{0,1,2,3},
   weighted_intervals:
     "std::vector<cp::Job<int,int>> jobs{{0,2,4},{2,5,7},{0,4,8}};\nauto [value, ids] = cp::weighted_intervals(jobs); // 11, {0,1}",
   isotonic: "auto x = cp::isotonic_l2({4, 1, 6}, {1, 2, 1}); // 2, 2, 6",
-  isotonic_l1: "auto x = cp::isotonic_l1<int>({4, 1, 6}); // 1, 1, 6",
+  isotonic_l1: `std::vector<int> a{4,1,6}, l{5,1,1}, r{1,2,1};
+auto x = cp::isotonic_l1(a); // 1,1,6
+auto y = cp::isotonic_l1(a,l); // 4,4,6
+auto z = cp::isotonic_asymmetric(a,l,r); // 4,4,6`,
   squared_distance:
     "auto g = cp::squared_distance({0, 9, 9, 1}); // 0, 1, 2, 1",
 });

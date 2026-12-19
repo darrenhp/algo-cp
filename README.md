@@ -21,7 +21,7 @@ int main() {
 
 ## 模板与例题覆盖
 
-[模板库](https://darrenhp.github.io/cp_dp/#code)可以按专题和接口检索。算法库中的 140 篇笔记按所附代码分成三类。同一份实现可能关联多篇笔记。
+[模板库](https://darrenhp.github.io/cp_dp/#code)可以按专题和接口检索。算法库中的 141 篇笔记按所附代码分成三类。同一份实现可能关联多篇笔记。
 
 | 入口 | 文件与用途 |
 |---|---|
@@ -102,10 +102,11 @@ int main() {
 
 [模板组合器](https://darrenhp.github.io/cp_dp/#code)支持 60 份本地头文件和 45 份外部组件。外部模块按需从 GitHub Raw 读取，版本固定在 [web/shared.js](web/shared.js) 列出的 Git 提交。本地 ZIP 只含 cp_dp 的独立实现。外部代码保留原命名空间和许可说明，其中 cp_game 的取分游戏接口使用 `cpgame`。组合文件与同一批独立片段不要重复引入同一翻译单元。
 
-下面十道 CF 和 AtCoder 题的完整程序由模板和主函数组合生成，按题面格式从标准输入读入。网页选择题号即可查看样例并下载单文件。命令行也可以用 `node tools/combine.js --recipe cf1175g > main.cpp`。
+下面十一道 CF 和 AtCoder 题的完整程序由模板和主函数组合生成，按题面格式从标准输入读入。网页选择题号即可查看样例并下载单文件。命令行也可以用 `node tools/combine.js --recipe cf1175g > main.cpp`。
 
 | 可运行示例 | 命令行键 | 组合内容 |
 |---|---|---|
+| [CF 713C](https://darrenhp.github.io/cp_dp/#code?recipe=cf713c) | `cf713c` | 严格递增序列与绝对误差拟合 |
 | [ABC 032 D](https://darrenhp.github.io/cp_dp/#code?recipe=abc032d) | `abc032d` | 折半、容量与价值三种背包 |
 | [CF 815C](https://darrenhp.github.io/cp_dp/#code?recipe=cf815c) | `cf815c` | 原价购买与树上优惠券 |
 | [CF 932F](https://darrenhp.github.io/cp_dp/#code?recipe=cf932f) | `cf932f` | 真后代转移、重链剖分与动态凸包 |
@@ -134,12 +135,12 @@ c++ -std=c++17 -O2 offline.cpp -o offline && ./offline
 
 命令行优先通过 `git show` 读取同级仓库的指定提交，不读取未提交修改。可用 `CP_REPOS` 指定存放各仓库的父目录。本地缺少提交时自动请求 GitHub Raw，设置 `CP_OFFLINE=1` 可关闭网络回退。使用 Node.js 18+。
 
-本地模板和 19 个组合示例均使用 C++17。以下五个外部模块使用 C++20 位运算接口，选择后组合器会自动提示编译标准。
+本地模板和 20 个组合示例均使用 C++17。以下五个外部模块使用 C++20 位运算接口，选择后组合器会自动提示编译标准。
 
 - `ds/doubling`、`ds/dynamic_bitset`、`ds/fenwick_monoid`、`ds/lazy_segtree`
 - `graph/tree/long_chain`
 
-`tests/run.sh` 只运行本库测试。另运行 `node tests/integration/check.js` 可以编译并执行 19 套组合示例，核对随机离线背包、虚树分离与子树凸包结果，并用 C++17 和 C++20 分别编译对应的组合。
+`tests/run.sh` 只运行本库测试。另运行 `node tests/integration/check.js` 可以编译并执行 20 套组合示例，核对随机离线背包、虚树分离与子树凸包结果，并用 C++17 和 C++20 分别编译对应的组合。
 
 ## 学习入口
 

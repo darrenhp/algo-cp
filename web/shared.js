@@ -231,6 +231,30 @@ int main() {
     };
   }
   const recipes = {
+    cf713c: {
+      title: "CF 713C · 严格递增拟合",
+      task: "CF:713C",
+      names: ["isotonic_l1"],
+      note: "整数序列先逐项减去下标，将严格递增变成非降。按绝对误差做保序回归，原序列的调整量不变。若要实际序列，给每个拟合结果加回下标。",
+      input: "4\n4 4 4 4",
+      out: "4",
+      main: `#include <cstdlib>
+#include <iostream>
+int main() {
+    int n;
+    std::cin >> n;
+    std::vector<long long> a(n);
+    for (int i=0; i<n; ++i) {
+        std::cin >> a[i];
+        a[i] -= i;
+    }
+    auto x = cp::isotonic_l1(a);
+    long long ans = 0;
+    for (int i=0; i<n; ++i) ans += std::abs(x[i]-a[i]);
+    std::cout << ans << '\\n';
+}`,
+    },
+
     abc032d: {
       title: "ABC 032 D · 三种规模的背包",
       task: "abc032:D",
