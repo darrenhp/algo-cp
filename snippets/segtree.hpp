@@ -4,7 +4,7 @@
 // CUT begin
 // 线段树与树上二分 · O(log n) · hitonanode/cplib-cpp/segmenttree/acl_segtree.hpp
 // prod 查 [l,r)。谓词在单位元上为真，扩展区间时只能从真变假。
-// atcoder::segtree<int,[](int a,int b){return a>b?a:b;},[](){return -1;}> s(std::vector<int>{2,7,3});
+// atcoder::segtree<int,[](int a,int b){return (a>b?a:b);},[](){return -1;}> s(std::vector<int>{2,7,3});
 // s.set(0,1);
 // assert(s.max_right(0,[](int v){return v<=3;})==1);
 #ifndef ATCODER_INTERNAL_BITOP_HPP

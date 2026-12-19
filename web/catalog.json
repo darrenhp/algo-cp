@@ -121,7 +121,7 @@
     "idea": "迭代查询维护左右两个累积量，右侧新块总是前插。二分先跳过满足条件的整块，再在第一个失败的块中向下走。",
     "note": "prod 查 [l,r)。谓词在单位元上为真，扩展区间时只能从真变假。",
     "tip": "寻找首个大于 x 的数时维护最大值，谓词取最大值不超过 x。若返回 n，整个后缀均合法。",
-    "example": "atcoder::segtree<int,[](int a,int b){return a>b?a:b;},[](){return -1;}> s(std::vector<int>{2,7,3});\ns.set(0,1);\nassert(s.max_right(0,[](int v){return v<=3;})==1);",
+    "example": "atcoder::segtree<int,[](int a,int b){return (a>b?a:b);},[](){return -1;}> s(std::vector<int>{2,7,3});\ns.set(0,1);\nassert(s.max_right(0,[](int v){return v<=3;})==1);",
     "problem": "point_add_range_sum,cses/1143",
     "api": {
       "entry": "atcoder::segtree",
