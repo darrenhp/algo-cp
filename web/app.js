@@ -1,0 +1,539 @@
+const $ = (q) => document.querySelector(q);
+const main = $("main"),
+  modal = $("dialog");
+const entries = (basic + "\n" + advanced)
+  .split("\n")
+  .map((line, id) => {
+    const [key, name, time, hint, idea, pit, src = "", task = ""] =
+      line.split("|");
+    return {
+      id,
+      b: +key[0],
+      g: +key[1],
+      name,
+      time,
+      hint,
+      idea,
+      pit,
+      src,
+      task,
+      local: !!usage[src],
+    };
+  })
+  .sort((x, y) => x.b - y.b);
+const templates = entries.filter(
+  (e, i) => e.local && entries.findIndex((a) => a.src === e.src) === i,
+);
+const tasks = entries.filter((e) => e.task);
+function problem(t) {
+  if (t.startsWith("CF:"))
+    return (
+      "https://codeforces.com/problemset/problem/" +
+      t.slice(3).replace(/([A-Z])/, "/$1")
+    );
+  if (t.startsWith("cs:"))
+    return "https://cses.fi/problemset/task/" + t.slice(3);
+  if (t.startsWith("lc:"))
+    return "https://judge.yosupo.jp/problem/" + t.slice(3);
+  const [contest, letter] = t.includes(":") ? t.split(":") : ["dp", t];
+  return (
+    "https://atcoder.jp/contests/" +
+    contest +
+    "/tasks/" +
+    contest +
+    "_" +
+    letter.toLowerCase()
+  );
+}
+function source(s) {
+  if (s.startsWith("@"))
+    return "https://maspypy.github.io/library/" + s.slice(1) + ".hpp";
+  let [repo, ...parts] = s.split("/");
+  return (
+    "https://github.com/darrenhp/cp_" +
+    repo +
+    "/blob/main/" +
+    (repo === "game" ? "cpp" : "snippets") +
+    "/" +
+    parts.join("/") +
+    ".hpp"
+  );
+}
+function art() {
+  let cells = "",
+    path = "";
+  const cols = [0, 1, 1, 2, 4, 4, 5, 7, 7, 8, 9, 11];
+  for (let i = 0; i < 12; i++) {
+    for (let j = 0; j < 8; j++) {
+      const x = 55 + 33 * i,
+        y = 13 + 25 * j,
+        d = Math.abs(j - Math.floor(cols[i] * 0.6));
+      cells +=
+        '<rect x="' +
+        x +
+        '" y="' +
+        y +
+        '" rx="4" width="27" height="19" fill="' +
+        (d === 0 ? "#79e3b2" : "#8ecdc3") +
+        '" opacity="' +
+        (d === 0 ? 0.94 : 0.33 / (d + 0.35)) +
+        '"/>';
+    }
+    path +=
+      (i ? " L" : "M") +
+      (68 + 33 * i) +
+      " " +
+      (22 + 25 * Math.floor(cols[i] * 0.6));
+  }
+  return (
+    '<svg aria-hidden="true" viewBox="0 0 480 218"><g transform="translate(10 0) skewX(-6)">' +
+    cells +
+    '<path d="' +
+    path +
+    '" fill="none" stroke="#f9d17e" stroke-width="3" stroke-linejoin="round"/><circle cx="431" cy="172" r="6" fill="#ffda87" stroke="#143e40" stroke-width="2"/></g></svg>'
+  );
+}
+function hero(k, title, desc, extra = "") {
+  return (
+    '<section class="hero"><div><small>' +
+    k +
+    "</small><h1>" +
+    title +
+    "</h1><p>" +
+    desc +
+    "</p>" +
+    extra +
+    "</div>" +
+    art() +
+    "</section>"
+  );
+}
+const badge = (e) =>
+  '<span class="badge b' + e.b + '">' + bands[e.b] + "</span>";
+const link = (url, title) =>
+  '<a href="' + url + '" target="_blank" rel="noopener">' + title + " ↗</a>";
+let band = -1,
+  group = -1,
+  query = "",
+  mode = "",
+  page = "";
+let done = new Set(JSON.parse(localStorage.getItem("cpdp-v1") || "[]"));
+function library() {
+  const practice = page === "practice";
+  main.innerHTML =
+    (practice
+      ? hero(
+          "PRACTICE",
+          "训练题单",
+          "先独立推导状态，再打开专题核对转移和边界。",
+        )
+      : hero(
+          "COMPETITIVE PROGRAMMING",
+          "动态规划与最优化",
+          "从状态设计到转移优化，按 Codeforces 难度分段学习。",
+          '<div class="stats"><span><b>' +
+            entries.length +
+            "</b>篇讲解</span><span><b>" +
+            templates.length +
+            "</b>份独立模板</span><span><b>" +
+            tasks.length +
+            "</b>道训练题</span></div>",
+        )) +
+    '<div class="layout"><aside></aside><section><div class="tools"><input aria-label="搜索" type="search" placeholder="搜索算法、题号或关键词…" /><select aria-label="筛选"><option value="">全部内容</option><option value="new">未掌握</option><option value="done">已掌握</option><option value="local">独立模板</option><option value="task">附训练题</option></select></div><div class="chips"></div><div id="results"></div></section></div>';
+  const input = $("input"),
+    select = $("select");
+  input.value = query;
+  select.value = mode;
+  input.oninput = () => {
+    query = input.value;
+    results();
+  };
+  select.onchange = () => {
+    mode = select.value;
+    results();
+  };
+  results();
+}
+function results() {
+  const pool = page === "practice" ? tasks : entries;
+  $("aside").innerHTML =
+    "<strong>专题分类</strong>" +
+    ["全部专题", ...groups]
+      .map(
+        (g, i) =>
+          '<button data-group="' +
+          (i - 1) +
+          '" class="' +
+          (group === i - 1 ? "active" : "") +
+          '">' +
+          g +
+          "<small>" +
+          pool.filter((e) => !i || e.g === i - 1).length +
+          "</small></button>",
+      )
+      .join("");
+  $(".chips").innerHTML = ["全部难度", ...bands]
+    .map(
+      (b, i) =>
+        '<button data-band="' +
+        (i - 1) +
+        '" class="' +
+        (band === i - 1 ? "active" : "") +
+        '">' +
+        b +
+        "</button>",
+    )
+    .join("");
+  const list = pool.filter(
+    (e) =>
+      (band < 0 || e.b === band) &&
+      (group < 0 || e.g === group) &&
+      (!mode ||
+        {
+          new: !done.has(e.name),
+          done: done.has(e.name),
+          local: e.local,
+          task: e.task,
+        }[mode]) &&
+      [e.name, e.hint, e.idea, e.src, e.task, e.pit, groups[e.g]]
+        .join(" ")
+        .toLowerCase()
+        .replace(/[ :]/g, "")
+        .includes(query.toLowerCase().replace(/[ :]/g, "")),
+  );
+  $("#results").innerHTML =
+    '<div class="title"><h2>' +
+    (groups[group] || "全部专题") +
+    " <small>· " +
+    list.length +
+    "</small></h2><small>已掌握 " +
+    done.size +
+    " / " +
+    entries.length +
+    '</small></div><div class="list">' +
+    (list
+      .map(
+        (e, i) =>
+          '<button class="row" data-id="' +
+          e.id +
+          '"><span class="num">' +
+          String(i + 1).padStart(2, "0") +
+          "</span><div><strong>" +
+          (done.has(e.name) ? "✓ " : "") +
+          e.name +
+          "</strong><p>" +
+          (page === "practice" ? label(e.task) : e.hint) +
+          '</p></div><span class="cost">' +
+          complexity(e) +
+          "</span>" +
+          badge(e) +
+          '<span class="arr">›</span></button>',
+      )
+      .join("") ||
+      '<div class="panel">没有匹配的条目。<button data-reset>清空筛选</button></div>') +
+    "</div>";
+}
+const label = (t) =>
+  t.length === 1
+    ? "AtCoder DP " + t
+    : t
+        .replace("lc:", "Library Checker · ")
+        .replace("cs:", "CSES ")
+        .replace(":", " ");
+const complexity = (e) =>
+  /依|一次/.test(e.time) ? e.time : "O(" + e.time.trim() + ")";
+async function detail(e) {
+  const a = $("article");
+  a.innerHTML =
+    badge(e) +
+    "　" +
+    groups[e.g] +
+    " · " +
+    complexity(e) +
+    "<h2>" +
+    e.name +
+    '</h2><p class="muted">' +
+    e.hint +
+    "</p><h3>推导与转移</h3><p>" +
+    e.idea +
+    '</p><div class="warn"><b>边界与反例　</b>' +
+    e.pit +
+    '</div><div class="flex">' +
+    (e.task ? link(problem(e.task), label(e.task)) : "") +
+    (e.src && !e.local
+      ? link(
+          source(e.src),
+          e.src.startsWith("@") ? "maspypy 参考实现" : "相关模板 · cp_" + e.src,
+        )
+      : "") +
+    '<button id="mark">' +
+    (done.has(e.name) ? "✓ 已掌握" : "标为已掌握") +
+    "</button></div>";
+  $("#mark").onclick = () => {
+    if (done.has(e.name)) done.delete(e.name);
+    else done.add(e.name);
+    localStorage.setItem("cpdp-v1", JSON.stringify([...done]));
+    $("#mark").textContent = done.has(e.name) ? "✓ 已掌握" : "标为已掌握";
+    if ($("#results")) results();
+  };
+  if (!modal.open) modal.showModal();
+  modal.scrollTop = 0;
+  if (!e.local) return;
+  const file = "snippets/" + e.src + ".hpp";
+  a.insertAdjacentHTML(
+    "beforeend",
+    '<h3>调用示例</h3><pre id="example"></pre><div class="flex"><b>' +
+      e.src +
+      '.hpp</b><button class="primary" disabled id="copy">复制模板</button><a download href="' +
+      file +
+      '">下载 .hpp ↓</a></div><pre id="src">加载中…</pre>',
+  );
+  $("#example").textContent = usage[e.src];
+  const pre = $("#src"),
+    btn = $("#copy");
+  try {
+    const response = await fetch(file);
+    if (!response.ok) throw Error();
+    pre.textContent = await response.text();
+    btn.disabled = false;
+    btn.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(pre.textContent);
+        btn.textContent = "已复制";
+      } catch {
+        getSelection().selectAllChildren(pre);
+        btn.textContent = "已选中，请手动复制";
+      }
+    };
+  } catch {
+    pre.textContent = "未能读取，请点击下载链接。";
+  }
+}
+function code() {
+  main.innerHTML =
+    hero(
+      "C++17 • HEADER ONLY",
+      "独立模板库",
+      "每份头文件可单独使用。点击查看接口、示例和源码。",
+    ) +
+    '<div class="flex"><a class="primary" style="padding:9px 16px;border-radius:8px" download href="cp-dp-snippets.zip">下载全部模板 ↓</a>' +
+    link(
+      "https://github.com/darrenhp/cp_dp/tree/main/snippets",
+      "snippets 目录",
+    ) +
+    '</div><div class="grid">' +
+    templates
+      .map(
+        (e) =>
+          '<button class="card" data-id="' +
+          e.id +
+          '">' +
+          badge(e) +
+          "<h3>" +
+          e.name +
+          "</h3><p>" +
+          e.src +
+          ".hpp</p></button>",
+      )
+      .join("") +
+    '</div><div class="panel"><b>搭配使用</b><p>添加编译选项 -std=c++17 -Isnippets，按需包含头文件。也可将 snippets 目录设为 Compro Snippet from File 的片段目录。已有专题的实现保留在各自仓库。</p><div class="flex">' +
+    ["graph", "comb", "ds", "game", "string"]
+      .map((r) => link("https://github.com/darrenhp/cp_" + r, "cp_" + r))
+      .join("") +
+    "</div></div>";
+}
+function road() {
+  main.innerHTML =
+    hero(
+      "ROADMAP • 2100 → 3000",
+      "学习路线",
+      "分档是建议训练顺序，题目实际评分和个人表现可能不同。",
+    ) +
+    '<div class="panel"><b>从 2100 开始</b><p>先做 1900–2200 的分治、斜率和区间加，再练连续段计数和 WQS。每次先写朴素转移，随机生成小数据对拍，再写出优化所需的不等式。进度保存在当前浏览器。</p></div><div class="grid">' +
+    [
+      "从递归到递推|明确初值、终态和遍历顺序。试着把二维表压成一行。",
+      "识别常见状态|用同一组物品分别求最优值、可达性和方案数。",
+      "压缩与合并|给出每个队列元素的入队次数和树上点对的计费位置。",
+      "优先补齐转移优化|从平方代价推导直线。区分分层单调与区间双侧界。",
+      "从题面推导性质|证明罚金与次数的关系，再找一个跳过目标次数的反例。",
+      "检查高阶工具前提|从两行两列的不等式推到全单调，再尝试构造只满足普通单调的矩阵。",
+      "拆解复合模型|为组内和组间分别列出操作、失效时刻、复杂度与对拍基准。",
+    ]
+      .map(
+        (v, i) =>
+          '<button class="card" data-stage="' +
+          i +
+          '"><b class="badge b' +
+          i +
+          '">' +
+          bands[i] +
+          "</b><h3>" +
+          v.split("|")[0] +
+          "</h3><p>" +
+          v.split("|")[1] +
+          "</p>进入分段 →</button>",
+      )
+      .join("") +
+    "</div>";
+}
+function lab() {
+  main.innerHTML =
+    hero(
+      "INTERACTIVE LAB",
+      "分段 DP 实验",
+      "把正整数序列切成 k 个非空连续段，最小化各段和的平方之和。",
+    ) +
+    '<div class="panel"><b>f[t,i] = min { f[t−1,j] + (S[i]−S[j])² }，t−1 ≤ j < i</b><p>S 为前缀和。绿色表示最左最优切点，橙色表示当前查看的候选。每一行固定前缀长度 i，每一列对应切点 j。</p><div class="tools flex"><input aria-label="正整数序列" value="3 1 4 1 5 9 2 6"><label>段数 <select aria-label="段数">' +
+    [2, 3, 4, 5, 6].map((i) => "<option>" + i + "</option>").join("") +
+    '</select></label></div><div id="matrix"></div><h3>为什么最优切点不回退？</h3><p>对 a < b ≤ i < h，令 w(a,i)=(S[i]−S[a])²。交叉差 w(a,h)+w(b,i)−w(a,i)−w(b,h)=2(S[b]−S[a])(S[h]−S[i]) ≥ 0。上一层的值按列相加，在作差时抵消。较晚切点一旦严格胜出，就不会输回去。</p></div>';
+  function calc() {
+    const v = $("input")
+        .value.trim()
+        .split(/[，,\s]+/)
+        .map(Number),
+      k = +$("select").value,
+      n = v.length,
+      out = $("#matrix");
+    if (
+      n < k ||
+      n > 12 ||
+      v.some((x) => !Number.isInteger(x) || x <= 0 || x > 99)
+    ) {
+      out.textContent = "请输入 " + k + " 至 12 个 1–99 的整数。";
+      return;
+    }
+    const s = [0];
+    v.forEach((x) => s.push(s.at(-1) + x));
+    let f = s.map((x) => x * x),
+      rows = [],
+      prev;
+    for (let t = 2; t <= k; t++) {
+      prev = f;
+      f = Array(n + 1).fill(Infinity);
+      for (let i = t; i <= n; i++) {
+        const row = Array.from({ length: n }, (_, j) =>
+          j < t - 1 || j >= i ? Infinity : prev[j] + (s[i] - s[j]) ** 2,
+        );
+        f[i] = Math.min(...row);
+        if (t === k) rows.push(row);
+      }
+    }
+    out.innerHTML =
+      '<div style="overflow:auto"><table><tr><th>i / j</th>' +
+      v.map((_, j) => "<th>" + j + "</th>").join("") +
+      "</tr>" +
+      rows
+        .map(
+          (r, m) =>
+            "<tr><th>" +
+            (m + k) +
+            "</th>" +
+            r
+              .map((x, j) =>
+                isFinite(x)
+                  ? '<td><button style="background:none;border:none;padding:0;color:inherit" data-cell="' +
+                    (m + k) +
+                    "," +
+                    j +
+                    '">' +
+                    x +
+                    "</button></td>"
+                  : "<td>·</td>",
+              )
+              .join("") +
+            "</tr>",
+        )
+        .join("") +
+      "</table></div><h3>最小代价 " +
+      f[n] +
+      '</h3><p id="explain"></p>';
+    out.querySelectorAll("[data-cell]").forEach((b) => {
+      const [i, j] = b.dataset.cell.split(",").map(Number);
+      if (rows[i - k].indexOf(f[i]) === j) b.parentNode.className = "win";
+      b.onclick = () => {
+        out.querySelector(".cur")?.classList.remove("cur");
+        if (!b.parentNode.classList.contains("win"))
+          b.parentNode.classList.add("cur");
+        $("#explain").textContent =
+          "前 " +
+          i +
+          " 项在第 " +
+          j +
+          " 项后切开，代价为 " +
+          prev[j] +
+          " + (" +
+          s[i] +
+          " − " +
+          s[j] +
+          ")² = " +
+          b.textContent +
+          "。该行最优为 " +
+          f[i] +
+          "。";
+      };
+    });
+    out.querySelector("tr:last-child .win button").click();
+  }
+  $("input").oninput = $("select").onchange = calc;
+  calc();
+}
+function reset() {
+  band = group = -1;
+  mode = query = "";
+}
+function render() {
+  const [route, id] = location.hash.slice(1).split("/");
+  const next = ["practice", "road", "code", "lab"].includes(route)
+    ? route
+    : "library";
+  if (page !== next) {
+    reset();
+    page = next;
+    document
+      .querySelectorAll("nav a")
+      .forEach((a) => a.classList.toggle("active", a.hash === "#" + page));
+    ({ practice: library, library, code, lab, road })[page]();
+    scrollTo(0, 0);
+  }
+  const e = entries.find((x) => x.id === Number(id));
+  if (e) detail(e);
+  else modal.close();
+}
+main.onclick = (ev) => {
+  const b = ev.target.closest("button");
+  if (!b) return;
+  const d = b.dataset;
+  if ("id" in d) {
+    location.hash = page + "/" + d.id;
+    return;
+  }
+  if ("stage" in d) {
+    location.hash = "library";
+    render();
+    band = +d.stage;
+    results();
+    return;
+  }
+  if ("reset" in d) {
+    reset();
+    library();
+    return;
+  }
+  if ("band" in d) {
+    band = +d.band;
+    results();
+  }
+  if ("group" in d) {
+    group = +d.group;
+    results();
+  }
+};
+$("#close").onclick = () => modal.close();
+modal.onclick = (e) => {
+  if (e.target === modal) modal.close();
+};
+modal.onclose = () => {
+  if (location.hash.includes("/")) history.replaceState(null, "", "#" + page);
+};
+window.onhashchange = render;
+render();

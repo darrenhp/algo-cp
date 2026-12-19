@@ -18,3 +18,13 @@ int main() {
 ```
 
 本地运行 `python3 -m http.server 8000`，打开 http://localhost:8000/ 。用 `c++ -std=c++17 -O2 -Isnippets tests/check.cpp -o /tmp/cp_dp_test && /tmp/cp_dp_test` 运行测试。
+
+## 学习入口
+
+[学习路线](https://darrenhp.github.io/cp_dp/#road) · [训练题单](https://darrenhp.github.io/cp_dp/#practice) · [分段实验](https://darrenhp.github.io/cp_dp/#lab) · [模板库](https://darrenhp.github.io/cp_dp/#code) · [ZIP 下载](https://darrenhp.github.io/cp_dp/cp-dp-snippets.zip)
+
+- 序列、背包与划分见 lis、knapsack、partition。
+- 决策单调性见 monotone_minima、knuth、smawk、online_monge。
+- 离散凸优化见 aliens、convex_convolution、allocation、unimodal。
+
+讲解与例子维护在 web/data.js。修改模板后在根目录运行 `python3 -m zipfile -c cp-dp-snippets.zip snippets`。发布使用 gh-pages 分支根目录，通过测试后运行 `git push origin main main:gh-pages` 同步两个分支。
