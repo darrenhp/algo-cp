@@ -202,4 +202,10 @@ int main(){
     assert((NTT<>::middle_product({2,1},{3,4,5,6})==std::vector<mint>({11,14,17})));
     assert((Poly{0,1,0,mint(1)/6}.exp(5)[4]*mint::fac(4)==5));
     assert(([] { Poly f(34,1); f[0]=0; auto g=f.exp(34); return g.log(34)==f; }()));
+    assert((Poly{2,0,-2}.gcd({-3,3})==Poly({-1,1})));
+    assert(([] { Poly a{1,1}, d{-1,0,0,1}; auto [g,u,v]=a.xgcd(d); auto t=a*u+d*v; t.trim(); return g==Poly{1} && t==g && a.inv_mod(d)==Poly({1,-1,1})/2; }()));
+    assert(([] { Poly p{1,2,1}, q{1,0,-1}; auto g=p.gcd(q); return Recurrence<>::coeff(p.divmod(g).first,q.divmod(g).first,100)==2; }()));
+    assert(([] { RootedForests<> g(3); g.edge(0,1,2); g.edge(1,2,3); return g.fixed({0,2})==5; }()));
+    assert(([] { RootedForests<> g(3); g.edge(0,1); g.edge(1,2); return g.distribution()==std::vector<mint>({0,3,4,1}) && g.distribution({1,0,1})[2]==2; }()));
+    assert((BinomialMod(1073741824,0).C(1000000000005LL,6)==823187456));
 }

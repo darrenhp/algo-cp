@@ -385,6 +385,7 @@ inline std::vector<int> crt_convolution(std::vector<int> a, std::vector<int> b, 
 } // namespace comb
 #endif
 #include <utility>
+#include <tuple>
 #include <initializer_list>
 #include <stdexcept>
 
@@ -589,12 +590,54 @@ public:
     }
     std::pair<FPS, FPS> divmod(FPS d) const {
         FPS a = *this; a.trim(); d.trim();
-        assert(d.len());
+        if(!d.len()) throw std::invalid_argument("divmod: zero polynomial");
         int n = a.len() - d.len() + 1;
         if(n <= 0) return {{}, a};
-        FPS q = (a.rev().pre(n) * d.rev().inv(n)).pre(n).rev(), r = a - q * d;
+        // Euclid typically removes only one or two leading terms.
+        if(std::min(n,d.len()) <= 24) {
+            FPS q(n); M inv = d.back().inv();
+            for (int i = n-1; i >= 0; --i) {
+                q[i] = a[i+d.len()-1]*inv;
+                if(q[i]) for (int j = 0; j < d.len(); ++j) a[i+j] -= q[i]*d[j];
+            }
+            a.trim();
+            return {std::move(q),std::move(a)};
+        }
+        FPS q = a.rev().mul_pre(d.rev().inv(n),n).rev(), r = a - q * d;
         r.trim();
         return {q, r};
+    }
+private:
+    // Maintain a = x*A+y*B and b = u*A+v*B only when requested.
+    template <bool Extended> static std::tuple<FPS,FPS,FPS> euclid(FPS a, FPS b) {
+        a.trim(); b.trim();
+        FPS x,y,u,v;
+        if constexpr (Extended) x = {1}, v = {1};
+        while (!b.empty()) {
+            auto [q,r] = a.divmod(b);
+            a = std::move(b); b = std::move(r);
+            if constexpr (Extended) {
+                x -= q*u; y -= q*v;
+                x.swap(u); y.swap(v);
+            }
+        }
+        if(a.empty()) return {};
+        M scale = a.back().inv(); a *= scale;
+        if constexpr (Extended) {
+            x.trim(); y.trim();
+            x *= scale; y *= scale;
+        }
+        return {std::move(a),std::move(x),std::move(y)};
+    }
+public:
+    // Field coefficients. The gcd is monic, and gcd(0,0) is empty.
+    FPS gcd(FPS b) const { return std::get<0>(euclid<false>(*this,std::move(b))); }
+    std::tuple<FPS,FPS,FPS> xgcd(FPS b) const { return euclid<true>(*this,std::move(b)); }
+    std::optional<FPS> inv_mod(const FPS &d) const {
+        if(d.deg() < 1) throw std::invalid_argument("inv_mod: positive degree required");
+        auto [g,x,y] = xgcd(d);
+        if(g.deg() != 0) return std::nullopt;
+        return x.divmod(d).second;
     }
     // f(x+c)
     FPS shift(M c) const {

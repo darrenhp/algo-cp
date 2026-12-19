@@ -1,6 +1,7 @@
 #pragma once
 #include "modint.hpp"
 #include <utility>
+#include <stdexcept>
 
 namespace comb {
 template <class M = mint> struct Trees {
@@ -122,6 +123,42 @@ public:
         Trees a(n), b(n);
         for (auto [i,j] : edges) (i == n-1 || j == n-1 ? b : a).edge(i,j);
         return pencil(std::move(a.minor),std::move(b.minor));
+    }
+};
+
+// Keep the full Laplacian by deleting a dummy isolated vertex.
+// Every non-root chooses one outgoing arc toward its component root.
+template <class M = mint> class RootedForests {
+    using T = Trees<M>;
+    using Matrix = typename T::Matrix;
+    T lap;
+    int n;
+    void check(int i) const {
+        if(i < 0 || i >= n) throw std::out_of_range("RootedForests: vertex");
+    }
+public:
+    explicit RootedForests(int size) : lap(size+1), n(size) {}
+    void arc(int i, int j, M w = 1) { check(i); check(j); lap.arc(i,j,w); }
+    void edge(int i, int j, M w = 1) { check(i); check(j); lap.edge(i,j,w); }
+    M fixed(const std::vector<int> &roots) const {
+        std::vector<bool> root(n);
+        for (int i : roots) {
+            check(i);
+            if(root[i]) throw std::invalid_argument("RootedForests: duplicate root");
+            root[i] = true;
+        }
+        std::vector<int> keep; for (int i = 0; i < n; ++i) if(!root[i]) keep.push_back(i);
+        int d = int(keep.size());
+        Matrix a(d,std::vector<M>(d));
+        for (int i = 0; i < d; ++i) for (int j = 0; j < d; ++j) a[i][j] = lap.minor[keep[i]][keep[j]];
+        return T::det(std::move(a));
+    }
+    // Coefficient k counts forests with k chosen roots, including root weights.
+    std::vector<M> distribution(const std::vector<M> &weights = {}) const {
+        if(!weights.empty() && int(weights.size()) != n) throw std::invalid_argument("RootedForests: weights");
+        Matrix b(n,std::vector<M>(n));
+        for (int i = 0; i < n; ++i) b[i][i] = weights.empty() ? M(1) : weights[i];
+        return T::pencil(lap.minor,std::move(b));
     }
 };
 } // namespace comb

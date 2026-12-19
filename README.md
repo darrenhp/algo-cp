@@ -6,14 +6,14 @@
 
 ## 从题面开始
 
-- [决策索引](https://darrenhp.github.io/cp_comb/#decide) 有 36 个题面分支。先问条件能否独立选择、对象能否交换、合并状态是否丢信息，再查看朴素做法、提速依据和反例。
-- [建模与转换](https://darrenhp.github.io/cp_comb/#model) 从对象是否有标号、首个违规点、带权选择、等价关系和递推结构等题面特征切入，逐步建立模型，包含 37 个案例。每篇附变式、解答、样例和可复制下载的完整 C++17 程序。
+- [决策索引](https://darrenhp.github.io/cp_comb/#decide) 有 39 个题面分支。先问条件能否独立选择、对象能否交换、合并状态是否丢信息，再查看朴素做法、提速依据和反例。
+- [建模与转换](https://darrenhp.github.io/cp_comb/#model) 从对象是否有标号、首个违规点、带权选择、等价关系和递推结构等题面特征切入，逐步建立模型，包含 40 个案例。每篇附变式、解答、样例和可复制下载的完整 C++17 程序。
 - [分配实验](https://darrenhp.github.io/cp_comb/#experiment) 可调整物品数、盒子数和上限，对照枚举、容斥与生成函数。
 - [反演实验](https://darrenhp.github.io/cp_comb/#fixed-lab) 按排列长度和目标不动点数对比恰好数、至少数、钦定数。
 - [集合反演实验](https://darrenhp.github.io/cp_comb/#set-lab) 改变成员、目标和并交规则，对照逐位变换与暴力枚举。
 - [组合数变形](https://darrenhp.github.io/cp_comb/#transforms) 按求和式特征查询 34 条公式，包含广义二项式、上下标变换、差分、反演、单位根筛与模数条件。
 - [题单](https://darrenhp.github.io/cp_comb/#practice) 提供 71 道题，支持按平台和专题筛选。28 道题共 641 组已用 [Library Checker 官方数据本地验证](verify/)。
-- 算法库有 11 个专题、170 篇讲解和 32 个可独立使用的 C++17 头文件。
+- 算法库有 11 个专题、176 篇讲解和 32 个可独立使用的 C++17 头文件。
 
 ## 使用模板
 
@@ -59,13 +59,13 @@ int main() {
 | [sequences](include/sequences.hpp) | Sequences，两类斯特林数、Bell 数、整数拆分、上下三角二项式变换 |
 | [sets](include/sets.hpp) | Sets、SetFPS，子集与超集反演、位运算卷积、不交子集卷积、集合幂级数求逆、指数、对数、复合与幂投影 |
 | [ntt](include/ntt.hpp) | NTT，原地变换、卷积、中间积与三模重构 |
-| [fps](include/fps.hpp) | FPS、Poly、ProductTree，原地运算、单点与多点求值、固定点集插值、微积分、逆、对数、指数、幂、开方、除法和平移 |
+| [fps](include/fps.hpp) | FPS、Poly、ProductTree，原地运算、单点与多点求值、固定点集插值、微积分、逆、对数、指数、幂、开方、除法、GCD、扩展欧几里得、模逆和平移 |
 | [lagrange](include/lagrange.hpp) | Lagrange，隐式树方程系数提取 |
 | [recurrence](include/recurrence.hpp) | Recurrence、LinearRecurrence，BM 推断、Kitamasa、Bostan–Mori 多次查询 |
 | [interpolation](include/interpolation.hpp) | Interpolation，连续整数点插值和幂和 |
-| [trees](include/trees.hpp) | Trees，Prüfer、Cayley、有向与无向加权矩阵树、LGV 用行列式、一次矩阵行列式与度数分布 |
+| [trees](include/trees.hpp) | Trees、RootedForests，指定根集与有根森林分布、Prüfer、Cayley、有向与无向加权矩阵树、LGV 用行列式、一次矩阵行列式与度数分布 |
 | [burnside](include/burnside.hpp) | Burnside，项链、手链与多色库存 |
-| [prime_power](include/prime_power.hpp) | PrimePower&lt;P,Q&gt;，模小素数幂 Q 的组合数，BinomialMod 支持运行时分解合数模数 |
+| [prime_power](include/prime_power.hpp) | PrimePower&lt;P,Q&gt;，模小素数幂 Q 的组合数，BinomialMod 支持运行时合数模、素数幂表与短乘积混用 |
 | [mobius](include/mobius.hpp) | Mobius，线性筛、矩形 gcd 计数 |
 | [arithmetic](include/arithmetic.hpp) | Arithmetic，Dirichlet 卷积、杜教筛、素数计数。DivisorTransform，约数和倍数反演、GCD 与 LCM 卷积、子集 GCD 分布 |
 | [min25](include/min25.hpp) | Min25，完全积性权值的素数前缀表、通用积性函数前缀和、欧拉函数与约数计数 |
@@ -89,6 +89,8 @@ int main() {
 - 同一递推求多个远项时可用 [LinearRecurrence](https://darrenhp.github.io/cp_comb/#rec-many)。只查一次时 Recurrence::nth 更省空间。
 
 直接调用 NTT::transform 要求素数模数，长度是整除 P−1 的二次幂，默认模数支持到 2²³。NTT::multiply 和 FPS 乘法在原模数不支持对应长度时会自动使用三模重构（补零长度至多 2²⁴）。FPS 中间乘积也要核对长度，除法仍要求分母可逆。
+
+同一个模数的多次询问可复用 BinomialMod。默认构造按每个素数幂 q 建表，先估算约 8∑q 字节。若较小下标很小，用 [BinomialMod(m,0)](https://darrenhp.github.io/cp_comb/#small-side) 禁用表，也可把第二参数设为允许建表的单个素数幂上限。
 
 ### 接口选择与兼容性
 
