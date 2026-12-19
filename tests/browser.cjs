@@ -70,6 +70,9 @@ const { chromium } = require("playwright-core"),
       assert(
         (await p.locator(".api .sequence").innerText()).includes(x.api.entry),
       );
+      const reuse = await p.locator("[data-reuse]").innerText();
+      assert(reuse.length > 0);
+      if (x.api.reset) assert.equal(reuse, x.api.reset + ";");
       await p.click("#snippet [data-copy]");
       assert(
         (await p.evaluate(() => window.copied)) ===

@@ -23,6 +23,10 @@ template <typename T> struct Boruvka {
     explicit Boruvka(std::size_t V, T INF = std::numeric_limits<T>::max())
         : V(V), uf(V), INF(INF) {}
 
+    void reset(int n) {
+        V = n;
+        uf = UnionFind(n);
+    }
     inline int find(int k) { return uf.find(k); }
 
     template <typename F> T work(const F &update) { return build(update); }

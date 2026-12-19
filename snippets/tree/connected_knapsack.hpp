@@ -25,6 +25,7 @@ struct ConnectedKnapsack {
     int n;
     std::vector<W> weight;
     std::vector<std::vector<int>> g;
+    void reset(int vertices) { *this = ConnectedKnapsack(vertices); }
     explicit ConnectedKnapsack(int n) : n(n), weight(n), g(n) {}
     void read_tree(std::istream &in = std::cin, int base = 1) {
         detail::read_tree(*this, n, in, base);

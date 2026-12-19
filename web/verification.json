@@ -1,50 +1,50 @@
 {
-  "sha256": "7ad77291c9f3a2e9dca47240f07ad0e36419ce3ad29dc5f9321e645b12bcad55",
+  "sha256": "606ba716de9256216f6fe108fdfff3d3d5487ee8681d5f124e46c29d7c9eb6cf",
   "machine": "Darwin arm64 \u00b7 g++-16 (Homebrew GCC 16.2.0) 16.2.0",
   "results": {
     "graph": {
       "chain": {
-        "ms": 32,
+        "ms": 29,
         "mib": 18.5
       },
       "star": {
-        "ms": 31,
+        "ms": 30,
         "mib": 23.6
       }
     },
     "hld": {
       "chain": {
-        "ms": 32,
+        "ms": 28,
         "mib": 22.8
       },
       "star": {
-        "ms": 27,
+        "ms": 24,
         "mib": 23.6
       }
     },
     "reroot": {
       "chain": {
-        "ms": 36,
+        "ms": 32,
         "mib": 26.7
       },
       "star": {
-        "ms": 30,
+        "ms": 27,
         "mib": 33.2
       }
     },
     "centroid_decomposition": {
       "chain": {
-        "ms": 49,
+        "ms": 44,
         "mib": 15.1
       },
       "star": {
-        "ms": 26,
+        "ms": 24,
         "mib": 15.9
       }
     },
     "nearest_marked": {
       "chain": {
-        "ms": 83,
+        "ms": 79,
         "mib": 123.8
       },
       "star": {
@@ -54,37 +54,37 @@
     },
     "strongly_connected_components": {
       "chain": {
-        "ms": 33,
+        "ms": 31,
         "mib": 22.8
       },
       "star": {
-        "ms": 28,
-        "mib": 19.9
+        "ms": 26,
+        "mib": 19.8
       }
     },
     "maxflow": {
       "chain": {
-        "ms": 30,
+        "ms": 29,
         "mib": 28.4
       },
       "star": {
-        "ms": 41,
+        "ms": 39,
         "mib": 33.0
       }
     },
     "mincostflow_nonegativeloop": {
       "chain": {
-        "ms": 31,
+        "ms": 29,
         "mib": 40.0
       },
       "star": {
-        "ms": 28,
+        "ms": 27,
         "mib": 44.3
       }
     },
     "link_cut": {
       "chain": {
-        "ms": 41,
+        "ms": 43,
         "mib": 12.1
       },
       "star": {

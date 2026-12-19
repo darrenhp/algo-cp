@@ -9,6 +9,7 @@ template <int P = 998244353> struct LGV {
     using W = long long;
     int n;
     std::vector<std::vector<int>> g;
+    void reset(int vertices) { *this = LGV(vertices); }
     explicit LGV(int n) : n(n), g(n) {}
     void arc(int u, int v) { g[u].push_back(v); }
     W work(const std::vector<int> &from, const std::vector<int> &to) const {

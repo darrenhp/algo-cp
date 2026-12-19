@@ -71,6 +71,7 @@ struct IncrementalBridgeConnectivity {
         }
     }
 
+    void reset(int vertices) { *this = IncrementalBridgeConnectivity(vertices); }
     IncrementalBridgeConnectivity(int v = 0) : V(v), nb_bridge(0), con(v), bicon(v), bbf(v, -1) {}
 
     void add(int u, int v) { add_edge(u, v); }

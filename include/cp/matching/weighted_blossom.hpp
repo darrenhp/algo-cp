@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cassert>
 #include <queue>
+#include <utility>
 #include <vector>
 namespace cp {
 
@@ -224,8 +225,23 @@ class GeneralWeightedMatching {
         G[u][v].w = std::max(G[u][v].w, w * 2);
         G[v][u].w = std::max(G[v][u].w, w * 2);
     }
+    void reset(int vertices) { *this = GeneralWeightedMatching(vertices); }
     auto work() { return run(); }
+    std::vector<std::pair<int, int>> pairs() const {
+        std::vector<std::pair<int, int>> ans;
+        for (int i = 1; i <= n; i++) if (i < mate[i]) ans.emplace_back(i - 1, mate[i] - 1);
+        return ans;
+    }
     std::vector<int> run() {
+        // G[1..n][1..n] is the input. Discard only the alternating forest
+        // and contracted blossoms, avoiding a second dense matrix.
+        m = n;
+        in = 0;
+        mate.assign(2 * n + 1, 0);
+        used.assign(2 * n + 1, 0);
+        root.assign(2 * n + 1, 0);
+        dual.assign(2 * n + 1, 0);
+        for (int i = 1; i <= n; i++) root[i] = i, dual[i] = INF;
         while (augment()) {
         }
         std::vector<int> res(n, -1);

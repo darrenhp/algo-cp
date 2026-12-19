@@ -34,6 +34,7 @@ struct MaxClosure {
     int n;
     std::vector<W> weight;
     std::vector<std::pair<int, int>> deps;
+    void reset(int vertices) { *this = MaxClosure(vertices); }
     explicit MaxClosure(int n) : n(n), weight(n) {}
     void imply(int u, int v) { deps.emplace_back(u, v); }
     std::pair<W, std::vector<int>> work() const {

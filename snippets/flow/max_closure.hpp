@@ -1,6 +1,105 @@
 #ifndef CPG_FLOW_MAXFLOW_HPP
 #define CPG_FLOW_MAXFLOW_HPP
 // hitonanode/cplib-cpp/flow/maxflow.hpp
+#ifndef CPG_BLOCKING_FLOW
+#define CPG_BLOCKING_FLOW
+#include <algorithm>
+#include <vector>
+namespace cp::detail {
+// One blocking flow. Traverse admissible edges backwards from t.
+template <class Graph, class Cap>
+Cap blocking_flow(Graph &g, std::vector<int> &level, std::vector<int> &iter, int s, int t,
+                  Cap limit, Cap threshold) {
+    struct Frame {
+        int v;
+        Cap limit, sent;
+    };
+    std::vector<Frame> stack{{t, limit, 0}};
+    while (true) {
+        auto &cur = stack.back();
+        int v = cur.v;
+        int &i = iter[v];
+        if (v == s) cur.sent = cur.limit;
+        if (cur.sent < cur.limit) {
+            while (i < (int)g[v].size()) {
+                auto &e = g[v][i];
+                if (level[e.to] + 1 == level[v] && g[e.to][e.rev].cap >= threshold) break;
+                ++i;
+            }
+            if (i < (int)g[v].size()) {
+                auto &e = g[v][i];
+                Cap take = std::min(cur.limit - cur.sent, g[e.to][e.rev].cap);
+                stack.push_back({e.to, take, 0});
+                continue;
+            }
+            level[v] = (int)g.size();
+        }
+        Cap sent = cur.sent;
+        stack.pop_back();
+        if (stack.empty()) return sent;
+        auto &parent = stack.back();
+        auto &e = g[parent.v][iter[parent.v]];
+        e.cap += sent;
+        g[v][e.rev].cap -= sent;
+        parent.sent += sent;
+        if (parent.sent < parent.limit) ++iter[parent.v];
+    }
+}
+
+} // namespace cp::detail
+#endif
+#ifndef CPG_RESIDUAL
+#define CPG_RESIDUAL
+#include <cassert>
+#include <utility>
+#include <vector>
+namespace cp::detail {
+// pos maps each input id to its forward residual arc, including parallel arcs and loops.
+template <class Cap, class Solver> struct ResidualOps {
+    struct FlowEdge {
+        int from, to;
+        Cap cap, flow;
+    };
+    FlowEdge get_edge(int id) const {
+        const auto &s = static_cast<const Solver &>(*this);
+        const auto &g = s.residual();
+        auto [u, i] = s.pos.at(id);
+        const auto &e = g[u][i];
+        Cap f = g[e.to][e.rev].cap;
+        return {u, e.to, e.cap + f, f};
+    }
+    std::vector<FlowEdge> edges() const {
+        std::vector<FlowEdge> out(static_cast<const Solver &>(*this).pos.size());
+        for (int i = 0; i < (int)out.size(); i++) out[i] = get_edge(i);
+        return out;
+    }
+    void clear_flow() {
+        auto &s = static_cast<Solver &>(*this);
+        auto &g = s.residual();
+        for (auto [u, i] : s.pos) {
+            auto &e = g[u][i], &r = g[e.to][e.rev];
+            e.cap += r.cap;
+            r.cap = 0;
+        }
+    }
+    // The reachable set is a minimum cut only after maximum flow.
+    std::vector<bool> min_cut(int source) const {
+        const auto &g = static_cast<const Solver &>(*this).residual();
+        assert(0 <= source && source < (int)g.size());
+        std::vector<bool> seen(g.size());
+        std::vector<int> q{source};
+        seen[source] = true;
+        for (int i = 0; i < (int)q.size(); i++) {
+            for (const auto &e : g[q[i]]) if (e.cap > 0 && !seen[e.to]) {
+                seen[e.to] = true;
+                q.push_back(e.to);
+            }
+        }
+        return seen;
+    }
+};
+} // namespace cp::detail
+#endif
 #include <algorithm>
 #include <cassert>
 #include <fstream>
@@ -9,9 +108,11 @@
 #include <vector>
 
 // CUT begin
-// MaxFlow based and AtCoder Library, single class, no namespace, no private variables, compatible
-// with C++11 Reference: <https://atcoder.github.io/ac-library/production/document_ja/maxflow.html>
-template <class Cap> struct mf_graph {
+// MaxFlow based on AtCoder Library. Reference:
+// <https://atcoder.github.io/ac-library/production/document_ja/maxflow.html>
+template <class Cap> struct mf_graph : cp::detail::ResidualOps<Cap, mf_graph<Cap>> {
+    auto &residual() { return g; }
+    const auto &residual() const { return g; }
     struct simple_queue_int {
         std::vector<int> payload;
         int pos = 0;
@@ -46,26 +147,7 @@ template <class Cap> struct mf_graph {
         return m;
     }
 
-    struct edge {
-        int from, to;
-        Cap cap, flow;
-    };
-
-    edge get_edge(int i) {
-        int m = int(pos.size());
-        assert(0 <= i && i < m);
-        auto _e = g[pos[i].first][pos[i].second];
-        auto _re = g[_e.to][_e.rev];
-        return edge{pos[i].first, _e.to, _e.cap + _re.cap, _re.cap};
-    }
-    std::vector<edge> edges() {
-        int m = int(pos.size());
-        std::vector<edge> result;
-        for (int i = 0; i < m; i++) {
-            result.push_back(get_edge(i));
-        }
-        return result;
-    }
+    using edge = typename cp::detail::ResidualOps<Cap, mf_graph<Cap>>::FlowEdge;
     void change_edge(int i, Cap new_cap, Cap new_flow) {
         int m = int(pos.size());
         assert(0 <= i && i < m);
@@ -95,44 +177,6 @@ template <class Cap> struct mf_graph {
             }
         }
     }
-    // One blocking flow. Traverse admissible edges backwards from t.
-    Cap _dfs(int t, int s, Cap limit) {
-        struct Frame {
-            int v;
-            Cap limit, sent;
-        };
-        std::vector<Frame> stack{{t, limit, 0}};
-        while (true) {
-            auto &cur = stack.back();
-            int v = cur.v;
-            int &i = iter[v];
-            if (v == s) cur.sent = cur.limit;
-            if (cur.sent < cur.limit) {
-                while (i < (int)g[v].size()) {
-                    auto &e = g[v][i];
-                    if (level[e.to] + 1 == level[v] && g[e.to][e.rev].cap > 0) break;
-                    ++i;
-                }
-                if (i < (int)g[v].size()) {
-                    auto &e = g[v][i];
-                    Cap take = std::min(cur.limit - cur.sent, g[e.to][e.rev].cap);
-                    stack.push_back({e.to, take, 0});
-                    continue;
-                }
-                level[v] = _n;
-            }
-            Cap sent = cur.sent;
-            stack.pop_back();
-            if (stack.empty()) return sent;
-            auto &parent = stack.back();
-            auto &e = g[parent.v][iter[parent.v]];
-            e.cap += sent;
-            g[v][e.rev].cap -= sent;
-            parent.sent += sent;
-            if (parent.sent < parent.limit) ++iter[parent.v];
-        }
-    }
-
     Cap flow(int s, int t) { return flow(s, t, std::numeric_limits<Cap>::max()); }
     Cap flow(int s, int t, Cap flow_limit) {
         assert(0 <= s && s < _n);
@@ -147,29 +191,11 @@ template <class Cap> struct mf_graph {
             _bfs(s, t);
             if (level[t] == -1) break;
             std::fill(iter.begin(), iter.end(), 0);
-            Cap f = _dfs(t, s, flow_limit - flow);
+            Cap f = cp::detail::blocking_flow(g, level, iter, s, t, flow_limit - flow, Cap(1));
             if (!f) break;
             flow += f;
         }
         return flow;
-    }
-
-    std::vector<bool> min_cut(int s) {
-        std::vector<bool> visited(_n);
-        simple_queue_int que;
-        que.push(s);
-        while (!que.empty()) {
-            int p = que.front();
-            que.pop();
-            visited[p] = true;
-            for (auto e : g[p]) {
-                if (e.cap && !visited[e.to]) {
-                    visited[e.to] = true;
-                    que.push(e.to);
-                }
-            }
-        }
-        return visited;
     }
 
     void dump_graphviz(std::string filename = "maxflow") const {
@@ -234,6 +260,7 @@ struct MaxClosure {
     int n;
     std::vector<W> weight;
     std::vector<std::pair<int, int>> deps;
+    void reset(int vertices) { *this = MaxClosure(vertices); }
     explicit MaxClosure(int n) : n(n), weight(n) {}
     void imply(int u, int v) { deps.emplace_back(u, v); }
     std::pair<W, std::vector<int>> work() const {

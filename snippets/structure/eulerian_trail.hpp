@@ -27,7 +27,9 @@ template <bool directed> struct EulerianTrail {
     {
         add_edge(u, v);
     }
+    void reset(int n) { *this = EulerianTrail(n); }
     auto work() { return solve(); }
+    std::vector<int> cursor;
     void add_edge(Vertex a, Vertex b) {
         to[a].emplace_back(b, M);
         if (directed) {
@@ -50,6 +52,10 @@ template <bool directed> struct EulerianTrail {
             if (std::count_if(deg.begin(), deg.end(), [](int x) { return (x & 1) != 0; }))
                 return {};
         }
+        used_vertex.assign(to.size(), 0);
+        used_edge.assign(M, 0);
+        cursor.resize(to.size());
+        for (int u = 0; u < (int)to.size(); ++u) cursor[u] = to[u].size();
         std::vector<std::vector<Edge>> ret;
         for (int i = 0; i < int(to.size()); i++) {
             if (to[i].empty() or used_vertex[i]) continue;
@@ -65,12 +71,11 @@ template <bool directed> struct EulerianTrail {
         while (!st.empty()) {
             Vertex now = st.back().first;
             used_vertex[now] = true;
-            if (to[now].empty()) {
+            if (!cursor[now]) {
                 ord.emplace_back(st.back().second);
                 st.pop_back();
             } else {
-                auto e = to[now].back();
-                to[now].pop_back();
+                auto e = to[now][--cursor[now]];
                 if (used_edge[e.second]) continue;
                 used_edge[e.second] = true;
                 st.emplace_back(e);

@@ -19,6 +19,7 @@ template <bool DIRECTED, typename T> struct shortest_cycle {
     std::vector<std::vector<std::tuple<int, int, T>>> to; // (nxt, edge_idx, weight)
     std::vector<std::tuple<int, int, T>> edges;
 
+    void reset(int vertices) { *this = shortest_cycle(vertices); }
     shortest_cycle(int V = 0) : V(V), to(V) {}
 
     void arc(int u, int v, T w = 1)

@@ -31,6 +31,7 @@ struct GomoryHu {
     using W = long long;
     int n;
     std::vector<std::tuple<int, int, W>> edges;
+    void reset(int vertices) { *this = GomoryHu(vertices); }
     explicit GomoryHu(int n) : n(n) {}
     void add(int u, int v, W w) {
         if (u != v) edges.emplace_back(u, v, w);

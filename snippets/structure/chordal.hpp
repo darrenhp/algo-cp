@@ -12,6 +12,7 @@ struct Chordal {
     std::vector<std::vector<int>> g;
     std::vector<int> peo, color;
     int omega = 0;
+    void reset(int vertices) { *this = Chordal(vertices); }
     explicit Chordal(int n) : n(n), g(n) {}
     void add(int u, int v) {
         assert(u != v);

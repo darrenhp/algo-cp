@@ -7,6 +7,7 @@ namespace cp {
 struct Dominator {
     int n;
     std::vector<std::vector<int>> g;
+    void reset(int vertices) { *this = Dominator(vertices); }
     explicit Dominator(int n) : n(n), g(n) {}
     void arc(int u, int v) { add(u, v); }
     void add(int u, int v) { g[u].push_back(v); }

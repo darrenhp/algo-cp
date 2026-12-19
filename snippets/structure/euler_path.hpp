@@ -13,6 +13,7 @@ template <bool Directed = false> struct EulerPath {
     };
     int n;
     std::vector<std::pair<int, int>> edges;
+    void reset(int vertices) { *this = EulerPath(vertices); }
     explicit EulerPath(int n) : n(n) { assert(n > 0); }
     void arc(int u, int v)
         requires Directed

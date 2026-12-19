@@ -39,6 +39,9 @@ struct MinCostFlow {
         static_assert(std::numeric_limits<Cap>::max() > 0, "max() must be greater than 0");
     }
 
+    void clear_flow() {
+        for (auto &e : _edges) e.flow = 0;
+    }
     void reset(int n) { *this = MinCostFlow(n); }
     int arc(int u, int v, Cap cap, Cost cost) { return add_edge(u, v, cap, cost); }
     int add_edge(int from, int to, Cap cap, Cost cost) {

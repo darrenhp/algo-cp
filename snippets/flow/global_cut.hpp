@@ -11,6 +11,7 @@ struct GlobalCut {
     using W = long long;
     int n;
     std::vector<std::vector<W>> a;
+    void reset(int vertices) { *this = GlobalCut(vertices); }
     explicit GlobalCut(int n) : n(n), a(n, std::vector<W>(n)) {}
     void add(int u, int v, W w) {
         assert(w >= 0);

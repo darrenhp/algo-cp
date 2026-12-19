@@ -44,7 +44,8 @@ template <class Cap, class Cost, int SCALING = 1, int REFINEMENT_ITER = 20> stru
     void add_demand(int v, Cap demand) { add_supply(v, -demand); }
 
     template <typename RetCost = Cost> RetCost solve() {
-        Cost eps = 1;
+        // Even an all-zero cost network must route its supplies once.
+        Cost eps = Cost(1) << SCALING;
         std::vector<int> que;
         for (const auto c : cost) {
             while (eps <= -c) eps <<= SCALING;
@@ -152,65 +153,45 @@ template <class Cap, class Cost, int SCALING = 1, int REFINEMENT_ITER = 20> stru
 
 // CUT begin
 template <typename CAP, typename COST> struct B_Flow {
-    int N, E;
-    COST cost_bias;
-    bool infeasible;
-    mf_graph<CAP> mf;
-    mcf_costscaling<CAP, COST> mcf;
-    std::vector<CAP> b, fbias;
-    std::vector<int> fdir;
-    std::vector<CAP> f;
+    struct Input {
+        int u, v;
+        CAP lo, hi;
+        COST cost;
+    };
+    int N;
+    std::vector<Input> input;
+    std::vector<CAP> supply, f;
     std::vector<COST> potential;
-
-    B_Flow(int N = 0) : N(N), E(0), cost_bias(0), infeasible(false), mf(N + 2), mcf(N + 2), b(N) {}
-
-    void add_supply(int v, CAP supply) { b[v] += supply; }
-    void add_demand(int v, CAP demand) { b[v] -= demand; }
-    void arc(int u, int v, CAP lo, CAP hi, COST cost) { add_edge(u, v, lo, hi, cost); }
-    auto work() { return solve(); }
-    void add_edge(int s, int t, CAP lower_cap, CAP upper_cap, COST cost) {
-        assert(s >= 0 and s < N);
-        assert(t >= 0 and t < N);
-        if (lower_cap > upper_cap) {
-            infeasible = true;
-            return;
-        }
-        E++;
-        if (s == t) {
-            if (cost > 0) {
-                upper_cap = lower_cap;
-            } else {
-                lower_cap = upper_cap;
-            }
-        }
-        if (cost < 0) {
-            fbias.emplace_back(lower_cap);
-            fdir.emplace_back(-1);
-            cost_bias += cost * upper_cap;
-            b[s] -= upper_cap;
-            b[t] += upper_cap;
-            mf.add_edge(t, s, upper_cap - lower_cap);
-            mcf.add_edge(t, s, upper_cap - lower_cap, -cost);
-        } else {
-            fbias.emplace_back(upper_cap);
-            fdir.emplace_back(1);
-            if (lower_cap < 0) {
-                cost_bias += cost * lower_cap, b[s] -= lower_cap, b[t] += lower_cap;
-                upper_cap -= lower_cap, lower_cap = 0;
-            }
-            if (lower_cap > 0) {
-                cost_bias += cost * lower_cap;
-                b[s] -= lower_cap;
-                b[t] += lower_cap;
-                upper_cap -= lower_cap;
-            }
-            mf.add_edge(s, t, upper_cap);
-            mcf.add_edge(s, t, upper_cap, cost);
-        }
+    explicit B_Flow(int n = 0) : N(n), supply(n) {}
+    void reset(int n) { *this = B_Flow(n); }
+    void add_supply(int v, CAP x) { supply[v] += x; }
+    void add_demand(int v, CAP x) { supply[v] -= x; }
+    int arc(int u, int v, CAP lo, CAP hi, COST cost) {
+        assert(0 <= u && u < N && 0 <= v && v < N);
+        input.push_back({u, v, lo, hi, cost});
+        return (int)input.size() - 1;
     }
-
+    int add_edge(int u, int v, CAP lo, CAP hi, COST cost) { return arc(u, v, lo, hi, cost); }
+    auto work() { return solve(); }
     std::pair<bool, COST> solve() {
-        if (infeasible) return std::make_pair(false, 0);
+        f.clear();
+        potential.clear();
+        auto b = supply;
+        mf_graph<CAP> mf(N + 2);
+        mcf_costscaling<CAP, COST> mcf(N + 2);
+        COST cost_bias = 0;
+        // Start at the cheaper bound. Deviations always have nonnegative cost.
+        for (auto [u, v, lo, hi, c] : input) {
+            if (lo > hi) return {false, 0};
+            CAP base = c < 0 ? hi : lo;
+            b[u] -= base;
+            b[v] += base;
+            cost_bias += base * c;
+            if (c < 0) std::swap(u, v);
+            CAP cap = u == v ? 0 : hi - lo;
+            mf.arc(u, v, cap);
+            mcf.add_edge(u, v, cap, c < 0 ? -c : c);
+        }
         CAP bsum = 0, bsum_negative = 0;
         for (int i = 0; i < N; i++) {
             if (b[i] > 0) {
@@ -221,17 +202,16 @@ template <typename CAP, typename COST> struct B_Flow {
             }
         }
         if (bsum != bsum_negative or mf.flow(N, N + 1) < bsum) return std::make_pair(false, 0);
-        std::fill(b.begin(), b.end(), 0);
         mcf.add_supply(N, bsum);
         mcf.add_demand(N + 1, bsum);
         COST ret = mcf.solve();
         potential = mcf.potential(), potential.resize(N);
-        COST cost_ret = cost_bias + ret;
-        cost_bias = 0;
-        f = fbias;
-        auto edges = mcf.edges();
-        for (int e = 0; e < E; e++) f[e] -= fdir[e] * (edges[e].cap - edges[e].flow);
-        return std::make_pair(true, cost_ret);
+        for (int i = 0; i < (int)input.size(); i++) {
+            auto &e = input[i];
+            CAP d = mcf.get_edge(i).flow;
+            f.push_back(e.cost < 0 ? e.hi - d : e.lo + d);
+        }
+        return {true, cost_bias + ret};
     }
 };
 namespace cp {

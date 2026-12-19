@@ -13,6 +13,7 @@ namespace cp {
  */
 template <typename T> struct ComplementShortestPath : AdjGraph<T> {
     using AdjGraph<T>::AdjGraph;
+    void reset(int vertices) { *this = ComplementShortestPath(vertices); }
     using AdjGraph<T>::g;
 
     std::vector<std::vector<T>> dists;

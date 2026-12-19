@@ -20,6 +20,7 @@ struct KShortestWalk {
     int n;
     std::vector<Edge> edges;
     std::vector<std::vector<int>> out, in;
+    void reset(int vertices) { *this = KShortestWalk(vertices); }
     explicit KShortestWalk(int n) : n(n), out(n), in(n) {}
     void arc(int u, int v, W w) { add(u, v, w); }
     void add(int u, int v, W w) {

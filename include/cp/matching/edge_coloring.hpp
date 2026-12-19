@@ -255,6 +255,7 @@ struct BipartiteEdgeColoring {
     }
 
   public:
+    void reset() { *this = BipartiteEdgeColoring(); }
     explicit BipartiteEdgeColoring() : L(0), R(0) {}
 
     void add(int u, int v) { add_edge(u, v); }

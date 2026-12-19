@@ -24,6 +24,7 @@ struct DecompNode {
 struct TreeDecompositionWidth2 {
     std::vector<std::vector<int>> g;
 
+    void reset(int vertices) { *this = TreeDecompositionWidth2(vertices); }
     explicit TreeDecompositionWidth2(int V) : g(V) {}
 
     void add(int u, int v) { add_edge(u, v); }
@@ -32,8 +33,10 @@ struct TreeDecompositionWidth2 {
         g[b].emplace_back(a);
     }
 
-    auto work() { return build(); }
-    std::vector<DecompNode> build() {
+    auto work() const { return build(); }
+    std::vector<DecompNode> build() const {
+        // Elimination inserts fill edges. Keep them local to this solve.
+        auto g = this->g;
         const int N = (int)g.size();
 
         std::vector<int> used(N, -1), deg(N);

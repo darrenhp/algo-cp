@@ -2,6 +2,7 @@
 #define CPG_BLOSSOM
 #include <cassert>
 #include <numeric>
+#include <utility>
 #include <vector>
 namespace cp {
 // Edmonds' alternating forest, maximum cardinality in an undirected graph.
@@ -72,6 +73,12 @@ struct Blossom {
             }
         }
         return false;
+    }
+    void reset(int vertices) { *this = Blossom(vertices); }
+    std::vector<std::pair<int, int>> pairs() const {
+        std::vector<std::pair<int, int>> ans;
+        for (int i = 0; i < n; i++) if (i < mate[i]) ans.emplace_back(i, mate[i]);
+        return ans;
     }
     int work() {
         mate.assign(n, -1);

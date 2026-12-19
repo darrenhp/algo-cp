@@ -9,6 +9,7 @@ namespace cp {
 struct DAGPathCover {
     int n;
     std::vector<std::pair<int, int>> edges;
+    void reset(int vertices) { *this = DAGPathCover(vertices); }
     explicit DAGPathCover(int n) : n(n) {}
     void arc(int u, int v) { edges.emplace_back(u, v); }
     std::vector<std::vector<int>> work() const {

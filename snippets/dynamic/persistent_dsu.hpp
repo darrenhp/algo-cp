@@ -11,6 +11,7 @@ struct PersistentDSU {
     int time = 0;
     std::vector<int> par, when;
     std::vector<std::vector<std::pair<int, int>>> history;
+    void reset(int vertices) { *this = PersistentDSU(vertices); }
     explicit PersistentDSU(int n) : par(n, -1), when(n, INT_MAX), history(n, {{0, 1}}) {}
     int root(int u, int t) const {
         assert(t >= 0 && t <= time);

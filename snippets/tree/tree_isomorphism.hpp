@@ -23,6 +23,7 @@ template <typename T = int> struct AdjGraph {
 
     AdjGraph() = default;
 
+    void reset(int vertices) { *this = AdjGraph(vertices); }
     explicit AdjGraph(int n) : g(n), es(0) {}
 
     std::size_t size() const { return g.size(); }

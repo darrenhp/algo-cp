@@ -12,6 +12,7 @@ struct Hamilton {
     static constexpr W INF = LLONG_MAX / 4;
     int n;
     std::vector<std::vector<W>> w;
+    void reset(int vertices) { *this = Hamilton(vertices); }
     explicit Hamilton(int n) : n(n), w(n, std::vector<W>(n, INF)) { assert(n > 0 && n < 31); }
     void arc(int u, int v, W cost) { w[u][v] = std::min(w[u][v], cost); }
     void add(int u, int v, W cost) {

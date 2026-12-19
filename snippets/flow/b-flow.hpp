@@ -4,6 +4,105 @@
 #ifndef CPG_FLOW_MAXFLOW_HPP
 #define CPG_FLOW_MAXFLOW_HPP
 // hitonanode/cplib-cpp/flow/maxflow.hpp
+#ifndef CPG_BLOCKING_FLOW
+#define CPG_BLOCKING_FLOW
+#include <algorithm>
+#include <vector>
+namespace cp::detail {
+// One blocking flow. Traverse admissible edges backwards from t.
+template <class Graph, class Cap>
+Cap blocking_flow(Graph &g, std::vector<int> &level, std::vector<int> &iter, int s, int t,
+                  Cap limit, Cap threshold) {
+    struct Frame {
+        int v;
+        Cap limit, sent;
+    };
+    std::vector<Frame> stack{{t, limit, 0}};
+    while (true) {
+        auto &cur = stack.back();
+        int v = cur.v;
+        int &i = iter[v];
+        if (v == s) cur.sent = cur.limit;
+        if (cur.sent < cur.limit) {
+            while (i < (int)g[v].size()) {
+                auto &e = g[v][i];
+                if (level[e.to] + 1 == level[v] && g[e.to][e.rev].cap >= threshold) break;
+                ++i;
+            }
+            if (i < (int)g[v].size()) {
+                auto &e = g[v][i];
+                Cap take = std::min(cur.limit - cur.sent, g[e.to][e.rev].cap);
+                stack.push_back({e.to, take, 0});
+                continue;
+            }
+            level[v] = (int)g.size();
+        }
+        Cap sent = cur.sent;
+        stack.pop_back();
+        if (stack.empty()) return sent;
+        auto &parent = stack.back();
+        auto &e = g[parent.v][iter[parent.v]];
+        e.cap += sent;
+        g[v][e.rev].cap -= sent;
+        parent.sent += sent;
+        if (parent.sent < parent.limit) ++iter[parent.v];
+    }
+}
+
+} // namespace cp::detail
+#endif
+#ifndef CPG_RESIDUAL
+#define CPG_RESIDUAL
+#include <cassert>
+#include <utility>
+#include <vector>
+namespace cp::detail {
+// pos maps each input id to its forward residual arc, including parallel arcs and loops.
+template <class Cap, class Solver> struct ResidualOps {
+    struct FlowEdge {
+        int from, to;
+        Cap cap, flow;
+    };
+    FlowEdge get_edge(int id) const {
+        const auto &s = static_cast<const Solver &>(*this);
+        const auto &g = s.residual();
+        auto [u, i] = s.pos.at(id);
+        const auto &e = g[u][i];
+        Cap f = g[e.to][e.rev].cap;
+        return {u, e.to, e.cap + f, f};
+    }
+    std::vector<FlowEdge> edges() const {
+        std::vector<FlowEdge> out(static_cast<const Solver &>(*this).pos.size());
+        for (int i = 0; i < (int)out.size(); i++) out[i] = get_edge(i);
+        return out;
+    }
+    void clear_flow() {
+        auto &s = static_cast<Solver &>(*this);
+        auto &g = s.residual();
+        for (auto [u, i] : s.pos) {
+            auto &e = g[u][i], &r = g[e.to][e.rev];
+            e.cap += r.cap;
+            r.cap = 0;
+        }
+    }
+    // The reachable set is a minimum cut only after maximum flow.
+    std::vector<bool> min_cut(int source) const {
+        const auto &g = static_cast<const Solver &>(*this).residual();
+        assert(0 <= source && source < (int)g.size());
+        std::vector<bool> seen(g.size());
+        std::vector<int> q{source};
+        seen[source] = true;
+        for (int i = 0; i < (int)q.size(); i++) {
+            for (const auto &e : g[q[i]]) if (e.cap > 0 && !seen[e.to]) {
+                seen[e.to] = true;
+                q.push_back(e.to);
+            }
+        }
+        return seen;
+    }
+};
+} // namespace cp::detail
+#endif
 #include <algorithm>
 #include <cassert>
 #include <fstream>
@@ -12,9 +111,11 @@
 #include <vector>
 
 // CUT begin
-// MaxFlow based and AtCoder Library, single class, no namespace, no private variables, compatible
-// with C++11 Reference: <https://atcoder.github.io/ac-library/production/document_ja/maxflow.html>
-template <class Cap> struct mf_graph {
+// MaxFlow based on AtCoder Library. Reference:
+// <https://atcoder.github.io/ac-library/production/document_ja/maxflow.html>
+template <class Cap> struct mf_graph : cp::detail::ResidualOps<Cap, mf_graph<Cap>> {
+    auto &residual() { return g; }
+    const auto &residual() const { return g; }
     struct simple_queue_int {
         std::vector<int> payload;
         int pos = 0;
@@ -49,26 +150,7 @@ template <class Cap> struct mf_graph {
         return m;
     }
 
-    struct edge {
-        int from, to;
-        Cap cap, flow;
-    };
-
-    edge get_edge(int i) {
-        int m = int(pos.size());
-        assert(0 <= i && i < m);
-        auto _e = g[pos[i].first][pos[i].second];
-        auto _re = g[_e.to][_e.rev];
-        return edge{pos[i].first, _e.to, _e.cap + _re.cap, _re.cap};
-    }
-    std::vector<edge> edges() {
-        int m = int(pos.size());
-        std::vector<edge> result;
-        for (int i = 0; i < m; i++) {
-            result.push_back(get_edge(i));
-        }
-        return result;
-    }
+    using edge = typename cp::detail::ResidualOps<Cap, mf_graph<Cap>>::FlowEdge;
     void change_edge(int i, Cap new_cap, Cap new_flow) {
         int m = int(pos.size());
         assert(0 <= i && i < m);
@@ -98,44 +180,6 @@ template <class Cap> struct mf_graph {
             }
         }
     }
-    // One blocking flow. Traverse admissible edges backwards from t.
-    Cap _dfs(int t, int s, Cap limit) {
-        struct Frame {
-            int v;
-            Cap limit, sent;
-        };
-        std::vector<Frame> stack{{t, limit, 0}};
-        while (true) {
-            auto &cur = stack.back();
-            int v = cur.v;
-            int &i = iter[v];
-            if (v == s) cur.sent = cur.limit;
-            if (cur.sent < cur.limit) {
-                while (i < (int)g[v].size()) {
-                    auto &e = g[v][i];
-                    if (level[e.to] + 1 == level[v] && g[e.to][e.rev].cap > 0) break;
-                    ++i;
-                }
-                if (i < (int)g[v].size()) {
-                    auto &e = g[v][i];
-                    Cap take = std::min(cur.limit - cur.sent, g[e.to][e.rev].cap);
-                    stack.push_back({e.to, take, 0});
-                    continue;
-                }
-                level[v] = _n;
-            }
-            Cap sent = cur.sent;
-            stack.pop_back();
-            if (stack.empty()) return sent;
-            auto &parent = stack.back();
-            auto &e = g[parent.v][iter[parent.v]];
-            e.cap += sent;
-            g[v][e.rev].cap -= sent;
-            parent.sent += sent;
-            if (parent.sent < parent.limit) ++iter[parent.v];
-        }
-    }
-
     Cap flow(int s, int t) { return flow(s, t, std::numeric_limits<Cap>::max()); }
     Cap flow(int s, int t, Cap flow_limit) {
         assert(0 <= s && s < _n);
@@ -150,29 +194,11 @@ template <class Cap> struct mf_graph {
             _bfs(s, t);
             if (level[t] == -1) break;
             std::fill(iter.begin(), iter.end(), 0);
-            Cap f = _dfs(t, s, flow_limit - flow);
+            Cap f = cp::detail::blocking_flow(g, level, iter, s, t, flow_limit - flow, Cap(1));
             if (!f) break;
             flow += f;
         }
         return flow;
-    }
-
-    std::vector<bool> min_cut(int s) {
-        std::vector<bool> visited(_n);
-        simple_queue_int que;
-        que.push(s);
-        while (!que.empty()) {
-            int p = que.front();
-            que.pop();
-            visited[p] = true;
-            for (auto e : g[p]) {
-                if (e.cap && !visited[e.to]) {
-                    visited[e.to] = true;
-                    que.push(e.to);
-                }
-            }
-        }
-        return visited;
     }
 
     void dump_graphviz(std::string filename = "maxflow") const {
@@ -266,7 +292,8 @@ template <class Cap, class Cost, int SCALING = 1, int REFINEMENT_ITER = 20> stru
     void add_demand(int v, Cap demand) { add_supply(v, -demand); }
 
     template <typename RetCost = Cost> RetCost solve() {
-        Cost eps = 1;
+        // Even an all-zero cost network must route its supplies once.
+        Cost eps = Cost(1) << SCALING;
         std::vector<int> que;
         for (const auto c : cost) {
             while (eps <= -c) eps <<= SCALING;
@@ -374,65 +401,45 @@ template <class Cap, class Cost, int SCALING = 1, int REFINEMENT_ITER = 20> stru
 
 // CUT begin
 template <typename CAP, typename COST> struct B_Flow {
-    int N, E;
-    COST cost_bias;
-    bool infeasible;
-    mf_graph<CAP> mf;
-    mcf_costscaling<CAP, COST> mcf;
-    std::vector<CAP> b, fbias;
-    std::vector<int> fdir;
-    std::vector<CAP> f;
+    struct Input {
+        int u, v;
+        CAP lo, hi;
+        COST cost;
+    };
+    int N;
+    std::vector<Input> input;
+    std::vector<CAP> supply, f;
     std::vector<COST> potential;
-
-    B_Flow(int N = 0) : N(N), E(0), cost_bias(0), infeasible(false), mf(N + 2), mcf(N + 2), b(N) {}
-
-    void add_supply(int v, CAP supply) { b[v] += supply; }
-    void add_demand(int v, CAP demand) { b[v] -= demand; }
-    void arc(int u, int v, CAP lo, CAP hi, COST cost) { add_edge(u, v, lo, hi, cost); }
-    auto work() { return solve(); }
-    void add_edge(int s, int t, CAP lower_cap, CAP upper_cap, COST cost) {
-        assert(s >= 0 and s < N);
-        assert(t >= 0 and t < N);
-        if (lower_cap > upper_cap) {
-            infeasible = true;
-            return;
-        }
-        E++;
-        if (s == t) {
-            if (cost > 0) {
-                upper_cap = lower_cap;
-            } else {
-                lower_cap = upper_cap;
-            }
-        }
-        if (cost < 0) {
-            fbias.emplace_back(lower_cap);
-            fdir.emplace_back(-1);
-            cost_bias += cost * upper_cap;
-            b[s] -= upper_cap;
-            b[t] += upper_cap;
-            mf.add_edge(t, s, upper_cap - lower_cap);
-            mcf.add_edge(t, s, upper_cap - lower_cap, -cost);
-        } else {
-            fbias.emplace_back(upper_cap);
-            fdir.emplace_back(1);
-            if (lower_cap < 0) {
-                cost_bias += cost * lower_cap, b[s] -= lower_cap, b[t] += lower_cap;
-                upper_cap -= lower_cap, lower_cap = 0;
-            }
-            if (lower_cap > 0) {
-                cost_bias += cost * lower_cap;
-                b[s] -= lower_cap;
-                b[t] += lower_cap;
-                upper_cap -= lower_cap;
-            }
-            mf.add_edge(s, t, upper_cap);
-            mcf.add_edge(s, t, upper_cap, cost);
-        }
+    explicit B_Flow(int n = 0) : N(n), supply(n) {}
+    void reset(int n) { *this = B_Flow(n); }
+    void add_supply(int v, CAP x) { supply[v] += x; }
+    void add_demand(int v, CAP x) { supply[v] -= x; }
+    int arc(int u, int v, CAP lo, CAP hi, COST cost) {
+        assert(0 <= u && u < N && 0 <= v && v < N);
+        input.push_back({u, v, lo, hi, cost});
+        return (int)input.size() - 1;
     }
-
+    int add_edge(int u, int v, CAP lo, CAP hi, COST cost) { return arc(u, v, lo, hi, cost); }
+    auto work() { return solve(); }
     std::pair<bool, COST> solve() {
-        if (infeasible) return std::make_pair(false, 0);
+        f.clear();
+        potential.clear();
+        auto b = supply;
+        mf_graph<CAP> mf(N + 2);
+        mcf_costscaling<CAP, COST> mcf(N + 2);
+        COST cost_bias = 0;
+        // Start at the cheaper bound. Deviations always have nonnegative cost.
+        for (auto [u, v, lo, hi, c] : input) {
+            if (lo > hi) return {false, 0};
+            CAP base = c < 0 ? hi : lo;
+            b[u] -= base;
+            b[v] += base;
+            cost_bias += base * c;
+            if (c < 0) std::swap(u, v);
+            CAP cap = u == v ? 0 : hi - lo;
+            mf.arc(u, v, cap);
+            mcf.add_edge(u, v, cap, c < 0 ? -c : c);
+        }
         CAP bsum = 0, bsum_negative = 0;
         for (int i = 0; i < N; i++) {
             if (b[i] > 0) {
@@ -443,17 +450,16 @@ template <typename CAP, typename COST> struct B_Flow {
             }
         }
         if (bsum != bsum_negative or mf.flow(N, N + 1) < bsum) return std::make_pair(false, 0);
-        std::fill(b.begin(), b.end(), 0);
         mcf.add_supply(N, bsum);
         mcf.add_demand(N + 1, bsum);
         COST ret = mcf.solve();
         potential = mcf.potential(), potential.resize(N);
-        COST cost_ret = cost_bias + ret;
-        cost_bias = 0;
-        f = fbias;
-        auto edges = mcf.edges();
-        for (int e = 0; e < E; e++) f[e] -= fdir[e] * (edges[e].cap - edges[e].flow);
-        return std::make_pair(true, cost_ret);
+        for (int i = 0; i < (int)input.size(); i++) {
+            auto &e = input[i];
+            CAP d = mcf.get_edge(i).flow;
+            f.push_back(e.cost < 0 ? e.hi - d : e.lo + d);
+        }
+        return {true, cost_bias + ret};
     }
 };
 namespace cp {

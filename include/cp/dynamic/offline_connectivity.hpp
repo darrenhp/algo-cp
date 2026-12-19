@@ -8,6 +8,7 @@ struct RollbackDSU {
     std::vector<int> p;
     std::vector<std::pair<int, int>> log;
     int components;
+    void reset(int vertices) { *this = RollbackDSU(vertices); }
     explicit RollbackDSU(int n) : p(n, -1), components(n) {}
     int root(int u) const {
         while (p[u] >= 0) u = p[u];
@@ -40,6 +41,7 @@ struct RollbackDSU {
 struct OfflineConnectivity {
     int n, q, h = 1;
     std::vector<std::vector<std::pair<int, int>>> seg;
+    void reset(int n, int q) { *this = OfflineConnectivity(n, q); }
     OfflineConnectivity(int n, int q) : n(n), q(q) {
         while (h < q) h *= 2;
         seg.resize(2 * h);

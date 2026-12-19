@@ -38,6 +38,7 @@ struct shortest_path {
         }
     }
 
+    void reset(int vertices) { *this = shortest_path(vertices); }
     shortest_path(int V = 0) : V(V), E(0), single_positive_weight(true), wmin(0), wmax(0) {}
     void arc(int u, int v, T w = 1) { add_edge(u, v, w); }
     void add(int u, int v, T w = 1) { add_bi_edge(u, v, w); }

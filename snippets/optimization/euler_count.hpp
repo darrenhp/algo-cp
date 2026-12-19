@@ -10,6 +10,7 @@ template <int P = 998244353> struct EulerCount {
     int n;
     std::vector<std::vector<W>> lap;
     std::vector<int> in, out;
+    void reset(int vertices) { *this = EulerCount(vertices); }
     explicit EulerCount(int n) : n(n), lap(n, std::vector<W>(n)), in(n), out(n) {}
     void arc(int u, int v) { add(u, v); }
     void add(int u, int v) {

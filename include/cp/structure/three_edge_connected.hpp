@@ -87,6 +87,7 @@ namespace cp {
 template <typename T = int> struct ThreeEdgeConnectedComponents : AdjGraph<T> {
   public:
     using AdjGraph<T>::AdjGraph;
+    void reset(int vertices) { *this = ThreeEdgeConnectedComponents(vertices); }
     using AdjGraph<T>::g;
     std::vector<std::vector<int>> group;
 

@@ -10,6 +10,7 @@ struct Triangles {
     int n;
     std::vector<int> deg;
     std::vector<std::pair<int, int>> edges;
+    void reset(int vertices) { *this = Triangles(vertices); }
     explicit Triangles(int n) : n(n), deg(n) {}
     void add(int u, int v) {
         edges.emplace_back(u, v);

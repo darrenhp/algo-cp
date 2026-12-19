@@ -16,6 +16,28 @@ using namespace std;
 template <class Flow> long long send(const Graph &g) {
     auto f = g.directed<Flow>();
     long long ans = f.flow(0, g.n - 1);
+    auto cut = f.min_cut(0);
+    assert(cut[0] && !cut[g.n - 1]);
+    vector<long long> balance(g.n);
+    long long capacity = 0;
+    auto edges = f.edges();
+    assert(edges.size() == g.edges.size());
+    for (int i = 0; i < (int)edges.size(); ++i) {
+        auto [u, v, w] = g.edges[i];
+        auto e = edges[i];
+        assert(e.from == u && e.to == v && e.cap == w && e.flow >= 0 && e.flow <= w);
+        if (cut[u] && !cut[v]) capacity += w;
+        balance[u] += e.flow;
+        balance[v] -= e.flow;
+    }
+    assert(capacity == ans && balance[0] == ans && balance.back() == -ans);
+    for (int i = 1; i + 1 < g.n; i++) assert(!balance[i]);
+    assert(f.flow(0, g.n - 1) == 0);
+    f.clear_flow();
+    for (auto e : f.edges()) assert(e.flow == 0);
+    long long limit = ans / 2;
+    assert(f.flow(0, g.n - 1, limit) == limit);
+    assert(f.flow(0, g.n - 1) == ans - limit);
     f.reset(2);
     f.arc(0, 1, 17);
     assert(f.flow(0, 1) == 17);

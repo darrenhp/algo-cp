@@ -18,7 +18,12 @@ template <typename Cap> struct MaxFlowLowerBound {
     std::vector<Cap> in;
     MaxFlowLowerBound(int N = 0) : N(N), mf(N + 2), in(N) {}
 
-    std::vector<Cap> cap_lo_info;
+    struct Input {
+        int u, v;
+        Cap lo, hi;
+    };
+    std::vector<Input> input;
+    void reset(int n) { *this = MaxFlowLowerBound(n); }
 
     int arc(int u, int v, Cap lo, Cap hi) { return add_edge(u, v, lo, hi); }
     int add_edge(int from, int to, Cap cap_lo, Cap cap_hi) {
@@ -27,34 +32,40 @@ template <typename Cap> struct MaxFlowLowerBound {
         assert(0 <= cap_lo and cap_lo <= cap_hi);
         in[from] -= cap_lo;
         in[to] += cap_lo;
-        cap_lo_info.push_back(cap_lo);
-        return mf.add_edge(from, to, cap_hi - cap_lo);
+        input.push_back({from, to, cap_lo, cap_hi});
+        return (int)input.size() - 1;
     }
 
     Cap flow(int s, int t) {
         assert(s != t);
         assert(0 <= s and s < N);
         assert(0 <= t and t < N);
+        // A fresh feasibility reduction for every choice of terminals.
+        mf.reset(N + 2);
+        for (auto [u, v, lo, hi] : input) mf.arc(u, v, hi - lo);
         Cap sum = 0;
         for (int i = 0; i < N; i++) {
             if (in[i] > 0) mf.add_edge(N, i, in[i]), sum += in[i];
             if (in[i] < 0) mf.add_edge(i, N + 1, -in[i]);
         }
-        mf.add_edge(t, s, std::numeric_limits<Cap>::max());
+        int back = mf.arc(t, s, std::numeric_limits<Cap>::max());
         if (mf.flow(N, N + 1) < sum) return -1;
-        return mf.flow(s, t);
+        Cap base = mf.get_edge(back).flow;
+        mf.change_edge(back, 0, 0);
+        return base + mf.flow(s, t, std::numeric_limits<Cap>::max() - base);
     }
 
     typename Maxflow::edge get_edge(int i) {
+        Cap lo = input.at(i).lo;
         auto ret = mf.get_edge(i);
-        ret.cap += cap_lo_info.at(i);
-        ret.flow += cap_lo_info.at(i);
+        ret.cap += lo;
+        ret.flow += lo;
         return ret;
     }
 
     std::vector<typename Maxflow::edge> edges() {
         std::vector<typename Maxflow::edge> result;
-        for (int i = 0; i < int(cap_lo_info.size()); ++i) result.push_back(get_edge(i));
+        for (int i = 0; i < int(input.size()); ++i) result.push_back(get_edge(i));
         return result;
     }
 };

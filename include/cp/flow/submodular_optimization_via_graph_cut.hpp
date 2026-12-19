@@ -103,6 +103,7 @@ template <class VarName = int, class Cost = long long> class SubmodularOptimizat
 
   public:
     SubmodularOptimizationViaGraphCut() {}
+    void reset() { *this = SubmodularOptimizationViaGraphCut(); }
 
     template <class... Args> void impose(const Args &...args) { Impose(args...); }
     // Impose constant `cost`

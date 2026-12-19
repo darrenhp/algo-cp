@@ -46,55 +46,68 @@ struct lowlink {
         E++;
     }
 
-    std::vector<int> _edge_stack;
-    int _root_now;
-
-    // Build DFS tree
-    // Complexity: O(V + E)
-    void dfs_lowlink(int now, int prv_eid = -1) {
-        if (prv_eid < 0) _root_now = k;
-        if (prv_eid == -1) root_ids.push_back(now);
-        order[now] = lowlink_[now] = k++;
-        for (const auto &nxt : to[now]) {
-            if (nxt.second == prv_eid) continue;
-            if (order[nxt.first] < order[now]) _edge_stack.push_back(nxt.second);
-            if (order[nxt.first] >= 0) {
-                lowlink_[now] = std::min(lowlink_[now], order[nxt.first]);
-            } else {
-                is_dfstree_edge[nxt.second] = 1;
-                dfs_lowlink(nxt.first, nxt.second);
-                lowlink_[now] = std::min(lowlink_[now], lowlink_[nxt.first]);
-
-                if ((order[now] == _root_now and order[nxt.first] != _root_now + 1) or
-                    (order[now] != _root_now and lowlink_[nxt.first] >= order[now])) {
-                    is_articulation[now] = 1;
-                }
-                if (lowlink_[nxt.first] >= order[now]) {
-                    while (true) {
-                        int e = _edge_stack.back();
-                        tvcc_id[e] = tvcc_num;
-                        _edge_stack.pop_back();
-                        if (e == nxt.second) break;
+    int built_edges = -1;
+    void reset(int n) { *this = lowlink(n); }
+    void work() { build(); }
+    void build() {
+        if (built_edges == E) return;
+        k = tvcc_num = tecc_num = 0;
+        root_ids.clear();
+        tecc_id.clear();
+        order.assign(V, -1);
+        is_articulation.assign(V, 0);
+        is_bridge.assign(E, 0);
+        is_dfstree_edge.assign(E, 0);
+        tvcc_id.assign(E, -1);
+        // Skip the incoming edge by id. A parallel edge to the parent is a back edge.
+        struct Frame {
+            int u, parent_edge, next = 0, children = 0;
+        };
+        std::vector<Frame> stack;
+        std::vector<int> pending;
+        for (int root = 0; root < V; ++root) if (order[root] < 0) {
+            root_ids.push_back(root);
+            order[root] = lowlink_[root] = k++;
+            stack.push_back({root, -1});
+            while (!stack.empty()) {
+                auto &cur = stack.back();
+                int u = cur.u, pe = cur.parent_edge;
+                if (cur.next < (int)to[u].size()) {
+                    auto [v, id] = to[u][cur.next++];
+                    if (id == pe) continue;
+                    // Each loop forms its own edge block and is never a bridge.
+                    if (u == v) {
+                        if (tvcc_id[id] < 0) tvcc_id[id] = tvcc_num++;
+                    } else if (order[v] < 0) {
+                        ++cur.children;
+                        is_dfstree_edge[id] = 1;
+                        pending.push_back(id);
+                        order[v] = lowlink_[v] = k++;
+                        stack.push_back({v, id});
+                    } else if (order[v] < order[u]) {
+                        pending.push_back(id);
+                        lowlink_[u] = std::min(lowlink_[u], order[v]);
                     }
-                    tvcc_num++;
+                    continue;
                 }
+                if (pe < 0) is_articulation[u] = cur.children > 1;
+                stack.pop_back();
+                if (pe < 0) continue;
+                int p = stack.back().u;
+                lowlink_[p] = std::min(lowlink_[p], lowlink_[u]);
+                is_bridge[pe] = lowlink_[u] > order[p];
+                if (lowlink_[u] < order[p]) continue;
+                if (stack.back().parent_edge >= 0) is_articulation[p] = 1;
+                int id;
+                do {
+                    id = pending.back();
+                    pending.pop_back();
+                    tvcc_id[id] = tvcc_num;
+                } while (id != pe);
+                ++tvcc_num;
             }
         }
-    }
-
-    auto work() { return build(); }
-    void build() {
-        for (int v = 0; v < V; ++v) {
-            if (order[v] < 0) dfs_lowlink(v);
-        }
-
-        // Find all bridges
-        // Complexity: O(V + E)
-        for (int i = 0; i < E; i++) {
-            int v1 = edges[i].first, v2 = edges[i].second;
-            if (order[v1] > order[v2]) std::swap(v1, v2);
-            is_bridge[i] = order[v1] < lowlink_[v2];
-        }
+        built_edges = E;
     }
 
     // Find two-edge-connected components and classify all vertices

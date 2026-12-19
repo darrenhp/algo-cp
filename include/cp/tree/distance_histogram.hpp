@@ -12,6 +12,7 @@ struct DistanceHistogram {
     static constexpr int P = 998244353, Q = 469762049;
     int n;
     std::vector<std::vector<int>> g;
+    void reset(int vertices) { *this = DistanceHistogram(vertices); }
     explicit DistanceHistogram(int n) : n(n), g(n) { assert(n > 0 && n <= (1 << 22)); }
     void read_tree(std::istream &in = std::cin, int base = 1) {
         detail::read_tree(*this, n, in, base);

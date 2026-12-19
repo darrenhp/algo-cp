@@ -3,6 +3,7 @@
 // hitonanode/cplib-cpp/graph/bipartite_matching.hpp
 #include <cassert>
 #include <iostream>
+#include <utility>
 #include <vector>
 
 // Bipartite matching of undirected bipartite graph (Hopcroft-Karp)
@@ -10,7 +11,7 @@
 // Complexity: O((V + E)sqrtV)
 // int solve(): enumerate maximum number of matching / return -1 (if graph is not bipartite)
 struct BipartiteMatching {
-    int V;
+    int V = 0;
     std::vector<std::vector<int>> to; // Adjacency list
     std::vector<int> dist;            // dist[i] = (Distance from i'th node)
     std::vector<int> match;           // match[i] = (Partner of i'th node) or -1 (No partner)
@@ -22,7 +23,7 @@ struct BipartiteMatching {
 
     void add(int u, int v) { add_edge(u, v); }
     void add_edge(int u, int v) {
-        assert(u >= 0 and u < V and v >= 0 and v < V and u != v);
+        assert(u >= 0 and u < V and v >= 0 and v < V);
         to[u].push_back(v);
         to[v].push_back(u);
     }
@@ -75,7 +76,17 @@ struct BipartiteMatching {
     }
 
     auto work() { return solve(); }
+    void reset(int n) { *this = BipartiteMatching(n); }
+    std::vector<std::pair<int, int>> pairs() const {
+        std::vector<std::pair<int, int>> ans;
+        for (int i = 0; i < V; i++) if (i < match[i]) ans.emplace_back(i, match[i]);
+        return ans;
+    }
     int solve() {
+        // New edges can join components with incompatible former colorings.
+        match.assign(V, -1);
+        used.assign(V, 0);
+        color.assign(V, -1);
         for (int i = 0; i < V; i++) {
             if (color[i] == -1 and !_color_bfs(i)) return -1;
         }

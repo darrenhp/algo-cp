@@ -7,6 +7,7 @@ namespace cp {
 struct ComplementComponents {
     int n;
     std::vector<std::vector<int>> g;
+    void reset(int vertices) { *this = ComplementComponents(vertices); }
     explicit ComplementComponents(int n) : n(n), g(n) {}
     void add(int u, int v) {
         g[u].push_back(v);

@@ -32,6 +32,7 @@ struct BipartiteFlow {
         rg[v].emplace_back(u);
     }
 
+    void reset(int left, int right) { *this = BipartiteFlow(left, right); }
     auto work() { return max_matching(); }
     std::vector<std::pair<int, int>> max_matching() {
         matched = true;
@@ -44,6 +45,10 @@ struct BipartiteFlow {
             }
             if (flow == 0) break;
         }
+        return pairs();
+    }
+    // Endpoints retain the two independent input index spaces.
+    std::vector<std::pair<int, int>> pairs() const {
         std::vector<std::pair<int, int>> ret;
         for (int i = 0; i < (int)n; i++) {
             if (match_l[i] >= 0) ret.emplace_back(i, match_l[i]);
@@ -52,13 +57,14 @@ struct BipartiteFlow {
     }
 
     /* http://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=3198 */
-    void erase_edge(int a, int b) {
-        if (match_l[a] == b) {
-            match_l[a] = -1;
-            match_r[b] = -1;
-        }
-        g[a].erase(find(std::begin(g[a]), std::end(g[a]), b));
-        rg[b].erase(find(std::begin(rg[b]), std::end(rg[b]), a));
+    bool erase_edge(int a, int b) {
+        auto it = std::find(g[a].begin(), g[a].end(), b);
+        if (it == g[a].end()) return false;
+        matched = false;
+        if (match_l[a] == b) match_l[a] = match_r[b] = -1;
+        g[a].erase(it);
+        rg[b].erase(std::find(rg[b].begin(), rg[b].end(), a));
+        return true;
     }
 
     /* http://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=0334 */

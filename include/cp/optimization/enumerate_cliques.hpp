@@ -25,6 +25,7 @@ struct enumerate_cliques {
     int n() const { return to.size(); }
     int m() const { return edges.size(); }
 
+    void reset(int vertices) { *this = enumerate_cliques(vertices); }
     enumerate_cliques(int n_) : to(n_) {}
 
     void add(int u, int v) { add_bi_edge(u, v); }

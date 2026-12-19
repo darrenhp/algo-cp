@@ -10,6 +10,7 @@
 template <class S> struct PotentializedUnionFind {
     std::vector<int> par, sz;
     std::vector<S> pot;
+    void reset(int vertices) { *this = PotentializedUnionFind(vertices); }
     PotentializedUnionFind(int N = 0) : par(N), sz(N, 1), pot(N) {
         std::iota(par.begin(), par.end(), 0);
     }

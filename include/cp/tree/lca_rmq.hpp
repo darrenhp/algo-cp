@@ -60,7 +60,7 @@ namespace cp {
 template <typename T> struct PlusMinusOneRMQ {
     using F = std::function<int(int, int)>;
 
-    int backet;
+    int backet = 1;
     std::vector<T> vs;
     std::vector<int> bidx, bbit;
     SparseTable<int, F> st;
@@ -145,6 +145,7 @@ namespace cp {
 template <typename T = int> struct PMORMQLowestCommonAncestor : AdjGraph<T> {
   public:
     using AdjGraph<T>::AdjGraph;
+    void reset(int vertices) { *this = PMORMQLowestCommonAncestor(vertices); }
     using AdjGraph<T>::g;
     using F = std::function<int(int, int)>;
 
@@ -158,7 +159,29 @@ template <typename T = int> struct PMORMQLowestCommonAncestor : AdjGraph<T> {
         ord.reserve(g.size() * 2 - 1);
         dep.reserve(g.size() * 2 - 1);
         in.resize(g.size());
-        dfs(root, -1, 0);
+        // Emit the parent again after each child to keep depth differences ±1.
+        struct Frame {
+            int u, parent, next = 0;
+        };
+        std::vector<Frame> stack{{root, -1}};
+        while (!stack.empty()) {
+            auto &f = stack.back();
+            if (f.next == 0) {
+                in[f.u] = ord.size();
+                ord.push_back(f.u);
+                dep.push_back((int)stack.size() - 1);
+            }
+            if (f.next == (int)g[f.u].size()) {
+                stack.pop_back();
+                if (!stack.empty()) {
+                    ord.push_back(stack.back().u);
+                    dep.push_back((int)stack.size() - 1);
+                }
+                continue;
+            }
+            int v = g[f.u][f.next++].to;
+            if (v != f.parent) stack.push_back({v, f.u});
+        }
         st = PlusMinusOneRMQ<int>(dep);
     }
 
@@ -170,19 +193,6 @@ template <typename T = int> struct PMORMQLowestCommonAncestor : AdjGraph<T> {
   private:
     std::vector<int> ord, dep, in;
     PlusMinusOneRMQ<int> st;
-
-    void dfs(int idx, int par, int d) {
-        in[idx] = (int)ord.size();
-        ord.emplace_back(idx);
-        dep.emplace_back(d);
-        for (auto &to : g[idx]) {
-            if (to != par) {
-                dfs(to, idx, d + 1);
-                ord.emplace_back(idx);
-                dep.emplace_back(d);
-            }
-        }
-    }
 };
 } // namespace cp
 #endif

@@ -1,6 +1,7 @@
 #ifndef CPG_FLOW_MAXFLOW_PUSHRELABEL_HPP
 #define CPG_FLOW_MAXFLOW_PUSHRELABEL_HPP
 // hitonanode/cplib-cpp/flow/maxflow_pushrelabel.hpp
+#include "../detail/residual.hpp"
 #include <cassert>
 #include <limits>
 #include <utility>
@@ -9,10 +10,13 @@
 // Maxflow (push-relabel, highest-label)
 // Complexity: O(N^2 M^(1/2))
 template <class Cap, int GlobalRelabelFreq = 5, bool UseGapRelabeling = true>
-struct mf_pushrelabel {
+struct mf_pushrelabel
+    : cp::detail::ResidualOps<Cap, mf_pushrelabel<Cap, GlobalRelabelFreq, UseGapRelabeling>> {
+    auto &residual() { return g; }
+    const auto &residual() const { return g; }
     struct pque_ {
         std::vector<std::pair<int, int>> even_, odd_;
-        int se, so;
+        int se = 0, so = 0;
         void init(int n) { even_.resize(n), odd_.resize(n), se = so = 0; };
         void clear() { se = so = 0; }
         bool empty() const { return se + so == 0; }
@@ -50,30 +54,14 @@ struct mf_pushrelabel {
         return m;
     }
 
-    struct edge {
-        int from, to;
-        Cap cap, flow;
-    };
-
-    edge get_edge(int i) const {
-        int m = int(pos.size());
-        assert(0 <= i and i < m);
-        auto e = g[pos[i].first][pos[i].second], re = g[e.to][e.rev];
-        return edge{pos[i].first, e.to, e.cap + re.cap, re.cap};
-    }
-    std::vector<edge> edges() const {
-        std::vector<edge> ret(pos.size());
-        for (int i = 0; i < int(pos.size()); i++) ret[i] = get_edge(i);
-        return ret;
-    }
-
+    using edge = typename cp::detail::ResidualOps<
+        Cap, mf_pushrelabel<Cap, GlobalRelabelFreq, UseGapRelabeling>>::FlowEdge;
     std::vector<int> dist, dcnt;
     std::vector<Cap> excess;
-    int gap;
+    int gap = 0;
     void global_relabeling(int t) {
         dist.assign(_n, _n), dist[t] = 0;
-        static std::vector<int> q;
-        if (q.empty()) q.resize(_n);
+        std::vector<int> q(_n);
         q[0] = t;
         int qb = 0, qe = 1;
         pque.clear();
@@ -86,11 +74,14 @@ struct mf_pushrelabel {
             for (const auto &e : g[now]) {
                 if (g[e.to][e.rev].cap and dist[e.to] == _n) {
                     dist[e.to] = dist[now] + 1;
-                    while (int(q.size()) <= qe) q.push_back(0);
                     q[qe++] = e.to;
                 }
             }
         }
+    }
+    void clear_flow() {
+        cp::detail::ResidualOps<Cap, mf_pushrelabel>::clear_flow();
+        excess.clear();
     }
     Cap flow(int s, int t) { return flow(s, t, std::numeric_limits<Cap>::max(), true); }
     Cap flow(int s, int t, Cap flow_limit, bool retrieve = true) {

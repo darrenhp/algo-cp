@@ -8,6 +8,7 @@ namespace cp {
 struct FourCycles {
     int n;
     std::vector<std::vector<int>> g;
+    void reset(int vertices) { *this = FourCycles(vertices); }
     explicit FourCycles(int n) : n(n), g(n) {}
     void add(int u, int v) {
         assert(u != v);

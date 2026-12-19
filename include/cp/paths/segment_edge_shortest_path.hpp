@@ -22,6 +22,7 @@ template <typename T = long long> struct SegmentEdgeShortestPath {
     int INVALID = -1;
     std::vector<std::vector<std::pair<int, T>>> to;
     SegmentEdgeShortestPath() = default;
+    void reset(int vertices) { *this = SegmentEdgeShortestPath(vertices); }
     SegmentEdgeShortestPath(int V) : V(V), h(1) {
         while (h < V) h *= 2;
         to.resize(h * 3);

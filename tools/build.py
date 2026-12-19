@@ -19,7 +19,7 @@ def catalog():
     sync()
     contracts = {}
     for line in (WEB / "api.txt").read_text().splitlines():
-        key, entry, calls, inputs, outputs = line.split("|")
+        key, entry, calls, inputs, outputs, reset = line.split("|")
         if key in contracts:
             raise ValueError(f"Duplicate contract: {key}")
         contracts[key] = dict(
@@ -27,6 +27,7 @@ def catalog():
             calls=calls.split() if calls != "-" else [],
             inputs=inputs,
             outputs=outputs,
+            reset=reset if reset != "-" else None,
         )
     notes = {}
     for row in (WEB / "ideas.txt").read_text().splitlines():
@@ -109,9 +110,18 @@ def test(items, standalone=False):
         src = Path(tmp) / "examples.cpp"
         exe = Path(tmp) / "run"
         includes = "".join(f'#include "{it["path"]}"\n' for it in items)
-        cases = "".join(
-            f'{{\n#line 1 "{it["id"]}"\n{it["example"]}\n}}\n' for it in items
-        )
+        cases = ""
+        resets = 0
+        for it in items:
+            sample = it["example"]
+            reset = it["api"]["reset"]
+            if reset:
+                # Keep the declared object alive but scope auxiliary variables to one run.
+                declaration, body = sample.split(";", 1)
+                sample = f"{declaration};\n{{{body}}}\n{reset};\n{{{body}}}"
+                resets += 1
+            cases += f'{{\n#line 1 "{it["id"]}"\n{sample}\n}}\n'
+        print(resets, "examples with reset and replay")
         src.write_text(includes + "#include <cassert>\nint main(){\n" + cases + "}\n")
         modular = Path(tmp) / "modular.cpp"
         modular.write_text(
@@ -124,6 +134,7 @@ def test(items, standalone=False):
             ROOT / "tests/review.cpp",
             ROOT / "tests/interface.cpp",
             ROOT / "tests/composition.cpp",
+            ROOT / "tests/reuse.cpp",
         ]:
             subprocess.run(cc + [str(file), "-o", str(exe)], check=True)
             subprocess.run([str(exe)], check=True)

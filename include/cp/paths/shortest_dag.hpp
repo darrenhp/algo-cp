@@ -20,6 +20,7 @@ struct ShortestDAG {
     int n;
     std::vector<Edge> edges;
     std::vector<bool> on_path, mandatory, mandatory_edge;
+    void reset(int vertices) { *this = ShortestDAG(vertices); }
     explicit ShortestDAG(int n) : n(n) {}
     int arc(int u, int v, W w) {
         assert(0 < w && w < INF);

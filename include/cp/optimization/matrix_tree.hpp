@@ -9,6 +9,7 @@ template <int P = 998244353> struct MatrixTree {
     using W = long long;
     int n;
     std::vector<std::vector<W>> a;
+    void reset(int vertices) { *this = MatrixTree(vertices); }
     explicit MatrixTree(int n) : n(n), a(n, std::vector<W>(n)) {}
     void add(int u, int v, W w = 1) {
         w = (w % P + P) % P;

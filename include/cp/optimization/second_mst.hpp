@@ -36,6 +36,7 @@ struct SecondMST {
     };
     int n;
     std::vector<Edge> edges;
+    void reset(int vertices) { *this = SecondMST(vertices); }
     explicit SecondMST(int n) : n(n) { assert(n > 0); }
     int add(int u, int v, W w) {
         assert(w > LLONG_MIN);

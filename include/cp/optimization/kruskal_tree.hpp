@@ -14,6 +14,7 @@ struct KruskalTree {
     std::vector<W> weight;
     std::vector<int> size;
     std::vector<std::vector<int>> up;
+    void reset(int vertices) { *this = KruskalTree(vertices); }
     explicit KruskalTree(int n) : n(n) {}
     void add(int u, int v, W w) { edges.emplace_back(w, u, v); }
     void work() {

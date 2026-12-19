@@ -8,6 +8,7 @@ struct FunctionalGraph {
     int n;
     std::vector<int> id, entry, depth, pos;
     std::vector<std::vector<int>> cycles, up;
+    void reset(const std::vector<int> &next) { *this = FunctionalGraph(next); }
     explicit FunctionalGraph(const std::vector<int> &next)
         : n(next.size()), id(n, -1), entry(n), depth(n), pos(n), up{next} {
         std::vector<int> deg(n), q;

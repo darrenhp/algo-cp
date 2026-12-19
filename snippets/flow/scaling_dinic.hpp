@@ -1,3 +1,102 @@
+#ifndef CPG_BLOCKING_FLOW
+#define CPG_BLOCKING_FLOW
+#include <algorithm>
+#include <vector>
+namespace cp::detail {
+// One blocking flow. Traverse admissible edges backwards from t.
+template <class Graph, class Cap>
+Cap blocking_flow(Graph &g, std::vector<int> &level, std::vector<int> &iter, int s, int t,
+                  Cap limit, Cap threshold) {
+    struct Frame {
+        int v;
+        Cap limit, sent;
+    };
+    std::vector<Frame> stack{{t, limit, 0}};
+    while (true) {
+        auto &cur = stack.back();
+        int v = cur.v;
+        int &i = iter[v];
+        if (v == s) cur.sent = cur.limit;
+        if (cur.sent < cur.limit) {
+            while (i < (int)g[v].size()) {
+                auto &e = g[v][i];
+                if (level[e.to] + 1 == level[v] && g[e.to][e.rev].cap >= threshold) break;
+                ++i;
+            }
+            if (i < (int)g[v].size()) {
+                auto &e = g[v][i];
+                Cap take = std::min(cur.limit - cur.sent, g[e.to][e.rev].cap);
+                stack.push_back({e.to, take, 0});
+                continue;
+            }
+            level[v] = (int)g.size();
+        }
+        Cap sent = cur.sent;
+        stack.pop_back();
+        if (stack.empty()) return sent;
+        auto &parent = stack.back();
+        auto &e = g[parent.v][iter[parent.v]];
+        e.cap += sent;
+        g[v][e.rev].cap -= sent;
+        parent.sent += sent;
+        if (parent.sent < parent.limit) ++iter[parent.v];
+    }
+}
+
+} // namespace cp::detail
+#endif
+#ifndef CPG_RESIDUAL
+#define CPG_RESIDUAL
+#include <cassert>
+#include <utility>
+#include <vector>
+namespace cp::detail {
+// pos maps each input id to its forward residual arc, including parallel arcs and loops.
+template <class Cap, class Solver> struct ResidualOps {
+    struct FlowEdge {
+        int from, to;
+        Cap cap, flow;
+    };
+    FlowEdge get_edge(int id) const {
+        const auto &s = static_cast<const Solver &>(*this);
+        const auto &g = s.residual();
+        auto [u, i] = s.pos.at(id);
+        const auto &e = g[u][i];
+        Cap f = g[e.to][e.rev].cap;
+        return {u, e.to, e.cap + f, f};
+    }
+    std::vector<FlowEdge> edges() const {
+        std::vector<FlowEdge> out(static_cast<const Solver &>(*this).pos.size());
+        for (int i = 0; i < (int)out.size(); i++) out[i] = get_edge(i);
+        return out;
+    }
+    void clear_flow() {
+        auto &s = static_cast<Solver &>(*this);
+        auto &g = s.residual();
+        for (auto [u, i] : s.pos) {
+            auto &e = g[u][i], &r = g[e.to][e.rev];
+            e.cap += r.cap;
+            r.cap = 0;
+        }
+    }
+    // The reachable set is a minimum cut only after maximum flow.
+    std::vector<bool> min_cut(int source) const {
+        const auto &g = static_cast<const Solver &>(*this).residual();
+        assert(0 <= source && source < (int)g.size());
+        std::vector<bool> seen(g.size());
+        std::vector<int> q{source};
+        seen[source] = true;
+        for (int i = 0; i < (int)q.size(); i++) {
+            for (const auto &e : g[q[i]]) if (e.cap > 0 && !seen[e.to]) {
+                seen[e.to] = true;
+                q.push_back(e.to);
+            }
+        }
+        return seen;
+    }
+};
+} // namespace cp::detail
+#endif
 #include <cassert>
 #ifndef CPG_EI_GRAPH_FLOW_DINIC_CAPACITY_SCALING_HPP
 #define CPG_EI_GRAPH_FLOW_DINIC_CAPACITY_SCALING_HPP
@@ -13,7 +112,10 @@ namespace cp {
  * @brief Dinic Capacity Scaling(最大流)
  *
  */
-template <typename flow_t = long long> struct DinicCapacityScaling {
+template <typename flow_t = long long>
+struct DinicCapacityScaling : cp::detail::ResidualOps<flow_t, DinicCapacityScaling<flow_t>> {
+    auto &residual() { return graph; }
+    const auto &residual() const { return graph; }
     static_assert(std::is_integral<flow_t>::value,
                   "template parameter flow_t must be integral type");
 
@@ -28,6 +130,7 @@ template <typename flow_t = long long> struct DinicCapacityScaling {
     };
 
     std::vector<std::vector<edge>> graph;
+    std::vector<std::pair<int, int>> pos;
     std::vector<int> min_cost, iter;
     flow_t max_cap;
 
@@ -36,17 +139,21 @@ template <typename flow_t = long long> struct DinicCapacityScaling {
 
     void reset(int n) {
         graph.assign(n, {});
+        pos.clear();
         max_cap = 0;
     }
-    void arc(int u, int v, flow_t c) { add_edge(u, v, c); }
+    int arc(int u, int v, flow_t c) { return add_edge(u, v, c); }
     flow_t flow(int s, int t) { return max_flow(s, t); }
-    void add_edge(int from, int to, flow_t cap, int idx = -1) {
-        if (from == to) return;
+    int add_edge(int from, int to, flow_t cap, int idx = -1) {
+        assert(0 <= from && from < (int)graph.size() && 0 <= to && to < (int)graph.size() &&
+               cap >= 0);
+        int id = pos.size(), i = graph[from].size(), j = graph[to].size();
+        pos.emplace_back(from, i);
         max_cap = std::max(max_cap, cap);
-        graph[from].emplace_back(edge{to, cap, (int)graph[to].size(), false, idx});
-        graph[to].emplace_back(edge{from, 0, (int)graph[from].size() - 1, true, idx});
+        graph[from].push_back({to, cap, j + (from == to), false, idx});
+        graph[to].push_back({from, 0, i, true, idx});
+        return id;
     }
-
     bool build_augment_path(int s, int t, const flow_t &base) {
         min_cost.assign(graph.size(), -1);
         std::queue<int> que;
@@ -65,36 +172,18 @@ template <typename flow_t = long long> struct DinicCapacityScaling {
         return min_cost[t] != -1;
     }
 
-    flow_t find_augment_path(int idx, const int t, flow_t base, flow_t flow) {
-        if (idx == t) return flow;
-        flow_t sum = 0;
-        for (int &i = iter[idx]; i < (int)graph[idx].size(); i++) {
-            edge &e = graph[idx][i];
-            if (e.cap >= base && min_cost[idx] < min_cost[e.to]) {
-                flow_t d = find_augment_path(e.to, t, base, std::min(flow - sum, e.cap));
-                if (d > 0) {
-                    e.cap -= d;
-                    graph[e.to][e.rev].cap += d;
-                    sum += d;
-                    if (flow - sum < base) break;
-                }
-            }
-        }
-        return sum;
-    }
-
-    flow_t max_flow(int s, int t) {
-        if (s == t) return flow_t(0);
-        if (max_cap == flow_t(0)) return flow_t(0);
-        flow_t flow = 0;
-        for (int i = 63 - __builtin_clzll(max_cap); i >= 0; i--) {
-            flow_t now = flow_t(1) << i;
-            while (build_augment_path(s, t, now)) {
+    flow_t max_flow(int s, int t) { return flow(s, t, INF); }
+    flow_t flow(int s, int t, flow_t limit) {
+        if (s == t || !max_cap || !limit) return 0;
+        flow_t sent = 0;
+        for (int i = 63 - __builtin_clzll(max_cap); i >= 0 && sent < limit; --i) {
+            flow_t threshold = flow_t(1) << i;
+            while (sent < limit && build_augment_path(s, t, threshold)) {
                 iter.assign(graph.size(), 0);
-                flow += find_augment_path(s, t, now, INF);
+                sent += detail::blocking_flow(graph, min_cost, iter, s, t, limit - sent, threshold);
             }
         }
-        return flow;
+        return sent;
     }
 
     void output() {

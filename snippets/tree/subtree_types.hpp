@@ -8,6 +8,7 @@ namespace cp {
 // Exact canonical ids for rooted subtrees. Reuse the dictionary across trees.
 struct SubtreeTypes {
     std::map<std::vector<int>, int> types;
+    void reset() { types.clear(); }
     std::vector<int> work(const std::vector<std::vector<int>> &g, int root = 0) {
         int n = g.size();
         std::vector<int> par(n, -1), a{root}, id(n);
