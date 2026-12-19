@@ -606,7 +606,7 @@ template <class M = mint> struct FPS : std::vector<M> {
     FPS inv(int n) const {
         if(n < 0 || !at_or_zero(0)) throw std::invalid_argument("FPS: inv: require nonzero constant");
         if(!n) return {};
-        FPS g{(*this)[0].inv()};
+        FPS g{(*this)[0].inv()}, a, b;
         while (g.len() < n) {
             int k = g.len(), m = std::min(n,2*k);
             if(k < 32 || !NTT<M>::supports(2*k)) {
@@ -615,7 +615,13 @@ template <class M = mint> struct FPS : std::vector<M> {
             }
             // Cyclic wraparound only affects [0,k). Keep the high half
             // of A*g, reuse the spectrum of g for the Newton correction.
-            FPS a = pre(m), b = g; a.resize(2*k); b.resize(2*k);
+            if(k == 32) {
+                int cap = 2*k;
+                while (cap < n && cap < (1<<29) && NTT<M>::supports(2*cap)) cap *= 2;
+                a.reserve(cap); b.reserve(cap); g.reserve(std::min(n,cap));
+            }
+            a.assign(this->begin(),this->begin()+std::min(m,len())); a.resize(2*k);
+            b.assign(g.begin(),g.end()); b.resize(2*k);
             NTT<M>::butterfly(a); NTT<M>::butterfly(b);
             for (int i = 0; i < 2*k; ++i) a[i] *= b[i];
             NTT<M>::butterfly(a,true);
@@ -623,7 +629,6 @@ template <class M = mint> struct FPS : std::vector<M> {
             NTT<M>::butterfly(a);
             for (int i = 0; i < 2*k; ++i) a[i] *= b[i];
             NTT<M>::butterfly(a,true);
-            g.reserve(m);
             for (int i = k; i < m; ++i) g.push_back(-a[i]);
         }
         return g;

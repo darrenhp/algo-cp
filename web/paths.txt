@@ -69,3 +69,9 @@ binomial hook rsk schur
 principles linear-sieve mobius period
 linear-sieve quotient-blocks du min25 prime-sums multiplicative totient-model
 mobius dirichlet gcd-conv lcm-conv gcd-subsets
+range-dp bounded-compare product-fps
+bivariate box-product box-inv multi-bostan
+bostan spectral-bostan multi-bostan
+holonomic matrix-block holonomic-fast
+shift matrix-block
+product-tree holonomic-fast

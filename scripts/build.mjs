@@ -97,6 +97,8 @@ function chunk(id,payload){
     write('dist/modules/'+id+'.json',body)
     return 'modules/'+id+'.json?v='+version(body)
 }
+const bundle=chunk('bundle',Object.fromEntries([...headers].map(([id,src])=>
+    [id,src.replace(/^#include "[a-z0-9_]+\.hpp"\n/gm,'')])))
 const formulas=chunk('formulas',identities.map(i=>i.formula))
 for(const i of identities)delete i.formula
 const times=[...new Set(topics.map(t=>t.time))]
@@ -115,9 +117,9 @@ for(const [id,{code,src,deps,names,types}] of Object.entries(files)){
     const url=chunk(id,{code,src,articles,description:api[id]})
     files[id]={url,deps,names,types,lines:code.trimEnd().split('\n').length}
 }
-write('dist/data.js','const data='+JSON.stringify({groups,topics,files,icons,problems,models,identities,decisions,formulas,times}))
-for(const f of ['index.html','style.css','app.js','reference.js','grid.svg']) cpSync('web/'+f,'dist/'+f)
-write('dist/index.html',read('web/index.html').replace(/"(style.css|data.js|reference.js|app.js)"/g,
+write('dist/data.js','const data='+JSON.stringify({groups,topics,files,icons,problems,models,identities,decisions,formulas,times,bundle}))
+for(const f of ['index.html','style.css','app.js','reference.js','bundle.js','grid.svg']) cpSync('web/'+f,'dist/'+f)
+write('dist/index.html',read('web/index.html').replace(/"(style.css|data.js|reference.js|bundle.js|app.js)"/g,
     (_,file)=>'"'+file+'?v='+version(read('dist/'+file))+'"'))
 cpSync('node_modules/katex/dist/katex.min.css','dist/katex.min.css')
 cpSync('node_modules/katex/dist/fonts','dist/fonts',{recursive:true})

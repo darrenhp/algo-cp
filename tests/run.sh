@@ -2,6 +2,7 @@
 set -eu
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
+node tests/bundle.cjs "$tmp/bundle"
 python3 tests/standalone.py
 python3 tests/cases.py
 for header in include/*.hpp; do
@@ -12,7 +13,7 @@ for source in tests/*.cpp; do
     "$tmp/test"
     echo "$source passed"
 done
-for source in tests/review.cpp tests/interfaces.cpp tests/counting_models.cpp tests/series_paths.cpp tests/algebra_models.cpp tests/half_gcd.cpp tests/coverage.cpp; do
+for source in tests/review.cpp tests/interfaces.cpp tests/counting_models.cpp tests/series_paths.cpp tests/algebra_models.cpp tests/half_gcd.cpp tests/coverage.cpp tests/multivariate.cpp; do
     "${CXX:-c++}" -std=c++17 -DNDEBUG -O2 "$source" -o "$tmp/release"
     "$tmp/release"
 done

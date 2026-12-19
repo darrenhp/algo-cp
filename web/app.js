@@ -118,7 +118,7 @@ function roadmap(){
     <h2>继续深入</h2><p>先理解二元 Bostan–Mori 的奇偶抽取，再学习转置与复合逆。可参阅 <a href="https://arxiv.org/abs/2404.05177">Kinoshita 与 Li 的论文</a>。</p></article>`
 }
 function guide(){
-    main.innerHTML=`<article><h1>使用指南</h1><h2>在比赛中复制</h2>
+    main.innerHTML=`<article><h1>使用指南</h1><p><a href="#bundle">选择多个模板，合并复制或下载 →</a></p><h2>在比赛中复制</h2>
     <p>打开算法，点击「复制完整模板」。粘贴到 main 之前，在调用处使用 cp:: 前缀或引入命名空间。每份模板已包含标准库和本地依赖，重复插入由宏保护。</p>
     <pre><code>using namespace cp;
 int main() {
@@ -147,7 +147,7 @@ auto by_k = a.partitions();   // 0, 5, 6
 auto ordered = a * a;         // ordered[3] = 12</code></pre>
     <div class="heading"><h2>模板目录</h2><a class="primary" href="cp-comb-snippets.zip" download>下载全部独立模板</a></div>
     <label class="search">${icons.search}<input type="search" aria-label="搜索模板接口" placeholder="输入文件名、类名、函数名或中文专题"></label>
-    <div id="module-list"></div>
+    <section id="bundle"></section><div id="module-list"></div>
     <h2>参考资料</h2><p>接口风格参考 <a href="https://hitonanode.github.io/cplib-cpp/">hitonanode / cplib-cpp</a>，专题划分参考 <a href="https://maspypy.github.io/library/">maspypy / library</a>。Min_25 筛可结合 <a href="https://oi-wiki.org/math/number-theory/min-25/">OI Wiki</a> 阅读。可在 <a href="https://judge.yosupo.jp/">Library Checker</a> 练习。</p>
     <p class="note">本地收藏仅保存在当前浏览器。本站使用 <a href="lucide-static-LICENSE.txt">Lucide</a>、<a href="katex-LICENSE.txt">KaTeX</a> 和 <a href="highlight.js-LICENSE.txt">highlight.js</a>。</p></article>`
     const input=$('[aria-label="搜索模板接口"]')
@@ -163,12 +163,13 @@ auto ordered = a * a;         // ordered[3] = 12</code></pre>
         $('#module-list').innerHTML=modules.filter(m=>(!qualified||m.file.types.includes(owner))&&keys.every(w=>m.words.includes(w))).map(({id,file,articles})=>
             '<div class="module"><div><a href="#api-'+id+'">'+id+'.hpp · API</a><div class="note">'+
             file.lines+' 行 · '+(file.deps.length?'已展开 '+file.deps.length+' 个依赖':'仅依赖标准库')+
-            '</div></div>'+actions({file:id})+'<details><summary>相关教程与依赖</summary>'+
+            '</div></div><label class="pick"><input type="checkbox" data-pick="'+id+'" '+(selection.has(id)?'checked':'')+'> 加入组合</label>'+actions({file:id})+'<details><summary>相关教程与依赖</summary>'+
             links(articles.map(t=>t.id))+dependencyLinks(id)+'</details></div>'
         ).join('')||'<p>没有匹配的模板，请尝试较短的函数名。</p>'
     }
     input.oninput=draw
     draw()
+    bundlePanel(draw)
 }
 const topicById=Object.fromEntries(topics.map(t=>[t.id,t]))
 const platforms={cf:'Codeforces',dp:'AtCoder DP',cses:'CSES',lc:'Library Checker'}
@@ -483,7 +484,7 @@ async function render(){
     const id=location.hash.slice(1)||'library'
     const t=topics.find(t=>t.id===id)
     const api=id.startsWith('api-')&&Object.hasOwn(files,id.slice(4))?id.slice(4):null
-    const page=api?'guide':['guide','roadmap','practice'].includes(id)?id:/^(model(-[0-9]+)?|decide(-[0-9]+)?|transforms|experiment|fixed-lab|set-lab|pitfalls|select|twelve)$/.test(id)?'model':'library'
+    const page=api||id==='bundle'?'guide':['guide','roadmap','practice'].includes(id)?id:/^(model(-[0-9]+)?|decide(-[0-9]+)?|transforms|experiment|fixed-lab|set-lab|pitfalls|select|twelve)$/.test(id)?'model':'library'
     document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('current',a.hash==='#'+page))
     document.title=(t?.title||$('.current').textContent)+' · CP Comb'
     const key=api||t?.file||(/^model-\d+$/.test(id)&&models[id.slice(6)]?.demo.header)
@@ -509,6 +510,7 @@ async function render(){
     else if(page==='guide')guide()
     else if(page==='roadmap')roadmap()
     else library()
+    if(id==='bundle')return $('[aria-label="搜索模板接口"]').scrollIntoView()
     window.scrollTo(0,t||page!=='library'?0:savedY)
 }
 document.addEventListener('click',async e=>{

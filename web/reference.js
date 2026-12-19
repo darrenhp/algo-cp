@@ -20,10 +20,11 @@ function pathLinks(t){
         '接下来学'+(t.next.length?links(t.next):' · <a href="#practice">选一道练习</a>')
 }
 const brute=new Set('online semi-online twelvefold unlabeled-boxes connected-subgraphs component-dist independent-poly matching-poly chromatic tree-edge linear-sieve automaton bounded-multi bracelet-inventory'.split(' '))
+const multiChecks=new Set('box-product box-inv multi-bostan matrix-block holonomic-fast spectral-bostan'.split(' '))
 const timed=new Set(['online','compose','projection'])
 function statusLine(t){
     const count=problems.filter(p=>p.links.includes(t.id)).reduce((a,p)=>a+p.cases,0)
-    return `<p class="note">独立示例已测试 · ${brute.has(t.id)?'<a href="'+repo+'/blob/main/tests/coverage.cpp">已做小规模对拍</a>':'对拍未标注'} · ${count?'关联题官方数据本地通过 '+count+' 组':'未关联官方验证'} · ${timed.has(t.id)?'<a href="'+repo+'/blob/main/benchmarks/streams.cpp">已测 32768 项</a>':'性能未标注'}</p>`
+    return `<p class="note">独立示例已测试 · ${multiChecks.has(t.id)?'<a href="'+repo+'/blob/main/tests/multivariate.cpp">已做小规模对拍</a>':brute.has(t.id)?'<a href="'+repo+'/blob/main/tests/coverage.cpp">已做小规模对拍</a>':'对拍未标注'} · ${count?'关联题官方数据本地通过 '+count+' 组':'未关联官方验证'} · ${t.id==='spectral-bostan'?'<a href="'+repo+'/blob/main/benchmarks/rational.cpp">已测 4096 阶</a>':timed.has(t.id)?'<a href="'+repo+'/blob/main/benchmarks/streams.cpp">已测 32768 项</a>':'性能未标注'}</p>`
 }
 function reference(id){
     const file=files[id], list=topics.filter(t=>t.file===id)

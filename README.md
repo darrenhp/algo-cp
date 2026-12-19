@@ -6,8 +6,8 @@
 
 ## 从题面开始
 
-- [决策索引](https://darrenhp.github.io/cp_comb/#decide) 有 44 个题面分支。先问条件能否独立选择、对象能否交换、合并状态是否丢信息，再查看朴素做法、提速依据和反例。
-- [建模与转换](https://darrenhp.github.io/cp_comb/#model) 从对象是否有标号、首个违规点、带权选择、等价关系和递推结构等题面特征切入，逐步建立模型，包含 44 个案例。每篇附变式、解答、样例和可复制下载的完整 C++17 程序。
+- [决策索引](https://darrenhp.github.io/cp_comb/#decide) 有 47 个题面分支。先问条件能否独立选择、对象能否交换、合并状态是否丢信息，再查看朴素做法、提速依据和反例。
+- [建模与转换](https://darrenhp.github.io/cp_comb/#model) 从对象是否有标号、首个违规点、带权选择、等价关系和递推结构等题面特征切入，逐步建立模型，包含 47 个案例。每篇附变式、解答、样例和可复制下载的完整 C++17 程序。
 - [十二重计数实验](https://darrenhp.github.io/cp_comb/#twelve) 同时比较四种标号方式、三种容量条件，点击单元格查看推导。
 - [按规模估算](https://darrenhp.github.io/cp_comb/#select) 比较单次组合数、多项式乘法和不交子集卷积的时间、内存与模数条件。估算仅作初筛。
 - [易错点与反例](https://darrenhp.github.io/cp_comb/#pitfalls) 按条件、题面和算法检索。
@@ -16,9 +16,17 @@
 - [集合反演实验](https://darrenhp.github.io/cp_comb/#set-lab) 改变成员、目标和并交规则，对照逐位变换与暴力枚举。
 - [组合数变形](https://darrenhp.github.io/cp_comb/#transforms) 按求和式特征查询 34 条公式，包含广义二项式、上下标变换、差分、反演、单位根筛与模数条件。
 - [题单](https://darrenhp.github.io/cp_comb/#practice) 提供 71 道题，支持按平台和专题筛选。28 道题共 641 组已用 [Library Checker 官方数据本地验证](verify/)。
-- 算法库有 11 个专题、210 篇讲解和 37 个可独立使用的 C++17 头文件。
+- 算法库有 11 个专题、217 篇讲解和 39 个可独立使用的 C++17 头文件。
 
 ## 使用模板
+
+[多模板合并](https://darrenhp.github.io/cp_comb/#bundle) 支持跨搜索结果勾选模块，自动按依赖顺序合并，公共模块和标准库头只输出一次。可复制代码，也可下载 cp_comb.hpp。选项保留到刷新页面。只需单个模板时仍可直接使用 snippets 文件夹。
+
+三个同题多解案例可直接运行，每个程序按相同顺序输出三种解法的答案。
+
+- [有界分配](https://darrenhp.github.io/cp_comb/#model-44) 对照滑窗 DP、容斥、多项式幂。
+- [带斜步的格路径](https://darrenhp.github.io/cp_comb/#model-45) 对照滚动 DP、按斜步数分类、二元有理式取系数。
+- [单人与配对](https://darrenhp.github.io/cp_comb/#model-46) 对照逐项递推、按配对数量求和、整式递推分块。
 
 所有 C++17 模板统一使用命名空间 `cp`。可以直接写 `cp::mint`、`cp::Poly`，或在自己的代码中写 `using namespace cp;`。更新本地片段时请整目录替换，旧版的命名空间前缀也要同步更新。
 
@@ -54,6 +62,8 @@ int main() {
 
 | 头文件 | 入口与用途 |
 | --- | --- |
+| [multivariate](include/multivariate.hpp) | MultiFPS，多维截断乘法、求逆与除法。MultiBostan，稀疏多元有理式取系数 |
+| [holonomic](include/holonomic.hpp) | Holonomic，连续多项式矩阵积、低阶整式递推分块远项 |
 | [twelvefold](include/twelvefold.hpp) | Twelvefold，返回物品与盒子分配的十二种计数 |
 | [subgraphs](include/subgraphs.hpp) | Subgraphs，独立集、匹配、染色多项式、连通生成子图与分量分布 |
 | [automaton](include/automaton.hpp) | AvoidWords，禁串自动机、前缀计数与线性递推 |
@@ -103,6 +113,9 @@ int main() {
 同一个模数的多次询问可复用 BinomialMod。默认构造按每个素数幂 q 建表，先估算约 8∑q 字节。若较小下标很小，用 [BinomialMod(m,0)](https://darrenhp.github.io/cp_comb/#small-side) 禁用表，也可把第二参数设为允许建表的单个素数幂上限。
 
 ### 如何组合模板
+
+- [多变量生成函数](https://darrenhp.github.io/cp_comb/#box-product) 的 shape 传每维项数。例如 MultiFPS<> box({4,3}) 保留 x 的 0 到 3 次，y 的 0 到 2 次。用 box.index({i,j}) 访问扁平 Poly。单点查询也可用 [MultiBostan](https://darrenhp.github.io/cp_comb/#multi-bostan)，注意消元时稀疏项数没有固定上界。
+- [整式递推](https://darrenhp.github.io/cp_comb/#holonomic-fast) 使用和 Recurrence::polynomial 相同的初值与系数顺序。批量求前缀选逐项递推，单个远项用 Holonomic<>::nth。要求递推区间内首项系数可逆，块的多项式次数低于素数模数。
 
 - [ModInt](https://darrenhp.github.io/cp_comb/#api-modint) 的 choose(n,k,limit) 按 Lucas 数位选择查表或短乘积。limit 只限制新表的触发条件，扩容可能翻倍。cached_through() 查看范围，clear_cache() 释放缓存。
 - [禁串计数](https://darrenhp.github.io/cp_comb/#automaton) 中 AvoidWords 的 recurrence() 返回 LinearRecurrence，可直接查 nth(n)、prefix(end)、sum(l,r) 或 stride(start,step,count)。两个求和接口均不含右端点。
@@ -235,3 +248,10 @@ python3 -m http.server 8000 --directory dist
     for op in online compose project; do
         /tmp/cp-streams 15 "$op"
     done
+
+## 复测有理式取系数与 Newton 求逆
+
+固定 4096 阶分母，查询约第 10¹² 项。求逆取 131072 项。每组预热一次，输出随后五次的中位耗时与校验值。
+
+    c++ -O2 -DNDEBUG -std=c++17 -Iinclude benchmarks/rational.cpp -o /tmp/cp-rational
+    /tmp/cp-rational

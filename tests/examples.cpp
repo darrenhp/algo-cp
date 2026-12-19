@@ -12,11 +12,13 @@
 #include "../snippets/fps.hpp"
 #include "../snippets/gosper.hpp"
 #include "../snippets/graph_count.hpp"
+#include "../snippets/holonomic.hpp"
 #include "../snippets/interpolation.hpp"
 #include "../snippets/lagrange.hpp"
 #include "../snippets/min25.hpp"
 #include "../snippets/mobius.hpp"
 #include "../snippets/modint.hpp"
+#include "../snippets/multivariate.hpp"
 #include "../snippets/ntt.hpp"
 #include "../snippets/online.hpp"
 #include "../snippets/order.hpp"
@@ -247,4 +249,11 @@ int main(){
     assert(([] { Subgraphs<> g(3); g.edge(0,1); g.edge(1,2); return g.matching_polynomial()==Poly({0,-2,0,1}); }()));
     assert(([] { Subgraphs<> g(3); g.edge(0,1); g.edge(1,2); return g.chromatic().eval(3)==12; }()));
     assert((Series<>::blocks(4)==Poly({0,0,1,1,10})));
+    assert((Poly{1,1,1}.pow(3,4)==Poly({1,3,6,7})));
+    assert(([] { MultiFPS<> b({2,2}); return b.multiply({0,1,1,0},{0,1,1,0})==Poly({0,0,0,2}); }()));
+    assert(([] { MultiFPS<> b({4,3}); Poly q(12); q[0]=1; q[1]=q[4]=q[5]=-1; return b.inv(q)[b.index({3,2})]==25; }()));
+    assert((MultiBostan<>::coeff({{{0,0},1}},{{{0,0},1},{{1,0},-1},{{0,1},-1}},{5,2})==21));
+    assert((Recurrence<>::coeff({1},{1,-1,-1},10)==89));
+    assert((Holonomic<>::block({{{0,1}}},4)[0][0].eval(2)==120));
+    assert((Holonomic<>::nth({1,1},{{1},{-1},{1,-1}},6)==76));
 }

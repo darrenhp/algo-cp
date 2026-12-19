@@ -35,3 +35,5 @@ subgraphs|Subgraphs(n) 的顶点从 0 编号，edge(i,j) 添加无向简单边�
 trees|degrees(d) 输入每个有标号点的目标度数，返回具有该度序列的树数。指定底图时用 Trees(n) 逐条加边。
 twelvefold|count(n,k) 输入物品数和盒子数。四行依次为双方有标号、仅盒子有标号、仅物品有标号、双方无标号。三列为任意、至多一件、至少一件。
 young|YoungDiagram(rows) 输入从长到短的行长，tableaux() 返回标准杨表数，hook 查询单格钩长。
+multivariate|MultiFPS(shape) 以每维项数建盒，首维变化最快。multiply、inv、divide 返回相同形状的扁平系数表。MultiBostan::coeff(p,q,target) 接受稀疏指数表，返回一个指定系数。
+holonomic|Holonomic::nth(initial,p,n) 返回零基第 n 项。p[j] 是乘在 aᵢ₋ⱼ 前的多项式，按次数升序传入，所有项之和为零。block(A,h) 返回符号起点的 h 步转移矩阵。

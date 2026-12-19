@@ -606,7 +606,7 @@ template <class M = mint> struct FPS : std::vector<M> {
     FPS inv(int n) const {
         if(n < 0 || !at_or_zero(0)) throw std::invalid_argument("FPS: inv: require nonzero constant");
         if(!n) return {};
-        FPS g{(*this)[0].inv()};
+        FPS g{(*this)[0].inv()}, a, b;
         while (g.len() < n) {
             int k = g.len(), m = std::min(n,2*k);
             if(k < 32 || !NTT<M>::supports(2*k)) {
@@ -615,7 +615,13 @@ template <class M = mint> struct FPS : std::vector<M> {
             }
             // Cyclic wraparound only affects [0,k). Keep the high half
             // of A*g, reuse the spectrum of g for the Newton correction.
-            FPS a = pre(m), b = g; a.resize(2*k); b.resize(2*k);
+            if(k == 32) {
+                int cap = 2*k;
+                while (cap < n && cap < (1<<29) && NTT<M>::supports(2*cap)) cap *= 2;
+                a.reserve(cap); b.reserve(cap); g.reserve(std::min(n,cap));
+            }
+            a.assign(this->begin(),this->begin()+std::min(m,len())); a.resize(2*k);
+            b.assign(g.begin(),g.end()); b.resize(2*k);
             NTT<M>::butterfly(a); NTT<M>::butterfly(b);
             for (int i = 0; i < 2*k; ++i) a[i] *= b[i];
             NTT<M>::butterfly(a,true);
@@ -623,7 +629,6 @@ template <class M = mint> struct FPS : std::vector<M> {
             NTT<M>::butterfly(a);
             for (int i = 0; i < 2*k; ++i) a[i] *= b[i];
             NTT<M>::butterfly(a,true);
-            g.reserve(m);
             for (int i = k; i < m; ++i) g.push_back(-a[i]);
         }
         return g;
@@ -951,6 +956,24 @@ private:
         a.resize(n);
         return a;
     }
+    // DIF order pairs w and -w. Q(w)Q(-w) is already sampled at w^2.
+    static bool spectral_step(F &p, F &q, int bit) {
+        if(std::min(p.len(),q.len()) <= 32 || std::max(p.len(),q.len()) > (1<<29)) return false;
+        int lp = p.len()+q.len()-1, lq = q.len(), size = 1;
+        while (size < std::max(lp,2*lq-1)) size *= 2;
+        if(!NTT<M>::supports(size)) return false;
+        p.resize(size); q.resize(size);
+        NTT<M>::butterfly(p); NTT<M>::butterfly(q);
+        for (int i = 0; i < size; i += 2) {
+            p[i] *= q[i+1]; p[i+1] *= q[i];
+            q[i/2] = q[i]*q[i+1];
+        }
+        q.resize(size/2);
+        NTT<M>::butterfly(p,true); NTT<M>::butterfly(q,true);
+        p.resize(lp); q.resize(lq);
+        p = parity(std::move(p),bit);
+        return true;
+    }
     static F denominator(const F &c) {
         F q(c.len()+1); q[0] = 1;
         for (int i = 0; i < c.len(); ++i) q[i+1] = -c[i];
@@ -961,6 +984,7 @@ public:
     static M coeff(F p, F q, long long n) {
         if(n < 0 || !q.at_or_zero(0)) throw std::invalid_argument("coeff: invalid index or denominator");
         for (; n; n >>= 1) {
+            if(spectral_step(p,q,n&1)) continue;
             F b = reflect(q);
             p = parity(std::move(p)*b,n&1);
             q = parity(std::move(q)*std::move(b),0);

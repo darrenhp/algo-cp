@@ -209,3 +209,10 @@ th{background:var(--hero)}
 .twelve button{padding:8px 3px;width:100%;border-radius:6px;font-variant-numeric:tabular-nums}
 .twelve button[aria-pressed=true]{background:var(--accent);color:var(--paper)}
 .constraints{grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr))}.constraints label{min-width:0}#estimate{overflow-wrap:anywhere}
+#bundle{padding:16px;margin:18px 0;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+#bundle p{margin:8px 0}
+#bundle .actions{flex-wrap:wrap}
+#bundle .tags button{background:var(--tint);color:var(--accent);border-radius:8px;padding:6px 10px}
+#bundle button:disabled{opacity:.5;cursor:default}
+.pick{display:inline-flex;align-items:center;gap:5px;font-size:.9rem;cursor:pointer}
+.pick input{accent-color:var(--accent)}

@@ -60,7 +60,7 @@ async function check(browser) {
         }
     })
     const routes = await page.evaluate(() => [
-        ...data.topics.map(t => t.id), ...Object.keys(data.files).map(f=>'api-'+f), 'select','twelve','pitfalls', 'guide', 'roadmap', 'model',
+        ...data.topics.map(t => t.id), ...Object.keys(data.files).map(f=>'api-'+f), 'select','twelve','pitfalls','bundle', 'guide', 'roadmap', 'model',
         ...data.models.map((_,i) => 'model-' + i), 'decide', ...data.decisions.map((_,i) => 'decide-' + i), 'practice', 'transforms', 'fixed-lab', 'set-lab', 'experiment'
     ])
     for (const id of routes) {
@@ -125,6 +125,24 @@ async function check(browser) {
     assert.equal(checks,65)
     await page.click('nav a[href="#guide"]')
     const search = page.locator('[aria-label="搜索模板接口"]')
+    await search.fill('Holonomic')
+    await page.check('[data-pick="holonomic"]')
+    await search.fill('MultiFPS')
+    await page.check('[data-pick="multivariate"]')
+    await page.click('#copy-pack')
+    await page.waitForFunction(()=>document.querySelector('#bundle [role=status]').textContent.includes('已复制'))
+    const pack=await page.evaluate(()=>navigator.clipboard.readText())
+    assert.equal(pack.match(/#define CP_COMB_FPS_HPP/g).length,1)
+    assert(pack.includes('struct Holonomic') && pack.includes('class MultiFPS'))
+    assert(!pack.includes('#include "'))
+    const ready=page.waitForEvent('download')
+    await page.click('#save-pack')
+    const download=await ready
+    assert.equal(require('node:fs').readFileSync(await download.path(),'utf8'),pack)
+    await page.click('[data-drop="holonomic"]')
+    assert(await page.isChecked('[data-pick="multivariate"]'))
+    await page.click('#clear-pack')
+    assert(await page.isDisabled('#copy-pack'))
     await search.fill('SetFPS::partitions')
     assert.equal(await page.locator('.module').count(),1)
     await page.click('.module summary')
