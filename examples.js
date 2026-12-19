@@ -176,4 +176,17 @@ cp::RangeSuccessor idx(sam, ids, samlib::endpos_tree(6));
 assert(idx.next(0, 6, "ana") == "anan");
 assert(idx.next(0, 3, "ba") == "ban");
 assert(idx.next(0, 6, "z").empty());`,
+  fail_index: `cp::AhoCorasick<> ac;
+int a = ac.insert("a"), ba = ac.insert("ba");
+ac.build();
+cp::ActivePatterns live(ac);
+live.add(a, 5);
+assert(live.query(ba) == 5);
+cp::PrefixVisits visits(ac);
+visits.add(ba, 1);
+assert(visits.query(a) == 1);`,
+  paired_palindrome: `using Pair = cp::PairedPalindrome<cp::Eertree<>>;
+assert(Pair::count_mirrored("abcdcdab") == 1);
+auto ans = Pair::reversals("abc", "cba");
+assert(ans && ans->size() == 1 && ans->front() == std::make_pair(0, 3));`,
 };

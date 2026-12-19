@@ -59,6 +59,10 @@ SA-IS 诱导排序|建好 SA 后，如何在线性时间内求每个长度的不
 大字符集 AC 自动机|扫描整数流，每个位置结束的所有模式权重之和是多少？|w[v] 先累加所有终点为 v 的模式权重。构建转移后令 f[root]=w[root]。|f[v]=w[v]+f[fail[v]]。读入符号 x 后令 v=step(v,x)，累加 f[v]。|沿 BFS 序 fold_down 一次，随后每个符号查询一次持久化转移表。计入空模式时在扫描前还需累加一次根权重。若要分别统计每个模式的次数，改成记录访问次数并 fold_up。|模式 [7] 权重 2，模式 [−5,7] 权重 3。扫描 [−5,7,7] 时逐位贡献为 0、5、2，合计 7。未知符号会打断当前匹配。
 可持久化字符串|每次编辑括号序列后，如何查询任意历史版一个区间的最长合法括号子序列？|每段记录已匹配对数 p、未匹配左括号 o、未匹配右括号 c。空段全零，单字符只给对应的未匹配数加一。|拼接 A 和 B 时，k=min(A.o,B.c)。新状态为 (A.p+B.p+k,A.o+B.o−k,A.c+B.c−k)。反向摘要按 B 的反向再接 A 的反向合并。|从下向上维护两份摘要，区间查询按逻辑顺序合并，答案为 2p。翻转不交换括号类型，不能直接把 o 和 c 对调。每次 prod 期望 O(log n)，不会创建新树节点。|版本一是 ()()，翻转中间两个字符得到 (())。两者全段答案都是 4，但前两个字符的答案从 2 变为 0。旧版本仍能继续分支编辑。
 区间字典序后继|如何判定某个 SAM 路径在指定区间内出现？|令 E[v] 为状态 v 的结束下标集合。对每个前缀终点 ids[i] 放入单点 i，克隆节点不额外放点。|按 len 降序把 E[v] 持久化合并到 E[link[v]]。长度 d 的路径落到 u 时，查询 E[u] 与 [L+d−1,R) 的交集是否非空。|每条链接合并时保留子树根。查候选串时使用实际路径长度 d，同一状态可对应不同长度。只需对变大后的完整候选做区间检查。固定小字母表下预处理 O(n log n)，查询最坏 O((m+1)σ log n)。|文本 baa，区间 [0,2) 中 b 的后继为 ba，因为可以多接 a。查询 ba 时不能使用第三个字符，返回空。区间 [1,3) 中 a 的后继为 aa。
+动态启停模式串|失配树上的祖先和随模式启停而改变，怎样避免每次重算整棵树？|令 w[u] 为终点 u 上启用的模式权重和，f[v] 为在当前状态结束的总权重。静态时 f[0]=w[0]。|f[v]=w[v]+f[fail[v]]。若 w[u] 增加 Δ，只有 u 的子树内每个 f[v] 增加 Δ。|逆 BFS 求子树大小，按 BFS 从父区间给孩子分配互不相交的连续段。树状数组在左端点加 Δ、右端点减 Δ，单点查询取前缀和。每篇新文本从根重新扫描，单次文本耗时 O(m log(V+1))。|模式 a、aa 同时启用，扫描 aaa 的三个位置贡献依次是 1、2、2。停用 aa 后三个位置都只贡献 1。若字典含空模式，记得另算读入首字符前的贡献。
+版本树上的模式计数|怎样在不同版本间复用匹配状态，并保证兄弟分支不会互相影响？|state[0]=0，state[i] 是完整读完版本 i 后的 AC 状态。令 g[v] 为当前路径上恰好落在状态 v 的前缀数。|state[i]=step(state[parent[i]],label[i])。进入版本时 g[state[i]] 加一，退出时减一。模式 u 的答案为其失配子树内 g 之和。|版本编号已按父在前排列，先线性求出全部 state。再非递归遍历版本树，进入节点后回答挂在该点的全部查询，离开前回滚。空版本贡献根一次，空模式出现次数为串长加一。|从 a 分出 aa、ab 两个版本。查询模式 a 时答案依次是 1、2、1。若退出 aa 时没有回滚，ab 会错误继承另一条路径的第二次匹配。
+镜像分块计数|如何只统计切点都为偶数的方案，又保留等差链优化？|交错串为 T。f[i] 是覆盖 T 前 i 个字符的方案数，f[0]=1，奇数位置的答案为零。|偶数 i 时，f[i] 为所有回文后缀长度 d 对应的 f[i−d] 之和。若 d 是奇数，前驱为奇数，自动贡献零。|沿 series link 枚举等差组。最短段长是 len[series[v]]+diff[v]，从对应前驱初始化组和。同差时加上此前保留的 link[v] 组和，复用前面位置的计算。所有位置都更新组和，只有最后写入 f 时检查奇偶。|abab 的左右两半都是 ab，交错串为 abba，只能整体取走，所以答案是 1。aaaa 的交错串可整体切或分成两个 aa，所以答案是 2。
+不相交翻转与方案恢复|等差链合并后怎样找回是哪个前缀转移过来的？|f[r] 为匹配原串前 r 位的最少翻转数，初值 f[0]=0。交错串只在偶数位置 2r 存入有效状态 (f[r],r)，奇数位置存无穷大。|在所有交错回文后缀中取最小二元组 (f[l],l)，付费候选为 f[l]+1。若 A[r−1]=B[r−1]，再用 f[r−1] 免费转移。|先在等差组中按二元组取最小，再统一比较免费转移，记录 prev[r]。从 n 沿前驱回溯，费用下降时才输出区间，最后反转区间列表。由于每次只接在已处理前缀之后，各段不会重叠。|目标 abxcd，当前 baxdc。先翻转 [0,2)，中间的 x 免费通过，再翻转 [3,5)。如果只求最少回文段数，就会把中间的 x 也收费。
 `
     .trim()
     .split("\n")
@@ -71,6 +75,49 @@ SA-IS 诱导排序|建好 SA 后，如何在线性时间内求每个长度的不
 
 // 对应专题的调用示例，由 tests/check.sh 与页面共用。
 const dpExamples = {
+  "动态启停模式串": `cp::AhoCorasick<> ac;
+int a = ac.insert("a"), aa = ac.insert("aa");
+ac.build();
+cp::ActivePatterns live(ac);
+live.add(a, 1); live.add(aa, 1);
+auto score = [&](std::string_view text) {
+  long long ans = live.query(0);
+  ac.scan(text, [&](int v) { ans += live.query(v); });
+  return ans;
+};
+assert(score("aaa") == 5);
+live.add(aa, -1);
+assert(score("aaa") == 3);`,
+  "版本树上的模式计数": `cp::AhoCorasick<> ac;
+int a = ac.insert("a"), aa = ac.insert("aa");
+ac.build();
+// 0 为空版本，1、2、3 分别为 a、aa、ab。
+std::vector<int> parent{0, 0, 1, 1};
+std::string label = " aab";
+auto ans = cp::version_counts(ac, parent, label,
+  {{1, a}, {2, a}, {3, a}, {2, aa}, {3, aa}});
+assert(ans == std::vector<int>({1, 2, 1, 1, 0}));`,
+  "镜像分块计数": `using PAM = cp::Eertree<>;
+using Pair = cp::PairedPalindrome<PAM>;
+auto s = Pair::weave("ab", "ba"); // 原串 abab，右半反转
+auto f = PAM::partition_dp(s, 1, 0,
+  [](int x, int y) { return (x + y) % 1000000007; },
+  [](int sum, int i) { return i % 2 ? 0 : sum; });
+assert(f.back() == 1);
+assert(Pair::count_mirrored("aaaa") == 2);
+assert(Pair::count_mirrored("abbababababbab") == 3);`,
+  "不相交翻转与方案恢复": `using Pair = cp::PairedPalindrome<cp::Eertree<>>;
+std::string goal = "abxcd", s = "baxdc";
+auto plan = Pair::reversals(goal, s);
+assert(plan && plan->size() == 2);
+int last = 0;
+for (auto [l, r] : *plan) {
+  assert(last <= l && l < r);
+  std::reverse(s.begin() + l, s.begin() + r);
+  last = r;
+}
+assert(s == goal);
+assert(!Pair::reversals("a", "b"));`,
   "大字符集 AC 自动机": `cp::SparseAC<int> ac;
 int a = ac.insert(std::vector<int>{7});
 int b = ac.insert(std::vector<int>{-5, 7});
@@ -796,6 +843,10 @@ const dpTypes = [
   "失配树继承",
   "区间合并",
   "结束位置合并",
+  "祖先和维护",
+  "版本树回滚",
+  "等差链计数",
+  "最优方案恢复",
 ];
 
 // 这里列页面任务的时间界，和索引本身的建表、单次查询分开。
@@ -858,4 +909,8 @@ const dpCosts = [
   "建表后 O(V + n log(σ+2))",
   "查询期望 O(log n)",
   "O(n log n) 建表，O((m+1)σ log n) 查询",
+  "启停 O(log(V+1))，扫描 O(m log(V+1))",
+  "建 AC 后 O(V+(N+Q) log(V+1))",
+  "O(n log n)",
+  "O(n log n)，回溯 O(n)",
 ];

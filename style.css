@@ -376,6 +376,11 @@ article a,
 .row a {
   flex: 1;
 }
+.row .solutionLink {
+  flex: none;
+  color: var(--accent);
+  font-size: 14px;
+}
 .row small {
   color: var(--sub);
 }
@@ -770,6 +775,7 @@ select {
   line-height: 1.9;
   font-weight: 550;
 }
+#solution,
 #api,
 #method {
   border-top: 1px solid var(--line);

@@ -132,4 +132,12 @@ const coreGuide = {
     ["先插入再冻结", "只向 SAM 插入一次完整文本，保存前缀编号 ids，再传入空的 samlib::endpos_tree(n)。索引引用原 SAM，使用期间不要销毁或修改它。位置树的合并版本共享节点，不能再做原地单点修改。"],
     ["查询接口", "next(L,R,x) 返回严格后继，空串表示无解。count(v,d,L,R) 要求 link[v] 的最大长度小于 d 且 d 不超过 len[v]。下标均从零开始，R 不包含在区间内。完整评测程序见仓库 verify/cf1037h.cpp。"],
   ],
+  fail_index: [
+    ["先明确 add 和 query 的方向", "ActivePatterns 对模式终点做子树加，扫描时查当前状态。PrefixVisits 对访问状态做单点加，查询时对模式终点求子树和。两者默认用 long long，构造只需 O(V) 时间和空间，可配合稠密或稀疏 AC。"],
+    ["version_counts(ac, parent, label, queries)", "parent 和 label 都要为版本 0 留一位。版本 i 的父编号必须小于 i。查询填入版本号与模式终点，返回值按原查询顺序排列。先把所有模式插入并 build。静态索引在重建 AC 后需要重新创建。"],
+  ],
+  paired_palindrome: [
+    ["分清两个交错方向", "count_mirrored(s,mod) 自行将右半反转，支持正整数模数。reversals(a,b) 直接交错两串，把 b 变为 a。返回 optional，先判断有无解，再遍历半开区间。"],
+    ["如何添加自己的免费转移？", "Eertree::partition_dp 的 lift 可以接收第三个参数 const vector<T>& dp，用已处理的前缀补充其他转移。例如交错串免费跳过一对字符时读取 dp[i−2]。组内仍须使用统一代价，不能逐个段长定价。"],
+  ],
 };

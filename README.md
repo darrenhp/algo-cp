@@ -19,7 +19,7 @@ assert(a.sa == b.sa && b.lcp(1, 3) == 3);
 
 ## [DP 专题](https://darrenhp.github.io/cp_string/#dp)
 
-每篇给出一个建模任务、初始状态、转移、依赖顺序与边界样例。58 篇文章都提供对应任务的 DP 示例。代码区可切换到基础用法和各个头文件，DP 时间界与基础算法的复杂度分开标注。「复制可运行示例」将依赖和 main 合成一个文件，断言通过时没有输出。
+每篇给出一个建模任务、初始状态、转移、依赖顺序与边界样例。62 篇文章都提供对应任务的 DP 示例。代码区可切换到基础用法和各个头文件，DP 时间界与基础算法的复杂度分开标注。「复制可运行示例」将依赖和 main 合成一个文件，断言通过时没有输出。
 
 | 结构 | 接口 | 遍历方向 |
 | --- | --- | --- |
@@ -42,6 +42,22 @@ assert(a.sa == b.sa && b.lcp(1, 3) == 3);
 [CF 1037H](https://codeforces.com/problemset/problem/1037/H) 的[完整输入输出代码](verify/cf1037h.cpp)可在文章末尾复制为单文件，也可执行 `node tests/examples.js --cf1037h > /tmp/security.cpp`。本地验证包含题面示例及随机区间暴力对拍，未提交在线评测。
 
 [分支版本测试](tests/versions.cpp) 检查 5,000 次随机编辑后的历史文本与括号 DP、500 组整数模式集合和 20,000 次区间后继查询。Library Checker 的 aho_corasick 数据会分别验证稠密和稀疏两个实现。
+
+## 完整题解与代码
+
+在[训练题单](https://darrenhp.github.io/cp_string/#practice)点击「查看完整题解」。每篇都可以复制带输入输出的单文件程序。题分采用仓库题单的记录。
+
+| 题目 | 题分 | 推导与实现 | 输入输出 |
+|---|---:|---|---|
+| [CF 1207G](https://codeforces.com/problemset/problem/1207/G) | 2700 | [版本树回滚，失配子树求和](https://darrenhp.github.io/cp_string/#dp/59) | [cf1207g.cpp](verify/cf1207g.cpp) |
+| [CF 163E](https://codeforces.com/problemset/problem/163/E) | 2800 | [启停模式，失配子树加](https://darrenhp.github.io/cp_string/#dp/58) | [cf163e.cpp](verify/cf163e.cpp) |
+| [CF 932G](https://codeforces.com/problemset/problem/932/G) | 2900 | [交错串与等差链计数](https://darrenhp.github.io/cp_string/#dp/60) | [cf932g.cpp](verify/cf932g.cpp) |
+| [CF 1037H](https://codeforces.com/problemset/problem/1037/H) | 3200 | [区间字典序后继](https://darrenhp.github.io/cp_string/#dp/57) | [cf1037h.cpp](verify/cf1037h.cpp) |
+| [CF 906E](https://codeforces.com/problemset/problem/906/E) | 3300 | [最少翻转与方案恢复](https://darrenhp.github.io/cp_string/#dp/61) | [cf906e.cpp](verify/cf906e.cpp) |
+
+建议成对阅读 1207G 和 163E，在同一个失配树区间上交换更新与查询的方向。再对比 932G 和 906E，观察交错顺序、奇数切点、免费转移和前驱恢复的差异。
+
+[高级接口测试](tests/advanced.cpp) 对拍稠密和稀疏 AC，穷举长度至 12 的二元串计数、长度至 7 的等长二元串对，并实际执行翻转检查恢复结果。可选运行 `CXX=g++ python3 tests/stress.py` 检查深链与长串。上述验证均在本地进行。
 
 ## 从 2100 到 3000
 
@@ -76,7 +92,7 @@ CXX=g++ sh tests/check.sh --standalone
 
 ### 模板设计与验证范围
 
-[接口速查数据](guide.js) 覆盖 33 个头文件。每个专题的「接口速查」介绍常用入口、扩展方式和边界条件。模板按需组合，独立使用无需安装整个库。带依赖的示例由 [programs.js](programs.js) 拼接。
+[接口速查数据](guide.js) 覆盖 35 个头文件。每个专题的「接口速查」介绍常用入口、扩展方式和边界条件。模板按需组合，独立使用无需安装整个库。带依赖的示例由 [programs.js](programs.js) 拼接。
 
 | 需求 | 直接调用 | 自定义状态或转移 |
 |---|---|---|

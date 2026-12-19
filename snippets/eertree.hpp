@@ -73,11 +73,12 @@ template <int Sigma = 26, int Base = 'a', class Symbol = char> struct Eertree {
 
   // 半群合并每个等差组的前驱值。lift(x,i) 为所有合法末段统一追加一段。
   // 要求 merge 结合且可交换，zero 为单位元，不能在组内按段长区别计费。
+  // lift 可额外接收只读 dp 表，用于合并回文段以外的转移，只能读下标 < i 的项。
   template <class T, class Merge, class Lift>
   static std::vector<T> partition_dp(View str, T empty, T zero, Merge merge,
                                      Lift lift) {
     Eertree a;
-    int n = str.size();
+    int n = str.size(); a.reserve(n);
     std::vector<T> dp(n + 1, zero), best(n + 2, zero); dp[0] = empty;
     for (int i = 1; i <= n; ++i) {
       T acc = zero;
@@ -87,7 +88,8 @@ template <int Sigma = 26, int Base = 'a', class Symbol = char> struct Eertree {
         if (x.diff == a.t[x.link].diff) best[v] = merge(best[v], best[x.link]);
         acc = merge(acc, best[v]);
       }
-      dp[i] = lift(acc, i);
+      if constexpr (std::is_invocable_v<Lift &, T &, int>) dp[i] = lift(acc, i);
+      else dp[i] = lift(acc, i, static_cast<const std::vector<T> &>(dp));
     }
     return dp;
   }

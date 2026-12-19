@@ -21,9 +21,10 @@ const {
   saisSteps,
   program,
   standaloneSolution,
+  solutionTopics,
 } = Function(
   files.map((f) => readFileSync(f, "utf8")).join("\n") +
-    "\nreturn {examples,coreGuide,topics,problems,lessons,dpExamples,dpTypes,dpCosts,saisSteps,program,standaloneSolution}",
+    "\nreturn {examples,coreGuide,topics,problems,lessons,dpExamples,dpTypes,dpCosts,saisSteps,program,standaloneSolution,solutionTopics}",
 )();
 for (const word of ["banana", "mississippi"]) {
   const frames = [];
@@ -59,8 +60,14 @@ for (const t of topics) {
   assert(examples[t.file] && dpExamples[t.title] && dpTypes[t.id], t.title);
   for (const id of t.problems) assert(problems[id], id);
 }
-if (process.argv[2] === "--cf1037h") {
-  standaloneSolution(readFileSync("verify/cf1037h.cpp", "utf8"),
+for (const [key, id] of Object.entries(solutionTopics)) {
+  assert(topics[id].problems.includes(key), key);
+  assert(readFileSync("verify/cf" + key.toLowerCase() + ".cpp", "utf8").includes("int main("));
+}
+if (process.argv[2]?.startsWith("--cf")) {
+  const key = process.argv[2].slice(4).toUpperCase();
+  assert(Object.hasOwn(solutionTopics, key));
+  standaloneSolution(readFileSync("verify/cf" + key.toLowerCase() + ".cpp", "utf8"),
     name => readFileSync("snippets/" + name + ".hpp", "utf8")).then(code => process.stdout.write(code));
 } else if (process.argv[2]) {
   const load = (file) => readFileSync("snippets/" + file + ".hpp", "utf8");

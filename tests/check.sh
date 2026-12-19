@@ -10,10 +10,18 @@ for source in tests/*.cpp; do
   "${CXX:-g++}" -std=c++17 -O2 -Isnippets "$source" -o "$tmp/test"
   "$tmp/test"
 done
-node tests/examples.js --cf1037h > "$tmp/security.cpp"
-"${CXX:-g++}" -std=c++17 -O2 "$tmp/security.cpp" -o "$tmp/security"
-printf 'baa\n5\n1 2 ba\n2 3 a\n1 2 b\n2 3 aa\n1 3 b\n' | "$tmp/security" > "$tmp/result"
-printf '%s\n' -1 aa ba -1 ba | cmp - "$tmp/result"
+check_solution() {
+  node tests/examples.js "--$1" > "$tmp/main.cpp"
+  "${CXX:-g++}" -std=c++17 -O2 "$tmp/main.cpp" -o "$tmp/solve"
+  printf '%b' "$2" | "$tmp/solve" > "$tmp/result"
+  printf '%b' "$3" | cmp - "$tmp/result"
+}
+check_solution cf1037h 'baa\n5\n1 2 ba\n2 3 a\n1 2 b\n2 3 aa\n1 3 b\n' '-1\naa\nba\n-1\nba\n'
+check_solution cf163e '8 2\na\naa\n?aaa\n-2\n-2\n?aaa\n+2\n+2\n?aaa\n?bbb\n' '5\n3\n5\n0\n'
+check_solution cf1207g '3\n1 a\n2 1 a\n2 1 b\n4\n1 a\n2 a\n3 a\n3 aa\n' '1\n2\n1\n0\n'
+check_solution cf932g 'abbababababbab\n' '3\n'
+check_solution cf906e 'abxcd\nbaxdc\n' '2\n1 2\n4 5\n'
+echo "Standalone CF solutions OK"
 node tests/examples.js > "$tmp/examples.cpp"
 "${CXX:-g++}" -std=c++17 -Isnippets "$tmp/examples.cpp" -o "$tmp/examples"
 "$tmp/examples"

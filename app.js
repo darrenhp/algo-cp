@@ -96,15 +96,17 @@ $("#graph").onclick = (e) =>
   graph(+(e.target.closest("g")?.dataset.node ?? (graphState + 5) % 6));
 function problem(k) {
   const [name, rating] = problems[k];
-  return `<div class="row"><button data-solve="${k}" aria-label="标记 ${k} 完成" aria-pressed="${solved.has(k)}">${solved.has(k) ? "☑" : "☐"}</button><a target="_blank" rel="noopener" href="https://codeforces.com/problemset/problem/${k.replace(/(\d+)([A-Z].*)/, "$1/$2")}">${k} · ${esc(name)} ↗</a><b style="color:${colors[tierOf(k)]}">${rating}</b></div>`;
+  const link = page === "practice" && solutionTopics[k]
+    ? `<a class="solutionLink" href="#dp/${solutionTopics[k]}">题解</a>` : "";
+  return `<div class="row"><button data-solve="${k}" aria-label="标记 ${k} 完成" aria-pressed="${solved.has(k)}">${solved.has(k) ? "☑" : "☐"}</button><a target="_blank" rel="noopener" href="https://codeforces.com/problemset/problem/${k.replace(/(\d+)([A-Z].*)/, "$1/$2")}">${k} · ${esc(name)} ↗</a>${link}<b style="color:${colors[tierOf(k)]}">${rating}</b></div>`;
 }
 const groups = [
   ["基础与构造", [0, 1, 2, 3, 4, 5, 12, 13]],
   ["前缀、匹配与周期", [6, 7, 15, 48, 16, 52, 20, 30, 36, 39]],
   ["哈希与位运算", [8, 26, 56, 27, 35]],
-  ["字典树与 AC 自动机", [9, 49, 18, 24, 55, 28, 34, 38, 50, 53]],
+  ["字典树与 AC 自动机", [9, 49, 18, 24, 55, 28, 58, 59, 34, 38, 50, 53]],
   ["序列与编辑距离", [10, 11, 43]],
-  ["回文与划分", [14, 19, 23, 33]],
+  ["回文与划分", [14, 19, 23, 33, 60, 61]],
   ["后缀数组与后缀树", [21, 54, 31, 37, 41, 45]],
   ["后缀自动机", [22, 47, 25, 29, 32, 57, 40, 51]],
   ["组合与压缩", [17, 44, 46, 42]],
@@ -142,6 +144,7 @@ function render() {
   const filtered = all.filter((t) => {
     const keys = practice
       ? [
+          solutionTopics[t] ? "题解 完整程序" : "",
           t,
           ...problems[t],
           ...topics
@@ -150,6 +153,7 @@ function render() {
         ]
       : [
           t.title,
+          t.problems.some(k => solutionTopics[k] === t.id) ? "题解 完整程序" : "",
           t.alias,
           t.file,
           t.summary,
@@ -198,7 +202,7 @@ function render() {
         )
         .join("");
   $("#info").innerHTML = practice
-    ? '按题目实际评分分档，勾选记录保存在当前浏览器。<button class="route-link" data-road>2100 → 3000 训练路线 ↗</button>'
+    ? '按题目实际评分分档，勾选记录保存在当前浏览器。<button class="route-link" data-road>2100 → 3000 训练路线 ↗</button>　<button class="route-link" data-solutions>查看完整题解</button>'
     : code
       ? 'C++17 · <a href="https://github.com/darrenhp/cp_string/tree/main/snippets">snippets/ ↗</a>　<button class="route-link" data-config>配置 Compro Snippet</button>'
       : page === "dp"
@@ -242,7 +246,7 @@ $("#rating").onchange = (e) => {
 const cache = {};
 function source(file) {
   if (!cache[file])
-    cache[file] = fetch("snippets/" + file + ".hpp?v=9")
+    cache[file] = fetch("snippets/" + file + ".hpp?v=10")
       .then((r) => {
         if (!r.ok) throw Error();
         return r.text();
@@ -342,6 +346,11 @@ function detail(t, mode) {
     manacher: "manacher",
     rolling_hash: "hash",
   }[file];
+  const key = t.problems.find(k => solutionTopics[k] === id);
+  const solution = key ? `<section id="solution"><h3>CF ${key} · ${esc(problems[key][0])}</h3>
+    <p>完整程序包含模板和输入输出，可直接用 GNU C++17 编译。已做本地测试，未提交在线评测。</p>
+    <div class="options"><button class="primary" data-solution="cf${key.toLowerCase()}">复制 CF ${key} 完整程序</button>
+    <a class="pill" href="https://github.com/darrenhp/cp_string/blob/main/verify/cf${key.toLowerCase()}.cpp" target="_blank" rel="noopener">查看输入输出代码 ↗</a></div></section>` : "";
   const siblings = groups.find(([, keys]) => keys.includes(id));
   const intro = `<section id="principle"><h3>思路与推导</h3><p>${esc(t.idea)}</p>${id === 54 ? saisGuide() : id === 21 ? '<p><a href="#map/54">继续阅读 SA-IS 线性构造与分步演示 →</a></p>' : ""}<h3>适用条件与边界</h3><p>${esc(t.note)}</p></section>`;
   const dp = `<section id="method"><h3>如何做 DP · ${dpTypes[id]}</h3><p class="callout">${esc(lesson.question)}</p><h4>01　状态与初始化</h4><p>${esc(lesson.state)}</p><h4>02　转移</h4><div class="formula">${esc(lesson.transition)}</div>${file === "border_tree" ? borderTrace(0) : ""}<h4>03　顺序、答案与复杂度</h4><p class="dpCost">本例时间　${esc(dpCosts[id])}</p><p>${esc(lesson.order)}</p><h4>04　手算与易错点</h4><p>${esc(lesson.example)}</p></section>`;
@@ -355,9 +364,9 @@ function detail(t, mode) {
  <article class="paper"><div class="crumb"><a href="#${page}">${titles[page]}</a>　/　${siblings[0]}</div>
  <div class="articleTitle"><h2>${title}</h2>${favorite(t)}</div>
  <div class="tags"><span class="rating tier${t.tier}">${tiers[t.tier]}</span><span>基础算法 · ${t.time}</span>${file ? `<button data-tab="source">${file}.hpp ↗</button>` : ""}</div>
- <div class="options"><button class="pill" data-done="${id}">${done.has(title) ? "✓ 已掌握" : "标记为已掌握"}</button><button class="pill" data-jump="method">DP 推导 ↓</button><button class="pill" data-jump="api">接口速查 ↓</button>${file ? '<button class="pill" data-tab="demo">代码示例 ↓</button>' : ""}${ref ? `<a href="https://oi-wiki.org/string/${ref}/" target="_blank" rel="noopener">OI Wiki ↗</a>` : ""}</div>
+ <div class="options"><button class="pill" data-done="${id}">${done.has(title) ? "✓ 已掌握" : "标记为已掌握"}</button><button class="pill" data-jump="method">DP 推导 ↓</button><button class="pill" data-jump="api">接口速查 ↓</button>${key ? '<button class="pill" data-jump="solution">完整程序 ↓</button>' : ""}${file ? '<button class="pill" data-tab="demo">代码示例 ↓</button>' : ""}${ref ? `<a href="https://oi-wiki.org/string/${ref}/" target="_blank" rel="noopener">OI Wiki ↗</a>` : ""}</div>
  <p class="callout">${esc(t.summary)}</p>${page === "dp" ? dp + intro : intro + dp}
- ${apiGuide(file)}${file === "range_successor" ? '<div class="options"><button class="primary" data-solution="cf1037h">复制 CF 1037H 完整程序</button><a class="pill" href="https://github.com/darrenhp/cp_string/blob/main/verify/cf1037h.cpp" target="_blank" rel="noopener">查看输入输出代码 ↗</a></div>' : ""}<h3>相关练习与拓展</h3>${t.problems.map(problem).join("")}</article>${side}`;
+ ${apiGuide(file)}${solution}<h3>相关练习与拓展</h3>${t.problems.map(problem).join("")}</article>${side}`;
   for (const [key, name] of [
     ["source", file],
     ["dep", extra],
@@ -464,6 +473,11 @@ document.addEventListener("click", async (e) => {
     trace.outerHTML = borderTrace(+d.step);
     $(".trace .primary").focus({ preventScroll: true });
   }
+  if ("solutions" in d) {
+    tier = 6;
+    input.value = "题解";
+    render();
+  }
   if (d.cat) {
     category = d.cat;
     render();
@@ -502,7 +516,7 @@ document.addEventListener("click", async (e) => {
     let code = "";
     try {
       if (d.solution) {
-        const response = await fetch("verify/" + d.solution + ".cpp?v=9");
+        const response = await fetch("verify/" + d.solution + ".cpp?v=10");
         if (!response.ok) throw Error("读取评测程序失败");
         code = await standaloneSolution(await response.text(), source);
       } else if (d.run) code = await program(topics[d.run], source, d.usage === "1");
