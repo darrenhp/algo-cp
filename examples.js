@@ -1,4 +1,16 @@
 const examples = {
+  deque_eertree: `cp::DequeEertree<> d;
+d.push_front('b');
+d.push_back('a');
+d.push_front('a');
+assert(d.longest_prefix() == 3 && d.distinct() == 3);
+d.pop_back();
+assert(d.longest_suffix() == 1 && d.occurrences() == 2);`,
+  rollback_sam: `cp::RollbackSAM<cp::SAM<>> d;
+for (char c : std::string("abb")) d.push(c);
+assert(d.distinct() == 5);
+d.pop();
+assert(d.index().distinct() == 3);`,
   bidirectional_lce: `cp::BidirectionalLCE<cp::SA> d("zababax");
 assert(d.lcp(1, 3) == 3 && d.lcs(3, 5) == 2);
 assert(d.extend(2, 4) == std::make_pair(1, 6));`,

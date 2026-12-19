@@ -1,9 +1,18 @@
 const coreGuide = {
+  deque_eertree: [
+    ["何时可以 pop_front 或 pop_back？", "只要 size() 非零，可从任意一端删除。longest_prefix 与 longest_suffix 返回长度，prefix_count 与 suffix_count 返回非空回文边界的数量，空串均返回 0。"],
+    ["distinct 和 occurrences 的区别", "前者按内容去重，后者按区间计数并允许重叠。默认字符集为小写字母，全字节可用 <256,0> 并传 unsigned char。"],
+  ],
+  rollback_sam: [
+    ["如何复用现有 SAM 算法？", "用 index() 取得当前版本只读核心。size() 是文本长度，index().states() 是状态数。回退后已截去的状态编号不可再用。"],
+    ["如何处理整数序列？", "用 RollbackSAM<cp::sparse_suffix_automaton> 和 push_code(x) 追加非负整数。稀疏表需计入映射查找和副本复制成本。checkpoint 只记录当前深度。"],
+  ],
   bidirectional_lce: [
     ["lcp(i,j) 和 lcs(i,j)", "i 和 j 都是切点，范围为 0 到 n。向右从 i、j 开始，向左从 i−1、j−1 开始。这里的 lcs 指最长公共后缀。"],
     ["extend(i,j) 与 period(l,r,p)", "前者要求 i < j，返回极大半开区间。后者检查指定周期，非正周期或周期超过串长时返回 false。"],
   ],
   wavelet_matrix: [
+    ["ipm 和 min_period 的边界", "ipm(a,l,r,L,R) 要求模式非空且 R−L < 2(r−l)，返回 first、step、count。min_period(a,l,r) 对空串返回 0。a 须启用 RMQ，矩阵按 a.sa 构造。"],
     ["kth(l,r,k) 与 range_freq(l,r,lo,hi)", "下标和值域都用半开区间。k 从零开始且必须合法。允许带负数、重复值的 int 数组，值域边界可以用 long long。"],
     ["怎样按文本位置查第 k 次出现？", "用 w(a.sa) 建表，a 开启 RMQ。kth_occurrence(a,l,r,L,R,k) 在窗口 [L,R) 中找完整匹配，允许重叠。k 从零开始，不足时返回 −1。"],
   ],
@@ -146,6 +155,8 @@ const coreGuide = {
     ["和稠密 AC 如何取舍？", "模式中只有 σ 种不同符号时，按实际出现情况分配 O(V log(σ+2)) 空间。每次 step 需 O(log(σ+2))，符号比较本身另计。child 的键是内部编号，不能当作原符号或字典序排名。"],
   ],
   persistent_string: [
+    ["AC 如何统计同时命中的多个模式？", "给终点加上各模式的权值，build 后用 ac.fold_down(score, std::plus<int>()) 沿 fail 树下传。weight 返回 score[u]，即可累加所有以当前位置结尾的非空模式。"],
+    ["indexed_string(dfa, weight)", "传入已建好的 KmpDfa 或 AhoCorasick，weight(v,c,u) 返回从 v 读字符 c 到 u 的整数得分。prod 返回按进入状态索引的终态与 long long 总分，空段保持原状态且得分为零。"],
     ["用自己的 DP 替换括号状态", "构造 PersistentString tree(id, lift, join)。id 是空段，lift(c) 返回单字符摘要，join 左右合并且满足结合律，默认用加法。摘要很大时，需将复杂度乘上复制和合并开销。"],
     ["版本编号怎样保存？", "build、insert、erase、replace、reverse 均返回根编号，必须保存返回值。0 表示空版本，负值也是合法版本。prod(root,l,r) 查询半开区间，str(root) 在线性时间导出。reserve 按节点数预留，nodes 返回实际分配量。"],
   ],

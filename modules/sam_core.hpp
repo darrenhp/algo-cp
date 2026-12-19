@@ -80,15 +80,23 @@ public:
 
   // ---- 构造 ---------------------------------------------------------------
   // 在前缀状态 p 后追加编号 c，新串从根 0 开始。已有转移时可复用或拆点。
-  int extend(int p, int c) {
-    if (next(p, c) != -1) return split_(p, c);
+  int extend(int p, int c) { return append_(p, c, [](int, int, int) {}); }
+
+private:
+  template <class> friend class RollbackSAM;
+  template <class Save> int append_(int p, int c, Save save) {
+    if (next(p, c) != -1) return split_(p, c, save);
     int cur = new_node(len_[p] + 1);
-    for (; p != -1 && next(p, c) == -1; p = link_[p]) nxt_[p][c] = cur;
-    int f = (p == -1) ? 0 : split_(p, c);
+    for (; p != -1 && next(p, c) == -1; p = link_[p]) {
+      save(p, c, -1);
+      nxt_[p][c] = cur;
+    }
+    int f = (p == -1) ? 0 : split_(p, c, save);
     link_[cur] = f;
     hook.set_link(cur, -1, f);
     return cur;
   }
+public:
   // 插入一个字符串，返回每个前缀所在的节点 (长度 = |s|)
   std::vector<int> insert(const std::string &s) {
     std::vector<int> ids; ids.reserve(s.size());
@@ -178,6 +186,7 @@ public:
   }
 
 private:
+  static constexpr bool plain = std::is_same_v<Hook, sam_no_hook>;
   using Row = std::conditional_t<SIGMA == 0, std::map<int, int>, std::array<int, SIGMA>>;
   std::vector<Row> nxt_;
   std::vector<int> len_, link_;
@@ -192,7 +201,7 @@ private:
     return v;
   }
   // 前提 next(p, c) != -1。返回 "长度恰为 len[p]+1" 的那个节点 (必要时 clone)。
-  int split_(int p, int c) {
+  template <class Save> int split_(int p, int c, Save save) {
     int q = next(p, c);
     if (len_[p] + 1 == len_[q]) return q;
     int cl = new_node(len_[p] + 1);
@@ -201,9 +210,13 @@ private:
     int f = link_[q];
     link_[cl] = f;
     hook.set_link(cl, -1, f);
+    save(q, -1, f);
     link_[q] = cl;
     hook.set_link(q, f, cl);
-    for (; p != -1 && next(p, c) == q; p = link_[p]) nxt_[p][c] = cl;
+    for (; p != -1 && next(p, c) == q; p = link_[p]) {
+      save(p, c, q);
+      nxt_[p][c] = cl;
+    }
     return cl;
   }
 };

@@ -1,6 +1,7 @@
 // 网站复制与本地独立编译测试共用此依赖表和拼接逻辑。
 const solutionTopics = { "1037H": 57, "163E": 58, "1207G": 59, "932G": 60, "906E": 61, "666E": 62, "700E": 63 };
 const extraHeaders = {
+  rollback_sam: "sam",
   document_index: "sam",
   fail_index: "aho_corasick",
   paired_palindrome: "eertree",
@@ -15,6 +16,7 @@ const extraHeaders = {
   online_ac: "aho_corasick",
 };
 function dependency(t) {
+  if (t.id === 72) return "kmp_dfa";
   if (t.id === 64) return "product_dp";
   return t.title === "SAM 与 AC 的乘积图"
     ? "aho_corasick"
@@ -22,6 +24,7 @@ function dependency(t) {
 }
 // 代码面板仍展示兼容版头文件，独立程序只打包本例所用的组件。
 function exampleParts(t, usage = false) {
+  if (t.file === "rollback_sam") return ["rollback_sam"];
   if (t.file !== "sam") return [dependency(t), t.file].filter(Boolean);
   if (usage) return ["link_tree", "substring_order"];
   if (t.id === 51) return ["sam_core", "aho_corasick", "product_dp"];

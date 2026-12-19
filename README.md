@@ -35,9 +35,21 @@ int main() {
 
 [位并行 LCS](https://darrenhp.github.io/cp_string/#dp/68) 可固定底串并复用掩码，用 prefix_lengths() 取回整行。[可撤销 KMP](https://darrenhp.github.io/cp_string/#dp/69) 用 checkpoint 和 rollback 处理版本树。两者和上面的索引均有[随机对拍](tests/compact_indexes.cpp)。
 
+## 动态字符串与周期查询
+
+| 模板 | 适用操作 | 限制 |
+|---|---|---|
+| [DequeEertree](https://darrenhp.github.io/cp_string/#dp/70) | 任一端增删，统计不同回文和总次数 | 按历史插入保留节点，适合小字符集 |
+| [RollbackSAM](https://darrenhp.github.io/cp_string/#dp/71) | 末尾增删，版本树回退，读取当前 SAM | 只支持默认无钩子核心，分支间不保证线性摊还 |
+| [indexed_string](https://darrenhp.github.io/cp_string/#dp/72) | 固定 KMP 或 AC，文本可持久化编辑、翻转和区间计分 | 每个树节点存两张状态表 |
+| [WaveletMatrix.ipm](https://darrenhp.github.io/cp_string/#dp/73) | 用等差数列返回全部出现 | 窗口严格短于模式长度的两倍 |
+| [WaveletMatrix.min_period](https://darrenhp.github.io/cp_string/#dp/74) | 查询任意静态子串的最小周期 | O(log² n)，允许不完整的末段 |
+
+[动态结构对拍](tests/dynamic_indexes.cpp) 覆盖双端编辑、稠密和稀疏 SAM 回退、历史版本计分及短串穷举。双端回文树参考 [Wang、Yang、Zhu 的 surface 方法](https://arxiv.org/abs/2210.02292)，短窗口模型参考 [Internal Pattern Matching Queries in a Text and Applications](https://arxiv.org/abs/1311.6235)。这里使用稠密字符表和现有 Wavelet Matrix，复杂度按本库实现标注。
+
 ## [DP 专题](https://darrenhp.github.io/cp_string/#dp)
 
-每篇给出一个建模任务、初始状态、转移、依赖顺序与边界样例。70 篇文章都提供对应任务的 DP 示例。代码区可切换到基础用法和各个头文件，DP 时间界与基础算法的复杂度分开标注。「复制可运行示例」将依赖和 main 合成一个文件，断言通过时没有输出。
+每篇给出一个建模任务、初始状态、转移、依赖顺序与边界样例。75 篇文章都提供对应任务的 DP 示例。代码区可切换到基础用法和各个头文件，DP 时间界与基础算法的复杂度分开标注。「复制可运行示例」将依赖和 main 合成一个文件，断言通过时没有输出。
 
 | 结构 | 接口 | 遍历方向 |
 | --- | --- | --- |
@@ -144,7 +156,7 @@ CXX=g++ sh tests/check.sh --standalone
 
 ### 模板设计与验证范围
 
-[接口速查数据](guide.js) 覆盖 40 个头文件。每个专题的「接口速查」介绍常用入口、扩展方式和边界条件。模板按需组合，独立使用无需安装整个库。带依赖的示例由 [programs.js](programs.js) 拼接。
+[接口速查数据](guide.js) 覆盖 42 个头文件。每个专题的「接口速查」介绍常用入口、扩展方式和边界条件。模板按需组合，独立使用无需安装整个库。带依赖的示例由 [programs.js](programs.js) 拼接。
 
 | 需求 | 直接调用 | 自定义状态或转移 |
 |---|---|---|

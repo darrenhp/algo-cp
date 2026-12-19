@@ -11,6 +11,7 @@ const modulesCP = {
 };
 const samParts = ["sam_core", "sam_hooks", "link_tree", "binary_lifting", "merge_segtree", "substring_order", "sam_lcs", "product_dp"];
 const requirements = {
+  rollback_sam: ["sam_core"],
   sam: samParts,
   binary_lifting: ["link_tree"],
   sam_lcs: ["sam_core"],

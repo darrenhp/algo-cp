@@ -71,6 +71,11 @@ SA-IS 诱导排序|建好 SA 后，如何在线性时间内求每个长度的不
 Wavelet Matrix 区间定位|给定模式子串和窗口，最多可选多少次互不重叠的出现？|F[x] 为从位置 x 起还能选的最大次数。找不到完整匹配时为 0。|设 p 是起点不小于 x 的最早匹配。任何最优解的第一段都能换成 p，且后续仍合法，所以 F[x]=1+F[p+模式长]。|只沿这条转移链向右走，累计步数。用 interval 得到排名段，在其中跳过起点小于 x 的项。最后检查起点至多为 R−模式长。|aaaaa 内的 aa 有四次出现，按起点依次选 0 和 2，答案为 2。若下一次从 p+1 开始就会算入重叠。
 位并行 LCS|如何用一次多字减法同时更新所有 LCS 长度的最早结束位置？|S 表示旧行差分，最低位对应第一串首字符。初始全零。M 是新字符在第一串的位置掩码。|令 X=S OR M，Y=(S 左移一位) OR 1。新行是 X AND NOT(X−Y)。Y 在每个候选区间开头置位，减法借位直到遇到 X 的首个 1，掩回 X 就只留下这个位置。|从低字到高字分别传递左移进位和减法借位。最后 popcount 得到长度，累加差分可还原所有前缀答案。|固定 abac，读入 ac 后差分在第 0 和 3 位为 1。包含空前缀的答案依次为 0、1、1、1、2。
 可撤销 KMP|版本树的每个节点代表根到此的字符串。怎样统计每个版本有多少个非空真 border？|当前路径上 f[k] 表示长度 k 的前缀的非空真 border 数。f[0]=0。|追加字符得到最长真 border 长 p。若 p=0 则 f[k]=0，否则 f[k]=1+f[p]，因为其余真 border 恰好是长度 p 前缀的真 border。|进入节点时保存长度并更新当前深度。子树返回后恢复长度，同深度的旧值会被覆盖。示例用递归展示顺序，深链可改用显式进出栈。|aaa 有 a 和 aa 两个真 border。回退至 aa 后追加 b 得 aab，答案变成 0。
+双端回文树|滑动窗口每次前进一位，怎样维护窗口内回文子串的总出现次数？|令 depth[v] 为从回文 v 沿 link 到空串前经过的非空节点数。两根深度为 0。窗口答案 A 初始为 0。|创建 v 时令 depth[v]=1+depth[link[v]]。右端插入后新增回文全部结束在新字符，故 A 加新最长回文后缀的深度。左端删除前，A 减旧最长回文前缀的深度。|两侧操作完全对称。统计不同回文时还要维护每个节点的端点贡献 hits 与活跃 link 子节点数。两者都归零才移除该种回文，历史节点仍可重用。|宽度 3 的窗口在 aaab 上依次为 aaa 和 aab，总出现次数为 6 和 4。两者都有 3 种不同回文。
+可撤销后缀自动机|每个版本从父串追加一位，怎样增量计算版本的不同子串数？|F[v] 是版本 v 的非空不同子串数，空版本为 0。每次进入子树前保存路径长度。|追加后末状态为 u，新出现的子串一定是后缀。它们的长度范围是 len[link[u]]+1 到 len[u]，所以在父答案上加两端长度之差。副本只把原有长度区间切成两段，总贡献不变。|处理完子树后回退到父版本。distinct() 内部已经维护这个增量，若要按首字符分类可对 index() 的转移 DAG 做逆拓扑 DP。|从 ab 出发，追加 b 得 abb，新增 bb 和 abb。退回后追加 a 得 aba，新增 ba 和 aba。两个分支各有 5 个不同子串。
+可编辑文本的自动机索引|翻转或替换一段文本后，怎样统计允许重叠的 aba 出现次数？|对每一段 X，F_X[v] 保存从状态 v 读完 X 后的状态和匹配次数。空段为 (v,0)。读一个字符时按 KMP 转移，到达状态 3 便加一。|设 F_A[v]=(u,x)，F_B[u]=(w,y)，则 F_AB[v]=(w,x+y)。右段必须从 u 开始。反向摘要按照反向 B 再反向 A 的顺序合并。|树上自底向上合并。查询片段内部匹配取 prod(root,l,r)[0].second。若已有前文状态，改用该状态下标即可统计跨界命中。|ababa 中有两次 aba，翻转前两位变为 baaba，只剩一次。旧根仍能返回 2。
+短窗口 IPM|将一段里的所有匹配起点视为可选标记，相邻所选起点至少相距 g，能选出多少个不同的非空集合？|有 m 个匹配，f[i] 表示前 i 个起点的合法子集数，含空集。f[0]=1。若公差为 d，则所选下标至少相差 h=⌈g/d⌉。|跳过第 i 个起点贡献 f[i−1]。选它时，剩余选择只能来自前 max(0,i−h) 个起点。两项相加取模，最后减去空集。|要求 g 为正。只有一个匹配时直接令 h=1，避免除以零。这里限制起点间距，允许匹配串彼此重叠。|aaaaaaa 中 aaaa 的起点为 0、1、2、3。要求间距至少 2 时，有四个单点集合和三个双点集合，答案 7。
+子串最小周期查询|如何把串切成尽量少的段，每段都由某个更短的串完整重复至少两次？|f[r] 为前 r 位的最少段数，f[0]=0，其余为不可达。枚举末段 [l,r)，取最小周期 p。|若 p 小于段长且整除段长，用 f[l]+1 更新 f[r]。若存在整除段长的真周期 q，则 q 至多为半长，由周期引理得 p 整除 q，所以只检查 p 即可。|查询内部对候选公差 d 计算 P=d+LCP(l,l+d)、T=末候选+d+LCP(末候选,末候选+d)。若 T 小于 r，两边首次失配必须对齐，只验 T−P。否则取第一个不小于 r−P 的候选。最终再用 LCP 验证。|ababaaa 可分为 abab 和 aaa。ababa 的周期为 2，但长度 5 不能被 2 整除，不能单独成段。
 `
     .trim()
     .split("\n")
@@ -83,6 +88,49 @@ Wavelet Matrix 区间定位|给定模式子串和窗口，最多可选多少次�
 
 // 对应专题的调用示例，由 tests/check.sh 与页面共用。
 const dpExamples = {
+  "双端回文树": `cp::DequeEertree<> d;
+std::vector<long long> ans;
+for (char c : std::string("aaab")) {
+  d.push_back(c);
+  if (d.size() > 3) d.pop_front();
+  if (d.size() == 3) ans.push_back(d.occurrences());
+}
+assert(ans == std::vector<long long>({6, 4}));`,
+  "可撤销后缀自动机": `cp::RollbackSAM<cp::SAM<>> d;
+d.push('a');
+d.push('b');
+int mark = d.checkpoint();
+for (char c : {'b', 'a'}) {
+  long long prev = d.distinct();
+  int v = d.push(c);
+  const auto &a = d.index();
+  assert(prev + a.len(v) - a.len(a.link(v)) == 5);
+  assert(d.distinct() == 5);
+  d.rollback(mark);
+}`,
+  "可编辑文本的自动机索引": `auto t = cp::indexed_string(cp::KmpDfa<>("aba"),
+    [](int, char, int u) { return u == 3; });
+int a = t.build("ababa"), b = t.reverse(a, 0, 2);
+assert(t.prod(a, 0, 5)[0].second == 2);
+assert(t.prod(b, 0, 5)[0].second == 1);`,
+  "短窗口 IPM": `auto a = cp::SA::with_rmq("aaaaaaa");
+cp::WaveletMatrix w(a.sa);
+auto [x, d, m] = w.ipm(a, 0, 4, 0, 7);
+int gap = 2, h = d ? 1 + (gap-1)/d : 1, mod = 1000000007;
+std::vector<int> f(m + 1, 1);
+for (int i = 1; i <= m; ++i)
+  f[i] = (f[i-1] + f[std::max(0, i-h)]) % mod;
+assert((f[m] + mod - 1) % mod == 7);`,
+  "子串最小周期查询": `auto a = cp::SA::sais("ababaaa");
+a.build_linear_rmq();
+cp::WaveletMatrix w(a.sa);
+std::vector<int> f(a.n+1, a.n+1);
+f[0] = 0;
+for (int r = 1; r <= a.n; ++r) for (int l = 0; l < r; ++l) if (f[l] <= a.n) {
+  int p = w.min_period(a, l, r);
+  if (p < r-l && (r-l)%p == 0) f[r] = std::min(f[r], f[l]+1);
+}
+assert(f.back() == 2);`,
   "线性空间 RMQ": `std::string s = "abab";
 auto a = cp::SA::sais(s);
 a.build_linear_rmq();
@@ -924,6 +972,7 @@ const dpTypes = [
   "链接树贪心",
   "乘积 DAG",
   "后缀 DP", "平方串划分", "贪心转移", "行差分", "版本树 DP",
+  "回文链接 DP", "版本树增量", "自动机函数复合", "等差位置 DP", "周期划分",
 ];
 
 // 这里列页面任务的时间界，和索引本身的建表、单次查询分开。
@@ -994,4 +1043,5 @@ const dpCosts = [
   "O(n log n) 时间与空间",
   "O((n+1)(m+1)σ)",
   "O(n²) 时间，O(n) 空间", "O(n²) 时间，O(n) 空间", "建表 O(n log n)，查询 O((答案+1) log n)", "建掩码后 O(m⌈n/64⌉)", "O(节点数 × σ)",
+  "O(nσ)", "取决于各版本的改写总量", "翻转期望 O(S log n)", "建表后 O(log n + m)", "O(n² log² n)",
 ];

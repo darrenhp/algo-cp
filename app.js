@@ -104,11 +104,11 @@ const groups = [
   ["基础与构造", [0, 1, 2, 3, 4, 5, 12, 13]],
   ["前缀、匹配与周期", [6, 69, 7, 15, 48, 16, 52, 20, 30, 36, 39]],
   ["哈希与位运算", [8, 26, 56, 27, 35]],
-  ["字典树与 AC 自动机", [9, 49, 18, 24, 55, 28, 58, 59, 34, 38, 50, 53]],
+  ["字典树与 AC 自动机", [9, 49, 18, 24, 72, 55, 28, 58, 59, 34, 38, 50, 53]],
   ["序列与编辑距离", [10, 68, 64, 11, 43]],
-  ["回文与划分", [14, 19, 23, 33, 60, 61]],
-  ["后缀数组与后缀树", [21, 54, 65, 66, 31, 37, 41, 67, 45]],
-  ["后缀自动机", [22, 47, 25, 29, 32, 57, 62, 63, 40, 51]],
+  ["回文与划分", [14, 19, 23, 70, 33, 60, 61]],
+  ["后缀数组与后缀树", [21, 54, 65, 66, 31, 37, 41, 67, 73, 74, 45]],
+  ["后缀自动机", [22, 71, 47, 25, 29, 32, 57, 62, 63, 40, 51]],
   ["组合与压缩", [17, 44, 46, 42]],
 ];
 const favorites = new Set(
@@ -247,7 +247,7 @@ $("#rating").onchange = (e) => {
 const cache = {};
 function source(file) {
   if (!cache[file])
-    cache[file] = fetch(partPath(file) + "?v=13")
+    cache[file] = fetch(partPath(file) + "?v=14")
       .then((r) => {
         if (!r.ok) throw Error();
         return r.text();
@@ -333,6 +333,7 @@ function detail(t, mode) {
   const lesson = lessons[title],
     demo = dpExamples[title];
   const extra = dependency(t);
+  const paper = id === 70 ? "2210.02292" : [73, 74].includes(id) ? "1311.6235" : "";
   const ref = {
     suffix_array: "sa",
     sam: "sam",
@@ -365,7 +366,7 @@ function detail(t, mode) {
  <article class="paper"><div class="crumb"><a href="#${page}">${titles[page]}</a>　/　${siblings[0]}</div>
  <div class="articleTitle"><h2>${title}</h2>${favorite(t)}</div>
  <div class="tags"><span class="rating tier${t.tier}">${tiers[t.tier]}</span><span>基础算法 · ${t.time}</span>${file ? `<button data-tab="source">${file}.hpp ↗</button>` : ""}</div>
- <div class="options"><button class="pill" data-done="${id}">${done.has(title) ? "✓ 已掌握" : "标记为已掌握"}</button><button class="pill" data-jump="method">DP 推导 ↓</button><button class="pill" data-jump="api">接口速查 ↓</button>${key ? '<button class="pill" data-jump="solution">完整程序 ↓</button>' : ""}${file ? '<button class="pill" data-tab="demo">代码示例 ↓</button>' : ""}${ref ? `<a href="https://oi-wiki.org/string/${ref}/" target="_blank" rel="noopener">OI Wiki ↗</a>` : ""}</div>
+ <div class="options"><button class="pill" data-done="${id}">${done.has(title) ? "✓ 已掌握" : "标记为已掌握"}</button><button class="pill" data-jump="method">DP 推导 ↓</button>${paper ? `<a href="https://arxiv.org/abs/${paper}" target="_blank" rel="noopener">参考论文 ↗</a>` : ""}<button class="pill" data-jump="api">接口速查 ↓</button>${key ? '<button class="pill" data-jump="solution">完整程序 ↓</button>' : ""}${file ? '<button class="pill" data-tab="demo">代码示例 ↓</button>' : ""}${ref ? `<a href="https://oi-wiki.org/string/${ref}/" target="_blank" rel="noopener">OI Wiki ↗</a>` : ""}</div>
  <p class="callout">${esc(t.summary)}</p>${page === "dp" ? dp + intro : intro + dp}
  ${apiGuide(file)}${solution}<h3>相关练习与拓展</h3>${t.problems.map(problem).join("")}</article>${side}`;
   if (id === 63) setupChain($(".chainTrace"));
@@ -524,7 +525,7 @@ document.addEventListener("click", async (e) => {
     try {
       if (d.bundleCopy) code = $("#bundlePreview").textContent;
       else if (d.solution) {
-        const response = await fetch("verify/" + d.solution + ".cpp?v=13");
+        const response = await fetch("verify/" + d.solution + ".cpp?v=14");
         if (!response.ok) throw Error("读取评测程序失败");
         code = await standaloneSolution(await response.text(), source);
       } else if (d.run) code = await program(topics[d.run], source, d.usage === "1");

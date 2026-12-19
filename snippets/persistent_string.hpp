@@ -120,4 +120,29 @@ public:
     return s;
   }
 };
+
+// 固定确定型自动机。每段保存从各状态出发的终态及路径权和，合并时依次执行。
+template <class DFA, class Weight> auto indexed_string(DFA dfa, Weight weight) {
+  using Table = std::vector<std::pair<int, long long>>;
+  Table id(dfa.states());
+  for (int v = 0; v < dfa.states(); ++v) id[v] = {v, 0};
+  auto lift = [dfa = std::move(dfa), weight](char c) {
+    Table t(dfa.states());
+    for (int v = 0; v < dfa.states(); ++v) {
+      int u = dfa.step(v, c);
+      t[v] = {u, weight(v, c, u)};
+    }
+    return t;
+  };
+  auto join = [](const Table &a, const Table &b) {
+    Table t(a.size());
+    for (int v = 0; v < (int)a.size(); ++v) {
+      auto [u, x] = a[v];
+      auto [w, y] = b[u];
+      t[v] = {w, x + y};
+    }
+    return t;
+  };
+  return PersistentString<Table, decltype(lift), decltype(join)>(id, std::move(lift), join);
+}
 } // namespace cp

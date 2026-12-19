@@ -82,5 +82,39 @@ struct WaveletMatrix {
   template <class SA> int first(const SA &sa, int l, int r, int L, int R) const {
     return kth_occurrence(sa, l, r, L, R, 0);
   }
+  struct Progression {
+    int first = -1, step = 0, count = 0;
+    int last() const { return first + (count - 1) * step; }
+  };
+  // 短窗口内的全部出现，要求窗口长度严格小于两倍模式长。
+  template <class SA> Progression ipm(const SA &sa, int l, int r, int L, int R) const {
+    assert(R - L < 2LL * (r - l));
+    int m = count(sa, l, r, L, R);
+    if (!m) return {};
+    int x = first(sa, l, r, L, R);
+    int d = m > 1 ? kth_occurrence(sa, l, r, L, R, 1) - x : 0;
+    return {x, d, m};
+  }
+  // 按 border 长度 [k,2k) 从大到小枚举。允许最后一个周期不完整。
+  template <class SA> int min_period(const SA &sa, int l, int r) const {
+    assert(sa.n == n && 0 <= l && l <= r && r <= n);
+    int len = r - l;
+    if (len <= 1) return len;
+    for (int k = 1 << (31 - __builtin_clz(len - 1)); k; k >>= 1) {
+      auto g = ipm(sa, l, l + k, std::max(l + 1, r - k - (k - 1)), r);
+      if (!g.count) continue;
+      int x = g.first, d = g.step;
+      if (d) {
+        // 两段 d 周期区间的首个失配点必须对齐，或均已覆盖目标。
+        int p = d + sa.lcp(l, l + d);
+        int stop = g.last() + d + sa.lcp(g.last(), g.last() + d);
+        if (stop < r) x = stop - p;
+        else if (r - x > p) x += ((r - x - p - 1) / d + 1) * d;
+        if (x < g.first || x > g.last() || (x - g.first) % d) continue;
+      }
+      if (sa.lcp(l, x) >= r - x) return x - l;
+    }
+    return len;
+  }
 };
 } // namespace cp
