@@ -316,14 +316,15 @@ function verification(x) {
   const s = x.solution;
   if (!s) return "";
   const matrix = x.id === "quota_matching";
-  const size = matrix
-    ? `${s.n} × ${s.n} 费用矩阵`
+  const size = matrix || x.id === "planar_dual"
+    ? `${s.n} × ${s.n} ${matrix ? "费用矩阵" : "网格"}`
     : (s.n >= 10000 ? s.n / 10000 + " 万" : s.n + " ") + "点";
   const [first, second] = {
     maxflow: ["长链", "双层并行路径"],
     vertex_cut: ["长链", "双层并行路径"],
     quota_matching: ["对角线低价", "首列低价"],
     cactus: ["串联三角形", "共点三角形"],
+    planar_dual: ["单位容量", "源端加倍"],
     replacement_paths: ["长链加直达边", "多条绕行路径"],
     k_shortest_walk: ["有向环", "等长并行路线"],
     dominator: ["长链", "多路汇合"],

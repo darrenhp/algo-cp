@@ -32,5 +32,7 @@
   "cactus": ["静态仙人掌", "https://www.luogu.com.cn/problem/P5236", "输入保证连通且每条边至多在一个环内。一次 work 建立环节点，每个询问直接调用 dist。"],
   "dominator": ["Critical Cities", "https://cses.fi/problemset/task/1703/", "从城市 1 建支配树，取到城市 n 的必经点链。按题意将链按城市编号排序后输出。"],
   "replacement_paths": ["玛丽卡", "https://www.luogu.com.cn/problem/P1186", "输入保证任删一条边后仍可到达。对每条边独立删除后的距离取最大值。"],
-  "k_shortest_walk": ["Flight Routes", "https://cses.fi/problemset/task/1196/", "允许反复访问同一城市，等价路线按边序列分别计数。直接输出 work 返回的前 k 个价格。"]
+  "k_shortest_walk": ["Flight Routes", "https://cses.fi/problemset/task/1196/", "允许反复访问同一城市，等价路线按边序列分别计数。直接输出 work 返回的前 k 个价格。"],
+  "planar_dual": ["狼抓兔子", "https://www.luogu.com.cn/problem/P4001", "按横向、纵向、斜向读入容量。左上角与右下角同属外面，沿边界拆面后求对偶最短路。"],
+  "distance_histogram": ["Frequency Table of Tree Distance", "https://judge.yosupo.jp/problem/frequency_table_of_tree_distance", "输入顶点从 0 开始，read_tree 的编号基准传 0。按距离 1 到 n−1 输出无序点对数。"]
 }

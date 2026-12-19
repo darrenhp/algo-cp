@@ -177,6 +177,7 @@ struct Cactus {
         order[root] = timer++;
         offset.assign(n, 0);
         length.clear();
+        rings.clear();
         // Every back edge claims its tree path. A second claim invalidates the cactus.
         while (!stack.empty()) {
             int u = stack.back();
@@ -195,10 +196,12 @@ struct Cactus {
             } else if (order[v] < order[u]) {
                 int block = parent.size();
                 parent.push_back(v);
+                rings.emplace_back();
                 Wide d = weight[id];
                 for (int x = u; x != v;) {
                     int p = parent[x];
                     if (p >= n) return false;
+                    rings.back().push_back(x);
                     parent[x] = block;
                     offset[x] = d;
                     d += weight[edge[x]];
@@ -243,12 +246,76 @@ struct Cactus {
         return W(d);
     }
 
+    struct IndependentSet {
+        W weight;
+        std::vector<int> vertices;
+    };
+    // Condition each cycle on its parent vertex. Its remaining vertices form a path.
+    IndependentSet independent_set(const std::vector<W> &values) const {
+        int n = g.size();
+        assert(ready && (int)values.size() == n);
+        struct State {
+            Wide skip, take;
+        };
+        std::vector<State> dp(tree.n), prefix;
+        std::vector<bool> chosen(tree.n);
+        auto cycle = [&](int block, bool parent_taken, bool restore) {
+            auto &a = rings[block - n];
+            int k = a.size();
+            prefix.resize(k + 1);
+            prefix[0] = {0, 0};
+            for (int i = 0; i < k; i++) {
+                auto [skip, take] = prefix[i];
+                auto x = dp[a[i]];
+                bool forbidden = parent_taken && (i == 0 || i == k - 1);
+                prefix[i + 1] = {std::max(skip, take) + x.skip,
+                                 forbidden ? -(Wide(1) << 120) : skip + x.take};
+            }
+            if (restore)
+                for (int i = k - 1; i >= 0; i--)
+                    chosen[a[i]] = (i + 1 == k || !chosen[a[i + 1]]) &&
+                                   prefix[i + 1].take > prefix[i + 1].skip;
+            return std::max(prefix[k].take, prefix[k].skip);
+        };
+        for (auto it = tree.rev.rbegin(); it != tree.rev.rend(); ++it) {
+            int u = *it;
+            if (u >= n) {
+                dp[u] = {cycle(u, false, false), cycle(u, true, false)};
+                continue;
+            }
+            dp[u] = {0, values[u]};
+            for (int v : tree.g[u]) if (tree.par[v] == u) {
+                auto [skip, take] = dp[v];
+                dp[u].skip += v < n ? std::max(skip, take) : skip;
+                dp[u].take += v < n ? skip : take;
+            }
+        }
+        IndependentSet result{0, {}};
+        Wide total = 0;
+        for (int u : tree.rev) {
+            int p = tree.par[u];
+            if (u >= n) {
+                cycle(u, chosen[p], true);
+                continue;
+            }
+            if (p < n) chosen[u] = (p < 0 || !chosen[p]) && dp[u].take > dp[u].skip;
+            if (chosen[u]) {
+                total += values[u];
+                result.vertices.push_back(u);
+            }
+        }
+        assert(total <= LLONG_MAX);
+        result.weight = W(total);
+        return result;
+    }
+
   private:
     using Wide = __int128;
     HLD tree{0};
     bool ready = false;
     std::vector<std::vector<std::pair<int, int>>> g;
     std::vector<W> weight;
+    std::vector<std::vector<int>> rings;
     std::vector<Wide> offset, length, dist_root;
     std::vector<int> count;
     Wide around(int block, Wide d) const {

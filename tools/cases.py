@@ -28,6 +28,29 @@ def small(key, seed):
     vertices = range(n)
     edges = [(r.randrange(v), v) for v in range(1, n)]
     tree = lines((u + 1, v + 1) for u, v in edges)
+    if key == "distance_histogram":
+        ans = [0] * n
+        for u, v in itertools.combinations(vertices, 2):
+            ans[len(path(edges, u, v)) - 1] += 1
+        return f"{n}\n" + lines(edges), ans[1:]
+    if key == "planar_dual":
+        n, m = 3, 3 + seed % 2
+        arcs = []
+        data = f"{n} {m}\n"
+        for di, dj in [(0, 1), (1, 0), (1, 1)]:
+            for i in range(n - di):
+                row = []
+                for j in range(m - dj):
+                    u = i * m + j
+                    w = r.randint(1, 100)
+                    arcs.append((u, u + di * m + dj, w))
+                    row.append(w)
+                data += lines([row])
+        cost = min(
+            sum(w for u, v, w in arcs if (mask >> u ^ mask >> v) & 1)
+            for mask in range(1, 1 << (n * m - 1), 2)
+        )
+        return data, [cost]
     if key == "dominator":
         arcs = {(u, u + 1) for u in range(n - 1)}
         arcs.update((r.randrange(n), r.randrange(n)) for _ in range(seed % 16))
@@ -497,6 +520,23 @@ def large(key, star, n):
     def edges():
         return ((1 if star else i, i + 1) for i in range(1, n))
 
+    if key == "distance_histogram":
+        a = (
+            [n - 1, (n - 1) * (n - 2) // 2] + [0] * (n - 3)
+            if star
+            else list(range(n - 1, 0, -1))
+        )
+        return f"{n}\n" + lines((u - 1, v - 1) for u, v in edges()), a
+    if key == "planar_dual":
+        # Three edge-disjoint routes along both boundary arcs and the diagonal.
+        data = f"{n} {n}\n"
+        for di, dj in [(0, 1), (1, 0), (1, 1)]:
+            row = ["1"] * (n - dj)
+            if star:
+                row[0] = "2"
+            data += " ".join(row) + "\n"
+            data += (" ".join(["1"] * (n - dj)) + "\n") * (n - di - 1)
+        return data, [3]
     if key == "dominator":
         arcs = list(edges())
         if star:
