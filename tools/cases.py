@@ -27,6 +27,23 @@ def small(key, seed):
     vertices = range(n)
     edges = [(r.randrange(v), v) for v in range(1, n)]
     tree = lines((u + 1, v + 1) for u, v in edges)
+    if key == "long_chain":
+        ans = []
+        for u in vertices:
+            counts = [0] * n
+            for v in vertices:
+                route = path(edges, 0, v)
+                if u in route:
+                    counts[len(route) - 1 - route.index(u)] += 1
+            ans.append(counts.index(max(counts)))
+        return f"{n}\n" + tree, ans
+    if key == "tree_mo":
+        a = [r.randint(-2, 2) for _ in vertices]
+        qs = list(itertools.product(vertices, repeat=2))
+        r.shuffle(qs)
+        return f"{n} {len(qs)}\n" + lines([a]) + tree + lines(
+            (u + 1, v + 1) for u, v in qs
+        ), [len({a[x] for x in path(edges, u, v)}) for u, v in qs]
     if key == "johnson":
         inf = 10**12
         h = [r.randint(-20, 20) for u in vertices]
@@ -204,7 +221,7 @@ def small(key, seed):
         return f"{n}\n" + tree, [
             sum(len(path(edges, u, v)) - 1 for v in vertices) for u in vertices
         ]
-    if key == "centroid_decomposition":
+    if key in ("centroid_decomposition", "edge_decomposition"):
         k = r.randrange(1, n)
         count = sum(
             len(path(edges, u, v)) == k + 1
@@ -253,6 +270,21 @@ def large(key, star, n):
     def edges():
         return ((1 if star else i, i + 1) for i in range(1, n))
 
+    if key == "long_chain":
+        return f"{n}\n" + lines(edges()), [int(star)] + [0] * (n - 1)
+    if key == "tree_mo":
+        r = random.Random(10707)
+        qs = [(r.randint(1, n), r.randint(1, n)) for _ in range(100000)]
+        data = (
+            f"{n} {len(qs)}\n"
+            + lines([[v % 23 for v in range(1, n + 1)]])
+            + lines(edges())
+            + lines(qs)
+        )
+        return data, [
+            len({u % 23, v % 23, 1}) if star and u != v else min(23, abs(u - v) + 1)
+            for u, v in qs
+        ]
     if key == "johnson":
         # Every arc costs h[v]-h[u]. The telescoping sum is independent of the path.
         h = [0] + [-1 if star else -i for i in range(1, n)]
@@ -312,7 +344,7 @@ def large(key, star, n):
     tree = lines(edges())
     if key == "strongly_connected_components":
         return f"{n} {n - 1}\n" + tree, list(range(n))
-    if key == "centroid_decomposition":
+    if key in ("centroid_decomposition", "edge_decomposition"):
         return f"{n} 2\n" + tree, [(n - 1) * (n - 2) // 2 if star else n - 2]
     if key == "reroot":
         ans = (

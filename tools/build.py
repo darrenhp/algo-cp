@@ -139,6 +139,7 @@ def test(items, standalone=False):
             ROOT / "tests/certificates.cpp",
             ROOT / "tests/spanning.cpp",
             ROOT / "tests/path_modes.cpp",
+            ROOT / "tests/tree_modes.cpp",
         ]:
             subprocess.run(cc + [str(file), "-o", str(exe)], check=True)
             subprocess.run([str(exe)], check=True)

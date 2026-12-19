@@ -85,3 +85,6 @@ mst_count|MSTCount|add work|无向带权多重图与素数模数|最小生成树
 implicit_graph|ImplicitGraph|dijkstra edge_path|状态数与出边生成函数|距离、状态序列及转移编号|g.reset(4)
 johnson|Johnson|arc work from path|允许负边的有向图|负环边号或任意源点的最短路结果|g.reset(3)
 shortest_stats|ShortestStats|arc work|非负权图与起点|最短距离、方案数、最少与最多边数、无限标记|g.reset(3)
+long_chain|LongChain|add work dominant_depths up|无权树和根|子树众数深度、k 级祖先|t.reset(4)
+tree_mo|TreeMo|add work run|静态树、离线路径与增删回调|按原编号回答每个询问|t.reset(3)
+edge_decomposition|EdgeDecomposition|add work for_each_split|带权或无权树|每次平衡切分的两侧原点与距离|t.reset(3)

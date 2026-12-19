@@ -1,6 +1,6 @@
 # CP Graph · cp_graph
 
-面向 Codeforces 2100 → 3000 训练的 GNU C++20 图论模板库。当前有 87 个可独立粘贴的头文件，覆盖 8 个专题。
+面向 Codeforces 2100 → 3000 训练的 GNU C++20 图论模板库。当前有 90 个可独立粘贴的头文件，覆盖 8 个专题。
 
 - **[在线网站](https://darrenhp.github.io/cp_graph/)**　[训练路线](https://darrenhp.github.io/cp_graph/#road) · [下载最新版](https://github.com/darrenhp/cp_graph/releases/latest)
 - **[离线网站](docs/index.html)**　直接在浏览器打开本地文件即可。支持搜索、CF 参考分段、复制、下载、收藏和训练打卡。收藏与进度只存在当前浏览器，移动文件后可能需要重新记录。
@@ -160,6 +160,54 @@ int main() {
 `tree<T>(a,root)` 按点号装入初值，也适用于 `TreeDist` 和 `DynamicMWIS`。`edge_tree<T>(root)` 将原边权放到较深端点，支持 `TreeSum` 和 `LazyHLD<RangeAddSum>`。各对象独立，修改互不影响。
 
 `LinkCut` 查路径前需保证连通。`work(a)` 线性替换全部点权，`work()` 清零，两者都保留连边。清空森林用 `reset(n)`。普通对象的 `get` 均摊 O(log n)，const 对象的只读查询最坏 O(n)。
+
+### 长链剖分、树上莫队与边分治 · v0.11
+
+三种模板支持 `read_tree()` 读无权树、`work(root)` 换根或重建，也可以直接从无向树 `g.tree<T>(root)` 构造。带权树使用 `EdgeDecomposition::add(u,v,w)` 或从 Graph 导入。长链和树上莫队只需要树的拓扑。
+
+| 用途 | 入口 | 预处理与查询 |
+| --- | --- | --- |
+| 每棵子树中最常见的相对深度 | `t.dominant_depths()` | 建链和全树统计均为 O(n) |
+| 大量 k 级祖先 | `t.up(u,k)` | 首次有效非零查询按需建表，O(n log n) 时间和空间，随后 O(1) |
+| 静态路径上的频率、种类数 | `TreeMo::solve(h,qs,add,erase,answer)` | 复用现有 HLD，按原询问编号回填答案 |
+| 统计满足条件的无序点对 | `t.for_each_split(visit)` | 遍历 O(n log n)，另计回调开销 |
+
+```cpp
+#include <cp/core/graph.hpp>
+#include <cp/tree/long_chain.hpp>
+#include <cp/tree/tree_mo.hpp>
+#include <cp/tree/edge_decomposition.hpp>
+
+int main() {
+    cp::Graph g(4);
+    g.add(0, 1, 2);
+    g.add(1, 2, 3);
+    g.add(1, 3, 5);
+    auto t = g.tree<cp::LongChain>();
+    assert(t.dominant_depths()[0] == 2 && t.up(3, 2) == 0);
+
+    auto h = g.tree<cp::HLD>();
+    cp::TreeMo::Queries qs{{2, 3}, {1, 1}};
+    int active = 0;
+    std::vector<int> ans(qs.size());
+    cp::TreeMo::solve(h, qs, [&](int) { ++active; }, [&](int) { --active; },
+                      [&](int i) { ans[i] = active; }, true);
+    assert(ans[0] == 2 && ans[1] == 0 && active == 0);
+
+    auto e = g.tree<cp::EdgeDecomposition>();
+    long long total = 0;
+    e.for_each_split([&](const auto &a, const auto &b) {
+        for (auto x : a) total += x.dist * (long long)b.size();
+        for (auto y : b) total += y.dist * (long long)a.size();
+    });
+    assert(total == 30);
+}
+```
+
+- HLD 和 LongChain 共用 `subtree(u)`、`is_ancestor(u,v)` 和 `in/rev`。子树对应左闭右开区间。两者各自选择优先访问的儿子，跨对象传点时请使用原点号。
+- 莫队的三个回调分别接收加入的点、移除的点和当前询问编号。初始集合应为空，结束时也会清空。最后一个参数默认为 false，统计路径上的点。传 true 时用较深端点代表边，根永不进入集合。同一棵树可以多次运行。
+- 边分治两侧只包含原顶点。对左右两项 x、y，`x.dist + y.dist` 是带权路径长，`x.hops + y.hops` 是原树边数，两者都已计入切边。列表仅在回调期间有效。注意 long long 的累加范围。
+- [随机对拍](tests/tree_modes.cpp) 对 400 棵随机树换根重建，检查全部点对的路径集合、跨边配对次数、负边权距离及子树统计。另用 20 万点链检查全部跳跃距离。
 
 ### 路径查询与统计 · v0.10
 
@@ -341,19 +389,19 @@ int main() {
 
 ## 接口和题解验收
 
-构建时对 75 个带重置语句的示例运行两轮，保留原对象并在中间执行网站显示的重置语句。[重复求解与方案验证](tests/reuse.cpp) 覆盖动态增删二分图边、加边后重求带权匹配、逐边枚举上下界与费用、删边删点判桥和割点。还以 20 万点长链验证 Lowlink、容量缩放最大流、带权树直径和 RMQ LCA。
+构建时对 78 个带重置语句的示例运行两轮，保留原对象并在中间执行网站显示的重置语句。[重复求解与方案验证](tests/reuse.cpp) 覆盖动态增删二分图边、加边后重求带权匹配、逐边枚举上下界与费用、删边删点判桥和割点。还以 20 万点长链验证 Lowlink、容量缩放最大流、带权树直径和 RMQ LCA。
 
 [接口测试](tests/interface.cpp) 用 C++20 concepts 检查调用签名，运行时覆盖多测重置、0/1 起点输入、同一张图转多种树结构、换根和边权模式。另有 1000 组随机有向图，用传递闭包核对强连通分量与环，用枚举割核对 Dinic 限流、续流和最小割。
 
 | 操作 | 统一调用 |
 | --- | --- |
-| 多测重置 | 本轮验收的十七份模板均支持构造时给点数和后续 `reset(n)` |
+| 多测重置 | 本轮验收的二十份模板均支持构造时给点数和后续 `reset(n)` |
 | 读树 | `read_tree()` 读 n−1 条从 1 编号的无权边。输入从 0 编号时用 `read_tree(cin, 0)` |
 | 一树多用 | 无向树建在 `cp::Graph g` 上，分别包含目标头文件后用 `g.tree<cp::HLD>(root)` 或 `g.tree<cp::TreeDist>()`。HLD 距离按边数，TreeDist 保留边长 |
 | 点值与路径和 | `TreeSum`、`LazyHLD<RangeAddSum>` 和 `LinkCut` 共用 `set`、`get`、`add_value`、`apply_path`、`prod_path`、`dist`、`jump` |
 | 有向边 | `SCC::arc(u,v)`、`Dinic<>::arc(u,v,cap)`、`CostFlow<>::arc(u,v,cap,cost)` |
 
-[十七份完整题解](tests/solutions/) 覆盖 Graph、HLD、换根、点分治与点分树、SCC、最大流、费用流、LCT、最短路还原、最短路必经点、删点连通性、MST 强制选边与边分类、分层最短路、最短路统计和 Johnson。详情页切至“实战题解”即可复制含模板的完整程序。验收会原样展开第一行 include，脱离仓库头文件编译，逐份运行 32 组固定种子的小图对拍及长链和星形测试。Johnson 按题目上限使用 3000 点，每组计算全部起点。其余程序使用 20 万点。最大流的宽图改用源汇间 n−2 条两边路径。动态结构的大图只做少量操作，测得的峰值不代表所有更新序列的内存上界。
+[二十份完整题解](tests/solutions/) 覆盖 Graph、HLD、换根、点分治与点分树、SCC、最大流、费用流、LCT、最短路还原、最短路必经点、删点连通性、MST 强制选边与边分类、分层最短路、最短路统计、Johnson、长链剖分、树上莫队和边分治。详情页切至“实战题解”即可复制含模板的完整程序。验收会原样展开第一行 include，脱离仓库头文件编译，逐份运行 32 组固定种子的小图对拍及长链和星形测试。Johnson 按题目上限使用 3000 点，每组计算全部起点。树上莫队每组使用 4 万点和 10 万次询问。其余程序使用 20 万点。最大流的宽图改用源汇间 n−2 条两边路径。动态结构的大图只做少量操作，测得的峰值不代表所有更新序列的内存上界。
 
 `python3 tools/quality.py` 在 macOS 或 Linux 上复验，依赖系统 /usr/bin/time，Linux 需要 GNU time。加 `--record` 才会更新本地实测数据，再运行 `python3 tools/build.py` 发布到离线页。源码、题解或验收脚本改变后，构建会隐藏过期记录。数据包含启动与输入输出，未向 OJ 提交。
 
@@ -370,7 +418,7 @@ int main() {
 ```sh
 python3 tools/build.py                      # 生成 docs/index.html
 CXX=g++-16 python3 tools/build.py --test     # 合并全部示例，并执行随机对拍
-CXX=g++-16 python3 tools/build.py --standalone  # 另逐个构建并运行 87 份示例
+CXX=g++-16 python3 tools/build.py --standalone  # 另逐个构建并运行 90 份示例
 ```
 
 修改 `include/cp/` 后运行 `python3 tools/shared.py --sync` 生成单文件，再运行 `python3 tools/build.py` 重建网站。构建和 CI 均检查生成结果。

@@ -15,5 +15,8 @@
   "mst_classification": ["Edges in MST", "https://codeforces.com/problemset/problem/160/D", "直接按原边序把 Required、Optional、Never 映射到题目要求的三种输出。"],
   "implicit_graph": ["Flight Discount", "https://cses.fi/problemset/task/1195/", "用点号加 n 表示已经用券。扩展状态时枚举原图出边，未用券时多发出一条半价转移。"],
   "shortest_stats": ["Investigation", "https://cses.fi/problemset/task/1202/", "题中边权为正，最短路条数有限。直接输出终点距离、方案数、最少和最多边数。"],
-  "johnson": ["全源最短路", "https://www.luogu.com.cn/problem/P5905", "先检查全图负环，再用 each_row 逐行计算加权和。题目要求不可达距离按 10⁹ 计算，点号权重从 1 开始。"]
+  "johnson": ["全源最短路", "https://www.luogu.com.cn/problem/P5905", "先检查全图负环，再用 each_row 逐行计算加权和。题目要求不可达距离按 10⁹ 计算，点号权重从 1 开始。"],
+  "long_chain": ["Dominant Indices", "https://codeforces.com/problemset/problem/1009/F", "按根 0 建长链，dominant_depths 返回每棵子树中出现次数最多的相对深度。并列时取较浅者。"],
+  "edge_decomposition": ["Fixed-Length Paths I", "https://cses.fi/problemset/task/2080/", "每次分边只统计两侧之间的路径。左边建桶，右边查询互补边数，最后只清空本次用过的桶。"],
+  "tree_mo": ["Count on a tree II", "https://www.luogu.com.cn/problem/SP10707", "先离散化点权。移动区间时维护每种权值的出现次数，进入或离开最后一个同值点时更新种类数。"]
 }

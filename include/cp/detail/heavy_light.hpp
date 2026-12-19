@@ -1,59 +1,11 @@
 #ifndef CPG_HLD
 #define CPG_HLD
-#include "tree_input.hpp"
-#include <algorithm>
-#include <cassert>
-#include <utility>
-#include <vector>
+#include "chain_layout.hpp"
 namespace cp {
-struct HLD {
-    int n;
-    std::vector<std::vector<int>> g;
-    std::vector<int> par, dep, sz, head, in, rev, heavy;
-    explicit HLD(int n) : n(n), g(n), par(n), dep(n), sz(n), head(n), in(n), rev(n), heavy(n) {}
+struct HLD : detail::ChainLayout {
+    using ChainLayout::ChainLayout;
     void reset(int vertices) { *this = HLD(vertices); }
-    void read_tree(std::istream &in = std::cin, int base = 1) {
-        detail::read_tree(*this, n, in, base);
-    }
-    void add(int u, int v) {
-        g[u].push_back(v);
-        g[v].push_back(u);
-    }
-    void work(int r = 0) {
-        assert(r >= 0 && r < n);
-        par.assign(n, -2);
-        heavy.assign(n, -1);
-        sz.assign(n, 1);
-        par[r] = -1;
-        dep[r] = 0;
-        std::vector<int> a{r};
-        for (int i = 0; i < (int)a.size(); i++) {
-            int u = a[i];
-            for (int v : g[u]) if (par[v] == -2) {
-                par[v] = u;
-                dep[v] = dep[u] + 1;
-                a.push_back(v);
-            }
-        }
-        assert((int)a.size() == n);
-        for (int i = n - 1; i > 0; i--) {
-            int v = a[i], u = par[v];
-            sz[u] += sz[v];
-            if (heavy[u] < 0 || sz[v] > sz[heavy[u]]) heavy[u] = v;
-        }
-        a = {r};
-        int t = 0;
-        while (!a.empty()) {
-            int h = a.back();
-            a.pop_back();
-            for (int u = h; u != -1; u = heavy[u]) {
-                head[u] = h;
-                rev[t] = u;
-                in[u] = t++;
-                for (int v : g[u]) if (par[v] == u && v != heavy[u]) a.push_back(v);
-            }
-        }
-    }
+    void work(int r = 0) { build_chains(r); }
     int lca(int u, int v) const {
         while (head[u] != head[v]) {
             if (dep[head[u]] < dep[head[v]]) std::swap(u, v);

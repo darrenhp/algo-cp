@@ -1,5 +1,7 @@
 #ifndef CPG_HLD
 #define CPG_HLD
+#ifndef CPG_CHAIN_LAYOUT
+#define CPG_CHAIN_LAYOUT
 #ifndef CPG_TREE_INPUT
 #define CPG_TREE_INPUT
 #include <iostream>
@@ -17,13 +19,13 @@ template <class Tree> void read_tree(Tree &t, int n, std::istream &in, int base)
 #include <cassert>
 #include <utility>
 #include <vector>
-namespace cp {
-struct HLD {
+namespace cp::detail {
+struct ChainLayout {
     int n;
     std::vector<std::vector<int>> g;
     std::vector<int> par, dep, sz, head, in, rev, heavy;
-    explicit HLD(int n) : n(n), g(n), par(n), dep(n), sz(n), head(n), in(n), rev(n), heavy(n) {}
-    void reset(int vertices) { *this = HLD(vertices); }
+    explicit ChainLayout(int n)
+        : n(n), g(n), par(n), dep(n), sz(n), head(n), in(n), rev(n), heavy(n) {}
     void read_tree(std::istream &in = std::cin, int base = 1) {
         detail::read_tree(*this, n, in, base);
     }
@@ -31,7 +33,13 @@ struct HLD {
         g[u].push_back(v);
         g[v].push_back(u);
     }
-    void work(int r = 0) {
+    std::pair<int, int> subtree(int u) const { return {in[u], in[u] + sz[u]}; }
+    bool is_ancestor(int u, int v) const { return in[u] <= in[v] && in[v] < in[u] + sz[u]; }
+
+  protected:
+    // A supplied height array selects the deepest child instead of the largest subtree.
+    void build_chains(int r, std::vector<int> *height = nullptr) {
+        if (height) height->assign(n, 1);
         assert(r >= 0 && r < n);
         par.assign(n, -2);
         heavy.assign(n, -1);
@@ -51,7 +59,13 @@ struct HLD {
         for (int i = n - 1; i > 0; i--) {
             int v = a[i], u = par[v];
             sz[u] += sz[v];
-            if (heavy[u] < 0 || sz[v] > sz[heavy[u]]) heavy[u] = v;
+            if (height) {
+                if ((*height)[v] + 1 > (*height)[u]) {
+                    (*height)[u] = (*height)[v] + 1;
+                    heavy[u] = v;
+                }
+            } else if (heavy[u] < 0 || sz[v] > sz[heavy[u]])
+                heavy[u] = v;
         }
         a = {r};
         int t = 0;
@@ -66,6 +80,14 @@ struct HLD {
             }
         }
     }
+};
+} // namespace cp::detail
+#endif
+namespace cp {
+struct HLD : detail::ChainLayout {
+    using ChainLayout::ChainLayout;
+    void reset(int vertices) { *this = HLD(vertices); }
+    void work(int r = 0) { build_chains(r); }
     int lca(int u, int v) const {
         while (head[u] != head[v]) {
             if (dep[head[u]] < dep[head[v]]) std::swap(u, v);
