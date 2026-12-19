@@ -34,7 +34,8 @@ function reference(id){
     <h2>常用调用与约束</h2><p>以下调用放在函数体内，需先引入模板。启用断言时可直接检查示例结果。</p>
     ${list.map(t=>`<section class="contract"><h3><a href="#${t.id}">${t.title} →</a></h3>
     ${t.time}<p>${t.limit}</p><pre><code></code></pre>${minimal(t)}<p>${t.result}</p>${statusLine(t)}</section>`).join('')}
-    <details class="direction"><summary>查看模块源码</summary><pre><code>${file.src}</code></pre></details></article>`
+    ${templatePanel(id)}</article>`
+    mountReader('api-'+id,['guide','模板目录'],'模板接口',Object.keys(files).map(key=>['api-'+key,key+'.hpp']))
     main.querySelectorAll('.contract code').forEach((el,i)=>el.textContent=callExample(list[i]))
 }
 function pitfalls(box){

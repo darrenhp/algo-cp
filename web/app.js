@@ -89,6 +89,38 @@ function dependencyLinks(file){
     const names=deps.map(dep=>'<a href="#'+topics.find(t=>t.file===dep).id+'">'+dep+'.hpp</a>')
     return '<p class="note">复制时自动包含 '+names.join('、')+'</p>'
 }
+function templatePanel(file){
+    return `<section class="source-panel" aria-label="C++17 模板">
+    <div class="heading"><h2>${icons['file-code-2']}${file}.hpp</h2></div>
+    <p class="note">展示模块源码。复制或下载包含全部依赖，请在全局作用域插入。</p>
+    ${dependencyLinks(file)}<pre tabindex="0"><code>${files[file].src}</code></pre></section>`
+}
+const wideReader=matchMedia('(min-width: 1200px)')
+function placeSource(){
+    const panel=main.querySelector('.source-panel')
+    if(!panel)return
+    const actions=main.querySelector('[data-copy]')?.closest('.actions')
+    if(wideReader.matches){
+        main.append(panel)
+        if(actions)panel.querySelector('.heading').append(actions)
+    }else{
+        main.querySelector('.source-slot').after(panel)
+        if(actions)main.querySelector('.action-slot').after(actions)
+    }
+}
+wideReader.addEventListener('change',placeSource)
+function mountReader(id,back,label,items){
+    const toc=document.createElement('div')
+    toc.className='reader-toc'
+    toc.innerHTML=`<a class="return" href="#${back[0]}">← ${back[1]}</a><h3>${label}</h3>`+
+        items.map(([key,title])=>`<a href="#${key}" ${key===id?'aria-current="page"':''}>${title}</a>`).join('')
+    main.prepend(toc)
+    main.querySelector('.source-panel').insertAdjacentHTML('beforebegin','<template class="source-slot"></template>')
+    main.querySelector('[data-copy]')?.closest('.actions').insertAdjacentHTML('beforebegin','<template class="action-slot"></template>')
+    placeSource()
+    const current=toc.querySelector('[aria-current]')
+    if(current)toc.scrollTop=current.offsetTop-(toc.clientHeight-current.offsetHeight)/2
+}
 function article(t){
     const others=topics.filter(x=>x.file===t.file&&x!==t)
     main.innerHTML=`<article><div class="crumb"><a href="#library">算法库</a>${icons['chevron-right']}<a href="#library" data-group="${t.group}">${groups[t.group]}</a></div>
@@ -103,13 +135,12 @@ function article(t){
     <h2>调用示例</h2><pre><code id="example"></code></pre><p>${t.result}</p>
     ${minimal(t)}${statusLine(t)}${pathLinks(t)}${related(t)}
     ${readings[t.id]?'<p>延伸阅读 · <a href="'+readings[t.id][1]+'">'+readings[t.id][0]+'</a></p>':''}
-    <h2>C++17 模板</h2>
-    <p class="note">下方展示模块源码，复制或下载会自动展开全部本地依赖。请在全局作用域插入。</p>
-    ${dependencyLinks(t.file)}
-    <pre><code>${files[t.file].src}</code></pre>
+    ${templatePanel(t.file)}
     ${others.length?block('同一模板中的算法',others,'braces'):''}
     <a class="back" href="#library">返回算法库</a></article>`
     $('#example').textContent='#include "'+t.file+'.hpp"\nusing namespace cp;\n\nint main() {\n    assert(('+t.example+'));\n}'
+    mountReader(t.id,['library','返回算法库'],groups[t.group],
+        topics.filter(x=>x.group===t.group).map(x=>[x.id,x.title]))
     $('[data-group]').onclick=()=>{reset();category=t.group}
 }
 function roadmap(){
@@ -145,9 +176,9 @@ a[1] = 2; a[2] = 3; a[3] = 5;
 auto all = a.exp();           // all[3] = 11
 auto by_k = a.partitions();   // 0, 5, 6
 auto ordered = a * a;         // ordered[3] = 12</code></pre>
-    <div class="heading"><h2>模板目录</h2><a class="primary" href="cp-comb-snippets.zip" download>下载全部独立模板</a></div>
+    <div class="template-browser"><div class="module-tools"><div class="heading"><h2>模板目录</h2><a class="primary" href="cp-comb-snippets.zip" download>下载全部独立模板</a></div>
     <label class="search">${icons.search}<input type="search" aria-label="搜索模板接口" placeholder="输入文件名、类名、函数名或中文专题"></label>
-    <section id="bundle"></section><div id="module-list"></div>
+    <section id="bundle"></section></div><div id="module-list"></div></div>
     <h2>参考资料</h2><p>接口风格参考 <a href="https://hitonanode.github.io/cplib-cpp/">hitonanode / cplib-cpp</a>，专题划分参考 <a href="https://maspypy.github.io/library/">maspypy / library</a>。Min_25 筛可结合 <a href="https://oi-wiki.org/math/number-theory/min-25/">OI Wiki</a> 阅读。可在 <a href="https://judge.yosupo.jp/">Library Checker</a> 练习。</p>
     <p class="note">本地收藏仅保存在当前浏览器。本站使用 <a href="lucide-static-LICENSE.txt">Lucide</a>、<a href="katex-LICENSE.txt">KaTeX</a> 和 <a href="highlight.js-LICENSE.txt">highlight.js</a>。</p></article>`
     const input=$('[aria-label="搜索模板接口"]')
@@ -368,9 +399,10 @@ function modeling(id){
     box.innerHTML=`<h2>${m.title}</h2><p class="lead">${m.question}</p><h2>${m.method}</h2><p>${m.first}</p>
     <h2>从模型得到答案</h2><p>${m.next}</p><h2>容易出错的地方</h2><p>${m.trap}</p>
     ${d?`<h2>完整程序与样例</h2><p>${d.format}${d.header==="prime_power"||d.file==="triangle"?"":" 计数或期望默认对 998244353 取模。"}</p>
+    <section class="source-panel" aria-label="完整程序"><div class="heading"><h2>${icons['file-code-2']}${d.file}.cpp</h2>
     <div class="actions"><a class="secondary" href="examples/${d.file}.cpp" download>${icons.download}下载 .cpp</a>
     <button class="primary" data-demo="${index}">${icons.copy}复制完整程序</button></div>
-    <pre><code>${d.source}</code></pre><div class="io-pair"><div>样例输入<pre>${d.input.replaceAll("&","&amp;").replaceAll("<","&lt;")}</pre></div><div>样例输出<pre>${d.output}</pre></div></div>`:''}
+    </div><p class="note">复制或下载包含模板依赖和 main 函数。</p><pre tabindex="0"><code>${d.source}</code></pre></section><div class="io-pair"><div>样例输入<pre>${d.input.replaceAll("&","&amp;").replaceAll("<","&lt;")}</pre></div><div>样例输出<pre>${d.output}</pre></div></div>`:''}
     <h2>换一个条件再想</h2><p>${m.challenge}</p>
     <details class="explain"><summary>展开解答</summary><p>${m.answer}</p></details>
     <h2>对应算法</h2>${links(m.links)}
@@ -379,6 +411,8 @@ function modeling(id){
     ${m.links.includes('inversion')?'<p><a href="#fixed-lab">逐项对照钦定数和恰好数</a></p>':''}
     <h2>迁移练习</h2>${practiceRows(problems.filter(p=>p.links.some(x=>m.links.includes(x))).slice(0,3))||'<p>改变规模限制，比较上面几种算法的适用范围。</p>'}
     <a href="#model" class="back">全部建模案例</a>`
+    mountReader(id,['model','全部建模案例'],m.family,
+        models.flatMap((x,i)=>x.family===m.family?[['model-'+i,x.title]]:[]))
 }
 function choose(n,k){
     if(k>n||k<0)return 0
@@ -488,6 +522,9 @@ async function render(){
     document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('current',a.hash==='#'+page))
     document.title=(t?.title||$('.current').textContent)+' · CP Comb'
     const key=api||t?.file||(/^model-\d+$/.test(id)&&models[id.slice(6)]?.demo.header)
+    const reading=!!(api||t||key)
+    document.body.classList.toggle('reading',reading)
+    main.className='wrap '+(reading?'reader':page+'-page')
     const needed=[]
     if(key&&!files[key].code)needed.push(key)
     if((id==='transforms'||t&&identities.some(i=>i.id===t.id))&&!identities[0].formula)needed.push('formulas')
@@ -510,7 +547,7 @@ async function render(){
     else if(page==='guide')guide()
     else if(page==='roadmap')roadmap()
     else library()
-    if(id==='bundle')return $('[aria-label="搜索模板接口"]').scrollIntoView()
+    if(id==='bundle')return $('.template-browser').scrollIntoView()
     window.scrollTo(0,t||page!=='library'?0:savedY)
 }
 document.addEventListener('click',async e=>{

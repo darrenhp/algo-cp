@@ -214,6 +214,45 @@ async function check(browser) {
     assert(demo.includes('int main()') && !demo.includes('#include "modint.hpp"'))
     await page.click('[data-minimal]')
     await page.waitForFunction(async()=> (await navigator.clipboard.readText()).startsWith('using namespace cp;'))
+    // CP Graph scale tiers and sticky reading panes on wide displays.
+    for(const [width,height,scale] of [[1440,900,1],[2560,1080,1.15],[3440,1440,1.4],
+            [3840,1600,1.75],[5120,1440,2],[5120,2160,2]]){
+        await page.setViewportSize({width,height})
+        for(const id of ['library','inv','api-fps','model-44','bundle']){
+            await page.evaluate(id=>{history.replaceState(null,'','#'+id);return render()},id)
+            await page.evaluate(()=>document.fonts.ready)
+            const state=await page.evaluate(id=>{
+                const rect=selector=>document.querySelector(selector).getBoundingClientRect()
+                if(document.documentElement.scrollWidth>innerWidth+1)return 'horizontal overflow'
+                if(id==='library')return Math.round(rect('main').width)
+                if(id==='bundle'){
+                    if(rect('.module-tools').right>rect('#module-list').left)return 'bundle overlap'
+                    return true
+                }
+                const left=rect('.reader-toc'), center=rect('article'), right=rect('.source-panel')
+                if(!left.width||left.right>center.left||center.right>right.left)return 'column overlap'
+                if(innerWidth===5120 && Math.round(rect('main').width)!==4500)return 'reader width'
+                const panel=document.querySelector('.source-panel pre')
+                window.scrollTo(0,600)
+                if(rect('.source-panel').top>50||rect('.source-panel').bottom>innerHeight+1)return 'sticky pane'
+                if(id==='inv'){
+                    const y=scrollY
+                    panel.scrollTop=100
+                    if(!panel.scrollTop||scrollY!==y)return 'code scroll'
+                }
+                return true
+            },id)
+            assert.equal(state,id==='library'?Math.round(Math.min(width*.93,(scale===2?2050:scale===1?1536:1760)*scale)):true,width+' '+id)
+        }
+    }
+    await page.evaluate(()=>{location.hash='inv'})
+    await page.waitForSelector('.source-panel [data-copy]')
+    await page.setViewportSize({width:390,height:844})
+    await page.waitForSelector('article .source-panel')
+    await page.waitForSelector('article [data-copy]')
+    await page.setViewportSize({width:5120,height:1440})
+    await page.waitForSelector('main > .source-panel [data-copy]')
+    assert.equal(await page.locator('[data-copy]').count(),1)
     assert.deepEqual(errors, [])
     console.log(setChecks, 'set inversion targets passed')
     console.log(routes.length, 'routes and', count, 'allocation cases and', checks, 'inversion cases passed')
