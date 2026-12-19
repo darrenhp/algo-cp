@@ -509,6 +509,11 @@ async function detail(e) {
         .join(""),
     );
   }
+  if (e.src === "isotonic_l1")
+    a.insertAdjacentHTML(
+      "beforeend",
+      '<div class="flex"><a href="#fit">打开带权保序回归实验 →</a></div>',
+    );
   if (e.src === "aliens")
     a.insertAdjacentHTML(
       "beforeend",
@@ -754,7 +759,7 @@ function lab() {
       "分段 DP 实验",
       "把正整数序列切成 k 个非空连续段，最小化各段和的平方之和。",
     ) +
-    labNav(false) +
+    labNav() +
     '<div class="panel"><b>f[t,i] = min { f[t−1,j] + (S[i]−S[j])² }，t−1 ≤ j < i</b><p>S 为前缀和。绿色表示最左最优切点，橙色表示当前查看的候选。每一行固定前缀长度 i，每一列对应切点 j。</p><div class="tools flex"><input aria-label="正整数序列" value="3 1 4 1 5 9 2 6"><label>段数 <select aria-label="段数">' +
     [2, 3, 4, 5, 6].map((i) => "<option>" + i + "</option>").join("") +
     '</select></label></div><div id="matrix"></div><h3>为什么最优切点不回退？</h3><p>对 a < b ≤ i < h，令 w(a,i)=(S[i]−S[a])²。交叉差 w(a,h)+w(b,i)−w(a,i)−w(b,h)=2(S[b]−S[a])(S[h]−S[i]) ≥ 0。上一层的值按列相加，在作差时抵消。较晚切点一旦严格胜出，就不会输回去。</p></div>';
@@ -856,7 +861,7 @@ function reset() {
 function render() {
   const [path, queryString] = location.hash.slice(1).split("?");
   const [route, id] = path.split("/");
-  const next = ["practice", "road", "code", "lab", "wqs"].includes(route)
+  const next = ["practice", "road", "code", "lab", "wqs", "fit"].includes(route)
     ? route
     : "library";
   if (page !== next) {
@@ -867,10 +872,18 @@ function render() {
       .forEach((a) =>
         a.classList.toggle(
           "active",
-          a.hash === "#" + (page === "wqs" ? "lab" : page),
+          a.hash === "#" + (["wqs", "fit"].includes(page) ? "lab" : page),
         ),
       );
-    ({ practice: library, library, code, lab, road, wqs: penaltyLab })[page]();
+    ({
+      practice: library,
+      library,
+      code,
+      lab,
+      road,
+      fit: fitLab,
+      wqs: penaltyLab,
+    })[page]();
     scrollTo(0, 0);
   }
   if (page === "code" && !id && queryString)

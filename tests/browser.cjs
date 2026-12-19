@@ -55,6 +55,7 @@ const url = process.argv[2] || "http://127.0.0.1:8765/";
         "code",
         "lab",
         "wqs",
+        "fit",
       ]) {
         await page.evaluate((route) => (location.hash = route), route);
         await page.waitForFunction((route) => page === route, route);
@@ -66,6 +67,13 @@ const url = process.argv[2] || "http://127.0.0.1:8765/";
         );
       }
       if (width === 375 || width === 2560) {
+        await page.click("#fit-next");
+        assert.equal(await page.inputValue("#fit-step"), "5");
+        await page.fill("#fit-data", "-3");
+        await page.waitForSelector("#fit-error:visible");
+        await page.click("#fit-unit");
+        assert.equal(await page.innerText("#fit-table tr:last-child td"), "-3");
+        await page.click("#fit-reset");
         await page.click('a[href="#practice"]');
         await page.click("#draw");
         await page.click("#drawn [data-id]");

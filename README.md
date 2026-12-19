@@ -144,7 +144,7 @@ c++ -std=c++17 -O2 offline.cpp -o offline && ./offline
 
 ## 学习入口
 
-[学习路线](https://darrenhp.github.io/cp_dp/#road) · [训练题单](https://darrenhp.github.io/cp_dp/#practice) · [分段实验](https://darrenhp.github.io/cp_dp/#lab) · [WQS 实验](https://darrenhp.github.io/cp_dp/#wqs) · [模板库](https://darrenhp.github.io/cp_dp/#code) · [ZIP 下载](https://darrenhp.github.io/cp_dp/cp-dp-snippets.zip)
+[学习路线](https://darrenhp.github.io/cp_dp/#road) · [训练题单](https://darrenhp.github.io/cp_dp/#practice) · [分段实验](https://darrenhp.github.io/cp_dp/#lab) · [保序回归实验](https://darrenhp.github.io/cp_dp/#fit) · [WQS 实验](https://darrenhp.github.io/cp_dp/#wqs) · [模板库](https://darrenhp.github.io/cp_dp/#code) · [ZIP 下载](https://darrenhp.github.io/cp_dp/cp-dp-snippets.zip)
 
 - 序列、背包与划分见 lis、knapsack、partition。
 - 决策单调性见 monotone_minima、knuth、smawk、online_monge。

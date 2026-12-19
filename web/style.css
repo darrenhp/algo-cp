@@ -862,3 +862,51 @@ button:disabled {
     flex-basis: 100%;
   }
 }
+.fit-controls label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.fit-controls input {
+  min-width: 0;
+  max-width: 100%;
+  cursor: text;
+}
+.fit-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(270px, 1fr);
+  gap: 26px;
+  margin-bottom: 20px;
+}
+.fit-plot svg {
+  display: block;
+  width: 100%;
+  font: 15px monospace;
+  fill: var(--ink);
+}
+#fit-index {
+  font-variant-numeric: tabular-nums;
+}
+#fit-error {
+  color: #963f0d;
+}
+#fit-table th {
+  white-space: nowrap;
+}
+#fit-step {
+  flex: 1;
+  min-width: 65px;
+  padding: 0;
+  accent-color: var(--teal);
+}
+#fit-readout {
+  padding: 20px;
+  background: #f2f8f5;
+  border-radius: 10px;
+}
+@media (max-width: 900px) {
+  .fit-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

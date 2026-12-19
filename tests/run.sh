@@ -6,6 +6,7 @@ trap 'rm -rf "$out"' EXIT
 compiler=${CXX:-c++}
 python3 tools/build.py --check
 node tests/progress.js
+node tests/fit.js
 node tests/programs.js "$out"
 node tests/catalog.js "$out" > "$out/examples.cpp"
 node tools/combine.js monge_check monge_k_edges monge_partition > "$out/monge.hpp"
