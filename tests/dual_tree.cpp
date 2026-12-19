@@ -1,10 +1,11 @@
+#include "seed.hpp"
 #include "snippets/structure/cactus.hpp"
 #include "snippets/structure/planar_dual.hpp"
 #include "snippets/tree/distance_histogram.hpp"
 #include "snippets/tree/tree_convolution.hpp"
 #include <random>
 using namespace std;
-mt19937 gen(18002100);
+mt19937 gen(test_seed(18002100));
 int pick(int n) {
     return gen() % n;
 }

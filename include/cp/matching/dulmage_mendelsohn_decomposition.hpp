@@ -59,7 +59,10 @@ dulmage_mendelsohn(int L, int R, const std::vector<std::pair<int, int>> &edges) 
                 cmp_map[scc.cmp[now]] = c - 1;
                 st.pop_back();
                 for (int nxt : to[now]) {
-                    if (!vis[nxt]) vis[nxt] = 1, st.push_back(nxt);
+                    if (!vis[nxt]) {
+                        vis[nxt] = 1;
+                        st.push_back(nxt);
+                    }
                 }
             }
         }

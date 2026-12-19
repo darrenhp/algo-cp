@@ -3,6 +3,7 @@
 import os
 import re
 import subprocess
+
 from shared import ROOT, SOURCE, sync
 
 
@@ -14,6 +15,10 @@ def compact(text):
             continue
         indent = len(line) - len(line.lstrip())
         guard = lines[i + 1].strip()
+        if lines[i + 1] != " " * (indent + 4) + guard:
+            continue
+        if i + 2 < len(lines) and lines[i + 2].lstrip().startswith("else"):
+            continue
         joined = line + " " + guard
         if not guard.startswith("if (") or len(joined) > 100:
             continue
@@ -32,13 +37,38 @@ def compact(text):
     return "\n".join(lines) + "\n"
 
 
+def format_catalog(formatter):
+    """Keep real statement boundaries, including inside lambdas and for headers."""
+    catalog = ROOT / "web/catalog.txt"
+    rows = [line.split("|") for line in catalog.read_text().splitlines()]
+    source = "".join(
+        "void example() {\n" + row[7].replace(r"\n", "\n") + "\n}\n" for row in rows
+    )
+    result = subprocess.run(
+        [formatter, "--assume-filename=example.cpp", "--style=file"],
+        input=source,
+        cwd=ROOT,
+        text=True,
+        capture_output=True,
+        check=True,
+    ).stdout
+    bodies = re.findall(r"^void example\(\) \{\n(.*?)^\}", result, re.MULTILINE | re.DOTALL)
+    if len(bodies) != len(rows):
+        raise ValueError("Cannot separate formatted examples")
+    for row, body in zip(rows, bodies):
+        row[7] = r"\n".join(
+            line.removeprefix("    ") for line in compact(body).splitlines()
+        )
+    catalog.write_text("".join("|".join(row) + "\n" for row in rows))
+
+
 if __name__ == "__main__":
+    formatter = os.getenv("CLANG_FORMAT", "clang-format")
+    format_catalog(formatter)
     files = sorted(SOURCE.glob("*/*.hpp")) + sorted(
         (ROOT / "tests/solutions").glob("*.cpp")
     )
-    subprocess.run(
-        [os.getenv("CLANG_FORMAT", "clang-format"), "-i", *files], check=True
-    )
+    subprocess.run([formatter, "-i", *files], check=True)
     for path in files:
         path.write_text(compact(path.read_text()))
     sync(True)

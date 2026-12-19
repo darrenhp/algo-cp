@@ -43,7 +43,10 @@ struct Reroot {
         par[root] = -1;
         for (int i = 0; i < (int)ord.size(); i++) {
             int u = ord[i];
-            for (auto [v, w] : g[u]) if (par[v] == -2) par[v] = u, ord.push_back(v);
+            for (auto [v, w] : g[u]) if (par[v] == -2) {
+                par[v] = u;
+                ord.push_back(v);
+            }
         }
         assert((int)ord.size() == n);
         std::vector<T> down(n, e), up(n, e), ans(n, e), pre;

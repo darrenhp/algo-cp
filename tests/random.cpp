@@ -1,3 +1,4 @@
+#include "seed.hpp"
 #include <random>
 #include <climits>
 #include "snippets/core/graph.hpp"
@@ -22,7 +23,7 @@
 using namespace std;
 using namespace cp;
 
-mt19937 rng(21003000);
+mt19937 rng(test_seed(21003000));
 int pick(int n) {
     return rng() % n;
 }

@@ -184,7 +184,10 @@ template <class T> Result<T> _solve(int nr, int nc, const std::vector<std::vecto
                 if (mate.at(i) < 0) continue;
                 T best = C.at(i).at(0) - g.at(0), second_best = C.at(i).at(1) - g.at(1);
                 int argbest = 0;
-                if (best > second_best) std::swap(best, second_best), argbest = 1;
+                if (best > second_best) {
+                    std::swap(best, second_best);
+                    argbest = 1;
+                }
 
                 for (int j = 2; j < nc; ++j) {
                     if (T val = C.at(i).at(j) - g.at(j); val < best) {

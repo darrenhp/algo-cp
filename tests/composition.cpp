@@ -1,3 +1,4 @@
+#include "seed.hpp"
 #include "snippets/core/graph.hpp"
 #include "snippets/flow/maxflow.hpp"
 #include "snippets/flow/maxflow_pushrelabel.hpp"
@@ -205,7 +206,7 @@ void check_trees(mt19937 &rng) {
     }
 }
 int main() {
-    mt19937 rng(51423);
+    mt19937 rng(test_seed(51423));
     check_graph(rng);
     check_trees(rng);
 }

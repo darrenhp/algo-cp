@@ -1,3 +1,4 @@
+#include "seed.hpp"
 #include "snippets/core/graph.hpp"
 #include "snippets/paths/k_shortest_path.hpp"
 #include "snippets/paths/k_shortest_walk.hpp"
@@ -5,7 +6,7 @@
 #include <random>
 using namespace std;
 using W = long long;
-mt19937 gen(17002100);
+mt19937 gen(test_seed(17002100));
 int pick(int n) {
     return gen() % n;
 }

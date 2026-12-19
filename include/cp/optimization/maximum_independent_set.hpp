@@ -55,12 +55,18 @@ template <int BS = 64> struct maximum_independent_set {
         }
 
         int t = _tmp_state.count();
-        if (t > nret) nret = t, ret = _tmp_state;
+        if (t > nret) {
+            nret = t;
+            ret = _tmp_state;
+        }
 
         int d = -1, n = -1;
         for (int i = find_first(_avail); i < V; i = find_next(_avail, i)) {
             int c = (_avail & conn[i]).count();
-            if (c > d) d = c, n = i;
+            if (c > d) {
+                d = c;
+                n = i;
+            }
         }
 
         if (d > 0) {
@@ -86,7 +92,10 @@ template <int BS = 64> struct maximum_independent_set {
         : conn(e.size()), V(e.size()), nret(-1) {
         assert(V <= BS);
         for (int i = 0; i < V; i++)
-            for (auto &j : e[i]) if (i != j) conn[i].set(j), conn[j].set(i);
+            for (auto &j : e[i]) if (i != j) {
+                conn[i].set(j);
+                conn[j].set(i);
+            }
         for (int i = 0; i < V; i++) _avail.set(i);
         _tmp_state.reset();
         mis_dfs();
@@ -123,12 +132,18 @@ struct maximum_independent_set_int_based {
         }
 
         int t = __builtin_popcountll(_tmp_state);
-        if (t > nret) nret = t, ret = _tmp_state;
+        if (t > nret) {
+            nret = t;
+            ret = _tmp_state;
+        }
 
         int d = -1, n = -1;
         for (int i = 0; i < V; i++) if (_avail & (1LL << i)) {
             int c = __builtin_popcountll(_avail & conn[i]);
-            if (c > d) d = c, n = i;
+            if (c > d) {
+                d = c;
+                n = i;
+            }
         }
 
         if (d > 0) {
@@ -154,7 +169,10 @@ struct maximum_independent_set_int_based {
         : conn(e.size()), V(e.size()), nret(-1), _avail((1LL << V) - 1), _tmp_state(0) {
         assert(V <= 63);
         for (int i = 0; i < V; i++)
-            for (auto &j : e[i]) if (i != j) conn[i] |= 1LL << j, conn[j] |= 1LL << i;
+            for (auto &j : e[i]) if (i != j) {
+                conn[i] |= 1LL << j;
+                conn[j] |= 1LL << i;
+            }
         mis_dfs();
     }
 };

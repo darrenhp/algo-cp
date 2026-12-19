@@ -258,7 +258,10 @@ struct Condensation {
         return ans;
     }
     std::vector<int> reachable(detail::ReachQueries qs) const {
-        for (auto &[u, v] : qs) u = id[u], v = id[v];
+        for (auto &[u, v] : qs) {
+            u = id[u];
+            v = id[v];
+        }
         std::vector<int> order(count());
         std::iota(order.begin(), order.end(), 0);
         return detail::dag_batch(out, order, qs);

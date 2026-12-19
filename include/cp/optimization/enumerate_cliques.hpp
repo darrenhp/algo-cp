@@ -43,7 +43,10 @@ struct enumerate_cliques {
         edges.erase(std::unique(edges.begin(), edges.end()), edges.end());
 
         for (auto &vec : to) vec.clear();
-        for (auto [u, v] : edges) to.at(u).push_back(v), to.at(v).push_back(u);
+        for (auto [u, v] : edges) {
+            to.at(u).push_back(v);
+            to.at(v).push_back(u);
+        }
         for (auto &vec : to) std::sort(vec.begin(), vec.end());
     }
 
@@ -87,7 +90,10 @@ struct enumerate_cliques {
         std::vector<int> deg(n()), is_alive(n(), 1);
         using P = std::pair<int, int>;
         std::priority_queue<P, std::vector<P>, std::greater<P>> pq;
-        for (int i = 0; i < n(); ++i) deg.at(i) = to.at(i).size(), pq.emplace(deg.at(i), i);
+        for (int i = 0; i < n(); ++i) {
+            deg.at(i) = to.at(i).size();
+            pq.emplace(deg.at(i), i);
+        }
 
         int rem_n = n(), rem_m = m();
 
@@ -113,7 +119,11 @@ struct enumerate_cliques {
             bruteforce(cand_vs, i, op);
 
             --rem_n, deg.at(i) = 0, is_alive.at(i) = 0;
-            for (int j : cand_vs) --rem_m, --deg.at(j), pq.emplace(deg.at(j), j);
+            for (int j : cand_vs) {
+                --rem_m;
+                --deg.at(j);
+                pq.emplace(deg.at(j), j);
+            }
         }
     }
 };

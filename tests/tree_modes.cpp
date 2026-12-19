@@ -1,3 +1,4 @@
+#include "seed.hpp"
 #include "snippets/core/graph.hpp"
 #include "snippets/tree/edge_decomposition.hpp"
 #include "snippets/tree/long_chain.hpp"
@@ -6,7 +7,7 @@
 #include <sstream>
 using namespace std;
 using namespace cp;
-mt19937 gen(100910707);
+mt19937 gen(test_seed(100910707));
 int pick(int n) {
     return gen() % n;
 }

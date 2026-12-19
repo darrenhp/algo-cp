@@ -61,7 +61,10 @@ struct Dominator {
                 continue;
             }
             int v = g[u][ptr[u]++];
-            if (dfn[v] < 0) par[v] = u, st.push_back(v);
+            if (dfn[v] < 0) {
+                par[v] = u;
+                st.push_back(v);
+            }
         }
         std::vector<std::vector<int>> pred(n), bucket(n);
         for (int u : ord)

@@ -1,3 +1,4 @@
+#include "seed.hpp"
 #include "snippets/dynamic/edge_link_cut.hpp"
 #include "snippets/matching/quota_matching.hpp"
 #include <numeric>
@@ -5,7 +6,7 @@
 #include <string>
 #include <tuple>
 using namespace std;
-mt19937 rng(15002100);
+mt19937 rng(test_seed(15002100));
 int pick(int n) {
     return rng() % n;
 }

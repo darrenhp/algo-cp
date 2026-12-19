@@ -188,7 +188,10 @@ struct shortest_path {
             int r = INVALID;
             T dr = INF;
             for (int i = 0; i < V; i++) {
-                if (!fixed[i] and dist[i] < dr) r = i, dr = dist[i];
+                if (!fixed[i] and dist[i] < dr) {
+                    r = i;
+                    dr = dist[i];
+                }
             }
             if (r == INVALID or r == t) break;
             fixed[r] = true;
@@ -322,7 +325,10 @@ struct shortest_path {
             for (int j = head[u]; j < head[u + 1]; ++j) {
                 int v = tos[j].to;
                 ++indeg[v];
-                if (!seen[v]) seen[v] = true, q.push_back(v);
+                if (!seen[v]) {
+                    seen[v] = true;
+                    q.push_back(v);
+                }
             }
         }
         if (indeg[s]) return false;

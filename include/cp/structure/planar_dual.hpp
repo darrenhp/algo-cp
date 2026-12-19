@@ -137,7 +137,10 @@ struct PlanarDual {
         if (std::find(next.begin(), next.end(), -1) != next.end()) return false;
         std::vector<bool> seen(n);
         std::vector<int> stack;
-        if (m) stack.push_back(0), seen[from[0]] = true;
+        if (m) {
+            stack.push_back(0);
+            seen[from[0]] = true;
+        }
         int reached = 0;
         while (!stack.empty()) {
             int h = stack.back();
@@ -146,7 +149,10 @@ struct PlanarDual {
             int j = h;
             do {
                 int v = from[j ^ 1];
-                if (!seen[v]) seen[v] = true, stack.push_back(j ^ 1);
+                if (!seen[v]) {
+                    seen[v] = true;
+                    stack.push_back(j ^ 1);
+                }
                 j = next[j ^ 1];
             } while (j != h);
         }

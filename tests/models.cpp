@@ -1,3 +1,4 @@
+#include "seed.hpp"
 #include "snippets/dynamic/link_cut.hpp"
 #include "snippets/flow/vertex_cut.hpp"
 #include "snippets/flow/weighted_bipartite_cover.hpp"
@@ -6,7 +7,7 @@
 #include <random>
 using namespace std;
 using W = long long;
-mt19937 gen(239);
+mt19937 gen(test_seed(239));
 int rnd(int n) {
     return gen() % n;
 }

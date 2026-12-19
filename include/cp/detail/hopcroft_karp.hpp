@@ -19,7 +19,10 @@ inline int hopcroft_karp(const std::vector<std::vector<int>> &g, std::vector<int
     for (;;) {
         q.clear();
         d.assign(n, -1);
-        for (int u : roots) if (left[u] < 0) q.push_back(u), d[u] = 0;
+        for (int u : roots) if (left[u] < 0) {
+            q.push_back(u);
+            d[u] = 0;
+        }
         int last = n;
         for (int i = 0; i < (int)q.size() && d[q[i]] <= last; i++) {
             int u = q[i];

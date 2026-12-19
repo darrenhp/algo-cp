@@ -85,7 +85,10 @@ struct ImplicitGraph {
         detail::heap_dijkstra(p.dist, sources, [&](int u, auto relax) {
             expand(u, [&](int v, W w = 1, int id = -1) {
                 assert(0 <= v && v < n);
-                if (relax(v, w)) p.par[v] = u, p.pe[v] = id;
+                if (relax(v, w)) {
+                    p.par[v] = u;
+                    p.pe[v] = id;
+                }
             });
         });
         return p;
@@ -99,7 +102,10 @@ struct ImplicitGraph {
         std::vector<bool> done(n);
         for (int s : sources) {
             assert(0 <= s && s < n);
-            if (!p.reachable(s)) p.dist[s] = 0, q.push_back(s);
+            if (!p.reachable(s)) {
+                p.dist[s] = 0;
+                q.push_back(s);
+            }
         }
         while (!q.empty()) {
             int u = q.front();
@@ -138,7 +144,10 @@ struct ImplicitGraph {
             for (int v = 0; v < n; v++) if (!done[v] && p[v] > p[u]) {
                 W w = cost(u, v);
                 assert(w >= 0);
-                if (w < p[v] - p[u]) p.dist[v] = p[u] + w, p.par[v] = u;
+                if (w < p[v] - p[u]) {
+                    p.dist[v] = p[u] + w;
+                    p.par[v] = u;
+                }
             }
         }
         return p;

@@ -23,7 +23,10 @@ struct FailureConnectivity {
         cuts.assign(n, {});
         component.resize(n);
         end.resize(n);
-        for (int u = 0; u < n; u++) at[in[u]] = u, end[u] = in[u] + 1;
+        for (int u = 0; u < n; u++) {
+            at[in[u]] = u;
+            end[u] = in[u] + 1;
+        }
         for (int i = 0; i < graph.E; i++) if (graph.is_dfstree_edge[i]) {
             auto [u, v] = graph.edges[i];
             if (in[u] > in[v]) std::swap(u, v);

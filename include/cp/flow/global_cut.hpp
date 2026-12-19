@@ -15,7 +15,10 @@ struct GlobalCut {
     explicit GlobalCut(int n) : n(n), a(n, std::vector<W>(n)) {}
     void add(int u, int v, W w) {
         assert(w >= 0);
-        if (u != v) a[u][v] += w, a[v][u] += w;
+        if (u != v) {
+            a[u][v] += w;
+            a[v][u] += w;
+        }
     }
     // Stoer-Wagner: contract the last two vertices in each maximum adjacency order.
     std::pair<W, std::vector<int>> work() const {
@@ -33,7 +36,10 @@ struct GlobalCut {
                 int u = -1;
                 for (int v : vs) if (d[v] >= 0 && (u < 0 || d[v] > d[u])) u = v;
                 if (i + 1 == (int)vs.size()) {
-                    if (d[u] < ans || side.empty()) ans = d[u], side = group[u];
+                    if (d[u] < ans || side.empty()) {
+                        ans = d[u];
+                        side = group[u];
+                    }
                     for (int v : vs)
                         if (v != u && v != last) b[last][v] = b[v][last] = b[last][v] + b[u][v];
                     group[last].insert(group[last].end(), group[u].begin(), group[u].end());

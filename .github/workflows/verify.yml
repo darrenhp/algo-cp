@@ -5,6 +5,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s tools
       - run: python3 tools/build.py
       - run: git diff --exit-code -- docs/index.html
       - run: python3 tools/build.py --standalone

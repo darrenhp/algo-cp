@@ -35,7 +35,10 @@ template <typename T> std::vector<int> centroid(const AdjGraph<T> &g) {
     for (int i = 0; i < N; i++) {
         int val = N - sz[i];
         for (auto &to : g[i]) if (to != par[i]) val = std::max(val, sz[to]);
-        if (val < size) size = val, ret.clear();
+        if (val < size) {
+            size = val;
+            ret.clear();
+        }
         if (val == size) ret.emplace_back(i);
     }
 

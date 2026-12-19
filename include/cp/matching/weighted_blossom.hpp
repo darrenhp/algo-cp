@@ -241,7 +241,10 @@ class GeneralWeightedMatching {
         used.assign(2 * n + 1, 0);
         root.assign(2 * n + 1, 0);
         dual.assign(2 * n + 1, 0);
-        for (int i = 1; i <= n; i++) root[i] = i, dual[i] = INF;
+        for (int i = 1; i <= n; i++) {
+            root[i] = i;
+            dual[i] = INF;
+        }
         while (augment()) {
         }
         std::vector<int> res(n, -1);

@@ -1,3 +1,4 @@
+#include "seed.hpp"
 #include "snippets/core/graph.hpp"
 #include "snippets/optimization/mst_classification.hpp"
 #include "snippets/optimization/mst_count.hpp"
@@ -10,7 +11,7 @@
 using namespace std;
 using namespace cp;
 using W = long long;
-mt19937 rng(609160);
+mt19937 rng(test_seed(609160));
 int pick(int n) {
     return rng() % n;
 }

@@ -1,3 +1,4 @@
+#include "seed.hpp"
 #include "snippets/optimization/color_forest.hpp"
 #include "snippets/optimization/euler_count.hpp"
 #include "snippets/optimization/lgv.hpp"
@@ -6,7 +7,7 @@
 #include "snippets/structure/dominator.hpp"
 #include <random>
 using namespace std;
-mt19937 rng(16002100);
+mt19937 rng(test_seed(16002100));
 int pick(int n) {
     return rng() % n;
 }

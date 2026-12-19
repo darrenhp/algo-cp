@@ -308,7 +308,10 @@ template <class Cap, class Cost, int SCALING = 1, int REFINEMENT_ITER = 20> stru
                         if (pp[j] > pp[i] + cost[e] + eps)
                             pp[j] = pp[i] + cost[e] + eps, flg = true;
                     }
-                    if (!flg) return p = pp, true;
+                    if (!flg) {
+                        p = pp;
+                        return true;
+                    }
                 }
                 return false;
             };
@@ -344,7 +347,10 @@ template <class Cap, class Cost, int SCALING = 1, int REFINEMENT_ITER = 20> stru
                     for (int e : to[i]) {
                         if (!cap[e]) continue;
                         Cost x = p[opposite[e]] - cost[e] - eps;
-                        if (!flg or x > p[i]) flg = true, p[i] = x;
+                        if (!flg or x > p[i]) {
+                            flg = true;
+                            p[i] = x;
+                        }
                     }
                     que.push_back(i), iters[i] = 0;
                 }
@@ -365,7 +371,10 @@ template <class Cap, class Cost, int SCALING = 1, int REFINEMENT_ITER = 20> stru
                     if (!cap[e]) continue;
                     int j = opposite[e];
                     auto y = ret[i] + c0[e];
-                    if (ret[j] > y) ret[j] = y, flg = true;
+                    if (ret[j] > y) {
+                        ret[j] = y;
+                        flg = true;
+                    }
                 }
             }
             if (!flg) break;

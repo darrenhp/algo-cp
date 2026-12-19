@@ -1,15 +1,17 @@
 """Build the offline catalogue and compile samples from the very same source."""
 
 import argparse
-from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 import re
-from pathlib import Path
 import subprocess
 import tempfile
-from shared import SOURCE, bundle, public_headers, sync
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
 from quality import attach
+from shared import SOURCE, bundle, public_headers, sync
+from style import check_style
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"
@@ -17,6 +19,8 @@ WEB = ROOT / "web"
 
 def catalog():
     sync()
+    for path in [*SOURCE.glob("*/*.hpp"), *(ROOT / "tests/solutions").glob("*.cpp")]:
+        check_style(path, path.read_text())
     contracts = {}
     for line in (WEB / "api.txt").read_text().splitlines():
         key, entry, calls, inputs, outputs, reset = line.split("|")
@@ -41,6 +45,8 @@ def catalog():
     result = []
     for row in (WEB / "catalog.txt").read_text().splitlines():
         key, title, name, rating, cost, desc, note, example, problem = row.split("|")
+        example = example.replace(r"\n", "\n")
+        check_style(key, example)
         path = paths.pop(key)
         if "cp::" not in example or any(
             old in example
@@ -78,7 +84,7 @@ def catalog():
                 cost=cost,
                 desc=desc,
                 note=note,
-                example=example.replace("; ", ";\n"),
+                example=example.replace(r"\n", ";\n"),
                 problem=problem,
                 path=str(path.relative_to(ROOT)),
                 code=code,

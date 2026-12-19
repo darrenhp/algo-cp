@@ -228,7 +228,11 @@ struct BipartiteFlow {
                     }
                     break;
                 }
-                if (w > i && seen[w] != i) seen[w] = i, next[w] = 0, path.push_back(w);
+                if (w > i && seen[w] != i) {
+                    seen[w] = i;
+                    next[w] = 0;
+                    path.push_back(w);
+                }
             }
         }
         return pairs();

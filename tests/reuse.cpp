@@ -1,3 +1,4 @@
+#include "seed.hpp"
 #include "snippets/flow/b-flow.hpp"
 #include "snippets/flow/maxflow_lowerbound.hpp"
 #include "snippets/flow/maxflow_pushrelabel.hpp"
@@ -17,7 +18,7 @@
 #include <random>
 using namespace std;
 using namespace cp;
-mt19937 rng(30002100);
+mt19937 rng(test_seed(30002100));
 int pick(int n) {
     return rng() % n;
 }

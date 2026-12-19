@@ -744,7 +744,7 @@ int main() {
 
 ## 精简排版
 
-短判断、简单循环和筛选条件尽量在 100 列内写完。相邻同类型容器可合并声明和初始化，如 `std::vector<int> mate(nr, -1), mate_inv(nc, -1);`。多分支保留清晰的作用域。使用 clang-format 23 和 `python3 tools/compact.py` 格式化并同步模板，条件取反和变量合并由人工检查。
+短判断、简单循环和筛选条件尽量在 100 列内写完。相邻同类型容器可合并声明和初始化，如 `std::vector<int> mate(nr, -1), mate_inv(nc, -1);`。嵌套循环分行，多分支分行，同一个条件下的多个操作用花括号分开写。网站示例用字面量 `\n` 保存换行。使用 clang-format 23 和 `python3 tools/compact.py` 格式化并同步模板，条件取反和变量合并由人工检查。
 
 ## 构建与测试
 
@@ -759,6 +759,12 @@ CXX=g++-16 python3 tools/build.py --standalone  # 另逐个构建并运行 103 �
 修改 `include/cp/` 后运行 `python3 tools/shared.py --sync` 生成单文件，再运行 `python3 tools/build.py` 重建网站。构建和 CI 均检查生成结果。
 
 新增算法时在 `web/api.txt` 登记文件名、cp 入口、示例调用顺序、输入、结果和多测重置语句。没有重置语句时最后一栏写作 `-`。无成员调用时顺序写作 `-`。在 `web/ideas.txt` 添加“文件名、思路与推导、建模与实现”三个字段，使用竖线分隔。为保留编号链接，目录新条目追加在末尾。在 `web/catalog.txt` 添加一行，字段依次为文件名（不含扩展名）、中文名、英文名、建议分数、复杂度或算法说明、描述、注意事项、可运行的 main 函数体、练习题标识。字段用竖线分隔，示例内的逻辑或可写作 `or`。练习题标识可留空，多道题用英文逗号分隔。支持 Library Checker 问题名、`cf/786/B`、`luogu/P4719`、`at/abc220/abc220_f`、`cses/1160`、`aoj/GRL_2_B` 与 `yuki/1615`。参考分数是训练建议。
+
+### 随机对拍与复现
+
+默认测试保留各自的固定种子。执行 `python3 tools/stress.py --sanitize --seed 42` 可用相同种子运行所有随机测试，开启 AddressSanitizer 和 UndefinedBehaviorSanitizer。失败后加 `--suite random` 可单独重跑 `tests/random.cpp`。也可以给已编译的测试程序传入环境变量 `CP_GRAPH_SEED=42`。
+
+加 `--until 2027-01-01T08:00:00+08:00` 可运行到指定时间，每轮种子加一。`--interval 30` 表示每轮间隔 30 秒。每次启动只编译一次，修改源码后需要重新启动对拍。
 
 ## 来源
 

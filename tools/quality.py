@@ -54,6 +54,7 @@ def fingerprint():
             Path(__file__),
             ROOT / "tools/cases.py",
             ROOT / "tests/interface.cpp",
+            ROOT / "tests/seed.hpp",
             *SOL.glob("*.*"),
             *ROOT.glob("snippets/*/*.hpp"),
         ]

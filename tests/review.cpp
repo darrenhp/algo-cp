@@ -1,3 +1,4 @@
+#include "seed.hpp"
 #include "snippets/tree/hld.hpp"
 #include "snippets/core/graph.hpp"
 #include "snippets/flow/max_closure.hpp"
@@ -21,7 +22,7 @@
 #include <set>
 #include <string>
 using namespace std;
-mt19937 rng(3000);
+mt19937 rng(test_seed(3000));
 int pick(int n) {
     return rng() % n;
 }

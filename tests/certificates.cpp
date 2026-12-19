@@ -1,3 +1,4 @@
+#include "seed.hpp"
 #include "snippets/core/graph.hpp"
 #include "snippets/matching/bipartite_cover.hpp"
 #include "snippets/matching/bipartite_matching.hpp"
@@ -8,7 +9,7 @@
 #include <set>
 using namespace std;
 using namespace cp;
-mt19937 rng(8026);
+mt19937 rng(test_seed(8026));
 int pick(int n) {
     return rng() % n;
 }

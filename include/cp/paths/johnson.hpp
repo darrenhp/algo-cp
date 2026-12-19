@@ -33,7 +33,10 @@ struct Johnson {
         detail::heap_dijkstra(p.dist, {s}, [&](int u, auto relax) {
             for (int id : out[u]) {
                 const auto &e = constraints.edges[id];
-                if (relax(e.v, h[u] + e.w - h[e.v])) p.par[e.v] = u, p.pe[e.v] = id;
+                if (relax(e.v, h[u] + e.w - h[e.v])) {
+                    p.par[e.v] = u;
+                    p.pe[e.v] = id;
+                }
             }
         });
         for (int v = 0; v < constraints.n; v++) if (p.reachable(v)) p.dist[v] += h[v] - h[s];

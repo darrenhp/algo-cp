@@ -1,3 +1,4 @@
+#include "seed.hpp"
 #include "snippets/core/graph.hpp"
 #include "snippets/dynamic/dynamic_mwis.hpp"
 #include "snippets/dynamic/link_cut.hpp"
@@ -10,7 +11,7 @@
 using namespace std;
 using namespace cp;
 using W = long long;
-mt19937 gen(21003000);
+mt19937 gen(test_seed(21003000));
 int pick(int n) {
     return gen() % n;
 }

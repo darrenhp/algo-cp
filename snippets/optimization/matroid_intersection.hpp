@@ -54,7 +54,10 @@ bool matroid_intersection_augment(Matroid1 &m1, Matroid2 &m2, std::vector<bool> 
                 if (par[v] >= 0 && !(cand < d[v])) continue;
                 d[v] = cand;
                 par[v] = u;
-                if (queued[v] != round) next.push_back(v), queued[v] = round;
+                if (queued[v] != round) {
+                    next.push_back(v);
+                    queued[v] = round;
+                }
             }
         frontier.swap(next);
     }
@@ -161,7 +164,10 @@ class GraphicMatroid {
         int ddepth = depth[s] - depth[t];
         for (; ddepth > 0; --ddepth) step(s);
         for (; ddepth < 0; ++ddepth) step(t);
-        while (s != t) step(s), step(t);
+        while (s != t) {
+            step(s);
+            step(t);
+        }
         return ret;
     }
 };

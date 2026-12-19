@@ -1,3 +1,4 @@
+#include "seed.hpp"
 #include "snippets/core/graph.hpp"
 #include "snippets/dynamic/dynamic_mwis.hpp"
 #include "snippets/dynamic/link_cut.hpp"
@@ -83,7 +84,7 @@ static_assert(requires(GraphCut<> &g) {
     g.reset();
 });
 void check_directed() {
-    std::mt19937 rng(21003000);
+    std::mt19937 rng(test_seed(21003000));
     Dinic<> f;
     SCC g;
     for (int it = 0; it < 1000; ++it) {

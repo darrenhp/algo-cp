@@ -54,7 +54,10 @@ struct Blossom {
                     mark(v, u);
                     for (int x = 0; x < n; ++x) if (inside[base[x]]) {
                         base[x] = b;
-                        if (!outer[x]) outer[x] = true, q.push_back(x);
+                        if (!outer[x]) {
+                            outer[x] = true;
+                            q.push_back(x);
+                        }
                     }
                 } else if (p[v] < 0) {
                     p[v] = u;

@@ -374,9 +374,18 @@ template <class VarName = int, class Cost = long long> class SubmodularOptimizat
         int idx2 = RegisterOrGetIndex(x2);
         int idx3 = RegisterOrGetIndex(x3);
         assert(idx1 != idx2 and idx1 != idx3 and idx2 != idx3);
-        if (idx1 > idx2) std::swap(idx1, idx2), std::swap(tf1, tf2);
-        if (idx1 > idx3) std::swap(idx1, idx3), std::swap(tf1, tf3);
-        if (idx2 > idx3) std::swap(idx2, idx3), std::swap(tf2, tf3);
+        if (idx1 > idx2) {
+            std::swap(idx1, idx2);
+            std::swap(tf1, tf2);
+        }
+        if (idx1 > idx3) {
+            std::swap(idx1, idx3);
+            std::swap(tf1, tf3);
+        }
+        if (idx2 > idx3) {
+            std::swap(idx2, idx3);
+            std::swap(tf2, tf3);
+        }
         ternary[std::make_tuple(idx1, idx2, idx3)][(tf1 << 2) | (tf2 << 1) | tf3] += cost;
     }
 

@@ -1,3 +1,4 @@
+#include "seed.hpp"
 #include "snippets/core/graph.hpp"
 #include "snippets/dynamic/incremental_scc.hpp"
 #include "snippets/matching/dulmage_mendelsohn_decomposition.hpp"
@@ -8,7 +9,7 @@
 #include <set>
 using namespace cp;
 using namespace std;
-mt19937 rng(21431684);
+mt19937 rng(test_seed(21431684));
 int pick(int n) {
     return rng() % n;
 }

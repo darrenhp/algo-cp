@@ -1,3 +1,4 @@
+#include "seed.hpp"
 #include "snippets/core/graph.hpp"
 #include "snippets/dynamic/expiry_connectivity.hpp"
 #include "snippets/dynamic/incremental_mst.hpp"
@@ -9,7 +10,7 @@
 #include <string>
 using namespace cp;
 using namespace std;
-mt19937 rng(3554074);
+mt19937 rng(test_seed(3554074));
 int pick(int n) {
     return rng() % n;
 }

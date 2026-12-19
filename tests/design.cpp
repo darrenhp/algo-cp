@@ -1,3 +1,4 @@
+#include "seed.hpp"
 #include "snippets/flow/submodular_optimization_via_graph_cut.hpp"
 #include "snippets/optimization/matroid_intersection.hpp"
 #include "snippets/tree/auxiliary_tree.hpp"
@@ -5,7 +6,7 @@
 #include <climits>
 #include <random>
 using namespace std;
-mt19937 gen(19002100);
+mt19937 gen(test_seed(19002100));
 int pick(int n) {
     return gen() % n;
 }

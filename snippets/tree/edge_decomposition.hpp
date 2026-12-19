@@ -99,8 +99,10 @@ struct EdgeDecomposition {
             for (int i = 0; i < (int)q.size(); i++) {
                 int u = q[i];
                 sz[u] = 1;
-                for (auto [v, id, w] : tree[u])
-                    if (!cut[id] && v != par[u]) par[v] = u, q.push_back(v);
+                for (auto [v, id, w] : tree[u]) if (!cut[id] && v != par[u]) {
+                    par[v] = u;
+                    q.push_back(v);
+                }
             }
             int size = q.size(), best = size, a = -1, b = -1;
             if (size < 2) continue;
@@ -108,7 +110,11 @@ struct EdgeDecomposition {
                 int v = q[i], u = par[v];
                 sz[u] += sz[v];
                 int score = std::max(sz[v], size - sz[v]);
-                if (score < best) best = score, a = u, b = v;
+                if (score < best) {
+                    best = score;
+                    a = u;
+                    b = v;
+                }
             }
             for (auto [v, id, w] : tree[a]) if (v == b) {
                 cut[id] = true;

@@ -105,7 +105,10 @@ struct ReplacementPaths {
             id.assign(n, -1);
             detail::heap_dijkstra(d, {root}, [&](int u, auto relax) {
                 if (order) order->push_back(u);
-                for (auto e : g[u]) if (relax(e.to, cost(e.w))) p[e.to] = u, id[e.to] = e.id;
+                for (auto e : g[u]) if (relax(e.to, cost(e.w))) {
+                    p[e.to] = u;
+                    id[e.to] = e.id;
+                }
             });
             return d;
         };

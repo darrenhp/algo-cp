@@ -244,7 +244,10 @@ struct extended_block_cut_trees {
         for (int u = 0; u < N; u++) {
             for (auto [v, id] : graph.to[u]) if (u != v) {
                 int &b = index[graph.tvcc_id[id]];
-                if (b < 0) b = B++, to.emplace_back();
+                if (b < 0) {
+                    b = B++;
+                    to.emplace_back();
+                }
                 block_of[id] = N + b;
                 auto &vs = to[N + b];
                 if (vs.empty() || vs.back() != u) add_edge(u, b);

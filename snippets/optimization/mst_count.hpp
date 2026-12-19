@@ -112,7 +112,10 @@ template <class E, class F> bool mst_layers(int n, const std::vector<E> &edges, 
     std::vector<LayerEdge> layer;
     int components = n;
     auto index = [&](int u) {
-        if (local[u] < 0) local[u] = roots.size(), roots.push_back(u);
+        if (local[u] < 0) {
+            local[u] = roots.size();
+            roots.push_back(u);
+        }
         return local[u];
     };
     for (int l = 0, r; l < (int)order.size(); l = r) {

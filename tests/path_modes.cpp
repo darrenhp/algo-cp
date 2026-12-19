@@ -1,3 +1,4 @@
+#include "seed.hpp"
 #include "snippets/core/graph.hpp"
 #include "snippets/paths/johnson.hpp"
 #include "snippets/paths/shortest_stats.hpp"
@@ -5,7 +6,7 @@
 using namespace std;
 using namespace cp;
 using W = long long;
-mt19937 gen(11951202);
+mt19937 gen(test_seed(11951202));
 int pick(int n) {
     return gen() % n;
 }

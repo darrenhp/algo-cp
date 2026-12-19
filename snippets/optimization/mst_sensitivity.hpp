@@ -174,7 +174,10 @@ template <class E> struct MSTExchange {
         };
         for (int j = h - 1; j >= 0; j--) if (depth[u] - depth[v] >= (1 << j)) lift(u, j);
         if (u == v) return ans;
-        for (int j = h - 1; j >= 0; j--) if (up[j][u] != up[j][v]) lift(u, j), lift(v, j);
+        for (int j = h - 1; j >= 0; j--) if (up[j][u] != up[j][v]) {
+            lift(u, j);
+            lift(v, j);
+        }
         lift(u, 0);
         lift(v, 0);
         return ans;

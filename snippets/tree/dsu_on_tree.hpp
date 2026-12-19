@@ -38,7 +38,10 @@ struct DSUOnTree {
             st.pop_back();
             tin[u] = ord.size();
             ord.push_back(u);
-            for (int v : g[u]) if (p[v] == -2) p[v] = u, st.push_back(v);
+            for (int v : g[u]) if (p[v] == -2) {
+                p[v] = u;
+                st.push_back(v);
+            }
         }
         assert((int)ord.size() == n);
         for (int i = n - 1; i > 0; i--) {

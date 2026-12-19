@@ -109,7 +109,10 @@ std::vector<int> offline_lca(const AdjGraph<T> &g, std::vector<std::pair<int, in
     std::vector<int> st(n), mark(n), ptr(n), ans(qs.size(), -1);
     int top = 0;
     st[top] = root;
-    for (auto &[l, r] : qs) mark[l]++, mark[r]++;
+    for (auto &[l, r] : qs) {
+        mark[l]++;
+        mark[r]++;
+    }
     std::vector<std::vector<std::pair<int, int>>> q(n);
     for (int i = 0; i < n; i++) {
         q[i].reserve(mark[i]);
