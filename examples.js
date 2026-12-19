@@ -24,6 +24,9 @@ assert(tree.longest_repeated(2) == 3);`,
 assert(t.lca(3, 5) == 3);
 assert(t.common_border(3, 5) == 1);
 assert(t.jump(5, 2) == 1);
+assert(t.longest_at_most(5, 5 / 2) == 1); // 首尾不重叠
+auto raw = cp::BorderTree::from_sequence(std::vector<int>{9, -1, 9});
+assert(raw.parent[3] == 1);
 assert(t.borders(5) == std::vector<int>({3, 1}));
 assert(t.counts()[3] == 2);
 std::vector<long long> weight{0, 1, 2, 3, 4, 5};
@@ -36,6 +39,9 @@ assert(a.sa == old.sa && a.height == old.height);
 assert(a.lcp(1, 3) == 3);
 assert(a.interval(1, 4) == std::make_pair(1, 3));
 assert(a.distinct() == 15);
+assert(a.compare(1, 4, 3, 6) == 0); // ana == ana
+auto z = SA::compressed(std::vector<int>{-7, 42, -7}, true);
+assert(z.compare(0, 2, 2, 3) > 0);
 // 整数序列，最大允许值为 2，无需手动加哨兵
 std::vector<int> s{2, 0, 2, 0};
 auto b = SA::sais(s, 2);
@@ -43,15 +49,17 @@ assert(b.sa == std::vector<int>({3, 1, 2, 0}));`,
   sam: `samlib::suffix_automaton<> sam;
 auto ids = sam.insert(std::string("ababa"));
 samlib::link_tree tree(sam);
-std::vector<int> count(sam.size());
-for (int v : ids) ++count[v];
-tree.fold_up(count, std::plus<int>());
+auto count = sam.counts(ids);
 int v = tree.locate(sam, ids[2], 3); // [0,3)
 assert(count[v] == 2);
 samlib::substring_order unique_words(sam);
 samlib::substring_order by_occurrence(sam, ids);
 assert(unique_words.kth(2) == "ab");
-assert(by_occurrence.kth(2) == "a");`,
+assert(by_occurrence.kth(2) == "a");
+samlib::sparse_suffix_automaton sparse;
+sparse.insert(std::vector<int>{7, 1000000000, 7});
+samlib::substring_order seq(sparse);
+assert(seq.kth_codes(2) == std::vector<int>({7, 1000000000}));`,
   sam_lct_hook: `// 同时引入 sam.hpp
 samlib::suffix_automaton<26, 'a', samlib::sam_lct_hook> sam;
 int v = 0;
@@ -63,12 +71,24 @@ assert(sam.hook.value(sam.next(0, 0)) == 2);`,
   eertree: `cp::Eertree<> pam("ababa");
 assert(pam.t.size() - 2 == 5);
 assert(pam.counts()[pam.last] == 1);
-assert(pam.min_parts("abac") == 2);`,
+assert(pam.min_parts("abac") == 2);
+std::vector<int> depth(pam.size(), 1); depth[1] = 0;
+pam.fold_down(depth, [](int x, int y) { return x + y; });
+assert(depth[pam.last] == 3); // a、aba、ababa
+using IntPAM = cp::Eertree<3, 0, int>;
+assert(IntPAM::min_parts({2, 0, 2}) == 1);`,
   aho_corasick: `cp::AhoCorasick<> ac;
 int a = ac.insert("he"), b = ac.insert("she");
 ac.build();
 auto f = ac.counts("shehe");
-assert(f[a] == 2 && f[b] == 1);`,
+assert(f[a] == 2 && f[b] == 1);
+// 分块输入，跨块的 she 也会计入
+std::vector<int> hits(ac.size()); hits[0] = 1;
+auto add = [&](int v) { ++hits[v]; };
+int state = ac.scan("sh", add);
+ac.scan("ehe", add, state);
+ac.fold_up(hits, [](int x, int y) { return x + y; });
+assert(hits == f);`,
   z_function: `auto z = cp::z_function(std::string("ababa"));
 assert(z[2] == 3);`,
   kmp: `cp::KMP p("aba");
@@ -89,7 +109,10 @@ t.insert("app");
 t.insert("apple");
 assert(t.prefix_count("app") == 2);
 t.erase("app");
-assert(t.count("app") == 0);`,
+assert(t.count("app") == 0);
+int children = 0;
+t.for_each_edge(t.find("app"), [&](int, int) { ++children; });
+assert(children == 1); // apple 仍在`,
   xor_trie: `cp::XorTrie t;
 t.push(3);
 t.push(6);

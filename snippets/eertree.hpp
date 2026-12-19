@@ -4,26 +4,36 @@
 #include <cassert>
 #include <string>
 #include <string_view>
+#include <type_traits>
 #include <vector>
 
 namespace cp {
 
-template <int Sigma = 26, int Base = 'a'> struct Eertree {
+template <int Sigma = 26, int Base = 'a', class Symbol = char> struct Eertree {
+  using Sequence = std::conditional_t<std::is_same_v<Symbol, char>, std::string, std::vector<Symbol>>;
+  using View = std::conditional_t<std::is_same_v<Symbol, char>, std::string_view, const Sequence &>;
+  static constexpr int sigma = Sigma, offset = Base;
+  int size() const { return t.size(); }
+  void reserve(int n) { assert(n >= 0); t.reserve(n + 2); s.reserve(n); }
+  void clear() { t.clear(); t.resize(2); t[0].len = -1; s.clear(); last = 1; }
+
   struct Node {
     std::array<int, Sigma> next{};
     int len = 0, link = 0, diff = 0, series = 0, hits = 0;
   };
   std::vector<Node> t;
-  std::string s;
+  Sequence s;
   int last = 1;
-  explicit Eertree(const std::string &str = {}) : t(2) {
+  explicit Eertree(View str = {}) : t(2) {
     t[0].len = -1;
-    for (char c : str) push(c);
+    for (Symbol c : str) push(c);
   }
-  int push(char ch) {
-    int i = s.size(), c = ch - Base;
+  int push(Symbol ch) {
+    int i = s.size(), c;
+    if constexpr (std::is_same_v<Symbol, char>) c = static_cast<unsigned char>(ch) - Base;
+    else c = int(ch) - Base;
     assert(0 <= c && c < Sigma);
-    s += ch;
+    s.push_back(ch);
     auto fit = [&](int v) {
       while (i <= t[v].len || s[i - 1 - t[v].len] != ch) v = t[v].link;
       return v;
@@ -42,19 +52,29 @@ template <int Sigma = 26, int Base = 'a'> struct Eertree {
     ++t[last].hits;
     return last;
   }
-  std::vector<int> counts() const {
-    std::vector<int> f(t.size());
-    for (int v = (int)t.size() - 1; v >= 2; --v) {
-      f[v] += t[v].hits;
-      f[t[v].link] += f[v];
+  // 按创建顺序沿后缀链接传播。空串根 1 接收汇总，虚根 0 不参与。
+  template <class T, class Op> void fold_up(std::vector<T> &f, Op op) const {
+    assert(f.size() == t.size());
+    for (int v = size() - 1; v >= 2; --v) {
+      int p = t[v].link;
+      f[p] = op(f[p], f[v]);
     }
+  }
+  template <class T, class Op> void fold_down(std::vector<T> &f, Op op) const {
+    assert(f.size() == t.size());
+    for (int v = 2; v < size(); ++v) f[v] = op(f[t[v].link], f[v]);
+  }
+  std::vector<int> counts() const {
+    std::vector<int> f(size());
+    for (int v = 2; v < size(); ++v) f[v] = t[v].hits;
+    fold_up(f, [](int a, int b) { return a + b; });
     return f;
   }
 
   // 半群合并每个等差组的前驱值。lift(x,i) 为所有合法末段统一追加一段。
   // 要求 merge 结合且可交换，zero 为单位元，不能在组内按段长区别计费。
   template <class T, class Merge, class Lift>
-  static std::vector<T> partition_dp(std::string_view str, T empty, T zero, Merge merge,
+  static std::vector<T> partition_dp(View str, T empty, T zero, Merge merge,
                                      Lift lift) {
     Eertree a;
     int n = str.size();
@@ -71,7 +91,7 @@ template <int Sigma = 26, int Base = 'a'> struct Eertree {
     }
     return dp;
   }
-  static int count_parts(std::string_view s, int mod = 1000000007) {
+  static int count_parts(View s, int mod = 1000000007) {
     assert(mod > 0);
     return partition_dp(
                s, 1 % mod, 0, [mod](int a, int b) { return int((a + 0LL + b) % mod); },
@@ -79,7 +99,7 @@ template <int Sigma = 26, int Base = 'a'> struct Eertree {
         .back();
   }
 
-  static int min_parts(std::string_view str) {
+  static int min_parts(View str) {
     return partition_dp(
                str, 0, int(str.size() + 1), [](int x, int y) { return std::min(x, y); },
                [](int x, int) { return x + 1; })

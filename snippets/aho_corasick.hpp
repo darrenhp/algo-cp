@@ -9,6 +9,11 @@
 namespace cp {
 
 template <int Sigma = 26, int Base = 'a'> struct AhoCorasick {
+  static constexpr int sigma = Sigma, offset = Base;
+  int size() const { return t.size(); }
+  void reserve(int n) { assert(n >= 0); t.reserve(n + 1); }
+  void clear() { t.clear(); t.emplace_back(); order.clear(); }
+
   struct Node {
     std::array<int, Sigma> go{};
     int fail = 0;
@@ -16,7 +21,7 @@ template <int Sigma = 26, int Base = 'a'> struct AhoCorasick {
   std::vector<Node> t{Node{}};
   std::vector<int> order;
   static int code(char ch) {
-    int c = ch - Base;
+    int c = static_cast<unsigned char>(ch) - Base;
     assert(0 <= c && c < Sigma);
     return c;
   }
@@ -47,19 +52,21 @@ template <int Sigma = 26, int Base = 'a'> struct AhoCorasick {
       }
     }
   }
-  int step(int v, char ch) const {
-    assert(!order.empty());
-    return t[v].go[code(ch)];
+  int step_code(int v, int c) const {
+    assert(!order.empty() && 0 <= c && c < Sigma);
+    return t[v].go[c];
+  }
+  int step(int v, char ch) const { return step_code(v, code(ch)); }
+  // 每读一个字符回调一次，返回末状态，供下一块继续匹配。
+  template <class Visit> int scan(std::string_view s, Visit visit, int v = 0) const {
+    assert(!order.empty() && 0 <= v && v < size());
+    for (char ch : s) visit(v = step(v, ch));
+    return v;
   }
   std::vector<int> counts(std::string_view s) const {
-    assert(!order.empty());
-    std::vector<int> f(t.size()); f[0] = 1;
-    int v = 0;
-    for (char ch : s) ++f[v = step(v, ch)];
-    for (int i = (int)t.size() - 1; i; --i) {
-      int u = order[i];
-      f[t[u].fail] += f[u];
-    }
+    std::vector<int> f(size()); f[0] = 1;
+    scan(s, [&](int v) { ++f[v]; });
+    fold_up(f, [](int a, int b) { return a + b; });
     return f;
   }
   std::vector<std::vector<int>> fail_tree() const {

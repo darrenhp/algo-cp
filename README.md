@@ -62,6 +62,24 @@ CXX=g++ sh tests/check.sh --standalone
 
 用浏览器访问 http://localhost:8000/ 。测试需要 Node.js 和 GCC，包括独立头文件语法检查、小串随机对拍、SAM 组件测试和网站调用示例。页面直接加载 snippets 下的源文件，无需构建。topics.js 以追加顺序分配链接编号，新增专题请追加至末尾，在 dp.js 提供同名讲解，并在 app.js 的 groups 登记编号。发布时将通过测试的版本推送至 gh-pages 分支根目录。
 
+### 核心接口与复现
+
+Trie、AC、PAM 和 SAM 的字符串入口按无符号字节解码。小写字母使用默认参数，全字节串使用模板参数 `<256, 0>`。多组数据可以先 `reserve(总输入长度)` 再反复 `clear()`，清空后旧编号失效。AC 和 SAM 支持 `scan` 分块读取，SAM 要同时保留状态和匹配长度。各专题的「接口速查」和「基础用法」包含更多说明。
+
+`tests/core.cpp` 覆盖高位字节、分块扫描、稀疏转移、整数回文树、限长 border 和子串比较。
+[Library Checker 题库](https://github.com/yosupo06/library-checker-problems) 本地验证使用版本 `3fa0e478c1440b8cf2c0c119a49c3bca70b1cfb8`。生成输入和参考输出后，从本仓库执行逐文件比较。无需向在线评测提交。
+
+```sh
+LC_DIR=/path/to/library-checker-problems
+(cd "$LC_DIR" && CXX=g++ CXXFLAGS="-O2 -std=c++17" python3 generate.py -p suffixarray number_of_substrings aho_corasick eertree)
+CXX=g++ sh verify/check.sh "$LC_DIR"
+
+# 对同一串构造并统计不同子串数，取五次中位数。参数是串长、字母表大小（1 至 26）
+g++ -std=c++17 -O2 -Isnippets verify/bench.cpp -o /tmp/cp_string_bench
+/tmp/cp_string_bench 200000 26
+/tmp/cp_string_bench 200000 1
+```
+
 ## 参考与来源
 
 - [OI Wiki 字符串](https://oi-wiki.org/string/) · [后缀数组](https://oi-wiki.org/string/sa/) · [后缀自动机](https://oi-wiki.org/string/sam/) · [回文树](https://oi-wiki.org/string/pam/)

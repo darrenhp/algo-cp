@@ -13,13 +13,22 @@ struct BorderTree {
   std::vector<std::vector<int>> up;
 
   explicit BorderTree(std::string_view s, bool lifting = false)
-      : n(s.size()), parent(n + 1), depth(n + 1) {
-    for (int i = 1; i < n; ++i) {
-      int j = parent[i];
-      while (j && s[i] != s[j]) j = parent[j];
-      parent[i + 1] = j + (s[i] == s[j]);
+      : BorderTree(s, lifting, Raw{}) {}
+  template <class T> static BorderTree from_sequence(const std::vector<T> &s, bool lifting = false) {
+    return BorderTree(s, lifting, Raw{});
+  }
+  int size() const { return n + 1; }
+  // 在含 v 自身的祖先链上找不超过 limit 的最大长度。
+  int longest_at_most(int v, int limit) const {
+    check(v);
+    assert(limit >= 0);
+    if (v <= limit) return v;
+    if (up.empty()) {
+      while (v > limit) v = parent[v];
+      return v;
     }
-    finish(lifting);
+    for (int j = (int)up.size() - 1; j >= 0; --j) if (up[j][v] > limit) v = up[j][v];
+    return parent[v];
   }
   // 复用已经算出的零下标 pi，适用于任意字符类型。
   explicit BorderTree(const std::vector<int> &pi, bool lifting = false)
@@ -98,6 +107,16 @@ struct BorderTree {
   }
 
 private:
+  struct Raw {};
+  template <class S> BorderTree(const S &s, bool lifting, Raw)
+      : n(s.size()), parent(n + 1), depth(n + 1) {
+    for (int i = 1; i < n; ++i) {
+      int j = parent[i];
+      while (j && s[i] != s[j]) j = parent[j];
+      parent[i + 1] = j + (s[i] == s[j]);
+    }
+    finish(lifting);
+  }
   void check(int i) const { assert(0 <= i && i <= n); }
   void finish(bool lifting) {
     for (int i = 1; i <= n; ++i) {

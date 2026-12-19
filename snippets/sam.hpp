@@ -27,7 +27,10 @@
 #include <cassert>
 #include <cstddef>
 #include <functional>
+#include <map>
 #include <string>
+#include <string_view>
+#include <type_traits>
 #include <tuple>
 #include <utility>
 #include <vector>
@@ -108,21 +111,35 @@ public:
   int size() const { return (int)len_.size(); }
   int len(int v) const { return len_[v]; }
   int link(int v) const { return link_[v]; }
-  int next(int v, int c) const { return nxt_[v][c]; } // c 已减去 OFFSET，无转移返回 -1
-  int go(int v, char ch) const { return nxt_[v][ch - OFFSET]; } // 按字符走
+  // SIGMA=0 用有序稀疏边，允许任意非负 int 编号。查询不插入。
+  int next(int v, int c) const {
+    assert(c >= 0 && (!SIGMA || c < SIGMA));
+    if constexpr (SIGMA == 0) {
+      auto it = nxt_[v].find(c);
+      return it == nxt_[v].end() ? -1 : it->second;
+    } else return nxt_[v][c];
+  }
+  int go(int v, char ch) const { return next(v, code(ch)); }
+  // 按字符编号升序枚举，回调返回 false 时提前停止。
+  template <class Visit> void visit_edges(int v, Visit visit) const {
+    if constexpr (SIGMA == 0) {
+      for (auto [c, u] : nxt_[v]) if (!visit(c, u)) break;
+    } else {
+      for (int c = 0; c < SIGMA; ++c) if (nxt_[v][c] != -1 && !visit(c, nxt_[v][c])) break;
+    }
+  }
   const std::vector<int> &lens() const { return len_; }
   const std::vector<int> &links() const { return link_; }
-  static int code(char ch) { return ch - OFFSET; }
+  static int code(char ch) { return static_cast<unsigned char>(ch) - OFFSET; }
 
   // ---- 构造 ---------------------------------------------------------------
   // 在节点 p (某个字符串当前前缀的节点，新串用 0) 后追加字符
   // c，返回新前缀所在节点。 广义 SAM 的 trie 式插入: 转移已存在时不会新建
   // cur，可能直接返回已有节点或 clone。
   int extend(int p, int c) {
-    assert(0 <= c && c < SIGMA);
-    if (nxt_[p][c] != -1) return split_(p, c);
+    if (next(p, c) != -1) return split_(p, c);
     int cur = new_node(len_[p] + 1);
-    for (; p != -1 && nxt_[p][c] == -1; p = link_[p]) nxt_[p][c] = cur;
+    for (; p != -1 && next(p, c) == -1; p = link_[p]) nxt_[p][c] = cur;
     int f = (p == -1) ? 0 : split_(p, c);
     link_[cur] = f;
     hook.set_link(cur, -1, f);
@@ -135,7 +152,7 @@ public:
     for (char ch : s) ids.push_back(p = extend(p, code(ch)));
     return ids;
   }
-  std::vector<int> insert(const std::vector<int> &s) { // 直接给 [0,SIGMA) 的编码
+  std::vector<int> insert(const std::vector<int> &s) { // 直接给字符编号
     std::vector<int> ids; ids.reserve(s.size());
     int p = 0;
     for (int c : s) ids.push_back(p = extend(p, c));
@@ -156,24 +173,40 @@ public:
     for (int v = n - 1; v >= 0; v--) ord[--cnt[len_[v]]] = v;
     return ord;
   }
-  // 用 t 在自动机上做最长匹配: res[i] = (state, l)，表示 t[..i]
-  // 的最长且是本自动机子串的 后缀长度为 l，且它落在 state 中。  (l 可能小于
-  // len(state))
-  std::vector<std::pair<int, int>> match(const std::string &t) const {
-    std::vector<std::pair<int, int>> res; res.reserve(t.size());
-    int p = 0, l = 0;
-    for (char ch : t) {
-      int c = code(ch);
-      while (p != 0 && nxt_[p][c] == -1) {
-        p = link_[p];
-        l = len_[p];
-      }
-      if (nxt_[p][c] != -1) {
-        p = nxt_[p][c];
-        ++l;
-      }
-      res.emplace_back(p, l);
+  long long distinct() const {
+    long long ans = 0;
+    for (int v = 1; v < size(); ++v) ans += len(v) - len(link(v));
+    return ans;
+  }
+  // ids 是各串 insert 的返回值拼接。根统计非空前缀总数。
+  std::vector<int> counts(const std::vector<int> &ids) const {
+    std::vector<int> f(size());
+    for (int v : ids) ++f[v];
+    auto ord = order();
+    for (int i = size() - 1; i; --i) f[link(ord[i])] += f[ord[i]];
+    return f;
+  }
+  // 状态和匹配长度必须一起保存，长度可能小于 len(v)。
+  using Match = std::pair<int, int>;
+  Match advance(Match state, int c) const {
+    auto [v, l] = state;
+    int u = next(v, c);
+    while (v && u == -1) {
+      v = link(v); l = len(v);
+      u = next(v, c);
     }
+    return u == -1 ? Match{0, 0} : Match{u, l + 1};
+  }
+  template <class Visit> Match scan(std::string_view s, Visit visit, Match state = {}) const {
+    for (char ch : s) {
+      state = advance(state, code(ch));
+      visit(state.first, state.second);
+    }
+    return state;
+  }
+  std::vector<Match> match(const std::string &s) const {
+    std::vector<Match> res; res.reserve(s.size());
+    scan(s, [&](int v, int l) { res.emplace_back(v, l); });
     return res;
   }
 
@@ -184,30 +217,30 @@ public:
     auto ord = order();
     for (auto it = ord.rbegin(); it != ord.rend(); ++it) {
       int v = *it;
-      for (int c = 0; c < SIGMA; ++c) {
-        int u = next(v, c);
-        if (u != -1) combine(v, c, u, f[v], f[u]);
-      }
+      visit_edges(v, [&](int c, int u) {
+        combine(v, c, u, f[v], f[u]);
+        return true;
+      });
     }
   }
 
 private:
-  std::vector<std::array<int, SIGMA>> nxt_;
+  using Row = std::conditional_t<SIGMA == 0, std::map<int, int>, std::array<int, SIGMA>>;
+  std::vector<Row> nxt_;
   std::vector<int> len_, link_;
 
   int new_node(int len) {
     int v = size();
-    std::array<int, SIGMA> a;
-    a.fill(-1);
-    nxt_.push_back(a);
+    nxt_.emplace_back();
+    if constexpr (SIGMA != 0) nxt_.back().fill(-1);
     len_.push_back(len);
     link_.push_back(-1);
     hook.new_node(v);
     return v;
   }
-  // 前提 nxt_[p][c] != -1。返回 "长度恰为 len[p]+1" 的那个节点 (必要时 clone)。
+  // 前提 next(p, c) != -1。返回 "长度恰为 len[p]+1" 的那个节点 (必要时 clone)。
   int split_(int p, int c) {
-    int q = nxt_[p][c];
+    int q = next(p, c);
     if (len_[p] + 1 == len_[q]) return q;
     int cl = new_node(len_[p] + 1);
     nxt_[cl] = nxt_[q];
@@ -217,10 +250,12 @@ private:
     hook.set_link(cl, -1, f);
     link_[q] = cl;
     hook.set_link(q, f, cl);
-    for (; p != -1 && nxt_[p][c] == q; p = link_[p]) nxt_[p][c] = cl;
+    for (; p != -1 && next(p, c) == q; p = link_[p]) nxt_[p][c] = cl;
     return cl;
   }
 };
+
+using sparse_suffix_automaton = suffix_automaton<0, 0>;
 
 // ============================================================================
 //  2. link_tree —— 链接树 (后缀树的反向树) 上的一切 "静态" 功能
@@ -543,46 +578,40 @@ template <class SAM> struct substring_order {
     build();
   }
   substring_order(const SAM &a, const std::vector<int> &ids) : sam(a), weight(a.size()) {
-    for (int v : ids) ++weight[v];
-    auto ord = a.order();
-    for (int i = a.size() - 1; i > 0; --i) {
-      int v = ord[i];
-      weight[a.link(v)] += weight[v];
-    }
+    auto cnt = a.counts(ids);
+    weight.assign(cnt.begin(), cnt.end());
     weight[0] = 0;
     build();
   }
   long long size() const { return ways[0]; }
   // k 从 1 开始；越界返回空串。适用于字符型字母表。
   std::string kth(long long k) const {
-    if (k < 1 || k > size()) return {};
-    int v = 0;
     std::string ans;
-    while (k > weight[v]) {
-      k -= weight[v];
-      for (int c = 0; c < SAM::sigma; ++c) {
-        int u = sam.next(v, c);
-        if (u < 0) continue;
-        if (k > ways[u]) { k -= ways[u]; continue; }
-        ans += char(SAM::offset + c);
-        v = u;
-        break;
-      }
-    }
+    walk(k, [&](int c) { ans += char(SAM::offset + c); });
+    return ans;
+  }
+  std::vector<int> kth_codes(long long k) const {
+    std::vector<int> ans;
+    walk(k, [&](int c) { ans.push_back(c); });
     return ans;
   }
 
 private:
+  template <class Emit> void walk(long long k, Emit emit) const {
+    if (k < 1 || k > size()) return;
+    int v = 0;
+    while (k > weight[v]) {
+      k -= weight[v];
+      sam.visit_edges(v, [&](int c, int u) {
+        if (k > ways[u]) { k -= ways[u]; return true; }
+        emit(c); v = u;
+        return false;
+      });
+    }
+  }
   void build() {
     ways = weight;
-    auto ord = sam.order();
-    for (int i = sam.size() - 1; i >= 0; --i) {
-      int v = ord[i];
-      for (int c = 0; c < SAM::sigma; ++c) {
-        int u = sam.next(v, c);
-        if (u >= 0) ways[v] += ways[u];
-      }
-    }
+    sam.dag_dp(ways, [](int, int, int, long long &x, long long y) { x += y; });
   }
 };
 } // namespace samlib

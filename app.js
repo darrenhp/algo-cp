@@ -242,7 +242,7 @@ $("#rating").onchange = (e) => {
 const cache = {};
 function source(file) {
   if (!cache[file])
-    cache[file] = fetch("snippets/" + file + ".hpp?v=6")
+    cache[file] = fetch("snippets/" + file + ".hpp?v=7")
       .then((r) => {
         if (!r.ok) throw Error();
         return r.text();
@@ -317,6 +317,39 @@ function borderTrace(step) {
  <div class="options"><button class="pill" data-step="${step - 1}" ${step ? "" : "disabled"}>上一步</button><span>${step} / 5</span><button class="primary" data-step="${(step + 1) % 6}">${step === 5 ? "重新演示" : "下一步"}</button></div></div>`;
 }
 
+const coreGuide = {
+  trie: [
+    ["删除后怎样判断单词还在？", "erase 每次只删一份，节点编号保留。find 能找到旧节点，判断成员用 count，判断前缀仍有效用 prefix_count。三个查询均按串长线性执行。"],
+    ["for_each_edge(v, visit) 与 tree_dp", "前者扫描 σ 个槽，只对活跃孩子调用 visit(c, u)。后者按编号逆序合并，时间 O(节点数 × σ)。求子树单词数时用 end 初始化，不能再把已汇总的 pass 加一遍。"],
+  ],
+  aho_corasick: [
+    ["分块匹配 scan(chunk, visit, state)", "先插完模式再 build。build 会补全转移，之后 go 中的边可能来自失配跳转。首块从 0 开始，每读一个字符调用 visit(v)，把返回状态传给下一块，单块耗时 O(块长)。"],
+    ["怎样统计跨块出现次数？", "回调里只做 hits[v]++，所有块读完后统一 fold_up 求和。要统计空模式时，最初给 hits[0] 加 1。多组数据用 clear 重建。"],
+  ],
+  eertree: [
+    ["后缀链接上的两种传播", "fold_down 从短回文向长回文继承，fold_up 反向汇总，均为 O(节点数)。两者都按 op(父值, 子值) 调用。节点 0 是虚根，1 是空串根，实际回文从 2 开始。"],
+    ["整数序列怎样接入划分 DP？", "用 Eertree<K, 0, int> 处理 [0,K) 编号，push、min_parts、count_parts 和 partition_dp 共用这个字母表。每个节点分配 K 个转移槽，适合小字母表。"],
+  ],
+  sam: [
+    ["固定数组还是稀疏转移？", "小写字母用 suffix_automaton<>，单步查询 O(1)。稀疏非负整数用 sparse_suffix_automaton，按有序 map 存边，单步 O(log(出度 + 2))。第 k 小整数序列用 kth_codes，选边时会顺序扫描出边。"],
+    ["怎样避免保存整段匹配结果？", "scan(chunk, visit, state) 回调 visit(v, len)，返回的状态包含节点与实际匹配长度。两者都要传给下一块。整数流可逐个调用 advance(state, c)。"],
+    ["计数走哪张图？", "出现次数用 counts(ids)，把每次 insert 返回的前缀编号拼起来，沿后缀链接向上累加。不同子串数直接用 distinct()。自定义字典序统计走 dag_dp，先算后继再更新当前点。"],
+  ],
+  suffix_array: [
+    ["整数序列怎样选构造器？", "编号紧凑且在 [0,U] 内用 sais(a,U)，耗时 O(n + U)。含负数或值域很大时用 compressed(a)，保序离散化后再做 SA-IS，总计 O(n log n)。"],
+    ["compare(l, r, a, b)", "构造时启用 RMQ 或补调 build_rmq()，花费 O(n log n) 时间和空间。之后 O(1) 比较两个半开子串，返回 −1、0 或 1。允许空串。公共部分覆盖较短者时按长度判断，否则比较两个后缀的排名。"],
+  ],
+  border_tree: [
+    ["区分原序列和前缀函数", "BorderTree(pi) 接受已算好的零下标前缀函数。整数原序列用 BorderTree::from_sequence(a, true)，末参数开启倍增。"],
+    ["首尾不能重叠怎么查？", "longest_at_most(v, limit) 包含 v 自身。找前缀 v 的最长不重叠 border 时令 limit = v / 2。无解返回 0。开启倍增后每次 O(log n)，否则沿父链查找。"],
+  ],
+};
+function apiGuide(file) {
+  const rows = coreGuide[file];
+  if (!rows) return "";
+  return `<section class="apiGuide"><h3>接口速查</h3>${rows.map(([q, a]) => `<h4>${esc(q)}</h4><p>${esc(a)}</p>`).join("")}</section>`;
+}
+
 function detail(t, mode) {
   const { title, file, id } = t;
   const lesson = lessons[title],
@@ -351,7 +384,7 @@ function detail(t, mode) {
  <div class="tags"><span class="rating tier${t.tier}">${tiers[t.tier]}</span><span>基础算法 · ${t.time}</span>${file ? `<button data-tab="source">${file}.hpp ↗</button>` : ""}</div>
  <div class="options"><button class="pill" data-done="${id}">${done.has(title) ? "✓ 已掌握" : "标记为已掌握"}</button><button class="pill" data-jump="method">DP 推导 ↓</button>${file ? '<button class="pill" data-tab="demo">代码示例 ↓</button>' : ""}${ref ? `<a href="https://oi-wiki.org/string/${ref}/" target="_blank" rel="noopener">OI Wiki ↗</a>` : ""}</div>
  <p class="callout">${esc(t.summary)}</p>${page === "dp" ? dp + intro : intro + dp}
- <h3>相关练习与拓展</h3>${t.problems.map(problem).join("")}</article>${side}`;
+ ${apiGuide(file)}<h3>相关练习与拓展</h3>${t.problems.map(problem).join("")}</article>${side}`;
   for (const [key, name] of [
     ["source", file],
     ["dep", extra],

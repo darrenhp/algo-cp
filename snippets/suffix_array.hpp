@@ -61,6 +61,24 @@ struct SuffixArray {
     return SuffixArray(a, upper + 1, rmq, WithSentinel{});
   }
 
+  // 任意可排序序列，先离散化，整体 O(n log n)。
+  template <class T> static SuffixArray compressed(const std::vector<T> &s, bool rmq = false) {
+    auto a = s;
+    std::sort(a.begin(), a.end());
+    std::vector<int> b; b.reserve(s.size());
+    for (const auto &x : s) b.push_back(std::lower_bound(a.begin(), a.end(), x) - a.begin());
+    return sais(b, int(s.size()), rmq);
+  }
+  int size() const { return n; }
+  bool has_rmq() const { return !st.empty(); }
+  // 比较两个半开子串，允许空串。需先建 RMQ。
+  int compare(int l, int r, int a, int b) const {
+    assert(0 <= l && l <= r && r <= n && 0 <= a && a <= b && b <= n);
+    int x = r - l, y = b - a;
+    if (lcp(l, a) >= std::min(x, y)) return (x > y) - (x < y);
+    return rank[l] < rank[a] ? -1 : 1;
+  }
+
 private:
   struct WithSentinel {};
   SuffixArray(const std::vector<int> &a, int upper, bool rmq, WithSentinel)
