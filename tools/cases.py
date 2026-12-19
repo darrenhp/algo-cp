@@ -27,6 +27,45 @@ def small(key, seed):
     vertices = range(n)
     edges = [(r.randrange(v), v) for v in range(1, n)]
     tree = lines((u + 1, v + 1) for u, v in edges)
+    if key == "dominator":
+        arcs = {(u, u + 1) for u in range(n - 1)}
+        arcs.update((r.randrange(n), r.randrange(n)) for _ in range(seed % 16))
+        critical = []
+        for skip in vertices:
+            seen = {0} if skip else set()
+            for _ in vertices:
+                for u, v in arcs:
+                    if u in seen and v != skip:
+                        seen.add(v)
+            if n - 1 not in seen:
+                critical.append(skip + 1)
+        return f"{n} {len(arcs)}\n" + lines((u + 1, v + 1) for u, v in sorted(arcs)), [
+            len(critical),
+            *critical,
+        ]
+    if key == "cactus":
+        graph = []
+        i = 1
+        while i < n:
+            u = r.randrange(i)
+            length = r.randint(1, n - i)
+            chain = [u, *range(i, i + length)]
+            if length > 1:
+                chain.append(u)
+            graph.extend((u, v, r.randint(1, 100000)) for u, v in zip(chain, chain[1:]))
+            i += length
+        r.shuffle(graph)
+        d = [[0 if u == v else 10**12 for v in vertices] for u in vertices]
+        for u, v, w in graph:
+            d[u][v] = d[v][u] = w
+        for k in vertices:
+            for u in vertices:
+                for v in vertices:
+                    d[u][v] = min(d[u][v], d[u][k] + d[k][v])
+        qs = list(itertools.product(vertices, repeat=2))
+        return f"{n} {len(graph)} {len(qs)}\n" + lines(
+            (u + 1, v + 1, w) for u, v, w in graph
+        ) + lines((u + 1, v + 1) for u, v in qs), [d[u][v] for u, v in qs]
     if key == "quota_matching":
         a = [[r.randint(1, 15) for _ in vertices] for _ in vertices]
         return f"{n}\n" + lines(a), [
@@ -416,6 +455,21 @@ def large(key, star, n):
     def edges():
         return ((1 if star else i, i + 1) for i in range(1, n))
 
+    if key == "dominator":
+        arcs = list(edges())
+        if star:
+            arcs.extend((i, n) for i in range(2, n))
+        ans = [1, n] if star else list(range(1, n + 1))
+        return f"{n} {len(arcs)}\n" + lines(arcs), [len(ans), *ans]
+    if key == "cactus":
+        graph = [(u, v, 1) for u, v in edges()]
+        if star:
+            graph.extend((i, i + 1, 1) for i in range(2, n, 2))
+        else:
+            graph.extend((i, i + 2, 1) for i in range(1, n - 1, 2))
+        return f"{n} {len(graph)} {n}\n" + lines(graph) + lines(
+            (1, i) for i in range(1, n + 1)
+        ), [int(i != 1) if star else i // 2 for i in range(1, n + 1)]
     if key == "quota_matching":
         a = [
             [1 + (int(i != j) if not star else int(j != 0)) for j in range(n)]

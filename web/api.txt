@@ -8,7 +8,7 @@ nearest_marked|NearestMarked|add work set query|非负边长树|最近激活点�
 link_cut|LinkCut|link set apply_path prod_path dist jump cut same|动态森林|点值、路径和与连通性|t.reset(3)
 mincostflow_nonegativeloop|CostFlow|arc exact|有向容量、费用与需求量|指定流量的最小费用，或无解|g.reset(2)
 blossom|Blossom|add work pairs|无向一般图|最大匹配的边数|g.reset(3)
-dominator|Dominator|arc work|有向图与起点|直接支配点数组|g.reset(4)
+dominator|Dominator|arc index dominates mandatory|有向图与起点|直接支配点、支配关系与必经点链|g.reset(4)
 kruskal_tree|KruskalTree|add work component|无向带权边|给定阈值下的分量节点|t.reset(3)
 graph|Graph|add dijkstra path dijkstra_to edge_path|无向边或有向弧|距离与路径，可按方向构造专用算法对象|g.reset(3)
 potentialized_unionfind|PotentializedUnionFind|unite diff|两点间的势能差约束|同一集合内的势能差|d.reset(3)
@@ -33,7 +33,7 @@ linear_sum_assignment|assignment::solve|-|矩形费用矩阵|费用、行匹配�
 dulmage_mendelsohn_decomposition|dulmage_mendelsohn|-|左右顶点数和两侧独立编号的边表|DM 分块|-
 manhattan_mst|manhattan_mst|-|平面点横纵坐标数组|候选边，每项按权重、两端点排列|-
 directed_mst|MinimumSpanningArborescence|-|有向带权边表和根|先检查 feasible 再取树形图权重|-
-matrix_tree|MatrixTree|add work|无向带权图|生成树权积之和取模|g.reset(3)
+matrix_tree|MatrixTree|add work forest|带权图与指定根集合|生成树或有根森林权积之和取模|g.reset(3)
 minimum_steiner_tree|MinimumSteinerTreeDP|-|无向带权边表与终端点集|最小代价和边编号|-
 maximum_independent_set|MaximumIndependentSet|-|小规模无向图邻接表|最大独立集位集|-
 enumerate_cliques|Cliques|add work|简单无向图|逐个回调团的顶点集合|g.reset(2)
@@ -70,7 +70,7 @@ connected_knapsack|ConnectedKnapsack|add work|树、点权与容量|各大小下
 four_cycles|FourCycles|add work|简单无向图|四元环数量|g.reset(4)
 chordal|Chordal|add work|简单无向图|弦图判定，成功时可读最大团大小|g.reset(3)
 second_mst|SecondMST|add work|无向带权边|可选的生成树结果，区分替代树和严格次小树|g.reset(3)
-euler_count|EulerCount|arc work|有向多重图与起点|固定首边或自由首边的回路数取模|g.reset(2)
+euler_count|EulerCount|arc work trail|有向多重图与端点|开放路径或回路数取模|g.reset(2)
 hamilton|Hamilton|add work|小规模带权图与端点限制|最小代价和访问顺序|g.reset(3)
 lazy_hld|LazyHLD|add work apply_path prod_path|树、点序初值和自定义运算|区间修改与按方向合并的路径查询|t.reset(3)
 distance_histogram|DistanceHistogram|add work|无权树|各距离对应的无序点对数|t.reset(4)
@@ -96,3 +96,5 @@ tree_mo_updates|TreeMoUpdates|add work query set query run|树、初始值和按
 two_sat|TwoSat|at_most_one force imply work|布尔变量数与约束|可行性、原变量取值或冲突变量|s.reset(4)
 edge_link_cut|EdgeLinkCut|link apply_path prod_path get cut same|森林、边权和路径操作|有效边号与路径聚合|t.reset(3)
 quota_matching|QuotaMatching|set_left add work|两侧配额、带费用边和可选总数|最小费用和选中边号，或无解|g.reset(1,2)
+cactus|Cactus|add work dist cycles|非负边权无向图和可选根|合法性、最短距离与环数|g.reset(4)
+color_forest|ColorForest|set_limit add work|点数、颜色数、每色配额与带权边|最小费用、原边号和分量数|g.reset(3,2)

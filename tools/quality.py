@@ -25,6 +25,8 @@ def stress_size(key):
         "johnson": 3000,
         "vertex_cut": 100,
         "quota_matching": 200,
+        "cactus": 10000,
+        "dominator": 100000,
         "max_closure": 1000,
         "tree_mo": 40_000,
         "tree_mo_updates": 100_000,

@@ -28,5 +28,7 @@
   "max_closure": ["Petya and Graph", "https://codeforces.com/problemset/problem/1082/G", "每个顶点需要付费，每条边是一项依赖两端的收益。project 自动分配额外编号。"],
   "lazy_hld": ["Path Queries II", "https://cses.fi/problemset/task/2134/", "用 RangeAddMax 维护最大值。单点赋值用 set，路径查询包括两端和最近公共祖先。"],
   "edge_link_cut": ["Distance Queries on a Tree", "https://atcoder.jp/contests/abc294/tasks/abc294_g", "初始图是树，每条 link 都会成功，返回编号等于输入边号减一。用 set 按边号修改，prod_path 求权值和。"],
-  "quota_matching": ["Task Assignment", "https://cses.fi/problemset/task/2129/", "默认每个点最多选一次，要求选 n 条边即可得到完美匹配。按行加入报价，边号除以 n 和对 n 取模分别还原员工与任务。"]
+  "quota_matching": ["Task Assignment", "https://cses.fi/problemset/task/2129/", "默认每个点最多选一次，要求选 n 条边即可得到完美匹配。按行加入报价，边号除以 n 和对 n 取模分别还原员工与任务。"],
+  "cactus": ["静态仙人掌", "https://www.luogu.com.cn/problem/P5236", "输入保证连通且每条边至多在一个环内。一次 work 建立环节点，每个询问直接调用 dist。"],
+  "dominator": ["Critical Cities", "https://cses.fi/problemset/task/1703/", "从城市 1 建支配树，取到城市 n 的必经点链。按题意将链按城市编号排序后输出。"]
 }

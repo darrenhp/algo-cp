@@ -11,6 +11,41 @@ struct Dominator {
     explicit Dominator(int n) : n(n), g(n) {}
     void arc(int u, int v) { add(u, v); }
     void add(int u, int v) { g[u].push_back(v); }
+    struct Index {
+        std::vector<int> idom, in, out;
+        bool dominates(int u, int v) const {
+            return in[u] >= 0 && in[u] <= in[v] && in[v] < out[u];
+        }
+        std::vector<int> mandatory(int v) const {
+            std::vector<int> a;
+            while (idom[v] >= 0) {
+                a.push_back(v);
+                if (v == idom[v]) break;
+                v = idom[v];
+            }
+            return std::vector<int>(a.rbegin(), a.rend());
+        }
+    };
+    Index index(int root) const {
+        Index a{work(root), std::vector<int>(n, -1), std::vector<int>(n, -1)};
+        std::vector<std::vector<int>> children(n);
+        for (int v = 0; v < n; v++)
+            if (v != root && a.idom[v] >= 0) children[a.idom[v]].push_back(v);
+        std::vector<int> stack{root};
+        int timer = 0;
+        while (!stack.empty()) {
+            int u = stack.back();
+            stack.pop_back();
+            if (u < 0) {
+                a.out[~u] = timer;
+                continue;
+            }
+            a.in[u] = timer++;
+            stack.push_back(~u);
+            for (int v : children[u]) stack.push_back(v);
+        }
+        return a;
+    }
     // Lengauer-Tarjan. idom[root]=root, unreachable vertices get -1.
     std::vector<int> work(int root) const {
         std::vector<int> ord, dfn(n, -1), par(n, -1), ptr(n), st{root};
