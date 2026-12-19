@@ -57,7 +57,6 @@ Cap blocking_flow(Graph &g, std::vector<int> &level, std::vector<int> &iter, int
 #define CPG_RESIDUAL
 #include <cassert>
 #include <utility>
-#include <vector>
 namespace cp::detail {
 // pos maps each input id to its forward residual arc, including parallel arcs and loops.
 template <class Cap, class Solver> struct ResidualOps {
@@ -105,12 +104,9 @@ template <class Cap, class Solver> struct ResidualOps {
 };
 } // namespace cp::detail
 #endif
-#include <algorithm>
-#include <cassert>
 #include <fstream>
 #include <limits>
 #include <string>
-#include <vector>
 
 // CUT begin
 // MaxFlow based on AtCoder Library. Reference:
@@ -257,8 +253,6 @@ SOFTWARE.
 #ifndef CPG_FLOW_MCF_COSTSCALING_HPP
 #define CPG_FLOW_MCF_COSTSCALING_HPP
 // hitonanode/cplib-cpp/flow/mcf_costscaling.hpp
-#include <cassert>
-#include <vector>
 
 // Cost scaling
 // https://people.orie.cornell.edu/dpw/orie633/
@@ -401,8 +395,6 @@ template <class Cap, class Cost, int SCALING = 1, int REFINEMENT_ITER = 20> stru
 } // namespace cp
 #endif
 
-#include <algorithm>
-#include <vector>
 
 // CUT begin
 namespace cp {

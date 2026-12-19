@@ -6,6 +6,7 @@
 namespace cp {
 // x[v]-x[u] <= w. All vertices start reachable from a virtual source.
 struct DifferenceConstraints {
+    static constexpr bool directed_only = true;
     struct Edge {
         int u, v;
         long long w;

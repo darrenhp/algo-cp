@@ -52,9 +52,7 @@ template <typename T = int> using Edges = std::vector<Edge<T>>;
 #define CPG_EI_STRUCTURE_UNION_FIND_UNION_FIND_HPP
 // Adapted from ei1333/library/structure/union-find/union-find.hpp (Unlicense)
 #include <algorithm>
-#include <cstddef>
 #include <utility>
-#include <vector>
 namespace cp {
 struct UnionFind {
     std::vector<int> data;
@@ -100,10 +98,7 @@ struct UnionFind {
 #define CPG_EI_GRAPH_CONNECTED_COMPONENTS_INCREMENTAL_BRIDGE_CONNECTIVITY_HPP
 // Adapted from ei1333/library/graph/connected-components/incremental-bridge-connectivity.hpp
 // (Unlicense)
-#include <cstddef>
 #include <unordered_set>
-#include <utility>
-#include <vector>
 namespace cp {
 struct BridgeTracker {
   private:
@@ -176,8 +171,6 @@ struct BridgeTracker {
 #define CPG_EI_GRAPH_CONNECTED_COMPONENTS_THREE_EDGE_CONNECTED_COMPONENTS_HPP
 // Adapted from ei1333/library/graph/connected-components/three-edge-connected-components.hpp
 // (Unlicense)
-#include <cstddef>
-#include <vector>
 namespace cp {
 template <typename T = int> struct ThreeEdgeConnectedComponents : AdjGraph<T> {
   public:

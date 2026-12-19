@@ -26,6 +26,7 @@ def stress_size(key):
         "vertex_cut": 100,
         "quota_matching": 200,
         "cactus": 10000,
+        "edge_coloring": 100000,
         "planar_dual": 1000,
         "replacement_paths": 1000,
         "k_shortest_walk": 100000,
@@ -113,6 +114,17 @@ def check(exe, key, case, measure=False):
         got = [{"YES": 1, "NO": 0}[x] for x in p.stdout.split()]
     else:
         got = list(map(int, p.stdout.split()))
+    if key == "edge_coloring":
+        header, *rows = data.splitlines()
+        l, r, m = map(int, header.split())
+        count, *colors = got
+        assert len(colors) == len(rows) == m
+        used = set()
+        for row, c in zip(rows, colors):
+            u, v = map(int, row.split())
+            assert 0 <= c < count and (u, c) not in used and (l + v, c) not in used
+            used.update(((u, c), (l + v, c)))
+        got = [count]
     if key == "quota_matching":
         header, *rows = data.splitlines()
         n = int(header)

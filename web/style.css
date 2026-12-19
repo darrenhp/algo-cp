@@ -934,3 +934,11 @@ footer div {
 .api dd {
   margin: 0;
 }
+
+.api .deps summary {
+  cursor: pointer;
+}
+.api .deps a {
+  display: block;
+  font-size: 0.94em;
+}

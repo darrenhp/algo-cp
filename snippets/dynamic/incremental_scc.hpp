@@ -9,7 +9,6 @@
 #ifndef CPG_SCC_INDEX
 #define CPG_SCC_INDEX
 #include <cassert>
-#include <vector>
 namespace cp::detail {
 template <class E> int endpoint(const E &e) {
     if constexpr (requires { e.to; })

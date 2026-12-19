@@ -43,7 +43,6 @@ void heap_dijkstra(std::vector<W> &d, const std::vector<int> &sources, Scan scan
 #define CPG_PATH_RESULT
 #include <algorithm>
 #include <climits>
-#include <vector>
 namespace cp::detail {
 // A missing transition label never truncates the vertex path.
 template <class W = long long, W Inf = LLONG_MAX / 4> struct PathResult {

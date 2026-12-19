@@ -1,7 +1,8 @@
 #ifndef CPG_COMBINATORIAL_OPT_MATROID_INTERSECTION_HPP
 #define CPG_COMBINATORIAL_OPT_MATROID_INTERSECTION_HPP
 // hitonanode/cplib-cpp/combinatorial_opt/matroid_intersection.hpp
-#include "../paths/shortest_path.hpp"
+#include <type_traits>
+#include <utility>
 
 #include <cassert>
 #include <vector>
@@ -11,7 +12,7 @@
 // I: independent set (will be updated if augmenting path is found)
 //
 // Return `true` iff augmenting path is found.
-// Complexity: O(Cn + n^2) (C: circuit query)
+// I must already have minimum weight at its size. Unweighted BFS, otherwise Bellman-Ford.
 namespace cp {
 template <class Matroid1, class Matroid2, class T = int>
 bool matroid_intersection_augment(Matroid1 &m1, Matroid2 &m2, std::vector<bool> &I,
@@ -20,34 +21,46 @@ bool matroid_intersection_augment(Matroid1 &m1, Matroid2 &m2, std::vector<bool> 
     assert(m2.size() == n);
     assert((int)I.size() == n);
 
-    auto weight = [&](int e) { return weights.empty() ? T() : weights.at(e) * (n + 1); };
-
-    const int gs = n, gt = n + 1;
-    shortest_path<T> sssp(n + 2);
+    assert(weights.empty() || (int)weights.size() == n);
+    const int source = n, sink = n + 1;
+    std::vector<std::vector<int>> adj(n + 2);
     m1.set(I);
     m2.set(I);
-    for (int e = 0; e < n; ++e) {
-        if (I.at(e)) continue;
-        auto c1 = m1.circuit(e), c2 = m2.circuit(e);
-        if (c1.empty()) sssp.add_edge(e, gt, T());
-        for (int f : c1) {
-            if (f != e) sssp.add_edge(e, f, -weight(f) + T(1));
-        }
-        if (c2.empty()) sssp.add_edge(gs, e, weight(e) + T(1));
-        for (int f : c2) {
-            if (f != e) sssp.add_edge(f, e, weight(e) + T(1));
-        }
+    for (int e = 0; e < n; e++) if (!I[e]) {
+        auto a = m1.circuit(e);
+        auto b = m2.circuit(e);
+        if (a.empty()) adj[e].push_back(sink);
+        if (b.empty()) adj[source].push_back(e);
+        for (int f : a) if (f != e) adj[e].push_back(f);
+        for (int f : b) if (f != e) adj[f].push_back(e);
     }
-    sssp.solve(gs, gt);
-
-    if (auto aug_path = sssp.retrieve_path(gt); aug_path.empty()) {
-        return false;
-    } else {
-        for (auto e : aug_path) {
-            if (e != gs and e != gt) I.at(e) = !I.at(e);
+    // Charge each vertex on entry. Break ties by hops without scaling weights.
+    using W = std::conditional_t<std::is_integral_v<T>, __int128, T>;
+    using Label = std::pair<W, int>;
+    std::vector<Label> d(n + 2);
+    std::vector<int> par(n + 2, -1), frontier{source}, next, queued(n + 2, -1);
+    par[source] = source;
+    for (int round = 0; !frontier.empty(); round++) {
+        if (round > n + 1) {
+            assert(false && "negative exchange cycle");
+            return false;
         }
-        return true;
+        next.clear();
+        for (int u : frontier)
+            for (int v : adj[u]) {
+                W cost = 0;
+                if (v < n && !weights.empty()) cost = I[v] ? -W(weights[v]) : W(weights[v]);
+                Label cand{d[u].first + cost, d[u].second + 1};
+                if (par[v] >= 0 && !(cand < d[v])) continue;
+                d[v] = cand;
+                par[v] = u;
+                if (queued[v] != round) next.push_back(v), queued[v] = round;
+            }
+        frontier.swap(next);
     }
+    if (par[sink] < 0) return false;
+    for (int e = par[sink]; e != source; e = par[e]) I[e] = !I[e];
+    return true;
 }
 
 // Minimum weight matroid intersection solver
@@ -125,7 +138,7 @@ class GraphicMatroid {
         que.resize(V);
         int qb = 0, qe = 0;
         for (Vertex i = 0; i < V; i++) {
-            if (backtrack[i] >= 0) continue;
+            if (depth[i] >= 0) continue;
             que[qb = 0] = i, qe = 1, depth[i] = 0;
             while (qb < qe) {
                 Vertex now = que[qb++];

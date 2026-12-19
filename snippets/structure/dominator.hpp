@@ -5,6 +5,7 @@
 #include <vector>
 namespace cp {
 struct Dominator {
+    static constexpr bool directed_only = true;
     int n;
     std::vector<std::vector<int>> g;
     void reset(int vertices) { *this = Dominator(vertices); }

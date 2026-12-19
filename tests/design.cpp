@@ -1,0 +1,116 @@
+#include "snippets/flow/submodular_optimization_via_graph_cut.hpp"
+#include "snippets/optimization/matroid_intersection.hpp"
+#include "snippets/tree/auxiliary_tree.hpp"
+#include "snippets/tree/hld.hpp"
+#include <climits>
+#include <random>
+using namespace std;
+mt19937 gen(19002100);
+int pick(int n) {
+    return gen() % n;
+}
+void virtual_tree() {
+    int n = 1 + pick(55), root = pick(n);
+    cp::HLD t(n);
+    for (int i = 1; i < n; i++) t.add(pick(i), i);
+    t.work(root);
+    cp::AuxiliaryTree a(t.g, root);
+    vector<int> active(n);
+    for (int it = 0; it < 150; it++) {
+        int u = pick(n);
+        if (it == 73) {
+            a.clear();
+            active.assign(n, 0);
+        } else if (pick(2)) {
+            active[u] = 1;
+            a.activate(u);
+        } else {
+            active[u] = 0;
+            a.deactivate(u);
+        }
+        vector<int> vertices;
+        for (int i = 0; i < n; i++)
+            if (active[i]) vertices.push_back(i);
+        auto edges = t.virtual_tree(vertices);
+        assert(a.auxiliary_root() == (edges.empty() ? -1 : edges.front().second));
+        vector<bool> used(n);
+        for (auto [p, v] : edges) {
+            used[v] = true;
+            assert(a.get_parent(v) == p);
+        }
+        for (int i = 0; i < n; i++)
+            assert(a.is_active(i) == active[i] && a.is_semiactive(i) == used[i]);
+    }
+    a.reset({{}});
+    a.activate(0);
+    assert(a.auxiliary_root() == 0);
+}
+void cuts() {
+    int n = 1 + pick(8);
+    cp::GraphCut<> g;
+    vector<int> flip(n), a(n);
+    for (int i = 0; i < n; i++) {
+        flip[i] = pick(2);
+        a[i] = pick(15) - 7;
+        g.impose(i, true, a[i]);
+    }
+    vector<tuple<int, int, int>> es;
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < i; j++)
+            if (pick(2)) {
+                int w = pick(8);
+                es.emplace_back(i, j, w);
+                if (flip[i] == flip[j])
+                    g.penalize_different(i, j, w);
+                else
+                    g.penalize_same(i, j, w);
+            }
+    auto cost = [&](int m) {
+        int c = 0;
+        for (int i = 0; i < n; i++)
+            if (m >> i & 1) c += a[i];
+        for (auto [i, j, w] : es)
+            if ((flip[i] ^ flip[j] ^ (m >> i) ^ (m >> j)) & 1) c += w;
+        return c;
+    };
+    int best = INT_MAX;
+    for (int m = 0; m < 1 << n; m++) best = min(best, cost(m));
+    auto r = g.work();
+    assert(r.solved && r.total_cost == best);
+    int mask = 0;
+    for (int i = 0; i < n; i++) mask |= int(r.x.at(i)) << i;
+    assert(cost(mask) == best);
+}
+int main() {
+    for (int i = 0; i < 200; i++) {
+        virtual_tree();
+        cuts();
+    }
+    cp::GraphicMatroid a(3, {{0, 1}, {0, 2}, {1, 2}});
+    cp::PartitionMatroid b(3, {{0, 1, 2}}, {2});
+    auto take = cp::MatroidIntersection(a, b, vector<long long>{LLONG_MAX, LLONG_MIN, -2});
+    assert(!take[0] && take[1] && take[2]);
+    auto plain = cp::MatroidIntersection(a, b);
+    assert(count(plain.begin(), plain.end(), true) == 2);
+    cp::GraphCut<> odd;
+    for (int i = 0; i < 3; i++) odd.penalize_same(i, (i + 1) % 3, 1);
+    assert(!odd.work().solved);
+    constexpr int n = 200000;
+    {
+        vector<vector<int>> to(n);
+        for (int i = 1; i < n; i++) {
+            to[i].push_back(i - 1);
+            to[i - 1].push_back(i);
+        }
+        cp::AuxiliaryTree t(to, 0);
+        t.activate(n - 1);
+        t.activate(n / 2);
+        assert(t.get_parent(n - 1) == n / 2);
+        t.clear();
+        assert(t.auxiliary_root() == -1);
+    }
+    cp::GraphCut<> g;
+    for (int i = 1; i < n; i++) g.penalize_same(i - 1, i, 1);
+    auto r = g.work();
+    assert(r.solved && r.total_cost == 0);
+}

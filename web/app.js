@@ -325,6 +325,7 @@ function verification(x) {
     quota_matching: ["对角线低价", "首列低价"],
     cactus: ["串联三角形", "共点三角形"],
     planar_dual: ["单位容量", "源端加倍"],
+    edge_coloring: ["独立边", "星形"],
     replacement_paths: ["长链加直达边", "多条绕行路径"],
     k_shortest_walk: ["有向环", "等长并行路线"],
     dominator: ["长链", "多路汇合"],
@@ -374,33 +375,35 @@ function apiPanel(x) {
     ? `<code>${esc(reset)};</code>`
     : [
           "extended_block_cut_trees",
-          "auxiliary_tree",
           "directed_mst",
           "maximum_independent_set",
         ].includes(x.id)
       ? "换图时用新输入构造对象"
       : "用新输入再次调用";
   const source = x.path.replace("snippets/", "include/cp/");
+  const deps = x.dependencies;
+  const footprint = deps.length
+    ? `<details class="deps"><summary>${x.lines} 行 · 已内联 ${deps.length} 个模块</summary>
+      ${deps.map((p) => `<a target="_blank" rel="noopener" href="https://github.com/darrenhp/cp_graph/blob/main/include/cp/${p}">${esc(p)} ↗</a>`).join("")}</details>`
+    : `${x.lines} 行 · 无本地依赖`;
   const sequence = [entry, ...calls]
     .map((name) => `<code>${esc(name)}</code>`)
     .join(" → ");
   return `<div class="api">
     <div class="row"><strong>调用示例</strong><a target="_blank" rel="noopener" href="https://github.com/darrenhp/cp_graph/blob/main/${source}">模块源码 ↗</a></div>
     <div class="sequence">${sequence}</div>
-    <dl><dt>输入</dt><dd>${esc(inputs)}</dd><dt>结果</dt><dd>${esc(outputs)}</dd><dt>多测</dt><dd data-reuse>${reuse}</dd></dl></div>`;
+    <dl><dt>输入</dt><dd>${esc(inputs)}</dd><dt>结果</dt><dd>${esc(outputs)}</dd><dt>多测</dt><dd data-reuse>${reuse}</dd><dt>模板</dt><dd data-footprint>${footprint}</dd></dl></div>`;
 }
 function show(x) {
   const section = catalog.filter((v) => v.category === x.category);
   const index = section.indexOf(x);
   const link = (item, prefix) =>
     item ? `<a href="${urlFor(item)}">${prefix} ${item.title}</a>` : "";
-  const origin = x.code.includes("ei1333/library/")
-    ? "ei1333/library · Unlicense"
-    : x.code.includes("tko919/library/")
-      ? "tko919/library · CC0"
-      : x.code.includes("hitonanode/cplib-cpp")
-        ? "含 hitonanode/cplib-cpp · MIT"
-        : "CP Graph";
+  const origin = [
+    ["ei1333/library/", "ei1333/library · Unlicense"],
+    ["tko919/library/", "tko919/library · CC0"],
+    ["hitonanode/cplib-cpp", "hitonanode/cplib-cpp · MIT"],
+  ].filter(([key]) => x.code.includes(key)).map(([, label]) => label).join(" · ") || "CP Graph";
   reader.innerHTML = `<div class="toc panel"><a class="back" href="#${tab}">← 返回${tab === "road" ? "训练题单" : tab === "saved" ? "我的收藏" : tab === "templates" ? "模板库" : "图论算法库"}</a><h3>${groups[x.category]}</h3><div>${section.map((v) => `<a class="${x === v ? "active" : ""}" href="${urlFor(v)}">${v.title}</a>`).join("")}</div></div>
   <article class="paper panel"><div class="crumb"><a href="#library">图论算法库</a>　/　${groups[x.category]}</div>
   <div class="row"><h1>${x.title}</h1>${favorite(x)}</div>

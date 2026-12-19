@@ -52,9 +52,7 @@ template <typename T = int> using Edges = std::vector<Edge<T>>;
 #define CPG_EI_STRUCTURE_UNION_FIND_UNION_FIND_HPP
 // Adapted from ei1333/library/structure/union-find/union-find.hpp (Unlicense)
 #include <algorithm>
-#include <cstddef>
 #include <utility>
-#include <vector>
 namespace cp {
 struct UnionFind {
     std::vector<int> data;
@@ -99,8 +97,6 @@ struct UnionFind {
 #ifndef CPG_EI_GRAPH_TREE_OFFLINE_LCA_HPP
 #define CPG_EI_GRAPH_TREE_OFFLINE_LCA_HPP
 // Adapted from ei1333/library/graph/tree/offline-lca.hpp (Unlicense)
-#include <utility>
-#include <vector>
 namespace cp {
 /**
  * @brief Offline LCA(オフライン最小共通祖先)

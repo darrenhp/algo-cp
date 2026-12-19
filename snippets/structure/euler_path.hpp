@@ -8,6 +8,7 @@
 namespace cp {
 // Hierholzer. Choose an endpoint automatically unless a start vertex is supplied.
 template <bool Directed = false> struct EulerPath {
+    static constexpr bool directed_only = Directed;
     struct Result {
         std::vector<int> vertices, ids;
     };

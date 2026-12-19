@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import re
+import argparse
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -11,26 +12,40 @@ LOCAL = re.compile(r'^#include "([^"]+)"[ \t]*$', re.M)
 LICENSE = re.compile(r"/\*\nMIT License\n.*?\*/", re.S)
 
 
-def expand(path, stack=()):
-    path = path.resolve()
-    if not path.is_relative_to(SOURCE) or path in stack:
-        raise ValueError(f"Invalid dependency: {stack} -> {path}")
-    # Retain guards so snippets pasted together can share definitions.
-    return LOCAL.sub(
-        lambda m: expand(path.parent / m[1], (*stack, path)).rstrip(), path.read_text()
-    )
+SYSTEM = re.compile(r"^#include <[^>]+>[ \t]*\n", re.M)
 
 
-def render(path):
+def bundle(paths):
+    """Expand a collection of modular headers once, keeping their include guards."""
+    ordered = {}
+
+    def expand(path, stack=()):
+        path = path.resolve()
+        if not path.is_relative_to(SOURCE) or path in stack:
+            raise ValueError(f"Invalid dependency: {stack} -> {path}")
+        if path in ordered:
+            return ""
+        ordered[path] = None
+        return LOCAL.sub(
+            lambda m: expand(path.parent / m[1], (*stack, path)).rstrip(),
+            path.read_text(),
+        )
+
+    code = "\n".join(expand(path).rstrip() for path in paths)
     seen = set()
 
-    def license_once(match):
+    def once(match):
         if match[0] in seen:
             return ""
         seen.add(match[0])
         return match[0]
 
-    return LICENSE.sub(license_once, expand(path)).rstrip() + "\n"
+    code = SYSTEM.sub(once, LICENSE.sub(once, code))
+    return code.rstrip() + "\n", list(ordered)
+
+
+def render(path):
+    return bundle([path])[0]
 
 
 def public_headers():
@@ -78,4 +93,23 @@ def sync(write=False):
 
 
 if __name__ == "__main__":
-    sync("--sync" in sys.argv)
+    parser = argparse.ArgumentParser()
+    actions = parser.add_mutually_exclusive_group()
+    actions.add_argument("--sync", action="store_true")
+    actions.add_argument(
+        "--bundle",
+        nargs="+",
+        metavar="TEMPLATE",
+        help="print standalone C++ from template file stems",
+    )
+    args = parser.parse_args()
+    if args.bundle:
+        by_name = {p.stem: p for p in public_headers()}
+        selected = []
+        for name in args.bundle:
+            if name not in by_name:
+                parser.error(f"unknown template: {name}")
+            selected.append(by_name[name])
+        sys.stdout.write(bundle(selected)[0])
+    else:
+        sync(args.sync)

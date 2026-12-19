@@ -81,7 +81,6 @@ template <class Tree> void read_tree(Tree &t, int n, std::istream &in, int base)
 }
 } // namespace cp::detail
 #endif
-#include <algorithm>
 #include <cassert>
 #include <utility>
 #include <vector>

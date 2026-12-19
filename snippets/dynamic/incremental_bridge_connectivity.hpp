@@ -51,7 +51,6 @@ struct UnionFind {
 #include <cassert>
 #include <numeric>
 #include <unordered_set>
-#include <vector>
 
 // CUT begin
 // Incremental Bridge-Connectivity

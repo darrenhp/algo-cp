@@ -53,10 +53,7 @@ template <class Cap, class Solver> struct ResidualOps {
 };
 } // namespace cp::detail
 #endif
-#include <cassert>
 #include <limits>
-#include <utility>
-#include <vector>
 
 // Maxflow (push-relabel, highest-label)
 // Complexity: O(N^2 M^(1/2))

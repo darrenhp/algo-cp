@@ -52,11 +52,9 @@ template <typename T = int> using Edges = std::vector<Edge<T>>;
 #ifndef CPG_EI_GRAPH_TREE_STATIC_TOP_TREE_HPP
 #define CPG_EI_GRAPH_TREE_STATIC_TOP_TREE_HPP
 // Adapted from ei1333/library/graph/tree/static-top-tree.hpp (Unlicense)
-#include <cstddef>
 #include <stdexcept>
 #include <utility>
 #include <variant>
-#include <vector>
 namespace cp {
 template <typename G> struct StaticTopTree {
     enum OpType { Vertex, AddVertex, AddEdge, Rake, Compress };
@@ -201,8 +199,6 @@ template <typename G> struct StaticTopTree {
 #ifndef CPG_EI_GRAPH_TREE_STATIC_TOP_TREE_DP_HPP
 #define CPG_EI_GRAPH_TREE_STATIC_TOP_TREE_DP_HPP
 // Adapted from ei1333/library/graph/tree/static-top-tree-dp.hpp (Unlicense)
-#include <variant>
-#include <vector>
 namespace cp {
 template <typename TreeDPInfo, typename G> struct StaticTopTreeDP {
     using Path = typename TreeDPInfo::Path;

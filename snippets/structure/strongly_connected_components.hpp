@@ -92,8 +92,6 @@ std::vector<int> dag_batch(const Adj &g, const std::vector<int> &order,
 #endif
 #ifndef CPG_SCC_INDEX
 #define CPG_SCC_INDEX
-#include <cassert>
-#include <vector>
 namespace cp::detail {
 template <class E> int endpoint(const E &e) {
     if constexpr (requires { e.to; })
@@ -273,9 +271,6 @@ struct Condensation {
 };
 } // namespace cp
 #endif
-#include <algorithm>
-#include <cassert>
-#include <vector>
 
 namespace cp {
 struct DirectedGraphSCC : detail::SCCIndex {

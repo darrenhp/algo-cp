@@ -215,9 +215,6 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-#include <cassert>
-#include <utility>
-#include <vector>
 
 // Construct block cut tree (or forest) from a given graph
 // Complexity: O(N + M), N = |vertices|, M = |edges|

@@ -56,16 +56,11 @@ void heap_dijkstra(std::vector<W> &d, const std::vector<int> &sources, Scan scan
 } // namespace cp::detail
 #endif
 #include <algorithm>
-#include <cassert>
 #include <deque>
 #include <fstream>
-#include <functional>
 #include <limits>
-#include <queue>
 #include <string>
 #include <tuple>
-#include <utility>
-#include <vector>
 
 namespace cp {
 template <typename T, T INF = std::numeric_limits<T>::max() / 2, int INVALID = -1>

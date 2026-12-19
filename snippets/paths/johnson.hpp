@@ -58,7 +58,6 @@ void heap_dijkstra(std::vector<W> &d, const std::vector<int> &sources, Scan scan
 #define CPG_PATH_RESULT
 #include <algorithm>
 #include <climits>
-#include <vector>
 namespace cp::detail {
 // A missing transition label never truncates the vertex path.
 template <class W = long long, W Inf = LLONG_MAX / 4> struct PathResult {
@@ -88,12 +87,10 @@ template <class W = long long, W Inf = LLONG_MAX / 4> struct PathResult {
 #endif
 #ifndef CPG_DIFFERENCE_CONSTRAINTS
 #define CPG_DIFFERENCE_CONSTRAINTS
-#include <algorithm>
-#include <cassert>
-#include <vector>
 namespace cp {
 // x[v]-x[u] <= w. All vertices start reachable from a virtual source.
 struct DifferenceConstraints {
+    static constexpr bool directed_only = true;
     struct Edge {
         int u, v;
         long long w;

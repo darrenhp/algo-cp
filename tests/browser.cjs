@@ -70,6 +70,14 @@ const { chromium } = require("playwright-core"),
       assert(
         (await p.locator(".api .sequence").innerText()).includes(x.api.entry),
       );
+      const footprint = p.locator("[data-footprint]");
+      assert((await footprint.innerText()).includes(x.code.trimEnd().split("\n").length + " 行"));
+      assert.equal(await footprint.locator("a").count(), x.dependencies.length);
+      if (x.id === "graph") {
+        await footprint.locator("summary").click();
+        assert(await footprint.locator("a").first().isVisible());
+        await footprint.locator("summary").click();
+      }
       const reuse = await p.locator("[data-reuse]").innerText();
       assert(reuse.length > 0);
       if (x.api.reset) assert.equal(reuse, x.api.reset + ";");

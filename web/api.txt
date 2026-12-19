@@ -20,13 +20,13 @@ eulerian_trail|EulerianTrail|arc work|各分量满足欧拉回路条件的图|�
 triangles|Triangles|add work|简单无向图|每个三角形回调一次|g.reset(3)
 cartesian_tree|cartesian_tree|-|序列|笛卡尔树父数组|-
 centroid_decomposition|Centroid|add work|无向树|重心树父数组，根的父亲为 −1|t.reset(3)
-auxiliary_tree|AuxiliaryTree|activate auxiliary_root|邻接表、根和激活点|当前虚树的根|-
+auxiliary_tree|AuxiliaryTree|activate auxiliary_root|邻接表、根和激活点|当前虚树的根|t.clear()
 incremental_bridge_connectivity|IncrementalBridgeConnectivity|add count_bridge|在线插入无向边|当前桥数|g.reset(3)
 incremental_scc|incremental_scc|-|按时间排列的有向边|各边首次进入环的时刻，自环和无解记为边数|-
 maxflow_lowerbound|BoundedFlow|arc min_flow flow exact get_edge|每条弧的流量下界与上界|流值范围或指定流量的可行方案|g.reset(2)
 maxflow_pushrelabel|PushRelabel|arc flow clear_flow flow|有向容量边|本次新增流量，满流后可取割的源侧|g.reset(2)
 global_cut|GlobalCut|add work|无向容量边|全局最小割值和一侧点集|g.reset(3)
-submodular_optimization_via_graph_cut|SubmodularOptimizationViaGraphCut|impose work|变量取值与代价|先检查 solved 再取最小代价与赋值|g.reset()
+submodular_optimization_via_graph_cut|GraphCut|impose penalize_different work|变量取值与代价|先检查 solved 再取最小代价与赋值|g.reset()
 b-flow|BFlow|add_supply add_demand arc work|供需量、上下界和单位费用|可行标志和最小总费用|g.reset(2)
 bipartite_matching|BipartiteMatching|add work pairs min_vertex_cover|两侧统一编号的无向图|最大匹配数，非二分图返回 −1|g.reset(4)
 linear_sum_assignment|assignment::solve|-|矩形费用矩阵|费用、行匹配和两组对偶变量|-
@@ -45,7 +45,7 @@ functional_graph|FunctionalGraph|distance jump|每个顶点的唯一后继|可�
 difference_constraints|DifferenceConstraints|arc work|差分约束有向边|可行标志，无解时可读负环|g.reset(3)
 dsu_on_tree|DSUOnTree|add work|树边、增删回调和答题回调|在子树数据就绪时回调|t.reset(3)
 weighted_blossom|GeneralWeightedMatching|add work pairs|无向带权一般图|匹配对象数组与 pairs() 点对方案|g.reset(3)
-edge_coloring|BipartiteEdgeColoring|add work|两侧独立编号的二分图|每种颜色对应的边编号集合|g.reset()
+edge_coloring|BipartiteEdgeColoring|add colors|两侧独立编号的二分图|原边序颜色数组或按颜色分组的边号|g.reset()
 bipartite_cover|BipartiteFlow|add matching_size cover hall_witness|左右点数与两侧独立编号的边|匹配数、分区最小点覆盖与 Hall 证据|g.reset(2,2)
 three_edge_connected|ThreeEdgeConnectedComponents|add work|无向多重图|三边连通分组|g.reset(2)
 treewidth_two|TreeDecompositionWidth2|add work|无向图|宽度至多二的树分解袋|g.reset(3)

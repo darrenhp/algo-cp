@@ -56,7 +56,6 @@ template <typename T = int> using Edges = std::vector<Edge<T>>;
 #include <cassert>
 #include <cstdint>
 #include <utility>
-#include <vector>
 namespace cp::detail {
 using ReachQueries = std::vector<std::pair<int, int>>;
 // Deduplicate query endpoints. Reverse propagation reads successors, so no reverse graph is needed.
@@ -118,8 +117,6 @@ std::vector<int> dag_batch(const Adj &g, const std::vector<int> &order,
 #endif
 #ifndef CPG_SCC_INDEX
 #define CPG_SCC_INDEX
-#include <cassert>
-#include <vector>
 namespace cp::detail {
 template <class E> int endpoint(const E &e) {
     if constexpr (requires { e.to; })
@@ -299,12 +296,10 @@ struct Condensation {
 };
 } // namespace cp
 #endif
-#include <cassert>
 #ifndef CPG_EI_GRAPH_OTHERS_TOPOLOGICAL_SORT_HPP
 #define CPG_EI_GRAPH_OTHERS_TOPOLOGICAL_SORT_HPP
 // Adapted from ei1333/library/graph/others/topological-sort.hpp (Unlicense)
 #include <stack>
-#include <vector>
 namespace cp {
 /**
  * @brief Topological Sort(トポロジカルソート)
@@ -336,10 +331,6 @@ template <typename T> std::vector<int> topological_sort(const AdjGraph<T> &g) {
 #ifndef CPG_EI_GRAPH_OTHERS_OFFLINE_DAG_REACHABILITY_HPP
 #define CPG_EI_GRAPH_OTHERS_OFFLINE_DAG_REACHABILITY_HPP
 // Adapted from ei1333/library/graph/others/offline-dag-reachability.hpp (Unlicense)
-#include <algorithm>
-#include <cstdint>
-#include <utility>
-#include <vector>
 namespace cp {
 /**
  * @brief Offline Dag Reachability(DAGの到達可能性クエリ)

@@ -234,25 +234,40 @@ class auxiliary_tree {
         std::vector<std::pair<int, int>> dfspath; // (depth, t[v])
         t2v.reserve(n_);
 
-        auto rec = [&](auto &&self, int now, int prv, int depth) -> void {
-            const int t = t2v.size();
-            v2t.at(now) = t;
-            t2v.push_back(now);
-
-            _rmq_pos.at(t) = dfspath.size();
-            dfspath.emplace_back(depth, t);
-
-            for (int nxt : to.at(now)) {
-                if (nxt == prv) continue;
-                self(self, nxt, now, depth + 1);
-                dfspath.emplace_back(depth, t);
+        assert(0 <= root && root < n_);
+        std::vector<int> stack{root}, cursor(n_);
+        dfspath.reserve(2 * n_ - 1);
+        while (!stack.empty()) {
+            int u = stack.back(), depth = int(stack.size()) - 1;
+            if (v2t[u] < 0) {
+                v2t[u] = t2v.size();
+                t2v.push_back(u);
+                _rmq_pos[v2t[u]] = dfspath.size();
             }
-        };
-        rec(rec, root, -1, 0);
-
+            dfspath.emplace_back(depth, v2t[u]);
+            int &i = cursor[u];
+            while (i < (int)to[u].size() && v2t[to[u][i]] >= 0) i++;
+            if (i == (int)to[u].size())
+                stack.pop_back();
+            else
+                stack.push_back(to[u][i++]);
+        }
+        assert((int)t2v.size() == n_);
         _rmq = {dfspath, std::make_pair(n_, -1)};
     }
 
+    void reset(const std::vector<std::vector<int>> &to, int root = 0) {
+        *this = auxiliary_tree(to, root);
+    }
+    void clear() {
+        _auxiliary_root = -1;
+        _is_active.clear();
+        _is_semiactive.clear();
+        for (int i = 0; i < n_; i++) {
+            _parent[i] = -1;
+            _child[i].clear();
+        }
+    }
     void activate(int v_) {
         const int t = v2t.at(v_);
 

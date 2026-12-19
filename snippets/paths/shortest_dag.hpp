@@ -55,13 +55,8 @@ void heap_dijkstra(std::vector<W> &d, const std::vector<int> &sources, Scan scan
 } // namespace cp::detail
 #endif
 #include <algorithm>
-#include <cassert>
 #include <climits>
-#include <functional>
 #include <numeric>
-#include <queue>
-#include <utility>
-#include <vector>
 namespace cp {
 // Positive directed weights only. Criticality is determined without hashing or path counts.
 struct ShortestDAG {

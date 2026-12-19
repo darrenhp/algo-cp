@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 import subprocess
 import tempfile
-from shared import sync
+from shared import SOURCE, bundle, public_headers, sync
 from quality import attach
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,8 +32,12 @@ def catalog():
     notes = {}
     for row in (WEB / "ideas.txt").read_text().splitlines():
         key, idea, tip = row.split("|")
+        if key in notes:
+            raise ValueError(f"Duplicate idea: {key}")
         notes[key] = (idea, tip)
     paths = {p.stem: p for p in (ROOT / "snippets").glob("*/*.hpp")}
+    if len(paths) != len(public_headers()):
+        raise ValueError("Template file stems must be unique")
     result = []
     for row in (WEB / "catalog.txt").read_text().splitlines():
         key, title, name, rating, cost, desc, note, example, problem = row.split("|")
@@ -50,7 +54,7 @@ def catalog():
         ):
             raise ValueError(f"{key}: use the public cp API in the example")
         api = contracts.pop(key)
-        if api["entry"] not in example:
+        if not re.search(r"\b" + re.escape(api["entry"]) + r"\b", example):
             raise ValueError(f"{key}: example must use {api['entry']}")
         start = 0
         for call in api["calls"]:
@@ -59,6 +63,8 @@ def catalog():
                 raise ValueError(f"{key}: example must demonstrate {call} in order")
             start += match.end()
         idea, tip = notes.pop(key)
+        code, files = bundle([SOURCE / path.parent.name / path.name])
+        dependencies = [str(f.relative_to(SOURCE)) for f in files[1:]]
         result.append(
             dict(
                 id=key,
@@ -75,7 +81,9 @@ def catalog():
                 example=example.replace("; ", ";\n"),
                 problem=problem,
                 path=str(path.relative_to(ROOT)),
-                code=path.read_text(),
+                code=code,
+                dependencies=dependencies,
+                lines=len(code.splitlines()),
             )
         )
     if contracts:
@@ -122,7 +130,10 @@ def test(items, standalone=False):
                 resets += 1
             cases += f'{{\n#line 1 "{it["id"]}"\n{sample}\n}}\n'
         print(resets, "examples with reset and replay")
-        src.write_text(includes + "#include <cassert>\nint main(){\n" + cases + "}\n")
+        main = "#include <cassert>\nint main(){\n" + cases + "}\n"
+        src.write_text(includes + main)
+        merged = Path(tmp) / "bundle.cpp"
+        merged.write_text(bundle(public_headers())[0] + main)
         modular = Path(tmp) / "modular.cpp"
         modular.write_text(
             src.read_text().replace('#include "snippets/', '#include "include/cp/')
@@ -130,6 +141,7 @@ def test(items, standalone=False):
         for file in [
             src,
             modular,
+            merged,
             ROOT / "tests/random.cpp",
             ROOT / "tests/review.cpp",
             ROOT / "tests/interface.cpp",
@@ -147,6 +159,7 @@ def test(items, standalone=False):
             ROOT / "tests/counting.cpp",
             ROOT / "tests/path_enumeration.cpp",
             ROOT / "tests/dual_tree.cpp",
+            ROOT / "tests/design.cpp",
         ]:
             subprocess.run(cc + [str(file), "-o", str(exe)], check=True)
             subprocess.run([str(exe)], check=True)

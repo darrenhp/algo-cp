@@ -85,8 +85,6 @@ std::vector<int> dag_batch(const Adj &g, const std::vector<int> &order,
 #endif
 #ifndef CPG_SCC_INDEX
 #define CPG_SCC_INDEX
-#include <cassert>
-#include <vector>
 namespace cp::detail {
 template <class E> int endpoint(const E &e) {
     if constexpr (requires { e.to; })
@@ -271,10 +269,7 @@ struct Condensation {
 #ifndef CPG_EI_STRUCTURE_UNION_FIND_UNION_FIND_HPP
 #define CPG_EI_STRUCTURE_UNION_FIND_UNION_FIND_HPP
 // Adapted from ei1333/library/structure/union-find/union-find.hpp (Unlicense)
-#include <algorithm>
 #include <cstddef>
-#include <utility>
-#include <vector>
 namespace cp {
 struct UnionFind {
     std::vector<int> data;
@@ -315,9 +310,6 @@ struct UnionFind {
 };
 } // namespace cp
 #endif
-#include <cassert>
-#include <iostream>
-#include <numeric>
 namespace cp::detail {
 template <class E> std::vector<int> weight_order(const std::vector<E> &edges) {
     std::vector<int> ids(edges.size());
@@ -368,11 +360,8 @@ struct MSTInput {
 #define CPG_IMPLICIT_GRAPH
 #ifndef CPG_DIJKSTRA
 #define CPG_DIJKSTRA
-#include <cassert>
 #include <functional>
 #include <queue>
-#include <utility>
-#include <vector>
 namespace cp::detail {
 template <class W>
 using MinHeap = std::priority_queue<std::pair<W, int>, std::vector<std::pair<W, int>>,
@@ -407,9 +396,7 @@ void heap_dijkstra(std::vector<W> &d, const std::vector<int> &sources, Scan scan
 #endif
 #ifndef CPG_PATH_RESULT
 #define CPG_PATH_RESULT
-#include <algorithm>
 #include <climits>
-#include <vector>
 namespace cp::detail {
 // A missing transition label never truncates the vertex path.
 template <class W = long long, W Inf = LLONG_MAX / 4> struct PathResult {
@@ -513,16 +500,6 @@ struct ImplicitGraph {
 };
 } // namespace cp
 #endif
-#include <algorithm>
-#include <cassert>
-#include <climits>
-#include <deque>
-#include <functional>
-#include <iostream>
-#include <numeric>
-#include <queue>
-#include <utility>
-#include <vector>
 namespace cp {
 // 0-based. add = undirected, arc = directed. Both return the original edge id.
 struct Graph {
@@ -560,7 +537,10 @@ struct Graph {
     }
     // Replay original edges once, in input order. The target owns its state.
     // A two-argument target intentionally drops weights (e.g. SCC or Lowlink).
-    template <class Target> Target directed() const {
+    template <class Target> Target directed() const
+        requires requires(int n) { Target(n); } &&
+                 (requires(Target &t, W w) { t.arc(0, 0, w); } || requires(Target &t) { t.arc(0, 0); })
+    {
         assert(directed_count == (int)edges.size());
         Target t(n);
         for (auto [u, v, w] : edges) {
@@ -571,7 +551,11 @@ struct Graph {
         }
         return t;
     }
-    template <class Target> Target undirected() const {
+    // Some legacy add() methods insert a single arc. Never silently drop the reverse edge.
+    template <class Target> Target undirected() const
+        requires requires(int n) { Target(n); } && (!requires { requires Target::directed_only; }) &&
+                 (requires(Target &t, W w) { t.add(0, 0, w); } || requires(Target &t) { t.add(0, 0); })
+    {
         assert(directed_count == 0);
         Target t(n);
         for (auto [u, v, w] : edges) {

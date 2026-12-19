@@ -67,8 +67,6 @@ inline int hopcroft_karp(const std::vector<std::vector<int>> &g, std::vector<int
 #endif
 #include <cassert>
 #include <iostream>
-#include <utility>
-#include <vector>
 
 // Bipartite matching of undirected bipartite graph (Hopcroft-Karp)
 // https://ei1333.github.io/luzhiled/snippets/graph/hopcroft-karp.html

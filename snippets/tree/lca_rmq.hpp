@@ -64,7 +64,6 @@ SparseTable<T, F> get_sparse_table(const std::vector<T> &v, const F &f) {
 #include <algorithm>
 #include <functional>
 #include <utility>
-#include <vector>
 namespace cp {
 /**
  * @brief Plus-Minus-One-RMQ
@@ -144,8 +143,6 @@ template <typename T> struct PlusMinusOneRMQ {
 #define CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP
 // Adapted from ei1333/library/graph/graph-template.hpp (Unlicense)
 #include <cstddef>
-#include <iostream>
-#include <vector>
 namespace cp {
 template <typename T = int> struct Edge {
     int from, to;
@@ -193,11 +190,8 @@ template <typename T = int> using Edges = std::vector<Edge<T>>;
 #ifndef CPG_EI_GRAPH_TREE_PMORMQ_LOWEST_COMMON_ANCESTOR_HPP
 #define CPG_EI_GRAPH_TREE_PMORMQ_LOWEST_COMMON_ANCESTOR_HPP
 // Adapted from ei1333/library/graph/tree/pmormq-lowest-common-ancestor.hpp (Unlicense)
-#include <functional>
 #include <iterator>
 #include <numeric>
-#include <utility>
-#include <vector>
 namespace cp {
 /**
  * @brief PMORMQ-Lowest-Common-Ancestor(最小共通祖先)

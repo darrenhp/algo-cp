@@ -55,7 +55,6 @@ template <typename T = int> using Edges = std::vector<Edge<T>>;
 #include <algorithm>
 #include <iterator>
 #include <queue>
-#include <vector>
 namespace cp {
 /**
  * @brief Complement-Shortest-Path(補グラフ最短路)

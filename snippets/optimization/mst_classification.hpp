@@ -134,11 +134,7 @@ template <class E, class F> bool mst_layers(int n, const std::vector<E> &edges, 
 #ifndef CPG_GRAPH_LOWLINK_HPP
 #define CPG_GRAPH_LOWLINK_HPP
 // hitonanode/cplib-cpp/graph/lowlink.hpp
-#include <algorithm>
-#include <cassert>
 #include <queue>
-#include <utility>
-#include <vector>
 
 namespace cp {
 struct lowlink {

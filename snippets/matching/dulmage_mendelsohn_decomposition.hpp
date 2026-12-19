@@ -70,8 +70,6 @@ inline int hopcroft_karp(const std::vector<std::vector<int>> &g, std::vector<int
 #endif
 #include <cassert>
 #include <iostream>
-#include <utility>
-#include <vector>
 
 // Bipartite matching of undirected bipartite graph (Hopcroft-Karp)
 // https://ei1333.github.io/luzhiled/snippets/graph/hopcroft-karp.html
@@ -181,8 +179,6 @@ SOFTWARE.
 
 #ifndef CPG_SCC_INDEX
 #define CPG_SCC_INDEX
-#include <cassert>
-#include <vector>
 namespace cp::detail {
 template <class E> int endpoint(const E &e) {
     if constexpr (requires { e.to; })
@@ -271,9 +267,6 @@ struct SCCIndex {
 #endif
 
 
-#include <cassert>
-#include <utility>
-#include <vector>
 
 // Dulmage–Mendelsohn (DM) decomposition （DM 分解）
 // return: [(W+0, W-0), (W+1,W-1),...,(W+(k+1), W-(k+1))]

@@ -51,7 +51,10 @@ struct Graph {
     }
     // Replay original edges once, in input order. The target owns its state.
     // A two-argument target intentionally drops weights (e.g. SCC or Lowlink).
-    template <class Target> Target directed() const {
+    template <class Target> Target directed() const
+        requires requires(int n) { Target(n); } &&
+                 (requires(Target &t, W w) { t.arc(0, 0, w); } || requires(Target &t) { t.arc(0, 0); })
+    {
         assert(directed_count == (int)edges.size());
         Target t(n);
         for (auto [u, v, w] : edges) {
@@ -62,7 +65,11 @@ struct Graph {
         }
         return t;
     }
-    template <class Target> Target undirected() const {
+    // Some legacy add() methods insert a single arc. Never silently drop the reverse edge.
+    template <class Target> Target undirected() const
+        requires requires(int n) { Target(n); } && (!requires { requires Target::directed_only; }) &&
+                 (requires(Target &t, W w) { t.add(0, 0, w); } || requires(Target &t) { t.add(0, 0); })
+    {
         assert(directed_count == 0);
         Target t(n);
         for (auto [u, v, w] : edges) {

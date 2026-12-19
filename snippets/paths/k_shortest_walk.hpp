@@ -55,18 +55,14 @@ void heap_dijkstra(std::vector<W> &d, const std::vector<int> &sources, Scan scan
 } // namespace cp::detail
 #endif
 #include <algorithm>
-#include <cassert>
 #include <climits>
-#include <functional>
-#include <queue>
 #include <tuple>
-#include <utility>
-#include <vector>
 
 namespace cp {
 // Eppstein with persistent leftist heaps. Walks may repeat vertices and edges.
 // Each parallel edge counts separately. All requested lengths must be < INF.
 struct KShortestWalk {
+    static constexpr bool directed_only = true;
     using W = long long;
     static constexpr W INF = LLONG_MAX / 4;
     struct Edge {

@@ -15,6 +15,7 @@ namespace cp {
 // Eppstein with persistent leftist heaps. Walks may repeat vertices and edges.
 // Each parallel edge counts separately. All requested lengths must be < INF.
 struct KShortestWalk {
+    static constexpr bool directed_only = true;
     using W = long long;
     static constexpr W INF = LLONG_MAX / 4;
     struct Edge {

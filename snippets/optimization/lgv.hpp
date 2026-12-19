@@ -45,7 +45,6 @@ template <int P> long long principal_minor(const CountMatrix &a, const std::vect
 #endif
 #include <algorithm>
 #include <cassert>
-#include <vector>
 namespace cp {
 // Signed sum of vertex-disjoint path systems on a DAG, modulo prime P.
 template <int P = 998244353> struct LGV {

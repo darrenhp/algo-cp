@@ -28,6 +28,12 @@ def small(key, seed):
     vertices = range(n)
     edges = [(r.randrange(v), v) for v in range(1, n)]
     tree = lines((u + 1, v + 1) for u, v in edges)
+    if key == "edge_coloring":
+        m = r.randint(1, 8)
+        pairs = [(r.randrange(n), r.randrange(m)) for _ in range(1 + seed)]
+        return f"{n} {m} {len(pairs)}\n" + lines(pairs), [
+            max(max(col.count(v) for v in col) for col in zip(*pairs))
+        ]
     if key == "distance_histogram":
         ans = [0] * n
         for u, v in itertools.combinations(vertices, 2):
@@ -520,6 +526,10 @@ def large(key, star, n):
     def edges():
         return ((1 if star else i, i + 1) for i in range(1, n))
 
+    if key == "edge_coloring":
+        return f"{n} {n} {n}\n" + lines((0 if star else i, i) for i in range(n)), [
+            n if star else 1
+        ]
     if key == "distance_histogram":
         a = (
             [n - 1, (n - 1) * (n - 2) // 2] + [0] * (n - 3)

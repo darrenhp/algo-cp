@@ -50,7 +50,6 @@ template <typename T = int> using Edges = std::vector<Edge<T>>;
 #endif
 #ifndef CPG_TREE_INPUT
 #define CPG_TREE_INPUT
-#include <iostream>
 namespace cp::detail {
 template <class Tree> void read_tree(Tree &t, int n, std::istream &in, int base) {
     for (int i = 1; i < n; ++i) {
@@ -67,7 +66,6 @@ template <class Tree> void read_tree(Tree &t, int n, std::istream &in, int base)
 // Adapted from ei1333/library/graph/tree/tree-diameter.hpp (Unlicense)
 #include <algorithm>
 #include <utility>
-#include <vector>
 namespace cp {
 /**
  * @brief Tree-Diameter(木の直径)

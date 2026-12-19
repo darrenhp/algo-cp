@@ -1,128 +1,14 @@
-#include "../detail/union_find.hpp"
-#include "bipartite_cover.hpp"
-#include <cassert>
-#ifndef CPG_EI_GRAPH_OTHERS_EULERIAN_TRAIL_HPP
-#define CPG_EI_GRAPH_OTHERS_EULERIAN_TRAIL_HPP
-// Adapted from ei1333/library/graph/others/eulerian-trail.hpp (Unlicense)
-#include <algorithm>
-#include <cstdlib>
-#include <iterator>
-#include <stack>
-#include <utility>
-#include <vector>
-namespace cp {
-/**
- * @brief Eulerian Trail(オイラー路)
- *
- */
-template <bool directed> struct ColoringEulerTrail {
-    std::vector<std::vector<std::pair<int, int>>> g;
-    std::vector<std::pair<int, int>> es;
-    int M;
-    std::vector<int> used_vertex, used_edge, deg;
-
-    explicit ColoringEulerTrail(int V) : g(V), M(0), used_vertex(V), deg(V) {}
-
-    void add_edge(int a, int b) {
-        es.emplace_back(a, b);
-        g[a].emplace_back(b, M);
-        if (directed) {
-            deg[a]++;
-            deg[b]--;
-        } else {
-            g[b].emplace_back(a, M);
-            deg[a]++;
-            deg[b]++;
-        }
-        M++;
-    }
-
-    std::pair<int, int> get_edge(int idx) const { return es[idx]; }
-
-    std::vector<std::vector<int>> enumerate_eulerian_trail() {
-        if (directed) {
-            for (auto &p : deg) if (p != 0) return {};
-        } else {
-            for (auto &p : deg) if (p & 1) return {};
-        }
-        used_edge.assign(M, 0);
-        std::vector<std::vector<int>> ret;
-        for (int i = 0; i < (int)g.size(); i++) {
-            if (g[i].empty() || used_vertex[i]) continue;
-            ret.emplace_back(go(i));
-        }
-        return ret;
-    }
-
-    std::vector<std::vector<int>> enumerate_semi_eulerian_trail() {
-        UnionFind uf(g.size());
-        for (auto &p : es) uf.unite(p.first, p.second);
-        std::vector<std::vector<int>> group(g.size());
-        for (int i = 0; i < (int)g.size(); i++) group[uf.find(i)].emplace_back(i);
-        std::vector<std::vector<int>> ret;
-        used_edge.assign(M, 0);
-        for (auto &vs : group) {
-            if (vs.empty()) continue;
-            int latte = -1, malta = -1;
-            if (directed) {
-                for (auto &p : vs) {
-                    if (std::abs(deg[p]) > 1) {
-                        return {};
-                    } else if (deg[p] == 1) {
-                        if (latte >= 0) return {};
-                        latte = p;
-                    }
-                }
-            } else {
-                for (auto &p : vs) {
-                    if (deg[p] & 1) {
-                        if (latte == -1)
-                            latte = p;
-                        else if (malta == -1)
-                            malta = p;
-                        else
-                            return {};
-                    }
-                }
-            }
-            ret.emplace_back(go(latte == -1 ? vs.front() : latte));
-            if (ret.back().empty()) ret.pop_back();
-        }
-        return ret;
-    }
-
-    std::vector<int> go(int s) {
-        std::stack<std::pair<int, int>> st;
-        std::vector<int> ord;
-        st.emplace(s, -1);
-        while (!st.empty()) {
-            int idx = st.top().first;
-            used_vertex[idx] = true;
-            if (g[idx].empty()) {
-                ord.emplace_back(st.top().second);
-                st.pop();
-            } else {
-                auto e = g[idx].back();
-                g[idx].pop_back();
-                if (used_edge[e.second]) continue;
-                used_edge[e.second] = true;
-                st.emplace(e);
-            }
-        }
-        ord.pop_back();
-        std::reverse(ord.begin(), ord.end());
-        return ord;
-    }
-};
-} // namespace cp
-#endif
 #ifndef CPG_EI_GRAPH_OTHERS_BIPARTITE_GRAPH_EDGE_COLORING_HPP
 #define CPG_EI_GRAPH_OTHERS_BIPARTITE_GRAPH_EDGE_COLORING_HPP
 // Adapted from ei1333/library/graph/others/bipartite-graph-edge-coloring.hpp (Unlicense)
+#include "../detail/hopcroft_karp.hpp"
+#include "../detail/union_find.hpp"
+#include "../structure/eulerian_trail.hpp"
 #include <algorithm>
 #include <functional>
 #include <iterator>
 #include <numeric>
+#include <queue>
 #include <utility>
 #include <valarray>
 #include <vector>
@@ -156,7 +42,7 @@ struct BipartiteEdgeColoring {
             que.pop();
             auto q = que.top();
             que.pop();
-            if (p.first + q.first > k) continue;
+            if (p.first + q.first > k) break;
             p.first += q.first;
             uf.unite(p.second, q.second);
             que.emplace(p);
@@ -223,34 +109,28 @@ struct BipartiteEdgeColoring {
             ans.emplace_back(ord);
             return;
         } else if ((k & 1) == 0) {
-            ColoringEulerTrail<false> et(g.n + g.n);
-            for (auto &p : ord) et.add_edge(g.A[p], g.B[p] + g.n);
-            auto paths = et.enumerate_eulerian_trail();
-            std::vector<int> path;
-            for (auto &ps : paths) {
-                for (auto &e : ps) path.emplace_back(ord[e]);
-            }
-            std::vector<int> beet[2];
-            for (int i = 0; i < (int)path.size(); i++) {
-                beet[i & 1].emplace_back(path[i]);
-            }
-            rec(beet[0], k / 2);
-            rec(beet[1], k / 2);
+            EulerianTrail<false> trail(2 * g.n);
+            for (int id : ord) trail.add(g.A[id], g.n + g.B[id]);
+            std::vector<int> half[2];
+            for (const auto &cycle : trail.work())
+                for (int i = 0; i < (int)cycle.size(); i++) half[i & 1].push_back(ord[cycle[i]]);
+            rec(half[0], k / 2);
+            rec(half[1], k / 2);
         } else {
-            BipartiteFlow flow(g.n, g.n);
-            for (auto &i : ord) flow.add_edge(g.A[i], g.B[i]);
-            flow.max_matching();
-            std::vector<int> beet;
+            std::vector<std::vector<int>> adj(g.n);
+            for (int id : ord) adj[g.A[id]].push_back(g.B[id]);
+            std::vector<int> left(g.n, -1), right(g.n, -1), dist, rest;
+            detail::hopcroft_karp(adj, left, right, dist);
             ans.emplace_back();
-            for (auto &i : ord) {
-                if (flow.match_l[g.A[i]] == g.B[i]) {
-                    flow.match_l[g.A[i]] = -1;
-                    ans.back().emplace_back(i);
-                } else {
-                    beet.emplace_back(i);
-                }
+            for (int id : ord) {
+                int u = g.A[id];
+                if (left[u] == g.B[id]) {
+                    left[u] = -1;
+                    ans.back().push_back(id);
+                } else
+                    rest.push_back(id);
             }
-            rec(beet, k - 1);
+            rec(rest, k - 1);
         }
     }
 
@@ -258,7 +138,10 @@ struct BipartiteEdgeColoring {
     void reset() { *this = BipartiteEdgeColoring(); }
     explicit BipartiteEdgeColoring() : L(0), R(0) {}
 
-    void add(int u, int v) { add_edge(u, v); }
+    int add(int u, int v) {
+        add_edge(u, v);
+        return int(A.size()) - 1;
+    }
     void add_edge(int a, int b) {
         A.emplace_back(a);
         B.emplace_back(b);
@@ -267,6 +150,14 @@ struct BipartiteEdgeColoring {
     }
 
     auto work() { return build(); }
+    // Color of each input edge, numbered from zero.
+    std::vector<int> colors() {
+        auto groups = work();
+        std::vector<int> result(A.size());
+        for (int i = 0; i < (int)groups.size(); i++)
+            for (int id : groups[i]) result[id] = i;
+        return result;
+    }
     std::vector<std::vector<int>> build() {
         ans.clear();
         if (A.empty()) return {};

@@ -14,8 +14,6 @@
 // hitonanode/cplib-cpp/flow/maxflow.hpp
 #ifndef CPG_BLOCKING_FLOW
 #define CPG_BLOCKING_FLOW
-#include <algorithm>
-#include <vector>
 namespace cp::detail {
 // One blocking flow. Traverse admissible edges backwards from t.
 template <class Graph, class Cap>
@@ -61,9 +59,6 @@ Cap blocking_flow(Graph &g, std::vector<int> &level, std::vector<int> &iter, int
 #endif
 #ifndef CPG_RESIDUAL
 #define CPG_RESIDUAL
-#include <cassert>
-#include <utility>
-#include <vector>
 namespace cp::detail {
 // pos maps each input id to its forward residual arc, including parallel arcs and loops.
 template <class Cap, class Solver> struct ResidualOps {
@@ -111,12 +106,9 @@ template <class Cap, class Solver> struct ResidualOps {
 };
 } // namespace cp::detail
 #endif
-#include <algorithm>
-#include <cassert>
 #include <fstream>
 #include <limits>
 #include <string>
-#include <vector>
 
 // CUT begin
 // MaxFlow based on AtCoder Library. Reference:
@@ -278,30 +270,24 @@ template <class VarName = int, class Cost = long long> class SubmodularOptimizat
         std::pair<bool, std::vector<bool>> Coloring() const {
             const int nvar = to.size();
             std::vector<bool> is_flipped(nvar, false), visited(nvar, false);
-            bool failed = false;
-
-            auto rec = [&](auto &&self, int now) -> void {
-                visited.at(now) = true;
-                for (auto [nxt, w] : to.at(now)) {
-                    const bool next_val = is_flipped.at(now) ^ w;
-                    if (visited.at(nxt)) {
-                        if (is_flipped.at(nxt) != next_val) {
-                            failed = true;
-                            return;
+            std::vector<int> q;
+            for (int s = 0; s < nvar; s++) if (!visited[s]) {
+                visited[s] = true;
+                q = {s};
+                for (int i = 0; i < (int)q.size(); i++) {
+                    int u = q[i];
+                    for (auto [v, w] : to[u]) {
+                        bool value = is_flipped[u] ^ w;
+                        if (visited[v]) {
+                            if (is_flipped[v] != value) return {false, {}};
+                            continue;
                         }
-                    } else {
-                        is_flipped.at(nxt) = next_val;
-                        self(self, nxt);
+                        visited[v] = true;
+                        is_flipped[v] = value;
+                        q.push_back(v);
                     }
                 }
-            };
-
-            for (int i = 0; i < nvar; ++i) {
-                if (visited.at(i)) continue;
-                rec(rec, i);
-                if (failed) return {false, {}};
             }
-
             return {true, is_flipped};
         }
     };
@@ -355,6 +341,10 @@ template <class VarName = int, class Cost = long long> class SubmodularOptimizat
     void reset() { *this = SubmodularOptimizationViaGraphCut(); }
 
     template <class... Args> void impose(const Args &...args) { Impose(args...); }
+    void penalize_different(const VarName &x, const VarName &y, Cost w) {
+        ImposeIfDifferent(x, y, w);
+    }
+    void penalize_same(const VarName &x, const VarName &y, Cost w) { ImposeIfSame(x, y, w); }
     // Impose constant `cost`
     void Impose(Cost cost) { f0 += cost; }
 
@@ -702,5 +692,7 @@ template <class VarName = int, class Cost = long long> class SubmodularOptimizat
         return {true, total_cost, sol};
     }
 };
+template <class Key = int, class W = long long>
+using GraphCut = SubmodularOptimizationViaGraphCut<Key, W>;
 } // namespace cp
 #endif

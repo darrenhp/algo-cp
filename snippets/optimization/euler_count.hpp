@@ -45,10 +45,10 @@ template <int P> long long principal_minor(const CountMatrix &a, const std::vect
 #endif
 #include <algorithm>
 #include <cassert>
-#include <vector>
 namespace cp {
 // Directed matrix tree + BEST. Arcs are distinguishable, P is prime.
 template <int P = 998244353> struct EulerCount {
+    static constexpr bool directed_only = true;
     using W = long long;
     int n;
     std::vector<std::vector<W>> lap;

@@ -388,7 +388,6 @@ template <bool Maximize> struct ExchangeForest {
 };
 } // namespace cp::detail
 #endif
-#include <climits>
 namespace cp {
 // Insertion-only minimum spanning forest. Original ids include rejected edges.
 struct IncrementalMST {

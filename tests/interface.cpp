@@ -3,7 +3,17 @@
 #include "snippets/dynamic/link_cut.hpp"
 #include "snippets/flow/maxflow.hpp"
 #include "snippets/flow/mincostflow_nonegativeloop.hpp"
+#include "snippets/flow/submodular_optimization_via_graph_cut.hpp"
+#include "snippets/matching/edge_coloring.hpp"
+#include "snippets/optimization/euler_count.hpp"
+#include "snippets/paths/difference_constraints.hpp"
+#include "snippets/paths/k_shortest_path.hpp"
+#include "snippets/paths/k_shortest_walk.hpp"
+#include "snippets/structure/dominator.hpp"
+#include "snippets/structure/euler_path.hpp"
+#include "snippets/structure/eulerian_trail.hpp"
 #include "snippets/structure/strongly_connected_components.hpp"
+#include "snippets/tree/auxiliary_tree.hpp"
 #include "snippets/tree/centroid_decomposition.hpp"
 #include "snippets/tree/hld.hpp"
 #include "snippets/tree/lazy_hld.hpp"
@@ -48,6 +58,29 @@ static_assert(requires(Dinic<> d, CostFlow<> f) {
     { f.arc(0, 1, 4, 5) } -> std::same_as<int>;
     { d.flow(0, 1) } -> std::same_as<long long>;
     { f.flow(0, 1, 3) } -> std::same_as<std::pair<long long, long long>>;
+});
+template <class T>
+concept ReplaysArcs = requires(const Graph &g) { g.directed<T>(); };
+template <class T>
+concept ReplaysEdges = requires(const Graph &g) { g.undirected<T>(); };
+template <class T>
+concept ArcsOnly = ReplaysArcs<T> && !ReplaysEdges<T>;
+static_assert(ArcsOnly<KShortestWalk> && ArcsOnly<Dominator> && ArcsOnly<DifferenceConstraints>);
+static_assert(ArcsOnly<EulerCount<>> && ArcsOnly<EulerPath<true>> && ArcsOnly<EulerianTrail<true>>);
+static_assert(ReplaysEdges<EulerPath<>> && !ReplaysArcs<EulerPath<>>);
+static_assert(ReplaysEdges<KShortestPath> && ReplaysArcs<KShortestPath>);
+static_assert(requires(AuxiliaryTree &t, const std::vector<std::vector<int>> &a) {
+    t.reset(a, 0);
+    t.clear();
+});
+static_assert(requires(BipartiteEdgeColoring &g) {
+    { g.add(0, 1) } -> std::same_as<int>;
+    { g.colors() } -> std::same_as<std::vector<int>>;
+});
+static_assert(requires(GraphCut<> &g) {
+    g.penalize_different(0, 1, 2);
+    g.penalize_same(0, 1, 2);
+    g.reset();
 });
 void check_directed() {
     std::mt19937 rng(21003000);

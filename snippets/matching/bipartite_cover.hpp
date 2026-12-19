@@ -65,13 +65,10 @@ inline int hopcroft_karp(const std::vector<std::vector<int>> &g, std::vector<int
 }
 } // namespace cp::detail
 #endif
-#include <algorithm>
 #include <cassert>
 #include <cstddef>
 #include <iterator>
 #include <queue>
-#include <utility>
-#include <vector>
 namespace cp {
 struct BipartiteFlow {
     std::size_t n, m;
