@@ -101,12 +101,12 @@ function problem(k) {
 const groups = [
   ["基础与构造", [0, 1, 2, 3, 4, 5, 12, 13]],
   ["前缀、匹配与周期", [6, 7, 15, 48, 16, 52, 20, 30, 36, 39]],
-  ["哈希与位运算", [8, 26, 27, 35]],
-  ["字典树与 AC 自动机", [9, 49, 18, 24, 28, 34, 38, 50, 53]],
+  ["哈希与位运算", [8, 26, 56, 27, 35]],
+  ["字典树与 AC 自动机", [9, 49, 18, 24, 55, 28, 34, 38, 50, 53]],
   ["序列与编辑距离", [10, 11, 43]],
   ["回文与划分", [14, 19, 23, 33]],
   ["后缀数组与后缀树", [21, 54, 31, 37, 41, 45]],
-  ["后缀自动机", [22, 47, 25, 29, 32, 40, 51]],
+  ["后缀自动机", [22, 47, 25, 29, 32, 57, 40, 51]],
   ["组合与压缩", [17, 44, 46, 42]],
 ];
 const favorites = new Set(
@@ -242,7 +242,7 @@ $("#rating").onchange = (e) => {
 const cache = {};
 function source(file) {
   if (!cache[file])
-    cache[file] = fetch("snippets/" + file + ".hpp?v=8")
+    cache[file] = fetch("snippets/" + file + ".hpp?v=9")
       .then((r) => {
         if (!r.ok) throw Error();
         return r.text();
@@ -357,7 +357,7 @@ function detail(t, mode) {
  <div class="tags"><span class="rating tier${t.tier}">${tiers[t.tier]}</span><span>基础算法 · ${t.time}</span>${file ? `<button data-tab="source">${file}.hpp ↗</button>` : ""}</div>
  <div class="options"><button class="pill" data-done="${id}">${done.has(title) ? "✓ 已掌握" : "标记为已掌握"}</button><button class="pill" data-jump="method">DP 推导 ↓</button><button class="pill" data-jump="api">接口速查 ↓</button>${file ? '<button class="pill" data-tab="demo">代码示例 ↓</button>' : ""}${ref ? `<a href="https://oi-wiki.org/string/${ref}/" target="_blank" rel="noopener">OI Wiki ↗</a>` : ""}</div>
  <p class="callout">${esc(t.summary)}</p>${page === "dp" ? dp + intro : intro + dp}
- ${apiGuide(file)}<h3>相关练习与拓展</h3>${t.problems.map(problem).join("")}</article>${side}`;
+ ${apiGuide(file)}${file === "range_successor" ? '<div class="options"><button class="primary" data-solution="cf1037h">复制 CF 1037H 完整程序</button><a class="pill" href="https://github.com/darrenhp/cp_string/blob/main/verify/cf1037h.cpp" target="_blank" rel="noopener">查看输入输出代码 ↗</a></div>' : ""}<h3>相关练习与拓展</h3>${t.problems.map(problem).join("")}</article>${side}`;
   for (const [key, name] of [
     ["source", file],
     ["dep", extra],
@@ -498,14 +498,17 @@ document.addEventListener("click", async (e) => {
     if (d.done) b.textContent = set.has(key) ? "✓ 已掌握" : "标记为已掌握";
     else if (dialog.open || current) b.parentElement.outerHTML = problem(key);
   }
-  if (d.copy || d.run) {
+  if (d.copy || d.run || d.solution) {
     let code = "";
     try {
-      code = d.run
-        ? await program(topics[d.run], source, d.usage === "1")
-        : await source(d.copy);
+      if (d.solution) {
+        const response = await fetch("verify/" + d.solution + ".cpp?v=9");
+        if (!response.ok) throw Error("读取评测程序失败");
+        code = await standaloneSolution(await response.text(), source);
+      } else if (d.run) code = await program(topics[d.run], source, d.usage === "1");
+      else code = await source(d.copy);
       await navigator.clipboard.writeText(code);
-      $("#notice").textContent = d.run
+      $("#notice").textContent = d.solution ? "已复制完整程序（含输入输出）" : d.run
         ? "已复制可运行示例"
         : "已复制 " + d.copy + ".hpp";
     } catch {

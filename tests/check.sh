@@ -10,6 +10,10 @@ for source in tests/*.cpp; do
   "${CXX:-g++}" -std=c++17 -O2 -Isnippets "$source" -o "$tmp/test"
   "$tmp/test"
 done
+node tests/examples.js --cf1037h > "$tmp/security.cpp"
+"${CXX:-g++}" -std=c++17 -O2 "$tmp/security.cpp" -o "$tmp/security"
+printf 'baa\n5\n1 2 ba\n2 3 a\n1 2 b\n2 3 aa\n1 3 b\n' | "$tmp/security" > "$tmp/result"
+printf '%s\n' -1 aa ba -1 ba | cmp - "$tmp/result"
 node tests/examples.js > "$tmp/examples.cpp"
 "${CXX:-g++}" -std=c++17 -Isnippets "$tmp/examples.cpp" -o "$tmp/examples"
 "$tmp/examples"

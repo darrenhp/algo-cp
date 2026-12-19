@@ -158,4 +158,22 @@ auto res = cp::runs(s, a, b);
 assert(res.size() == 1 && res[0][2] == 2);`,
   de_bruijn: `auto seq = cp::de_bruijn(2, 3);
 assert(seq.size() == 8);`,
+  sparse_ac: `cp::SparseAC<long long> ac;
+int v = ac.insert(std::vector<long long>{-1, 10000000000LL});
+ac.build();
+auto f = ac.counts(std::vector<long long>{-1, 10000000000LL, -1});
+assert(f[v] == 1);`,
+  persistent_string: `// 用加法维护字符 a 的数量
+cp::PersistentString t(0, [](char c) { return int(c == 'a'); });
+int v = t.build("aba");
+int w = t.replace(v, 1, 2, "aa");
+int u = t.erase(w, 1, 3);
+assert(t.str(v) == "aba" && t.str(u) == "aa");
+assert(t.prod(w, 0, 4) == 4);`,
+  range_successor: `samlib::suffix_automaton<> sam;
+auto ids = sam.insert("banana");
+cp::RangeSuccessor idx(sam, ids, samlib::endpos_tree(6));
+assert(idx.next(0, 6, "ana") == "anan");
+assert(idx.next(0, 3, "ba") == "ban");
+assert(idx.next(0, 6, "z").empty());`,
 };

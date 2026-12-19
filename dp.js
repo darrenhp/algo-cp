@@ -56,6 +56,9 @@ SAM 与 AC 的乘积图|AC 的字符转移有环，为什么这里可以不加�
 线段树维护自动机 DP|如何把原本每次 O(n) 的逐位递推改成可合并的区间信息？|M[i,j] 表示从状态 i 读完整段到 j 的最大命中数。叶子对每个允许字符 c 令 j=go[i][c]，写入 [j 为接受态]，无边设为 −∞。|C[i,j]=maxₖ(A[i,k]+B[k,j])，A 是左段，B 是右段|先建叶子，再从下往上合并。修改只需重算祖先，答案为根矩阵第 0 行最大值。排除不可达项再相加。交换左右会改变字符串。|模式 aa，文本 a?a 最多命中 2 次，中间改成 b 后为 0。只保存每段独立最优值无法处理越过区间边界的命中。
 数位 DP 与禁串|如何处理前导零、上界和整数 0？|f[v,t,s] 是当前位数下的方案数，t 表示与上界前缀相等，s 表示出现过非零位。初始 f[root,1,0]=1。|枚举 d≤(t ? R[i] : 9)，令 t′=t 且 d=R[i]，s′=s 或 d≠0。若 s′，沿 d 转移并跳过 bad；否则留在根。|从最高位到最低位滚动。最终将 s=1 的计数求和，若单个 0 合法再加 1。σ=10，空间 O(V)。|R=12，禁词 0，合法正数是 1 到 9、11、12，共 11 个。若把 1 写成 01 再送入自动机，就会误删它。
 SA-IS 诱导排序|建好 SA 后，如何在线性时间内求每个长度的不同子串数？|令 f[L] 为长度恰好为 L 的不同子串数。按后缀排名扫描，第 i 个后缀只新增长度从 height[i]+1 到 n−sa[i] 的前缀。差分数组 d 初始为 0。|对每个排名 i，令 d[height[i]+1] 加 1，d[n−sa[i]+1] 减 1。再从 f[0]=0 出发，累加 f[L]=f[L−1]+d[L]。|相同前缀在 SA 中连续，所以只需与上一行比较就能排除所有已出现的前缀。先标记每个贡献区间，再按长度递增做前缀和。建表后时间、额外空间均为 O(n)。|banana 的长度 1 到 6 分别有 3、3、3、3、2、1 种不同子串，总和为 15。f[0] 是差分累加的起点，未计入空串。
+大字符集 AC 自动机|扫描整数流，每个位置结束的所有模式权重之和是多少？|w[v] 先累加所有终点为 v 的模式权重。构建转移后令 f[root]=w[root]。|f[v]=w[v]+f[fail[v]]。读入符号 x 后令 v=step(v,x)，累加 f[v]。|沿 BFS 序 fold_down 一次，随后每个符号查询一次持久化转移表。计入空模式时在扫描前还需累加一次根权重。若要分别统计每个模式的次数，改成记录访问次数并 fold_up。|模式 [7] 权重 2，模式 [−5,7] 权重 3。扫描 [−5,7,7] 时逐位贡献为 0、5、2，合计 7。未知符号会打断当前匹配。
+可持久化字符串|每次编辑括号序列后，如何查询任意历史版一个区间的最长合法括号子序列？|每段记录已匹配对数 p、未匹配左括号 o、未匹配右括号 c。空段全零，单字符只给对应的未匹配数加一。|拼接 A 和 B 时，k=min(A.o,B.c)。新状态为 (A.p+B.p+k,A.o+B.o−k,A.c+B.c−k)。反向摘要按 B 的反向再接 A 的反向合并。|从下向上维护两份摘要，区间查询按逻辑顺序合并，答案为 2p。翻转不交换括号类型，不能直接把 o 和 c 对调。每次 prod 期望 O(log n)，不会创建新树节点。|版本一是 ()()，翻转中间两个字符得到 (())。两者全段答案都是 4，但前两个字符的答案从 2 变为 0。旧版本仍能继续分支编辑。
+区间字典序后继|如何判定某个 SAM 路径在指定区间内出现？|令 E[v] 为状态 v 的结束下标集合。对每个前缀终点 ids[i] 放入单点 i，克隆节点不额外放点。|按 len 降序把 E[v] 持久化合并到 E[link[v]]。长度 d 的路径落到 u 时，查询 E[u] 与 [L+d−1,R) 的交集是否非空。|每条链接合并时保留子树根。查候选串时使用实际路径长度 d，同一状态可对应不同长度。只需对变大后的完整候选做区间检查。固定小字母表下预处理 O(n log n)，查询最坏 O((m+1)σ log n)。|文本 baa，区间 [0,2) 中 b 的后继为 ba，因为可以多接 a。查询 ba 时不能使用第三个字符，返回空。区间 [1,3) 中 a 的后继为 aa。
 `
     .trim()
     .split("\n")
@@ -68,6 +71,35 @@ SA-IS 诱导排序|建好 SA 后，如何在线性时间内求每个长度的不
 
 // 对应专题的调用示例，由 tests/check.sh 与页面共用。
 const dpExamples = {
+  "大字符集 AC 自动机": `cp::SparseAC<int> ac;
+int a = ac.insert(std::vector<int>{7});
+int b = ac.insert(std::vector<int>{-5, 7});
+ac.build();
+std::vector<long long> f(ac.size());
+f[a] += 2; f[b] += 3;
+ac.fold_down(f, std::plus<long long>());
+long long ans = f[0];
+ac.scan(std::vector<int>{-5, 7, 7}, [&](int v) { ans += f[v]; });
+assert(ans == 7);`,
+  "可持久化字符串": `auto leaf = [](char c) { return cp::Brackets::scan(std::string_view(&c, 1)); };
+cp::PersistentString tree(cp::Brackets{}, leaf);
+int a = tree.build("()()");
+int b = tree.reverse(a, 1, 3);
+int c = tree.insert(a, 2, "()");
+assert(tree.str(b) == "(())" && tree.str(c) == "()()()");
+assert(tree.prod(a, 0, 2).pairs == 1);
+assert(tree.prod(b, 0, 2).pairs == 0);
+assert(tree.prod(c, 0, 6).pairs * 2 == 6);`,
+  "区间字典序后继": `std::string s = "baa";
+samlib::suffix_automaton<> sam(s.size());
+auto ids = sam.insert(s);
+cp::RangeSuccessor idx(sam, ids, samlib::endpos_tree(s.size()));
+int a = sam.go(0, 'a');
+assert(idx.count(a, 1, 0, 2) == 1);
+assert(idx.count(a, 1, 0, 3) == 2);
+assert(idx.next(0, 2, "b") == "ba");
+assert(idx.next(0, 2, "ba").empty());
+assert(idx.next(1, 3, "a") == "aa");`,
   "SA-IS 诱导排序": `auto a = cp::SuffixArray::sais("banana");
 std::vector<int> d(a.n + 2), f(a.n + 1);
 for (int i = 0; i < a.n; ++i) {
@@ -761,6 +793,9 @@ const dpTypes = [
   "矩阵合并",
   "数位 DP",
   "差分递推",
+  "失配树继承",
+  "区间合并",
+  "结束位置合并",
 ];
 
 // 这里列页面任务的时间界，和索引本身的建表、单次查询分开。
@@ -820,4 +855,7 @@ const dpCosts = [
   "单改 O(m³ log n)",
   "O(LVσ)",
   "SA-IS 建表 O(n+σ)，差分统计 O(n)",
+  "建表后 O(V + n log(σ+2))",
+  "查询期望 O(log n)",
+  "O(n log n) 建表，O((m+1)σ log n) 查询",
 ];

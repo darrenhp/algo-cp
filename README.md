@@ -19,7 +19,7 @@ assert(a.sa == b.sa && b.lcp(1, 3) == 3);
 
 ## [DP 专题](https://darrenhp.github.io/cp_string/#dp)
 
-每篇给出一个建模任务、初始状态、转移、依赖顺序与边界样例。55 篇文章都提供对应任务的 DP 示例。代码区可切换到基础用法和各个头文件，DP 时间界与基础算法的复杂度分开标注。「复制可运行示例」将依赖和 main 合成一个文件，断言通过时没有输出。
+每篇给出一个建模任务、初始状态、转移、依赖顺序与边界样例。58 篇文章都提供对应任务的 DP 示例。代码区可切换到基础用法和各个头文件，DP 时间界与基础算法的复杂度分开标注。「复制可运行示例」将依赖和 main 合成一个文件，断言通过时没有输出。
 
 | 结构 | 接口 | 遍历方向 |
 | --- | --- | --- |
@@ -30,6 +30,18 @@ assert(a.sa == b.sa && b.lcp(1, 3) == 3);
 | [KMP](https://darrenhp.github.io/cp_string/#dp/16) | `max_matches`、`layers` | 保留接受态的出边，允许重叠 |
 | [子序列自动机](https://darrenhp.github.io/cp_string/#dp/10) | `distinct_count`、`dag_dp` | 每个字符只选最早的可用位置 |
 | [回文划分](https://darrenhp.github.io/cp_string/#dp/33) | `partition_dp`、`min_parts`、`count_parts` | 任意段代价用 Manacher，加一段的统一转移用 Eertree |
+
+## 持久化与综合题
+
+| 专题 | 直接入口 | 适用条件 |
+|---|---|---|
+| [大字符集 AC](https://darrenhp.github.io/cp_string/#dp/55) | `cp::SparseAC<long long>` | 整数或可排序词元，静态字典，未知符号回根 |
+| [可持久化字符串](https://darrenhp.github.io/cp_string/#dp/56) | `cp::PersistentString tree(id, lift, join)` | 可从任意版本增删、替换和翻转，区间摘要合并须满足结合律 |
+| [区间字典序后继](https://darrenhp.github.io/cp_string/#dp/57) | `cp::RangeSuccessor idx(sam, ids, samlib::endpos_tree(n))` | 单个静态小写文本，配合 sam.hpp 使用 |
+
+[CF 1037H](https://codeforces.com/problemset/problem/1037/H) 的[完整输入输出代码](verify/cf1037h.cpp)可在文章末尾复制为单文件，也可执行 `node tests/examples.js --cf1037h > /tmp/security.cpp`。本地验证包含题面示例及随机区间暴力对拍，未提交在线评测。
+
+[分支版本测试](tests/versions.cpp) 检查 5,000 次随机编辑后的历史文本与括号 DP、500 组整数模式集合和 20,000 次区间后继查询。Library Checker 的 aho_corasick 数据会分别验证稠密和稀疏两个实现。
 
 ## 从 2100 到 3000
 
@@ -64,7 +76,7 @@ CXX=g++ sh tests/check.sh --standalone
 
 ### 模板设计与验证范围
 
-[接口速查数据](guide.js) 覆盖 30 个头文件。每个专题的「接口速查」介绍常用入口、扩展方式和边界条件。模板按需组合，独立使用无需安装整个库。带依赖的示例由 [programs.js](programs.js) 拼接。
+[接口速查数据](guide.js) 覆盖 33 个头文件。每个专题的「接口速查」介绍常用入口、扩展方式和边界条件。模板按需组合，独立使用无需安装整个库。带依赖的示例由 [programs.js](programs.js) 拼接。
 
 | 需求 | 直接调用 | 自定义状态或转移 |
 |---|---|---|

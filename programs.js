@@ -1,5 +1,7 @@
 // 网站复制与本地独立编译测试共用此依赖表和拼接逻辑。
 const extraHeaders = {
+  range_successor: "sam",
+  persistent_string: "brackets",
   sam_lct_hook: "sam",
   runs: "suffix_array",
   suffix_tree: "suffix_array",
@@ -36,4 +38,15 @@ function program(t, load, usage = false) {
       "",
     ].join("\n"),
   );
+}
+
+// 展开评测程序引用的本库头文件，保留标准库 include 和完整输入输出。
+async function standaloneSolution(driver, load) {
+  const include = /^#include "([a-z_0-9]+)\.hpp"$/gm;
+  const headers = new Map();
+  for (const [, name] of driver.matchAll(include)) {
+    if (!headers.has(name))
+      headers.set(name, (await load(name)).replace(/^#pragma once\s*/m, ""));
+  }
+  return driver.replace(include, (_, name) => headers.get(name));
 }

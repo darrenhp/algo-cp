@@ -568,6 +568,11 @@ private:
   }
 };
 
+// endpos 计数的常用配置。合并后共享子树，禁止在共享根上原地 set 或 add。
+inline int count_sum(int x, int y) { return x + y; }
+inline int count_zero() { return 0; }
+using endpos_tree = merge_segtree<int, count_sum, count_zero>;
+
 // 静态字典序索引。引用的 SAM 必须保持存活且不再修改。
 // 默认按不同子串计数；传入所有前缀编号时按出现次数计数。
 template <class SAM> struct substring_order {

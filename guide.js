@@ -120,4 +120,16 @@ const coreGuide = {
     ["同前缀能匹配多长？", "z_function(s) 接受支持 size 和下标的序列，字面量可先转成 string_view。非空序列 z[0]=n。i>0 且 i+z[i]=n 时，n−i 是真 border 长度。"],
     ["用模式前缀切分文本", "prefix_splits(text,p,mod) 用字节范围外的哨兵连接模式和文本。若当前位置最长能取 k 个字符，所有长度 1 到 k 都能取。差分一次加到整个后继区间，总耗时 O(n+m)。"],
   ],
+  sparse_ac: [
+    ["SparseAC<Symbol> 支持哪些字符？", "按默认小于关系比较的符号均可，例如 long long 编号和字符串词元。insert 返回终点，重复插入返回同一编号。build 后可用 scan、step、counts 和双向传播，clear 后重新建字典。"],
+    ["和稠密 AC 如何取舍？", "模式中只有 σ 种不同符号时，按实际出现情况分配 O(V log(σ+2)) 空间。每次 step 需 O(log(σ+2))，符号比较本身另计。child 的键是内部编号，不能当作原符号或字典序排名。"],
+  ],
+  persistent_string: [
+    ["用自己的 DP 替换括号状态", "构造 PersistentString tree(id, lift, join)。id 是空段，lift(c) 返回单字符摘要，join 左右合并且满足结合律，默认用加法。摘要很大时，需将复杂度乘上复制和合并开销。"],
+    ["版本编号怎样保存？", "build、insert、erase、replace、reverse 均返回根编号，必须保存返回值。0 表示空版本，负值也是合法版本。prod(root,l,r) 查询半开区间，str(root) 在线性时间导出。reserve 按节点数预留，nodes 返回实际分配量。"],
+  ],
+  range_successor: [
+    ["先插入再冻结", "只向 SAM 插入一次完整文本，保存前缀编号 ids，再传入空的 samlib::endpos_tree(n)。索引引用原 SAM，使用期间不要销毁或修改它。位置树的合并版本共享节点，不能再做原地单点修改。"],
+    ["查询接口", "next(L,R,x) 返回严格后继，空串表示无解。count(v,d,L,R) 要求 link[v] 的最大长度小于 d 且 d 不超过 len[v]。下标均从零开始，R 不包含在区间内。完整评测程序见仓库 verify/cf1037h.cpp。"],
+  ],
 };

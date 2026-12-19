@@ -20,9 +20,10 @@ const {
   dpCosts,
   saisSteps,
   program,
+  standaloneSolution,
 } = Function(
   files.map((f) => readFileSync(f, "utf8")).join("\n") +
-    "\nreturn {examples,coreGuide,topics,problems,lessons,dpExamples,dpTypes,dpCosts,saisSteps,program}",
+    "\nreturn {examples,coreGuide,topics,problems,lessons,dpExamples,dpTypes,dpCosts,saisSteps,program,standaloneSolution}",
 )();
 for (const word of ["banana", "mississippi"]) {
   const frames = [];
@@ -58,7 +59,10 @@ for (const t of topics) {
   assert(examples[t.file] && dpExamples[t.title] && dpTypes[t.id], t.title);
   for (const id of t.problems) assert(problems[id], id);
 }
-if (process.argv[2]) {
+if (process.argv[2] === "--cf1037h") {
+  standaloneSolution(readFileSync("verify/cf1037h.cpp", "utf8"),
+    name => readFileSync("snippets/" + name + ".hpp", "utf8")).then(code => process.stdout.write(code));
+} else if (process.argv[2]) {
   const load = (file) => readFileSync("snippets/" + file + ".hpp", "utf8");
   Promise.all(
     topics
