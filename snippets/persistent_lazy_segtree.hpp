@@ -41,8 +41,9 @@ class PersistentLazySegTree<A> {
         return versions() - 1;
     }
     S value(int p, I l, I r) const {
-        if constexpr (requires { A::initial(l, r); })
+        if constexpr (requires { A::initial(l, r); }) {
             if (!p) return A::initial(l, r);
+        }
         return pool[p].value;
     }
     int join(int a, int b, I l, I m, I r) {
@@ -59,8 +60,9 @@ class PersistentLazySegTree<A> {
         return {right ? u.right : u.left, A::composition(v.after, u.tag)};
     }
     int materialize(View v, I l, I r) {
-        if constexpr (requires { v.after == A::id(); })
+        if constexpr (requires { v.after == A::id(); }) {
             if (v.after == A::id()) return v.p;
+        }
         auto u = pool[v.p];
         u.value = A::mapping(v.after, value(v.p, l, r));
         u.tag = A::composition(v.after, u.tag);
@@ -104,11 +106,12 @@ class PersistentLazySegTree<A> {
     int node_count() const { return int(pool.size()) - 1; }
     int fork(int v) { return version(roots.at(v)); }
     int apply(int v, I l, I r, F f) {
-        if constexpr (requires { f == A::id(); })
+        if constexpr (requires { f == A::id(); }) {
             if (f == A::id()) {
                 check(l, r);
                 return fork(v);
             }
+        }
         return edit(v, {roots.at(v), f}, l, r);
     }
     int copy_range(int dst, int src, I l, I r) {

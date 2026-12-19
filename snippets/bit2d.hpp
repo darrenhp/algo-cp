@@ -54,9 +54,9 @@ template <typename T> class Fenwick2DRangeSum {
         }
         for (int i = 0; i < R; ++i) {
             int p = i | (i + 1);
-            if (p < R)
-                for (int j = 0; j < C; ++j)
-                    tree[p][j] += tree[i][j];
+            if (p >= R) continue;
+            for (int j = 0; j < C; ++j)
+                tree[p][j] += tree[i][j];
         }
     }
     void add_rect(int r1, int c1, int r2, int c2, T delta) {

@@ -285,10 +285,11 @@ CXX=clang++ python3 tools/build.py --test
 CXX=g++ python3 tools/build.py --test
 ```
 
-[格式化工具](tools/format_cpp.py) 同时处理头文件、题解、测试和网页里的 C++ 示例。循环体另起一行，多步修改按执行顺序分行。保留简短的边界判断与单行返回。以下命令只检查差异，去掉 `--check` 后才写入文件。
+[格式化工具](tools/format_cpp.py) 同时处理头文件、题解、测试和网页里的 C++ 示例。循环体另起一行，多步修改按执行顺序分行。保留简短的边界判断与单行返回。第一条命令去掉 `--check` 后会写入文件。第二条检查嵌套控制流的花括号和独立的逗号表达式，保留 for 循环更新部分的多变量递增。
 
 ```sh
 uv run --with clang-format==23.1.8 python tools/format_cpp.py --check
+uv run --with tree-sitter==0.27.0 --with tree-sitter-cpp==0.23.4 python tools/check_control_flow.py
 ```
 
 [多轮对拍](tools/stress.py) 只编译一次选定的测试，再按种子区间运行。省略测试名会运行全部套件。失败时用输出的种子重放同一组测试输入。未显式传入种子的随机容器仍可能生成不同的内部树形。

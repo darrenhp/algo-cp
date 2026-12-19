@@ -81,8 +81,7 @@ template <class T, class Compare, bool Persistent> class OrderedTree {
         // 递归可能扩容，返回前只保存编号。
         int old = left ? pool[p].l : pool[p].r;
         int q = change(old, x, delta);
-        if constexpr (Persistent)
-            if (q == old) return p;
+        if (Persistent && q == old) return p;
         p = writable(p);
         int &link = left ? pool[p].l : pool[p].r;
         link = q;
