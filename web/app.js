@@ -1,7 +1,7 @@
 const $ = (q) => document.querySelector(q);
 const main = $("main"),
   modal = $("dialog");
-const entries = (basic + "\n" + advanced)
+const entries = (basic + "\n" + advanced + "\n" + training)
   .split("\n")
   .map((line, id) => {
     const [key, name, time, hint, idea, pit, src = "", task = ""] =
@@ -25,6 +25,40 @@ const templates = entries.filter(
   (e, i) => e.local && entries.findIndex((a) => a.src === e.src) === i,
 );
 const tasks = entries.filter((e) => e.task);
+const rated = tasks
+  .filter((e) => ratings[e.task])
+  .sort((a, b) => ratings[a.task].score - ratings[b.task].score);
+const scoreBands = [
+  "≤1200",
+  "1201–1599",
+  "1600–1899",
+  "1900–2199",
+  "2200–2499",
+  "2500–2799",
+  "≥2800",
+];
+const scoreBand = (e) =>
+  [1201, 1600, 1900, 2200, 2500, 2800, Infinity].findIndex(
+    (x) => ratings[e.task].score < x,
+  );
+const solved = new Set(JSON.parse(localStorage.getItem("cpdp-solved") || "[]"));
+let actual = true,
+  blind = true;
+function practiceRow(e, i) {
+  const cf = ratings[e.task];
+  const caption = label(e.task) + (cf ? " · " + cf.title : "");
+  return `<div class="row practice-row"><span class="num">${String(i + 1).padStart(2, "0")}</span>
+ <div><strong>${link(problem(e.task), caption)}</strong>
+ ${blind ? "" : "<p>" + e.name + "</p>"}</div>
+ ${actual ? '<span class="badge b' + scoreBand(e) + '">CF ' + cf.score + "</span>" : badge(e)}
+ <button data-id="${e.id}">提示</button><button class="${solved.has(e.task) ? "primary" : ""}" data-solve="${e.task}">${solved.has(e.task) ? "✓ 已做" : "未做"}</button></div>`;
+}
+function practiceOptions() {
+  return `<div class="flex practice-options"><button data-type="rated" class="${actual ? "primary" : ""}">CF 题目评分 · ${rated.length}</button>
+ <button data-type="all" class="${actual ? "" : "primary"}">全平台 · ${tasks.length}</button>
+ <label><input type="checkbox" id="blind" ${blind ? "checked" : ""}> 隐藏算法提示</label></div>
+ <p class="muted">${actual ? "评分来自 " + link("https://codeforces.com/api/problemset.problems", "Codeforces API") + "，采集于 " + ratingDate + "。" : "分档按专题的建议学习顺序排列。"} 点击题名打开原题，做题进度保存在本机。</p>`;
+}
 function problem(t) {
   if (t.startsWith("CF:"))
     return (
@@ -125,7 +159,7 @@ function library() {
       ? hero(
           "PRACTICE",
           "训练题单",
-          "先独立推导状态，再打开专题核对转移和边界。",
+          "先独立推导状态，再打开提示核对转移和边界。",
         )
       : hero(
           "COMPETITIVE PROGRAMMING",
@@ -139,8 +173,18 @@ function library() {
             tasks.length +
             "</b>道训练题</span></div>",
         )) +
-    '<div class="layout"><aside></aside><section><div class="tools"><input aria-label="搜索" type="search" placeholder="搜索算法、题号或关键词…" /><select aria-label="筛选"><option value="">全部内容</option><option value="new">未掌握</option><option value="done">已掌握</option><option value="local">独立模板</option><option value="task">附训练题</option></select></div><div class="chips"></div><div id="results"></div></section></div>';
-  const input = $("input"),
+    (practice ? practiceOptions() : "") +
+    '<div class="layout"><aside></aside><section><div class="tools"><input aria-label="搜索" type="search" placeholder="搜索算法、题号或关键词…" /><select aria-label="筛选">' +
+    (practice
+      ? '<option value="">全部题目</option><option value="new">未做</option><option value="done">已做</option>'
+      : '<option value="">全部内容</option><option value="new">未掌握</option><option value="done">已掌握</option><option value="local">独立模板</option><option value="task">附训练题</option>') +
+    '</select></div><div class="chips"></div><div id="results"></div></section></div>';
+  if (practice)
+    $("#blind").onchange = () => {
+      blind = $("#blind").checked;
+      results();
+    };
+  const input = $(".tools input"),
     select = $("select");
   input.value = query;
   select.value = mode;
@@ -155,7 +199,13 @@ function library() {
   results();
 }
 function results() {
-  const pool = page === "practice" ? tasks : entries;
+  const practice = page === "practice",
+    byScore = practice && actual;
+  const pool = practice ? (actual ? rated : tasks) : entries;
+  const finished = (e) => (practice ? solved.has(e.task) : done.has(e.name));
+  const hidden = practice && blind;
+  $("aside").hidden = hidden;
+  $(".layout").classList.toggle("blind", hidden);
   $("aside").innerHTML =
     "<strong>专题分类</strong>" +
     ["全部专题", ...groups]
@@ -172,30 +222,37 @@ function results() {
           "</small></button>",
       )
       .join("");
-  $(".chips").innerHTML = ["全部难度", ...bands]
-    .map(
-      (b, i) =>
-        '<button data-band="' +
-        (i - 1) +
-        '" class="' +
-        (band === i - 1 ? "active" : "") +
-        '">' +
-        b +
-        "</button>",
+  $(".chips").innerHTML = ["全部难度", ...(byScore ? scoreBands : bands)]
+    .map((b, i) =>
+      byScore && i && !rated.some((e) => scoreBand(e) === i - 1)
+        ? ""
+        : '<button data-band="' +
+          (i - 1) +
+          '" class="' +
+          (band === i - 1 ? "active" : "") +
+          '">' +
+          b +
+          "</button>",
     )
     .join("");
   const list = pool.filter(
     (e) =>
-      (band < 0 || e.b === band) &&
-      (group < 0 || e.g === group) &&
+      (band < 0 || (byScore ? scoreBand(e) : e.b) === band) &&
+      (hidden || group < 0 || e.g === group) &&
       (!mode ||
         {
-          new: !done.has(e.name),
-          done: done.has(e.name),
+          new: !finished(e),
+          done: finished(e),
           local: e.local,
           task: e.task,
         }[mode]) &&
-      [e.name, e.hint, e.idea, e.src, e.task, e.pit, groups[e.g]]
+      [
+        e.task,
+        label(e.task),
+        ratings[e.task]?.title,
+        ratings[e.task]?.score,
+        ...(hidden ? [] : [e.name, e.hint, e.idea, e.src, e.pit, groups[e.g]]),
+      ]
         .join(" ")
         .toLowerCase()
         .replace(/[ :]/g, "")
@@ -203,31 +260,33 @@ function results() {
   );
   $("#results").innerHTML =
     '<div class="title"><h2>' +
-    (groups[group] || "全部专题") +
+    ((!hidden && groups[group]) || (practice ? "训练题目" : "全部专题")) +
     " <small>· " +
     list.length +
-    "</small></h2><small>已掌握 " +
-    done.size +
+    "</small></h2><small>" +
+    (practice ? "已做 " : "已掌握 ") +
+    pool.filter(finished).length +
     " / " +
-    entries.length +
+    pool.length +
     '</small></div><div class="list">' +
     (list
-      .map(
-        (e, i) =>
-          '<button class="row" data-id="' +
-          e.id +
-          '"><span class="num">' +
-          String(i + 1).padStart(2, "0") +
-          "</span><div><strong>" +
-          (done.has(e.name) ? "✓ " : "") +
-          e.name +
-          "</strong><p>" +
-          (page === "practice" ? label(e.task) : e.hint) +
-          '</p></div><span class="cost">' +
-          complexity(e) +
-          "</span>" +
-          badge(e) +
-          '<span class="arr">›</span></button>',
+      .map((e, i) =>
+        practice
+          ? practiceRow(e, i)
+          : '<button class="row" data-id="' +
+            e.id +
+            '"><span class="num">' +
+            String(i + 1).padStart(2, "0") +
+            "</span><div><strong>" +
+            (done.has(e.name) ? "✓ " : "") +
+            e.name +
+            "</strong><p>" +
+            e.hint +
+            '</p></div><span class="cost">' +
+            complexity(e) +
+            "</span>" +
+            badge(e) +
+            '<span class="arr">›</span></button>',
       )
       .join("") ||
       '<div class="panel">没有匹配的条目。<button data-reset>清空筛选</button></div>') +
@@ -241,7 +300,7 @@ const label = (t) =>
         .replace("cs:", "CSES ")
         .replace(":", " ");
 const complexity = (e) =>
-  /依|一次/.test(e.time) ? e.time : "O(" + e.time.trim() + ")";
+  /依|一次|最小割/.test(e.time) ? e.time : "O(" + e.time.trim() + ")";
 async function detail(e) {
   const a = $("article");
   a.innerHTML =
@@ -259,7 +318,13 @@ async function detail(e) {
     '</p><div class="warn"><b>边界与反例　</b>' +
     e.pit +
     '</div><div class="flex">' +
-    (e.task ? link(problem(e.task), label(e.task)) : "") +
+    (e.task
+      ? link(
+          problem(e.task),
+          label(e.task) +
+            (ratings[e.task] ? " · CF " + ratings[e.task].score : ""),
+        )
+      : "") +
     (e.src && !e.local
       ? link(
           source(e.src),
@@ -269,6 +334,19 @@ async function detail(e) {
     '<button id="mark">' +
     (done.has(e.name) ? "✓ 已掌握" : "标为已掌握") +
     "</button></div>";
+  if (walkthrough[e.task]) {
+    a.insertAdjacentHTML(
+      "beforeend",
+      walkthrough[e.task]
+        .map(([title, body]) => "<h3>" + title + "</h3><p>" + body + "</p>")
+        .join(""),
+    );
+  }
+  if (e.src === "aliens")
+    a.insertAdjacentHTML(
+      "beforeend",
+      '<div class="flex"><a href="#wqs">打开 WQS 罚金实验 →</a></div>',
+    );
   $("#mark").onclick = () => {
     if (done.has(e.name)) done.delete(e.name);
     else done.add(e.name);
@@ -383,6 +461,7 @@ function lab() {
       "分段 DP 实验",
       "把正整数序列切成 k 个非空连续段，最小化各段和的平方之和。",
     ) +
+    labNav(false) +
     '<div class="panel"><b>f[t,i] = min { f[t−1,j] + (S[i]−S[j])² }，t−1 ≤ j < i</b><p>S 为前缀和。绿色表示最左最优切点，橙色表示当前查看的候选。每一行固定前缀长度 i，每一列对应切点 j。</p><div class="tools flex"><input aria-label="正整数序列" value="3 1 4 1 5 9 2 6"><label>段数 <select aria-label="段数">' +
     [2, 3, 4, 5, 6].map((i) => "<option>" + i + "</option>").join("") +
     '</select></label></div><div id="matrix"></div><h3>为什么最优切点不回退？</h3><p>对 a < b ≤ i < h，令 w(a,i)=(S[i]−S[a])²。交叉差 w(a,h)+w(b,i)−w(a,i)−w(b,h)=2(S[b]−S[a])(S[h]−S[i]) ≥ 0。上一层的值按列相加，在作差时抵消。较晚切点一旦严格胜出，就不会输回去。</p></div>';
@@ -483,7 +562,7 @@ function reset() {
 }
 function render() {
   const [route, id] = location.hash.slice(1).split("/");
-  const next = ["practice", "road", "code", "lab"].includes(route)
+  const next = ["practice", "road", "code", "lab", "wqs"].includes(route)
     ? route
     : "library";
   if (page !== next) {
@@ -491,8 +570,13 @@ function render() {
     page = next;
     document
       .querySelectorAll("nav a")
-      .forEach((a) => a.classList.toggle("active", a.hash === "#" + page));
-    ({ practice: library, library, code, lab, road })[page]();
+      .forEach((a) =>
+        a.classList.toggle(
+          "active",
+          a.hash === "#" + (page === "wqs" ? "lab" : page),
+        ),
+      );
+    ({ practice: library, library, code, lab, road, wqs: penaltyLab })[page]();
     scrollTo(0, 0);
   }
   const e = entries.find((x) => x.id === Number(id));
@@ -503,6 +587,19 @@ main.onclick = (ev) => {
   const b = ev.target.closest("button");
   if (!b) return;
   const d = b.dataset;
+  if ("type" in d) {
+    actual = d.type === "rated";
+    reset();
+    library();
+    return;
+  }
+  if ("solve" in d) {
+    if (solved.has(d.solve)) solved.delete(d.solve);
+    else solved.add(d.solve);
+    localStorage.setItem("cpdp-solved", JSON.stringify([...solved]));
+    results();
+    return;
+  }
   if ("id" in d) {
     location.hash = page + "/" + d.id;
     return;

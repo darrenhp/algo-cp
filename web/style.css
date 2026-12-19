@@ -474,3 +474,78 @@ td.cur {
     padding: 5px 7px;
   }
 }
+.layout.blind {
+  display: block;
+}
+aside[hidden] {
+  display: none;
+}
+.practice-options {
+  margin: 0 0 8px;
+}
+.practice-options + p {
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+.practice-options label {
+  cursor: pointer;
+  margin-left: auto;
+}
+#blind {
+  accent-color: var(--teal);
+}
+.practice-row {
+  gap: 10px;
+}
+.practice-row div {
+  overflow-wrap: anywhere;
+}
+.practice-row button {
+  font-size: 13px;
+  padding: 6px 12px;
+}
+.practice-row .primary:hover {
+  color: white;
+}
+@media (max-width: 600px) {
+  .practice-row div {
+    flex-basis: 100%;
+  }
+  .practice-options label {
+    margin-left: 0;
+  }
+  .practice-options {
+    gap: 6px;
+  }
+  .practice-options button {
+    font-size: 13px;
+    padding: 8px;
+  }
+}
+.lab-tab {
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.lab-tab.primary:hover {
+  color: white;
+}
+#penalty {
+  flex: 1;
+  min-width: 90px;
+  accent-color: var(--teal);
+  padding: 0;
+}
+#scores button {
+  background: transparent;
+  color: inherit;
+  border: none;
+  padding: 4px 9px;
+  text-decoration: underline;
+}
+#scores th {
+  white-space: nowrap;
+}
+#gap {
+  font-variant-numeric: tabular-nums;
+}
