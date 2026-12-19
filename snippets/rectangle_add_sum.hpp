@@ -1,6 +1,8 @@
 #pragma once
+#include "compress.hpp"
+#include "fenwick.hpp"
+#include "rectangle_moment.hpp"
 #include <algorithm>
-#include <array>
 #include <cassert>
 #include <vector>
 
@@ -20,12 +22,7 @@ template <class T = long long> class RectangleAddSum {
     std::vector<I> ys;
     int q = 0;
     void corners(I l, I r, I d, I u, T w, int id) {
-        assert(l <= r && d <= u);
-        if (l == r || d == u) return;
-        events.push_back({l, d, w, id});
-        events.push_back({l, u, -w, id});
-        events.push_back({r, d, -w, id});
-        events.push_back({r, u, w, id});
+        rectangle_corners(l, r, d, u, w, [&](I x, I y, T v) { events.push_back({x, y, v, id}); });
     }
 
   public:
@@ -39,29 +36,18 @@ template <class T = long long> class RectangleAddSum {
         return q++;
     }
     std::vector<T> solve() {
-        std::sort(ys.begin(), ys.end());
-        ys.erase(std::unique(ys.begin(), ys.end()), ys.end());
+        Compress<I> coords(ys);
         std::sort(events.begin(), events.end(),
                   [](const Event &a, const Event &b) { return a.x < b.x; });
-        std::vector<std::array<T, 4>> bit(ys.size() + 1);
+        using M = RectangleMoment<T>;
+        Fenwick<M> bit(coords.size());
         std::vector<T> ans(q);
         for (auto [x, y, w, id] : events) {
-            int i = std::lower_bound(ys.begin(), ys.end(), y) - ys.begin();
-            if (id < 0) {
-                for (++i; i < int(bit.size()); i += i & -i) {
-                    auto &[a, b, c, d] = bit[i];
-                    a += w;
-                    b += w * x;
-                    c += w * y;
-                    d += w * x * y;
-                }
-            } else {
-                // 对 (x0,y0) 的差分贡献为 w*(x-x0)*(y-y0)，同 x 的贡献为零。
-                for (; i; i -= i & -i) {
-                    auto [a, b, c, d] = bit[i];
-                    ans[id] += w * ((a * x - b) * y - c * x + d);
-                }
-            }
+            int i = coords.lower(y);
+            if (id < 0) bit.add(i, M::point(x, y, w));
+            // 同 x 的贡献为零，无需为同坐标事件规定先后次序。
+            else
+                ans[id] += w * bit.sum(i).eval(x, y);
         }
         return ans;
     }

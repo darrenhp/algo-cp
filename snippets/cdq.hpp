@@ -1,4 +1,6 @@
 #pragma once
+#include "compress.hpp"
+#include "fenwick.hpp"
 #include <algorithm>
 #include <array>
 #include <cassert>
@@ -12,29 +14,23 @@ namespace cp {
 // auto v=cp::dominance({{1,1,1},{2,1,2},{1,1,1}});
 // assert((v==std::vector<int>{1,2,1}));
 inline std::vector<int> dominance(const std::vector<std::array<int, 3>> &a) {
-    auto xs = a;
-    std::sort(xs.begin(), xs.end());
-    xs.erase(std::unique(xs.begin(), xs.end()), xs.end());
+    Compress<std::array<int, 3>> xs(a);
     int n = xs.size();
-    std::vector<int> z, ids, bit(n + 1), ans(n, -1);
-    for (auto &p : xs) z.push_back(p[2]);
-    std::sort(z.begin(), z.end());
+    std::vector<int> z, ids, ans(n, -1);
+    for (const auto &p : xs.vals) z.push_back(p[2]);
+    Compress<int> heights(std::move(z));
+    Fenwick<int> bit(heights.size());
     struct Point {
         int y, z, id, w;
     };
     std::vector<Point> v;
-    for (auto [x, y, h] : xs)
-        v.push_back(
-            {y, int(std::lower_bound(z.begin(), z.end(), h) - z.begin()) + 1, int(v.size()), 0});
+    for (auto [x, y, h] : xs.vals) v.push_back({y, heights.lower(h), int(v.size()), 0});
     for (auto &p : a) {
-        int i = std::lower_bound(xs.begin(), xs.end(), p) - xs.begin();
+        int i = xs.lower(p);
         ids.push_back(i);
         ++v[i].w;
         ++ans[i];
     }
-    auto add = [&](int i, int w) {
-        for (; i <= n; i += i & -i) bit[i] += w;
-    };
     auto solve = [&](auto &&self, int l, int r) -> void {
         if (r - l < 2) return;
         int m = (l + r) / 2;
@@ -43,13 +39,13 @@ inline std::vector<int> dominance(const std::vector<std::array<int, 3>> &a) {
         int i = l;
         for (int j = m; j < r; ++j) {
             while (i < m && v[i].y <= v[j].y) {
-                add(v[i].z, v[i].w);
+                bit.add(v[i].z, v[i].w);
                 ++i;
             }
-            for (int k = v[j].z; k; k -= k & -k) ans[v[j].id] += bit[k];
+            ans[v[j].id] += bit.sum(v[j].z + 1);
         }
         // 撤回本层添加，避免污染相邻子问题
-        for (int j = l; j < i; ++j) add(v[j].z, -v[j].w);
+        for (int j = l; j < i; ++j) bit.add(v[j].z, -v[j].w);
         std::inplace_merge(v.begin() + l, v.begin() + m, v.begin() + r,
                            [](auto a, auto b) { return a.y < b.y; });
     };

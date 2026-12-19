@@ -201,5 +201,24 @@
       "monoid"
     ],
     "body": "int main() {\n    cp::PersistentDynamicSegTree<cp::SumMonoid<int>> t(-100,100);\n    int a=t.set(0,-5,3), b=t.set(0,8,7);\n    int c=t.copy_range(a,b,0,10);\n    assert(t.prod(c,-5,9)==10 && t.get(a,8)==0);\n}\n"
+  },
+  {
+    "title": "稀疏矩形加与矩形和 · 按时间交错",
+    "headers": [
+      "range_tree",
+      "rectangle_moment"
+    ],
+    "body": "int main() {\n    using M=cp::RectangleMoment<>;\n    cp::RangeTree<M> t;\n    cp::rectangle_corners(1,4,2,6,1,[&](int x,int y,int){ t.add_point(x,y); });\n    t.build();\n    auto sum=[&](int l,int r,int d,int u){\n        long long ans=0;\n        cp::rectangle_corners(l,r,d,u,1,[&](int x,int y,int sign){\n            ans+=sign*t.prefix(x,y).eval(x,y);\n        });\n        return ans;\n    };\n    assert(sum(0,3,0,4)==0);\n    cp::rectangle_corners(1,4,2,6,3,[&](int x,int y,int w){\n        t.add(x,y,M::point(x,y,w));\n    });\n    assert(sum(0,3,0,4)==12);\n}\n"
+  },
+  {
+    "title": "区间加与 GCD · 直接操作差分",
+    "headers": [
+      "segtree",
+      "monoid"
+    ],
+    "topics": [
+      "range_add_gcd"
+    ],
+    "body": "int main() {\n    using M=cp::ProductMonoid<cp::SumMonoid<int>,cp::GcdMonoid<int>>;\n    // 原数组 [6,9,15] 的差分为 [6,3,6]，第二项存绝对值。\n    cp::SegTree<M> t({{6,6},{3,3},{6,6}});\n    auto change=[&](int i,int d){\n        int v=t.get(i).first+d;\n        t.set(i,{v,std::gcd(v,0)});\n    };\n    // 给 [0,2) 加 3，只修改左右两个边界的差分。\n    change(0,3);\n    change(2,-3);\n    auto gcd=[&](int l,int r){\n        return l==r ? 0 : std::gcd(t.prod(0,l+1).first,t.prod(l+1,r).second);\n    };\n    assert(gcd(0,3)==3 && gcd(1,2)==12);\n}\n"
   }
 ]

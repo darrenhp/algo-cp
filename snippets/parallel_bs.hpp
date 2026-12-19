@@ -1,4 +1,6 @@
 #pragma once
+#include "fenwick.hpp"
+#include "parallel_first_true.hpp"
 #include <algorithm>
 #include <cassert>
 #include <numeric>
@@ -7,10 +9,9 @@
 // CUT begin
 namespace cp {
 
-// 整体二分求排名 · O((n+q) log² n) · hitonanode/cplib-cpp/data_structure/range_kth_smallest_offline.hpp
-// k 从 0 开始，区间 [l,r)。solve 返回原数组下标，需再取值。
-// std::vector<int> a{4,1,2};
-// cp::range_kth_smallest s(a);
+// 整体二分求排名 · O((n+q) log² n) ·
+// hitonanode/cplib-cpp/data_structure/range_kth_smallest_offline.hpp k 从 0 开始，区间 [l,r)。solve
+// 返回原数组下标，需再取值。 std::vector<int> a{4,1,2}; cp::range_kth_smallest s(a);
 // s.add_query(0,3,1);
 // assert(a[s.solve()[0]]==2);
 // 0-indexed KthOfflineBIT (binary indexed tree / Fenwick tree) (i : [0, len))
@@ -20,12 +21,12 @@ template <class T> struct KthOfflineBIT {
     KthOfflineBIT(int len = 0) : n(len), data(len) {}
     void reset() { std::fill(data.begin(), data.end(), T(0)); }
     void add(int pos, T v) { // a[pos] += v
-        pos++;
-        while (pos > 0 and pos <= n) data[pos - 1] += v, pos += pos & -pos;
+        assert(0 <= pos && pos < n);
+        detail::fenwick_up(pos, n, [&](int i) { data[i] += v; });
     }
     T sum(int k) const { // a[0] + ... + a[k - 1]
         T res = 0;
-        while (k > 0) res += data[k - 1], k -= k & -k;
+        detail::fenwick_down(k, [&](int i) { res += data[i]; });
         return res;
     }
 
@@ -49,7 +50,7 @@ struct range_kth_smallest {
     int N;
     std::vector<int> idx;
     std::vector<int> QL, QR, QK;
-    template <typename T> range_kth_smallest(const std::vector<T> A) : N(A.size()) {
+    template <typename T> range_kth_smallest(const std::vector<T> &A) : N(A.size()) {
         idx.resize(N);
         std::iota(idx.begin(), idx.end(), 0);
         std::sort(idx.begin(), idx.end(), [&](int l, int r) { return A[l] < A[r]; });
@@ -58,35 +59,19 @@ struct range_kth_smallest {
     // Add a query to find (k + 1)-th smallest value in [l, r)
     void add_query(int l, int r, int k) {
         assert(l >= 0 and l <= r and r <= N);
-        assert(r - l > k);
+        assert(0 <= k && k < r - l);
         QL.push_back(l), QR.push_back(r), QK.push_back(k);
     }
 
     // Solve all queries: ret[q] = (position of the K[q]-th smallest element in [L[q], R[q]))
     std::vector<int> _ret_arg;
     std::vector<int> solve() {
-        const int Q = QL.size();
-        std::vector<int> lo(Q, 0), hi(Q, N);
-        std::vector<std::vector<int>> vs(N);
-        while (true) {
-            bool stop = true;
-            for (int q = 0; q < Q; q++) {
-                if (lo[q] + 1 < hi[q]) {
-                    stop = false;
-                    vs[(lo[q] + hi[q]) / 2].emplace_back(q);
-                }
-            }
-            if (stop) break;
-            KthOfflineBIT<int> bit(N);
-            for (int t = 0; t < N; t++) {
-                for (auto q : vs[t])
-                    (bit.sum(QR[q]) - bit.sum(QL[q]) <= QK[q] ? lo[q] : hi[q]) = t;
-                bit.add(idx[t], 1);
-                vs[t].clear();
-            }
-        }
-        _ret_arg.resize(Q);
-        for (int i = 0; i < Q; i++) _ret_arg[i] = idx[lo[i]];
+        Fenwick<int> bit(N);
+        _ret_arg = parallel_first_true(
+            N, QL.size(), [&] { bit.reset(); }, [&](int i) { bit.add(idx[i], 1); },
+            [&](int q) { return bit.sum(QL[q], QR[q]) > QK[q]; });
+        // 首次超过 k 的前缀长度 t 对应第 t-1 个激活的原下标。
+        for (int &t : _ret_arg) t = idx[t - 1];
         return _ret_arg;
     }
 };

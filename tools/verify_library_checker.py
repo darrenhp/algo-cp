@@ -11,11 +11,10 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 
 
-PROBLEMS = {
-    item["problem"]: (name + ".cpp", item["officialCases"])
-    for name, item in json.loads((ROOT / "examples/cases.json").read_text()).items()
-    if "officialCases" in item
-}
+PROBLEMS = {}
+for name, item in json.loads((ROOT / "examples/cases.json").read_text()).items():
+    if "officialCases" in item:
+        PROBLEMS.setdefault(item["problem"], []).append((name + ".cpp", item["officialCases"]))
 
 
 def check_mode(src, actual, expected):
@@ -37,7 +36,11 @@ def check_mode(src, actual, expected):
 
 
 def verify(directory):
-    source, expected = PROBLEMS[directory.name]
+    for source, expected in PROBLEMS[directory.name]:
+        verify_source(directory, source, expected)
+
+
+def verify_source(directory, source, expected):
     hashes = json.loads((directory / "hash.json").read_text())
     inputs = sorted(name for name in hashes if name.endswith(".in"))
     if len(inputs) != expected:
@@ -58,7 +61,7 @@ def verify(directory):
             got, answer = result.stdout.split(), ref.read_bytes().split()
             ok = check_mode(src, got, answer) if directory.name == "static_range_mode_query" else got == answer
             if not ok:
-                raise AssertionError(f"Wrong answer: {name}")
+                raise AssertionError(f"Wrong answer: {source} {name}")
     print(f"{source}: {len(inputs)} Library Checker cases passed", flush=True)
 
 

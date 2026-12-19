@@ -1,4 +1,5 @@
 #pragma once
+#include <algorithm>
 #include <bit>
 #include <cassert>
 #include <vector>
@@ -13,20 +14,40 @@ namespace cp {
 // t.apply(1,4);
 // t.apply(1,2);
 // assert(t.prefix(3)==4 && t.max_right([](int x){return x<4;})==1);
+namespace detail {
+// 统一用 0-based 块编号，r 是前缀长度。
+template <class Visit> void fenwick_up(int i, int n, Visit visit) {
+    for (; i < n; i |= i + 1) visit(i);
+}
+template <class Visit> void fenwick_down(int r, Visit visit) {
+    for (; r; r &= r - 1) visit(r - 1);
+}
+} // namespace detail
+
 template <class T, auto op, auto e> class FenwickMonoid {
+  protected:
     int n;
     std::vector<T> bit;
 
   public:
     explicit FenwickMonoid(int n) : n(n), bit(n + 1, e()) {}
+    explicit FenwickMonoid(const std::vector<T> &a) : FenwickMonoid(int(a.size())) {
+        for (int i = 1; i <= n; ++i) {
+            bit[i] = op(bit[i], a[i - 1]);
+            int p = i + (i & -i);
+            if (p <= n) bit[p] = op(bit[p], bit[i]);
+        }
+    }
+    int size() const { return n; }
+    void reset() { std::fill(bit.begin(), bit.end(), e()); }
     void apply(int i, T v) {
         assert(0 <= i && i < n);
-        for (++i; i <= n; i += i & -i) bit[i] = op(bit[i], v);
+        detail::fenwick_up(i, n, [&](int j) { bit[j + 1] = op(bit[j + 1], v); });
     }
     T prefix(int r) const {
         assert(0 <= r && r <= n);
         T ans = e();
-        for (; r; r -= r & -r) ans = op(ans, bit[r]);
+        detail::fenwick_down(r, [&](int j) { ans = op(ans, bit[j + 1]); });
         return ans;
     }
     template <class Pred> int max_right(Pred f) const {

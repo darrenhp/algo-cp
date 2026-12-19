@@ -317,6 +317,7 @@ const choices = [
     "稠密网格用二维树状数组，更新位置已知可用树套树，未知时可动态开点。求面积并要维护覆盖长度。",
     "bit2d",
     "range_tree",
+    "rectangle_moment",
     "dynamic_segtree_2d",
     "rectangle_union",
   ],
@@ -493,7 +494,7 @@ const searchIndex = new Map(
       x.title,
       x.name,
       x.api.entry,
-      ...recipes.filter((v) => v.headers.includes(x.id)).map((v) => v.title),
+      ...recipes.filter((v) => recipeFor(v, x)).map((v) => v.title),
       ...(x.solutions || []).map((s) => s.problem),
     ];
     const fields = [
@@ -582,10 +583,27 @@ function solutionCode(x, i) {
   const sol = x.solutions[i];
   return bundle(sol.headers.map((id) => byId.get(id))) + "\n" + sol.body;
 }
+function recipeFor(r, x) {
+  return r.headers.includes(x.id) || r.topics?.includes(x.id);
+}
+function comparisons(x) {
+  return (x.solutions ?? [])
+    .map((sol) => {
+      const others = [...solutionsByHash.values()].filter(
+        (item) => item.sol.problem === sol.problem,
+      );
+      if (others.length < 2) return "";
+      const label = sol.title.startsWith("Library Checker · ")
+        ? sol.title.split(" · ")[1]
+        : sol.title.split(" · ")[0];
+      return `<p>同题对照 · ${esc(label)}　${others.map((item) => `<a href="#solution/${item.sol.id}">${esc(item.x.title)}</a>`).join("　")}</p>`;
+    })
+    .join("");
+}
 function recipePanel(x) {
   const links = recipes
     .map((r, i) =>
-      r.headers.includes(x.id)
+      recipeFor(r, x)
         ? `<details class="chooser"><summary>${r.title}</summary><div><p>${r.headers.map((id) => `<a href="#${id}">${fileName(byId.get(id))}</a>`).join(" + ")}</p><pre tabindex="0">${highlight(r.body)}</pre><div class="actions"><button data-recipe="${i}">复制可运行组合</button></div></div></details>`
         : "",
     )
@@ -1031,8 +1049,7 @@ function show(x) {
   <div class="actions">${mastery(x)}<button data-scroll="practice">相关练习 ↓</button><button data-scroll="snippet">代码示例 ↓</button><a href="https://oi-wiki.org/ds/" target="_blank" rel="noopener">OI Wiki ↗</a></div>
   <p class="note">${x.desc}</p>
   ${x.solutions ? `<div class="actions">${x.solutions.map((s, i) => `<button data-mode="solution-${i}" data-reveal>${s.title} ↗</button>`).join("")}</div>` : ""}
-  ${["partial_unionfind", "parallel_first_true"].includes(x.id) ? `<p>同题对照 · AGC002 D　<a href="#solution/partial_unionfind">逐问查询历史版本</a>　<a href="#solution/parallel_first_true">批量并行二分</a></p>` : ""}
-  ${["dynamic_kth", "dynamic_wavelet_matrix"].includes(x.id) ? `<p>同题对照 · P2617　<a href="#solution/dynamic_kth_p2617">离线整体二分</a>　<a href="#solution/dynamic_wavelet_matrix_p2617">在线小波矩阵</a></p>` : ""}
+  ${comparisons(x)}
   ${["line_container", "li_chao", "rollback_li_chao"].includes(x.id) ? `<p>直线维护对照　<a href="#solution/line_container">只插入整线</a>　<a href="#solution/rollback_li_chao">限制横坐标</a>　<a href="#solution/rollback_li_chao_cf678f">允许删除</a></p>` : ""}
   ${apiPanel(x)}
   <h2>思路与推导</h2><p>${esc(x.idea)}</p>

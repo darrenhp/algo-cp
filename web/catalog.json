@@ -9,7 +9,7 @@
     "origin": "CP DS",
     "desc": "单点加，区间求和，按累计频数找第 k 小。",
     "idea": "内部位置 i 覆盖以 i 结尾的 lowbit(i) 项。查询时清掉最低位，修改时跳向包含该点的父块。二分从高位到低位尝试跳过一整块，每次只读一个块和。",
-    "note": "下标和 k 从 0 开始，sum(l,r) 查 [l,r)。kth 要求频数非负，越界返回 n。",
+    "note": "下标和 k 从 0 开始，sum(l,r) 查 [l,r)。kth 要求频数非负，越界返回 n。 传入数组可在线性时间建树，reset() 用 O(n) 时间恢复为单位元。",
     "tip": "频数为 [0,2,0,1] 时，排名 0、1 都落在位置 1。只要有负频数，跳块判断就可能失效。",
     "example": "cp::Fenwick<long long> f(4);\nf.add(1,2);\nf.add(3,1);\nassert(f.sum(1,3)==2 && f.kth(2)==3 && f.kth(3)==4);",
     "problem": "point_add_range_sum,cf/1354/D",
@@ -18,7 +18,10 @@
       "calls": [
         "add",
         "sum",
-        "kth"
+        "kth",
+        "size",
+        "reset",
+        "max_right"
       ]
     }
   },
@@ -513,7 +516,7 @@
     "category": "offline",
     "origin": "hitonanode/cplib-cpp/data_structure/range_kth_smallest_offline.hpp",
     "desc": "一批第 k 小询问共享每轮扫描。",
-    "idea": "按值排序下标，每个询问维护答案排名上下界。把中点相同的询问放一起，扫描时用树状数组统计已激活位置数。",
+    "idea": "按值排序下标，依次激活到 Fenwick 中。对每个询问用 parallel_first_true 找区间计数首次大于 k 的前缀长度 t，答案下标就是 idx[t−1]。",
     "note": "k 从 0 开始，区间 [l,r)。solve 返回原数组下标，需再取值。",
     "tip": "每轮都要重置树状数组。重复值的下标可以不同，校验时应比较最终元素值。",
     "example": "std::vector<int> a{4,1,2};\ncp::range_kth_smallest s(a);\ns.add_query(0,3,1);\nassert(a[s.solve()[0]]==2);",
@@ -575,9 +578,9 @@
     "category": "plane",
     "origin": "darrenhp-ex/fenwick_trees/fenwick_2d_range_sum.hpp",
     "desc": "稠密网格矩形加、矩形求和。",
-    "idea": "二维差分把矩形更新化成四角事件。前缀贡献是横纵覆盖次数的乘积，展开成常数、行、列、行列积四项，各用一棵树维护。",
+    "idea": "二维差分把矩形更新化成四角事件。把权值、行权、列权和行列乘积放进同一个 RectangleMoment 节点。每次访问一个块就能取得全部系数，初始矩阵可按列、行两轮线性建树。",
     "note": "参数按 r1,c1,r2,c2 排列，行列均从 0 开始，范围 [r1,r2) × [c1,c2)。",
-    "tip": "四张表需要 O(nm) 空间，坐标乘积也可能溢出。若只更新少数固定点，考虑离散化树套树。",
+    "tip": "四项系数需要 O(nm) 空间，坐标乘积也可能溢出。若只更新少数固定点，考虑离散化树套树。",
     "example": "cp::Fenwick2DRangeSum<long long> t(3,4);\nt.add_rect(0,1,2,4,2);\nassert(t.sum(0,0,3,4)==12);",
     "problem": "luogu/P4514",
     "api": {
@@ -591,24 +594,25 @@
   {
     "id": "range_tree",
     "title": "树套树与矩形点权和",
-    "name": "Range Tree · BIT",
+    "name": "RangeTree · rangetree_bit · Sparse Fenwick 2D",
     "rating": 2500,
     "cost": "O(log² n)",
     "category": "plane",
     "origin": "hitonanode/cplib-cpp/segmenttree/rangetree_bit.hpp",
     "desc": "预知可能修改的位置，在线加权与矩形求和。",
-    "idea": "外层按横坐标拆区间，每个节点仅存覆盖点的纵坐标，并在内部维护树状数组。一个点只在对数个节点出现。",
-    "note": "先 add_point 登记所有更新坐标，再 build。sum(xl,xr,yl,yr) 两维均为左闭右开。",
-    "tip": "不必登记询问边界。若没有在线依赖，按横坐标扫描加一维树状数组可节约空间。",
-    "example": "cp::rangetree_bit<int,+[](int&a,int b){a+=b;},+[](int&a,int b){a-=b;},+[](){return 0;},int> t;\nt.add_point(1,2);\nt.build();\nt.add(1,2,7);\nassert(t.sum(0,2,0,3)==7);",
+    "idea": "外层按不同的 x 坐标建树状数组。将登记点按 y 排序后，沿每个 x 的更新路径依次分发 y，内层有序表可直接去重。每个点进入 O(log n) 个块。",
+    "note": "可传坐标列表构造，或用 add_point 登记再 build。重新 build 会清空权值并保留登记点。prefix(x,y) 只统计横纵坐标分别严格小于 x、y 的点。sum(xl,xr,yl,yr) 使用半开区间。",
+    "tip": "只需预知修改位置，查询边界可以任意取。默认坐标类型为 int，大坐标可写 RangeTree<long long,long long>。自定义加减回调仍可使用 rangetree_bit。",
+    "example": "cp::RangeTree<long long> t({{1,2},{-1,2}});\nt.add(1,2,7); t.add(-1,2,3);\nassert(t.sum(0,2,0,3)==7 && t.prefix(2,3)==10);",
     "problem": "point_add_rectangle_sum",
     "api": {
-      "entry": "cp::rangetree_bit",
+      "entry": "cp::RangeTree",
       "calls": [
         "add_point",
         "build",
         "add",
-        "sum"
+        "sum",
+        "prefix"
       ]
     }
   },
@@ -1214,7 +1218,7 @@
     "origin": "CP DS",
     "desc": "对单个元素合并贡献，支持前缀聚合和前缀二分。",
     "idea": "每个块存其中所有贡献的聚合。修改把贡献合并到包含该位置的块。只需前缀时不必求逆，因此可以维护最大值或按位或。",
-    "note": "op 须结合且可交换，e 为单位元。apply 是合并，prefix(r) 查 [0,r)。max_right 要求谓词先真后假。 也可使用 cp::MonoidBIT<M>（仅可交换），规则见「幺半群与函数复合」。",
+    "note": "op 须结合且可交换，e 为单位元。apply 是合并，prefix(r) 查 [0,r)。max_right 要求谓词先真后假。 也可使用 cp::MonoidBIT<M>（仅可交换），规则见「幺半群与函数复合」。 传入数组可在线性时间建树，reset() 用 O(n) 时间恢复为单位元。",
     "tip": "求严格上升子序列时，当前值排名为 i 就查 prefix(i) 加一。相等的值不会互相转移。",
     "example": "cp::FenwickMonoid<int,[](int a,int b){return (a>b?a:b);},[](){return 0;}> t(5);\nt.apply(1,4);\nt.apply(1,2);\nassert(t.prefix(3)==4 && t.max_right([](int x){return x<4;})==1);",
     "problem": "luogu/P1020,at/dp/dp_q",
@@ -1223,7 +1227,9 @@
       "calls": [
         "apply",
         "prefix",
-        "max_right"
+        "max_right",
+        "size",
+        "reset"
       ]
     }
   },
@@ -1486,7 +1492,7 @@
     "origin": "CP DS",
     "desc": "整段平移后，动态维护任意区间的最大公约数。",
     "idea": "令 d[i]=a[i]−a[i−1]，并令 d[0]=a[0]。反复使用 gcd(x,y)=gcd(x,y−x)，可把 [l,r) 的答案改写成首项 a[l] 与 d[l+1..r) 的 GCD。差分树同时存和与 GCD，前缀和给出首项。 用 ProductMonoid 将 SumMonoid 与 GcdMonoid 配对，交给同一棵 SegTree。",
-    "note": "区间加只改变 d[l] 与存在时的 d[r]。空区间与全零区间的 GCD 为 0。差分、求和及绝对值均须在 long long 范围内。",
+    "note": "区间加只改变 d[l] 与存在时的 d[r]。空区间与全零区间的 GCD 为 0。差分、求和及绝对值均须在 long long 范围内。 get(i) 返回原数组的值。只想使用底层规则时，可在组合用法中查看直接操作差分的写法。",
     "tip": "不能给原数组的 GCD 直接加标记。[2,6] 与 [2,8] 原本的 GCD 都是 2，整体加 2 后分别为 4 和 2。内部差分却完全不变，因此只需更新边界。",
     "example": "cp::RangeAddGCD t({6,9,15});\nt.add(1,3,3);\nassert(t.gcd(0,3)==6);\nassert(t.get(1)==12);",
     "problem": "luogu/P10463,cf/1458/A",
@@ -2174,6 +2180,29 @@
         "less",
         "leq",
         "count"
+      ]
+    }
+  },
+  {
+    "id": "rectangle_moment",
+    "title": "矩形差分与四项系数",
+    "name": "RectangleMoment · rectangle_corners",
+    "rating": 2300,
+    "cost": "每个角点 O(1)",
+    "category": "plane",
+    "origin": "CP DS",
+    "desc": "把矩形加拆成四个点更新，按需组合稠密二维树状数组、稀疏树套树或离线扫描线。",
+    "idea": "一个差分点 (a,b,w) 对右上方前缀 (x,y) 贡献 w(x−a)(y−b)。展开后只需要 w、wa、wb、wab 四个和。point 构造单点系数，eval 代入前缀边界。",
+    "note": "rectangle_corners(xl,xr,yl,yr,w,emit) 回调四次，空矩形不会回调。先筛出 a<x 且 b<y 的点再 eval，坐标乘积必须能在系数类型中表示。",
+    "tip": "矩形修改的四个角点需登记，询问的角点无需登记。修改与询问可交替进行。离散化只能用于定位，代入公式时仍用原坐标。",
+    "example": "using M=cp::RectangleMoment<>;\nM s;\ncp::rectangle_corners(1,4,2,6,3,[&](int x,int y,long long w){\n    if(x<5 && y<7) s+=M::point(x,y,w);\n});\nassert(s.eval(5,7)==36);",
+    "problem": "static_rectangle_add_rectangle_sum,luogu/P4514",
+    "api": {
+      "entry": "cp::RectangleMoment",
+      "calls": [
+        "point",
+        "eval",
+        "rectangle_corners"
       ]
     }
   }

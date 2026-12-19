@@ -1,4 +1,6 @@
 #pragma once
+#include "compress.hpp"
+#include "fenwick.hpp"
 #include <algorithm>
 #include <cassert>
 #include <vector>
@@ -43,23 +45,12 @@ template <class T> class DynamicKth {
     }
     std::vector<T> solve() const {
         if (!queries) return {};
-        auto vals = keys;
-        std::sort(vals.begin(), vals.end());
-        vals.erase(std::unique(vals.begin(), vals.end()), vals.end());
+        Compress<T> vals(keys);
         auto a = events, tmp = a;
         for (auto &e : a)
-            if (e.delta)
-                e.id = std::lower_bound(vals.begin(), vals.end(), keys[e.id]) - vals.begin();
-        std::vector<T> ans(queries, vals.front());
-        std::vector<int> bit(current.size() + 1);
-        auto add = [&](int i, int v) {
-            for (++i; i < int(bit.size()); i += i & -i) bit[i] += v;
-        };
-        auto sum = [&](int i) {
-            int s = 0;
-            for (; i; i -= i & -i) s += bit[i];
-            return s;
-        };
+            if (e.delta) e.id = vals.lower(keys[e.id]);
+        std::vector<T> ans(queries, vals[0]);
+        Fenwick<int> bit(current.size());
         auto divide = [&](auto &&self, int l, int r, int lo, int hi) -> void {
             if (l == r) return;
             if (hi - lo == 1) {
@@ -73,9 +64,9 @@ template <class T> class DynamicKth {
                 bool left;
                 if (e.delta) {
                     left = e.id < mid;
-                    if (left) add(e.pos, e.delta);
+                    if (left) bit.add(e.pos, e.delta);
                 } else {
-                    int c = sum(e.r) - sum(e.l);
+                    int c = bit.sum(e.l, e.r);
                     left = e.k < c;
                     if (!left) e.k -= c;
                 }
@@ -85,7 +76,7 @@ template <class T> class DynamicKth {
                     tmp[--q] = e;
             }
             for (int i = l; i < p; i++)
-                if (tmp[i].delta) add(tmp[i].pos, -tmp[i].delta);
+                if (tmp[i].delta) bit.add(tmp[i].pos, -tmp[i].delta);
             // 两支都要保持事件的原始时间顺序
             std::reverse(tmp.begin() + p, tmp.begin() + r);
             std::copy(tmp.begin() + l, tmp.begin() + r, a.begin() + l);

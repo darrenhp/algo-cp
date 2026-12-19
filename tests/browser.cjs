@@ -344,6 +344,19 @@ const { chromium } = require("playwright"),
       (await page.locator("#snippet pre").innerText()).trim(),
       full.trim(),
     );
+    await page
+      .getByText("区间加与 GCD · 直接操作差分", { exact: true })
+      .click();
+    await page.locator(".paper [data-recipe]").click();
+    const direct = await page.evaluate(() => navigator.clipboard.readText());
+    assert(
+      direct.includes("cp::SegTree<M>") &&
+        !direct.includes("class RangeAddGCD"),
+    );
+    await page.evaluate(() => (location.hash = "range_tree"));
+    await page.locator('.paper a[href="#solution/dynamic_segtree_2d"]').click();
+    await page.waitForSelector("#snippet [data-solution]");
+    assert(await page.evaluate(() => current.id === "dynamic_segtree_2d"));
     assert.deepEqual(errors, []);
     console.log("UI passed");
   } finally {

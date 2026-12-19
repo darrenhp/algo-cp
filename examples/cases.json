@@ -664,5 +664,37 @@
       ]
     ],
     "officialCases": 25
+  },
+  "range_tree": {
+    "problem": "point_add_rectangle_sum",
+    "title": "Library Checker · Point Add Rectangle Sum",
+    "idea": "读入时仅预登记所有可能修改的坐标，建树后按输入顺序重放初始点和操作。同一坐标的权值累加，查询边界无需登记。",
+    "cases": [
+      [
+        "1 3\n1 2 3\n1 0 0 3 3\n0 1 2 4\n1 1 2 2 3\n",
+        "3\n7\n"
+      ],
+      [
+        "2 1\n0 1 5\n1 1 9\n1 0 0 1 2\n",
+        "5\n"
+      ]
+    ],
+    "officialCases": 18
+  },
+  "parallel_bs": {
+    "problem": "range_kth_smallest",
+    "title": "Library Checker · Range Kth Smallest",
+    "idea": "所有询问共用按值从小到大激活下标的过程。solve 返回下标，输出时取对应的原值。",
+    "cases": [
+      [
+        "4 3\n4 1 1 7\n0 4 0\n1 4 2\n0 3 2\n",
+        "1\n7\n4\n"
+      ],
+      [
+        "1 1\n5\n0 1 0\n",
+        "5\n"
+      ]
+    ],
+    "officialCases": 24
   }
 }
