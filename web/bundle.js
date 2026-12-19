@@ -45,6 +45,10 @@ function combineHeaders(sources, compact = true) {
   };
 }
 const api = {
+  rollback_knapsack: [
+    "RollbackKnapsack<T>(W[, neg_inf])",
+    "snapshot() 创建检查点。rollback(s) 恢复并消费该检查点及其后所有检查点。支持 once、bounded、unlimited、group 与只读下标。",
+  ],
   knapsack: [
     "Knapsack<T>(W[, neg_inf])",
     "至多或恰好容量，支持 once、unlimited、bounded、group 和 reachable。",
@@ -139,42 +143,89 @@ const presets = [
   ["预算分配", ["allocation", "threshold_allocation"]],
 ];
 function mountBuilder(el, entries) {
-  el.innerHTML = `<details class="panel builder"><summary>组合模板 · 自动去重</summary>
- <div class="flex">${presets.map(([title], i) => '<button data-preset="' + i + '">' + title + "</button>").join("")}<button data-preset="-1">清空</button></div>
- <div class="picks">${entries.map((e) => '<label><input type="checkbox" value="' + e.src + '">' + e.src + "</label>").join("")}</div>
- <div class="flex"><label><input id="compact" type="checkbox" checked> 精简注释</label><button class="primary" id="bundleCopy" disabled>复制组合代码</button><button id="bundleFile" disabled>下载 .hpp</button></div>
+  const { recipes, sharedNames, cpp20 } = shared;
+  const title = (name) => name.split("/").pop();
+  const pick = (name, label) =>
+    `<label title="${name}"><input type="checkbox" value="${name}">${label}${cpp20.has(name) ? "<small>C++20</small>" : ""}</label>`;
+  const groups = ["ds", "graph", "comb", "string", "game"]
+    .map((repo) => {
+      const list = sharedNames.filter((n) => n.startsWith(repo + "/"));
+      return `<details class="foreign"><summary>cp_${repo} · ${list.length}</summary><div class="picks">${list.map((n) => pick(n, title(n))).join("")}</div></details>`;
+    })
+    .join("");
+  el.innerHTML = `<details class="panel builder"><summary>组合模板 · ${entries.length} 份本地 + ${sharedNames.length} 份跨库</summary>
+ <h3>可运行示例</h3><div class="flex">${Object.entries(recipes)
+   .map(
+     ([id, r]) => '<button data-recipe="' + id + '">' + r.title + "</button>",
+   )
+   .join("")}</div>
+ <section id="recipeNote" hidden></section>
+ <div class="flex"><strong>本地预设</strong>${presets.map(([title], i) => '<button data-preset="' + i + '">' + title + "</button>").join("")}<button data-preset="-1">清空</button></div>
+ <div class="picks">${entries.map((e) => pick(e.src, e.src)).join("")}</div>
+ <h3>跨库模块</h3><p class="muted">按需从 GitHub Raw 加载固定版本，保留原命名空间、注释和许可。标有 C++20 的模块需要切换编译标准。</p>
+ <div class="foreign-list">${groups}</div>
+ <div id="selected" class="flex"></div>
+ <div class="flex"><label><input id="compact" type="checkbox" checked> 精简本地注释</label><button class="primary" id="bundleCopy" disabled>复制组合代码</button><button id="bundleFile" disabled>下载 .hpp</button><button id="retry" hidden>重试</button></div>
  <p id="summary" class="muted" aria-live="polite"></p><pre hidden id="combined"></pre></details>`;
-  const inputs = [...el.querySelectorAll(".picks input")];
-  const copy = el.querySelector("#bundleCopy"),
-    download = el.querySelector("#bundleFile"),
-    pre = el.querySelector("pre"),
-    info = el.querySelector("#summary");
-  let version = 0;
+  const $ = (selector) => el.querySelector(selector),
+    inputs = [...el.querySelectorAll(".picks input")];
+  const copy = $("#bundleCopy"),
+    download = $("#bundleFile"),
+    pre = $("#combined"),
+    info = $("#summary"),
+    retry = $("#retry"),
+    note = $("#recipeNote");
+  let version = 0,
+    example = null;
   async function update() {
     const id = ++version;
     const picked = inputs.filter((i) => i.checked).map((i) => i.value);
-    pre.hidden = copy.disabled = download.disabled = true;
-    copy.textContent = "复制组合代码";
+    pre.hidden = copy.disabled = download.disabled = retry.hidden = true;
+    copy.textContent = example ? "复制完整程序" : "复制组合代码";
+    download.textContent = example ? "下载 .cpp" : "下载 .hpp";
+    note.hidden = !example;
+    if (example) {
+      note.innerHTML =
+        "<b>" +
+        example.title +
+        "</b><p>" +
+        example.note +
+        "</p><pre></pre><p>预期输出 <code>" +
+        example.out +
+        "</code></p>";
+      note.querySelector("pre").textContent = example.main;
+    }
+    $("#selected").innerHTML = picked
+      .map((n) => '<button data-remove="' + n + '">' + n + " ×</button>")
+      .join("");
     info.textContent = picked.length
       ? "正在合并…"
-      : "选择预设或勾选头文件。合并结果可直接粘贴到提交代码的全局作用域。";
+      : "选择示例、预设或勾选头文件。";
     if (!picked.length) return;
     try {
-      const sources = await Promise.all(
-        picked.map(async (name) => {
+      const result = await shared.build(
+        picked,
+        $("#compact").checked,
+        async (name) => {
           const res = await fetch("snippets/" + name + ".hpp");
           if (!res.ok) throw Error(name + " 加载失败");
           return res.text();
-        }),
+        },
+        shared.online,
+        combineHeaders,
       );
       if (id !== version) return;
-      const { code, names } = combineHeaders(
-        sources,
-        el.querySelector("#compact").checked,
-      );
-      const extra = names.filter((x) => !picked.includes(x));
+      const extra = result.names.filter((n) => !picked.includes(n));
+      const code =
+        "// C++" +
+        result.standard +
+        "\n" +
+        result.code +
+        (example ? "\n" + example.main + "\n" : "");
       info.textContent =
-        "已选 " +
+        "C++" +
+        result.standard +
+        " · 已选 " +
         picked.length +
         " 份 · 合并后 " +
         (code.split("\n").length - 1) +
@@ -182,28 +233,68 @@ function mountBuilder(el, entries) {
         (extra.length ? " · 自动加入 " + extra.join("、") : "");
       pre.textContent = code;
       pre.hidden = copy.disabled = download.disabled = false;
-    } catch (error) {
-      if (id === version) info.textContent = error.message;
+    } catch (err) {
+      if (id === version) {
+        info.textContent = err.message;
+        retry.hidden = false;
+      }
     }
   }
-  el.onchange = update;
-  el.querySelectorAll("[data-preset]").forEach(
-    (btn) =>
-      (btn.onclick = () => {
-        const names = presets[+btn.dataset.preset]?.[1] || [];
-        inputs.forEach((i) => (i.checked = names.includes(i.value)));
-        update();
-      }),
-  );
+  function choose(names, recipe = null) {
+    example = recipe;
+    inputs.forEach((i) => (i.checked = names.includes(i.value)));
+    update();
+  }
+  function custom() {
+    example = null;
+    if (location.hash.startsWith("#code?"))
+      history.replaceState(null, "", "#code");
+  }
+  el.onchange = (e) => {
+    if (e.target.id !== "compact") custom();
+    update();
+  };
+  el.onclick = (e) => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    const { recipe, preset, remove } = btn.dataset;
+    if (recipe) {
+      const hash = "#code?recipe=" + recipe;
+      if (location.hash === hash)
+        choose(recipes[recipe].names, recipes[recipe]);
+      else location.hash = hash;
+    }
+    if (preset !== undefined) {
+      custom();
+      choose(presets[+preset]?.[1] || []);
+    }
+    if (remove) {
+      custom();
+      inputs.find((i) => i.value === remove).checked = false;
+      update();
+    }
+  };
+  retry.onclick = update;
   copy.onclick = () => copySource(copy, pre);
   download.onclick = () => {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(
-      new Blob(["#pragma once\n" + pre.textContent], { type: "text/plain" }),
+      new Blob([(example ? "" : "#pragma once\n") + pre.textContent], {
+        type: "text/plain",
+      }),
     );
-    a.download = "cp_dp.hpp";
+    a.download = example ? "example.cpp" : "cp_dp.hpp";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  el.openSelection = (params) => {
+    const key = params.get("recipe"),
+      name = params.get("module");
+    if (Object.hasOwn(recipes, key)) choose(recipes[key].names, recipes[key]);
+    else if (sharedNames.includes(name)) choose([name]);
+    else return;
+    $(".builder").open = true;
+    $(".builder").scrollIntoView({ block: "start" });
   };
   update();
 }

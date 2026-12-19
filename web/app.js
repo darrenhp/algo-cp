@@ -334,6 +334,25 @@ async function detail(e) {
     '<button id="mark">' +
     (done.has(e.name) ? "✓ 已掌握" : "标为已掌握") +
     "</button></div>";
+  if (shared.sharedNames.includes(e.src)) {
+    a.insertAdjacentHTML(
+      "beforeend",
+      '<div class="flex"><a href="#code?module=' +
+        encodeURIComponent(e.src) +
+        '">在组合器中打开此模板 →</a></div>',
+    );
+  }
+  for (const [key, r] of Object.entries(shared.recipes)) {
+    if (r.names.includes(e.src))
+      a.insertAdjacentHTML(
+        "beforeend",
+        '<a href="#code?recipe=' +
+          key +
+          '">运行示例源码 · ' +
+          r.title +
+          " →</a> ",
+      );
+  }
   if (walkthrough[e.task]) {
     a.insertAdjacentHTML(
       "beforeend",
@@ -384,16 +403,16 @@ async function detail(e) {
 function code() {
   main.innerHTML =
     hero(
-      "C++17 • HEADER ONLY",
+      "C++17 / 20 • HEADER ONLY",
       "独立模板库",
-      "每份头文件可单独使用。点击查看接口、示例和源码。",
+      "可单独复制，也可组合五个专题库，下载完整示例程序。",
     ) +
-    '<div class="flex"><a class="primary" style="padding:9px 16px;border-radius:8px" download href="cp-dp-snippets.zip">下载全部模板 ↓</a>' +
+    '<div class="flex"><a class="primary" style="padding:9px 16px;border-radius:8px" download href="cp-dp-snippets.zip">下载本地模板 ZIP ↓</a>' +
     link(
       "https://github.com/darrenhp/cp_dp/tree/main/snippets",
       "snippets 目录",
     ) +
-    '</div><div id="builder"></div><div class="tools"><input id="api-search" type="search" placeholder="查找 API、文件名或算法…" aria-label="查找模板"></div><div class="grid" id="apis">' +
+    '</div><div id="builder"></div><div class="tools"><input id="api-search" type="search" placeholder="查找本地或跨库算法、文件名、API…" aria-label="查找模板"></div><div class="flex shared-hits" id="library-hits" hidden></div><div class="grid" id="apis">' +
     templates
       .map(
         (e) =>
@@ -421,6 +440,27 @@ function code() {
   );
   $("#api-search").oninput = (ev) => {
     const q = ev.target.value.toLowerCase().trim();
+    const hits = $("#library-hits");
+    const related = q
+      ? shared.sharedNames.filter((n) => {
+          const title = entries
+            .filter((e) => e.src === n)
+            .map((e) => e.name)
+            .join(" ");
+          return ("cp_" + n + " " + title).toLowerCase().includes(q);
+        })
+      : [];
+    hits.hidden = !related.length;
+    hits.innerHTML = related
+      .map(
+        (n) =>
+          '<a href="#code?module=' +
+          encodeURIComponent(n) +
+          '">cp_' +
+          n +
+          " →</a>",
+      )
+      .join("");
     cards.forEach(
       (card, i) =>
         (card.hidden = ![
@@ -575,7 +615,8 @@ function reset() {
   mode = query = "";
 }
 function render() {
-  const [route, id] = location.hash.slice(1).split("/");
+  const [path, queryString] = location.hash.slice(1).split("?");
+  const [route, id] = path.split("/");
   const next = ["practice", "road", "code", "lab", "wqs"].includes(route)
     ? route
     : "library";
@@ -593,6 +634,8 @@ function render() {
     ({ practice: library, library, code, lab, road, wqs: penaltyLab })[page]();
     scrollTo(0, 0);
   }
+  if (page === "code" && !id && queryString)
+    $("#builder").openSelection(new URLSearchParams(queryString));
   const e = entries.find((x) => x.id === Number(id));
   if (e) detail(e);
   else modal.close();
@@ -644,7 +687,8 @@ modal.onclick = (e) => {
   if (e.target === modal) modal.close();
 };
 modal.onclose = () => {
-  if (location.hash.includes("/")) history.replaceState(null, "", "#" + page);
+  if (/^#\w+\/\d+$/.test(location.hash))
+    history.replaceState(null, "", "#" + page);
 };
 window.onhashchange = render;
 render();

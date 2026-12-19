@@ -1,0 +1,57 @@
+// Explicit integration suite. Reads pinned files from sibling Git repos or GitHub.
+const { execFileSync } = require("node:child_process");
+const fs = require("node:fs");
+const path = require("node:path");
+const os = require("node:os");
+const assert = require("node:assert/strict");
+const { sharedNames, recipes, cpp20 } = require("../../web/shared.js");
+const { api } = require("../../web/bundle.js");
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), "dp-shared-"));
+const cxx = process.env.CXX || "c++";
+const pack = (...args) =>
+  execFileSync(
+    process.execPath,
+    [path.join(__dirname, "../../tools/combine.js"), ...args],
+    { encoding: "utf8" },
+  );
+const run = (file) => {
+  const exe = path.join(dir, "check");
+  execFileSync(cxx, ["-std=c++17", "-I" + dir, "-O2", file, "-o", exe]);
+  return execFileSync(exe, { encoding: "utf8" }).trim();
+};
+try {
+  for (const [key, r] of Object.entries(recipes)) {
+    const file = path.join(dir, key + ".cpp");
+    fs.writeFileSync(file, pack("--recipe", key));
+    assert.equal(run(file), r.out);
+    console.log(key, "passed");
+  }
+  fs.writeFileSync(
+    path.join(dir, "offline.hpp"),
+    pack(...recipes.offline.names),
+  );
+  console.log(run(path.join(__dirname, "offline.cpp")));
+  for (const standard of [17, 20]) {
+    const deps = sharedNames.filter((n) => standard === 20 || !cpp20.has(n));
+    const merged = pack(
+      ...Object.keys(api),
+      ...deps,
+      ...deps.slice().reverse(),
+    );
+    assert(merged.includes("// C++" + standard));
+    assert.equal(merged.match(/^#define CP_COMB_MODINT_HPP/gm).length, 1);
+    assert.equal(merged.match(/^#define CPG_TREE_INPUT/gm).length, 1);
+    execFileSync(
+      cxx,
+      ["-std=c++" + standard, "-fsyntax-only", "-x", "c++-header", "-"],
+      { input: merged },
+    );
+    console.log(
+      "C++" + standard,
+      deps.length,
+      "external modules + all local modules passed",
+    );
+  }
+} finally {
+  fs.rmSync(dir, { recursive: true, force: true });
+}

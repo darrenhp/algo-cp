@@ -9,6 +9,7 @@ const { rows, usage, ratings, walkthrough } = vm.runInNewContext(
   scripts.join("\n") +
     "\n({rows:[basic, advanced, training].join('\\n'), usage, ratings, walkthrough})",
 );
+const { sharedNames, recipes } = require("../web/shared.js");
 const tasks = new Set(),
   titles = new Set(),
   headers = new Set();
@@ -26,6 +27,7 @@ for (const row of rows.split("\n")) {
     if (task.startsWith("CF:"))
       assert(ratings[task]?.score && ratings[task].title, task);
   }
+  if (src.includes("/")) assert(sharedNames.includes(src), src);
   if (src && !src.includes("/")) {
     assert(usage[src], src);
     headers.add(src);
@@ -58,6 +60,10 @@ console.log("}");
 // Exercise the exact browser bundler. Run the public examples with both modes.
 const { combineHeaders, api, presets } = require("../web/bundle.js");
 assert.deepEqual(Object.keys(api).sort(), [...headers].sort());
+for (const recipe of Object.values(recipes)) {
+  for (const name of recipe.names)
+    assert(headers.has(name) || sharedNames.includes(name), name);
+}
 const load = (name) => fs.readFileSync("snippets/" + name + ".hpp", "utf8");
 for (const [, names] of presets) for (const n of names) assert(headers.has(n));
 const pairs = [...presets, ["all", [...headers]]];

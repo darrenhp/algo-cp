@@ -56,7 +56,32 @@ int main() {
 | 大预算 | `allocate_threshold` | 边际费用整数且不降，返回各项目分配量，不枚举所有单位 |
 | 至多 k 个不交子段 | `segment_gains` | O(n log n) 同时返回所有 k 的最优值，允许空选 |
 
-组合器覆盖本库独立头文件。其他 cp_* 仓库沿用其自身接口，专题页面链接原实现。组合器导出的单文件已去掉内部保护宏，编译一个翻译单元时只引入该组合一次，避免再包含同一批独立片段。
+## 跨库组合
+
+[模板组合器](https://darrenhp.github.io/cp_dp/#code)支持 24 份本地头文件和 41 份外部模板。外部模块按需从 GitHub Raw 读取，版本固定在 [web/shared.js](web/shared.js) 列出的 Git 提交。本地 ZIP 只含 cp_dp 的独立实现。外部代码保留原命名空间和许可说明，其中 cp_game 的取分游戏接口使用 `cpgame`。组合文件与同一批独立片段不要重复引入同一翻译单元。
+
+| 可运行示例 | 命令行键 | 组合内容 |
+|---|---|---|
+| [离线增删背包](https://darrenhp.github.io/cp_dp/#code?recipe=offline) | `offline` | 分层快照与 cp_ds 时间线段树 |
+| [斜率优化交叉验证](https://darrenhp.github.io/cp_dp/#code?recipe=frog) | `frog` | 在线 Monge 与 cp_ds 单调凸包 |
+| [多棵树的分组预算](https://darrenhp.github.io/cp_dp/#code?recipe=forest) | `forest` | 分组背包与 cp_graph 树上连通背包 |
+| [禁串计数](https://darrenhp.github.io/cp_dp/#code?recipe=avoid) | `avoid` | cp_string AC 自动机与 cp_comb 线性递推 |
+| [换根与模计数](https://darrenhp.github.io/cp_dp/#code?recipe=reroot) | `reroot` | cp_graph 换根与 cp_comb 模整数 |
+
+```sh
+node tools/combine.js rollback_knapsack ds/time_segment_tree > bag.hpp
+node tools/combine.js --recipe offline > offline.cpp
+c++ -std=c++17 -O2 offline.cpp -o offline && ./offline
+```
+
+命令行优先通过 `git show` 读取同级仓库的指定提交，不读取未提交修改。可用 `CP_REPOS` 指定存放各仓库的父目录。本地缺少提交时自动请求 GitHub Raw，设置 `CP_OFFLINE=1` 可关闭网络回退。使用 Node.js 18+。
+
+本地模板和五个示例均使用 C++17。以下五个外部模块使用 C++20 位运算接口，选择后组合器会自动提示编译标准。
+
+- `ds/doubling`、`ds/dynamic_bitset`、`ds/fenwick_monoid`、`ds/lazy_segtree`
+- `graph/tree/long_chain`
+
+`tests/run.sh` 只运行本库测试。另运行 `node tests/integration/check.js` 可以编译并执行五套跨库示例，核对随机离线背包结果，并用 C++17 和 C++20 分别编译对应的组合。
 
 ## 学习入口
 

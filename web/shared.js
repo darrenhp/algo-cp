@@ -1,0 +1,286 @@
+const shared = (() => {
+  const versions = {
+    ds: "b8fdc086542af5913942f78623de338ac7990668",
+    graph: "fe3f31987567b557c8d6ce441a224d8a770f25fe",
+    comb: "060889a9bfb219e8be168233e4478ab1940fdbae",
+    game: "06029facec43e7d4aa68b840f555e9003a43e6af",
+    string: "a063ef03219296202e2ec0b0289088a53d1a8fd1",
+  };
+  const sharedNames = [
+    "comb/burnside",
+    "comb/dp",
+    "comb/fps",
+    "comb/interpolation",
+    "comb/modint",
+    "comb/online",
+    "comb/paths",
+    "comb/recurrence",
+    "comb/sets",
+    "ds/doubling",
+    "ds/dynamic_bitset",
+    "ds/fenwick_monoid",
+    "ds/lazy_segtree",
+    "ds/li_chao",
+    "ds/line_container",
+    "ds/max_subarray",
+    "ds/monotone_cht",
+    "ds/slope_trick",
+    "ds/time_segment_tree",
+    "ds/window_min",
+    "game/take_break_sg",
+    "graph/dynamic/dynamic_mwis",
+    "graph/flow/max_closure",
+    "graph/flow/submodular_optimization_via_graph_cut",
+    "graph/matching/linear_sum_assignment",
+    "graph/optimization/hamilton",
+    "graph/optimization/matroid_intersection",
+    "graph/optimization/minimum_steiner_tree",
+    "graph/structure/treewidth_two",
+    "graph/tree/auxiliary_tree",
+    "graph/tree/centroid_decomposition",
+    "graph/tree/connected_knapsack",
+    "graph/tree/distance_histogram",
+    "graph/tree/dsu_on_tree",
+    "graph/tree/long_chain",
+    "graph/tree/reroot",
+    "graph/tree/static_top_tree",
+    "string/aho_corasick",
+    "string/palindrome_dp",
+    "string/sam",
+    "string/sequence_dp",
+  ];
+  const cpp20 = new Set([
+    "ds/doubling",
+    "ds/dynamic_bitset",
+    "ds/fenwick_monoid",
+    "ds/lazy_segtree",
+    "graph/tree/long_chain",
+  ]);
+  const license = `/*
+MIT License
+
+Copyright (c) 2019 Ryotaro Sato
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/`;
+  function locate(name) {
+    if (!sharedNames.includes(name)) throw Error("未知模块 " + name);
+    const [repo, ...parts] = name.split("/");
+    const path =
+      (repo === "game" ? "cpp" : "snippets") + "/" + parts.join("/") + ".hpp";
+    const ref = versions[repo];
+    return {
+      repo,
+      path,
+      ref,
+      url:
+        "https://raw.githubusercontent.com/darrenhp/cp_" +
+        repo +
+        "/" +
+        ref +
+        "/" +
+        path,
+    };
+  }
+  // Only process the include guards used in the pinned standalone files.
+  // Keep the source's own conditional compilation and licensing comments.
+  function render(names, sources) {
+    const guards = new Set(),
+      includes = new Set();
+    const code = [];
+    for (const name of names) {
+      const { url } = locate(name);
+      const raw = sources.get(name);
+      if (!raw || /^\s*</.test(raw) || !raw.includes("#include"))
+        throw Error("无效头文件 " + name);
+      const lines = [];
+      let skip = 0;
+      for (const line of raw.replace(/\r/g, "").split("\n")) {
+        if (skip) {
+          if (/^#if/.test(line)) ++skip;
+          if (/^#endif/.test(line)) --skip;
+          continue;
+        }
+        if (/^#pragma once/.test(line)) continue;
+        const match = line.match(/^#ifndef ((?:CP_|CPG_)\w+)$/);
+        if (match) {
+          if (guards.has(match[1])) {
+            skip = 1;
+            continue;
+          }
+          guards.add(match[1]);
+        }
+        if (/^#include <[^>]+>$/.test(line)) {
+          if (includes.has(line)) continue;
+          includes.add(line);
+        }
+        lines.push(line);
+      }
+      if (skip) throw Error("不完整的头文件 " + name);
+      code.push("// " + url + "\n" + lines.join("\n").trim());
+    }
+    if (names.some((n) => /^(ds|graph)\//.test(n))) code.push(license);
+    return code.join("\n\n") + "\n";
+  }
+  const cache = new Map();
+  function online(name) {
+    if (!cache.has(name)) {
+      const req = fetch(locate(name).url, {
+        signal: AbortSignal.timeout(20000),
+      })
+        .then((res) => {
+          if (!res.ok) throw Error(res.status);
+          return res.text();
+        })
+        .catch((err) => {
+          cache.delete(name);
+          throw Error(
+            name + " 读取失败，请检查 GitHub Raw 连接后重试。" + err.message,
+          );
+        });
+      cache.set(name, req);
+    }
+    return cache.get(name);
+  }
+  async function build(names, compact, readLocal, readOther, combine) {
+    const chosen = [...new Set(names)];
+    const local = chosen.filter((n) => !n.includes("/")),
+      external = chosen.filter((n) => n.includes("/"));
+    const result = local.length
+      ? combine(await Promise.all(local.map(readLocal)), compact)
+      : { names: [], code: "" };
+    if (external.length) {
+      const sources = new Map();
+      const queue = external.slice();
+      await Promise.all(
+        Array.from({ length: Math.min(5, queue.length) }, async () => {
+          while (queue.length) {
+            const name = queue.shift();
+            sources.set(name, await readOther(name));
+          }
+        }),
+      );
+      result.code += render(external, sources);
+      result.names.push(...external);
+    }
+    result.standard = external.some((x) => cpp20.has(x)) ? 20 : 17;
+    return result;
+  }
+  const recipes = {
+    offline: {
+      title: "离线增删背包",
+      names: ["rollback_knapsack", "ds/time_segment_tree"],
+      note: "每件物品用半开时间区间登记。进入子树创建快照，首次修改才复制容量表，退出后恢复。三个时刻的最优价值依次为 4、11、7。",
+      main: `#include <iostream>
+int main() {
+    cp::TimeSegmentTree<std::pair<int,int>> time(3);
+    time.add(0, 2, {2, 4});
+    time.add(1, 3, {3, 7});
+    cp::RollbackKnapsack<int> bag(5);
+    time.run(bag,
+        [](auto &b, auto item) { b.once(item.first, item.second); },
+        [](const auto &b, int t) { std::cout << b[5] << (t == 2 ? '\\n' : ' '); });
+}`,
+      out: "4 11 7",
+    },
+    frog: {
+      title: "斜率优化交叉验证",
+      names: ["larsch", "ds/monotone_cht"],
+      note: "高度严格递增时，平方跳跃费用既满足 Monge 条件，也可拆成直线。用两种方法计算所有前缀并逐项校验。",
+      main: `#include <iostream>
+int main() {
+    std::vector<long long> h{1, 3, 4, 8};
+    auto dp = cp::larsch_dp<long long>(3, [&](int j, int i) {
+        auto d = h[i] - h[j];
+        return d*d + 4;
+    });
+    cp::MonotoneCHT hull;
+    long long f = 0;
+    for (int i = 0; i < 4; ++i) {
+        auto x = h[i];
+        if (i) f = hull.pop_min(x) + x*x + 4;
+        if (f != dp[i]) return 1;
+        hull.add_line(-2*x, f+x*x);
+    }
+    std::cout << f << '\\n';
+}`,
+      out: "33",
+    },
+    forest: {
+      title: "多棵树的分组预算",
+      names: ["knapsack", "graph/tree/connected_knapsack"],
+      note: "每棵树可以不选，或选一个包含根的连通块。树内按大小求最优值，树间把每个大小作为同一组的一个选项。",
+      main: `#include <iostream>
+int main() {
+    cp::Knapsack<long long> bag(3);
+    for (auto weights : {std::vector<long long>{3,5,1}, {2,7,1}}) {
+        cp::ConnectedKnapsack tree(3);
+        tree.weight = weights;
+        tree.add(0,1);
+        tree.add(0,2);
+        auto best = tree.work(3);
+        std::vector<std::pair<int,long long>> choices;
+        for (int i = 1; i <= 3; ++i) choices.emplace_back(i, best[i]);
+        bag.group(choices);
+    }
+    std::cout << bag.f[3] << '\\n';
+}`,
+      out: "12",
+    },
+    avoid: {
+      title: "AC 自动机与线性递推",
+      names: ["string/aho_corasick", "comb/recurrence"],
+      note: "统计长度为 50 且不含 aa 的二元串。自动机有 S 个状态，线性转移的递推阶数至多 S，用前 2S 项拟合并与逐层递推比较。结果对 998244353 取模。",
+      main: `#include <iostream>
+int main() {
+    cp::AhoCorasick<2> ac;
+    int bad = ac.insert("aa");
+    ac.build();
+    cp::FPS<> samples;
+    for (int i = 0; i < 2*ac.size(); ++i)
+        samples.push_back(ac.count_avoiding(i, {bad}, 998244353));
+    auto rec = cp::LinearRecurrence<>::infer(samples);
+    int ans = rec.nth(50).val();
+    if (ans != ac.count_avoiding(50, {bad}, 998244353)) return 1;
+    std::cout << ans << '\\n';
+}`,
+      out: "9216450",
+    },
+    reroot: {
+      title: "换根与模计数",
+      names: ["graph/tree/reroot", "comb/modint"],
+      note: "对三点链的每个根，统计包含该点的连通点集数。每个邻接分支可独立选择接入或忽略，换根过程不需要模除法。",
+      main: `#include <iostream>
+int main() {
+    cp::Reroot tree(3);
+    tree.add(0,1);
+    tree.add(1,2);
+    using M = cp::mint;
+    auto ans = tree.work(M(1),
+        [](M a,M b) { return a*b; },
+        [](M a,int) { return a; },
+        [](M a,int,int,long long) { return a+M(1); });
+    std::cout << ans[0] << ' ' << ans[1] << ' ' << ans[2] << '\\n';
+}`,
+      out: "3 4 3",
+    },
+  };
+  return { sharedNames, locate, cpp20, recipes, build, online };
+})();
+if (typeof module !== "undefined") module.exports = shared;

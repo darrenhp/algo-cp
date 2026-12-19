@@ -594,3 +594,62 @@ button:disabled {
   opacity: 0.55;
   cursor: default;
 }
+.foreign-list {
+  margin: 12px 0;
+}
+.foreign {
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+}
+.foreign .picks {
+  margin-top: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 295px), 1fr));
+}
+.foreign .picks label {
+  overflow-wrap: anywhere;
+  min-width: 0;
+  font-size: 13px;
+}
+.foreign small {
+  color: var(--teal);
+}
+#selected {
+  gap: 6px;
+}
+#selected button {
+  background: var(--mint);
+  padding: 4px 9px;
+  overflow-wrap: anywhere;
+  text-align: left;
+  font: 13px monospace;
+}
+#recipeNote {
+  border-left: 3px solid var(--teal);
+  padding-left: 16px;
+}
+#recipeNote pre {
+  max-height: 245px;
+}
+.builder button:hover.primary {
+  color: white;
+}
+@media (max-width: 600px) {
+  .builder {
+    padding: 14px;
+  }
+  .builder .flex {
+    gap: 6px;
+  }
+  .builder button {
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+}
+
+.shared-hits[hidden] {
+  display: none;
+}
+.shared-hits a {
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
