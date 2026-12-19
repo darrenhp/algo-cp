@@ -202,8 +202,7 @@ inline uint64_t agc043c_giant_graph(int n,
         return r;
     };
     const uint64_t BASE = mod_pow(10ULL, 18ULL);
-    std::vector<uint64_t> pw(n + 1, 1);
-    for (int i = 1; i <= n; ++i) pw[i] = pw[i - 1] * BASE % MOD;
+    std::vector<uint64_t> pw(n + 1, 1); for (int i = 1; i <= n; ++i) pw[i] = pw[i - 1] * BASE % MOD;
 
     auto compute_sums = [&](const std::vector<std::pair<int, int>> &edges) {
         std::vector<std::vector<int>> adj(n);
@@ -326,8 +325,7 @@ inline std::tuple<bool, int, int> abc278g_solve(int N, int L, int R) {
     }
     std::vector<int> sg(N + 1, 0);
     for (int n = L; n <= N; ++n) {
-        std::vector<int> seen(n + 2, 0);
-        for (int i = 0; i <= n - L; ++i) seen[sg[i] ^ sg[n - L - i]] = 1;
+        std::vector<int> seen(n + 2, 0); for (int i = 0; i <= n - L; ++i) seen[sg[i] ^ sg[n - L - i]] = 1;
         while (seen[sg[n]]) ++sg[n];
     }
     if (sg[N] == 0) return {false, -1, -1};
@@ -339,8 +337,7 @@ inline std::tuple<bool, int, int> abc278g_solve(int N, int L, int R) {
 /// returns First player's maximum guaranteed score.
 inline long long luogu_p1430_seq_dp(const std::vector<long long> &a) {
     int n = static_cast<int>(a.size());
-    std::vector<long long> pref(n + 1, 0);
-    for (int i = 0; i < n; ++i) pref[i + 1] = pref[i] + a[i];
+    std::vector<long long> pref(n + 1, 0); for (int i = 0; i < n; ++i) pref[i + 1] = pref[i] + a[i];
     std::vector<std::vector<long long>> dp(n, std::vector<long long>(n, 0));
     std::vector<std::vector<long long>> mn_l(n, std::vector<long long>(n, 0));
     std::vector<std::vector<long long>> mn_r(n, std::vector<long long>(n, 0));
@@ -363,8 +360,7 @@ inline long long luogu_p1430_seq_dp(const std::vector<long long> &a) {
 inline bool luogu_p2575_first_wins(const std::vector<std::vector<int>> &rows_0_indexed_tokens, int width = 20) {
     int xr = 0;
     for (const auto &toks : rows_0_indexed_tokens) {
-        std::vector<int> has(width, 0);
-        for (int c : toks) has[c] = 1;
+        std::vector<int> has(width, 0); for (int c : toks) has[c] = 1;
         // Traverse from right (width-1 down to 0): gaps of '0' increment staircase parity!
         int step_idx = 0, run = 0;
         for (int c = width - 1; c >= 0; --c) if (has[c] == 0) {
@@ -434,8 +430,7 @@ inline std::pair<int, std::vector<int>> luogu_p4096_tree_game_dp(
             q.push(v);
         }
     }
-    std::vector<std::vector<int>> ch(n);
-    for (int u = 1; u < n; ++u) ch[parent[u]].push_back(u);
+    std::vector<std::vector<int>> ch(n); for (int u = 1; u < n; ++u) ch[parent[u]].push_back(u);
 
     std::vector<int> dp(n, 0);
     for (int i = n - 1; i >= 0; --i) {
@@ -452,8 +447,7 @@ inline std::pair<int, std::vector<int>> luogu_p4096_tree_game_dp(
             dp[u] = s;
         }
     }
-    std::vector<int> crit(n, 0), leaves;
-    crit[0] = 1;
+    std::vector<int> crit(n, 0), leaves; crit[0] = 1;
     for (int u : order) if (crit[u]) {
         if (ch[u].empty()) {
             leaves.push_back(u);

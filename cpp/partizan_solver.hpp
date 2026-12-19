@@ -95,9 +95,7 @@ std::map<State, NumberAndStar> solve_partizan_game(
         if (!ok) return {};
         if (auto it = mp.find(s); it != mp.end()) return it->second;
         auto [l_states, r_states] = get_options(s);
-        std::vector<NumberAndStar> l_vals, r_vals;
-        l_vals.reserve(l_states.size());
-        r_vals.reserve(r_states.size());
+        std::vector<NumberAndStar> l_vals, r_vals; l_vals.reserve(l_states.size()); r_vals.reserve(r_states.size());
         for (const auto &t : l_states) l_vals.push_back(self(self, t));
         for (const auto &t : r_states) r_vals.push_back(self(self, t));
         auto [valid, val] = NumberAndStar::from_options(l_vals, r_vals);

@@ -207,9 +207,7 @@ inline int overheat(PartizanArena &arena, int g, int X, int s) {
             }
             return memo[node] = acc;
         }
-        std::vector<int> L, R;
-        L.reserve(arena.nodes[node].L.size());
-        R.reserve(arena.nodes[node].R.size());
+        std::vector<int> L, R; L.reserve(arena.nodes[node].L.size()); R.reserve(arena.nodes[node].R.size());
         for (int gl : arena.nodes[node].L) L.push_back(arena.add(X, self(self, gl)));
         for (int gr : arena.nodes[node].R) R.push_back(arena.add(arena.neg(X), self(self, gr)));
         return memo[node] = arena.make_canonical(std::move(L), std::move(R));
@@ -505,8 +503,7 @@ struct SylverCoinageSolver {
 
         // Shortest-path (Dijkstra / residue congruence) mod m0 to find exact max unrepresentable
         const int INF = 1e9;
-        std::vector<int> min_rep(m0, INF);
-        min_rep[0] = 0;
+        std::vector<int> min_rep(m0, INF); min_rep[0] = 0;
         using P = std::pair<int, int>;
         std::priority_queue<P, std::vector<P>, std::greater<P>> pq;
         pq.push({0, 0});
@@ -526,14 +523,12 @@ struct SylverCoinageSolver {
         int frobenius = 0;
         for (int r = 0; r < m0; ++r) frobenius = std::max(frobenius, min_rep[r] - m0);
 
-        std::vector<int> holes;
-        for (int x = 2; x <= frobenius; ++x) if (min_rep[x % m0] > x) holes.push_back(x);
+        std::vector<int> holes; for (int x = 2; x <= frobenius; ++x) if (min_rep[x % m0] > x) holes.push_back(x);
         int H = static_cast<int>(holes.size());
         assert(H <= 62);
         if (H == 0) return {false, 1, 0}; // Forced to name 1 and lose!
 
-        std::vector<int> idx_of(frobenius + 1, -1);
-        for (int i = 0; i < H; ++i) idx_of[holes[i]] = i;
+        std::vector<int> idx_of(frobenius + 1, -1); for (int i = 0; i < H; ++i) idx_of[holes[i]] = i;
 
         std::vector<uint8_t> reachable_base(frobenius + 1, 0);
         for (int x = 0; x <= frobenius; ++x) if (min_rep[x % m0] <= x) reachable_base[x] = 1;
@@ -576,8 +571,7 @@ struct SylverCoinageSolver {
                 // Wait: what if `holes[j] = k1 * holes[i] + closed_hole`? Since closed_hole was ALREADY in S,
                 // let's compute exact DP step using known representables `(S_curr) + val`:
                 if (mask != ((1ULL << H) - 1ULL)) {
-                    std::vector<uint8_t> reach(frobenius + 1, 0);
-                    reach[0] = 1;
+                    std::vector<uint8_t> reach(frobenius + 1, 0); reach[0] = 1;
                     for (int a : sorted) {
                         for (int x = a; x <= frobenius; ++x) if (reach[x - a]) reach[x] = 1;
                     }
@@ -660,8 +654,7 @@ inline bool is_welter_abacus(const std::vector<uint64_t> &pos) {
 inline uint64_t welter_mod_mask(std::vector<uint64_t> vals, uint64_t mask) {
     for (auto &v : vals) v &= mask;
     std::sort(vals.begin(), vals.end());
-    std::vector<uint64_t> uniq;
-    uniq.reserve(vals.size());
+    std::vector<uint64_t> uniq; uniq.reserve(vals.size());
     uint64_t ans = 0;
     for (size_t i = 0; i < vals.size();) {
         size_t j = i;
@@ -691,8 +684,7 @@ welter_find_move_to(const std::vector<uint64_t> &pos, uint64_t target) {
     for (int i = 0; i < k; ++i) {
         uint64_t orig = sorted[i];
         if (orig == 0) continue;
-        std::vector<uint64_t> base;
-        base.reserve(k);
+        std::vector<uint64_t> base; base.reserve(k);
         for (int t = 0; t < k; ++t) if (t != i) base.push_back(sorted[t]);
         base.push_back(0ULL);
 
@@ -803,8 +795,7 @@ enum class EpsteinOutcome { PROVEN_N, PROVEN_P, DRAW_CLOSED, DRAW_OPEN };
 inline std::vector<EpsteinOutcome> epstein_put_take_square(int max_n, int bound = 200000) {
     assert(0 <= max_n && max_n <= bound);
     // 1 = PROVEN_N, -1 = PROVEN_P, 0 = UNKNOWN
-    std::vector<int8_t> st(bound + 1, 0);
-    st[0] = -1;
+    std::vector<int8_t> st(bound + 1, 0); st[0] = -1;
 
     auto isqrt = [](int x) -> int {
         int s = static_cast<int>(std::sqrt(static_cast<double>(x)));

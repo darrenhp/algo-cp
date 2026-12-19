@@ -35,8 +35,7 @@ struct EverySG {
             step[u] = adj[u].empty() ? 0 : (w ? max_odd : min_even);
         };
         for (int i = 0; i < n; ++i) dfs(dfs, i);
-        std::vector<bool> bw(n);
-        for (int i = 0; i < n; ++i) bw[i] = (win[i] != 0);
+        std::vector<bool> bw(n); for (int i = 0; i < n; ++i) bw[i] = (win[i] != 0);
         return {bw, step};
     }
 
@@ -431,8 +430,7 @@ inline long long count_moore_nim_p_states(int total_cap, int m, int k) {
     }
 
     // dp[s] = ways to form exact sum s using bits 0..b-1 satisfying mod (k+1) == 0 at every bit.
-    std::vector<long long> dp(total_cap + 1, 0);
-    dp[0] = 1;
+    std::vector<long long> dp(total_cap + 1, 0); dp[0] = 1;
     for (int b = 0; b <= max_b; ++b) {
         int bit_val = 1 << b;
         if (bit_val > total_cap) break;

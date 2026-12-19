@@ -70,8 +70,7 @@ int PartizanArena::cool(int g, Rational t) {
     auto tg = thermograph(g);
     if (t > tg.temperature) return from_rational_dyadic(tg.mean);
     int t_game = from_rational_dyadic(t);
-    std::vector<int> L, R;
-    for (int gl : nodes[g].L) L.push_back(sub(cool(gl, t), t_game));
+    std::vector<int> L, R; for (int gl : nodes[g].L) L.push_back(sub(cool(gl, t), t_game));
     for (int gr : nodes[g].R) R.push_back(add(cool(gr, t), t_game));
     return make_canonical(std::move(L), std::move(R));
 }
@@ -81,8 +80,7 @@ int PartizanArena::atomic_weight(int g) {
     if (g == ZERO) return ZERO;
     int far_star = nimber(remote_m_absent_from(g));
     int two = integer(2);
-    std::vector<int> a_m2, d_p2;
-    for (int gl : nodes[g].L) a_m2.push_back(sub(atomic_weight(gl), two));
+    std::vector<int> a_m2, d_p2; for (int gl : nodes[g].L) a_m2.push_back(sub(atomic_weight(gl), two));
     for (int gr : nodes[g].R) d_p2.push_back(add(atomic_weight(gr), two));
     int g0 = make_canonical(a_m2, d_p2);
     if (!as_integer(g0).first) return g0;
@@ -141,8 +139,7 @@ int PartizanArena::atomic_weight(int g) {
 // 1. SmithLoopySG: 按 mex m = 0, 1, 2... 逐层求可逃逸核不动点（sg[u] = -1 表示 infinity）
 void SmithLoopySG::solve() {
     sg.assign(n, -1);
-    std::vector<std::vector<int>> radj(n);
-    for (int u = 0; u < n; ++u) for (int v : adj[u]) radj[v].push_back(u);
+    std::vector<std::vector<int>> radj(n); for (int u = 0; u < n; ++u) for (int v : adj[u]) radj[v].push_back(u);
     for (int m = 0;; ++m) {
         std::vector<bool> has_all(n, false), in_final(n, false), escaped(n, false);
         std::vector<int> rem_unassigned(n, 0);
@@ -286,8 +283,7 @@ ShapleyStochasticGame::solve(double tol, int max_iter) const {
       ${renderCodeBlock("cpp/general_sum_coalitional.hpp & cpp/puzzles_solitaire.hpp (核心片段：Shapley 值与极限核心/开关博弈)", `
 // 1. O(n * 2^n) 计算多人联盟博弈 Shapley Value
 std::vector<double> CoalitionalGame::shapley_value() const {
-    std::vector<double> fact(n + 1, 1.0), phi(n, 0.0);
-    for (int i = 1; i <= n; ++i) fact[i] = fact[i - 1] * i;
+    std::vector<double> fact(n + 1, 1.0), phi(n, 0.0); for (int i = 1; i <= n; ++i) fact[i] = fact[i - 1] * i;
     int full = (1 << n) - 1;
     for (int mask = 0; mask <= full; ++mask) {
         int sz = __builtin_popcount(static_cast<unsigned>(mask));

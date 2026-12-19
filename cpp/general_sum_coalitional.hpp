@@ -22,9 +22,7 @@ inline BimatrixIESDS bimatrix_iesds(const std::vector<std::vector<double>> &A_in
                                     const std::vector<std::vector<double>> &B_in) {
     int m = static_cast<int>(A_in.size());
     int n = static_cast<int>(A_in[0].size());
-    std::vector<int> rows(m), cols(n);
-    std::iota(rows.begin(), rows.end(), 0);
-    std::iota(cols.begin(), cols.end(), 0);
+    std::vector<int> rows(m), cols(n); std::iota(rows.begin(), rows.end(), 0); std::iota(cols.begin(), cols.end(), 0);
     constexpr double EPS = 1e-11;
 
     bool changed = true;
@@ -135,11 +133,9 @@ inline std::vector<NashEquilibrium> bimatrix_mixed_nash(
 
     auto gen_subsets = [](int N, int k) {
         std::vector<std::vector<int>> res;
-        std::vector<int> cur(N, 0);
-        std::fill(cur.end() - k, cur.end(), 1);
+        std::vector<int> cur(N, 0); std::fill(cur.end() - k, cur.end(), 1);
         do {
-            std::vector<int> s;
-            for (int i = 0; i < N; ++i) if (cur[i]) s.push_back(i);
+            std::vector<int> s; for (int i = 0; i < N; ++i) if (cur[i]) s.push_back(i);
             res.push_back(std::move(s));
         } while (std::next_permutation(cur.begin(), cur.end()));
         return res;
@@ -327,8 +323,7 @@ struct CoalitionalGame {
     // Shapley Value in O(n * 2^n):
     // phi_i = sum_{S subset N \ {i}} |S|!(n-1-|S|)!/n! * (v(S union {i}) - v(S))
     std::vector<double> shapley_value() const {
-        std::vector<double> fact(n + 1, 1.0);
-        for (int i = 1; i <= n; ++i) fact[i] = fact[i - 1] * i;
+        std::vector<double> fact(n + 1, 1.0); for (int i = 1; i <= n; ++i) fact[i] = fact[i - 1] * i;
         std::vector<double> phi(n, 0.0);
         int full = (1 << n) - 1;
         for (int mask = 0; mask <= full; ++mask) {
@@ -378,8 +373,7 @@ struct CoalitionalGame {
         double R = v[full] - base;
         if (R < -1e-9) return {false, {}};
         if (std::abs(R) <= 1e-11) {
-            std::vector<double> x(n);
-            for (int i = 0; i < n; ++i) x[i] = v[1 << i];
+            std::vector<double> x(n); for (int i = 0; i < n; ++i) x[i] = v[1 << i];
             return {is_in_core(x), x};
         }
 
@@ -391,13 +385,11 @@ struct CoalitionalGame {
         for (int mask = 1; mask < full; ++mask) {
             double c = v[mask];
             for (int i = 0; i < n; ++i) if ((mask >> i) & 1) c -= v[1 << i];
-            std::vector<double> row(n);
-            for (int i = 0; i < n; ++i) row[i] = c - (((mask >> i) & 1) ? R : 0.0);
+            std::vector<double> row(n); for (int i = 0; i < n; ++i) row[i] = c - (((mask >> i) & 1) ? R : 0.0);
             M.push_back(std::move(row));
         }
         auto sol = solve_matrix_game_full(M);
-        std::vector<double> x(n);
-        for (int i = 0; i < n; ++i) x[i] = v[1 << i] + R * sol.q[i];
+        std::vector<double> x(n); for (int i = 0; i < n; ++i) x[i] = v[1 << i] + R * sol.q[i];
         return {sol.value <= 1e-7, x};
     }
 
@@ -409,8 +401,7 @@ struct CoalitionalGame {
         // Start from least-core point (already optimal for max excess!), then iteratively flatten next ties
         // via small feasibility-preserving pairwise transfers (i -> j) minimizing lexicographical excess vector.
         auto sorted_excess = [&](const std::vector<double> &pt) {
-            std::vector<double> ex;
-            ex.reserve(full - 1);
+            std::vector<double> ex; ex.reserve(full - 1);
             for (int mask = 1; mask < full; ++mask) {
                 double sx = 0.0;
                 for (int i = 0; i < n; ++i) if ((mask >> i) & 1) sx += pt[i];

@@ -257,8 +257,7 @@ struct BlueRedTreeHackenbush {
     DyadicSparseVal evaluate(int ground = 0) const {
         std::vector<int> parent(n, -1);
         std::vector<char> pcol(n, 0);
-        std::vector<int> order;
-        order.reserve(n);
+        std::vector<int> order; order.reserve(n);
         std::queue<int> q;
         parent[ground] = ground;
         q.push(ground);
@@ -665,16 +664,14 @@ inline CorrelatedEquilibrium solve_correlated_equilibrium(
 
     for (int i = 0; i < m; ++i) {
         for (int ip = 0; ip < m; ++ip) if (i != ip) {
-            std::vector<double> r(V, 0.0);
-            for (int j = 0; j < n; ++j) r[i * n + j] = A[i][j] - A[ip][j];
+            std::vector<double> r(V, 0.0); for (int j = 0; j < n; ++j) r[i * n + j] = A[i][j] - A[ip][j];
             rows.push_back(std::move(r));
             rhs.push_back(0.0);
         }
     }
     for (int j = 0; j < n; ++j) {
         for (int jp = 0; jp < n; ++jp) if (j != jp) {
-            std::vector<double> r(V, 0.0);
-            for (int i = 0; i < m; ++i) r[i * n + j] = B[i][j] - B[i][jp];
+            std::vector<double> r(V, 0.0); for (int i = 0; i < m; ++i) r[i * n + j] = B[i][j] - B[i][jp];
             rows.push_back(std::move(r));
             rhs.push_back(0.0);
         }
@@ -868,8 +865,7 @@ inline bool is_evolutionary_stable(const std::vector<std::vector<double>> &A,
     // and check pairwise convex deviations among BRs
     for (int i : br_indices) {
         if (std::abs(p[i] - 1.0) <= tol && static_cast<int>(br_indices.size()) == 1) return true;
-        std::vector<double> q(n, 0.0);
-        q[i] = 1.0;
+        std::vector<double> q(n, 0.0); q[i] = 1.0;
         bool same = true;
         for (int k = 0; k < n; ++k) if (std::abs(q[k] - p[k]) > 1e-6) same = false;
         if (same) continue;
@@ -916,8 +912,7 @@ inline VotingPowerIndices weighted_voting_power_indices(int quota, const std::ve
     int tot_w = std::accumulate(weights.begin(), weights.end(), 0);
     int max_w = std::min(quota - 1, tot_w);
 
-    std::vector<double> fact(n + 1, 1.0);
-    for (int i = 1; i <= n; ++i) fact[i] = fact[i - 1] * i;
+    std::vector<double> fact(n + 1, 1.0); for (int i = 1; i <= n; ++i) fact[i] = fact[i - 1] * i;
 
     std::vector<double> ss(n, 0.0), bz_raw(n, 0.0);
     for (int skip = 0; skip < n; ++skip) {

@@ -103,7 +103,7 @@ namespace cpgame {
 // 6. solve_uniform_poker_check_bet(beta) / solve_uniform_poker_check_or_bet(beta) / ContinuousPokerDiscretized
 }`)}
       <p>
-        <button type="button" class="code-modal-trigger" data-cpp="cpp/sequence_lemke_recursive.hpp">查看完整 C++20 实现（sequence_lemke_recursive.hpp · 1706 行）</button>
+        <button type="button" class="code-modal-trigger" data-cpp="cpp/sequence_lemke_recursive.hpp">查看完整 C++20 实现（sequence_lemke_recursive.hpp · 1697 行）</button>
       </p>
     `
   },
@@ -209,7 +209,7 @@ namespace cpgame {
 // 8. epstein_put_take_square, brussels_sprouts_first_wins, HareAndHoundsSolver
 }`)}
       <p>
-        <button type="button" class="code-modal-trigger" data-cpp="cpp/loopy_partizan_tartan_hackenbush.hpp">查看完整 C++20 实现（loopy_partizan_tartan_hackenbush.hpp · 1088 行）</button>
+        <button type="button" class="code-modal-trigger" data-cpp="cpp/loopy_partizan_tartan_hackenbush.hpp">查看完整 C++20 实现（loopy_partizan_tartan_hackenbush.hpp · 1079 行）</button>
       </p>
     `
   },
@@ -281,7 +281,7 @@ namespace cpgame {
 // 5. AlphaBetaSearcher<Game>: Negamax + Zobrist TT (EXACT/LOWER/UPPER) + PV Ordering + ID
 }`)}
       <p>
-        <button type="button" class="code-modal-trigger" data-cpp="cpp/cp_ultimate_ext.hpp">查看完整 C++20 实现（cp_ultimate_ext.hpp · 674 行）</button>
+        <button type="button" class="code-modal-trigger" data-cpp="cpp/cp_ultimate_ext.hpp">查看完整 C++20 实现（cp_ultimate_ext.hpp · 672 行）</button>
       </p>
     `
   },

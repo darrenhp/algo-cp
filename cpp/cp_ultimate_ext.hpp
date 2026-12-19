@@ -49,8 +49,7 @@ struct DPofGamesCounter {
         }
 
         int Q = static_cast<int>(states.size());
-        std::vector<uint64_t> dp(Q, 0), ndp(Q, 0);
-        dp[start_id] = 1 % mod;
+        std::vector<uint64_t> dp(Q, 0), ndp(Q, 0); dp[start_id] = 1 % mod;
         for (int len = 0; len < N; ++len) {
             std::fill(ndp.begin(), ndp.end(), 0ULL);
             for (int u = 0; u < Q; ++u) if (dp[u] != 0) {
@@ -252,8 +251,7 @@ struct MakerBreakerSolver {
             if (idx == m) return true;
             uint64_t avail = sets[idx] & ~used;
             if (__builtin_popcountll(avail) < 2) return false;
-            std::vector<int> vs;
-            for (uint64_t t = avail; t; t &= t - 1) vs.push_back(__builtin_ctzll(t));
+            std::vector<int> vs; for (uint64_t t = avail; t; t &= t - 1) vs.push_back(__builtin_ctzll(t));
             for (size_t i = 0; i < vs.size(); ++i) {
                 for (size_t j = i + 1; j < vs.size(); ++j) {
                     int u = vs[i], v = vs[j];

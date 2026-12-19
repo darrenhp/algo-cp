@@ -119,8 +119,7 @@ struct ShannonSwitchingGame {
             std::vector<int> tmp;
             // Try direct insert first
             auto try_direct = [&](int f) {
-                std::vector<int> p(n);
-                std::iota(p.begin(), p.end(), 0);
+                std::vector<int> p(n); std::iota(p.begin(), p.end(), 0);
                 auto find = [&](auto &self, int x) -> int { return p[x] == x ? x : p[x] = self(self, p[x]); };
                 for (int i = 0; i < e; ++i) if (owner[i] == f) {
                     int a = find(find, E[i].first), b = find(find, E[i].second);
@@ -161,8 +160,7 @@ struct PegSolitaireSolver {
     explicit PegSolitaireSolver(const std::vector<std::pair<int, int>> &cells) {
         n_cells = static_cast<int>(cells.size());
         assert(n_cells <= 35);
-        std::map<std::pair<int, int>, int> id;
-        for (int i = 0; i < n_cells; ++i) id[cells[i]] = i;
+        std::map<std::pair<int, int>, int> id; for (int i = 0; i < n_cells; ++i) id[cells[i]] = i;
         static constexpr int dr[4] = {-1, 1, 0, 0};
         static constexpr int dc[4] = {0, 0, -1, 1};
         for (int i = 0; i < n_cells; ++i) {
@@ -374,8 +372,7 @@ struct GameOfLifeGrid {
 
     // Detects cycle {preperiod, period} using state map (supports oscillators, still lifes, spaceships on torus).
     std::pair<int, int> detect_cycle(int max_steps = 500) {
-        std::map<std::vector<uint8_t>, int> seen;
-        seen[grid] = 0;
+        std::map<std::vector<uint8_t>, int> seen; seen[grid] = 0;
         for (int t = 1; t <= max_steps; ++t) {
             step();
             if (auto it = seen.find(grid); it != seen.end()) return {it->second, t - it->second};

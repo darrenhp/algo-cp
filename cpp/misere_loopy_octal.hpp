@@ -227,8 +227,7 @@ struct MisereQuotientSolver {
         for (int i = 0; i < static_cast<int>(heaps.size()); ++i) if (i <= 0 || heaps[i] != heaps[i - 1]) {
             int h = heaps[i];
             for (const auto &repl : transitions[h]) {
-                std::vector<int> nxt;
-                nxt.reserve(heaps.size() - 1 + repl.size());
+                std::vector<int> nxt; nxt.reserve(heaps.size() - 1 + repl.size());
                 for (int j = 0; j < static_cast<int>(heaps.size()); ++j) {
                     if (j != i) nxt.push_back(heaps[j]);
                 }
@@ -257,8 +256,7 @@ struct MisereQuotientSolver {
         std::map<std::vector<bool>, int> sig_id;
         std::vector<int> cls(limit + 1, 0);
         for (int h = 0; h <= limit; ++h) {
-            std::vector<bool> sig;
-            sig.reserve(contexts.size());
+            std::vector<bool> sig; sig.reserve(contexts.size());
             for (const auto &ctx : contexts) {
                 std::vector<int> combined = ctx;
                 if (h > 0) combined.push_back(h);
@@ -374,8 +372,7 @@ struct NimstringSolver {
                 }
             };
             expand(expand, taken_mask, false);
-            std::vector<int> s;
-            for (int nxt : turn_ends) s.push_back(self(self, nxt));
+            std::vector<int> s; for (int nxt : turn_ends) s.push_back(self(self, nxt));
             std::sort(s.begin(), s.end());
             s.erase(std::unique(s.begin(), s.end()), s.end());
             int mex = 0;

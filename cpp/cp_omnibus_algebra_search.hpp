@@ -85,8 +85,7 @@ inline std::optional<std::vector<Nimber64>> nimber_solve_linear(
         ++r;
     }
     for (int row = r; row < n; ++row) if (b[row]) return std::nullopt;
-    std::vector<Nimber64> x(m, Nimber64(0));
-    for (int i = 0; i < r; ++i) x[piv_col[i]] = b[i];
+    std::vector<Nimber64> x(m, Nimber64(0)); for (int i = 0; i < r; ++i) x[piv_col[i]] = b[i];
     return x;
 }
 
@@ -210,8 +209,7 @@ inline DAGLayerMove dag_layer_xor_invariant(int n,
         max_c = std::max(max_c, c);
     }
 
-    std::vector<uint64_t> layer_xor(max_c + 1, 0);
-    for (int u = 0; u < n; ++u) layer_xor[color[u]] ^= h[u];
+    std::vector<uint64_t> layer_xor(max_c + 1, 0); for (int u = 0; u < n; ++u) layer_xor[color[u]] ^= h[u];
 
     int top_c = -1;
     for (int c = max_c; c >= 0; --c) if (layer_xor[c] != 0) {
@@ -256,8 +254,7 @@ inline std::vector<int> tree_hackenbush_all_roots(
         adj[v].push_back(u);
     }
 
-    std::vector<int> parent(n, -1), order;
-    order.reserve(n);
+    std::vector<int> parent(n, -1), order; order.reserve(n);
     std::queue<int> q;
     parent[0] = 0;
     q.push(0);
@@ -310,15 +307,13 @@ inline bool boring_game_rectangle_xor(const std::vector<std::array<long long, 4>
         return ans;
     };
 
-    std::vector<long long> ys;
-    ys.reserve(rects.size() * 2);
+    std::vector<long long> ys; ys.reserve(rects.size() * 2);
     struct Event {
         long long x;
         int y1_idx = 0, y2_idx = 0;
         int delta = 0;
     };
-    std::vector<std::pair<long long, int>> raw_events;
-    raw_events.reserve(rects.size() * 2);
+    std::vector<std::pair<long long, int>> raw_events; raw_events.reserve(rects.size() * 2);
     for (int i = 0; i < static_cast<int>(rects.size()); ++i) {
         auto [x1, x2, y1, y2] = rects[i];
         assert(1 <= x1 && x1 <= x2 && 1 <= y1 && y1 <= y2);
@@ -332,8 +327,7 @@ inline bool boring_game_rectangle_xor(const std::vector<std::array<long long, 4>
     int ny = static_cast<int>(ys.size()) - 1;
     if (ny <= 0) return false;
 
-    std::vector<Event> events;
-    events.reserve(rects.size() * 2);
+    std::vector<Event> events; events.reserve(rects.size() * 2);
     for (const auto &r : rects) {
         int l = static_cast<int>(std::lower_bound(ys.begin(), ys.end(), r[2]) - ys.begin());
         int ri = static_cast<int>(std::lower_bound(ys.begin(), ys.end(), r[3] + 1) - ys.begin());
@@ -492,8 +486,7 @@ struct UlamLiarSearcher {
                 }
                 return self(self, cy, rem - 1) && self(self, cn, rem - 1);
             };
-            std::vector<uint64_t> init(max_lies + 1, 0);
-            init[max_lies] = N;
+            std::vector<uint64_t> init(max_lies + 1, 0); init[max_lies] = N;
             while (!sim(sim, init, q)) ++q;
         }
         return q;

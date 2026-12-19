@@ -446,8 +446,7 @@ inline std::tuple<double, double, double> ntu_lambda_transfer_solution(
     const std::vector<std::vector<double>> &A,
     const std::vector<std::vector<double>> &B) {
     int m = static_cast<int>(A.size()), n = static_cast<int>(A[0].size());
-    std::vector<std::pair<double, double>> pts;
-    pts.reserve(m * n);
+    std::vector<std::pair<double, double>> pts; pts.reserve(m * n);
     for (int i = 0; i < m; ++i)
         for (int j = 0; j < n; ++j)
             pts.push_back({A[i][j], B[i][j]});

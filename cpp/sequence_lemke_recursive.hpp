@@ -274,8 +274,7 @@ struct SequenceFormGame {
             tab[row][rhs_col] = 0.0;
         }
 
-        std::vector<int> basis(R);
-        for (int i = 0; i < R1; ++i) basis[i] = col_art + i;
+        std::vector<int> basis(R); for (int i = 0; i < R1; ++i) basis[i] = col_art + i;
         for (int i = 0; i < M2; ++i) basis[R1 + i] = col_s + i;
 
         auto pivot_op = [&](int row, int col) {
@@ -911,14 +910,12 @@ struct EverettRecursiveGame {
         };
 
         auto eval_T = [&](const std::vector<double> &v) {
-            std::vector<double> out(n_states);
-            for (int k = 0; k < n_states; ++k) out[k] = eval_state(k, v).value;
+            std::vector<double> out(n_states); for (int k = 0; k < n_states; ++k) out[k] = eval_state(k, v).value;
             return out;
         };
 
         auto add_vec = [&](const std::vector<double> &a, const std::vector<double> &b) {
-            std::vector<double> c(n_states);
-            for (int k = 0; k < n_states; ++k) c[k] = a[k] + b[k];
+            std::vector<double> c(n_states); for (int k = 0; k < n_states; ++k) c[k] = a[k] + b[k];
             return c;
         };
 
@@ -1242,8 +1239,7 @@ struct EverettRecursiveGame {
                         }
                     }
                 }
-                std::vector<int> idx;
-                for (int k = 0; k < n_states; ++k) if (can_stop[k]) idx.push_back(k);
+                std::vector<int> idx; for (int k = 0; k < n_states; ++k) if (can_stop[k]) idx.push_back(k);
                 std::vector<double> res(n_states, 0.0);
                 if (idx.empty()) return res;
                 int sz = static_cast<int>(idx.size());
@@ -1435,16 +1431,14 @@ struct ContinuousPokerDiscretized {
 
     SequenceFormGame build_tree(int &root_out) const {
         SequenceFormGame g;
-        std::vector<std::pair<double, int>> p1_deal;
-        p1_deal.reserve(n_buckets);
+        std::vector<std::pair<double, int>> p1_deal; p1_deal.reserve(n_buckets);
         double inv_n = 1.0 / static_cast<double>(n_buckets);
 
         if (model == Model::LA_RELANCE) {
             int t_p1_fold = g.add_terminal(-1.0);
             int t_p2_fold = g.add_terminal(1.0);
             for (int i = 0; i < n_buckets; ++i) {
-                std::vector<std::pair<double, int>> p2_deal;
-                p2_deal.reserve(n_buckets);
+                std::vector<std::pair<double, int>> p2_deal; p2_deal.reserve(n_buckets);
                 for (int j = 0; j < n_buckets; ++j) {
                     int t_call = g.add_terminal(interval_showdown(i, j, 1.0 + beta));
                     int p2_node = g.add_decision(false, j, {t_p2_fold, t_call});
@@ -1457,8 +1451,7 @@ struct ContinuousPokerDiscretized {
         } else if (model == Model::CHECK_OR_BET) {
             int t_p2_fold = g.add_terminal(1.0);
             for (int i = 0; i < n_buckets; ++i) {
-                std::vector<std::pair<double, int>> chk_deal, bet_deal;
-                chk_deal.reserve(n_buckets);
+                std::vector<std::pair<double, int>> chk_deal, bet_deal; chk_deal.reserve(n_buckets);
                 bet_deal.reserve(n_buckets);
                 for (int j = 0; j < n_buckets; ++j) {
                     int t_chk = g.add_terminal(interval_showdown(i, j, 1.0));
@@ -1484,8 +1477,7 @@ struct ContinuousPokerDiscretized {
             int t_p1_fold_chkbet = g.add_terminal(-1.0);
             int t_p2_fold_raise = g.add_terminal(1.0 + beta);
             for (int i = 0; i < n_buckets; ++i) {
-                std::vector<std::pair<double, int>> chk_deal, bet_deal;
-                chk_deal.reserve(n_buckets);
+                std::vector<std::pair<double, int>> chk_deal, bet_deal; chk_deal.reserve(n_buckets);
                 bet_deal.reserve(n_buckets);
                 for (int j = 0; j < n_buckets; ++j) {
                     int t_bet_call = g.add_terminal(interval_showdown(i, j, 1.0 + beta));
@@ -1565,8 +1557,7 @@ struct ContinuousPokerDiscretized {
         const auto &opp_ch = p1_best_responding ? g.p2_choices : g.p1_choices;
 
         int m_opp = p1_best_responding ? sf.m2 : sf.m1;
-        std::vector<double> opp_seq(m_opp, 0.0);
-        opp_seq[0] = 1.0;
+        std::vector<double> opp_seq(m_opp, 0.0); opp_seq[0] = 1.0;
         for (int h : opp_order) {
             double pm = opp_seq[opp_parent[h]];
             for (int a = 0; a < opp_ch[h]; ++a) opp_seq[opp_base[h] + a] = pm * opp_behav[h][a];

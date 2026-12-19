@@ -85,9 +85,7 @@ int main() {
 
     // 3. Test CatAndMouseGame (LeetCode 913 canonical example -> Draw = 0)
     {
-        std::vector<std::vector<int>> g = {
-            {2, 5}, {3}, {0, 4, 5}, {1, 4, 5}, {2, 3}, {0, 2, 3}
-        };
+        std::vector<std::vector<int>> g = {{2, 5}, {3}, {0, 4, 5}, {1, 4, 5}, {2, 3}, {0, 2, 3}};
         CatAndMouseGame cm(6, g);
         assert(cm.result(1, 2, 0) == 0);
 
@@ -143,8 +141,7 @@ int main() {
         auto sg = compute_take_break_sg(
             8,
             [](int n) {
-                std::vector<int> r;
-                for (int i = 0; i < n; ++i) r.push_back(i);
+                std::vector<int> r; for (int i = 0; i < n; ++i) r.push_back(i);
                 return r;
             },
             [](int n) {
@@ -455,8 +452,7 @@ int main() {
             bool is_terminal(const State &s) const { return s.rem == 0; }
             int evaluate(const State &s) const { return s.rem == 0 ? -1 : 0; }
             std::vector<Move> legal_moves(const State &s) const {
-                std::vector<Move> m;
-                for (int k = 1; k <= 3 && k <= s.rem; ++k) m.push_back(k);
+                std::vector<Move> m; for (int k = 1; k <= 3 && k <= s.rem; ++k) m.push_back(k);
                 return m;
             }
             State apply(const State &s, const Move &m) const { return {s.rem - m}; }

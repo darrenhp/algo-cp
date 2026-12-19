@@ -25,9 +25,7 @@ struct DominanceResult {
 inline DominanceResult reduce_dominated_zero_sum(const std::vector<std::vector<double>> &A) {
     int m = static_cast<int>(A.size());
     int n = static_cast<int>(A[0].size());
-    std::vector<int> rows(m), cols(n);
-    std::iota(rows.begin(), rows.end(), 0);
-    std::iota(cols.begin(), cols.end(), 0);
+    std::vector<int> rows(m), cols(n); std::iota(rows.begin(), rows.end(), 0); std::iota(cols.begin(), cols.end(), 0);
 
     constexpr double EPS = 1e-11;
     bool changed = true;
@@ -113,8 +111,7 @@ inline MatrixGameSolution solve_matrix_game_full(const std::vector<std::vector<d
     }
     for (int j = 0; j < n; ++j) tab[m][j] = -1.0;
 
-    std::vector<int> col_var(n), row_var(m);
-    std::iota(col_var.begin(), col_var.end(), 0);
+    std::vector<int> col_var(n), row_var(m); std::iota(col_var.begin(), col_var.end(), 0);
     std::iota(row_var.begin(), row_var.end(), n);
 
     constexpr double EPS = 1e-10;

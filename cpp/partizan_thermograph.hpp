@@ -104,8 +104,7 @@ struct PLBoundary {
     }
 
     static PLBoundary pointwise_minmax(const PLBoundary &A, const PLBoundary &B, bool take_max) {
-        std::vector<Rational> ts;
-        for (const auto &p : A.seg) ts.push_back(p.t);
+        std::vector<Rational> ts; for (const auto &p : A.seg) ts.push_back(p.t);
         for (const auto &p : B.seg) ts.push_back(p.t);
         std::sort(ts.begin(), ts.end());
         ts.erase(std::unique(ts.begin(), ts.end()), ts.end());
@@ -289,8 +288,7 @@ public:
     int neg(int g) {
         if (g == ZERO) return ZERO;
         if (auto it = neg_cache.find(g); it != neg_cache.end()) return it->second;
-        std::vector<int> L, R;
-        for (int gr : nodes[g].R) L.push_back(neg(gr));
+        std::vector<int> L, R; for (int gr : nodes[g].R) L.push_back(neg(gr));
         for (int gl : nodes[g].L) R.push_back(neg(gl));
         return neg_cache[g] = raw_make(std::move(L), std::move(R));
     }
@@ -301,8 +299,7 @@ public:
         if (g > h) std::swap(g, h);
         auto key = std::make_pair(g, h);
         if (auto it = add_cache.find(key); it != add_cache.end()) return it->second;
-        std::vector<int> L, R;
-        for (int gl : nodes[g].L) L.push_back(add(gl, h));
+        std::vector<int> L, R; for (int gl : nodes[g].L) L.push_back(add(gl, h));
         for (int hl : nodes[h].L) L.push_back(add(g, hl));
         for (int gr : nodes[g].R) R.push_back(add(gr, h));
         for (int hr : nodes[h].R) R.push_back(add(g, hr));
@@ -462,8 +459,7 @@ public:
         }
 
         // Find smallest t >= 0 where L_raw(t) <= R_raw(t)
-        std::vector<Rational> ts;
-        for (const auto &p : L_raw.seg) ts.push_back(p.t);
+        std::vector<Rational> ts; for (const auto &p : L_raw.seg) ts.push_back(p.t);
         for (const auto &p : R_raw.seg) ts.push_back(p.t);
         std::sort(ts.begin(), ts.end());
         ts.erase(std::unique(ts.begin(), ts.end()), ts.end());
@@ -526,8 +522,7 @@ public:
         auto tg = thermograph(g);
         if (t > tg.temperature) return from_rational_dyadic(tg.mean);
         int t_game = from_rational_dyadic(t);
-        std::vector<int> L, R;
-        for (int gl : nodes[g].L) L.push_back(sub(cool(gl, t), t_game));
+        std::vector<int> L, R; for (int gl : nodes[g].L) L.push_back(sub(cool(gl, t), t_game));
         for (int gr : nodes[g].R) R.push_back(add(cool(gr, t), t_game));
         return make_canonical(std::move(L), std::move(R));
     }
@@ -537,8 +532,7 @@ public:
         g = canonicalize(g);
         if (as_number(g).first) return g;
         int t_game = from_rational_dyadic(t);
-        std::vector<int> L, R;
-        for (int gl : nodes[g].L) L.push_back(add(heat(gl, t), t_game));
+        std::vector<int> L, R; for (int gl : nodes[g].L) L.push_back(add(heat(gl, t), t_game));
         for (int gr : nodes[g].R) R.push_back(sub(heat(gr, t), t_game));
         return make_canonical(std::move(L), std::move(R));
     }
@@ -547,8 +541,7 @@ public:
     // Returns {component_idx, next_component_game_id} (or {-1, -1} if all components are numbers).
     std::pair<int, int> thermostrat_move(const std::vector<int> &comps, bool for_left) {
         int m = static_cast<int>(comps.size());
-        std::vector<Thermograph> ths;
-        ths.reserve(m);
+        std::vector<Thermograph> ths; ths.reserve(m);
         std::vector<Rational> cand_ts{Rational(0)};
         Rational max_t(-1);
         for (int g : comps) {
