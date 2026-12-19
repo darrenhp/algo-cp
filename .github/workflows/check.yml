@@ -9,7 +9,7 @@ jobs:
       matrix:
         compiler: [g++, clang++]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - run: python3 tools/build.py --test
         env:
           CXX: ${{ matrix.compiler }}
