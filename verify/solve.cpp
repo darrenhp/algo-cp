@@ -1,3 +1,4 @@
+#include "../include/evaluation.hpp"
 #include "../include/trees.hpp"
 #include "../include/sequences.hpp"
 #include "../include/sets.hpp"
@@ -55,6 +56,7 @@ int main(int argc, char **argv) {
     }
     int n, m;
     std::cin >> n;
+    using SF = SetFPS<>;
     Poly a;
     if (task == "convolution_mod_1000000007") {
         std::cin >> m;
@@ -66,7 +68,18 @@ int main(int argc, char **argv) {
         for (int i = 0; i < c.len(); ++i) std::cout << c[i] << (i+1 == c.len() ? '\n' : ' ');
         return 0;
     }
-    if (task == "characteristic_polynomial") {
+    if(task == "multipoint_evaluation") {
+        std::cin >> m;
+        auto f = read(n);
+        a = f.eval(read(m));
+    } else if(task == "polynomial_interpolation") {
+        auto xs = read(n);
+        a = Poly::interpolate(xs,read(n));
+    } else if(task == "multipoint_evaluation_on_geometric_sequence") {
+        mint x, q;
+        std::cin >> m >> x >> q;
+        a = Evaluation<>::geometric(read(n),x,q,m);
+    } else if(task == "characteristic_polynomial") {
         Trees<>::Matrix x(n,std::vector<mint>(n)), identity = x;
         for (int i = 0; i < n; ++i) {
             identity[i][i] = 1;
@@ -74,18 +87,18 @@ int main(int argc, char **argv) {
         }
         a = Trees<>::pencil(std::move(x),std::move(identity));
     } else if (task == "subset_convolution") {
-        auto x = read(1<<n);
-        a = Sets<>::subset(x,read(1<<n));
-    } else if (task == "exp_of_set_power_series") a = Sets<>::exp(read(1<<n));
-    else if (task == "log_of_set_power_series") a = Sets<>::log(read(1<<n));
+        auto x = SF::from_coeffs(read(1<<n));
+        a = (x*SF::from_coeffs(read(1<<n))).coeffs();
+    } else if (task == "exp_of_set_power_series") a = SF::from_coeffs(read(1<<n)).exp().coeffs();
+    else if (task == "log_of_set_power_series") a = SF::from_coeffs(read(1<<n)).log().coeffs();
     else if (task == "polynomial_composite_set_power_series") {
         std::cin >> m;
         auto f = read(n);
-        a = Sets<>::compose(f,read(1<<m));
+        a = SF::from_coeffs(read(1<<m)).compose(f).coeffs();
     } else if (task == "power_projection_of_set_power_series") {
         std::cin >> m;
         auto s = read(1<<n);
-        a = Sets<>::project(s,read(1<<n),m);
+        a = SF::from_coeffs(std::move(s)).project(read(1<<n),m);
     } else if (task == "sharp_p_subset_sum" || task == "number_of_subsequences") {
         if (task == "sharp_p_subset_sum") std::cin >> m;
         std::vector<int> v(n);

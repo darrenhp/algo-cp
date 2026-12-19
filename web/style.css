@@ -193,3 +193,10 @@ th{background:var(--hero)}
 .reason p{overflow-wrap:anywhere}
 .case-filter select{max-width:100%}
 .case-filter .picker[hidden]{display:none}
+
+.module details{flex-basis:100%;font-size:.92rem}
+.module summary{cursor:pointer;color:var(--text)}
+.module .tags{margin-top:8px}
+.module .note{font-size:.85rem}
+#module-list .module>div:first-child>a{color:var(--accent);font-weight:600}
+@media(max-width:680px){.module details{margin-top:10px}}

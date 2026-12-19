@@ -43,9 +43,9 @@ lc|gcd_convolution|Gcd Convolution|gcd-conv mobius|输入数组前补一个零�
 lc|subset_convolution|Subset Convolution|subset ranked|先分层再反演，最后取集合大小对应的那一层。|11
 lc|exp_of_set_power_series|Exp of Set Power Series|setfps|空集系数应为零。|13
 lc|log_of_set_power_series|Log of Set Power Series|setfps|空集系数应为一。|12
-lc|multipoint_evaluation|Multipoint Evaluation|multipoint|
-lc|multipoint_evaluation_on_geometric_sequence|Multipoint Evaluation (Geometric Sequence)|chirp|
-lc|polynomial_interpolation|Polynomial Interpolation|multipoint|
+lc|multipoint_evaluation|Multipoint Evaluation|multipoint|调用 f.eval(xs)，允许重复点，保留输入顺序。|11
+lc|multipoint_evaluation_on_geometric_sequence|Multipoint Evaluation (Geometric Sequence)|chirp|公比为零时只有第一个点可能非零。|25
+lc|polynomial_interpolation|Polynomial Interpolation|multipoint|点互异时用 Poly::interpolate(xs,ys)，输出升幂系数。|9
 lc|polynomial_taylor_shift|Polynomial Taylor Shift|shift|
 lc|division_of_polynomials|Division of Polynomials|divmod|
 lc|exp_of_formal_power_series|Exp of Formal Power Series|logexp|

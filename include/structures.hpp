@@ -1,35 +1,16 @@
 #pragma once
-#include "modint.hpp"
+#include "rook.hpp"
 #include <string>
 #include <stdexcept>
 
 namespace comb {
 template <class M = mint> struct Structures {
     using V = std::vector<M>;
-    // board[i] has bit j set iff position (i,j) is forbidden.
-    static V rooks(const std::vector<unsigned> &board) {
-        int n = int(board.size());
-        if(n >= 31) throw std::length_error("rook board too large");
-        int size = 1<<n;
-        V f(size), r(n+1); f[0] = 1;
-        for (unsigned row : board) {
-            if(row >= unsigned(size)) throw std::invalid_argument("column outside board");
-            for (int s = size-1; s >= 0; --s) if(f[s])
-                for (unsigned u = row & ~unsigned(s); u; u &= u-1) f[s|(u&-u)] += f[s];
-        }
-        for (int s = 0; s < size; ++s) r[__builtin_popcount(s)] += f[s];
-        return r;
-    }
+    // Compatibility helpers for one-shot queries.
+    static V rooks(const std::vector<unsigned> &board) { return RookBoard<M>(board).rooks(); }
     static M hits(const std::vector<unsigned> &board, int k = 0) {
-        int n = int(board.size());
-        if(k < 0 || k > n) return 0;
-        V r = rooks(board);
-        M ans = 0;
-        for (int j = k; j <= n; ++j) {
-            M t = M::C(j,k)*r[j]*M::fac(n-j);
-            ans += (j-k)%2 ? -t : t;
-        }
-        return ans;
+        if(k < 0 || k > int(board.size())) return 0;
+        return RookBoard<M>(board).hits(k);
     }
     // Number of permutations with l left and r right records.
     static M records(int n, int l, int r) {

@@ -22,12 +22,14 @@
 #include "../snippets/prime_power.hpp"
 #include "../snippets/probability.hpp"
 #include "../snippets/recurrence.hpp"
+#include "../snippets/rook.hpp"
 #include "../snippets/runtime_mod.hpp"
 #include "../snippets/sequences.hpp"
 #include "../snippets/series.hpp"
 #include "../snippets/sets.hpp"
 #include "../snippets/structures.hpp"
 #include "../snippets/trees.hpp"
+#include "../snippets/young.hpp"
 using namespace comb;
 int main(){
     assert((mint::C(5, 2) == 10 && mint::perm(5, 2) == 20));
@@ -72,7 +74,7 @@ int main(){
     assert((Classic<>::paths(4)[4] == 9 && Classic<>::paths(3,true)[3] == 22));
     assert((Counting<>::avoid_events(2,{10,5,3,1}) == 3));
     assert((Counting<>::onto(4,3) == 36));
-    assert((Sets<>::exp({0,2,3,5})[3] == 11));
+    assert((SetFPS<>::from_coeffs({0,2,3,5}).exp()[3] == 11));
     assert((Order::invert<int>({{},{0},{0},{0,1,2}},{1,3,4,10})[3] == 4));
     assert((Series<>::bernoulli(6)[6]*42 == 1));
     assert((Series<>::connected(3)[3] == 4 && Series<>::forests(3)[3] == 7));
@@ -107,12 +109,12 @@ int main(){
     assert((Order::lis({3,1,4,2,5}) == 3));
     assert((Order::rank({2,0,1}) == 4));
     assert((Classic<>::gaussian(4,2,-1) == 2));
-    assert((Classic<>::tableaux({3,2}) == 5));
-    assert((Classic<>::shape({3,1,4,2}) == std::vector<int>({2,2})));
-    assert((Classic<>::schur({2,1},3) == 8));
+    assert((YoungDiagram<>({3,2}).tableaux()==5));
+    assert((YoungDiagram<>::shape({3,1,4,2}) == std::vector<int>({2,2})));
+    assert((YoungDiagram<>({2,1}).schur(3) == 8));
     assert((Online<>::cdq({1,0,0,0,0},{0,1,1})[4] == 5));
     assert(([] { Online<> z; z.push(1,3); return z.push(2,4); }() == 10));
-    assert((Evaluation<>({0,1,3}).interpolate({1,2,10}) == Poly({1,0,1})));
+    assert((Poly::interpolate({0,1,3},{1,2,10}) == Poly({1,0,1})));
     assert((Evaluation<>::geometric({1,2},3,2,3) == Poly({7,13,25})));
     assert((Convolution::any({-1,2},{3,4},10) == std::vector<int>({7,2,8})));
     assert((Convolution::bivariate({{1,1},{1,0}},{{1,1},{1,0}})[1][1] == 2));
@@ -126,7 +128,7 @@ int main(){
     assert((mint::C(8,3)-mint::C(3,3) == 55));
     assert((Counting<>::differences({0,1,4,9}) == std::vector<mint>({0,1,2,0})));
     assert((Counting<>::moment(4,2) == 80));
-    assert((Evaluation<>::basis({0,0,0,1},true) == Poly({0,1,3,1})));
+    assert((Evaluation<>::to_falling({0,0,0,1}) == Poly({0,1,3,1})));
     assert((Counting<>::ranges(6,{1,0,2},{3,2,4}) == 7));
     assert((ExLucas<PrimePower<2,8>,PrimePower<3,9>>().C(10,4) == 66));
     assert((Trees<>::degree_distribution(3,{{0,1},{1,2},{0,2}})[1] == 2));
@@ -151,16 +153,16 @@ int main(){
     assert(([] { Sets<>::V g{10,6,7,4}; Sets<>::superset_mobius(g); return g==Sets<>::V{1,2,3,4}; }()));
     assert((Sets<>::selections({0,1,1,1},Sets<>::OR)==Sets<>::V({0,1,1,5})));
     assert((Sets<>::ranked_zeta({1,2,3,4})[1][3] == 5));
-    assert((Sets<>::pow({1,1,1,1},3)[3]==9 && Sets<>::inv({1,1,1,1})[3]==1));
-    assert((Sets<>::compose({0,1,mint(1)/2},{0,1,1,1})[3] == 2));
-    assert((Sets<>::project({0,1,1,1},{0,0,0,1},4)==Sets<>::V({0,1,2,0})));
+    assert(([] { auto a=SetFPS<>::from_coeffs({1,1,1,1}); return a.pow(3)[3]==9 && a*a.inv()==SetFPS<>::one(2); }()));
+    assert((SetFPS<>::from_coeffs({0,1,1,1}).compose({0,1,mint(1)/2})[3] == 2));
+    assert((SetFPS<>::from_coeffs({0,1,1,1}).project({0,0,0,1},4)==std::vector<mint>({0,1,2,0})));
     assert((DP<>::ranges(2999999998LL,{0,0,0},{1000000000,1000000000,1000000000}) == 6));
     assert((DP<>::inequalities("<><") == 5));
     assert((Counting<>::interval_sum({1,2,3}) == 20));
     assert((mint::falling(4,2)*mint(2).pow(2) == 48));
     assert((mint::batch_inv({2,3})[1]*3==1 && mint::binomial_range(5,2,6)==std::vector<mint>({10,10,5,1,0})));
     assert((Counting<>::ranges_auto(6,{1,0,2},{3,2,4})==7));
-    assert((Structures<>::hits({3,2,4})==1));
+    assert((RookBoard<>({3,2,4}).distribution()==std::vector<mint>({1,3,1,1})));
     assert((Structures<>::records(3,2,2)==2));
     assert((Structures<>::separated({2,2,1})==12));
     assert((Coefficients<>::increasing_runs({0,1,1},3)[3]==5));
@@ -188,4 +190,6 @@ int main(){
     assert((Probability<>::exit_moments({{mint(1)/2}},2)[2][0]==6));
     assert((Structures<>::occurrence(3,2,"00",true)==std::vector<mint>({5,1,2,0})));
     assert((Trees<>::pencil({{1,0},{0,2}},{{1,0},{0,0}})==std::vector<mint>({2,2,0})));
+    assert((SetFPS<ModInt<2>>::from_coeffs({0,1,1,1}).partitions()[2]==1));
+    assert(([] { ProductTree<> p({0,2,3}); return p.eval({1,1})==Poly({1,3,4}) && p.interpolate({1,5,10})==Poly({1,0,1}); }()));
 }

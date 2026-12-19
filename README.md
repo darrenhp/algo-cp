@@ -12,8 +12,8 @@
 - [反演实验](https://darrenhp.github.io/cp_comb/#fixed-lab) 按排列长度和目标不动点数对比恰好数、至少数、钦定数。
 - [集合反演实验](https://darrenhp.github.io/cp_comb/#set-lab) 改变成员、目标和并交规则，对照逐位变换与暴力枚举。
 - [组合数变形](https://darrenhp.github.io/cp_comb/#transforms) 按求和式特征查询 34 条公式，包含广义二项式、上下标变换、差分、反演、单位根筛与模数条件。
-- [题单](https://darrenhp.github.io/cp_comb/#practice) 提供 71 道题，支持按平台和专题筛选。25 道题共 596 组已用 [Library Checker 官方数据本地验证](verify/)。
-- 算法库有 11 个专题、158 篇讲解和 30 个可独立使用的 C++17 头文件。
+- [题单](https://darrenhp.github.io/cp_comb/#practice) 提供 71 道题，支持按平台和专题筛选。28 道题共 641 组已用 [Library Checker 官方数据本地验证](verify/)。
+- 算法库有 11 个专题、160 篇讲解和 32 个可独立使用的 C++17 头文件。
 
 ## 使用模板
 
@@ -51,14 +51,15 @@ int main() {
 | --- | --- |
 | [modint](include/modint.hpp) | ModInt&lt;P&gt;、mint，四则运算、负指数、try_inv、模平方根、原根、阶乘缓存、排列组合、Lucas、批量求逆和连续组合数 |
 | [runtime_mod](include/runtime_mod.hpp) | RuntimeMod，按 Id 隔离的运行时模数，换模前清空旧值 |
+| [rook](include/rook.hpp) | RookBoard，禁格车多项式和命中数分布，支持合数模 |
 | [structures](include/structures.hpp) | Structures，车多项式、记录值、相邻捆绑、禁串簇、无标号树、括号与树的双射 |
 | [coefficients](include/coefficients.hpp) | Coefficients，SEQ、SET、CYC、上升段、Riordan 阵、对角线、MacMahon 与交叉依赖的二元反演 |
 | [counting](include/counting.hpp) | Counting，反射法、Narayana、错排、不动点、有界分配自动选法、二项式反演、Raney 数 |
 | [paths](include/paths.hpp) | Paths，障碍格路径、边界走廊与 LGV |
 | [sequences](include/sequences.hpp) | Sequences，两类斯特林数、Bell 数、整数拆分、上下三角二项式变换 |
-| [sets](include/sets.hpp) | Sets，子集与超集反演、位运算卷积、不交子集卷积、集合幂级数求逆、指数、对数、复合与幂投影 |
+| [sets](include/sets.hpp) | Sets、SetFPS，子集与超集反演、位运算卷积、不交子集卷积、集合幂级数求逆、指数、对数、复合与幂投影 |
 | [ntt](include/ntt.hpp) | NTT，原地变换、卷积与三模重构 |
-| [fps](include/fps.hpp) | FPS、Poly，微积分、逆、对数、指数、幂、开方、除法和平移 |
+| [fps](include/fps.hpp) | FPS、Poly、ProductTree，单点与多点求值、插值、微积分、逆、对数、指数、幂、开方、除法和平移 |
 | [lagrange](include/lagrange.hpp) | Lagrange，隐式树方程系数提取 |
 | [recurrence](include/recurrence.hpp) | Recurrence，Berlekamp–Massey、Bostan–Mori |
 | [interpolation](include/interpolation.hpp) | Interpolation，连续整数点插值和幂和 |
@@ -68,6 +69,7 @@ int main() {
 | [mobius](include/mobius.hpp) | Mobius，矩形 gcd 计数 |
 | [arithmetic](include/arithmetic.hpp) | Arithmetic，Dirichlet 卷积、杜教筛、素数计数、GCD 和 LCM 卷积 |
 | [min25](include/min25.hpp) | Min25，完全积性权值的素数前缀表、通用积性函数前缀和、欧拉函数与约数计数 |
+| [young](include/young.hpp) | YoungDiagram，RSK 形状、转置、单格钩长、标准杨表与 Schur 特化 |
 | [classic](include/classic.hpp) | Classic，经典数列、q-二项式、杨表和 RSK 形状 |
 | [composition](include/composition.hpp) | Composition，幂投影、快速复合与复合逆 |
 | [convolution](include/convolution.hpp) | Convolution，三模 NTT 重构和二元卷积 |
@@ -82,6 +84,44 @@ int main() {
 
 默认 mint 为 ModInt&lt;998244353&gt;。阶乘表要求下标小于素数模数，Lucas 适合小素数，超大 n 和小 k 用 C_large。多项式按升幂存储，精度 n 截断到 xⁿ 之前。
 直接调用 NTT::transform 要求素数模数，长度是整除 P−1 的二次幂，默认模数支持到 2²³。NTT::multiply 和 FPS 乘法在原模数不支持对应长度时会自动使用三模重构（补零长度至多 2²⁴）。FPS 中间乘积也要核对长度，除法仍要求分母可逆。
+
+### 接口选择与兼容性
+
+[模板目录](https://darrenhp.github.io/cp_comb/#guide) 可按接口名、文件名、中文专题搜索。展开条目可检查本地依赖和生成片段的行数。源码在 include，独立片段在 snippets。
+
+| 操作 | 单次调用 | 多次查询 |
+| --- | --- | --- |
+| 单点与多点求值 | f.eval(x)、f.eval(xs) | ProductTree 复用相同横坐标的乘积树 |
+| 插值 | Poly::interpolate(xs,ys) | tree.interpolate(ys)，点必须互异 |
+| 集合乘法 | Sets::subset(a,b) | SetFPS 通过乘号表示不交并 |
+| 统计禁位命中 | Structures::hits(board,k) | RookBoard 一次生成所有命中数，之后按 k 常数查询 |
+| 杨表与钩长 | Classic::tableaux(shape) | YoungDiagram 复用列高与钩长乘积的逆 |
+
+~~~cpp
+#include "fps.hpp"
+#include "sets.hpp"
+#include "rook.hpp"
+#include "young.hpp"
+using namespace comb;
+
+int main() {
+    Poly f{1,2,3}, xs{0,1,2};
+    ProductTree<> tree(xs);
+    assert(f.eval(2) == 17 && tree.interpolate(f.eval(xs)) == f);
+
+    SetFPS<> a(2); a[1] = 2; a[2] = 3; a[3] = 5;
+    assert((a*a)[3] == 12 && a.exp()[3] == 11);
+    assert(a.partitions()[2] == 6);
+    RookBoard<> board({3,2,4});
+    assert(board.hits() == 1 && board.hits(1) == 3);
+    YoungDiagram<> shape({3,2});
+    assert(shape.hook(0,0) == 4 && shape.tableaux() == 5);
+}
+~~~
+
+- FPS 用普通次数索引，构造 SetFPS 时传入集合大小 k，元素个数为 2ᵏ。已有系数向量用 from_coeffs，取出系数用 coeffs。SetFPS 的乘号采用紧凑子集卷积，允许重叠时显式选 Sets 的 OR 卷积。
+- a.compose(f) 表示把集合级数 a 代入普通多项式 f。a.partitions() 统计全集按非空无序块数的划分权重，要求 a[0]=0，无需阶乘逆元。inv 要求空集项可逆，exp 与 log 分别要求空集项为 0 和 1。
+- Evaluation 仍支持复用点集、等比点列和基底转换，旧 basis 调用保留。新代码可以用 to_falling 和 to_ordinary 表达方向。直接包含 classic.hpp 或 structures.hpp 也保留原来的杨表与车多项式接口。
 
 ### 选用模板
 

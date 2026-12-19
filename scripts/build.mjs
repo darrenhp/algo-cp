@@ -12,17 +12,27 @@ const files = {}
 mkdirSync('snippets',{recursive:true})
 rmSync('dist',{recursive:true,force:true})
 mkdirSync('dist')
-for(const name of readdirSync('include').filter(n=>n.endsWith('.hpp'))){
-    const id = name.slice(0,-4)
-    const src = read('include/'+name).replace('#pragma once\n','')
+const headers=new Map()
+for(const name of readdirSync('include').filter(n=>n.endsWith('.hpp')).sort())
+    headers.set(name.slice(0,-4),read('include/'+name).replace('#pragma once\n',''))
+for(const [id,src] of headers){
+    const emitted=new Set(), visiting=new Set()
     function expand(dep){
-        return read('include/'+dep+'.hpp').replace('#pragma once\n','')
-            .replace(/#include "(.+).hpp"\n/g,(_,child)=>expand(child))
-            .replace(/^([\s\S]*)$/,(_,body)=>`#ifndef CP_COMB_${dep.toUpperCase()}_HPP\n#define CP_COMB_${dep.toUpperCase()}_HPP\n${body}#endif\n`)
+        if(visiting.has(dep)) throw Error('Cyclic header dependency: '+[...visiting,dep].join(' -> '))
+        if(!headers.has(dep)) throw Error('Missing header: '+dep+'.hpp')
+        if(emitted.has(dep)) return ''
+        visiting.add(dep)
+        const body=headers.get(dep).replace(/^#include "([a-z0-9_]+)\.hpp"\n/gm,(_,child)=>expand(child))
+        visiting.delete(dep)
+        emitted.add(dep)
+        const guard='CP_COMB_'+dep.toUpperCase()+'_HPP'
+        return '#ifndef '+guard+'\n#define '+guard+'\n'+body+'#endif\n'
     }
-    const full = expand(id)
-    files[id] = {code:full,src:highlight(src)}
-    write('snippets/'+name,full)
+    const code=expand(id)
+    const deps=[...emitted].filter(x=>x!==id)
+    const names=[...new Set(src.match(/[A-Za-z_]\w*/g))]
+    files[id]={code,src:highlight(src),deps,names}
+    write('snippets/'+id+'.hpp',code)
 }
 const groups = [], topics = []
 let checks = Object.keys(files).map(id=>'#include "../snippets/'+id+'.hpp"').join('\n')+'\nusing namespace comb;\nint main(){\n'
@@ -34,6 +44,7 @@ for(const line of [read('web/topics.txt'),read('web/extended.txt')].map(s=>s.tri
     topics.push({id,file,title,level:+level,time:math(time),problem,idea,formula:math(formula),proof,limit,example,result,tags,group})
     checks+='    assert(('+example+'));\n'
 }
+for(const id of headers.keys()) if(!topics.some(t=>t.file===id)) throw Error('Missing tutorial for '+id)
 write('tests/examples.cpp',checks+'}\n')
 const icons={}
 for(const i of 'layers library-big book-open route moon sun search bookmark menu x network chart-spline blocks braces triangle hash sigma boxes binary shuffle grid-2x2 copy check chevron-down chevron-right download folder file-code-2 code-xml panel-left list-filter external-link corner-down-left star'.split(' ')){

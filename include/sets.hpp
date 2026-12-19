@@ -2,6 +2,7 @@
 #include "modint.hpp"
 #include <stdexcept>
 #include <limits>
+#include <utility>
 
 namespace comb {
 template <class M = mint> struct Sets {
@@ -175,12 +176,10 @@ template <class M = mint> struct Sets {
         }
         return from_derivatives(a,d);
     }
-    // Transpose of compose: r[i] = dot(w,a^i) for 0 <= i < m.
-    static V project(const V &a, const V &w, int m) {
-        int k = bits(a.size());
-        if(w.size()!=a.size() || m < 0) throw std::invalid_argument("Sets::project: invalid size");
-        if(!m) return {};
-        Layers weights{w};
+private:
+    // Transpose of from_derivatives: coefficient of each formal derivative.
+    static V derivative_weights(const V &a, V w) {
+        Layers weights(1); weights[0] = std::move(w);
         for (int h = int(a.size())/2; h; h /= 2) {
             V b(a.begin()+h,a.begin()+2*h);
             Layers next(weights.size()+1,V(h));
@@ -195,13 +194,87 @@ template <class M = mint> struct Sets {
             }
             weights.swap(next);
         }
+        V r; r.reserve(weights.size()); for (auto &row : weights) r.push_back(row[0]);
+        return r;
+    }
+public:
+    // Unordered partitions of the full set by block count, without division by j!.
+    static V partitions(const V &a) {
+        bits(a.size());
+        if(a[0] != 0) throw std::invalid_argument("partitions: blocks must be nonempty");
+        V w(a.size()); w.back() = 1;
+        return derivative_weights(a,std::move(w));
+    }
+    // Transpose of compose: r[i] = dot(w,a^i) for 0 <= i < m.
+    static V project(const V &a, const V &w, int m) {
+        int k = bits(a.size());
+        if(w.size()!=a.size() || m < 0) throw std::invalid_argument("Sets::project: invalid size");
+        if(!m) return {};
+        V weights = derivative_weights(a,w);
         V d(k+1), r(m); d[0] = 1;
         for (M &x : r) {
-            for (int j = 0; j <= k; ++j) x += d[j]*weights[j][0];
+            for (int j = 0; j <= k; ++j) x += d[j]*weights[j];
             for (int j = k; j; --j) d[j] = a[0]*d[j]+j*d[j-1];
             d[0] *= a[0];
         }
         return r;
     }
+};
+
+// One coefficient per subset of k labeled elements. Multiplication is disjoint union.
+template <class M = mint> class SetFPS {
+    using S = Sets<M>;
+    using V = std::vector<M>;
+    V a;
+    static std::size_t length(int k) {
+        if(k < 0 || k > 30) throw std::invalid_argument("SetFPS: dimension out of range");
+        return std::size_t(1)<<k;
+    }
+    explicit SetFPS(V data) : a(std::move(data)) { S::bits(a.size()); }
+    void check(const SetFPS &b) const {
+        if(size() != b.size()) throw std::invalid_argument("SetFPS: dimension mismatch");
+    }
+public:
+    explicit SetFPS(int k = 0) : a(length(k)) {}
+    static SetFPS from_coeffs(V data) { return SetFPS(std::move(data)); }
+    static SetFPS one(int k) { SetFPS f(k); f[0] = 1; return f; }
+    int bits() const { return S::bits(a.size()); }
+    int size() const { return int(a.size()); }
+    M &operator[](int mask) { return a[mask]; }
+    const M &operator[](int mask) const { return a[mask]; }
+    auto begin() { return a.begin(); }
+    auto end() { return a.end(); }
+    auto begin() const { return a.begin(); }
+    auto end() const { return a.end(); }
+    const V &coeffs() const & { return a; }
+    V coeffs() && { return std::move(a); }
+    friend bool operator==(const SetFPS &x, const SetFPS &y) { return x.a == y.a; }
+    friend bool operator!=(const SetFPS &x, const SetFPS &y) { return !(x == y); }
+    SetFPS &operator+=(const SetFPS &b) {
+        check(b);
+        for (int i = 0; i < size(); ++i) a[i] += b[i];
+        return *this;
+    }
+    SetFPS &operator-=(const SetFPS &b) {
+        check(b);
+        for (int i = 0; i < size(); ++i) a[i] -= b[i];
+        return *this;
+    }
+    friend SetFPS operator+(SetFPS x, const SetFPS &y) { x += y; return x; }
+    friend SetFPS operator-(SetFPS x, const SetFPS &y) { x -= y; return x; }
+    friend SetFPS operator*(const SetFPS &x, const SetFPS &y) {
+        return from_coeffs(S::subset_compact(x.a,y.a));
+    }
+    friend SetFPS operator*(SetFPS x, M c) { for (M &v : x) v *= c; return x; }
+    friend SetFPS operator*(M c, SetFPS x) { return std::move(x)*c; }
+    SetFPS &operator*=(const SetFPS &b) { return *this = *this*b; }
+    SetFPS inv() const { return from_coeffs(S::inv(a)); }
+    SetFPS exp() const { return from_coeffs(S::exp(a)); }
+    SetFPS log() const { return from_coeffs(S::log(a)); }
+    SetFPS pow(long long m) const { return from_coeffs(S::pow(a,m)); }
+    // Evaluate an ordinary polynomial on this set series.
+    SetFPS compose(const V &f) const { return from_coeffs(S::compose(f,a)); }
+    V project(const V &weights, int m) const { return S::project(a,weights,m); }
+    V partitions() const { return S::partitions(a); }
 };
 } // namespace comb

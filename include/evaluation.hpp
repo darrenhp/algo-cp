@@ -2,34 +2,17 @@
 #include "fps.hpp"
 
 namespace comb {
-template <class M = mint> struct Evaluation {
+// Compatibility entry point for repeated evaluation and specialized point sets.
+template <class M = mint> struct Evaluation : ProductTree<M> {
     using F = FPS<M>;
-    int n;
-    std::vector<F> tree;
-    explicit Evaluation(const F &x) : n(x.len()), tree(2*n) {
-        assert(n);
-        for (int i = 0; i < n; ++i) tree[n+i] = {-x[i],1};
-        for (int i = n-1; i; --i) tree[i] = tree[i*2]*tree[i*2+1];
-    }
-    F eval(const F &a) const {
-        std::vector<F> r(2*n); r[1] = a.divmod(tree[1]).second;
-        for (int i = 2; i < 2*n; ++i) r[i] = r[i/2].divmod(tree[i]).second;
-        F y(n); for (int i = 0; i < n; ++i) y[i] = r[n+i].at_or_zero(0);
-        return y;
-    }
-    F interpolate(const F &y) const {
-        assert(y.len() == n);
-        F d = eval(tree[1].diff());
-        std::vector<F> a(2*n); for (int i = 0; i < n; ++i) a[n+i] = {y[i]/d[i]};
-        for (int i = n-1; i; --i) a[i] = a[i*2]*tree[i*2+1]+a[i*2+1]*tree[i*2];
-        return a[1].pre(n);
-    }
+    using ProductTree<M>::ProductTree;
+    explicit Evaluation(std::initializer_list<M> x) : ProductTree<M>(F(x)) {}
     // f(a*q^i), i=0..m-1
     static F geometric(F f, M a, M q, int m) {
         int n = f.len();
         if(!m || !n) return F(m);
         if(!q) {
-            F y(m,f[0]); y[0] = 0; for (int i = n-1; i >= 0; --i) y[0] = y[0]*a+f[i];
+            F y(m,f[0]); y[0] = f.eval(a);
             return y;
         }
         F b(n+m-1,1), inv(n+m-1,1);
@@ -43,6 +26,8 @@ template <class M = mint> struct Evaluation {
         F c = f.rev()*b, y(m); for (int i = 0; i < m; ++i) y[i] = c[n-1+i]*inv[i];
         return y;
     }
+    static F to_falling(const F &a) { return basis(a,true); }
+    static F to_ordinary(const F &a) { return basis(a,false); }
     // Convert ordinary coefficients to falling factorial coefficients and back.
     static F basis(const F &a, bool to_falling) {
         int n = a.len();

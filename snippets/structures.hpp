@@ -1,5 +1,7 @@
 #ifndef CP_COMB_STRUCTURES_HPP
 #define CP_COMB_STRUCTURES_HPP
+#ifndef CP_COMB_ROOK_HPP
+#define CP_COMB_ROOK_HPP
 #ifndef CP_COMB_MODINT_HPP
 #define CP_COMB_MODINT_HPP
 #include <algorithm>
@@ -202,36 +204,54 @@ public:
 using mint = ModInt<>;
 } // namespace comb
 #endif
-#include <string>
 #include <stdexcept>
+#include <utility>
 
 namespace comb {
-template <class M = mint> struct Structures {
+// Row i encodes forbidden columns as set bits. Build once for all hit counts.
+template <class M = mint> class RookBoard {
     using V = std::vector<M>;
-    // board[i] has bit j set iff position (i,j) is forbidden.
-    static V rooks(const std::vector<unsigned> &board) {
+    V r, exact;
+public:
+    explicit RookBoard(const std::vector<unsigned> &board) {
         int n = int(board.size());
         if(n >= 31) throw std::length_error("rook board too large");
         int size = 1<<n;
-        V f(size), r(n+1); f[0] = 1;
+        V f(size); f[0] = 1; r.resize(n+1);
         for (unsigned row : board) {
             if(row >= unsigned(size)) throw std::invalid_argument("column outside board");
             for (int s = size-1; s >= 0; --s) if(f[s])
                 for (unsigned u = row & ~unsigned(s); u; u &= u-1) f[s|(u&-u)] += f[s];
         }
         for (int s = 0; s < size; ++s) r[__builtin_popcount(s)] += f[s];
-        return r;
-    }
-    static M hits(const std::vector<unsigned> &board, int k = 0) {
-        int n = int(board.size());
-        if(k < 0 || k > n) return 0;
-        V r = rooks(board);
-        M ans = 0;
-        for (int j = k; j <= n; ++j) {
-            M t = M::C(j,k)*r[j]*M::fac(n-j);
-            ans += (j-k)%2 ? -t : t;
+        // B(x) = sum_j r[j] (n-j)! (x-1)^j. Horner needs no inverses.
+        exact.resize(n+1);
+        M fac = 1;
+        for (int j = n; j >= 0; --j) {
+            for (int k = n-j; k > 0; --k) exact[k] = exact[k-1]-exact[k];
+            exact[0] = r[j]*fac-exact[0];
+            fac *= n-j+1;
         }
-        return ans;
+    }
+    const V &rooks() const & { return r; }
+    V rooks() && { return std::move(r); }
+    const V &distribution() const & { return exact; }
+    V distribution() && { return std::move(exact); }
+    M hits(int k = 0) const { return k < 0 || k >= int(exact.size()) ? M(0) : exact[k]; }
+};
+} // namespace comb
+#endif
+#include <string>
+#include <stdexcept>
+
+namespace comb {
+template <class M = mint> struct Structures {
+    using V = std::vector<M>;
+    // Compatibility helpers for one-shot queries.
+    static V rooks(const std::vector<unsigned> &board) { return RookBoard<M>(board).rooks(); }
+    static M hits(const std::vector<unsigned> &board, int k = 0) {
+        if(k < 0 || k > int(board.size())) return 0;
+        return RookBoard<M>(board).hits(k);
     }
     // Number of permutations with l left and r right records.
     static M records(int n, int l, int r) {

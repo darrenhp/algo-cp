@@ -12,6 +12,8 @@ for source in tests/*.cpp; do
     "$tmp/test"
     echo "$source passed"
 done
-"${CXX:-c++}" -std=c++17 -DNDEBUG -O2 tests/review.cpp -o "$tmp/release"
-"$tmp/release"
+for source in tests/review.cpp tests/interfaces.cpp; do
+    "${CXX:-c++}" -std=c++17 -DNDEBUG -O2 "$source" -o "$tmp/release"
+    "$tmp/release"
+done
 echo "release-mode checks passed"

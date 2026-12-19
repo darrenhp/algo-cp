@@ -326,6 +326,8 @@ inline std::vector<int> crt_convolution(std::vector<int> a, std::vector<int> b, 
 } // namespace comb
 #endif
 #include <utility>
+#include <initializer_list>
+#include <stdexcept>
 
 namespace comb {
 // Coefficients in ascending order. Precision n means modulo x^n.
@@ -335,6 +337,14 @@ template <class M = mint> struct FPS : std::vector<M> {
     FPS(V v) : V(std::move(v)) {}
     int len() const { return int(this->size()); }
     M at_or_zero(int i) const { return i >= 0 && i < len() ? (*this)[i] : M(0); }
+    M eval(M x) const {
+        M y = 0;
+        for (auto it = this->rbegin(); it != this->rend(); ++it) y = y*x+*it;
+        return y;
+    }
+    FPS eval(const V &xs) const;
+    FPS eval(std::initializer_list<M> xs) const { return eval(V(xs)); }
+    static FPS interpolate(const V &xs, const V &ys);
     FPS pre(int n) const {
         assert(n >= 0);
         FPS r(this->begin(), this->begin() + std::min(n, len())); r.resize(n);
@@ -443,39 +453,72 @@ template <class M = mint> struct FPS : std::vector<M> {
         return r;
     }
 };
+// Reuse the product tree when several polynomials share the same points.
+template <class M = mint> struct ProductTree {
+    using F = FPS<M>;
+    using V = std::vector<M>;
+    int n;
+    std::vector<F> tree;
+    explicit ProductTree(const V &xs) : n(int(xs.size())), tree(2*n) {
+        for (int i = 0; i < n; ++i) tree[n+i] = {-xs[i],1};
+        for (int i = n-1; i > 0; --i) tree[i] = tree[2*i]*tree[2*i+1];
+    }
+    F eval(const F &a) const {
+        F y(n);
+        if(!n) return y;
+        // Keep only the current path of remainders, then use Horner near the leaves.
+        auto visit = [&](auto &&self, int i, const F &f) -> void {
+            if(i >= n) { y[i-n] = f.eval(-tree[i][0]); return; }
+            if(f.len() <= 32 || f.len() < tree[i].len()) {
+                self(self,2*i,f);
+                self(self,2*i+1,f);
+            } else {
+                F r = f.divmod(tree[i]).second;
+                self(self,2*i,r);
+                self(self,2*i+1,r);
+            }
+        };
+        visit(visit,1,a);
+        return y;
+    }
+    F interpolate(const V &y) const {
+        if(y.size() != std::size_t(n)) throw std::invalid_argument("interpolate: size mismatch");
+        if(!n) return {};
+        F d = eval(tree[1].diff());
+        for (M x : d) if(!x) throw std::invalid_argument("interpolate: duplicate points");
+        auto inv = M::batch_inv(d);
+        auto combine = [&](auto &&self, int i) -> F {
+            if(i >= n) return F{y[i-n]*inv[i-n]};
+            return self(self,2*i)*tree[2*i+1]+self(self,2*i+1)*tree[2*i];
+        };
+        return combine(combine,1).pre(n);
+    }
+};
+template <class M> FPS<M> FPS<M>::eval(const V &xs) const {
+    if(len() > 32 && xs.size() > 4) return ProductTree<M>(xs).eval(*this);
+    FPS y; y.reserve(xs.size()); for (M x : xs) y.push_back(eval(x));
+    return y;
+}
+template <class M> FPS<M> FPS<M>::interpolate(const V &xs, const V &ys) {
+    if(xs.size() != ys.size()) throw std::invalid_argument("interpolate: size mismatch");
+    return ProductTree<M>(xs).interpolate(ys);
+}
 using Poly = FPS<>;
 } // namespace comb
 #endif
 
 namespace comb {
-template <class M = mint> struct Evaluation {
+// Compatibility entry point for repeated evaluation and specialized point sets.
+template <class M = mint> struct Evaluation : ProductTree<M> {
     using F = FPS<M>;
-    int n;
-    std::vector<F> tree;
-    explicit Evaluation(const F &x) : n(x.len()), tree(2*n) {
-        assert(n);
-        for (int i = 0; i < n; ++i) tree[n+i] = {-x[i],1};
-        for (int i = n-1; i; --i) tree[i] = tree[i*2]*tree[i*2+1];
-    }
-    F eval(const F &a) const {
-        std::vector<F> r(2*n); r[1] = a.divmod(tree[1]).second;
-        for (int i = 2; i < 2*n; ++i) r[i] = r[i/2].divmod(tree[i]).second;
-        F y(n); for (int i = 0; i < n; ++i) y[i] = r[n+i].at_or_zero(0);
-        return y;
-    }
-    F interpolate(const F &y) const {
-        assert(y.len() == n);
-        F d = eval(tree[1].diff());
-        std::vector<F> a(2*n); for (int i = 0; i < n; ++i) a[n+i] = {y[i]/d[i]};
-        for (int i = n-1; i; --i) a[i] = a[i*2]*tree[i*2+1]+a[i*2+1]*tree[i*2];
-        return a[1].pre(n);
-    }
+    using ProductTree<M>::ProductTree;
+    explicit Evaluation(std::initializer_list<M> x) : ProductTree<M>(F(x)) {}
     // f(a*q^i), i=0..m-1
     static F geometric(F f, M a, M q, int m) {
         int n = f.len();
         if(!m || !n) return F(m);
         if(!q) {
-            F y(m,f[0]); y[0] = 0; for (int i = n-1; i >= 0; --i) y[0] = y[0]*a+f[i];
+            F y(m,f[0]); y[0] = f.eval(a);
             return y;
         }
         F b(n+m-1,1), inv(n+m-1,1);
@@ -489,6 +532,8 @@ template <class M = mint> struct Evaluation {
         F c = f.rev()*b, y(m); for (int i = 0; i < m; ++i) y[i] = c[n-1+i]*inv[i];
         return y;
     }
+    static F to_falling(const F &a) { return basis(a,true); }
+    static F to_ordinary(const F &a) { return basis(a,false); }
     // Convert ordinary coefficients to falling factorial coefficients and back.
     static F basis(const F &a, bool to_falling) {
         int n = a.len();

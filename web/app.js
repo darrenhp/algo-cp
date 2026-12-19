@@ -80,6 +80,12 @@ const readings={
 }
 readings.abel=readings.rothe
 readings.species=readings.dissymmetry
+function dependencyLinks(file){
+    const deps=files[file].deps
+    if(!deps.length)return ''
+    const names=deps.map(dep=>'<a href="#'+topics.find(t=>t.file===dep).id+'">'+dep+'.hpp</a>')
+    return '<p class="note">复制时自动包含 '+names.join('、')+'</p>'
+}
 function article(t){
     const others=topics.filter(x=>x.file===t.file&&x!==t)
     main.innerHTML=`<article><div class="crumb"><a href="#library">算法库</a>${icons['chevron-right']}<a href="#library" data-group="${t.group}">${groups[t.group]}</a></div>
@@ -95,6 +101,7 @@ function article(t){
     ${readings[t.id]?'<p>延伸阅读 · <a href="'+readings[t.id][1]+'">'+readings[t.id][0]+'</a></p>':''}
     <h2>C++17 模板</h2>
     <p class="note">下方展示模块源码，复制或下载会自动展开全部本地依赖。请在全局作用域插入。</p>
+    ${dependencyLinks(t.file)}
     <pre><code>${files[t.file].src}</code></pre>
     ${others.length?block('同一模板中的算法',others,'braces'):''}
     <a class="back" href="#library">返回算法库</a></article>`
@@ -121,9 +128,41 @@ int main() {
 }</code></pre>
     <p>重启 VS Code，打开命令面板执行 compro-snippet-from-file: Insert snippet，搜索文件名即可。若已有片段目录，也可以把 snippets 中的文件复制到其子目录。</p>
     <h2>作为头文件库</h2><p>将 include 加入编译器搜索路径，按需包含头文件。默认 mint 是 ModInt&lt;998244353&gt;。直接调用 NTT::transform 前用 supports(n) 检查长度。NTT::multiply 与 FPS 乘法在原模数不支持所需长度时自动使用三模重构，补零长度至多 2²⁴。换模时仍需检查阶乘上界和分母可逆性。FPS 的系数按次数递增排列，精度 n 表示保留前 n 项。</p>
-    <div class="heading"><h2>模板目录</h2><a class="primary" href="cp-comb-snippets.zip" download>${icons.download}下载全部独立模板</a></div>${Object.keys(files).map(f=>`<div class="module"><a href="#${topics.find(t=>t.file===f).id}">${f}.hpp</a>${actions({file:f})}</div>`).join('')}
+    <h2>按对象选择接口</h2>
+    <p>在同一批横坐标上反复求值时，用 <a href="#product-tree">ProductTree</a> 保存乘积树。单次求值可以直接调用多项式的方法。</p>
+    <pre><code>Poly f{1, 2, 3}, xs{0, 1, 2};
+auto ys = f.eval(xs);  // 1, 6, 17
+auto g = Poly::interpolate(xs, ys);
+ProductTree&lt;&gt; tree(xs);
+auto slopes = tree.eval(f.diff());</code></pre>
+    <p><a href="#setfps">SetFPS</a> 的下标是集合掩码，乘号要求两块不交。允许重叠时用 Sets 的 OR 卷积。若只关心按块数分类的无序划分，可以直接求出整行。</p>
+    <pre><code>SetFPS&lt;&gt; a(2);  // 两个元素，四个系数
+a[1] = 2; a[2] = 3; a[3] = 5;
+auto all = a.exp();           // all[3] = 11
+auto by_k = a.partitions();   // 0, 5, 6
+auto ordered = a * a;         // ordered[3] = 12</code></pre>
+    <div class="heading"><h2>模板目录</h2><a class="primary" href="cp-comb-snippets.zip" download>下载全部独立模板</a></div>
+    <label class="search">${icons.search}<input type="search" aria-label="搜索模板接口" placeholder="输入文件名、类名、函数名或中文专题"></label>
+    <div id="module-list"></div>
     <h2>参考资料</h2><p>接口风格参考 <a href="https://hitonanode.github.io/cplib-cpp/">hitonanode / cplib-cpp</a>，专题划分参考 <a href="https://maspypy.github.io/library/">maspypy / library</a>。Min_25 筛可结合 <a href="https://oi-wiki.org/math/number-theory/min-25/">OI Wiki</a> 阅读。可在 <a href="https://judge.yosupo.jp/">Library Checker</a> 练习。</p>
     <p class="note">本地收藏仅保存在当前浏览器。本站使用 <a href="lucide-static-LICENSE.txt">Lucide</a>、<a href="katex-LICENSE.txt">KaTeX</a> 和 <a href="highlight.js-LICENSE.txt">highlight.js</a>。</p></article>`
+    const input=$('[aria-label="搜索模板接口"]')
+    const modules=Object.entries(files).map(([id,file])=>{
+        const articles=topics.filter(t=>t.file===id)
+        const words=[id+'.hpp',...file.names,...articles.map(t=>t.title+' '+t.tags)].join(' ').toLowerCase()
+        return {id,file,articles,words}
+    })
+    function draw(){
+        const keys=input.value.toLowerCase().split(/[^a-z0-9_\u3400-\u9fff]+/).filter(Boolean)
+        $('#module-list').innerHTML=modules.filter(m=>keys.every(w=>m.words.includes(w))).map(({id,file,articles})=>
+            '<div class="module"><div><a href="#'+articles[0].id+'">'+id+'.hpp</a><div class="note">'+
+            file.code.trimEnd().split('\n').length+' 行 · '+(file.deps.length?'已展开 '+file.deps.length+' 个依赖':'仅依赖标准库')+
+            '</div></div>'+actions({file:id})+'<details><summary>相关教程与依赖</summary>'+
+            links(articles.map(t=>t.id))+dependencyLinks(id)+'</details></div>'
+        ).join('')||'<p>没有匹配的模板，请尝试较短的函数名。</p>'
+    }
+    input.oninput=draw
+    draw()
 }
 const topicById=Object.fromEntries(topics.map(t=>[t.id,t]))
 const platforms={cf:'Codeforces',dp:'AtCoder DP',cses:'CSES',lc:'Library Checker'}

@@ -1,6 +1,8 @@
 #pragma once
 #include "ntt.hpp"
 #include <utility>
+#include <initializer_list>
+#include <stdexcept>
 
 namespace comb {
 // Coefficients in ascending order. Precision n means modulo x^n.
@@ -10,6 +12,14 @@ template <class M = mint> struct FPS : std::vector<M> {
     FPS(V v) : V(std::move(v)) {}
     int len() const { return int(this->size()); }
     M at_or_zero(int i) const { return i >= 0 && i < len() ? (*this)[i] : M(0); }
+    M eval(M x) const {
+        M y = 0;
+        for (auto it = this->rbegin(); it != this->rend(); ++it) y = y*x+*it;
+        return y;
+    }
+    FPS eval(const V &xs) const;
+    FPS eval(std::initializer_list<M> xs) const { return eval(V(xs)); }
+    static FPS interpolate(const V &xs, const V &ys);
     FPS pre(int n) const {
         assert(n >= 0);
         FPS r(this->begin(), this->begin() + std::min(n, len())); r.resize(n);
@@ -118,5 +128,55 @@ template <class M = mint> struct FPS : std::vector<M> {
         return r;
     }
 };
+// Reuse the product tree when several polynomials share the same points.
+template <class M = mint> struct ProductTree {
+    using F = FPS<M>;
+    using V = std::vector<M>;
+    int n;
+    std::vector<F> tree;
+    explicit ProductTree(const V &xs) : n(int(xs.size())), tree(2*n) {
+        for (int i = 0; i < n; ++i) tree[n+i] = {-xs[i],1};
+        for (int i = n-1; i > 0; --i) tree[i] = tree[2*i]*tree[2*i+1];
+    }
+    F eval(const F &a) const {
+        F y(n);
+        if(!n) return y;
+        // Keep only the current path of remainders, then use Horner near the leaves.
+        auto visit = [&](auto &&self, int i, const F &f) -> void {
+            if(i >= n) { y[i-n] = f.eval(-tree[i][0]); return; }
+            if(f.len() <= 32 || f.len() < tree[i].len()) {
+                self(self,2*i,f);
+                self(self,2*i+1,f);
+            } else {
+                F r = f.divmod(tree[i]).second;
+                self(self,2*i,r);
+                self(self,2*i+1,r);
+            }
+        };
+        visit(visit,1,a);
+        return y;
+    }
+    F interpolate(const V &y) const {
+        if(y.size() != std::size_t(n)) throw std::invalid_argument("interpolate: size mismatch");
+        if(!n) return {};
+        F d = eval(tree[1].diff());
+        for (M x : d) if(!x) throw std::invalid_argument("interpolate: duplicate points");
+        auto inv = M::batch_inv(d);
+        auto combine = [&](auto &&self, int i) -> F {
+            if(i >= n) return F{y[i-n]*inv[i-n]};
+            return self(self,2*i)*tree[2*i+1]+self(self,2*i+1)*tree[2*i];
+        };
+        return combine(combine,1).pre(n);
+    }
+};
+template <class M> FPS<M> FPS<M>::eval(const V &xs) const {
+    if(len() > 32 && xs.size() > 4) return ProductTree<M>(xs).eval(*this);
+    FPS y; y.reserve(xs.size()); for (M x : xs) y.push_back(eval(x));
+    return y;
+}
+template <class M> FPS<M> FPS<M>::interpolate(const V &xs, const V &ys) {
+    if(xs.size() != ys.size()) throw std::invalid_argument("interpolate: size mismatch");
+    return ProductTree<M>(xs).interpolate(ys);
+}
 using Poly = FPS<>;
 } // namespace comb

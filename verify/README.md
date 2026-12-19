@@ -24,14 +24,17 @@
 | [Composition of Formal Power Series](https://judge.yosupo.jp/problem/composition_of_formal_power_series) | Composition::compose | 27 |
 | [Compositional Inverse of Formal Power Series](https://judge.yosupo.jp/problem/compositional_inverse_of_formal_power_series) | Composition::revert | 23 |
 | [Convolution Mod 1000000007](https://judge.yosupo.jp/problem/convolution_mod_1000000007) | FPS 乘法 | 48 |
-| [Subset Convolution](https://judge.yosupo.jp/problem/subset_convolution) | Sets::subset | 11 |
-| [Exp Of Set Power Series](https://judge.yosupo.jp/problem/exp_of_set_power_series) | Sets::exp | 13 |
-| [Log Of Set Power Series](https://judge.yosupo.jp/problem/log_of_set_power_series) | Sets::log | 12 |
-| [Polynomial Composite Set Power Series](https://judge.yosupo.jp/problem/polynomial_composite_set_power_series) | Sets::compose | 18 |
-| [Power Projection Of Set Power Series](https://judge.yosupo.jp/problem/power_projection_of_set_power_series) | Sets::project | 30 |
+| [Subset Convolution](https://judge.yosupo.jp/problem/subset_convolution) | SetFPS 乘法 | 11 |
+| [Exp Of Set Power Series](https://judge.yosupo.jp/problem/exp_of_set_power_series) | SetFPS::exp | 13 |
+| [Log Of Set Power Series](https://judge.yosupo.jp/problem/log_of_set_power_series) | SetFPS::log | 12 |
+| [Polynomial Composite Set Power Series](https://judge.yosupo.jp/problem/polynomial_composite_set_power_series) | SetFPS::compose | 18 |
+| [Power Projection Of Set Power Series](https://judge.yosupo.jp/problem/power_projection_of_set_power_series) | SetFPS::project | 30 |
 | [Characteristic Polynomial](https://judge.yosupo.jp/problem/characteristic_polynomial) | Trees::pencil | 28 |
+| [Multipoint Evaluation](https://judge.yosupo.jp/problem/multipoint_evaluation) | FPS::eval | 11 |
+| [Polynomial Interpolation](https://judge.yosupo.jp/problem/polynomial_interpolation) | FPS::interpolate | 9 |
+| [Multipoint Evaluation on Geometric Sequence](https://judge.yosupo.jp/problem/multipoint_evaluation_on_geometric_sequence) | Evaluation::geometric | 25 |
 
-合计 25 题、596 组。记录只说明本地输出与参考解一致，未向 OJ 提交。单个数据文件的本地超时设为 60 秒，没有模拟线上时间和内存限制。
+合计 28 题、641 组。记录只说明本地输出与参考解一致，未向 OJ 提交。单个数据文件的本地超时设为 60 秒，没有模拟线上时间和内存限制。
 
 ## 复现
 

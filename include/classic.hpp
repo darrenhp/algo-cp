@@ -1,6 +1,5 @@
 #pragma once
-#include "modint.hpp"
-#include <numeric>
+#include "young.hpp"
 
 namespace comb {
 template <class M = mint> struct Classic {
@@ -49,36 +48,9 @@ template <class M = mint> struct Classic {
         }
         return r*f[n]/(f[k]*f[n-k]);
     }
-    // Weakly increasing rows, strictly increasing columns for repeated letters.
-    static std::vector<int> shape(const std::vector<int> &word) {
-        std::vector<std::vector<int>> rows;
-        for (int x : word) {
-            int i = 0;
-            for (; i < int(rows.size()); ++i) {
-                auto &r = rows[i];
-                auto it = std::upper_bound(r.begin(),r.end(),x);
-                if(it == r.end()) { r.push_back(x); break; }
-                std::swap(*it,x);
-            }
-            if(i == int(rows.size())) rows.push_back({x});
-        }
-        std::vector<int> ans; for (auto &r : rows) ans.push_back(int(r.size()));
-        return ans;
-    }
-    static M tableaux(const std::vector<int> &lambda) {
-        int n = std::accumulate(lambda.begin(),lambda.end(),0);
-        std::vector<int> below(n);
-        M hooks = 1;
-        for (auto it = lambda.rbegin(); it != lambda.rend(); ++it)
-            for (int j = 0; j < *it; ++j) hooks *= *it-j+below[j]++;
-        return M::fac(n)/hooks;
-    }
-    // Schur specialization s_lambda(1^m), via hook-content.
-    static M schur(const std::vector<int> &lambda, int m) {
-        M r = tableaux(lambda);
-        int n = 0;
-        for (int i = 0; i < int(lambda.size()); ++i) for (int j = 0; j < lambda[i]; ++j) r *= M(m)+j-i, ++n;
-        return r*M::ifac(n);
-    }
+    // Compatibility helpers. Reuse YoungDiagram directly for a fixed shape.
+    static std::vector<int> shape(const std::vector<int> &word) { return YoungDiagram<M>::shape(word); }
+    static M tableaux(const std::vector<int> &lambda) { return YoungDiagram<M>(lambda).tableaux(); }
+    static M schur(const std::vector<int> &lambda, int m) { return YoungDiagram<M>(lambda).schur(m); }
 };
 } // namespace comb
