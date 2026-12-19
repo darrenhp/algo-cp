@@ -1,26 +1,25 @@
 const examples = {
-  counting_dp: `assert(cp::bounded_words({2,1},2)==3);
-assert(cp::subsequence_count("aaa","aa")==3);`,
-  palindrome_dp: `auto [cost,pal]=cp::complete_palindrome("ab");
-assert(cost==1 && pal=="aba");
-assert(cp::PalindromeCounts("aaa").count(0,3)==6);`,
+  counting_dp: `assert(cp::bounded_words({2, 1}, 2) == 3);
+assert(cp::subsequence_count("aaa", "aa") == 3);`,
+  palindrome_dp: `auto [cost, pal] = cp::complete_palindrome("ab");
+assert(cost == 1 && pal == "aba");
+assert(cp::PalindromeCounts("aaa").count(0, 3) == 6);`,
   online_ac: `// 同时引入 aho_corasick.hpp
 cp::OnlineAC<cp::AhoCorasick<>> dict;
 dict.add("he");
-assert(dict.query("she")==1);`,
-  hamming_ntt: `auto d=cp::hamming_distances("abcabc","a?c",'?');
-assert(d[0]==0 && d[3]==0);`,
+assert(dict.query("she") == 1);`,
+  hamming_ntt: `auto d = cp::hamming_distances("abcabc", "a?c", '?');
+assert(d[0] == 0 && d[3] == 0);`,
   substring_index: `// 同时引入 suffix_array.hpp
-cp::SuffixArray sa("banana",true);
+cp::SuffixArray sa("banana", true);
 cp::SubstringIndex idx(sa.sa);
-assert(idx.occurrences(sa,1,4,0,6).size()==2);`,
-  lz_parse: `auto p=cp::LZParse::window("ababab",8,2,8,
-    [](int,int){return 11LL;});
-assert(p.dp.back()==27);`,
+assert(idx.occurrences(sa, 1, 4, 0, 6).size() == 2);`,
+  lz_parse: `auto p = cp::LZParse::window("ababab", 8, 2, 8, [](int, int) { return 11LL; });
+assert(p.dp.back() == 27);`,
   suffix_tree: `// 同时引入 suffix_array.hpp
 cp::SuffixArray sa("banana");
-cp::SuffixTree tree(sa.sa,sa.height);
-assert(tree.longest_repeated(2)==3);`,
+cp::SuffixTree tree(sa.sa, sa.height);
+assert(tree.longest_repeated(2) == 3);`,
   border_tree: `cp::BorderTree t("ababa", true);
 assert(t.lca(3, 5) == 3);
 assert(t.common_border(3, 5) == 1);
@@ -31,7 +30,7 @@ std::vector<long long> weight{0, 1, 2, 3, 4, 5};
 t.fold_up(weight, std::plus<long long>());
 assert(weight[3] == 8); // 结束位置 3、5（从 1 开始）`,
   suffix_array: `using SA = cp::SuffixArray;
-SA old("banana"); // 保留倍增构造
+SA old("banana");                  // 保留倍增构造
 auto a = SA::sais("banana", true); // SA-IS + RMQ
 assert(a.sa == old.sa && a.height == old.height);
 assert(a.lcp(1, 3) == 3);
@@ -57,8 +56,8 @@ assert(by_occurrence.kth(2) == "a");`,
 samlib::suffix_automaton<26, 'a', samlib::sam_lct_hook> sam;
 int v = 0;
 for (char c : std::string("aba")) {
-    v = sam.extend(v, c - 'a');
-    sam.hook.add_to_root(v, 1);
+  v = sam.extend(v, c - 'a');
+  sam.hook.add_to_root(v, 1);
 }
 assert(sam.hook.value(sam.next(0, 0)) == 2);`,
   eertree: `cp::Eertree<> pam("ababa");
@@ -86,12 +85,14 @@ assert(h.lcp(1, h, 3) == 3);`,
 h.set(2, 'a');
 assert(h.is_pal(0, 3));`,
   trie: `cp::Trie<> t;
-t.insert("app"); t.insert("apple");
+t.insert("app");
+t.insert("apple");
 assert(t.prefix_count("app") == 2);
 t.erase("app");
 assert(t.count("app") == 0);`,
   xor_trie: `cp::XorTrie t;
-t.push(3); t.push(6);
+t.push(3);
+t.push(6);
 assert(t.max_xor(0, 2, 1) == 7);`,
   lyndon: `assert(cp::min_rotation("baca") == 3);
 auto parts = cp::lyndon("abab");

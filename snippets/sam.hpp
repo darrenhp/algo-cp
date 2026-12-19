@@ -82,8 +82,7 @@ template <class... Hs> struct sam_hooks {
 // ============================================================================
 //  1. suffix_automaton —— (广义) 后缀自动机核心
 // ============================================================================
-template <int SIGMA = 26, int OFFSET = 'a', class Hook = sam_no_hook>
-struct suffix_automaton {
+template <int SIGMA = 26, int OFFSET = 'a', class Hook = sam_no_hook> struct suffix_automaton {
 public:
   static constexpr int sigma = SIGMA;
   static constexpr int offset = OFFSET;
@@ -97,25 +96,19 @@ public:
 
   void clear() {
     hook = Hook();
-    nxt_.clear();
-    len_.clear();
-    link_.clear();
+    nxt_.clear(); len_.clear(); link_.clear();
     new_node(0); // 根 = 0, link = -1
   }
   void reserve(int total_len) {
     std::size_t m = 2 * (std::size_t)total_len + 2;
-    nxt_.reserve(m);
-    len_.reserve(m);
-    link_.reserve(m);
+    nxt_.reserve(m); len_.reserve(m); link_.reserve(m);
   }
 
   // ---- 只读访问 -----------------------------------------------------------
   int size() const { return (int)len_.size(); }
   int len(int v) const { return len_[v]; }
   int link(int v) const { return link_[v]; }
-  int next(int v, int c) const {
-    return nxt_[v][c];
-  } // c 已减去 OFFSET，无转移返回 -1
+  int next(int v, int c) const { return nxt_[v][c]; } // c 已减去 OFFSET，无转移返回 -1
   int go(int v, char ch) const { return nxt_[v][ch - OFFSET]; } // 按字符走
   const std::vector<int> &lens() const { return len_; }
   const std::vector<int> &links() const { return link_; }
@@ -127,11 +120,9 @@ public:
   // cur，可能直接返回已有节点或 clone。
   int extend(int p, int c) {
     assert(0 <= c && c < SIGMA);
-    if (nxt_[p][c] != -1)
-      return split_(p, c);
+    if (nxt_[p][c] != -1) return split_(p, c);
     int cur = new_node(len_[p] + 1);
-    for (; p != -1 && nxt_[p][c] == -1; p = link_[p])
-      nxt_[p][c] = cur;
+    for (; p != -1 && nxt_[p][c] == -1; p = link_[p]) nxt_[p][c] = cur;
     int f = (p == -1) ? 0 : split_(p, c);
     link_[cur] = f;
     hook.set_link(cur, -1, f);
@@ -139,20 +130,15 @@ public:
   }
   // 插入一个字符串，返回每个前缀所在的节点 (长度 = |s|)
   std::vector<int> insert(const std::string &s) {
-    std::vector<int> ids;
-    ids.reserve(s.size());
+    std::vector<int> ids; ids.reserve(s.size());
     int p = 0;
-    for (char ch : s)
-      ids.push_back(p = extend(p, code(ch)));
+    for (char ch : s) ids.push_back(p = extend(p, code(ch)));
     return ids;
   }
-  std::vector<int>
-  insert(const std::vector<int> &s) { // 直接给 [0,SIGMA) 的编码
-    std::vector<int> ids;
-    ids.reserve(s.size());
+  std::vector<int> insert(const std::vector<int> &s) { // 直接给 [0,SIGMA) 的编码
+    std::vector<int> ids; ids.reserve(s.size());
     int p = 0;
-    for (int c : s)
-      ids.push_back(p = extend(p, c));
+    for (int c : s) ids.push_back(p = extend(p, c));
     return ids;
   }
 
@@ -163,23 +149,18 @@ public:
   //   (后继在前)
   std::vector<int> order() const {
     int n = size(), mx = 0;
-    for (int l : len_)
-      mx = std::max(mx, l);
+    for (int l : len_) mx = std::max(mx, l);
     std::vector<int> cnt(mx + 1, 0), ord(n);
-    for (int l : len_)
-      cnt[l]++;
-    for (int i = 1; i <= mx; i++)
-      cnt[i] += cnt[i - 1];
-    for (int v = n - 1; v >= 0; v--)
-      ord[--cnt[len_[v]]] = v;
+    for (int l : len_) cnt[l]++;
+    for (int i = 1; i <= mx; i++) cnt[i] += cnt[i - 1];
+    for (int v = n - 1; v >= 0; v--) ord[--cnt[len_[v]]] = v;
     return ord;
   }
   // 用 t 在自动机上做最长匹配: res[i] = (state, l)，表示 t[..i]
   // 的最长且是本自动机子串的 后缀长度为 l，且它落在 state 中。  (l 可能小于
   // len(state))
   std::vector<std::pair<int, int>> match(const std::string &t) const {
-    std::vector<std::pair<int, int>> res;
-    res.reserve(t.size());
+    std::vector<std::pair<int, int>> res; res.reserve(t.size());
     int p = 0, l = 0;
     for (char ch : t) {
       int c = code(ch);
@@ -198,16 +179,14 @@ public:
 
   // next 边构成 DAG。按 len 降序计算每个点，访问后继时其答案已就绪。
   // combine(v,c,u,f[v],f[u]) 原地更新 f[v]，c 是从 0 开始的字符编号。
-  template <class T, class Combine>
-  void dag_dp(std::vector<T> &f, Combine combine) const {
+  template <class T, class Combine> void dag_dp(std::vector<T> &f, Combine combine) const {
     assert((int)f.size() == size());
     auto ord = order();
     for (auto it = ord.rbegin(); it != ord.rend(); ++it) {
       int v = *it;
       for (int c = 0; c < SIGMA; ++c) {
         int u = next(v, c);
-        if (u != -1)
-          combine(v, c, u, f[v], f[u]);
+        if (u != -1) combine(v, c, u, f[v], f[u]);
       }
     }
   }
@@ -229,8 +208,7 @@ private:
   // 前提 nxt_[p][c] != -1。返回 "长度恰为 len[p]+1" 的那个节点 (必要时 clone)。
   int split_(int p, int c) {
     int q = nxt_[p][c];
-    if (len_[p] + 1 == len_[q])
-      return q;
+    if (len_[p] + 1 == len_[q]) return q;
     int cl = new_node(len_[p] + 1);
     nxt_[cl] = nxt_[q];
     hook.clone_node(cl, q);
@@ -239,8 +217,7 @@ private:
     hook.set_link(cl, -1, f);
     link_[q] = cl;
     hook.set_link(q, f, cl);
-    for (; p != -1 && nxt_[p][c] == q; p = link_[p])
-      nxt_[p][c] = cl;
+    for (; p != -1 && nxt_[p][c] == q; p = link_[p]) nxt_[p][c] = cl;
     return cl;
   }
 };
@@ -258,30 +235,22 @@ private:
 // ============================================================================
 struct link_tree {
 public:
-  std::vector<int> par;  // 父亲，根为 -1
-  std::vector<int> topo; // 拓扑序 (父在前)，SAM 里就是按 len 升序
+  std::vector<int> par, topo; // 父亲（根为 -1）、拓扑序（父在前）
   std::vector<int> dep, sz, tin, vtx, heavy, top;
 
   link_tree() {}
-  template <class SAM>
-  explicit link_tree(const SAM &sam) : link_tree(sam.links(), sam.order()) {}
+  template <class SAM> explicit link_tree(const SAM &sam) : link_tree(sam.links(), sam.order()) {}
   link_tree(std::vector<int> parent, std::vector<int> topological)
       : par(std::move(parent)), topo(std::move(topological)) {
     int n = (int)par.size();
     assert((int)topo.size() == n);
-    sz.assign(n, 1);
-    heavy.assign(n, -1);
-    dep.assign(n, 0);
-    tin.assign(n, 0);
-    top.assign(n, 0);
-    vtx.assign(n, 0);
+    sz.assign(n, 1); heavy.assign(n, -1); dep.assign(n, 0);
+    tin.assign(n, 0); top.assign(n, 0); vtx.assign(n, 0);
     for (int i = n - 1; i >= 0; i--) { // 子在前: 求 sz、重儿子
       int v = topo[i], p = par[v];
-      if (p < 0)
-        continue;
+      if (p < 0) continue;
       sz[p] += sz[v];
-      if (heavy[p] < 0 || sz[v] > sz[heavy[p]])
-        heavy[p] = v;
+      if (heavy[p] < 0 || sz[v] > sz[heavy[p]]) heavy[p] = v;
     }
     std::vector<int> nx(n, 0); // nx[v] = 下一个轻儿子应分到的 tin
     int clk = 0;
@@ -315,10 +284,8 @@ public:
   }
   int lca(int u, int v) const { // 要求同一棵树
     while (top[u] != top[v]) {
-      if (dep[top[u]] > dep[top[v]])
-        u = par[top[u]];
-      else
-        v = par[top[v]];
+      if (dep[top[u]] > dep[top[v]]) u = par[top[u]];
+      else v = par[top[v]];
     }
     return dep[u] < dep[v] ? u : v;
   }
@@ -327,19 +294,16 @@ public:
   // (适用于可交换运算)。
   template <class F> void for_each_path(int u, int v, F f) const {
     while (top[u] != top[v]) {
-      if (dep[top[u]] < dep[top[v]])
-        std::swap(u, v);
+      if (dep[top[u]] < dep[top[v]]) std::swap(u, v);
       f(tin[top[u]], tin[u] + 1);
       u = par[top[u]];
     }
-    if (dep[u] > dep[v])
-      std::swap(u, v);
+    if (dep[u] > dep[v]) std::swap(u, v);
     f(tin[u], tin[v] + 1);
   }
   // v 到根的路径，f(l, r) 从 v 往根方向依次给出 (自底向上)
   template <class F> void for_each_to_root(int v, F f) const {
-    for (; v != -1; v = par[top[v]])
-      f(tin[top[v]], tin[v] + 1);
+    for (; v != -1; v = par[top[v]]) f(tin[top[v]], tin[v] + 1);
   }
 
   // 从 v 往根走，返回【最浅】的满足 pred 的祖先。
@@ -352,16 +316,13 @@ public:
         int lo = tin[t], hi = tin[v]; // pred(vtx[lo]) = 假, pred(vtx[hi]) = 真
         while (hi - lo > 1) {
           int mid = (lo + hi) >> 1;
-          if (pred(vtx[mid]))
-            hi = mid;
-          else
-            lo = mid;
+          if (pred(vtx[mid])) hi = mid;
+          else lo = mid;
         }
         return vtx[hi];
       }
       int p = par[t];
-      if (p < 0 || !pred(p))
-        return t;
+      if (p < 0 || !pred(p)) return t;
       v = p;
     }
   }
@@ -378,8 +339,7 @@ public:
   template <class T, class F> void fold_up(std::vector<T> &a, F op) const {
     for (int i = size() - 1; i >= 0; i--) {
       int v = topo[i], p = par[v];
-      if (p >= 0)
-        a[p] = op(a[p], a[v]);
+      if (p >= 0) a[p] = op(a[p], a[v]);
     }
   }
   // 自顶向下: 按 "父在前" 依次执行  a[v] = op(a[par], a[v])   (根到 v
@@ -387,8 +347,7 @@ public:
   template <class T, class F> void fold_down(std::vector<T> &a, F op) const {
     for (int v : topo) {
       int p = par[v];
-      if (p >= 0)
-        a[v] = op(a[p], a[v]);
+      if (p >= 0) a[v] = op(a[p], a[v]);
     }
   }
 };
@@ -401,11 +360,9 @@ public:
   binary_lifting() : LOG(0) {}
   explicit binary_lifting(const link_tree &t) {
     int n = t.size(), mx = 0;
-    for (int d : t.dep)
-      mx = std::max(mx, d);
+    for (int d : t.dep) mx = std::max(mx, d);
     LOG = 1;
-    while ((1 << LOG) <= mx)
-      LOG++;
+    while ((1 << LOG) <= mx) LOG++;
     up.assign(LOG, std::vector<int>(n, -1));
     for (int v : t.topo) { // 父在前，up[j-1][·] 已就绪
       up[0][v] = t.par[v];
@@ -416,11 +373,8 @@ public:
     }
   }
   int kth_ancestor(int v, int k) const { // 不存在返回 -1
-    if (k >> LOG)
-      return -1;
-    for (int j = 0; j < LOG && v >= 0; j++)
-      if (k >> j & 1)
-        v = up[j][v];
+    if (k >> LOG) return -1;
+    for (int j = 0; j < LOG && v >= 0; j++) if (k >> j & 1) v = up[j][v];
     return v;
   }
   // 同 link_tree::top_most
@@ -428,8 +382,7 @@ public:
     assert(pred(v));
     for (int j = LOG - 1; j >= 0; j--) {
       int u = up[j][v];
-      if (u >= 0 && pred(u))
-        v = u;
+      if (u >= 0 && pred(u)) v = u;
     }
     return v;
   }
@@ -478,8 +431,7 @@ public:
   S prod(int root, int l, int r) const { // [l, r)，越界自动截断，l>=r 返回 e()
     l = std::max(l, 0);
     r = std::min(r, n_);
-    if (l >= r)
-      return e();
+    if (l >= r) return e();
     return prod_(root, 0, n_, l, r);
   }
   S all_prod(int root) const { return t_[root].v; }
@@ -493,8 +445,7 @@ public:
   //   s == 0; })  (== n 表示没有)
   template <class G> int max_right(int root, int l, G g) const {
     assert(g(e()));
-    if (l >= n_)
-      return n_;
+    if (l >= n_) return n_;
     S acc = e();
     int r = mr_(root, 0, n_, std::max(l, 0), g, acc);
     return r < 0 ? n_ : r;
@@ -514,8 +465,7 @@ private:
   }
   // 注意: 递归里绝不持有 t_ 元素的引用 (push_back 会使其失效)，一律传下标/值
   int set_(int rt, int L, int R, int p, const S &x, bool acc) {
-    if (!rt)
-      rt = new_node();
+    if (!rt) rt = new_node();
     if (R - L == 1) {
       t_[rt].v = acc ? op(t_[rt].v, x) : x;
       return rt;
@@ -532,16 +482,13 @@ private:
     return rt;
   }
   S prod_(int rt, int L, int R, int l, int r) const {
-    if (!rt || r <= L || R <= l)
-      return e();
-    if (l <= L && R <= r)
-      return t_[rt].v;
+    if (!rt || r <= L || R <= l) return e();
+    if (l <= L && R <= r) return t_[rt].v;
     int M = (L + R) >> 1;
     return op(prod_(t_[rt].l, L, M, l, r), prod_(t_[rt].r, M, R, l, r));
   }
   int merge_(int x, int y, int L, int R) {
-    if (!x || !y)
-      return x | y;
+    if (!x || !y) return x | y;
     int z = new_node();
     if (R - L == 1) {
       t_[z].v = op(t_[x].v, t_[y].v);
@@ -556,8 +503,7 @@ private:
     return z;
   }
   int mergeD_(int x, int y, int L, int R) {
-    if (!x || !y)
-      return x | y;
+    if (!x || !y) return x | y;
     if (R - L == 1) {
       t_[x].v = op(t_[x].v, t_[y].v);
       return x;
@@ -570,23 +516,19 @@ private:
     t_[x].v = op(t_[t_[x].l].v, t_[t_[x].r].v);
     return x;
   }
-  template <class G>
-  int mr_(int rt, int L, int R, int l, const G &g, S &acc) const {
-    if (!rt || R <= l)
-      return -1; // 空树全是 e()，且 g(acc) 为真，不可能失败
+  template <class G> int mr_(int rt, int L, int R, int l, const G &g, S &acc) const {
+    if (!rt || R <= l) return -1; // 空树全是 e()，且 g(acc) 为真，不可能失败
     if (l <= L) {
       S nx = op(acc, t_[rt].v);
       if (g(nx)) {
         acc = nx;
         return -1;
       }
-      if (R - L == 1)
-        return L;
+      if (R - L == 1) return L;
     }
     int M = (L + R) >> 1;
     int res = mr_(t_[rt].l, L, M, l, g, acc);
-    if (res >= 0)
-      return res;
+    if (res >= 0) return res;
     return mr_(t_[rt].r, M, R, l, g, acc);
   }
 };
@@ -600,10 +542,8 @@ template <class SAM> struct substring_order {
     weight[0] = 0;
     build();
   }
-  substring_order(const SAM &a, const std::vector<int> &ids)
-      : sam(a), weight(a.size()) {
-    for (int v : ids)
-      ++weight[v];
+  substring_order(const SAM &a, const std::vector<int> &ids) : sam(a), weight(a.size()) {
+    for (int v : ids) ++weight[v];
     auto ord = a.order();
     for (int i = a.size() - 1; i > 0; --i) {
       int v = ord[i];
@@ -615,20 +555,15 @@ template <class SAM> struct substring_order {
   long long size() const { return ways[0]; }
   // k 从 1 开始；越界返回空串。适用于字符型字母表。
   std::string kth(long long k) const {
-    if (k < 1 || k > size())
-      return {};
+    if (k < 1 || k > size()) return {};
     int v = 0;
     std::string ans;
     while (k > weight[v]) {
       k -= weight[v];
       for (int c = 0; c < SAM::sigma; ++c) {
         int u = sam.next(v, c);
-        if (u < 0)
-          continue;
-        if (k > ways[u]) {
-          k -= ways[u];
-          continue;
-        }
+        if (u < 0) continue;
+        if (k > ways[u]) { k -= ways[u]; continue; }
         ans += char(SAM::offset + c);
         v = u;
         break;
@@ -645,8 +580,7 @@ private:
       int v = ord[i];
       for (int c = 0; c < SAM::sigma; ++c) {
         int u = sam.next(v, c);
-        if (u >= 0)
-          ways[v] += ways[u];
+        if (u >= 0) ways[v] += ways[u];
       }
     }
   }

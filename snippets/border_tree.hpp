@@ -16,8 +16,7 @@ struct BorderTree {
       : n(s.size()), parent(n + 1), depth(n + 1) {
     for (int i = 1; i < n; ++i) {
       int j = parent[i];
-      while (j && s[i] != s[j])
-        j = parent[j];
+      while (j && s[i] != s[j]) j = parent[j];
       parent[i + 1] = j + (s[i] == s[j]);
     }
     finish(lifting);
@@ -30,27 +29,23 @@ struct BorderTree {
   }
   std::vector<std::vector<int>> children() const {
     std::vector<std::vector<int>> g(n + 1);
-    for (int i = 1; i <= n; ++i)
-      g[parent[i]].push_back(i);
+    for (int i = 1; i <= n; ++i) g[parent[i]].push_back(i);
     return g;
   }
   // 默认枚举所有非空真 border，从长到短。
   std::vector<int> borders(int v, bool include_self = false) const {
     check(v);
     std::vector<int> ans;
-    for (int i = include_self ? v : parent[v]; i; i = parent[i])
-      ans.push_back(i);
+    for (int i = include_self ? v : parent[v]; i; i = parent[i]) ans.push_back(i);
     return ans;
   }
   template <class T, class Op> void fold_up(std::vector<T> &f, Op op) const {
     assert((int)f.size() == n + 1);
-    for (int i = n; i > 0; --i)
-      f[parent[i]] = op(f[parent[i]], f[i]);
+    for (int i = n; i > 0; --i) f[parent[i]] = op(f[parent[i]], f[i]);
   }
   template <class T, class Op> void fold_down(std::vector<T> &f, Op op) const {
     assert((int)f.size() == n + 1);
-    for (int i = 1; i <= n; ++i)
-      f[i] = op(f[parent[i]], f[i]);
+    for (int i = 1; i <= n; ++i) f[i] = op(f[parent[i]], f[i]);
   }
   std::vector<int> counts() const {
     std::vector<int> f(n + 1, 1);
@@ -61,8 +56,7 @@ struct BorderTree {
     up = {parent};
     for (long long d = 2; d <= n; d *= 2) {
       std::vector<int> row(n + 1);
-      for (int i = 1; i <= n; ++i)
-        row[i] = up.back()[up.back()[i]];
+      for (int i = 1; i <= n; ++i) row[i] = up.back()[up.back()[i]];
       up.push_back(std::move(row));
     }
   }
@@ -70,26 +64,20 @@ struct BorderTree {
   int jump(int v, int k) const {
     check(v);
     assert(k >= 0);
-    if (k >= depth[v])
-      return 0;
+    if (k >= depth[v]) return 0;
     if (up.empty()) {
-      while (k--)
-        v = parent[v];
+      while (k--) v = parent[v];
       return v;
     }
-    for (int j = 0; k; k >>= 1, ++j)
-      if (k & 1)
-        v = up[j][v];
+    for (int j = 0; k; k >>= 1, ++j) if (k & 1) v = up[j][v];
     return v;
   }
   int lca(int a, int b) const {
     check(a);
     check(b);
-    if (depth[a] < depth[b])
-      std::swap(a, b);
+    if (depth[a] < depth[b]) std::swap(a, b);
     a = jump(a, depth[a] - depth[b]);
-    if (a == b)
-      return a;
+    if (a == b) return a;
     if (up.empty()) {
       while (a != b) {
         a = parent[a];
@@ -97,11 +85,10 @@ struct BorderTree {
       }
       return a;
     }
-    for (int j = (int)up.size() - 1; j >= 0; --j)
-      if (up[j][a] != up[j][b]) {
-        a = up[j][a];
-        b = up[j][b];
-      }
+    for (int j = (int)up.size() - 1; j >= 0; --j) if (up[j][a] != up[j][b]) {
+      a = up[j][a];
+      b = up[j][b];
+    }
     return parent[a];
   }
   // 默认要求对两个前缀都是真 border。不存在时返回 0。
@@ -117,8 +104,7 @@ private:
       assert(0 <= parent[i] && parent[i] < i);
       depth[i] = depth[parent[i]] + 1;
     }
-    if (lifting)
-      build_lifting();
+    if (lifting) build_lifting();
   }
 };
 } // namespace cp

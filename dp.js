@@ -71,521 +71,498 @@ const dpExamples = {
   "SA-IS 诱导排序": `auto a = cp::SuffixArray::sais("banana");
 std::vector<int> d(a.n + 2), f(a.n + 1);
 for (int i = 0; i < a.n; ++i) {
-    ++d[a.height[i] + 1];
-    --d[a.n - a.sa[i] + 1];
+  ++d[a.height[i] + 1];
+  --d[a.n - a.sa[i] + 1];
 }
-for (int len = 1; len <= a.n; ++len)
-    f[len] = f[len - 1] + d[len];
-assert(f == std::vector<int>({0,3,3,3,3,2,1}));
-assert(std::accumulate(f.begin(), f.end(), 0LL)
-       == a.distinct());`,
+for (int len = 1; len <= a.n; ++len) f[len] = f[len - 1] + d[len];
+assert(f == std::vector<int>({0, 3, 3, 3, 3, 2, 1}));
+assert(std::accumulate(f.begin(), f.end(), 0LL) == a.distinct());`,
   字符统计与模拟: `// 费用 O(σk²)，允许合数模数。倒序更新以免重复使用当前字母。
-std::vector<int> freq{2,1};
-assert(cp::bounded_words(freq,2)==3); // aa、ab、ba
-assert(cp::bounded_words(freq,3,10)==3);
-assert(cp::bounded_words(freq,4)==0);`,
-  游程编码: `auto a=cp::rle("aaabbaa");
-int m=a.size();
-std::vector<std::vector<int>> f(m+1,std::vector<int>(m+1));
+std::vector<int> freq{2, 1};
+assert(cp::bounded_words(freq, 2) == 3); // aa、ab、ba
+assert(cp::bounded_words(freq, 3, 10) == 3);
+assert(cp::bounded_words(freq, 4) == 0);`,
+  游程编码: `auto a = cp::rle("aaabbaa");
+int m = a.size();
+std::vector<std::vector<int>> f(m + 1, std::vector<int>(m + 1));
 // 用半开区间 [l,r)，空段费用为 0。
-for(int l=m-1;l>=0;--l){
-    for(int r=l+1;r<=m;++r){
-        f[l][r]=1+f[l+1][r];
-        for(int k=l+1;k<r;++k)
-            if(a[l].first==a[k].first)
-                f[l][r]=std::min(f[l][r],
-                    f[l+1][k]+f[k][r]);
-    }
+for (int l = m - 1; l >= 0; --l) {
+  for (int r = l + 1; r <= m; ++r) {
+    f[l][r] = 1 + f[l + 1][r];
+    for (int k = l + 1; k < r; ++k)
+      if (a[l].first == a[k].first) f[l][r] = std::min(f[l][r], f[l + 1][k] + f[k][r]);
+  }
 }
-assert(f[0][m]==2);`,
+assert(f[0][m] == 2);`,
   子串与子序列: `// 三种下标组合产生的字符串内容相同。
-std::string s="aaa",p="aa";
-assert(cp::subsequence_count(s,p)==3);
-assert(cp::subsequence_count(s,"")==1);
+std::string s = "aaa", p = "aa";
+assert(cp::subsequence_count(s, p) == 3);
+assert(cp::subsequence_count(s, "") == 1);
 // 对照按内容去重的结果：a、aa、aaa。
-assert(cp::distinct_subsequences(s)==3);`,
-  区间字符统计: `auto bad=[](char c){return c=='b';};
+assert(cp::distinct_subsequences(s) == 3);`,
+  区间字符统计: `auto bad = [](char c) { return c == 'b'; };
 // bab 只有整段不合法，其余三种分法都合法。
-assert(cp::count_splits("bab",1,bad)==3);
-assert(cp::count_splits("bab",0,bad)==0);
-assert(cp::count_splits("",0,bad)==1);`,
-  回文与字典序: `auto [ops,answer]=cp::complete_palindrome("ab");
-assert(ops==1 && answer=="aba");
-auto [cost,pal]=cp::complete_palindrome("race");
-assert(cost==3 && pal=="ecarace");`,
-  括号匹配: `std::string s="????";
-int n=s.size(),mod=998244353;
-std::vector<int> f(n+1),g(n+1);
-f[0]=1;
-for(int i=0;i<n;++i){
-    std::fill(g.begin(),g.end(),0);
-    auto add=[&](int b,int x){
-        if(b>=0 && b<=n-i-1)
-            g[b]=(g[b]+x)%mod;
-    };
-    for(int b=0;b<=i;++b){
-        if(s[i]!=')')add(b+1,f[b]);
-        if(s[i]!='(')add(b-1,f[b]);
-    }
-    f.swap(g);
+assert(cp::count_splits("bab", 1, bad) == 3);
+assert(cp::count_splits("bab", 0, bad) == 0);
+assert(cp::count_splits("", 0, bad) == 1);`,
+  回文与字典序: `auto [ops, answer] = cp::complete_palindrome("ab");
+assert(ops == 1 && answer == "aba");
+auto [cost, pal] = cp::complete_palindrome("race");
+assert(cost == 3 && pal == "ecarace");`,
+  括号匹配: `std::string s = "????";
+int n = s.size(), mod = 998244353;
+std::vector<int> f(n + 1), g(n + 1); f[0] = 1;
+for (int i = 0; i < n; ++i) {
+  std::fill(g.begin(), g.end(), 0);
+  auto add = [&](int b, int x) {
+    if (b >= 0 && b <= n - i - 1) g[b] = (g[b] + x) % mod;
+  };
+  for (int b = 0; b <= i; ++b) {
+    if (s[i] != ')') add(b + 1, f[b]);
+    if (s[i] != '(') add(b - 1, f[b]);
+  }
+  f.swap(g);
 }
-assert(f[0]==2);
+assert(f[0] == 2);
 assert(cp::Brackets::scan("(())").valid());`,
   "Z 函数": `// 第一个参数为文本，第二个参数为可取前缀的模式。
-assert(cp::prefix_splits("aba","ab")==1);
+assert(cp::prefix_splits("aba", "ab") == 1);
 // a+a+a、a+aa、aa+a
-assert(cp::prefix_splits("aaa","aa")==3);
-assert(cp::prefix_splits("","abc")==1);`,
-  滚动哈希: `std::string s="applepie";
-using H=cp::RollingHash;
-std::unordered_map<int,std::unordered_set<H::U>> dict;
-for(std::string w:{"apple","pie","app","le"}){
-    int d=w.size();
-    if(d)dict[d].insert(H(w).get(0,d));
+assert(cp::prefix_splits("aaa", "aa") == 3);
+assert(cp::prefix_splits("", "abc") == 1);`,
+  滚动哈希: `std::string s = "applepie";
+using H = cp::RollingHash;
+std::unordered_map<int, std::unordered_set<H::U>> dict;
+for (std::string w : {"apple", "pie", "app", "le"}) {
+  int d = w.size();
+  if (d) dict[d].insert(H(w).get(0, d));
 }
-int n=s.size();
+int n = s.size();
 H h(s);
-std::vector<int> f(n+1,n+1);
-f[0]=0;
-for(int r=1;r<=n;++r)
-    for(const auto& [d,bucket]:dict)
-        if(d<=r && bucket.count(h.get(r-d,r)))
-            f[r]=std::min(f[r],f[r-d]+1);
-assert(f[n]==2); // apple + pie`,
-  序列动态规划: `std::string a="axbyc",b="abc";
-auto common=cp::lcs(a,b); // 全表回溯
-assert(common=="abc");
-assert(cp::lcs_length(a,b)==int(common.size()));`,
+std::vector<int> f(n + 1, n + 1); f[0] = 0;
+for (int r = 1; r <= n; ++r)
+  for (const auto &[d, bucket] : dict)
+    if (d <= r && bucket.count(h.get(r - d, r))) f[r] = std::min(f[r], f[r - d] + 1);
+assert(f[n] == 2); // apple + pie`,
+  序列动态规划: `std::string a = "axbyc", b = "abc";
+auto common = cp::lcs(a, b); // 全表回溯
+assert(common == "abc");
+assert(cp::lcs_length(a, b) == int(common.size()));`,
   窗口与状态压缩: `// 统计子串出现次数，不对内容去重。
-assert(cp::palindrome_permutations("aaa")==6);
-assert(cp::palindrome_permutations("ab")==2);
+assert(cp::palindrome_permutations("aaa") == 6);
+assert(cp::palindrome_permutations("ab") == 2);
 // 改用二元数字字符集
-assert((cp::palindrome_permutations<2,'0'>("010")==4));`,
-  字典与去重: `std::vector<int> a{1000000000,7,1000000000};
+assert((cp::palindrome_permutations<2, '0'>("010") == 4));`,
+  字典与去重: `std::vector<int> a{1000000000, 7, 1000000000};
 // 单元素 2 种，双元素 3 种，三元素 1 种。
-assert(cp::distinct_subsequences(a)==6);
-assert(cp::distinct_subsequences(a,5)==1);`,
-  "最小表示与 Lyndon 分解": `std::vector<std::string> words{"bca","abc","aaa","cab"};
-for(auto& s:words){
-    int p=cp::min_rotation(s);
-    std::rotate(s.begin(),s.begin()+p,s.end());
+assert(cp::distinct_subsequences(a) == 6);
+assert(cp::distinct_subsequences(a, 5) == 1);`,
+  "最小表示与 Lyndon 分解": `std::vector<std::string> words{"bca", "abc", "aaa", "cab"};
+for (auto &s : words) {
+  int p = cp::min_rotation(s);
+  std::rotate(s.begin(), s.begin() + p, s.end());
 }
 // 排序后离散化；这里用非降子序列的 tails 做等价转移。
-auto keys=words;
-std::sort(keys.begin(),keys.end());
+auto keys = words;
+std::sort(keys.begin(), keys.end());
 std::vector<int> tails;
-for(auto& s:words){
-    int x=std::lower_bound(keys.begin(),keys.end(),s)
-          -keys.begin();
-    auto pos=std::upper_bound(tails.begin(),tails.end(),x);
-    if(pos==tails.end())tails.push_back(x);
-    else *pos=x;
+for (auto &s : words) {
+  int x = std::lower_bound(keys.begin(), keys.end(), s) - keys.begin();
+  auto pos = std::upper_bound(tails.begin(), tails.end(), x);
+  if (pos == tails.end()) tails.push_back(x);
+  else *pos = x;
 }
-assert(words.size()-tails.size()==1);`,
+assert(words.size() - tails.size() == 1);`,
   "可持久化 01-Trie": `cp::XorTrie t;
-t.push(17); t.push(0); t.push(3);
-auto [value,x]=t.minimax(1,3);
-assert(value==2);
-assert(t.max_xor(1,3,x)==value);`,
+t.push(17);
+t.push(0);
+t.push(3);
+auto [value, x] = t.minimax(1, 3);
+assert(value == 2);
+assert(t.max_xor(1, 3, x) == value);`,
   "回文区间 DP": `cp::PalindromeCounts pc("aaa");
 // 接口使用 [l,r)，左闭右开。
-assert(pc.count(0,3)==6);
-assert(pc.count(1,3)==3);
-assert(pc.count(2,2)==0);`,
-  多串拼接与重叠: `std::vector<std::string> a{"ab","bc","ca","a","ab"};
-std::sort(a.begin(),a.end());
-a.erase(std::unique(a.begin(),a.end()),a.end());
+assert(pc.count(0, 3) == 6);
+assert(pc.count(1, 3) == 3);
+assert(pc.count(2, 2) == 0);`,
+  多串拼接与重叠: `std::vector<std::string> a{"ab", "bc", "ca", "a", "ab"};
+std::sort(a.begin(), a.end());
+a.erase(std::unique(a.begin(), a.end()), a.end());
 std::vector<std::string> w;
-for(const auto& x:a){
-    bool covered=false;
-    for(const auto& y:a)
-        if(x!=y && y.find(x)!=std::string::npos)
-            covered=true;
-    if(!covered)w.push_back(x);
+for (const auto &x : a) {
+  bool covered = false;
+  for (const auto &y : a) if (x != y && y.find(x) != std::string::npos) covered = true;
+  if (!covered) w.push_back(x);
 }
-int m=w.size(); // 小规模例子，指数复杂度
-assert(m>0 && m<=20);
-std::vector<std::vector<int>> cost(m,std::vector<int>(m));
-for(int i=0;i<m;++i)for(int j=0;j<m;++j)if(i!=j){
+int m = w.size(); // 小规模例子，指数复杂度
+assert(m > 0 && m <= 20);
+std::vector<std::vector<int>> cost(m, std::vector<int>(m));
+for (int i = 0; i < m; ++i)
+  for (int j = 0; j < m; ++j) if (i != j) {
     // 输入只含小写字母，# 可用作分隔符。
-    auto s=w[j]+"#"+w[i];
-    auto z=cp::z_function(s);
-    int d=w[j].size();
-    for(int k=d+1;k<int(s.size());++k)
-        if(k+z[k]==int(s.size())){
-            d-=z[k];break;
-        }
-    cost[i][j]=d;
-}
-std::vector<std::vector<int>> f(1<<m,std::vector<int>(m,1000000000));
-for(int i=0;i<m;++i)f[1<<i][i]=w[i].size();
-for(int mask=1;mask<(1<<m);++mask)
-    for(int i=0;i<m;++i)if(mask>>i&1)
-        for(int j=0;j<m;++j)if(!(mask>>j&1)){
-            auto& x=f[mask|(1<<j)][j];
-            x=std::min(x,f[mask][i]+cost[i][j]);
-        }
-assert(*std::min_element(f.back().begin(),f.back().end())==4);`,
-  动态字符串哈希: `cp::DynamicHash h("aba");
-std::vector<int> f(h.n+1);
-auto rebuild=[&](int p){
-    for(int r=p+1;r<=h.n;++r){
-        f[r]=r;
-        for(int l=0;l<r;++l)
-            if(h.is_pal(l,r))
-                f[r]=std::min(f[r],f[l]+1);
+    auto s = w[j] + "#" + w[i];
+    auto z = cp::z_function(s);
+    int d = w[j].size();
+    for (int k = d + 1; k < int(s.size()); ++k) if (k + z[k] == int(s.size())) {
+      d -= z[k];
+      break;
     }
+    cost[i][j] = d;
+  }
+std::vector<std::vector<int>> f(1 << m, std::vector<int>(m, 1000000000));
+for (int i = 0; i < m; ++i) f[1 << i][i] = w[i].size();
+for (int mask = 1; mask < (1 << m); ++mask)
+  for (int i = 0; i < m; ++i) if (mask >> i & 1)
+    for (int j = 0; j < m; ++j) if (!(mask >> j & 1)) {
+      auto &x = f[mask | (1 << j)][j];
+      x = std::min(x, f[mask][i] + cost[i][j]);
+    }
+assert(*std::min_element(f.back().begin(), f.back().end()) == 4);`,
+  动态字符串哈希: `cp::DynamicHash h("aba");
+std::vector<int> f(h.n + 1);
+auto rebuild = [&](int p) {
+  for (int r = p + 1; r <= h.n; ++r) {
+    f[r] = r;
+    for (int l = 0; l < r; ++l) if (h.is_pal(l, r)) f[r] = std::min(f[r], f[l] + 1);
+  }
 };
 rebuild(0);
-assert(f.back()==1);
-h.set(2,'c');
+assert(f.back() == 1);
+h.set(2, 'c');
 rebuild(2);
-assert(f.back()==3);`,
+assert(f.back() == 3);`,
   位集匹配: `// 模板参数为最大模式长度，返回每个匹配的末位下标。
-auto ends=cp::hamming_ends<64>("axcabc","abc",1);
-assert(ends==std::vector<int>({2,5}));
-auto exact=cp::hamming_ends<64>("axcabc","abc",0);
-assert(exact==std::vector<int>({5}));`,
+auto ends = cp::hamming_ends<64>("axcabc", "abc", 1);
+assert(ends == std::vector<int>({2, 5}));
+auto exact = cp::hamming_ends<64>("axcabc", "abc", 0);
+assert(exact == std::vector<int>({5}));`,
   "周期分组与可撤销 KMP": `// 末段允许长度 2、4、6。S 为同余类上的前缀和。
-constexpr int a=2,b=6,d=2,mod=998244353;
-std::vector<int> f{1},S{1};
-auto sum=[&](int i){return i<0?0:S[i];};
-auto push=[&](){
-    int i=f.size();
-    f.push_back((sum(i-a)-sum(i-b-d)+mod)%mod);
-    S.push_back((f.back()+sum(i-d))%mod);
+constexpr int a = 2, b = 6, d = 2, mod = 998244353;
+std::vector<int> f{1}, S{1};
+auto sum = [&](int i) { return i < 0 ? 0 : S[i]; };
+auto push = [&]() {
+  int i = f.size();
+  f.push_back((sum(i - a) - sum(i - b - d) + mod) % mod);
+  S.push_back((f.back() + sum(i - d)) % mod);
 };
-auto pop=[&](){f.pop_back();S.pop_back();};
-for(int i=0;i<10;++i)push();
-assert(f.back()==13);
-pop(); assert(f.back()==0);
-push(); assert(f.back()==13);`,
+auto pop = [&]() {
+  f.pop_back();
+  S.pop_back();
+};
+for (int i = 0; i < 10; ++i) push();
+assert(f.back() == 13);
+pop();
+assert(f.back() == 0);
+push();
+assert(f.back() == 13);`,
   "Height 全局统计": `// height 对应 aaa；栈中等高组折叠为一组。
-std::vector<int> h{0,1,2};
-auto calc=[&](auto F){
-    std::vector<int> st{0};
-    std::vector<long long> g(h.size());
-    long long ans=0;
-    for(int r=1;r<int(h.size());++r){
-        while(st.size()>1 && h[st.back()]>=h[r])
-            st.pop_back();
-        int p=st.back();
-        g[r]=g[p]+1LL*(r-p)*F(h[r]);
-        ans+=g[r];st.push_back(r);
-    }
-    return ans;
+std::vector<int> h{0, 1, 2};
+auto calc = [&](auto F) {
+  std::vector<int> st{0};
+  std::vector<long long> g(h.size());
+  long long ans = 0;
+  for (int r = 1; r < int(h.size()); ++r) {
+    while (st.size() > 1 && h[st.back()] >= h[r]) st.pop_back();
+    int p = st.back();
+    g[r] = g[p] + 1LL * (r - p) * F(h[r]);
+    ans += g[r];
+    st.push_back(r);
+  }
+  return ans;
 };
-assert(calc([](int x){return x;})==cp::lcp_sum(h));
-assert(calc([](int x){return x>=2;})==1);`,
+assert(calc([](int x) { return x; }) == cp::lcp_sum(h));
+assert(calc([](int x) { return x >= 2; }) == 1);`,
   在线多模式集合: `// 同时引入 aho_corasick.hpp
 cp::OnlineAC<cp::AhoCorasick<>> dict;
-dict.add("a",2);
+dict.add("a", 2);
 dict.add("aa");
-assert(dict.query("aaa")==8);
-dict.add("a",-1);
-assert(dict.query("aaa")==5);`,
-  卷积字符串匹配: `std::string s="abacaba",p="aba";
-auto err=cp::hamming_distances(s,p);
-std::vector<int> weight{3,1,5,1,4};
-int k=1,m=p.size();
-std::vector<long long> f(s.size()+1);
-for(int r=1;r<=int(s.size());++r){
-    f[r]=f[r-1];
-    if(r>=m && err[r-m]<=k)
-        f[r]=std::max(f[r],f[r-m]+weight[r-m]);
+assert(dict.query("aaa") == 8);
+dict.add("a", -1);
+assert(dict.query("aaa") == 5);`,
+  卷积字符串匹配: `std::string s = "abacaba", p = "aba";
+auto err = cp::hamming_distances(s, p);
+std::vector<int> weight{3, 1, 5, 1, 4};
+int k = 1, m = p.size();
+std::vector<long long> f(s.size() + 1);
+for (int r = 1; r <= int(s.size()); ++r) {
+  f[r] = f[r - 1];
+  if (r >= m && err[r - m] <= k) f[r] = std::max(f[r], f[r - m] + weight[r - m]);
 }
-assert(f.back()==7); // 起点 0、4
-auto wild=cp::hamming_distances(s,"a?a",'?');
-assert(wild[2]==0);`,
-  周期引理与平方串: `std::string s="ababx";
-cp::SuffixArray sa(s,true);
-std::vector<int> f(s.size()+1);
-for(int r=1;r<=sa.n;++r){
-    f[r]=f[r-1]+1;
-    for(int p=1;2*p<=r;++p)
-        if(sa.lcp(r-2*p,r-p)>=p)
-            f[r]=std::min(f[r],f[r-2*p]+1);
+assert(f.back() == 7); // 起点 0、4
+auto wild = cp::hamming_distances(s, "a?a", '?');
+assert(wild[2] == 0);`,
+  周期引理与平方串: `std::string s = "ababx";
+cp::SuffixArray sa(s, true);
+std::vector<int> f(s.size() + 1);
+for (int r = 1; r <= sa.n; ++r) {
+  f[r] = f[r - 1] + 1;
+  for (int p = 1; 2 * p <= r; ++p)
+    if (sa.lcp(r - 2 * p, r - p) >= p) f[r] = std::min(f[r], f[r - 2 * p] + 1);
 }
-assert(f.back()==2); // abab + x`,
+assert(f.back() == 2); // abab + x`,
   自动机计数与期望: `// 公平二元流，求首次出现 aa 的期望。此例所有状态均可到达吸收态。
 cp::AhoCorasick<2> ac;
-int goal=ac.insert("aa");
+int goal = ac.insert("aa");
 ac.build();
-int n=ac.t.size();
-std::vector<int> bad(n);
-bad[goal]=1;
-ac.fold_down(bad,std::bit_or<>());
-using Row=std::vector<long double>;
-std::vector<Row> a(n,Row(n+1));
-for(int v=0;v<n;++v){
-    a[v][v]=1;
-    if(bad[v])continue;
-    a[v][n]=1;
-    for(int u:ac.t[v].go)a[v][u]-=0.5L;
+int n = ac.t.size();
+std::vector<int> bad(n); bad[goal] = 1;
+ac.fold_down(bad, std::bit_or<>());
+using Row = std::vector<long double>;
+std::vector<Row> a(n, Row(n + 1));
+for (int v = 0; v < n; ++v) {
+  a[v][v] = 1;
+  if (bad[v]) continue;
+  a[v][n] = 1;
+  for (int u : ac.t[v].go) a[v][u] -= 0.5L;
 }
 // 部分选主元的 Gauss-Jordan 消元
-for(int j=0;j<n;++j){
-    int p=j;
-    for(int i=j+1;i<n;++i)
-        if(std::abs(a[i][j])>std::abs(a[p][j]))p=i;
-    std::swap(a[j],a[p]);
-    long double pivot=a[j][j];
-    assert(std::abs(pivot)>1e-16L);
-    for(int k=j;k<=n;++k)a[j][k]/=pivot;
-    for(int i=0;i<n;++i)if(i!=j){
-        long double ratio=a[i][j];
-        for(int k=j;k<=n;++k)a[i][k]-=ratio*a[j][k];
-    }
+for (int j = 0; j < n; ++j) {
+  int p = j;
+  for (int i = j + 1; i < n; ++i) if (std::abs(a[i][j]) > std::abs(a[p][j])) p = i;
+  std::swap(a[j], a[p]);
+  long double pivot = a[j][j];
+  assert(std::abs(pivot) > 1e-16L);
+  for (int k = j; k <= n; ++k) a[j][k] /= pivot;
+  for (int i = 0; i < n; ++i) if (i != j) {
+    long double ratio = a[i][j];
+    for (int k = j; k <= n; ++k) a[i][k] -= ratio * a[j][k];
+  }
 }
-assert(std::abs(a[0][n]-6)<1e-10L);`,
+assert(std::abs(a[0][n] - 6) < 1e-10L);`,
   极大周期段: `// 同时引入 suffix_array.hpp
-std::string s="ababxccc";
-cp::SuffixArray a(s,true);
-cp::SuffixArray b(std::string(s.rbegin(),s.rend()),true);
-std::vector<std::vector<int>> ends(s.size()+1);
-for(auto [l,r,p]:cp::runs(s,a,b))ends[r].push_back(l);
-std::vector<int> f(s.size()+1);
-for(int r=1;r<=int(s.size());++r){
-    f[r]=f[r-1];
-    for(int l:ends[r])f[r]=std::max(f[r],f[l]+r-l);
+std::string s = "ababxccc";
+cp::SuffixArray a(s, true);
+cp::SuffixArray b(std::string(s.rbegin(), s.rend()), true);
+std::vector<std::vector<int>> ends(s.size() + 1);
+for (auto [l, r, p] : cp::runs(s, a, b)) ends[r].push_back(l);
+std::vector<int> f(s.size() + 1);
+for (int r = 1; r <= int(s.size()); ++r) {
+  f[r] = f[r - 1];
+  for (int l : ends[r]) f[r] = std::max(f[r], f[l] + r - l);
 }
-assert(f.back()==7); // abab + ccc`,
+assert(f.back() == 7); // abab + ccc`,
   在线后缀自动机: `// 同时引入 sam.hpp，追加后必须重新沿字符边定位模式。
-samlib::suffix_automaton<26,'a',samlib::sam_lct_hook> sam;
-int last=0;
-auto append=[&](char ch){
-    last=sam.extend(last,ch-'a');
-    sam.hook.add_to_root(last,1);
+samlib::suffix_automaton<26, 'a', samlib::sam_lct_hook> sam;
+int last = 0;
+auto append = [&](char ch) {
+  last = sam.extend(last, ch - 'a');
+  sam.hook.add_to_root(last, 1);
 };
-auto count=[&](std::string p)->long long{
-    assert(!p.empty());
-    int v=0;
-    for(char ch:p){
-        v=sam.go(v,ch);
-        if(v<0)return 0;
-    }
-    return sam.hook.value(v);
+auto count = [&](std::string p) -> long long {
+  assert(!p.empty());
+  int v = 0;
+  for (char ch : p) {
+    v = sam.go(v, ch);
+    if (v < 0) return 0;
+  }
+  return sam.hook.value(v);
 };
-for(char c:std::string("aba"))append(c);
-assert(count("aba")==1);
-append('b'); append('a');
-assert(count("aba")==2 && count("bb")==0);`,
+for (char c : std::string("aba")) append(c);
+assert(count("aba") == 1);
+append('b');
+append('a');
+assert(count("aba") == 2 && count("bb") == 0);`,
   串内模式匹配: `// 同时引入 suffix_array.hpp
-cp::SuffixArray sa("aaaa",true);
+cp::SuffixArray sa("aaaa", true);
 cp::SubstringIndex index(sa.sa);
-int m=2;
-auto x=index.occurrences(sa,0,m,0,4);
-assert(x==std::vector<int>({0,1,2}));
-std::vector<int> f(x.size()+1);
-for(int i=0,j=0;i<int(x.size());++i){
-    while(j<i && x[j]+m<=x[i])++j;
-    f[i+1]=std::max(f[i],f[j]+1);
+int m = 2;
+auto x = index.occurrences(sa, 0, m, 0, 4);
+assert(x == std::vector<int>({0, 1, 2}));
+std::vector<int> f(x.size() + 1);
+for (int i = 0, j = 0; i < int(x.size()); ++i) {
+  while (j < i && x[j] + m <= x[i]) ++j;
+  f[i + 1] = std::max(f[i], f[j] + 1);
 }
-assert(f.back()==2);`,
+assert(f.back() == 2);`,
   压缩与全文索引: `// 窗口 8，引用长度至少为 2，字面量费用 8，引用费用 11。
-auto p=cp::LZParse::window("ababab",8,2,8,
-    [](int distance,int length){return 11LL;});
-auto tokens=p.tokens();
-assert(p.dp.back()==27);
-assert(tokens.size()==3);
-assert(tokens.back().distance==2);
-assert(tokens.back().length==4);
+auto p = cp::LZParse::window("ababab", 8, 2, 8, [](int distance, int length) { return 11LL; });
+auto tokens = p.tokens();
+assert(p.dp.back() == 27);
+assert(tokens.size() == 3);
+assert(tokens.back().distance == 2);
+assert(tokens.back().length == 4);
 // 若已有索引，可直接提供可行边。
-cp::LZParse q(6,[](int i,auto emit){
-    emit(0,1,8);
-    if(i==2)emit(2,4,11);
+cp::LZParse q(6, [](int i, auto emit) {
+  emit(0, 1, 8);
+  if (i == 2) emit(2, 4, 11);
 });
-assert(q.dp.back()==27);`,
+assert(q.dp.back() == 27);`,
   近似匹配: `// 距离在阈值内返回精确值，否则返回 k+1。
-auto d=cp::bounded_edit_distance("kitten","sitting",3);
-assert(d==3);
-int k=1;
-assert(cp::bounded_edit_distance("abc","xyz",k)==k+1);
-assert(cp::bounded_edit_distance("abc","abc",0)==0);`,
+auto d = cp::bounded_edit_distance("kitten", "sitting", 3);
+assert(d == 3);
+int k = 1;
+assert(cp::bounded_edit_distance("abc", "xyz", k) == k + 1);
+assert(cp::bounded_edit_distance("abc", "abc", 0) == 0);`,
   组合生成与项链计数: `// 用小规模整数展示 Burnside 计数，n 大时需要大整数。
-int n=3;
-std::vector<long long> C(n+1);
-for(int first:{0,1}){
-    long long a=first==0,b=first==1;
-    for(int len=1;len<=n;++len){
-        C[len]+=a+(first?0:b);
-        long long x=a+b;
-        b=a;a=x;
-    }
+int n = 3;
+std::vector<long long> C(n + 1);
+for (int first : {0, 1}) {
+  long long a = first == 0, b = first == 1;
+  for (int len = 1; len <= n; ++len) {
+    C[len] += a + (first ? 0 : b);
+    long long x = a + b;
+    b = a;
+    a = x;
+  }
 }
-long long fixed=0;
-for(int d=0;d<n;++d)fixed+=C[std::gcd(n,d)];
-assert(fixed/n==2); // 000、001`,
+long long fixed = 0;
+for (int d = 0; d < n; ++d) fixed += C[std::gcd(n, d)];
+assert(fixed / n == 2); // 000、001`,
   在线后缀树与线性建表: `// 同时引入 suffix_array.hpp。这里从 SA 离线建树。
 cp::SuffixArray sa("banana");
-cp::SuffixTree tree(sa.sa,sa.height);
-assert(tree.longest_repeated(2)==3); // ana
+cp::SuffixTree tree(sa.sa, sa.height);
+assert(tree.longest_repeated(2) == 3); // ana
 std::vector<int> cnt(tree.order.size());
-for(int v:tree.order)cnt[v]=(tree.start[v]>=0);
-tree.fold_up(cnt,[](int parent,int child,int& x,int y){
-    x+=y;
-});
-assert(cnt[0]==6);`,
+for (int v : tree.order) cnt[v] = (tree.start[v] >= 0);
+tree.fold_up(cnt, [](int parent, int child, int &x, int y) { x += y; });
+assert(cnt[0] == 6);`,
   自相关与生成函数: `cp::KmpDfa<2> dfa("aa");
-int m=dfa.go.size()-1,n=3;
-std::vector<double> f(m),g(m),hit(n+1);
-f[0]=1;
-for(int i=1;i<=n;++i){
-    std::fill(g.begin(),g.end(),0);
-    for(int v=0;v<m;++v)
-        for(int u:dfa.go[v]){
-            if(u==m)hit[i]+=f[v]/2;
-            else g[u]+=f[v]/2;
-        }
-    f.swap(g);
+int m = dfa.go.size() - 1, n = 3;
+std::vector<double> f(m), g(m), hit(n + 1); f[0] = 1;
+for (int i = 1; i <= n; ++i) {
+  std::fill(g.begin(), g.end(), 0);
+  for (int v = 0; v < m; ++v)
+    for (int u : dfa.go[v]) {
+      if (u == m) hit[i] += f[v] / 2;
+      else g[u] += f[v] / 2;
+    }
+  f.swap(g);
 }
-assert(hit[2]==0.25 && hit[3]==0.125);`,
+assert(hit[2] == 0.25 && hit[3] == 0.125);`,
 
   "Trie 树上背包": `cp::Trie<> tr;
-for(auto s:{"aa","ab","b"}) tr.insert(s);
-int k=2;
-using Row=std::vector<long long>;
-std::vector<Row> f(tr.t.size(),Row(k+1,-1));
-for(int v=0;v<int(f.size());++v)
-    for(int j=0;j<=std::min(k,tr.t[v].end);++j)
-        f[v][j]=0;
-tr.tree_dp(f,[&](int,int,int,Row& a,const Row& b){
-    Row g(k+1,-1);
-    for(int i=0;i<=k;++i) if(a[i]>=0)
-        for(int j=0;i+j<=k;++j) if(b[j]>=0)
-            g[i+j]=std::max(g[i+j],
-                a[i]+b[j]+1LL*j*(j-1)/2);
-    a.swap(g);
+for (auto s : {"aa", "ab", "b"}) tr.insert(s);
+int k = 2;
+using Row = std::vector<long long>;
+std::vector<Row> f(tr.t.size(), Row(k + 1, -1));
+for (int v = 0; v < int(f.size()); ++v)
+  for (int j = 0; j <= std::min(k, tr.t[v].end); ++j) f[v][j] = 0;
+tr.tree_dp(f, [&](int, int, int, Row &a, const Row &b) {
+  Row g(k + 1, -1);
+  for (int i = 0; i <= k; ++i) if (a[i] >= 0)
+    for (int j = 0; i + j <= k; ++j)
+      if (b[j] >= 0) g[i + j] = std::max(g[i + j], a[i] + b[j] + 1LL * j * (j - 1) / 2);
+  a.swap(g);
 });
-assert(f[0][k]==1);`,
+assert(f[0][k] == 1);`,
   "AC 自动机与状压": `cp::AhoCorasick<2> ac;
-int a=ac.insert("a"), ba=ac.insert("ba");
+int a = ac.insert("a"), ba = ac.insert("ba");
 ac.build();
-std::vector<int> out(ac.t.size());
-out[a]|=1; out[ba]|=2;
-ac.fold_down(out,std::bit_or<>());
-using Row=std::array<int,4>;
-std::vector<Row> init(ac.t.size());
-init[0][out[0]]=1;
-auto f=ac.layers(3,init,Row{},
-    [&](int,int,int,int u,const Row& x,Row& y){
-        for(int s=0;s<4;++s){
-            auto& z=y[s|out[u]];
-            z=(z+x[s])%998244353;
-        }
-    });
-long long ans=0;
-for(auto& x:f) ans+=x[3];
-assert(ans%998244353==4);`,
+std::vector<int> out(ac.t.size()); out[a] |= 1; out[ba] |= 2;
+ac.fold_down(out, std::bit_or<>());
+using Row = std::array<int, 4>;
+std::vector<Row> init(ac.t.size()); init[0][out[0]] = 1;
+auto f = ac.layers(3, init, Row{}, [&](int, int, int, int u, const Row &x, Row &y) {
+  for (int s = 0; s < 4; ++s) {
+    auto &z = y[s | out[u]];
+    z = (z + x[s]) % 998244353;
+  }
+});
+long long ans = 0;
+for (auto &x : f) ans += x[3];
+assert(ans % 998244353 == 4);`,
   "SAM 与 AC 的乘积图": `// 同时引入 aho_corasick.hpp
 samlib::suffix_automaton<2> sam;
 sam.insert("ababa");
 cp::AhoCorasick<2> ac;
-int ab=ac.insert("ab");
+int ab = ac.insert("ab");
 ac.build();
-std::vector<int> bad(ac.t.size());
-bad[ab]=1;
-ac.fold_down(bad,std::bit_or<>());
-using Row=std::vector<long long>;
-std::vector<Row> f(sam.size(),Row(ac.t.size(),1));
-sam.dag_dp(f,[&](int,int c,int,Row& a,const Row& b){
-    for(int q:ac.order){
-        int p=ac.t[q].go[c];
-        if(!bad[p]) a[q]+=b[p];
-    }
+std::vector<int> bad(ac.t.size()); bad[ab] = 1;
+ac.fold_down(bad, std::bit_or<>());
+using Row = std::vector<long long>;
+std::vector<Row> f(sam.size(), Row(ac.t.size(), 1));
+sam.dag_dp(f, [&](int, int c, int, Row &a, const Row &b) {
+  for (int q : ac.order) {
+    int p = ac.t[q].go[c];
+    if (!bad[p]) a[q] += b[p];
+  }
 });
-long long ans=bad[0]?0:f[0][0]-1;
-assert(ans==3);`,
+long long ans = bad[0] ? 0 : f[0][0] - 1;
+assert(ans == 3);`,
   "线段树维护自动机 DP": `cp::KmpDfa<2> dfa("aa");
-constexpr int m=3, neg=-1000000000;
-using Mat=std::array<std::array<int,m>,m>;
-auto blank=[](){
-    Mat a{};
-    for(auto& row:a) row.fill(-1000000000);
-    return a;
+constexpr int m = 3, neg = -1000000000;
+using Mat = std::array<std::array<int, m>, m>;
+auto blank = []() {
+  Mat a{};
+  for (auto &row : a) row.fill(-1000000000);
+  return a;
 };
-auto join=[&](const Mat& a,const Mat& b){
-    auto c=blank();
-    for(int i=0;i<m;++i) for(int k=0;k<m;++k)
-        for(int j=0;j<m;++j)
-            if(a[i][k]!=neg && b[k][j]!=neg)
-                c[i][j]=std::max(c[i][j],
-                    a[i][k]+b[k][j]);
-    return c;
+auto join = [&](const Mat &a, const Mat &b) {
+  auto c = blank();
+  for (int i = 0; i < m; ++i)
+    for (int k = 0; k < m; ++k)
+      for (int j = 0; j < m; ++j)
+        if (a[i][k] != neg && b[k][j] != neg) c[i][j] = std::max(c[i][j], a[i][k] + b[k][j]);
+  return c;
 };
-auto unit=blank();
-for(int i=0;i<m;++i) unit[i][i]=0;
-std::vector<Mat> t(8,unit); // 4 个叶子
-auto set=[&](int pos,char ch){
-    int v=pos+4;
-    t[v]=blank();
-    for(int i=0;i<m;++i)
-        for(char c:{'a','b'}) if(ch=='?'||c==ch){
-            int j=dfa.step(i,c);
-            t[v][i][j]=(j==m-1);
-        }
-    while(v/=2) t[v]=join(t[2*v],t[2*v+1]);
+auto unit = blank();
+for (int i = 0; i < m; ++i) unit[i][i] = 0;
+std::vector<Mat> t(8, unit); // 4 个叶子
+auto set = [&](int pos, char ch) {
+  int v = pos + 4;
+  t[v] = blank();
+  for (int i = 0; i < m; ++i)
+    for (char c : {'a', 'b'}) if (ch == '?' || c == ch) {
+      int j = dfa.step(i, c);
+      t[v][i][j] = (j == m - 1);
+    }
+  while (v /= 2) t[v] = join(t[2 * v], t[2 * v + 1]);
 };
-auto ans=[&](){return *std::max_element(
-    t[1][0].begin(),t[1][0].end());};
-set(0,'a');set(1,'?');set(2,'a');
-assert(ans()==2);
-set(1,'b');
-assert(ans()==0);`,
-  "数位 DP 与禁串": `cp::AhoCorasick<10,'0'> ac;
-int zero=ac.insert("0");
+auto ans = [&]() { return *std::max_element(t[1][0].begin(), t[1][0].end()); };
+set(0, 'a');
+set(1, '?');
+set(2, 'a');
+assert(ans() == 2);
+set(1, 'b');
+assert(ans() == 0);`,
+  "数位 DP 与禁串": `cp::AhoCorasick<10, '0'> ac;
+int zero = ac.insert("0");
 ac.build();
-std::vector<int> bad(ac.t.size());
-bad[zero]=1;
-ac.fold_down(bad,std::bit_or<>());
-std::string R="12";
-constexpr int mod=998244353;
-using Row=std::array<std::array<int,2>,2>;
-std::vector<Row> f(ac.t.size());
-f[0][1][0]=1;
-for(char ch:R){
-    std::vector<Row> g(f.size());
-    for(int v:ac.order) for(int t:{0,1})
-        for(int s:{0,1})
-            for(int d=0;d<=(t?ch-'0':9);++d){
-                bool start=s||d;
-                int u=start?ac.t[v].go[d]:0;
-                if(bad[u]) continue;
-                auto& x=g[u][t&&d==ch-'0'][start];
-                x=(x+f[v][t][s])%mod;
-            }
-    f.swap(g);
+std::vector<int> bad(ac.t.size()); bad[zero] = 1;
+ac.fold_down(bad, std::bit_or<>());
+std::string R = "12";
+constexpr int mod = 998244353;
+using Row = std::array<std::array<int, 2>, 2>;
+std::vector<Row> f(ac.t.size()); f[0][1][0] = 1;
+for (char ch : R) {
+  std::vector<Row> g(f.size());
+  for (int v : ac.order) for (int t : {0, 1})
+    for (int s : {0, 1}) for (int d = 0; d <= (t ? ch - '0' : 9); ++d) {
+      bool start = s || d;
+      int u = start ? ac.t[v].go[d] : 0;
+      if (bad[u]) continue;
+      auto &x = g[u][t && d == ch - '0'][start];
+      x = (x + f[v][t][s]) % mod;
+    }
+  f.swap(g);
 }
-int ans=!bad[ac.step(0,'0')];
-for(auto& row:f) for(int t:{0,1})
-    ans=(ans+row[t][1])%mod;
-assert(ans==11);`,
+int ans = !bad[ac.step(0, '0')];
+for (auto &row : f) for (int t : {0, 1}) ans = (ans + row[t][1]) % mod;
+assert(ans == 11);`,
 
   "Border 树": examples.border_tree,
   "Border 与周期": `cp::KMP k("ababa");
-std::vector<long long> f(k.pi.size()+1);
-for (int i=1; i<(int)f.size(); ++i) {
-    int p = k.pi[i-1];
-    f[i] = p + f[p];
+std::vector<long long> f(k.pi.size() + 1);
+for (int i = 1; i < (int)f.size(); ++i) {
+  int p = k.pi[i - 1];
+  f[i] = p + f[p];
 }
 assert(f[5] == 4);`,
-  "前缀函数与 KMP": `std::string s="ababa";
+  "前缀函数与 KMP": `std::string s = "ababa";
 cp::KMP k("aba");
-int m=k.pattern.size(), j=0;
-std::vector<int> f(s.size()+1);
-for (int r=1; r<=int(s.size()); ++r) {
-    j=k.step(j,s[r-1]);
-    f[r]=f[r-1];
-    if (j==m) f[r]=std::max(f[r],f[r-m]+1);
+int m = k.pattern.size(), j = 0;
+std::vector<int> f(s.size() + 1);
+for (int r = 1; r <= int(s.size()); ++r) {
+  j = k.step(j, s[r - 1]);
+  f[r] = f[r - 1];
+  if (j == m) f[r] = std::max(f[r], f[r - m] + 1);
 }
-assert(f.back()==1);`,
+assert(f.back() == 1);`,
   字典树: `cp::Trie<> t;
-t.insert("a"); t.insert("ab");
+t.insert("a");
+t.insert("ab");
 std::vector<int> win(t.t.size());
-t.tree_dp(win, [](int v, int c, int u,
-                  int& parent, int child) {
-    parent |= !child;
-});
+t.tree_dp(win, [](int v, int c, int u, int &parent, int child) { parent |= !child; });
 assert(!win[0]);`,
   子序列自动机: `subsequence_automaton<> a("aba");
 assert(a.distinct_count() == 6);
@@ -599,136 +576,118 @@ samlib::link_tree tree(sam);
 std::vector<long long> occ(sam.size());
 for (int v : ids) ++occ[v];
 tree.fold_up(occ, std::plus<long long>());
-long long ans=0;
-for (int v=1; v<sam.size(); ++v)
-    if (occ[v]>=2)
-        ans=std::max(ans, occ[v]*sam.len(v));
-assert(ans==6);`,
+long long ans = 0;
+for (int v = 1; v < sam.size(); ++v) if (occ[v] >= 2) ans = std::max(ans, occ[v] * sam.len(v));
+assert(ans == 6);`,
   "第 k 小子串": `samlib::suffix_automaton<> sam;
-auto ids=sam.insert("aaa");
-std::vector<long long> ways(sam.size(),1);
-ways[0]=0; // 根不表示非空子串
-sam.dag_dp(ways, [](int v, int c, int u,
-                    long long& x, long long y){
-    x+=y;
-});
-assert(ways[0]==3);
-samlib::substring_order ranked(sam,ids);
-assert(ranked.size()==6 && ranked.kth(4)=="aa");`,
+auto ids = sam.insert("aaa");
+std::vector<long long> ways(sam.size(), 1); ways[0] = 0; // 根不表示非空子串
+sam.dag_dp(ways, [](int v, int c, int u, long long &x, long long y) { x += y; });
+assert(ways[0] == 3);
+samlib::substring_order ranked(sam, ids);
+assert(ranked.size() == 6 && ranked.kth(4) == "aa");`,
   广义后缀自动机: `samlib::suffix_automaton<> sam;
-auto a=sam.insert("aaa");
-auto b=sam.insert("ba");
+auto a = sam.insert("aaa");
+auto b = sam.insert("ba");
 std::vector<unsigned long long> mask(sam.size());
-for(int v:a) mask[v] |= 1ULL;
-for(int v:b) mask[v] |= 2ULL;
+for (int v : a) mask[v] |= 1ULL;
+for (int v : b) mask[v] |= 2ULL;
 samlib::link_tree tree(sam);
 tree.fold_up(mask, std::bit_or<>());
-int ans=0;
-for(int v=1; v<sam.size(); ++v)
-    if(__builtin_popcountll(mask[v])>=2)
-        ans=std::max(ans,sam.len(v));
-assert(ans==1);`,
+int ans = 0;
+for (int v = 1; v < sam.size(); ++v)
+  if (__builtin_popcountll(mask[v]) >= 2) ans = std::max(ans, sam.len(v));
+assert(ans == 1);`,
   最长公共子串: `samlib::suffix_automaton<> sam;
 sam.insert("abc");
-auto order=sam.order(), best=sam.lens();
-for(std::string s: {"xab","aby"}) {
-    std::vector<int> cur(sam.size());
-    for(auto [v,l]:sam.match(s))
-        cur[v]=std::max(cur[v],l);
-    for(int i=sam.size()-1;i>0;--i){
-        int v=order[i], p=sam.link(v);
-        cur[p]=std::max(cur[p],
-            std::min(cur[v],sam.len(p)));
-        best[v]=std::min(best[v],cur[v]);
-    }
+auto order = sam.order(), best = sam.lens();
+for (std::string s : {"xab", "aby"}) {
+  std::vector<int> cur(sam.size());
+  for (auto [v, l] : sam.match(s)) cur[v] = std::max(cur[v], l);
+  for (int i = sam.size() - 1; i > 0; --i) {
+    int v = order[i], p = sam.link(v);
+    cur[p] = std::max(cur[p], std::min(cur[v], sam.len(p)));
+    best[v] = std::min(best[v], cur[v]);
+  }
 }
-assert(*std::max_element(best.begin(),best.end())==2);`,
+assert(*std::max_element(best.begin(), best.end()) == 2);`,
   "SAM 子串定位与合并": `samlib::suffix_automaton<> sam;
-auto ids=sam.insert("aaaa");
+auto ids = sam.insert("aaaa");
 samlib::link_tree tree(sam);
-std::vector<int> lo(sam.size(),ids.size());
-std::vector<int> hi(sam.size(),-1);
-for(int i=0;i<int(ids.size());++i)
-    lo[ids[i]]=hi[ids[i]]=i;
-tree.fold_up(lo,[](int a,int b){return std::min(a,b);});
-tree.fold_up(hi,[](int a,int b){return std::max(a,b);});
-int ans=0;
-for(int v=1;v<sam.size();++v){
-    int len=std::min(sam.len(v),hi[v]-lo[v]);
-    if(len>sam.len(sam.link(v))) ans=std::max(ans,len);
+std::vector<int> lo(sam.size(), ids.size()), hi(sam.size(), -1);
+for (int i = 0; i < int(ids.size()); ++i) lo[ids[i]] = hi[ids[i]] = i;
+tree.fold_up(lo, [](int a, int b) { return std::min(a, b); });
+tree.fold_up(hi, [](int a, int b) { return std::max(a, b); });
+int ans = 0;
+for (int v = 1; v < sam.size(); ++v) {
+  int len = std::min(sam.len(v), hi[v] - lo[v]);
+  if (len > sam.len(sam.link(v))) ans = std::max(ans, len);
 }
-assert(ans==2);`,
+assert(ans == 2);`,
   "AC 自动机": `cp::AhoCorasick<2> ac;
-int aa=ac.insert("aa");
+int aa = ac.insert("aa");
 ac.build();
-assert(ac.count_avoiding(3,{aa},998244353)==5);
+assert(ac.count_avoiding(3, {aa}, 998244353) == 5);
 // 自定义转移，统计所有长 3 的串中最多命中几次
-std::vector<int> init(ac.t.size(),-1);
-init[0]=0;
-auto f=ac.layers(3,init,-1,
-    [aa](int i,int v,int c,int u,int x,int& y){
-        if(x>=0) y=std::max(y,x+(u==aa));
-    });
-assert(*std::max_element(f.begin(),f.end())==2);`,
+std::vector<int> init(ac.t.size(), -1); init[0] = 0;
+auto f = ac.layers(3, init, -1, [aa](int i, int v, int c, int u, int x, int &y) {
+  if (x >= 0) y = std::max(y, x + (u == aa));
+});
+assert(*std::max_element(f.begin(), f.end()) == 2);`,
   失配树上的动态查询: `cp::AhoCorasick<> ac;
-int a=ac.insert("he"), b=ac.insert("she");
+int a = ac.insert("he"), b = ac.insert("she");
 ac.build();
-std::vector<long long> w(ac.t.size());
-w[a]=2; w[b]=3;
-ac.fold_down(w,std::plus<long long>());
-assert(w[b]==5);
-std::vector<int> hits(ac.t.size());
-hits[b]=1;
-ac.fold_up(hits,std::plus<int>());
-assert(hits[a]==1);`,
+std::vector<long long> w(ac.t.size()); w[a] = 2; w[b] = 3;
+ac.fold_down(w, std::plus<long long>());
+assert(w[b] == 5);
+std::vector<int> hits(ac.t.size()); hits[b] = 1;
+ac.fold_up(hits, std::plus<int>());
+assert(hits[a] == 1);`,
   回文自动机: `cp::Eertree<> pam;
 std::vector<int> cnt(2);
-long long ans=0;
-for(char c:std::string("ababa")){
-    int v=pam.push(c);
-    if(v==int(cnt.size()))
-        cnt.push_back(1+cnt[pam.t[v].link]);
-    ans+=cnt[v];
+long long ans = 0;
+for (char c : std::string("ababa")) {
+  int v = pam.push(c);
+  if (v == int(cnt.size())) cnt.push_back(1 + cnt[pam.t[v].link]);
+  ans += cnt[v];
 }
-assert(ans==9);`,
+assert(ans == 9);`,
   "Manacher 算法": `cp::Manacher m("abba");
-auto f=m.partition_dp(0LL, (1LL<<60),
-    [](int l,int r,long long x,long long& y){
-        y=std::min(y,x+1LL*(r-l)*(r-l));
-    });
-assert(f.back()==4);`,
-  回文划分优化: `using PAM=cp::Eertree<>;
-assert(PAM::min_parts("aaa")==1);
-assert(PAM::count_parts("aaa",998244353)==4);
+auto f = m.partition_dp(0LL, (1LL << 60), [](int l, int r, long long x, long long &y) {
+  y = std::min(y, x + 1LL * (r - l) * (r - l));
+});
+assert(f.back() == 4);`,
+  回文划分优化: `using PAM = cp::Eertree<>;
+assert(PAM::min_parts("aaa") == 1);
+assert(PAM::count_parts("aaa", 998244353) == 4);
 // 求所有前缀的最少段数
-auto f=PAM::partition_dp("abac",0,100,
-    [](int a,int b){return std::min(a,b);},
-    [](int x,int i){return x+1;});
-assert(f==std::vector<int>({0,1,2,1,2}));`,
+auto f = PAM::partition_dp(
+    "abac", 0, 100, [](int a, int b) { return std::min(a, b); },
+    [](int x, int i) { return x + 1; });
+assert(f == std::vector<int>({0, 1, 2, 1, 2}));`,
   后缀数组: `cp::SuffixArray sa("aaa");
 std::vector<int> st{0};
 std::vector<long long> f(sa.n);
-long long ans=1LL*sa.n*(sa.n+1)/2;
-for(int r=1;r<sa.n;++r){
-    int h=sa.height[r];
-    while(st.size()>1 && sa.height[st.back()]>=h)
-        st.pop_back();
-    int p=st.back(); st.push_back(r);
-    f[r]=f[p]+1LL*(r-p)*h;
-    ans+=2*f[r];
+long long ans = 1LL * sa.n * (sa.n + 1) / 2;
+for (int r = 1; r < sa.n; ++r) {
+  int h = sa.height[r];
+  while (st.size() > 1 && sa.height[st.back()] >= h) st.pop_back();
+  int p = st.back();
+  st.push_back(r);
+  f[r] = f[p] + 1LL * (r - p) * h;
+  ans += 2 * f[r];
 }
-assert(ans==14);`,
-  反串与后缀树: `std::string s="ababa";
+assert(ans == 14);`,
+  反串与后缀树: `std::string s = "ababa";
 samlib::suffix_automaton<> sam;
-auto ids=sam.insert(std::string(s.rbegin(),s.rend()));
+auto ids = sam.insert(std::string(s.rbegin(), s.rend()));
 samlib::link_tree tree(sam);
-std::vector<long long> cnt(sam.size()),d(sam.size());
-for(int v:ids) ++cnt[v];
-tree.fold_up(cnt,std::plus<long long>());
-for(int v=1;v<sam.size();++v)
-    d[v]=cnt[v]*(sam.len(v)-sam.len(sam.link(v)));
-tree.fold_down(d,std::plus<long long>());
-assert(d[ids.back()]-5==4); // 与 aba、a 分别共享 3、1 位`,
+std::vector<long long> cnt(sam.size()), d(sam.size());
+for (int v : ids) ++cnt[v];
+tree.fold_up(cnt, std::plus<long long>());
+for (int v = 1; v < sam.size(); ++v) d[v] = cnt[v] * (sam.len(v) - sam.len(sam.link(v)));
+tree.fold_down(d, std::plus<long long>());
+assert(d[ids.back()] - 5 == 4); // 与 aba、a 分别共享 3、1 位`,
 };
 
 // 与稳定的文章链接编号一一对应，支持按递推类型检索。

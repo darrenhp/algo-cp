@@ -19,9 +19,7 @@ template <int Sigma = 26, int Base = 'a'> struct Trie {
   }
   int find(std::string_view s) const {
     int v = 0;
-    for (char ch : s)
-      if (!(v = t[v].next[code(ch)]))
-        return -1;
+    for (char ch : s) if (!(v = t[v].next[code(ch)])) return -1;
     return v;
   }
   int count(std::string_view s) const {
@@ -48,25 +46,21 @@ template <int Sigma = 26, int Base = 'a'> struct Trie {
     return v;
   }
   bool erase(std::string_view s) {
-    if (!count(s))
-      return false;
+    if (!count(s)) return false;
     int v = 0;
     --t[v].pass;
-    for (char ch : s)
-      --t[v = t[v].next[code(ch)]].pass;
+    for (char ch : s) --t[v = t[v].next[code(ch)]].pass;
     --t[v].end;
     return true;
   }
 
   // 后序处理仍在集合中的边，c 为字符编号。初值可按 end 或 pass 设置。
-  template <class T, class Merge>
-  void tree_dp(std::vector<T> &f, Merge merge) const {
+  template <class T, class Merge> void tree_dp(std::vector<T> &f, Merge merge) const {
     assert(f.size() == t.size());
     for (int v = (int)t.size() - 1; v >= 0; --v) {
       for (int c = 0; c < Sigma; ++c) {
         int u = t[v].next[c];
-        if (u && t[u].pass)
-          merge(v, c, u, f[v], f[u]);
+        if (u && t[u].pass) merge(v, c, u, f[v], f[u]);
       }
     }
   }

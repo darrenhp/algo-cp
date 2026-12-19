@@ -11,8 +11,7 @@ struct SuffixTree {
   int n;
   std::vector<int> parent, depth, start, order;
   std::vector<std::vector<int>> children;
-  SuffixTree(const std::vector<int> &sa, const std::vector<int> &height)
-      : n(sa.size()) {
+  SuffixTree(const std::vector<int> &sa, const std::vector<int> &height) : n(sa.size()) {
     assert(height.size() == sa.size());
     auto node = [&](int p, int d, int pos) {
       int v = parent.size();
@@ -20,16 +19,14 @@ struct SuffixTree {
       depth.push_back(d);
       start.push_back(pos);
       children.emplace_back();
-      if (p >= 0)
-        children[p].push_back(v);
+      if (p >= 0) children[p].push_back(v);
       return v;
     };
     std::vector<int> path{node(-1, 0, -1)};
     for (int i = 0; i < n; ++i) {
       int h = height[i];
       assert(0 <= h && h <= n - sa[i] && (i || !h));
-      while (depth[path.back()] > h)
-        path.pop_back();
+      while (depth[path.back()] > h) path.pop_back();
       int p = path.back();
       if (depth[p] < h) {
         int old = children[p].back();
@@ -44,11 +41,9 @@ struct SuffixTree {
     }
     order.push_back(0);
     for (int i = 0; i < (int)order.size(); ++i)
-      for (int u : children[order[i]])
-        order.push_back(u);
+      for (int u : children[order[i]]) order.push_back(u);
   }
-  template <class T, class Merge>
-  void fold_up(std::vector<T> &f, Merge merge) const {
+  template <class T, class Merge> void fold_up(std::vector<T> &f, Merge merge) const {
     assert(f.size() == order.size());
     for (int i = (int)order.size() - 1; i; --i) {
       int v = order[i], p = parent[v];
@@ -58,13 +53,10 @@ struct SuffixTree {
   int longest_repeated(int k) const {
     assert(k > 0);
     std::vector<int> cnt(order.size());
-    for (int v : order)
-      cnt[v] = (start[v] >= 0);
+    for (int v : order) cnt[v] = (start[v] >= 0);
     fold_up(cnt, [](int, int, int &x, int y) { x += y; });
     int ans = 0;
-    for (int v : order)
-      if (cnt[v] >= k)
-        ans = std::max(ans, depth[v]);
+    for (int v : order) if (cnt[v] >= k) ans = std::max(ans, depth[v]);
     return ans;
   }
 };

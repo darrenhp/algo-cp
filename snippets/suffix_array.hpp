@@ -18,21 +18,17 @@ struct SuffixArray {
     // 末尾追加唯一最小字符，将后缀排序转成循环移位排序
     int m = n + 1;
     std::vector<int> p(m), q(m), c(m), d(m), cnt(std::max(m, 257));
-    for (int i = 0; i < n; ++i)
-      c[i] = 1 + (unsigned char)s[i];
+    for (int i = 0; i < n; ++i) c[i] = 1 + (unsigned char)s[i];
     std::iota(q.begin(), q.end(), 0);
     auto sort_first = [&]() {
       std::fill(cnt.begin(), cnt.end(), 0);
-      for (int x : c)
-        ++cnt[x];
+      for (int x : c) ++cnt[x];
       std::partial_sum(cnt.begin(), cnt.end(), cnt.begin());
-      for (int i = m - 1; i >= 0; --i)
-        p[--cnt[c[q[i]]]] = q[i];
+      for (int i = m - 1; i >= 0; --i) p[--cnt[c[q[i]]]] = q[i];
     };
     sort_first();
     for (int k = 1; k < m; k *= 2) {
-      for (int i = 0; i < m; ++i)
-        q[i] = (p[i] + m - k) % m;
+      for (int i = 0; i < m; ++i) q[i] = (p[i] + m - k) % m;
       sort_first();
       d[p[0]] = 0;
       for (int i = 1; i < m; ++i) {
@@ -40,8 +36,7 @@ struct SuffixArray {
         d[b] = d[a] + (c[a] != c[b] || c[(a + k) % m] != c[(b + k) % m]);
       }
       c.swap(d);
-      if (c[p.back()] == n)
-        break;
+      if (c[p.back()] == n) break;
     }
     std::copy(p.begin() + 1, p.end(), sa.begin());
     finish(s, rmq);
@@ -49,19 +44,15 @@ struct SuffixArray {
   // 原构造函数继续用倍增。sais() 返回同一类型，两种方法共享 Kasai 与 RMQ。
   // string_view 按无符号字节排序，包含 '\0' 的串也无需手动添加哨兵。
   static SuffixArray sais(std::string_view s, bool rmq = false) {
-    std::vector<int> a;
-    a.reserve(s.size() + 1);
-    for (unsigned char c : s)
-      a.push_back(int(c) + 1);
+    std::vector<int> a; a.reserve(s.size() + 1);
+    for (unsigned char c : s) a.push_back(int(c) + 1);
     a.push_back(0);
     return SuffixArray(a, 256, rmq, WithSentinel{});
   }
   // 元素属于 [0,upper]，时间和空间 O(n+upper)，稀疏大值域请先离散化。
-  static SuffixArray sais(const std::vector<int> &s, int upper,
-                          bool rmq = false) {
+  static SuffixArray sais(const std::vector<int> &s, int upper, bool rmq = false) {
     assert(upper >= 0 && upper <= std::numeric_limits<int>::max() - 2);
-    std::vector<int> a;
-    a.reserve(s.size() + 1);
+    std::vector<int> a; a.reserve(s.size() + 1);
     for (int c : s) {
       assert(0 <= c && c <= upper);
       a.push_back(c + 1);
@@ -81,93 +72,70 @@ private:
   // 每轮输入 a 都以唯一的 0 结尾，返回的排列保留哨兵。
   static std::vector<int> induce_sa(const std::vector<int> &a, int upper) {
     int m = a.size();
-    if (m == 1)
-      return {0};
-    std::vector<unsigned char> is_s(m);
-    is_s[m - 1] = 1;
-    for (int i = m - 2; i >= 0; --i)
-      is_s[i] = a[i] == a[i + 1] ? is_s[i + 1] : a[i] < a[i + 1];
+    if (m == 1) return {0};
+    std::vector<unsigned char> is_s(m); is_s[m - 1] = 1;
+    for (int i = m - 2; i >= 0; --i) is_s[i] = a[i] == a[i + 1] ? is_s[i + 1] : a[i] < a[i + 1];
     auto lms = [&](int i) { return i > 0 && is_s[i] && !is_s[i - 1]; };
     std::vector<int> pos;
-    for (int i = 1; i < m; ++i)
-      if (lms(i))
-        pos.push_back(i);
+    for (int i = 1; i < m; ++i) if (lms(i)) pos.push_back(i);
 
     // 字符 c 的桶是 [bound[c],bound[c+1])。同一桶内 L 在 S 之前。
     std::vector<int> bound(std::size_t(upper) + 2), out(m);
-    for (int c : a)
-      ++bound[c + 1];
+    for (int c : a) ++bound[c + 1];
     std::partial_sum(bound.begin(), bound.end(), bound.begin());
     auto induce = [&](const std::vector<int> &seeds) {
       std::fill(out.begin(), out.end(), -1);
       auto ptr = bound;
-      for (auto it = seeds.rbegin(); it != seeds.rend(); ++it)
-        out[--ptr[a[*it] + 1]] = *it;
+      for (auto it = seeds.rbegin(); it != seeds.rend(); ++it) out[--ptr[a[*it] + 1]] = *it;
       ptr = bound;
       for (int i = 0; i < m; ++i) {
         int j = out[i] - 1;
-        if (j >= 0 && !is_s[j])
-          out[ptr[a[j]]++] = j;
+        if (j >= 0 && !is_s[j]) out[ptr[a[j]]++] = j;
       }
       ptr = bound;
       for (int i = m - 1; i >= 0; --i) {
         int j = out[i] - 1;
-        if (j >= 0 && is_s[j])
-          out[--ptr[a[j] + 1]] = j;
+        if (j >= 0 && is_s[j]) out[--ptr[a[j] + 1]] = j;
       }
     };
     induce(pos);
     // 比较到下一个 LMS（含端点）。各块仅与相邻排名比较，合计 O(m)。
     auto equal_block = [&](int x, int y) {
       for (int d = 0;; ++d) {
-        if (a[x + d] != a[y + d] || is_s[x + d] != is_s[y + d])
-          return false;
-        if (d > 0 && (lms(x + d) || lms(y + d)))
-          return lms(x + d) && lms(y + d);
+        if (a[x + d] != a[y + d] || is_s[x + d] != is_s[y + d]) return false;
+        if (d > 0 && (lms(x + d) || lms(y + d))) return lms(x + d) && lms(y + d);
       }
     };
     int k = pos.size(), classes = 0;
-    std::vector<int> sorted;
-    sorted.reserve(k);
+    std::vector<int> sorted; sorted.reserve(k);
     // LMS 不相邻，位置整除 2 后仍互不相同。
     std::vector<int> name((m + 1) / 2);
-    for (int i : out)
-      if (lms(i)) {
-        if (sorted.empty() || !equal_block(sorted.back(), i))
-          ++classes;
-        name[i / 2] = classes - 1;
-        sorted.push_back(i);
-      }
+    for (int i : out) if (lms(i)) {
+      if (sorted.empty() || !equal_block(sorted.back(), i)) ++classes;
+      name[i / 2] = classes - 1;
+      sorted.push_back(i);
+    }
     assert(int(sorted.size()) == k);
     if (classes < k) {
       std::vector<int> reduced(k);
-      for (int i = 0; i < k; ++i)
-        reduced[i] = name[pos[i] / 2];
+      for (int i = 0; i < k; ++i) reduced[i] = name[pos[i] / 2];
       auto order = induce_sa(reduced, classes - 1);
-      for (int i = 0; i < k; ++i)
-        sorted[i] = pos[order[i]];
+      for (int i = 0; i < k; ++i) sorted[i] = pos[order[i]];
     }
     induce(sorted);
     return out;
   }
 
   template <class S> void finish(const S &s, bool rmq) {
-    for (int i = 0; i < n; ++i)
-      rank[sa[i]] = i;
+    for (int i = 0; i < n; ++i) rank[sa[i]] = i;
     for (int i = 0, k = 0; i < n; ++i) {
-      if (!rank[i]) {
-        k = 0;
-        continue;
-      }
+      if (!rank[i]) { k = 0; continue; }
       int j = sa[rank[i] - 1];
-      while (i + k < n && j + k < n && s[i + k] == s[j + k])
-        ++k;
+      while (i + k < n && j + k < n && s[i + k] == s[j + k]) ++k;
       height[rank[i]] = k;
-      if (k)
-        --k;
+      if (k) --k;
     }
-    if (rmq)
-      build_rmq();
+    if (rmq) build_rmq();
   }
 
 public:
@@ -175,27 +143,22 @@ public:
     st = {height};
     for (int k = 1; 2 * k <= n; k *= 2) {
       std::vector<int> v(n - 2 * k + 1);
-      for (int i = 0; i < (int)v.size(); ++i)
-        v[i] = std::min(st.back()[i], st.back()[i + k]);
+      for (int i = 0; i < (int)v.size(); ++i) v[i] = std::min(st.back()[i], st.back()[i + k]);
       st.push_back(std::move(v));
     }
   }
   // 允许空后缀 n。查询前需建立 RMQ。
   int lcp(int i, int j) const {
     assert(!st.empty() && 0 <= i && i <= n && 0 <= j && j <= n);
-    if (i == j)
-      return n - i;
-    if (i == n || j == n)
-      return 0;
+    if (i == j) return n - i;
+    if (i == n || j == n) return 0;
     int l = rank[i], r = rank[j];
-    if (l > r)
-      std::swap(l, r);
+    if (l > r) std::swap(l, r);
     int k = 31 - __builtin_clz(r - l);
     return std::min(st[k][l + 1], st[k][r + 1 - (1 << k)]);
   }
   long long distinct() const {
-    return 1LL * n * (n + 1) / 2 -
-           std::accumulate(height.begin(), height.end(), 0LL);
+    return 1LL * n * (n + 1) / 2 - std::accumulate(height.begin(), height.end(), 0LL);
   }
 
   // 返回所有以 s[l,r) 为前缀的后缀排名区间。先建 RMQ。
@@ -204,20 +167,16 @@ public:
     int lo = -1, hi = rank[l];
     while (hi - lo > 1) {
       int x = (lo + hi) / 2;
-      if (lcp(sa[x], l) >= r - l)
-        hi = x;
-      else
-        lo = x;
+      if (lcp(sa[x], l) >= r - l) hi = x;
+      else lo = x;
     }
     int first = hi;
     lo = rank[l];
     hi = n;
     while (hi - lo > 1) {
       int x = (lo + hi) / 2;
-      if (lcp(sa[x], l) >= r - l)
-        lo = x;
-      else
-        hi = x;
+      if (lcp(sa[x], l) >= r - l) lo = x;
+      else hi = x;
     }
     return {first, hi};
   }

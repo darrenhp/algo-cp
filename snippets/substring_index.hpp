@@ -11,22 +11,17 @@ struct SubstringIndex {
   int n;
   std::vector<std::vector<int>> t;
   explicit SubstringIndex(const std::vector<int> &sa) : n(sa.size()), t(2 * n) {
-    for (int i = 0; i < n; ++i)
-      t[i + n] = {sa[i]};
+    for (int i = 0; i < n; ++i) t[i + n] = {sa[i]};
     for (int i = n - 1; i > 0; --i) {
       auto &a = t[2 * i];
       auto &b = t[2 * i + 1];
-      std::merge(a.begin(), a.end(), b.begin(), b.end(),
-                 std::back_inserter(t[i]));
+      std::merge(a.begin(), a.end(), b.begin(), b.end(), std::back_inserter(t[i]));
     }
   }
   // 需使用同一文本构造的 SuffixArray，并启用 RMQ。
-  template <class SA>
-  std::vector<int> occurrences(const SA &sa, int l, int r, int L, int R) const {
-    assert(0 <= L && L <= R && R <= n && sa.n == n && 0 <= l && l < r &&
-           r <= n);
-    if (r - l > R - L)
-      return {};
+  template <class SA> std::vector<int> occurrences(const SA &sa, int l, int r, int L, int R) const {
+    assert(0 <= L && L <= R && R <= n && sa.n == n && 0 <= l && l < r && r <= n);
+    if (r - l > R - L) return {};
     auto [a, b] = sa.interval(l, r);
     std::vector<int> ans;
     auto collect = [&](const std::vector<int> &v) {
@@ -35,10 +30,8 @@ struct SubstringIndex {
       ans.insert(ans.end(), x, y);
     };
     for (a += n, b += n; a < b; a /= 2, b /= 2) {
-      if (a & 1)
-        collect(t[a++]);
-      if (b & 1)
-        collect(t[--b]);
+      if (a & 1) collect(t[a++]);
+      if (b & 1) collect(t[--b]);
     }
     std::sort(ans.begin(), ans.end());
     return ans;

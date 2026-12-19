@@ -242,7 +242,7 @@ $("#rating").onchange = (e) => {
 const cache = {};
 function source(file) {
   if (!cache[file])
-    cache[file] = fetch("snippets/" + file + ".hpp?v=5")
+    cache[file] = fetch("snippets/" + file + ".hpp?v=6")
       .then((r) => {
         if (!r.ok) throw Error();
         return r.text();

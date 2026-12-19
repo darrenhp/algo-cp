@@ -34,8 +34,7 @@ template <int Sigma = 26, int Base = 'a'> struct AhoCorasick {
     return v;
   }
   void build() {
-    if (!order.empty())
-      return;
+    if (!order.empty()) return;
     order.push_back(0);
     for (int i = 0; i < (int)order.size(); ++i) {
       int v = order[i];
@@ -44,8 +43,7 @@ template <int Sigma = 26, int Base = 'a'> struct AhoCorasick {
         if (u) {
           t[u].fail = f;
           order.push_back(u);
-        } else
-          u = f;
+        } else u = f;
       }
     }
   }
@@ -55,11 +53,9 @@ template <int Sigma = 26, int Base = 'a'> struct AhoCorasick {
   }
   std::vector<int> counts(std::string_view s) const {
     assert(!order.empty());
-    std::vector<int> f(t.size());
+    std::vector<int> f(t.size()); f[0] = 1;
     int v = 0;
-    f[0] = 1;
-    for (char ch : s)
-      ++f[v = step(v, ch)];
+    for (char ch : s) ++f[v = step(v, ch)];
     for (int i = (int)t.size() - 1; i; --i) {
       int u = order[i];
       f[t[u].fail] += f[u];
@@ -69,8 +65,7 @@ template <int Sigma = 26, int Base = 'a'> struct AhoCorasick {
   std::vector<std::vector<int>> fail_tree() const {
     assert(!order.empty());
     std::vector<std::vector<int>> g(t.size());
-    for (int i = 1; i < (int)t.size(); ++i)
-      g[t[i].fail].push_back(i);
+    for (int i = 1; i < (int)t.size(); ++i) g[t[i].fail].push_back(i);
     return g;
   }
 
@@ -84,9 +79,7 @@ template <int Sigma = 26, int Base = 'a'> struct AhoCorasick {
   }
   template <class T, class Op> void fold_down(std::vector<T> &f, Op op) const {
     assert(f.size() == t.size() && order.size() == t.size());
-    for (int v : order)
-      if (v)
-        f[v] = op(f[t[v].fail], f[v]);
+    for (int v : order) if (v) f[v] = op(f[t[v].fail], f[v]);
   }
   // f 是第 0 层。relax(i,v,c,u,from,to) 负责合并，c 为字符编号。
   template <class T, class Relax>
@@ -105,8 +98,7 @@ template <int Sigma = 26, int Base = 'a'> struct AhoCorasick {
     return f;
   }
   // 统计不含任何禁词的定长串。输入 insert 返回的终点列表。
-  int count_avoiding(int n, const std::vector<int> &terminals,
-                     int mod = 1000000007) const {
+  int count_avoiding(int n, const std::vector<int> &terminals, int mod = 1000000007) const {
     assert(mod > 0);
     std::vector<int> bad(t.size()), f(t.size());
     for (int v : terminals) {
@@ -116,12 +108,10 @@ template <int Sigma = 26, int Base = 'a'> struct AhoCorasick {
     fold_down(bad, [](int a, int b) { return a | b; });
     f[0] = bad[0] ? 0 : 1 % mod;
     f = layers(n, std::move(f), 0, [&](int, int, int, int u, int x, int &y) {
-      if (!bad[u])
-        y = (y + 0LL + x) % mod;
+      if (!bad[u]) y = (y + 0LL + x) % mod;
     });
     long long ans = 0;
-    for (int x : f)
-      ans = (ans + x) % mod;
+    for (int x : f) ans = (ans + x) % mod;
     return ans;
   }
 };

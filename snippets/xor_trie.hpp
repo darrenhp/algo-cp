@@ -50,25 +50,19 @@ struct XorTrie {
   // 返回 {最小可能的最大异或值, 一组实现它的 x}。
   std::pair<U, U> minimax(int l, int r) const {
     assert(0 <= l && l < r && r < (int)root.size());
-    auto solve = [&](auto &&self, int left, int right,
-                     int bit) -> std::pair<U, U> {
-      if (bit < 0)
-        return {0, 0};
-      auto next = [&](int c) {
-        return self(self, t[left].ch[c], t[right].ch[c], bit - 1);
-      };
+    auto solve = [&](auto &&self, int left, int right, int bit) -> std::pair<U, U> {
+      if (bit < 0) return {0, 0};
+      auto next = [&](int c) { return self(self, t[left].ch[c], t[right].ch[c], bit - 1); };
       int z = t[t[right].ch[0]].cnt - t[t[left].ch[0]].cnt;
       U high = U(1) << bit;
-      if (z == t[right].cnt - t[left].cnt)
-        return next(0);
+      if (z == t[right].cnt - t[left].cnt) return next(0);
       if (!z) {
         auto res = next(1);
         res.second |= high;
         return res;
       }
       auto a = next(0), b = next(1);
-      if (a.first < b.first)
-        return {a.first | high, a.second | high};
+      if (a.first < b.first) return {a.first | high, a.second | high};
       return {b.first | high, b.second};
     };
     return solve(solve, root[l], root[r], 31);

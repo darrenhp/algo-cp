@@ -10,9 +10,7 @@ namespace hamming_detail {
 constexpr int mod = 998244353;
 inline int power(int x, int e) {
   int r = 1;
-  for (; e; e >>= 1, x = 1LL * x * x % mod)
-    if (e & 1)
-      r = 1LL * r * x % mod;
+  for (; e; e >>= 1, x = 1LL * x * x % mod) if (e & 1) r = 1LL * r * x % mod;
   return r;
 }
 inline void transform(std::vector<int> &a, bool inverse) {
@@ -24,13 +22,11 @@ inline void transform(std::vector<int> &a, bool inverse) {
       b >>= 1;
     }
     j ^= b;
-    if (i < j)
-      std::swap(a[i], a[j]);
+    if (i < j) std::swap(a[i], a[j]);
   }
   for (int k = 1; k < n; k *= 2) {
     int w = power(3, (mod - 1) / (2 * k));
-    if (inverse)
-      w = power(w, mod - 2);
+    if (inverse) w = power(w, mod - 2);
     for (int i = 0; i < n; i += 2 * k) {
       int r = 1;
       for (int j = 0; j < k; ++j) {
@@ -43,50 +39,39 @@ inline void transform(std::vector<int> &a, bool inverse) {
   }
   if (inverse) {
     int scale = power(n, mod - 2);
-    for (int &x : a)
-      x = 1LL * x * scale % mod;
+    for (int &x : a) x = 1LL * x * scale % mod;
   }
 }
 } // namespace hamming_detail
 // 每个对齐起点的 Hamming 距离。wildcard 仅对模式生效，-1 表示关闭。
-inline std::vector<int> hamming_distances(std::string_view text,
-                                          std::string_view pattern,
+inline std::vector<int> hamming_distances(std::string_view text, std::string_view pattern,
                                           int wildcard = -1) {
   using namespace hamming_detail;
-  if (pattern.empty())
-    return std::vector<int>(text.size() + 1);
-  if (pattern.size() > text.size())
-    return {};
+  if (pattern.empty()) return std::vector<int>(text.size() + 1);
+  if (pattern.size() > text.size()) return {};
   if (text.size() + pattern.size() - 1 > (1u << 23))
     throw std::length_error("NTT size exceeds 2^23");
   int n = text.size(), m = pattern.size(), len = 1;
-  while (len < n + m - 1)
-    len *= 2;
+  while (len < n + m - 1) len *= 2;
   std::array<bool, 256> used{};
   int valid = 0;
-  for (unsigned char c : pattern)
-    if (c != wildcard) {
-      used[c] = true;
-      ++valid;
-    }
+  for (unsigned char c : pattern) if (c != wildcard) {
+    used[c] = true;
+    ++valid;
+  }
   std::vector<int> a(len), b(len), sum(len);
-  for (int c = 0; c < 256; ++c)
-    if (used[c]) {
-      std::fill(a.begin(), a.end(), 0);
-      std::fill(b.begin(), b.end(), 0);
-      for (int i = 0; i < n; ++i)
-        a[i] = (unsigned char)text[i] == c;
-      for (int j = 0; j < m; ++j)
-        b[m - 1 - j] = (unsigned char)pattern[j] == c;
-      transform(a, false);
-      transform(b, false);
-      for (int i = 0; i < len; ++i)
-        sum[i] = (sum[i] + 1LL * a[i] * b[i]) % mod;
-    }
+  for (int c = 0; c < 256; ++c) if (used[c]) {
+    std::fill(a.begin(), a.end(), 0);
+    std::fill(b.begin(), b.end(), 0);
+    for (int i = 0; i < n; ++i) a[i] = (unsigned char)text[i] == c;
+    for (int j = 0; j < m; ++j) b[m - 1 - j] = (unsigned char)pattern[j] == c;
+    transform(a, false);
+    transform(b, false);
+    for (int i = 0; i < len; ++i) sum[i] = (sum[i] + 1LL * a[i] * b[i]) % mod;
+  }
   transform(sum, true);
   std::vector<int> ans(n - m + 1);
-  for (int i = 0; i <= n - m; ++i)
-    ans[i] = valid - sum[i + m - 1];
+  for (int i = 0; i <= n - m; ++i) ans[i] = valid - sum[i + m - 1];
   return ans;
 }
 } // namespace cp

@@ -18,16 +18,14 @@ template <int Sigma = 26, int Base = 'a'> struct Eertree {
   int last = 1;
   explicit Eertree(const std::string &str = {}) : t(2) {
     t[0].len = -1;
-    for (char c : str)
-      push(c);
+    for (char c : str) push(c);
   }
   int push(char ch) {
     int i = s.size(), c = ch - Base;
     assert(0 <= c && c < Sigma);
     s += ch;
     auto fit = [&](int v) {
-      while (i <= t[v].len || s[i - 1 - t[v].len] != ch)
-        v = t[v].link;
+      while (i <= t[v].len || s[i - 1 - t[v].len] != ch) v = t[v].link;
       return v;
     };
     int p = fit(last);
@@ -56,19 +54,17 @@ template <int Sigma = 26, int Base = 'a'> struct Eertree {
   // 半群合并每个等差组的前驱值。lift(x,i) 为所有合法末段统一追加一段。
   // 要求 merge 结合且可交换，zero 为单位元，不能在组内按段长区别计费。
   template <class T, class Merge, class Lift>
-  static std::vector<T> partition_dp(std::string_view str, T empty, T zero,
-                                     Merge merge, Lift lift) {
+  static std::vector<T> partition_dp(std::string_view str, T empty, T zero, Merge merge,
+                                     Lift lift) {
     Eertree a;
     int n = str.size();
-    std::vector<T> dp(n + 1, zero), best(n + 2, zero);
-    dp[0] = empty;
+    std::vector<T> dp(n + 1, zero), best(n + 2, zero); dp[0] = empty;
     for (int i = 1; i <= n; ++i) {
       T acc = zero;
       for (int v = a.push(str[i - 1]); v > 1; v = a.t[v].series) {
         const auto &x = a.t[v];
         best[v] = dp[i - a.t[x.series].len - x.diff];
-        if (x.diff == a.t[x.link].diff)
-          best[v] = merge(best[v], best[x.link]);
+        if (x.diff == a.t[x.link].diff) best[v] = merge(best[v], best[x.link]);
         acc = merge(acc, best[v]);
       }
       dp[i] = lift(acc, i);
@@ -78,16 +74,14 @@ template <int Sigma = 26, int Base = 'a'> struct Eertree {
   static int count_parts(std::string_view s, int mod = 1000000007) {
     assert(mod > 0);
     return partition_dp(
-               s, 1 % mod, 0,
-               [mod](int a, int b) { return int((a + 0LL + b) % mod); },
+               s, 1 % mod, 0, [mod](int a, int b) { return int((a + 0LL + b) % mod); },
                [](int x, int) { return x; })
         .back();
   }
 
   static int min_parts(std::string_view str) {
     return partition_dp(
-               str, 0, int(str.size() + 1),
-               [](int x, int y) { return std::min(x, y); },
+               str, 0, int(str.size() + 1), [](int x, int y) { return std::min(x, y); },
                [](int x, int) { return x + 1; })
         .back();
   }

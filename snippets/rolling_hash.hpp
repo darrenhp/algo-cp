@@ -26,8 +26,7 @@ struct RollingHash {
   }
   std::vector<U> pref{0}, pw{1};
   explicit RollingHash(std::string_view s = {}) {
-    for (unsigned char c : s)
-      push(c);
+    for (unsigned char c : s) push(c);
   }
   void push(unsigned char c) {
     pw.push_back(mul(pw.back(), base()));
@@ -41,10 +40,8 @@ struct RollingHash {
     int l = 0, r = std::min((int)pref.size() - i, (int)b.pref.size() - j);
     while (l + 1 < r) {
       int m = (l + r) / 2;
-      if (get(i, i + m) == b.get(j, j + m))
-        l = m;
-      else
-        r = m;
+      if (get(i, i + m) == b.get(j, j + m)) l = m;
+      else r = m;
     }
     return l;
   }

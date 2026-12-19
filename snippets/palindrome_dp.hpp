@@ -9,13 +9,11 @@ namespace cp {
 // 返回最少插入次数和所有最优方案中字典序最小的回文。
 inline std::pair<int, std::string> complete_palindrome(std::string_view s) {
   int n = s.size();
-  if (!n)
-    return {0, {}};
+  if (!n) return {0, {}};
   std::vector<std::vector<int>> f(n, std::vector<int>(n));
   for (int l = n - 1; l >= 0; --l)
     for (int r = l + 1; r < n; ++r)
-      f[l][r] = s[l] == s[r] ? f[l + 1][r - 1]
-                             : 1 + std::min(f[l + 1][r], f[l][r - 1]);
+      f[l][r] = s[l] == s[r] ? f[l + 1][r - 1] : 1 + std::min(f[l + 1][r], f[l][r - 1]);
   std::string ans(n + f[0][n - 1], ' ');
   int l = 0, r = n - 1;
   for (int i = 0; l <= r; ++i) {
@@ -24,11 +22,9 @@ inline std::pair<int, std::string> complete_palindrome(std::string_view s) {
       c = s[l++];
       --r;
     } else if (f[l + 1][r] < f[l][r - 1] ||
-               (f[l + 1][r] == f[l][r - 1] &&
-                (unsigned char)s[l] < (unsigned char)s[r]))
+               (f[l + 1][r] == f[l][r - 1] && (unsigned char)s[l] < (unsigned char)s[r]))
       c = s[l++];
-    else
-      c = s[r--];
+    else c = s[r--];
     ans[i] = ans[ans.size() - 1 - i] = c;
   }
   return {f[0][n - 1], ans};
@@ -43,11 +39,9 @@ struct PalindromeCounts {
     for (int l = n - 1; l >= 0; --l) {
       f[l].resize(n - l + 1);
       f[l][1] = 1;
-      for (int len = n - l; len >= 2; --len)
-        pal[len] = s[l] == s[l + len - 1] && pal[len - 2];
+      for (int len = n - l; len >= 2; --len) pal[len] = s[l] == s[l + len - 1] && pal[len - 2];
       for (int len = 2; len <= n - l; ++len)
-        f[l][len] =
-            f[l][len - 1] + f[l + 1][len - 1] - f[l + 1][len - 2] + pal[len];
+        f[l][len] = f[l][len - 1] + f[l + 1][len - 1] - f[l + 1][len - 2] + pal[len];
     }
   }
   long long count(int l, int r) const {

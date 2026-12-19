@@ -11,9 +11,7 @@ public:
   explicit subsequence_automaton(const std::string &s) { build(s); }
 
   // 针对任意整型/字符型 vector 的构造函数
-  template <class T> explicit subsequence_automaton(const std::vector<T> &s) {
-    build(s);
-  }
+  template <class T> explicit subsequence_automaton(const std::vector<T> &s) { build(s); }
 
   // 构建自动机: 时间复杂度 O(N * Sigma), 空间复杂度 O(N * Sigma)
   template <class Container> void build(const Container &s) {
@@ -36,8 +34,7 @@ public:
     assert(0 <= u && u <= _n + 1);
     int idx = c - Offset;
     assert(0 <= idx && idx < Sigma);
-    if (u > _n)
-      return _n + 1;
+    if (u > _n) return _n + 1;
     return _nxt[u][idx];
   }
 
@@ -46,8 +43,7 @@ public:
     int u = 0;
     for (const auto &ch : t) {
       u = next(u, ch);
-      if (u > _n)
-        return false;
+      if (u > _n) return false;
     }
     return true;
   }
@@ -67,8 +63,7 @@ public:
     std::vector<int> f(_n + 2);
     for (int i = _n; i >= 0; --i) {
       long long x = 1;
-      for (int u : _nxt[i])
-        x = (x + f[u]) % mod;
+      for (int u : _nxt[i]) x = (x + f[u]) % mod;
       f[i] = x % mod;
     }
     return (f[0] + 0LL + mod - !include_empty) % mod;

@@ -13,8 +13,7 @@ struct Brackets {
   }
   static Brackets scan(std::string_view s) {
     Brackets a;
-    for (char c : s)
-      a = a + (c == '(' ? Brackets{0, 1, 0} : Brackets{0, 0, 1});
+    for (char c : s) a = a + (c == '(' ? Brackets{0, 1, 0} : Brackets{0, 0, 1});
     return a;
   }
 };

@@ -14,9 +14,8 @@
 //  SAM 一侧完全不用动 —— 只要保证 new_node / clone_node / set_link
 //  三个事件被正确处理:
 //     new_node(v)           : 建一个孤立点
-//     clone_node(c, q)      : c 的点权 = q 的点权 (clone 的 endpos 初始与 q
-//     相同) set_link(v, old, nw)  : old != -1 则先 cut(v 与旧父亲)，再 link(v
-//     -> nw)
+//     clone_node(c, q)      : c 继承 q 的点权（初始 endpos 相同）
+//     set_link(v, old, nw)  : old != -1 时先 cut 旧父边，再 link(v, nw)
 //  这里的 LCT 不需要 makeroot (树是有根的)，所以没有翻转标记。
 // ============================================================================
 
@@ -43,8 +42,7 @@ struct sam_lct_hook {
   }
   void clone_node(int c, int q) { t[c + 1].val = value(q); }
   void set_link(int v, int old_p, int new_p) {
-    if (old_p != -1)
-      cut_(v + 1);
+    if (old_p != -1) cut_(v + 1);
     link_(v + 1, new_p + 1);
   }
 
@@ -67,8 +65,7 @@ private:
     return t[f].ch[0] != x && t[f].ch[1] != x;
   }
   void apply_(int x, long long d) {
-    if (!x)
-      return;
+    if (!x) return;
     t[x].val += d;
     t[x].tag += d;
   }
@@ -81,12 +78,10 @@ private:
   }
   void rotate_(int x) {
     int y = t[x].fa, z = t[y].fa, k = (t[y].ch[1] == x);
-    if (!is_root_(y))
-      t[z].ch[t[z].ch[1] == y] = x;
+    if (!is_root_(y)) t[z].ch[t[z].ch[1] == y] = x;
     t[x].fa = z;
     t[y].ch[k] = t[x].ch[k ^ 1];
-    if (t[x].ch[k ^ 1])
-      t[t[x].ch[k ^ 1]].fa = y;
+    if (t[x].ch[k ^ 1]) t[t[x].ch[k ^ 1]].fa = y;
     t[x].ch[k ^ 1] = y;
     t[y].fa = x;
   }
@@ -94,8 +89,7 @@ private:
     stk.clear();
     for (int y = x;; y = t[y].fa) {
       stk.push_back(y);
-      if (is_root_(y))
-        break;
+      if (is_root_(y)) break;
     }
     while (!stk.empty()) {
       push_(stk.back());
@@ -103,8 +97,7 @@ private:
     }
     while (!is_root_(x)) {
       int y = t[x].fa, z = t[y].fa;
-      if (!is_root_(y))
-        rotate_(((t[y].ch[0] == x) ^ (t[z].ch[0] == y)) ? x : y);
+      if (!is_root_(y)) rotate_(((t[y].ch[0] == x) ^ (t[z].ch[0] == y)) ? x : y);
       rotate_(x);
     }
   }

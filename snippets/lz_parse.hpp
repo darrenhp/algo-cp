@@ -7,8 +7,7 @@
 
 namespace cp {
 // 一条边表示编码一段非空串。distance=0 为字面量，正数为向后引用。
-// 支持按位成本和方案恢复。调用者保证给出的引用匹配原串，费用非负且总和适合 long
-// long。
+// 支持按位成本和方案恢复。调用者保证给出的引用匹配原串，费用非负且总和适合 long long。
 struct LZParse {
   struct Token {
     int distance, length;
@@ -17,12 +16,9 @@ struct LZParse {
   std::vector<long long> dp;
   std::vector<Token> last;
   template <class Edges>
-  LZParse(int n, Edges edges)
-      : dp(n + 1, std::numeric_limits<long long>::max()), last(n + 1) {
+  LZParse(int n, Edges edges) : dp(n + 1, std::numeric_limits<long long>::max()), last(n + 1) {
     dp[0] = 0;
-    for (int i = 0; i < n; ++i) {
-      if (dp[i] == std::numeric_limits<long long>::max())
-        continue;
+    for (int i = 0; i < n; ++i) if (dp[i] != std::numeric_limits<long long>::max()) {
       edges(i, [&](int d, int len, long long cost) {
         assert(0 <= d && d <= i && 0 < len && len <= n - i && cost >= 0);
         if (cost < dp[i + len] - dp[i]) {
@@ -35,8 +31,7 @@ struct LZParse {
   std::vector<Token> tokens() const {
     std::vector<Token> ans;
     for (int i = (int)dp.size() - 1; i;) {
-      if (!last[i].length)
-        return {};
+      if (!last[i].length) return {};
       ans.push_back(last[i]);
       i -= last[i].length;
     }
@@ -45,15 +40,13 @@ struct LZParse {
   }
   // 小串基线：枚举窗口内所有引用，允许来源与目标重叠。
   template <class Cost>
-  static LZParse window(std::string_view s, int w, int min_len,
-                        long long literal, Cost cost) {
+  static LZParse window(std::string_view s, int w, int min_len, long long literal, Cost cost) {
     assert(w >= 0 && min_len >= 1);
     return LZParse(s.size(), [&](int i, auto emit) {
       emit(0, 1, literal);
       for (int d = 1; d <= std::min(i, w); ++d)
         for (int j = i; j < (int)s.size() && s[j] == s[j - d]; ++j)
-          if (j - i + 1 >= min_len)
-            emit(d, j - i + 1, cost(d, j - i + 1));
+          if (j - i + 1 >= min_len) emit(d, j - i + 1, cost(d, j - i + 1));
     });
   }
 };
