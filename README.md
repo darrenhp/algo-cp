@@ -156,6 +156,24 @@ int main() {
 2. 在 [区间复制实验](https://darrenhp.github.io/cp_ds/#persistent_affine) 里，先从同一数组派生加法和乘法两个版本。拖动左右端点，观察新数组如何从两棵树中选择整段。
 3. 用 [Library Checker 的持久化仿射题](https://darrenhp.github.io/cp_ds/#solution/persistent_affine) 检验标记复合和版本编号。部分复制时，目标与来源都可能有未下传的祖先标记。
 
+[通用可持久化懒线段树](snippets/persistent_lazy_segtree.hpp) 与 `LazySegTree<A>` 共用作用规则。传入叶子数组时无需 `initial`。若要在大坐标域上按需开点，则由 `A::initial(l,r)` 给出未写入区间的值。旧的 `PersistentLazySegTree<>` 仍可直接区间加与求和。
+
+```cpp
+#include "snippets/persistent_lazy_segtree.hpp"
+#include "snippets/actions.hpp"
+
+int main() {
+    using A = cp::ModAffineSumAction<>;
+    cp::PersistentLazySegTree<A> t(0, 1000000000000LL);
+    int a = t.apply(0, 2, 6, A::assign(3));
+    int b = t.apply(a, 3, 5, A::multiply(4));
+    int c = t.copy_range(a, b, 4, 6);
+    assert(t.prod(c, 2, 6).sum == 21);
+}
+```
+
+[可持久化数组](snippets/persistent_array.hpp) 用 `set_pair` 一次写两项，共享路径只复制一次。[可持久化并查集](snippets/persistent_unionfind.hpp) 用它同步写父节点和分量大小，重复合并仅派生版本。[专项测试](tests/persistent_composition.cpp) 检查节点数、旧版本、负坐标、标记顺序与非交换聚合。
+
 ## 从离线删除到动态约束
 
 [时间线段树](snippets/time_segment_tree.hpp) 负责事件的生存期，[可撤销奇偶并查集](snippets/rollback_parity.hpp) 负责检查冲突。先在[交互实验](https://darrenhp.github.io/cp_ds/#time_segment_tree)中观察时刻 2、3 和 6 的区别，再对照两种输入方式。
@@ -267,7 +285,7 @@ CXX=g++ python3 tools/build.py --test
 
 [进阶测试](tests/advanced.cpp) 用朴素数组检查版本隔离和区间变换，通过穷举染色检查时间分治的叶子状态。新增组合题解时，在文件开头连续包含所需的 snippets 头文件，第一份决定题解所在文章。构建时会按顺序展开所有头文件，测试与网页复制共用相同的程序内容。
 
-[组合测试](tests/composition.cpp) 比较同一规则下不同容器的结果，并检查历史回滚及区间合并的回调。[补充对拍](tests/coverage.cpp) 覆盖带修莫队、李超树、矩形查询和历史版本等。每次构建测试还会运行 [27 个网页组合示例](web/recipes.json)，并编译全量合并结果。发布前 CI 在 GCC 和 Clang 下运行测试，核对 ZIP 内容和 HTML，并在 Chromium 中检查网页行为。
+[组合测试](tests/composition.cpp) 比较同一规则下不同容器的结果，并检查历史回滚及区间合并的回调。[补充对拍](tests/coverage.cpp) 覆盖带修莫队、李超树、矩形查询和历史版本等。每次构建测试还会运行 [29 个网页组合示例](web/recipes.json)，并编译全量合并结果。发布前 CI 在 GCC 和 Clang 下运行测试，核对 ZIP 内容和 HTML，并在 Chromium 中检查网页行为。
 
 [进阶组合对拍](tests/advanced_composition.cpp) 覆盖重复键的区间排序、超大值域的只读查询、矩形权值叠加、带权约束回退和动态最大独立集。[CF 750E 校验](tests/cf750e.py) 用枚举保留子序列的方法检查 3,130 个小字符串。
 

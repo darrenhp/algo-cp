@@ -807,16 +807,17 @@ function jumpLab() {
   $("#jump-start").oninput = $("#jump-steps").oninput = update;
   update();
 }
-function versionLab() {
+function versionLab(x) {
   const left = $("#copy-l"),
-    right = $("#copy-r");
+    right = $("#copy-r"),
+    multiply = $("#copy-multiply");
   const original = [1, 2, 3, 4, 5, 6, 7, 8];
-  const dst = original.map((v) => v + 4),
-    src = original.map((v) => v * 2);
+  const dst = original.map((v) => v + 4);
   function update() {
     const l = +left.value;
     right.min = l;
     const r = +right.value;
+    const src = multiply.checked ? original.map((v) => v * 2) : original;
     const inside = (i) => i >= l && i < r;
     const result = dst.map((v, i) => (inside(i) ? src[i] : v));
     const row = (name, a, highlight) =>
@@ -832,14 +833,25 @@ function versionLab() {
       }
     }
     visit(0, 8);
+    const joins = blocks.length - 1;
+    // 这里只有整段修改过的版本才有根标记。直接复用整棵树无需下传。
+    const tagged = joins
+      ? blocks.filter((v) => multiply.checked || v.startsWith("A")).length
+      : 0;
+    const op = x.id === "persistent_affine" ? "copy" : "copy_range";
     $("#copy-result").innerHTML =
-      `<b>copy(A, B, ${l}, ${r})</b>` +
+      `<b>${op}(A, B, ${l}, ${r})</b>` +
       row("A · 原数组各项加 4", dst, (i) => !inside(i)) +
-      row("B · 原数组各项乘 2", src, inside) +
+      row(
+        multiply.checked ? "B · 原数组各项乘 2" : "B · 未修改的原数组",
+        src,
+        inside,
+      ) +
       row("新版本 · 高亮部分来自 B", result, inside) +
-      `<b>区间总和 ${result.reduce((a, b) => a + b, 0)}</b><p>从两棵树中选取的整段</p><code>${blocks.join(" + ")}</code>`;
+      `<b>区间总和 ${result.reduce((a, b) => a + b, 0)}</b><p>从两棵树中选取的整段</p><code>${blocks.join(" + ")}</code>
+       <p id="copy-cost">新增 ${joins + tagged} 个节点。${joins ? `合并边界需要 ${joins} 个父节点，另有 ${tagged} 个子树根需要补上祖先标记。其余子树直接共享。` : "整棵树直接使用旧根。"}</p>`;
   }
-  left.oninput = right.oninput = update;
+  left.oninput = right.oninput = multiply.oninput = update;
   update();
 }
 function timelineLab() {
@@ -987,10 +999,11 @@ function experiment(x) {
   <label>分割点<input type="range" min="0" max="6" value="3" id="matrix-cut"></label>
   <div id="matrix-result" aria-live="polite"></div>
   <small>每列对应已匹配的前缀，ε 为空。左段从空前缀出发，右段从本列走到 2017。∞ 表示不可达。</small></div>`;
-  if (x.id === "persistent_affine")
+  if (["persistent_affine", "persistent_lazy_segtree"].includes(x.id))
     return `<h2>从两个版本拼出新数组</h2><div class="rank-lab split-lab"><p>原数组为 1 到 8。拖动端点，将 B 的一段复制到 A 的同一位置。原版本保持不变。</p>
  <label>左端 l<input type="range" id="copy-l" min="0" max="8" value="2"></label>
  <label>右端 r<input type="range" id="copy-r" min="0" max="8" value="6"></label>
+ <label><input id="copy-multiply" type="checkbox" checked>给 B 整段乘 2，保留根标记</label>
  <div id="copy-result" aria-live="polite"></div></div>`;
   if (["time_segment_tree", "rollback_parity"].includes(x.id))
     return `<h2>沿时间树检查生效的边</h2><div class="rank-lab split-lab"><p>每条边要求两端异色。实色方格表示生效，描边列是选中的时刻。观察根到叶路径上在哪一层加入每条边。</p>
@@ -1064,7 +1077,7 @@ function show(x) {
   <section class="panel" id="snippet"></section>`;
   if ($("#xor-result")) xorLab();
   if ($("#matrix-result")) matrixLab();
-  if ($("#copy-result")) versionLab();
+  if ($("#copy-result")) versionLab(x);
   if ($("#time-result")) timelineLab();
   if ($("#lab-result")) rankLab();
   if ($("#wm-result")) waveletLab();

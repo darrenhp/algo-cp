@@ -17,6 +17,7 @@ template <class T = long long> struct AffineSumAction {
     };
     struct F {
         T a, b;
+        bool operator==(const F &) const = default;
     };
     // 初始全零，每段长度须能用 long long 表示。
     static S initial(long long l, long long r) { return {T{}, r - l}; }
@@ -38,6 +39,7 @@ template <int Mod = 998244353> struct ModAffineSumAction {
     };
     struct F {
         int a, b;
+        bool operator==(const F &) const = default;
     };
     static S leaf(int x) { return {x, 1}; }
     static S initial(long long l, long long r) {
@@ -88,6 +90,7 @@ template <class T = long long> struct IndexedAffineAction {
     };
     struct F {
         T mul, slope, bias;
+        bool operator==(const F &) const = default;
     };
     static S e() { return {}; }
     static S leaf(long long i, T x) { return {x, T(i), T(1)}; }

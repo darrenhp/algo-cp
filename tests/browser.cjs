@@ -183,11 +183,18 @@ const { chromium } = require("playwright"),
         !multi.includes('#include "snippets/'),
     );
     await page.evaluate(() => (location.hash = "persistent_affine"));
+    await page.waitForFunction(() => current?.id === "persistent_affine");
+    const cost = page.locator("#copy-cost");
+    assert((await cost.innerText()).includes("新增 7 个节点"));
+    await page.locator("#copy-multiply").uncheck();
+    assert((await cost.innerText()).includes("新增 5 个节点"));
+    await page.locator("#copy-multiply").check();
     await page.locator("#copy-l").fill("0");
     await page.locator("#copy-r").fill("8");
     assert(
       (await page.locator("#copy-result").innerText()).includes("区间总和 72"),
     );
+    assert((await cost.innerText()).includes("新增 0 个节点"));
     await page.locator("#copy-r").fill("0");
     assert(
       (await page.locator("#copy-result").innerText()).includes("区间总和 68"),

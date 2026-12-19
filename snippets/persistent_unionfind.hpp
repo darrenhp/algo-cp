@@ -1,5 +1,5 @@
 #pragma once
-#include <cassert>
+#include "persistent_array.hpp"
 #include <utility>
 #include <vector>
 
@@ -15,50 +15,20 @@ namespace cp {
 // assert(d.count(a,0)==2 && d.groups(c)==2);
 struct PersistentUnionFind {
   private:
-    // 内部节点存左右儿子，叶子的 l 存父亲或负大小。0 表示整段均为单点。
-    struct Node {
-        int l, r;
-    };
-    int n;
-    std::vector<Node> tree{{0, 0}};
-    std::vector<int> roots{0}, components;
-    int get(int p, int x) const {
-        int l = 0, r = n;
-        while (p && r - l > 1) {
-            int m = l + (r - l) / 2;
-            if (x < m)
-                p = tree[p].l, r = m;
-            else
-                p = tree[p].r, l = m;
-        }
-        return p ? tree[p].l : -1;
-    }
-    int set(int p, int l, int r, int x, int v) {
-        int q = tree.size();
-        tree.push_back(tree[p]);
-        if (r - l == 1)
-            tree[q].l = v;
-        else {
-            int m = l + (r - l) / 2;
-            if (x < m)
-                tree[q].l = set(tree[p].l, l, m, x, v);
-            else
-                tree[q].r = set(tree[p].r, m, r, x, v);
-        }
-        return q;
-    }
-    std::pair<int, int> leader(int version, int x) const {
-        assert(0 <= x && x < n);
-        int p = roots.at(version);
+    PersistentArray<int> parent;
+    std::vector<int> components;
+    std::pair<int, int> leader(int v, int x) const {
         while (true) {
-            int v = get(p, x);
-            if (v < 0) return {x, -v};
-            x = v;
+            int p = parent.get(v, x);
+            if (p < 0) return {x, -p};
+            x = p;
         }
     }
 
   public:
-    explicit PersistentUnionFind(int n) : n(n), components{n} { assert(n >= 0); }
+    explicit PersistentUnionFind(int n) : parent(n, -1), components{n} {}
+    int versions() const { return parent.versions(); }
+    int node_count() const { return parent.node_count(); }
     int find(int version, int x) const { return leader(version, x).first; }
     int count(int version, int x) const { return leader(version, x).second; }
     int groups(int version) const { return components.at(version); }
@@ -66,16 +36,10 @@ struct PersistentUnionFind {
     int unite(int version, int x, int y) {
         auto [a, s] = leader(version, x);
         auto [b, t] = leader(version, y);
-        int p = roots[version];
-        if (a != b) {
-            if (s < t) std::swap(a, b);
-            p = set(p, 0, n, a, -s - t);
-            p = set(p, 0, n, b, a);
-        }
-        roots.push_back(p);
+        if (s < t) std::swap(a, b);
+        int next = a == b ? parent.fork(version) : parent.set_pair(version, a, -s - t, b, a);
         components.push_back(components[version] - (a != b));
-        return int(roots.size()) - 1;
+        return next;
     }
 };
-
 } // namespace cp

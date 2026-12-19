@@ -998,6 +998,9 @@ footer div {
   align-items: center;
   gap: 16px;
 }
+.rank-lab input[type="checkbox"] {
+  flex: none;
+}
 .rank-lab input {
   flex: 1;
   min-width: 0;

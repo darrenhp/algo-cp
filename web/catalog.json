@@ -1093,20 +1093,28 @@
   {
     "id": "persistent_lazy_segtree",
     "title": "可持久化懒线段树",
-    "name": "Persistent Lazy Segment Tree",
+    "name": "PersistentLazySegTree · Persistent Lazy Segment Tree",
     "rating": 2600,
     "cost": "O(log n)",
     "category": "version",
     "origin": "CP DS",
-    "desc": "从任意旧版本执行区间加，并保留每个版本的区间和。",
-    "idea": "加法可交换，因此整段增量永远留在父节点。局部更新只复制访问到的节点。合并时把父标记乘以长度加回，查询则把祖先标记作为额外参数向下传。",
-    "note": "版本 0 是全零数组。add(v,l,r,d) 返回新版本，sum(v,l,r) 查询 [l,r)。查询不分配节点。",
-    "tip": "先整段加 5，再从同一版本分别修改左右两端。若查询一条分支改变另一条的结果，通常是下传时写坏了共享节点。覆盖操作需要另行处理时间顺序。",
-    "example": "cp::PersistentLazySegTree<> t(5);\nint a=t.add(0,0,5,5);\nint b=t.add(a,1,4,-2);\nassert(t.sum(a,0,5)==25 && t.sum(b,0,5)==19);",
+    "desc": "从任意版本派生区间修改、单点替换和同坐标区间复制。支持普通数组与稀疏长整数坐标。",
+    "idea": "给每条路径带一个祖先标记 after，向下走时合成 composition(after,tag)。复制时同步走两条路径，区间内使用来源，区间外保留目标。完整子树只在需要补上祖先标记时才复制根。",
+    "note": "传入规则 A 后用 PersistentLazySegTree<A>。数组构造接收 A::S 列表，坐标构造 (lo,hi) 要求 A::initial(l,r)。默认 PersistentLazySegTree<> 保留全零数组的 add、sum 和 copy_range。",
+    "tip": "查询不建点。fork(v) 共用旧根。若 F 支持与 id() 比较，恒等标记可跳过复制。单次操作访问 O(log n) 个节点，稀疏模式将 n 换成坐标跨度，实际时间还需计入规则的合并与映射成本。",
+    "example": "cp::PersistentLazySegTree<> t(5);\nint a=t.add(0,0,5,5), b=t.add(a,1,4,-2);\nint c=t.copy_range(a,b,0,3);\nassert(t.sum(a,0,5)==25 && t.sum(b,0,5)==19);\nassert(t.sum(c,0,5)==21);",
     "problem": "cses/1737,luogu/P3919",
     "api": {
       "entry": "cp::PersistentLazySegTree",
       "calls": [
+        "apply",
+        "copy_range",
+        "set",
+        "get",
+        "prod",
+        "fork",
+        "versions",
+        "node_count",
         "add",
         "sum"
       ]
@@ -1339,16 +1347,20 @@
     "category": "version",
     "origin": "CP DS",
     "desc": "从任意历史版本赋值，保留全部旧版本的随机访问能力。",
-    "idea": "下标从低位起决定向左或向右，剩余下标为 0 时读取当前节点。每次赋值只复制沿途节点，编号 0 的空节点统一提供默认值。",
-    "note": "版本 0 用同一个值初始化 n 项。set(v,i,x) 返回新版本号，get(v,i) 不建点。",
+    "idea": "内部节点仅存两个儿子编号，叶子编号指向值池。0 表示整段使用初值。set_pair 同时沿两条路径写入，分叉之前的公共节点只复制一次。",
+    "note": "版本 0 全部为初值。set_pair(v,i,x,j,y) 只返回一个新版本号，若 i 和 j 相同则后写的 y 生效。fork(v) 不复制树节点，get 也不建点。",
     "tip": "若只需读取单个位置，不用为每个节点维护区间和。若要同时查询区间聚合，换用可持久化线段树。",
-    "example": "cp::PersistentArray<int> a(8,-1);\nint x=a.set(0,3,7);\nint y=a.set(0,3,2);\nassert(a.get(x,3)==7 && a.get(y,3)==2 && a.get(0,3)==-1);",
+    "example": "cp::PersistentArray<int> a(8,-1);\nint x=a.set_pair(0,6,4,7,8);\nassert(a.node_count()==5);\nint y=a.set(x,7,2);\nassert(a.get(x,7)==8 && a.get(y,7)==2 && a.get(0,6)==-1);",
     "problem": "luogu/P3919",
     "api": {
       "entry": "cp::PersistentArray",
       "calls": [
         "set",
-        "get"
+        "get",
+        "set_pair",
+        "fork",
+        "node_count",
+        "versions"
       ]
     }
   },
@@ -1515,7 +1527,7 @@
     "origin": "CP DS",
     "desc": "从任意历史数组派生新版本，支持仿射更新、区间求和和跨版本同位置复制。",
     "idea": "同步遍历目标和来源的两棵树。完全位于复制区间内就选来源，完全在外就选目标。部分相交时仅沿两个边界继续向下。两条路径各自携带祖先尚未下传的变换，因此不会把目标的旧标记错误地套到来源上。",
-    "note": "初始版本为 0。copy(dst,src,l,r) 用 src 的 [l,r) 替换 dst 同一段，返回新版本号。默认模 998244353。一次更新新增 O(log n) 个节点，查询不建点。任意错位粘贴不在此接口内。",
+    "note": "初始版本为 0。copy(dst,src,l,r) 用 src 的 [l,r) 替换 dst 同一段，返回新版本号。默认模 998244353。一次更新新增 O(log n) 个节点，查询不建点。任意错位粘贴不在此接口内。 底层使用 PersistentLazySegTree<ModAffineSumAction<MOD>>，外层负责归一化负系数并提供简短调用。",
     "tip": "普通更新也可看作一次复制，来源就是附加变换后的自身。遇到完整子树且额外变换为恒等时，直接复用节点。否则只复制这个根并合成标记，无需遍历整棵子树。",
     "example": "cp::PersistentAffine<> t({1,2,3});\nint a=t.apply(0,0,3,2,1);\nint b=t.copy(a,0,1,3);\nassert(t.sum(b,0,3)==8 && t.sum(a,0,3)==15);",
     "problem": "persistent_range_affine_range_sum,range_affine_range_sum",
@@ -1607,7 +1619,7 @@
     "category": "version",
     "origin": "CP DS",
     "desc": "从任意旧版本继续合并，查询各个分支的连通性、分量数与大小。",
-    "idea": "线段树的叶子存父节点或根的负大小。一次合并改两个叶子，复制沿途节点，其他区间共享。按大小合并使祖先链长至多为对数级，每次读取父节点再花一个对数。",
+    "idea": "PersistentArray<int> 中负数记录根的负大小，非负数记录父节点。合并时 set_pair 同时改写两个根，已连通时 fork 只复制版本号。按大小合并将祖先链限制在 O(log n)，每次读父节点花 O(log n)。",
     "note": "初始版本为 0。unite(v,x,y) 即使合并失败也返回新版本号。groups(v) 为分量数。进行 q 次合并，其中 s 次成功，空间 O(q+s log(n+1))。",
     "tip": "不能将某一版本的路径压缩结果直接写回共享节点。只沿一条时间线加边时，部分可持久化并查集更省空间。",
     "example": "cp::PersistentUnionFind d(4);\nint a=d.unite(0,0,1);\nint b=d.unite(a,1,2), c=d.unite(a,1,3);\nassert(d.same(b,0,2) && !d.same(c,0,2));\nassert(d.count(a,0)==2 && d.groups(c)==2);",
@@ -1619,7 +1631,9 @@
         "same",
         "find",
         "count",
-        "groups"
+        "groups",
+        "versions",
+        "node_count"
       ]
     }
   },
@@ -2144,7 +2158,7 @@
     "origin": "CP DS",
     "desc": "稀疏长整数坐标上，从任意旧版本改点或复制同坐标区间。",
     "idea": "0 号节点表示整段单位元。单点写入只复制路径。跨版本覆盖时，整段命中就返回源节点，完全不交就保留目标节点，仅在边界处新建祖先。",
-    "note": "构造域为 [lo,hi)，初始版本号是 0。copy_range(dst,src,l,r) 生成新版本，传入源版本 0 可以清空一段。查询不分配节点，节点编号用 int。",
+    "note": "构造域为 [lo,hi)，初始版本号是 0。copy_range(dst,src,l,r) 生成新版本，传入源版本 0 可以清空一段。查询不分配节点，节点编号用 int。 底层复用可持久化懒线段树，空标记无需独立存储。",
     "tip": "区间聚合按从左到右的顺序执行。函数复合可用来检查左右子树顺序，单纯测和无法发现交换错误。",
     "example": "struct M { using S=int; static int e(){return 0;} static int op(int a,int b){return a+b;} };\ncp::PersistentDynamicSegTree<M> t(-1000000000000LL,1000000000000LL);\nint a=t.set(0,-5,3), b=t.set(0,8,7);\nint c=t.copy_range(a,b,0,10);\nassert(t.prod(c,-5,9)==10 && t.get(a,8)==0);",
     "problem": "point_set_range_composite_large_array",
@@ -2156,7 +2170,8 @@
         "prod",
         "copy_range",
         "versions",
-        "node_count"
+        "node_count",
+        "fork"
       ]
     }
   },
