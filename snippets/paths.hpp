@@ -191,8 +191,7 @@ public:
         assert(0 <= n && n <= P);
         if(!n) return {};
         reserve(n-1);
-        std::vector<M> a(n,1);
-        for (int i = 1; i < n; ++i) a[i] = a[i-1]*(x-(i-1))/M(i);
+        std::vector<M> a(n,1); for (int i = 1; i < n; ++i) a[i] = a[i-1]*(x-(i-1))/M(i);
         return a;
     }
     static M falling(M x, int k) {
@@ -300,8 +299,7 @@ template <class M = mint> struct Trees {
             }
         }
         // Expand the last column of each leading principal minor.
-        Matrix f(n+1);
-        f[0] = {scale};
+        Matrix f(n+1); f[0] = {scale};
         for (int i = 0; i < n; ++i) {
             f[i+1].resize(i+2);
             for (int j = 0; j <= i; ++j) f[i+1][j+1] = f[i][j];
@@ -352,8 +350,7 @@ template <class M = mint> struct Paths {
     // lo[x] <= y <= hi[x] in column x; steps right or up.
     static M corridor(int height, const std::vector<int> &lo, const std::vector<int> &hi) {
         assert(height >= 0 && !lo.empty() && lo.size()==hi.size());
-        std::vector<M> f(height+1);
-        f[0] = 1;
+        std::vector<M> f(height+1); f[0] = 1;
         for (std::size_t x = 0; x < lo.size(); ++x) for (int y = 0; y <= height; ++y) {
             if(y < lo[x] || y > hi[x]) f[y] = 0; else if(y) f[y] += f[y-1];
         }
@@ -367,8 +364,7 @@ template <class M = mint> struct Paths {
         typename Trees<M>::Matrix a(n,std::vector<M>(n));
         for (int i = 0; i < n; ++i) {
             auto translate = [&](Point p) { return Point{p.first-from[i].first,p.second-from[i].second}; };
-            std::vector<Point> obs;
-            for (auto p : blocked) obs.push_back(translate(p));
+            std::vector<Point> obs; for (auto p : blocked) obs.push_back(translate(p));
             for (int j = 0; j < n; ++j) a[i][j] = avoid(translate(to[j]),obs);
         }
         return Trees<M>::det(std::move(a));

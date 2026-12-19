@@ -109,8 +109,7 @@ template <class M = mint> struct Counting {
         assert(n >= 0 && d >= 0 && d < M::mod());
         int power = d;
         d = int(std::min<long long>(n,d));
-        std::vector<M> y(d+1);
-        for (int i = 0; i <= d; ++i) y[i] = M(i).pow(power);
+        std::vector<M> y(d+1); for (int i = 0; i <= d; ++i) y[i] = M(i).pow(power);
         auto c = differences(y);
         M r = 0;
         for (int i = 0; i <= d; ++i) r += c[i]*M::C_large(n,i)*M(2).pow(n-i);

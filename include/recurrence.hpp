@@ -20,21 +20,18 @@ template <class M = mint> struct Recurrence {
             if(2 * l <= i) { b = old; last = err; l = i + 1 - l; gap = 1; }
             else ++gap;
         }
-        F c(l);
-        for (int j = 0; j < l; ++j) c[j] = -p[j + 1];
+        F c(l); for (int j = 0; j < l; ++j) c[j] = -p[j + 1];
         return c;
     }
     // Bostan-Mori: [x^n] p/q
     static M coeff(F p, F q, long long n) {
         assert(n >= 0 && q.at_or_zero(0));
         auto parity = [](const F &a, int bit) {
-            F r;
-            for (int i = bit; i < a.len(); i += 2) r.push_back(a[i]);
+            F r; for (int i = bit; i < a.len(); i += 2) r.push_back(a[i]);
             return r;
         };
         for (; n; n >>= 1) {
-            F b = q;
-            for (int i = 1; i < b.len(); i += 2) b[i] = -b[i];
+            F b = q; for (int i = 1; i < b.len(); i += 2) b[i] = -b[i];
             p = parity(p * b, n & 1);
             q = parity(q * b, 0);
         }
@@ -42,8 +39,7 @@ template <class M = mint> struct Recurrence {
     }
     static M nth(F a, F c, long long n) {
         assert(a.len() >= c.len());
-        F q{1};
-        for (M x : c) q.push_back(-x);
+        F q{1}; for (M x : c) q.push_back(-x);
         return coeff((a.pre(c.len()) * q).pre(c.len()), q, n);
     }
     // Kitamasa: x^n modulo x^d - c[0]x^(d-1) - ... - c[d-1].
@@ -56,8 +52,7 @@ template <class M = mint> struct Recurrence {
             for (int i = 2*d-2; i >= d; --i) for (int j = 1; j <= d; ++j) z[i-j] += z[i]*c[j-1];
             return z.pre(d);
         };
-        F x(d), r(d);
-        r[0] = 1;
+        F x(d), r(d); r[0] = 1;
         if(d == 1) x[0] = c[0]; else x[1] = 1;
         for (; n; n >>= 1, x = mul(x,x)) if(n&1) r = mul(r,x);
         M ans = 0;

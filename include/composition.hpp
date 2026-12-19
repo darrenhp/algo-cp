@@ -44,9 +44,7 @@ private:
     }
     static F denominator(const F &g, int n) {
         assert(n > 0 && !g.at_or_zero(0));
-        F q(2*n);
-        q[0] = 1;
-        for (int i = 1; i < n; ++i) q[n+i] = -g.at_or_zero(i);
+        F q(2*n); q[0] = 1; for (int i = 1; i < n; ++i) q[n+i] = -g.at_or_zero(i);
         return q;
     }
 public:
@@ -71,8 +69,7 @@ public:
         M scale = f[1].pow(-d);
         M::reserve(d);
         for (int k = 1; k <= d; ++k) a[d-k] = p[k]*d/M(k)*scale;
-        F g = (a.log(d)*(-M(d).inv())).exp(d)*f[1].inv();
-        g.insert(g.begin(),M(0));
+        F g = (a.log(d)*(-M(d).inv())).exp(d)*f[1].inv(); g.insert(g.begin(),M(0));
         return g;
     }
 };

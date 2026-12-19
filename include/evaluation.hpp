@@ -12,18 +12,15 @@ template <class M = mint> struct Evaluation {
         for (int i = n-1; i; --i) tree[i] = tree[i*2]*tree[i*2+1];
     }
     F eval(const F &a) const {
-        std::vector<F> r(2*n);
-        r[1] = a.divmod(tree[1]).second;
+        std::vector<F> r(2*n); r[1] = a.divmod(tree[1]).second;
         for (int i = 2; i < 2*n; ++i) r[i] = r[i/2].divmod(tree[i]).second;
-        F y(n);
-        for (int i = 0; i < n; ++i) y[i] = r[n+i].at_or_zero(0);
+        F y(n); for (int i = 0; i < n; ++i) y[i] = r[n+i].at_or_zero(0);
         return y;
     }
     F interpolate(const F &y) const {
         assert(y.len() == n);
         F d = eval(tree[1].diff());
-        std::vector<F> a(2*n);
-        for (int i = 0; i < n; ++i) a[n+i] = {y[i]/d[i]};
+        std::vector<F> a(2*n); for (int i = 0; i < n; ++i) a[n+i] = {y[i]/d[i]};
         for (int i = n-1; i; --i) a[i] = a[i*2]*tree[i*2+1]+a[i*2+1]*tree[i*2];
         return a[1].pre(n);
     }
@@ -32,9 +29,7 @@ template <class M = mint> struct Evaluation {
         int n = f.len();
         if(!m || !n) return F(m);
         if(!q) {
-            F y(m,f[0]);
-            y[0] = 0;
-            for (int i = n-1; i >= 0; --i) y[0] = y[0]*a+f[i];
+            F y(m,f[0]); y[0] = 0; for (int i = n-1; i >= 0; --i) y[0] = y[0]*a+f[i];
             return y;
         }
         F b(n+m-1,1), inv(n+m-1,1);
@@ -45,8 +40,7 @@ template <class M = mint> struct Evaluation {
         }
         t = 1;
         for (int i = 0; i < n; ++i, t *= a) f[i] *= t*inv[i];
-        F c = f.rev()*b, y(m);
-        for (int i = 0; i < m; ++i) y[i] = c[n-1+i]*inv[i];
+        F c = f.rev()*b, y(m); for (int i = 0; i < m; ++i) y[i] = c[n-1+i]*inv[i];
         return y;
     }
     // Convert ordinary coefficients to falling factorial coefficients and back.

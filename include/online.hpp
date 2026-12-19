@@ -16,8 +16,7 @@ template <class M = mint> struct Online {
         for (int h = 1; end%h == 0; h *= 2) {
             if(end < 2*h) break;
             auto add = [&](const F &u, const F &v) {
-                F p(u.begin()+h,u.begin()+2*h), q(v.end()-h,v.end());
-                F z = p*q;
+                F p(u.begin()+h,u.begin()+2*h), q(v.end()-h,v.end()), z = p*q;
                 for (int j = 0; j < z.len(); ++j) c[end+j] += z[j];
             };
             add(a,b);

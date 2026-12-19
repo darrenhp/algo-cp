@@ -22,8 +22,7 @@ struct Convolution {
             return f;
         };
         auto c = NTT<>::multiply(pack(a),pack(b));
-        Matrix r;
-        for (int i = 0; i < int(c.size()); i += w) r.emplace_back(c.begin()+i,c.begin()+i+w);
+        Matrix r; for (int i = 0; i < int(c.size()); i += w) r.emplace_back(c.begin()+i,c.begin()+i+w);
         return r;
     }
 };

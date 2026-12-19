@@ -189,8 +189,7 @@ public:
         assert(0 <= n && n <= P);
         if(!n) return {};
         reserve(n-1);
-        std::vector<M> a(n,1);
-        for (int i = 1; i < n; ++i) a[i] = a[i-1]*(x-(i-1))/M(i);
+        std::vector<M> a(n,1); for (int i = 1; i < n; ++i) a[i] = a[i-1]*(x-(i-1))/M(i);
         return a;
     }
     static M falling(M x, int k) {

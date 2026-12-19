@@ -191,8 +191,7 @@ public:
         assert(0 <= n && n <= P);
         if(!n) return {};
         reserve(n-1);
-        std::vector<M> a(n,1);
-        for (int i = 1; i < n; ++i) a[i] = a[i-1]*(x-(i-1))/M(i);
+        std::vector<M> a(n,1); for (int i = 1; i < n; ++i) a[i] = a[i-1]*(x-(i-1))/M(i);
         return a;
     }
     static M falling(M x, int k) {
@@ -271,9 +270,7 @@ template <class M = mint> struct NTT {
         if(!supports(n)) {
             if(n > (1<<24)) throw std::length_error("CRT: need padded length <= 2^24");
             auto values = [](V &v) {
-                std::vector<int> r;
-                r.reserve(v.size());
-                for (M x : v) r.push_back(x.val());
+                std::vector<int> r; r.reserve(v.size()); for (M x : v) r.push_back(x.val());
                 V().swap(v);
                 return r;
             };
@@ -298,8 +295,7 @@ namespace detail {
 template <int P> inline std::vector<int> residue(const std::vector<int> &a, const std::vector<int> &b) {
     using M = ModInt<P>;
     auto c = NTT<M>::multiply({a.begin(),a.end()},{b.begin(),b.end()});
-    std::vector<int> ans;
-    for (M x : c) ans.push_back(x.val());
+    std::vector<int> ans; for (M x : c) ans.push_back(x.val());
     return ans;
 }
 // Nonnegative residues, padded length <= 2^24. Reconstruct in mixed radix.
@@ -349,8 +345,7 @@ struct Convolution {
             return f;
         };
         auto c = NTT<>::multiply(pack(a),pack(b));
-        Matrix r;
-        for (int i = 0; i < int(c.size()); i += w) r.emplace_back(c.begin()+i,c.begin()+i+w);
+        Matrix r; for (int i = 0; i < int(c.size()); i += w) r.emplace_back(c.begin()+i,c.begin()+i+w);
         return r;
     }
 };

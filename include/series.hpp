@@ -21,10 +21,8 @@ template <class M = mint> struct Series {
         return g.pre(n);
     }
     static F bernoulli(int n) {
-        F a(n+1);
-        for (int i = 0; i <= n; ++i) a[i] = M::ifac(i+1);
-        F b = a.inv(n+1);
-        for (int i = 0; i <= n; ++i) b[i] *= M::fac(i);
+        F a(n+1); for (int i = 0; i <= n; ++i) a[i] = M::ifac(i+1);
+        F b = a.inv(n+1); for (int i = 0; i <= n; ++i) b[i] *= M::fac(i);
         return b;
     }
     // Labeled simple connected graphs, by vertex count.
@@ -35,23 +33,18 @@ template <class M = mint> struct Series {
             g[i] = ways*M::ifac(i);
             ways *= step; step *= 2;
         }
-        F r = g.log(n+1);
-        for (int i = 0; i <= n; ++i) r[i] *= M::fac(i);
+        F r = g.log(n+1); for (int i = 0; i <= n; ++i) r[i] *= M::fac(i);
         return r;
     }
     static F forests(int n) {
-        F a(n+1);
-        for (int i = 1; i <= n; ++i) a[i] = M(i).pow(i-2)*M::ifac(i);
-        F r = a.exp(n+1);
-        for (int i = 0; i <= n; ++i) r[i] *= M::fac(i);
+        F a(n+1); for (int i = 1; i <= n; ++i) a[i] = M(i).pow(i-2)*M::ifac(i);
+        F r = a.exp(n+1); for (int i = 0; i <= n; ++i) r[i] *= M::fac(i);
         return r;
     }
     // Strong tournaments: split off the unique source SCC.
     static F tournaments(int n) {
-        F a(n+1);
-        for (int i = 0; i <= n; ++i) a[i] = M(2).pow(1LL*i*(i-1)/2)*M::ifac(i);
-        F r = F{1}-a.inv(n+1);
-        for (int i = 1; i <= n; ++i) r[i] *= M::fac(i);
+        F a(n+1); for (int i = 0; i <= n; ++i) a[i] = M(2).pow(1LL*i*(i-1)/2)*M::ifac(i);
+        F r = F{1}-a.inv(n+1); for (int i = 1; i <= n; ++i) r[i] *= M::fac(i);
         return r;
     }
     // Bipartite graphs without a chosen coloring.
@@ -59,8 +52,7 @@ template <class M = mint> struct Series {
         F a(n+1);
         for (int i = 0; i <= n; ++i)
             for (int j = 0; j <= i; ++j) a[i] += M(2).pow(1LL*j*(i-j))*M::ifac(j)*M::ifac(i-j);
-        F r = (a.log(n+1)*M(2).inv()).exp(n+1);
-        for (int i = 0; i <= n; ++i) r[i] *= M::fac(i);
+        F r = (a.log(n+1)*M(2).inv()).exp(n+1); for (int i = 0; i <= n; ++i) r[i] *= M::fac(i);
         return r;
     }
 };

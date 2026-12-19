@@ -193,8 +193,7 @@ public:
         assert(0 <= n && n <= P);
         if(!n) return {};
         reserve(n-1);
-        std::vector<M> a(n,1);
-        for (int i = 1; i < n; ++i) a[i] = a[i-1]*(x-(i-1))/M(i);
+        std::vector<M> a(n,1); for (int i = 1; i < n; ++i) a[i] = a[i-1]*(x-(i-1))/M(i);
         return a;
     }
     static M falling(M x, int k) {
@@ -225,8 +224,7 @@ public:
         int t = q;
         while (t%p == 0) t /= p, ++exponent;
         assert(t == 1);
-        f.resize(q); inv.resize(q);
-        f[0] = 1;
+        f.resize(q); inv.resize(q); f[0] = 1;
         for (int i = 1; i < q; ++i) f[i] = ll(f[i-1])*(i%p ? i : 1)%q;
         inv.back() = inverse(f.back());
         for (int i = q-1; i; --i) inv[i-1] = ll(inv[i])*(i%p ? i : 1)%q;

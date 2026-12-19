@@ -189,8 +189,7 @@ public:
         assert(0 <= n && n <= P);
         if(!n) return {};
         reserve(n-1);
-        std::vector<M> a(n,1);
-        for (int i = 1; i < n; ++i) a[i] = a[i-1]*(x-(i-1))/M(i);
+        std::vector<M> a(n,1); for (int i = 1; i < n; ++i) a[i] = a[i-1]*(x-(i-1))/M(i);
         return a;
     }
     static M falling(M x, int k) {
@@ -214,8 +213,7 @@ template <class M = mint> struct Structures {
         int n = int(board.size());
         if(n >= 31) throw std::length_error("rook board too large");
         int size = 1<<n;
-        V f(size), r(n+1);
-        f[0] = 1;
+        V f(size), r(n+1); f[0] = 1;
         for (unsigned row : board) {
             if(row >= unsigned(size)) throw std::invalid_argument("column outside board");
             for (int s = size-1; s >= 0; --s) if(f[s])
@@ -240,8 +238,7 @@ template <class M = mint> struct Structures {
         if(!n) return l == 0 && r == 0;
         if(l <= 0 || r <= 0 || l > n || r > n-l+1) return 0;
         int k = l+r-2;
-        V a(k+1);
-        a[0] = 1;
+        V a(k+1); a[0] = 1;
         for (int i = 1; i < n; ++i) {
             for (int j = std::min(i,k); j > 0; --j) a[j] = a[j-1]+(i-1)*a[j];
             a[0] = 0;
@@ -250,8 +247,7 @@ template <class M = mint> struct Structures {
     }
     // Maximal constant runs. allowed contains distinct positive lengths.
     static V runs(int n, M colors, const std::vector<int> &allowed) {
-        V a(n+1);
-        a[0] = 1;
+        V a(n+1); a[0] = 1;
         for (int i = 1; i <= n; ++i) for (int d : allowed) {
             assert(d > 0);
             if(i >= d) a[i] += i == d ? colors : (colors-1)*a[i-d];
@@ -287,8 +283,7 @@ template <class M = mint> struct Structures {
             pi[i] = j+(word[i]==word[j]);
         }
         for (int j = pi.back(); j; j = pi[j-1]) offsets.push_back(m-j);
-        V f(n+1), tail(n+1);
-        f[0] = 1;
+        V f(n+1), tail(n+1); f[0] = 1;
         for (int i = 1; i <= n; ++i) {
             if(i >= m) {
                 tail[i] = f[i-m];
@@ -312,8 +307,7 @@ template <class M = mint> struct Structures {
     }
     // Rooted unlabeled trees: (n-1)r[n] = sum b[j]r[n-j].
     static V rooted(int n) {
-        V r(n+1), b(n+1);
-        if(n) r[1] = 1;
+        V r(n+1), b(n+1); if(n) r[1] = 1;
         for (int i = 1; i <= n; ++i) {
             if(i > 1) {
                 for (int j = 1; j < i; ++j) r[i] += b[j]*r[i-j];

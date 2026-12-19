@@ -66,9 +66,7 @@ template <class M = mint> struct NTT {
         if(!supports(n)) {
             if(n > (1<<24)) throw std::length_error("CRT: need padded length <= 2^24");
             auto values = [](V &v) {
-                std::vector<int> r;
-                r.reserve(v.size());
-                for (M x : v) r.push_back(x.val());
+                std::vector<int> r; r.reserve(v.size()); for (M x : v) r.push_back(x.val());
                 V().swap(v);
                 return r;
             };
@@ -93,8 +91,7 @@ namespace detail {
 template <int P> inline std::vector<int> residue(const std::vector<int> &a, const std::vector<int> &b) {
     using M = ModInt<P>;
     auto c = NTT<M>::multiply({a.begin(),a.end()},{b.begin(),b.end()});
-    std::vector<int> ans;
-    for (M x : c) ans.push_back(x.val());
+    std::vector<int> ans; for (M x : c) ans.push_back(x.val());
     return ans;
 }
 // Nonnegative residues, padded length <= 2^24. Reconstruct in mixed radix.

@@ -6,14 +6,12 @@ namespace comb {
 template <class M = mint> struct Classic {
     using V = std::vector<M>;
     static V pascal(int n) {
-        V a(n+1);
-        a[0] = 1;
+        V a(n+1); a[0] = 1;
         for (int i = 1; i <= n; ++i) for (int j = i; j; --j) a[j] += a[j-1];
         return a;
     }
     static V eulerian(int n) {
-        V a(n+1);
-        a[0] = 1;
+        V a(n+1); a[0] = 1;
         for (int i = 1; i <= n; ++i) for (int j = i-1; j; --j) a[j] = (j+1)*a[j]+(i-j)*a[j-1];
         return a;
     }
@@ -23,8 +21,7 @@ template <class M = mint> struct Classic {
     }
     // Motzkin or large Schroeder, indexed by length or semilength respectively.
     static V paths(int n, bool schroeder = false) {
-        V a(n+1);
-        a[0] = 1;
+        V a(n+1); a[0] = 1;
         for (int i = 1; i <= n; ++i) {
             a[i] = a[i-1];
             int d = i-(schroeder ? 1 : 2);
@@ -65,8 +62,7 @@ template <class M = mint> struct Classic {
             }
             if(i == int(rows.size())) rows.push_back({x});
         }
-        std::vector<int> ans;
-        for (auto &r : rows) ans.push_back(int(r.size()));
+        std::vector<int> ans; for (auto &r : rows) ans.push_back(int(r.size()));
         return ans;
     }
     static M tableaux(const std::vector<int> &lambda) {

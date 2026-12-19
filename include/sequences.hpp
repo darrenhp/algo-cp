@@ -20,15 +20,12 @@ template <class M = mint> struct Sequences {
         return a * a.shift(n / 2);
     }
     static F bell(int n) {
-        F a(n + 1);
-        for (int i = 1; i <= n; ++i) a[i] = M::ifac(i);
-        F r = a.exp(n + 1);
-        for (int i = 1; i <= n; ++i) r[i] *= M::fac(i);
+        F a(n + 1); for (int i = 1; i <= n; ++i) a[i] = M::ifac(i);
+        F r = a.exp(n + 1); for (int i = 1; i <= n; ++i) r[i] *= M::fac(i);
         return r;
     }
     static F partitions(int n) {
-        F a(n + 1);
-        a[0] = 1;
+        F a(n + 1); a[0] = 1;
         for (long long i = 1; i * (3 * i - 1) / 2 <= n; ++i) for (int s : {-1, 1}) {
             long long j = i * (3 * i + s) / 2;
             if(j <= n) a[j] = i % 2 ? -1 : 1;
@@ -45,8 +42,7 @@ template <class M = mint> struct Sequences {
             a[i] *= M::ifac(i);
             b[i] = inverse && i%2 ? -M::ifac(i) : M::ifac(i);
         }
-        F c = (a*b).pre(n);
-        for (int i = 0; i < n; ++i) c[i] *= M::fac(i);
+        F c = (a*b).pre(n); for (int i = 0; i < n; ++i) c[i] *= M::fac(i);
         return c;
     }
     static F binomial_transform(F a) { return binomial(std::move(a)); }
@@ -71,8 +67,7 @@ template <class M = mint> struct Sequences {
     }
     // All k: sum_{j>=k} (-1)^(j-k) C(j-1,k-1) a[j], with a[0] = universe size.
     static F at_least(F a) {
-        F r = upper_inverse(std::move(a));
-        for (int i = r.len()-2; i >= 0; --i) r[i] += r[i+1];
+        F r = upper_inverse(std::move(a)); for (int i = r.len()-2; i >= 0; --i) r[i] += r[i+1];
         return r;
     }
 };

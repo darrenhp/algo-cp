@@ -10,8 +10,7 @@ template <class M = mint> struct DP {
     using V = std::vector<M>;
     using Matrix = std::vector<V>;
     static V knapsack(const std::vector<int> &weights, int s, bool repeat = false) {
-        V a(s+1);
-        a[0] = 1;
+        V a(s+1); a[0] = 1;
         for (int x : weights) {
             assert(x > 0);
             if(repeat) for (int i = x; i <= s; ++i) a[i] += a[i-x];
@@ -40,16 +39,14 @@ public:
         if(sum < low || sum > high) return 0;
         long long target = std::min(sum-low, high-sum);
         if(!target) return 1;
-        V a(target+1);
-        a[0] = 1;
+        V a(target+1); a[0] = 1;
         std::size_t degree = 0;
         for (std::size_t i = 0; i < lo.size(); ++i) window(a, static_cast<long long>(hi[i])-lo[i], degree);
         return a.back();
     }
     static V inversions(int n, int k) {
         assert(n >= 0 && k >= 0);
-        V a(std::size_t(k)+1);
-        a[0] = 1;
+        V a(std::size_t(k)+1); a[0] = 1;
         std::size_t degree = 0;
         for (int i = 1; i < n; ++i) window(a, i, degree);
         return a;
@@ -66,8 +63,7 @@ public:
     }
     // signs[i] compares p[i] to p[i+1]. The new last rank is zero-based.
     static M inequalities(const std::string &signs) {
-        V a{1};
-        a.reserve(signs.size()+1);
+        V a{1}; a.reserve(signs.size()+1);
         for (char c : signs) {
             if(c != '<' && c != '>') throw std::invalid_argument("expected < or >");
             M total = 0;
@@ -103,8 +99,7 @@ public:
     static Matrix power(Matrix a, long long n) {
         int d = int(a.size());
         assert(n >= 0);
-        Matrix r(d,V(d));
-        for (int i = 0; i < d; ++i) r[i][i] = 1;
+        Matrix r(d,V(d)); for (int i = 0; i < d; ++i) r[i][i] = 1;
         auto mul = [d](const Matrix &x, const Matrix &y) {
             Matrix z(d,V(d));
             for (int i = 0; i < d; ++i)
@@ -144,8 +139,7 @@ public:
     }
     // Count distinct nonempty subsequences by value, not by position.
     static M distinct(const std::vector<int> &a) {
-        std::map<int,M> last;
-        M total = 1;
+        std::map<int,M> last; M total = 1;
         for (int x : a) {
             M old = total;
             total = total+total-last[x];

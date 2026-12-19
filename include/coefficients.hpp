@@ -48,8 +48,7 @@ template <class M = mint> struct Coefficients {
             if(size > F().max_size()/(r[i]+1ULL)) throw std::length_error("state space too large");
             size *= r[i]+1ULL;
         }
-        F f(size);
-        f[0] = 1;
+        F f(size); f[0] = 1;
         for (int i = 0; i < n; ++i) for (int t = 0; t < r[i]; ++t) {
             for (std::size_t s = size; s--;) if(f[s]) {
                 for (int j = 0; j < n; ++j) if(s/stride[j]%(r[j]+1ULL) < unsigned(r[j]))
@@ -73,10 +72,8 @@ template <class M = mint> struct Coefficients {
     static F increasing_runs(F weights, int n) {
         weights.resize(n+1);
         weights[0] = 1;
-        F b = weights.inv(n+1);
-        for (int i = 0; i <= n; ++i) b[i] *= M::ifac(i);
-        F f = b.inv(n+1);
-        for (int i = 0; i <= n; ++i) f[i] *= M::fac(i);
+        F b = weights.inv(n+1); for (int i = 0; i <= n; ++i) b[i] *= M::ifac(i);
+        F f = b.inv(n+1); for (int i = 0; i <= n; ++i) f[i] *= M::fac(i);
         return f;
     }
 };

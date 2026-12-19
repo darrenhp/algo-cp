@@ -193,8 +193,7 @@ public:
         assert(0 <= n && n <= P);
         if(!n) return {};
         reserve(n-1);
-        std::vector<M> a(n,1);
-        for (int i = 1; i < n; ++i) a[i] = a[i-1]*(x-(i-1))/M(i);
+        std::vector<M> a(n,1); for (int i = 1; i < n; ++i) a[i] = a[i-1]*(x-(i-1))/M(i);
         return a;
     }
     static M falling(M x, int k) {
@@ -273,9 +272,7 @@ template <class M = mint> struct NTT {
         if(!supports(n)) {
             if(n > (1<<24)) throw std::length_error("CRT: need padded length <= 2^24");
             auto values = [](V &v) {
-                std::vector<int> r;
-                r.reserve(v.size());
-                for (M x : v) r.push_back(x.val());
+                std::vector<int> r; r.reserve(v.size()); for (M x : v) r.push_back(x.val());
                 V().swap(v);
                 return r;
             };
@@ -300,8 +297,7 @@ namespace detail {
 template <int P> inline std::vector<int> residue(const std::vector<int> &a, const std::vector<int> &b) {
     using M = ModInt<P>;
     auto c = NTT<M>::multiply({a.begin(),a.end()},{b.begin(),b.end()});
-    std::vector<int> ans;
-    for (M x : c) ans.push_back(x.val());
+    std::vector<int> ans; for (M x : c) ans.push_back(x.val());
     return ans;
 }
 // Nonnegative residues, padded length <= 2^24. Reconstruct in mixed radix.
@@ -341,8 +337,7 @@ template <class M = mint> struct FPS : std::vector<M> {
     M at_or_zero(int i) const { return i >= 0 && i < len() ? (*this)[i] : M(0); }
     FPS pre(int n) const {
         assert(n >= 0);
-        FPS r(this->begin(), this->begin() + std::min(n, len()));
-        r.resize(n);
+        FPS r(this->begin(), this->begin() + std::min(n, len())); r.resize(n);
         return r;
     }
     FPS rev() const { return FPS(this->rbegin(), this->rend()); }
@@ -368,14 +363,12 @@ template <class M = mint> struct FPS : std::vector<M> {
     }
     friend FPS operator*(FPS a, M c) { for (M &x : a) x *= c; return a; }
     FPS diff() const {
-        FPS r(std::max(0, len() - 1));
-        for (int i = 1; i < len(); ++i) r[i - 1] = (*this)[i] * i;
+        FPS r(std::max(0, len() - 1)); for (int i = 1; i < len(); ++i) r[i - 1] = (*this)[i] * i;
         return r;
     }
     FPS integral() const {
         M::reserve(len());
-        FPS r(len() + 1);
-        for (int i = 0; i < len(); ++i) r[i + 1] = (*this)[i] / M(i + 1);
+        FPS r(len() + 1); for (int i = 0; i < len(); ++i) r[i + 1] = (*this)[i] / M(i + 1);
         return r;
     }
     FPS inv(int n) const {
@@ -410,8 +403,7 @@ template <class M = mint> struct FPS : std::vector<M> {
         int shift = int(i * k), m = n - shift;
         M c = (*this)[i];
         FPS u(this->begin() + i, this->end());
-        FPS r = ((u * c.inv()).log(m) * M(k)).exp(m) * c.pow(k);
-        r.insert(r.begin(), shift, M(0));
+        FPS r = ((u * c.inv()).log(m) * M(k)).exp(m) * c.pow(k); r.insert(r.begin(), shift, M(0));
         return r;
     }
     std::optional<FPS> sqrt(int n) const {
@@ -431,13 +423,11 @@ template <class M = mint> struct FPS : std::vector<M> {
         return g.pre(n);
     }
     std::pair<FPS, FPS> divmod(FPS d) const {
-        FPS a = *this;
-        a.trim(); d.trim();
+        FPS a = *this; a.trim(); d.trim();
         assert(d.len());
         int n = a.len() - d.len() + 1;
         if(n <= 0) return {{}, a};
-        FPS q = (a.rev().pre(n) * d.rev().inv(n)).pre(n).rev();
-        FPS r = a - q * d;
+        FPS q = (a.rev().pre(n) * d.rev().inv(n)).pre(n).rev(), r = a - q * d;
         r.trim();
         return {q, r};
     }
@@ -449,8 +439,7 @@ template <class M = mint> struct FPS : std::vector<M> {
             a[len() - 1 - i] = (*this)[i] * M::fac(i);
             b[i] = t * M::ifac(i);
         }
-        FPS r = (a * b).pre(len()).rev();
-        for (int i = 0; i < len(); ++i) r[i] *= M::ifac(i);
+        FPS r = (a * b).pre(len()).rev(); for (int i = 0; i < len(); ++i) r[i] *= M::ifac(i);
         return r;
     }
 };

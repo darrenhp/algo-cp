@@ -62,16 +62,14 @@ template <class M = mint> struct Sets {
             total += count;
         }
         sums(freq,op==AND,false);
-        V r(freq.size());
-        for (int i = 0; i < int(r.size()); ++i) r[i] = M(2).pow(freq[i])-1;
+        V r(freq.size()); for (int i = 0; i < int(r.size()); ++i) r[i] = M(2).pow(freq[i])-1;
         transform(r,op,true);
         return r;
     }
     // r[j][s] sums a[t] for t contained in s and |t|=j.
     static Layers ranked_zeta(const V &a) {
         int k = bits(a.size()), n = int(a.size());
-        Layers r(k+1);
-        for (auto &row : r) row.resize(n);
+        Layers r(k+1); for (auto &row : r) row.resize(n);
         for (int i = 0; i < n; ++i) r[__builtin_popcount(i)][i] = a[i];
         for (auto &row : r) subset_zeta(row);
         return r;
@@ -133,8 +131,7 @@ template <class M = mint> struct Sets {
         for (int h = 1; h < int(a.size()); h *= 2) {
             V b = subset(inv,V(a.begin()+h,a.begin()+2*h));
             r.insert(r.end(),b.begin(),b.end());
-            V t = subset(inv,b);
-            for (M x : t) inv.push_back(-x);
+            V t = subset(inv,b); for (M x : t) inv.push_back(-x);
         }
         return r;
     }
@@ -142,8 +139,7 @@ template <class M = mint> struct Sets {
     static V from_derivatives(const V &a, const V &d) {
         int k = bits(a.size());
         if(int(d.size()) <= k) throw std::invalid_argument("Sets: missing derivatives");
-        Layers r(k+1);
-        for (int j = 0; j <= k; ++j) r[j] = {d[j]};
+        Layers r(k+1); for (int j = 0; j <= k; ++j) r[j] = {d[j]};
         for (int h = 1; h < int(a.size()); h *= 2, --k) {
             V b(a.begin()+h,a.begin()+2*h);
             for (int j = 0; j < k; ++j) {
@@ -155,8 +151,7 @@ template <class M = mint> struct Sets {
         return std::move(r[0]);
     }
     static V inv(const V &a) {
-        V d(bits(a.size())+1);
-        d[0] = a[0].inv();
+        V d(bits(a.size())+1); d[0] = a[0].inv();
         for (int j = 1; j < int(d.size()); ++j) d[j] = -j*d[0]*d[j-1];
         return from_derivatives(a,d);
     }
@@ -200,8 +195,7 @@ template <class M = mint> struct Sets {
             }
             weights.swap(next);
         }
-        V d(k+1), r(m);
-        d[0] = 1;
+        V d(k+1), r(m); d[0] = 1;
         for (M &x : r) {
             for (int j = 0; j <= k; ++j) x += d[j]*weights[j][0];
             for (int j = k; j; --j) d[j] = a[0]*d[j]+j*d[j-1];

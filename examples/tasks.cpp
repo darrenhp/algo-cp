@@ -6,9 +6,8 @@ int main() {
     int k;
     std::cin >> k;
     using S = Sets<>;
-    S::V a(1 << k), b(1 << k);
-    for (auto &x : a) std::cin >> x;
-    for (auto &x : b) std::cin >> x;
+    S::V a(1 << k); for (auto &x : a) std::cin >> x;
+    S::V b(1 << k); for (auto &x : b) std::cin >> x;
     auto cover = S::convolve(a, b, S::OR);
     auto disjoint = S::subset(a, b);
     std::cout << cover.back() << ' ' << disjoint.back() << '\n';

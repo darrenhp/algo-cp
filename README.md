@@ -132,7 +132,7 @@ npm test
 python3 -m http.server 8000 --directory dist
 ```
 
-- C++ 模板和案例使用紧凑写法，短分支、短循环尽量放在一行。循环开头只做筛选时可写成 `for (...) if(条件) { ... }`。若跳过前还有状态更新，保留原有执行顺序。
+- C++ 模板和案例使用紧凑写法，短分支、短循环尽量放在一行。vector、map 等容器的声明和简短初始化也放在同一行。循环开头只做筛选时可写成 `for (...) if(条件) { ... }`。若跳过前还有状态更新，保留原有执行顺序。
 - 修改 [include](include/) 和 [基础文章](web/topics.txt)、[扩展文章](web/extended.txt)，运行构建同步 snippets、tests/examples.cpp 和 dist。提交前检查生成文件。
 - 建模案例、组合数变形和题单分别维护在 web/models.txt、web/identities.txt、web/problems.txt，关联算法时使用文章锚点。变式见 web/thinking.txt，程序与输入输出见 examples/cases.json 和对应 .cpp，使用从零开始的案例编号。构建会校验引用与案例完整性。
 - web/decisions.txt 每行依次为题面类别、识别信号、朴素方案、选型理由、反例、相关锚点和案例编号。构建检查每篇教程均有可达分支。

@@ -95,8 +95,7 @@ template <class M = mint> struct Trees {
             }
         }
         // Expand the last column of each leading principal minor.
-        Matrix f(n+1);
-        f[0] = {scale};
+        Matrix f(n+1); f[0] = {scale};
         for (int i = 0; i < n; ++i) {
             f[i+1].resize(i+2);
             for (int j = 0; j <= i; ++j) f[i+1][j+1] = f[i][j];

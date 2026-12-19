@@ -40,8 +40,7 @@ template <class Real = double> struct FFT {
         transform(x); transform(y);
         for (int i = 0; i < n; ++i) x[i] *= y[i];
         transform(x,true);
-        std::vector<Real> r(size);
-        for (int i = 0; i < size; ++i) r[i] = x[i].real();
+        std::vector<Real> r(size); for (int i = 0; i < size; ++i) r[i] = x[i].real();
         return r;
     }
 };

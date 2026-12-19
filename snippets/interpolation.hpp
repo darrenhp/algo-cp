@@ -189,8 +189,7 @@ public:
         assert(0 <= n && n <= P);
         if(!n) return {};
         reserve(n-1);
-        std::vector<M> a(n,1);
-        for (int i = 1; i < n; ++i) a[i] = a[i-1]*(x-(i-1))/M(i);
+        std::vector<M> a(n,1); for (int i = 1; i < n; ++i) a[i] = a[i-1]*(x-(i-1))/M(i);
         return a;
     }
     static M falling(M x, int k) {
@@ -210,8 +209,7 @@ template <class M = mint> struct Interpolation {
     static M eval(const std::vector<M> &y, M x) {
         int n = int(y.size());
         if(x.val() < n) return y[x.val()];
-        std::vector<M> pre(n+1,1);
-        for (int i = 0; i < n; ++i) pre[i+1] = pre[i] * (x-i);
+        std::vector<M> pre(n+1,1); for (int i = 0; i < n; ++i) pre[i+1] = pre[i] * (x-i);
         M suffix = 1, r = 0;
         for (int i = n-1; i >= 0; --i) {
             M t = y[i] * pre[i] * suffix * M::ifac(i) * M::ifac(n-1-i);
@@ -222,8 +220,7 @@ template <class M = mint> struct Interpolation {
     }
     static M power_sum(long long n, int k) {
         assert(k >= 0 && k < M::mod()-1);
-        std::vector<M> y(k+2);
-        for (int i = 1; i <= k+1; ++i) y[i] = y[i-1] + M(i).pow(k);
+        std::vector<M> y(k+2); for (int i = 1; i <= k+1; ++i) y[i] = y[i-1] + M(i).pow(k);
         return eval(y,n);
     }
 };

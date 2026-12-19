@@ -191,8 +191,7 @@ public:
         assert(0 <= n && n <= P);
         if(!n) return {};
         reserve(n-1);
-        std::vector<M> a(n,1);
-        for (int i = 1; i < n; ++i) a[i] = a[i-1]*(x-(i-1))/M(i);
+        std::vector<M> a(n,1); for (int i = 1; i < n; ++i) a[i] = a[i-1]*(x-(i-1))/M(i);
         return a;
     }
     static M falling(M x, int k) {
@@ -300,8 +299,7 @@ template <class M = mint> struct Trees {
             }
         }
         // Expand the last column of each leading principal minor.
-        Matrix f(n+1);
-        f[0] = {scale};
+        Matrix f(n+1); f[0] = {scale};
         for (int i = 0; i < n; ++i) {
             f[i+1].resize(i+2);
             for (int j = 0; j <= i; ++j) f[i+1][j+1] = f[i][j];
@@ -346,8 +344,7 @@ template <class M = mint> struct GraphCount {
     // Count cyclic Euler tours on active vertices, with a specified first edge.
     static M best(int n, const Edges &e) {
         if(e.empty()) return 1;
-        std::vector<int> out(n), in(n), id(n);
-        for (auto [u,v] : e) ++out[u], ++in[v];
+        std::vector<int> out(n), in(n), id(n); for (auto [u,v] : e) ++out[u], ++in[v];
         if(in != out) return 0;
         int m = 0;
         M r = 1;
@@ -355,8 +352,7 @@ template <class M = mint> struct GraphCount {
             id[i] = m++;
             r *= M::fac(out[i]-1);
         }
-        Edges active;
-        for (auto [u,v] : e) active.emplace_back(id[u],id[v]);
+        Edges active; for (auto [u,v] : e) active.emplace_back(id[u],id[v]);
         return r*rooted(m,active,active[0].first);
     }
     // Randomized one-sided test for general graph perfect matching.

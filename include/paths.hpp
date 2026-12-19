@@ -27,8 +27,7 @@ template <class M = mint> struct Paths {
     // lo[x] <= y <= hi[x] in column x; steps right or up.
     static M corridor(int height, const std::vector<int> &lo, const std::vector<int> &hi) {
         assert(height >= 0 && !lo.empty() && lo.size()==hi.size());
-        std::vector<M> f(height+1);
-        f[0] = 1;
+        std::vector<M> f(height+1); f[0] = 1;
         for (std::size_t x = 0; x < lo.size(); ++x) for (int y = 0; y <= height; ++y) {
             if(y < lo[x] || y > hi[x]) f[y] = 0; else if(y) f[y] += f[y-1];
         }
@@ -42,8 +41,7 @@ template <class M = mint> struct Paths {
         typename Trees<M>::Matrix a(n,std::vector<M>(n));
         for (int i = 0; i < n; ++i) {
             auto translate = [&](Point p) { return Point{p.first-from[i].first,p.second-from[i].second}; };
-            std::vector<Point> obs;
-            for (auto p : blocked) obs.push_back(translate(p));
+            std::vector<Point> obs; for (auto p : blocked) obs.push_back(translate(p));
             for (int j = 0; j < n; ++j) a[i][j] = avoid(translate(to[j]),obs);
         }
         return Trees<M>::det(std::move(a));

@@ -21,8 +21,7 @@ template <class M = mint> struct GraphCount {
     // Count cyclic Euler tours on active vertices, with a specified first edge.
     static M best(int n, const Edges &e) {
         if(e.empty()) return 1;
-        std::vector<int> out(n), in(n), id(n);
-        for (auto [u,v] : e) ++out[u], ++in[v];
+        std::vector<int> out(n), in(n), id(n); for (auto [u,v] : e) ++out[u], ++in[v];
         if(in != out) return 0;
         int m = 0;
         M r = 1;
@@ -30,8 +29,7 @@ template <class M = mint> struct GraphCount {
             id[i] = m++;
             r *= M::fac(out[i]-1);
         }
-        Edges active;
-        for (auto [u,v] : e) active.emplace_back(id[u],id[v]);
+        Edges active; for (auto [u,v] : e) active.emplace_back(id[u],id[v]);
         return r*rooted(m,active,active[0].first);
     }
     // Randomized one-sided test for general graph perfect matching.
