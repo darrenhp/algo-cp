@@ -1,8 +1,8 @@
 #ifndef CPG_GRAPH
 #define CPG_GRAPH
 #include "../detail/arc_input.hpp"
-#include "../detail/dijkstra.hpp"
 #include "../detail/kruskal.hpp"
+#include "../paths/implicit_graph.hpp"
 #include <algorithm>
 #include <cassert>
 #include <climits>
@@ -108,59 +108,12 @@ struct Graph {
         adj[v].push_back({u, i, w});
         return i;
     }
-    struct Paths {
-        std::vector<W> dist;
-        std::vector<int> par, pe;
-        bool to_target;
-        explicit Paths(int n, bool reverse = false)
-            : dist(n, INF), par(n, -1), pe(n, -1), to_target(reverse) {}
-        bool reachable(int v) const { return dist[v] != INF; }
-        std::vector<int> edge_path(int v) const {
-            std::vector<int> ids;
-            while (pe[v] != -1) {
-                ids.push_back(pe[v]);
-                v = par[v];
-            }
-            if (!to_target) std::reverse(ids.begin(), ids.end());
-            return ids;
-        }
-        std::vector<int> path(int v) const {
-            std::vector<int> a;
-            if (dist[v] != INF)
-                for (; v != -1; v = par[v]) a.push_back(v);
-            if (!to_target) std::reverse(a.begin(), a.end());
-            return a;
-        }
-    };
-    // bfs ignores edge weights. bfs01 requires weights in {0,1}.
+    using Paths = ImplicitGraph::Paths;
     Paths bfs01(const std::vector<int> &sources) const { return bfs(sources, true); }
     Paths bfs(const std::vector<int> &sources, bool binary = false) const {
-        Paths p(n);
-        std::deque<int> q;
-        for (int s : sources) if (p.dist[s] == INF) {
-            p.dist[s] = 0;
-            q.push_back(s);
-        }
-        std::vector<bool> done(n);
-        while (!q.empty()) {
-            int u = q.front();
-            q.pop_front();
-            if (done[u]) continue;
-            done[u] = true;
-            for (auto [v, i, w] : adj[u]) {
-                if (!binary) w = 1;
-                assert(w == 0 || w == 1);
-                if (p.dist[v] <= p.dist[u] + w) continue;
-                p.dist[v] = p.dist[u] + w;
-                p.par[v] = u;
-                p.pe[v] = i;
-                if (w)
-                    q.push_back(v);
-                else
-                    q.push_front(v);
-            }
-        }
-        return p;
+        return ImplicitGraph(n).bfs01(sources, [&](int u, auto emit) {
+            for (auto [v, id, w] : adj[u]) emit(v, binary ? w : 1, id);
+        });
     }
     Paths bfs(int s) const { return bfs(std::vector<int>{s}); }
     Paths bfs01(int s) const { return bfs({s}, true); }
@@ -178,13 +131,10 @@ struct Graph {
   private:
     Paths search(const std::vector<std::vector<Arc>> &g, const std::vector<int> &sources,
                  bool reverse) const {
-        Paths p(n, reverse);
-        detail::heap_dijkstra(p.dist, sources, [&](int u, auto relax) {
-            for (auto [v, id, w] : g[u]) if (relax(v, w)) {
-                p.par[v] = u;
-                p.pe[v] = id;
-            }
+        auto p = ImplicitGraph(n).dijkstra(sources, [&](int u, auto emit) {
+            for (auto [v, id, w] : g[u]) emit(v, w, id);
         });
+        p.to_target = reverse;
         return p;
     }
 

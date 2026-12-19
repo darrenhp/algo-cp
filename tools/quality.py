@@ -15,7 +15,11 @@ from cases import small, large
 ROOT = Path(__file__).resolve().parents[1]
 SOL = ROOT / "tests/solutions"
 REPORT = ROOT / "web/verification.json"
-N, TRIALS = 200_000, 32
+TRIALS = 32
+
+
+def stress_size(key):
+    return 3000 if key == "johnson" else 200_000
 
 
 def sources():
@@ -56,7 +60,11 @@ def attach(items):
     for key, sol in sources():
         assert by_id[key]["path"] == sol["path"]
         by_id[key]["solution"] = dict(
-            **sol, **data["results"][key], machine=data["machine"], n=N, trials=TRIALS
+            **sol,
+            **data["results"][key],
+            machine=data["machine"],
+            n=stress_size(key),
+            trials=TRIALS,
         )
 
 
@@ -133,7 +141,9 @@ def run(record):
             for seed in range(TRIALS):
                 check(exe, key, small(key, seed))
             results[key] = {
-                shape: check(exe, key, large(key, shape == "star", N), True)
+                shape: check(
+                    exe, key, large(key, shape == "star", stress_size(key)), True
+                )
                 for shape in ["chain", "star"]
             }
             print(key, results[key], flush=True)

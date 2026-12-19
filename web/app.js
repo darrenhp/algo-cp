@@ -321,7 +321,7 @@ function verification(x) {
     <div class="note checks"><a target="_blank" rel="noopener" href="${s.url}">${esc(s.title)} ↗</a>
     <p>${s.tip}</p>
     <button data-mode="solution" data-reveal>查看实战题解 →</button>
-    <p>接口检查通过 · ${s.trials} 组小图对拍 · ${s.n / 10000} 万点压力测试</p>
+    <p>接口检查通过 · ${s.trials} 组小图对拍 · ${s.n >= 10000 ? s.n / 10000 + " 万" : s.n + " "}点压力测试</p>
     ${stat("长链", s.chain)}${stat(x.id === "maxflow" ? "双层并行路径" : "星形", s.star)}
     <details><summary>测试环境与范围</summary>
     <p>${esc(s.machine)} · C++20 -O2</p>

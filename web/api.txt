@@ -82,3 +82,6 @@ failure_connectivity|FailureConnectivity|add work without_vertex without_edge|�
 mst_classification|MSTClassification|add work|无向带权多重图|按原边号排列的必选、可选、禁用标记|g.reset(3)
 mst_sensitivity|MSTSensitivity|add work|无向带权多重图|最小生成树及每条边的强制、禁止代价和交换边号|g.reset(3)
 mst_count|MSTCount|add work|无向带权多重图与素数模数|最小生成树数量对素数取模|g.reset(3)
+implicit_graph|ImplicitGraph|dijkstra edge_path|状态数与出边生成函数|距离、状态序列及转移编号|g.reset(4)
+johnson|Johnson|arc work from path|允许负边的有向图|负环边号或任意源点的最短路结果|g.reset(3)
+shortest_stats|ShortestStats|arc work|非负权图与起点|最短距离、方案数、最少与最多边数、无限标记|g.reset(3)

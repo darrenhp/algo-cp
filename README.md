@@ -1,6 +1,6 @@
 # CP Graph · cp_graph
 
-面向 Codeforces 2100 → 3000 训练的 GNU C++20 图论模板库。当前有 84 个可独立粘贴的头文件，覆盖 8 个专题。
+面向 Codeforces 2100 → 3000 训练的 GNU C++20 图论模板库。当前有 87 个可独立粘贴的头文件，覆盖 8 个专题。
 
 - **[在线网站](https://darrenhp.github.io/cp_graph/)**　[训练路线](https://darrenhp.github.io/cp_graph/#road) · [下载最新版](https://github.com/darrenhp/cp_graph/releases/latest)
 - **[离线网站](docs/index.html)**　直接在浏览器打开本地文件即可。支持搜索、CF 参考分段、复制、下载、收藏和训练打卡。收藏与进度只存在当前浏览器，移动文件后可能需要重新记录。
@@ -161,6 +161,48 @@ int main() {
 
 `LinkCut` 查路径前需保证连通。`work(a)` 线性替换全部点权，`work()` 清零，两者都保留连边。清空森林用 `reset(n)`。普通对象的 `get` 均摊 O(log n)，const 对象的只读查询最坏 O(n)。
 
+### 路径查询与统计 · v0.10
+
+结果对象统一使用 `p[v]`、`p.reachable(v)`、`p.path(v)` 和 `p.edge_path(v)`。原来的 `p.dist[v]` 仍可使用。下表中的图均以 0 为第一个点号。
+
+| 场景 | 调用 | 注意事项 |
+| --- | --- | --- |
+| 可达状态按需展开 | `h.dijkstra(s, expand)` | 非负权。可传多个起点 |
+| 转移权值只有 0 或 1 | `h.bfs01(s, expand)` | 缺省边权为 1 |
+| 公式给出点对代价 | `h.dense(s, cost)` | 无边返回 `h.INF`，O(n²) 时间、O(n) 空间 |
+| 已有非负权 Graph | `cp::ShortestStats<>::solve(g,s)` | 直接读取邻接表，计数区分平行边 |
+| 含负权有向图，多次查不同起点 | `auto j = g.directed<cp::Johnson>();` | 先检查 `j.work()`，加边后重新预处理 |
+
+```cpp
+#include <cp/core/graph.hpp>
+#include <cp/paths/shortest_stats.hpp>
+#include <cp/paths/johnson.hpp>
+
+int main() {
+    cp::Graph g(3);
+    g.arc(0, 1, 0);
+    g.arc(1, 1, 0);
+    g.arc(1, 2, 5);
+    auto a = cp::ShortestStats<>::solve(g, 0);
+    assert(a.infinite[2] && a.min_edges[2] == 2);
+
+    cp::ImplicitGraph h(4);
+    auto p = h.bfs01(0, [](int u, auto emit) {
+        if (u < 3) emit(u + 1, u % 2, u);
+    });
+    assert(p[3] == 1 && p.edge_path(3).size() == 3);
+
+    g.arc(2, 0, -4);
+    auto j = g.directed<cp::Johnson>();
+    if (j.work()) assert(j.from(2)[1] == -4);
+}
+```
+
+- 隐式图在点出队并确定距离时同步调用 `expand(u,emit)`，用 `emit(v,w,id)` 报告一条转移。省略 id 时对应的边号为 −1。普通图和隐式图的有限距离都需小于 INF。
+- `ShortestStats<Mod>` 统计允许重复走点和边的最短走法。无穷多时 `ways` 和 `max_edges` 为 −1，仍能用 `path` 取边数最少的最短路。不可达时 `ways` 为 0、两种边数均为 −1。模意义的 0 也可能代表有解。
+- Johnson 在全图检查负环。失败时 `negative_cycle()` 返回按行走顺序排列的原边号。成功后按需用 `from(s)`，或用 `each_row` 逐行消费临时结果，不要在回调结束后保留对该行的引用。距离为 `__int128`，输出前确认可达且值可表示。
+- [对拍程序](tests/path_modes.cpp) 用 Floyd 核对距离，逐边验证负环和路径，以固定边数的 DP 检查零权环、计数和边数范围。
+
 ### 最短路还原与 v0.6 迁移
 
 `Graph`、`ShortestPath<>`、`ShortestDAG` 和 `KShortestWalk` 共用 `read_arcs(m,weighted,base,in)`，默认从标准输入读带权有向边，起始编号为 1。内部点号和边号都从 0 开始。
@@ -299,19 +341,19 @@ int main() {
 
 ## 接口和题解验收
 
-构建时对 72 个带重置语句的示例运行两轮，保留原对象并在中间执行网站显示的重置语句。[重复求解与方案验证](tests/reuse.cpp) 覆盖动态增删二分图边、加边后重求带权匹配、逐边枚举上下界与费用、删边删点判桥和割点。还以 20 万点长链验证 Lowlink、容量缩放最大流、带权树直径和 RMQ LCA。
+构建时对 75 个带重置语句的示例运行两轮，保留原对象并在中间执行网站显示的重置语句。[重复求解与方案验证](tests/reuse.cpp) 覆盖动态增删二分图边、加边后重求带权匹配、逐边枚举上下界与费用、删边删点判桥和割点。还以 20 万点长链验证 Lowlink、容量缩放最大流、带权树直径和 RMQ LCA。
 
 [接口测试](tests/interface.cpp) 用 C++20 concepts 检查调用签名，运行时覆盖多测重置、0/1 起点输入、同一张图转多种树结构、换根和边权模式。另有 1000 组随机有向图，用传递闭包核对强连通分量与环，用枚举割核对 Dinic 限流、续流和最小割。
 
 | 操作 | 统一调用 |
 | --- | --- |
-| 多测重置 | 本轮验收的十四份模板均支持构造时给点数和后续 `reset(n)` |
+| 多测重置 | 本轮验收的十七份模板均支持构造时给点数和后续 `reset(n)` |
 | 读树 | `read_tree()` 读 n−1 条从 1 编号的无权边。输入从 0 编号时用 `read_tree(cin, 0)` |
 | 一树多用 | 无向树建在 `cp::Graph g` 上，分别包含目标头文件后用 `g.tree<cp::HLD>(root)` 或 `g.tree<cp::TreeDist>()`。HLD 距离按边数，TreeDist 保留边长 |
 | 点值与路径和 | `TreeSum`、`LazyHLD<RangeAddSum>` 和 `LinkCut` 共用 `set`、`get`、`add_value`、`apply_path`、`prod_path`、`dist`、`jump` |
 | 有向边 | `SCC::arc(u,v)`、`Dinic<>::arc(u,v,cap)`、`CostFlow<>::arc(u,v,cap,cost)` |
 
-[十四份完整题解](tests/solutions/) 覆盖 Graph、HLD、换根、点分治与点分树、SCC、最大流、费用流、LCT、最短路还原、最短路必经点、删点连通性、MST 强制选边和边分类。详情页切至“实战题解”即可复制含模板的完整程序。验收会原样展开第一行 include，脱离仓库头文件编译，逐份运行 32 组固定种子的小图对拍及 20 万点长链和星形测试。最大流的宽图改用源汇间 n−2 条两边路径。动态结构的大图只做少量操作，测得的峰值不代表所有更新序列的内存上界。
+[十七份完整题解](tests/solutions/) 覆盖 Graph、HLD、换根、点分治与点分树、SCC、最大流、费用流、LCT、最短路还原、最短路必经点、删点连通性、MST 强制选边与边分类、分层最短路、最短路统计和 Johnson。详情页切至“实战题解”即可复制含模板的完整程序。验收会原样展开第一行 include，脱离仓库头文件编译，逐份运行 32 组固定种子的小图对拍及长链和星形测试。Johnson 按题目上限使用 3000 点，每组计算全部起点。其余程序使用 20 万点。最大流的宽图改用源汇间 n−2 条两边路径。动态结构的大图只做少量操作，测得的峰值不代表所有更新序列的内存上界。
 
 `python3 tools/quality.py` 在 macOS 或 Linux 上复验，依赖系统 /usr/bin/time，Linux 需要 GNU time。加 `--record` 才会更新本地实测数据，再运行 `python3 tools/build.py` 发布到离线页。源码、题解或验收脚本改变后，构建会隐藏过期记录。数据包含启动与输入输出，未向 OJ 提交。
 
@@ -328,7 +370,7 @@ int main() {
 ```sh
 python3 tools/build.py                      # 生成 docs/index.html
 CXX=g++-16 python3 tools/build.py --test     # 合并全部示例，并执行随机对拍
-CXX=g++-16 python3 tools/build.py --standalone  # 另逐个构建并运行 84 份示例
+CXX=g++-16 python3 tools/build.py --standalone  # 另逐个构建并运行 87 份示例
 ```
 
 修改 `include/cp/` 后运行 `python3 tools/shared.py --sync` 生成单文件，再运行 `python3 tools/build.py` 重建网站。构建和 CI 均检查生成结果。

@@ -27,6 +27,46 @@ def small(key, seed):
     vertices = range(n)
     edges = [(r.randrange(v), v) for v in range(1, n)]
     tree = lines((u + 1, v + 1) for u, v in edges)
+    if key == "johnson":
+        inf = 10**12
+        h = [r.randint(-20, 20) for u in vertices]
+        es = edges + [(r.randrange(n), r.randrange(n)) for _ in range(seed % 14)]
+        arcs = [(u, v, h[v] - h[u] + r.randrange(5)) for u, v in es]
+        if seed % 4 == 0:
+            arcs.append((n - 1, n - 1, -1))
+        data = f"{n} {len(arcs)}\n" + lines((u + 1, v + 1, w) for u, v, w in arcs)
+        d = [[0 if u == v else inf for v in vertices] for u in vertices]
+        for u, v, w in arcs:
+            d[u][v] = min(w, d[u][v])
+        for k, u, v in itertools.product(vertices, repeat=3):
+            if d[u][k] < inf and d[k][v] < inf:
+                d[u][v] = min(d[u][v], d[u][k] + d[k][v])
+        if any(d[u][u] < 0 for u in vertices):
+            return data, [-1]
+        return data, [
+            sum((v + 1) * (10**9 if row[v] == inf else row[v]) for v in vertices)
+            for row in d
+        ]
+    if key in ("shortest_stats", "implicit_graph"):
+        es = edges + [(r.randrange(n), r.randrange(n)) for _ in range(seed % 10)]
+        arcs = [(u, v, r.randint(1, 8)) for u, v in es]
+        data = f"{n} {len(arcs)}\n" + lines((u + 1, v + 1, w) for u, v, w in arcs)
+        routes = []
+
+        def visit(u, seen, cost, discount):
+            if u == n - 1:
+                routes.append((cost, len(seen) - 1, cost - discount))
+                return
+            for a, b, w in arcs:
+                if a == u and b not in seen:
+                    visit(b, seen | {b}, cost + w, max(discount, (w + 1) // 2))
+
+        visit(0, {0}, 0, 0)
+        if key == "implicit_graph":
+            return data, [min(x[2] for x in routes)]
+        best = min(routes)[0]
+        hops = [h for d, h, _ in routes if d == best]
+        return data, [best, len(hops), min(hops), max(hops)]
     if key.startswith("mst_"):
         extra = [e for e in itertools.combinations(vertices, 2) if e not in edges]
         r.shuffle(extra)
@@ -213,6 +253,23 @@ def large(key, star, n):
     def edges():
         return ((1 if star else i, i + 1) for i in range(1, n))
 
+    if key == "johnson":
+        # Every arc costs h[v]-h[u]. The telescoping sum is independent of the path.
+        h = [0] + [-1 if star else -i for i in range(1, n)]
+        data = f"{n} {2 * n - 2}\n" + lines(
+            e for u, v in edges() for e in ((u, v, -1), (v, u, 1))
+        )
+        base = sum((i + 1) * x for i, x in enumerate(h))
+        return data, [base - x * (n * (n + 1) // 2) for x in h]
+    if key in ("shortest_stats", "implicit_graph"):
+        hops = 1 if star else n - 1
+        data = f"{n} {n - 1}\n" + lines((u, v, 3) for u, v in edges())
+        return data, [3 * hops - 2] if key == "implicit_graph" else [
+            3 * hops,
+            1,
+            hops,
+            hops,
+        ]
     if key.startswith("mst_"):
         # One chord exercises every tree edge on the chain, only two on the star.
         classification = key == "mst_classification"

@@ -12,5 +12,8 @@
   "shortest_dag": ["Visiting Cities", "https://cses.fi/problemset/task/1203", "正权图只需一次 Dijkstra。按原顶点编号扫描 mandatory，直接得到升序答案。"],
   "failure_connectivity": ["Forbidden Cities", "https://cses.fi/problemset/task/1705/", "对无向图预处理一次，每条询问独立排除一个城市。被排除的城市恰好是起点或终点时同样返回 NO。"],
   "mst_sensitivity": ["Minimum spanning tree for each edge", "https://codeforces.com/problemset/problem/609/E", "题目保证连通且没有自环，每条边均可加入某棵生成树，按原边序输出 force 即可。"],
-  "mst_classification": ["Edges in MST", "https://codeforces.com/problemset/problem/160/D", "直接按原边序把 Required、Optional、Never 映射到题目要求的三种输出。"]
+  "mst_classification": ["Edges in MST", "https://codeforces.com/problemset/problem/160/D", "直接按原边序把 Required、Optional、Never 映射到题目要求的三种输出。"],
+  "implicit_graph": ["Flight Discount", "https://cses.fi/problemset/task/1195/", "用点号加 n 表示已经用券。扩展状态时枚举原图出边，未用券时多发出一条半价转移。"],
+  "shortest_stats": ["Investigation", "https://cses.fi/problemset/task/1202/", "题中边权为正，最短路条数有限。直接输出终点距离、方案数、最少和最多边数。"],
+  "johnson": ["全源最短路", "https://www.luogu.com.cn/problem/P5905", "先检查全图负环，再用 each_row 逐行计算加权和。题目要求不可达距离按 10⁹ 计算，点号权重从 1 开始。"]
 }
