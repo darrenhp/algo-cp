@@ -407,17 +407,22 @@
     "cost": "O(D)",
     "category": "version",
     "origin": "hitonanode/cplib-cpp/data_structure/persistent_queue.hpp",
-    "desc": "历史版本上入队或出队。",
+    "desc": "在任意历史版本上入队、出队、分叉或按下标读取。",
     "idea": "把入队元素挂到旧队尾之下，版本只记尾节点和长度。队首就是从队尾上跳长度减一步的位置，出队只缩短长度。",
-    "note": "初始版本为 0，禁止空队出队。操作数小于 2^(D+1)，取 D=20 可处理百万次操作。",
-    "tip": "出队返回新版本号和弹出值。版本树分叉时，普通双栈队列的均摊证明可能失效。",
-    "example": "cp::persistent_queue<int, 20> q;\nint a = q.push(0, 3);\nint b = q.push(a, 7);\nassert(q.pop(b).second == 3 && q.pop(a).second == 3);",
+    "note": "初始版本为 0。D 是倍增最高位，默认 20。只需最大队长减一能用 D+1 位表示，版本总数不受倍增层数限制。空队不能 pop、front 或 back。",
+    "tip": "get(t,i) 的 i 从队首按 0 起算，向上跳 size[t]−1−i 步。fork(t) 和 back(t) 为 O(1)。pop(t) 返回新版本号和原队首。",
+    "example": "cp::persistent_queue<int> q;\nint a = q.push(0, 3);\nint b = q.push(a, 7);\nauto [c, x] = q.pop(b);\nassert(x == 3 && q.front(c) == 7);\nassert(q.front(a) == 3 && q.get(b, 1) == 7);",
     "problem": "persistent_queue",
     "api": {
       "entry": "cp::persistent_queue",
       "calls": [
         "push",
-        "pop"
+        "pop",
+        "fork",
+        "empty",
+        "front",
+        "back",
+        "get"
       ]
     }
   },

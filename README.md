@@ -81,6 +81,8 @@ int main() {
 | --- | --- | --- |
 | 不改数组，在线查询出现次数最多的值 | [RangeMode](examples/range_mode.cpp) | O(n√n) 预处理，O(n) 空间，O(√n) 查询 |
 | 成组交换相邻的等长片段 | [XorSegTree](examples/xor_segtree.cpp) | 长度是二次幂。每次翻转一个下标位，用掩码累计 |
+| 修改、翻转、剪切和移动 | [ImplicitTreap](snippets/treap.hpp) 或 [LazyTreap](examples/lazy_treap.cpp) | 前者接收幺半群或逐元素作用，后者直接处理模意义下的仿射与求和 |
+| 只在历史版本上入队、出队和按下标读取 | [persistent_queue](examples/persistent_queue.cpp) | 记录队尾和长度。倍增最高位 D 按最大队长选择，分叉 O(1)，入队和出队 O(D+1) |
 | 跨版本切分和拼接 | [WeightBalancedTree](snippets/weight_balanced_tree.hpp) | 保留根编号，允许跨版本共享子树 |
 | 保留旧版并独立反转、更新一段 | [PersistentSequence](examples/persistent_sequence.cpp) | 复制对象共享根，编辑时只复制共享路径，期望 O(log n) |
 
@@ -195,7 +197,7 @@ int main() {
 
 ## 实战题解
 
-搜索「实战题解」可找到 42 个模板对应的 46 份完整程序。详情页可切换模板用法、源码和题解，查看自测输入输出，或下载已展开依赖的单文件 C++20 程序。也可直接搜索题号或模板名，例如 `CF1100F`、`lazy_segtree`、`LazySegTree`。
+搜索「实战题解」可找到 43 个模板对应的 47 份完整程序。详情页可切换模板用法、源码和题解，查看自测输入输出，或下载已展开依赖的单文件 C++20 程序。也可直接搜索题号或模板名，例如 `CF1100F`、`lazy_segtree`、`LazySegTree`。
 
 | 原题 | 建模与实现 |
 | --- | --- |
@@ -295,7 +297,7 @@ uv run --with clang-format==23.1.8 python tools/format_cpp.py --check
 CXX=clang++ python3 tools/stress.py --sanitize --seed 1000 --rounds 20 treap_composition branches
 ```
 
-测试会逐份编译运行网页示例，再将所有头文件放进同一翻译单元执行随机对拍。[扩展测试](tests/extensions.cpp) 还会单独检查终止状态、非交换聚合、双向二分、历史分支和重复元素。构建脚本还会展开实战题解的头文件，逐组比对 [92 组自测数据](examples/cases.json) 的标准输出。题解未提交在线评测。
+测试会逐份编译运行网页示例，再将所有头文件放进同一翻译单元执行随机对拍。[扩展测试](tests/extensions.cpp) 还会单独检查终止状态、非交换聚合、双向二分、历史分支和重复元素。构建脚本还会展开实战题解的头文件，逐组比对 [94 组自测数据](examples/cases.json) 的标准输出。题解未提交在线评测。
 
 [进阶测试](tests/advanced.cpp) 用朴素数组检查版本隔离和区间变换，通过穷举染色检查时间分治的叶子状态。新增组合题解时，在文件开头连续包含所需的 snippets 头文件，第一份决定题解所在文章。构建时会按顺序展开所有头文件，测试与网页复制共用相同的程序内容。
 
@@ -311,7 +313,7 @@ CXX=clang++ python3 tools/stress.py --sanitize --seed 1000 --rounds 20 treap_com
 
 ### 复测 Library Checker 数据
 
-21 道题的 24 份程序已在本地通过 427 组去重后的 [Library Checker 官方数据](https://github.com/yosupo06/library-checker-problems/tree/3fa0e478c1440b8cf2c0c119a49c3bca70b1cfb8/data_structure)。同题的所有程序都会执行，合计 502 次比对。校验脚本从 [题解清单](examples/cases.json) 读取题名和组数，先核对输入与参考输出的哈希，再比对程序输出。区间众数允许并列，校验时检查最优频数及返回值在区间内的实际频数。可在仓库根目录用 Python、uv 和 C++ 编译器复测。
+21 道题的 25 份程序已在本地通过 427 组去重后的 [Library Checker 官方数据](https://github.com/yosupo06/library-checker-problems/tree/3fa0e478c1440b8cf2c0c119a49c3bca70b1cfb8/data_structure)。同题的所有程序都会执行，合计 516 次比对。校验脚本从 [题解清单](examples/cases.json) 读取题名和组数，先核对输入与参考输出的哈希，再比对程序输出。区间众数允许并列，校验时检查最优频数及返回值在区间内的实际频数。可在仓库根目录用 Python、uv 和 C++ 编译器复测。
 
 ```sh
 checker=$(mktemp -d)

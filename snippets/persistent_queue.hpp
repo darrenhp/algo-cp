@@ -8,50 +8,65 @@
 namespace cp {
 
 // 可持久化队列 · O(D) · hitonanode/cplib-cpp/data_structure/persistent_queue.hpp
-// 初始版本为 0，禁止空队出队。操作数小于 2^(D+1)，取 D=20 可处理百万次操作。
-// cp::persistent_queue<int, 20> q;
+// 版本 0 为空。D 是倍增最高位，只限制单个版本长度 ≤ 2^(D+1)。
+// cp::persistent_queue<int> q;
 // int a = q.push(0, 3);
 // int b = q.push(a, 7);
-// assert(q.pop(b).second == 3 && q.pop(a).second == 3);
-// Fully persistent queue
-template <typename T, int D> struct persistent_queue {
-    int now;
+// auto [c, x] = q.pop(b);
+// assert(x == 3 && q.front(c) == 7 && q.front(a) == 3);
+template <typename T, int D = 20> struct persistent_queue {
+    static_assert(0 <= D && D <= 30);
+    int now = 0;
+    std::vector<T> data;
+    std::vector<std::array<int, D + 1>> par;
+    std::vector<int> back_id, size;
 
-    std::vector<T> data;                     // Elements on each node of tree
-    std::vector<std::array<int, D + 1>> par; // binary-lifted parents
-    std::vector<int> back_id;                // back_id[t] = leaf id of the tree at time t
-    std::vector<int> size;                   // size[t] = size of the queue at time t
+    persistent_queue() : data(1), par(1), back_id(1, 0), size(1, 0) {}
 
-    persistent_queue() : now(0), data(1), par(1), back_id(1, 0), size(1, 0) {}
-
-    // Complexity: O(lgD)
-    // return: (curret_time, popped element)
-    std::pair<int, T> pop(int t) {
-        now++;
-        assert(now < 1 << (D + 1));
-        int r = back_id[t], len = size[t] - 1;
-        back_id.emplace_back(r);
-        size.emplace_back(len);
-        for (int d = 0; d <= D; d++) {
-            if ((len >> d) & 1) r = par[r][d];
+    bool empty(int t) const {
+        assert(0 <= t && t <= now);
+        return size[t] == 0;
+    }
+    T get(int t, int i) const {
+        assert(0 <= t && t <= now && 0 <= i && i < size[t]);
+        int v = back_id[t];
+        int steps = size[t] - 1 - i;
+        for (int d = 0; steps; ++d) {
+            if (steps & 1) v = par[v][d];
+            steps >>= 1;
         }
-        return std::make_pair(now, data[r]);
+        return data[v];
+    }
+    T front(int t) const { return get(t, 0); }
+    T back(int t) const {
+        assert(!empty(t));
+        return data[back_id[t]];
+    }
+    int fork(int t) {
+        assert(0 <= t && t <= now);
+        return version(back_id[t], size[t]);
+    }
+    std::pair<int, T> pop(int t) {
+        T x = front(t);
+        int id = version(back_id[t], size[t] - 1);
+        return {id, x};
+    }
+    int push(int t, const T &x) {
+        assert(0 <= t && t <= now && size[t] < (1LL << (D + 1)));
+        int v = int(data.size());
+        data.push_back(x);
+        par.push_back({});
+        par[v][0] = back_id[t];
+        for (int d = 1; d <= D; ++d)
+            par[v][d] = par[par[v][d - 1]][d - 1];
+        return version(v, size[t] + 1);
     }
 
-    // Complexity: O(lgD)
-    // return: curret_time
-    int push(int t, const T &dat) {
-        now++;
-        assert(now < 1 << (D + 1));
-        int newid = data.size();
-        data.emplace_back(dat);
-        par.push_back({});
-        par.back()[0] = back_id[t];
-        back_id.emplace_back(newid);
-        size.emplace_back(size[t] + 1);
-        for (int d = 1; d <= D; d++)
-            par[newid][d] = par[par[newid][d - 1]][d - 1];
-        return now;
+  private:
+    int version(int tail, int len) {
+        back_id.push_back(len ? tail : 0);
+        size.push_back(len);
+        return ++now;
     }
 };
 /*

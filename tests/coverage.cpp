@@ -175,7 +175,42 @@ void lines(int n) {
         }
     }
 }
+template <int D> void queue_history(unsigned seed) {
+    cp::persistent_queue<int, D> q;
+    std::mt19937 rng(seed);
+    std::vector<std::vector<int>> versions(1);
+    for (int step = 1; step <= 500; ++step) {
+        int v = rng() % 3 ? step - 1 : rng() % step;
+        auto a = versions[v];
+        int id;
+        if (rng() % 7 == 0) {
+            id = q.fork(v);
+        } else if (a.empty() || (a.size() < (1ULL << (D + 1)) && rng() % 2)) {
+            id = q.push(v, step);
+            a.push_back(step);
+        } else {
+            auto [next, x] = q.pop(v);
+            assert(x == a.front());
+            a.erase(a.begin());
+            id = next;
+        }
+        assert(id == step);
+        versions.push_back(a);
+        for (int t : {v, id, int(rng() % step)}) {
+            const auto &ref = versions[t];
+            assert(q.empty(t) == ref.empty());
+            assert(q.size[t] == int(ref.size()));
+            if (ref.empty()) continue;
+            assert(q.front(t) == ref.front() && q.back(t) == ref.back());
+            for (int i = 0; i < int(ref.size()); ++i)
+                assert(q.get(t, i) == ref[i]);
+        }
+    }
+}
 int main() {
+    queue_history<0>(gen());
+    queue_history<2>(gen());
+    queue_history<30>(gen());
     for (int n = 1; n <= 65; n++) {
         ranges(n);
         history(n);
