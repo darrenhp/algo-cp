@@ -1,3 +1,10 @@
+function bundle(items) {
+  return [...new Set(items.flatMap((x) => x.parts))]
+    .map((i) => chunks[i])
+    .join("");
+}
+for (const x of catalog) x.code = bundle([x]);
+
 const $ = (s) => document.querySelector(s);
 const icons = {
   search: '<circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/>',
@@ -155,6 +162,21 @@ $("#network").onkeydown = (e) => {
   }
 };
 const choices = [
+  [
+    "相同合并规则，切换容器",
+    "按下标依次复合函数可用同一份幺半群。静态查询、单点修改、滑窗和区间覆盖各有对应容器。",
+    "monoid",
+    "segtree",
+    "swag",
+    "range_assign_prod",
+  ],
+  [
+    "批量合并与历史修改",
+    "两段逐项连边用区间并行并查集。区间更新需要沿分支撤销时，可复用普通懒线段树的作用规则。",
+    "range_parallel_unionfind",
+    "actions",
+    "rollback_lazy_segtree",
+  ],
   [
     "回看历史连通性",
     "只在末尾加边时记录挂接时刻。从旧图继续加边时保留分支。若只求最早达标的前缀，可把询问一起二分。",
@@ -408,13 +430,20 @@ function listing(xs) {
       : Object.keys(groups)
           .slice(1)
           .map((k) => [groups[k], xs.filter((x) => x.category === k)]);
-  return buckets
-    .filter(([, a]) => a.length)
-    .map(
-      ([title, a]) =>
-        `<section class="bucket"><h2>${icon("core")} ${title} <small>${a.length}</small></h2><div class="panel">${a.map((x) => `<div class="entry"><a href="${urlFor(x)}">${done.has(x.id) ? icon("check", 15) : ""}${x.title}</a><code>${fileName(x)}</code><span class="complexity">${x.cost}</span>${badge(x)}${tab === "templates" ? `<button data-copy="${x.id}">${icon("copy", 15)}复制</button>` : favorite(x)}</div>`).join("")}</div></section>`,
-    )
-    .join("");
+  const bar =
+    tab === "saved"
+      ? `<div class="actions"><button class="primary" data-pack="copy">复制当前 ${xs.length} 份模板</button><button data-pack="file">下载合并头文件</button></div>`
+      : "";
+  return (
+    bar +
+    buckets
+      .filter(([, a]) => a.length)
+      .map(
+        ([title, a]) =>
+          `<section class="bucket"><h2>${icon("core")} ${title} <small>${a.length}</small></h2><div class="panel">${a.map((x) => `<div class="entry"><a href="${urlFor(x)}">${done.has(x.id) ? icon("check", 15) : ""}${x.title}</a><code>${fileName(x)}</code><span class="complexity">${x.cost}</span>${badge(x)}${tab === "templates" ? `<button data-copy="${x.id}">${icon("copy", 15)}复制</button>` : favorite(x)}</div>`).join("")}</div></section>`,
+      )
+      .join("")
+  );
 }
 // Build once so typing only scans normalized strings, never the C++ sources.
 const normalize = (s) => s.toLowerCase().replace(/[\s_./-]+/g, "");
@@ -427,6 +456,7 @@ const searchIndex = new Map(
       x.title,
       x.name,
       x.api.entry,
+      ...recipes.filter((v) => v.headers.includes(x.id)).map((v) => v.title),
       ...(x.solutions || []).map((s) => s.problem),
     ];
     const fields = [
@@ -506,14 +536,24 @@ function highlight(code) {
 }
 function guide() {
   $("#detail").innerHTML =
-    `<div class="heading"><h2>使用指南</h2><button data-close title="关闭">×</button></div><div class="content"><h3>复制与提交</h3><p>将完整模板粘贴在 main 前，再把调用示例放进 main。按 C++20 编译。模板统一使用 <code>namespace cp</code>，例如 <code>cp::UnionFind d(n);</code>。默认下标和排名从 0 开始，序列使用左闭右开区间。二维查询请核对各篇的边界约定。头文件已展开本地依赖。</p><h3>多测复用</h3><p>每组数据在局部作用域创建对象，节点池和版本编号随对象一起释放。带修莫队会修改传入数组。</p><h3>Compro Snippet from File</h3><p>把 VS Code 扩展的 snippetDirectory 设为仓库中 snippets 的绝对路径，snippetExtensions 设为 ["hpp"]。重新打开编辑器后运行 Insert snippet。</p><h3>训练与搜索</h3><p>CF 评分为建议学习难度，并非官方题目评分。训练路线按阶段分组，勾选已掌握的算法。进度、主题和收藏只保存在当前浏览器。搜索“实战题解”可以集中查看带输入输出的完整程序。文件名可省略下划线，也可以直接输入 CF1100F。按 / 或 Ctrl / ⌘ + K 搜索，Esc 关闭详情。</p></div>`;
+    `<div class="heading"><h2>使用指南</h2><button data-close title="关闭">×</button></div><div class="content"><h3>复制与提交</h3><p>将完整模板粘贴在 main 前，再把调用示例放进 main。按 C++20 编译。模板统一使用 <code>namespace cp</code>，例如 <code>cp::UnionFind d(n);</code>。默认下标和排名从 0 开始，序列使用左闭右开区间。二维查询请核对各篇的边界约定。头文件已展开本地依赖。收藏多份模板后，在「我的收藏」里按当前筛选结果合并复制或下载，自动去掉重复的标准头和共享实现。</p><h3>多测复用</h3><p>每组数据在局部作用域创建对象，节点池和版本编号随对象一起释放。带修莫队会修改传入数组。</p><h3>Compro Snippet from File</h3><p>把 VS Code 扩展的 snippetDirectory 设为仓库中 snippets 的绝对路径，snippetExtensions 设为 ["hpp"]。重新打开编辑器后运行 Insert snippet。</p><h3>训练与搜索</h3><p>CF 评分为建议学习难度，并非官方题目评分。训练路线按阶段分组，勾选已掌握的算法。进度、主题和收藏只保存在当前浏览器。搜索“实战题解”可以集中查看带输入输出的完整程序。文件名可省略下划线，也可以直接输入 CF1100F。按 / 或 Ctrl / ⌘ + K 搜索，Esc 关闭详情。</p></div>`;
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
 }
 const byId = new Map(catalog.map((x) => [x.id, x]));
 function solutionCode(x, i) {
   const sol = x.solutions[i];
-  return [...sol.headers.map((id) => byId.get(id).code), sol.body].join("\n");
+  return bundle(sol.headers.map((id) => byId.get(id))) + "\n" + sol.body;
+}
+function recipePanel(x) {
+  const links = recipes
+    .map((r, i) =>
+      r.headers.includes(x.id)
+        ? `<details class="chooser"><summary>${r.title}</summary><div><p>${r.headers.map((id) => `<a href="#${id}">${fileName(byId.get(id))}</a>`).join(" + ")}</p><pre tabindex="0">${highlight(r.body)}</pre><div class="actions"><button data-recipe="${i}">复制可运行组合</button></div></div></details>`
+        : "",
+    )
+    .join("");
+  return links ? `<h2>组合用法</h2>${links}` : "";
 }
 function codePanel(x, mode) {
   const options = [
@@ -781,6 +821,7 @@ function show(x) {
   <h2>适用条件与边界</h2><p>${x.note}</p>
   <h2>建模与实现</h2><p>${x.tip}</p>
 
+  ${recipePanel(x)}
   ${experiment(x)}
   <hr><h2 id="practice">相关练习与拓展</h2><div class="exercises">${exercises(x, true)}</div>
   <div class="origin">${x.name} · ${origin}</div>
@@ -895,6 +936,20 @@ document.addEventListener("click", (e) => {
   const btn = e.target.closest("button");
   if (!btn) return;
   const d = btn.dataset;
+  if ("recipe" in d) {
+    const r = recipes[+d.recipe];
+    return copy(bundle(r.headers.map((id) => byId.get(id))) + "\n" + r.body);
+  }
+  if (d.pack) {
+    const items = Array.from(
+      document.querySelectorAll("#cards .entry a"),
+      (a) => byId.get(a.hash.slice(1)),
+    );
+    const code = bundle(items);
+    return d.pack === "copy"
+      ? copy(code)
+      : download("cp_bundle.hpp", "#pragma once\n" + code);
+  }
   if ("close" in d) return closeDetail();
   if ("reset" in d) {
     group = "all";

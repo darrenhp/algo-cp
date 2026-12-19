@@ -270,5 +270,53 @@
         "1\n2\n"
       ]
     ]
+  },
+  "point_set_range_composite": {
+    "problem": "point_set_range_composite",
+    "title": "Library Checker · 单点修改与区间函数复合",
+    "idea": "同一个仿射幺半群交给 SegTree。prod(l,r) 返回整个函数，最后只需对 x 求值。单点修改 O(log n)。",
+    "officialCases": 16,
+    "cases": [
+      [
+        "2 3\n2 1\n3 4\n1 0 2 5\n0 0 1 0\n1 0 2 5\n",
+        "37\n19\n"
+      ],
+      [
+        "1 1\n2 5\n1 0 0 3\n",
+        "3\n"
+      ]
+    ]
+  },
+  "range_set_range_composite": {
+    "problem": "range_set_range_composite",
+    "title": "Library Checker · 区间覆盖与区间函数复合",
+    "idea": "把单点版本的 SegTree<M> 换成 RangeAssignProd<M>。覆盖长度 k 的整段代表同一个函数复合 k 次，查询依旧是 prod(l,r)(x)。",
+    "officialCases": 23,
+    "cases": [
+      [
+        "3 3\n2 1\n3 4\n1 1\n1 0 3 5\n0 0 2 1 2\n1 0 3 5\n",
+        "38\n10\n"
+      ],
+      [
+        "2 2\n1 0\n1 0\n0 0 2 2 1\n1 0 2 2\n",
+        "11\n"
+      ]
+    ]
+  },
+  "range_parallel_unionfind": {
+    "problem": "range_parallel_unionfind",
+    "title": "Library Checker · 成段连边与点对贡献",
+    "idea": "若两个分量权值和分别为 s 和 t，新连通的点对贡献为 s×t。回调只在底层真正合并时触发，重叠区间和重复操作均不会重复计数。",
+    "officialCases": 29,
+    "cases": [
+      [
+        "4 3\n1 2 3 4\n2 0 2\n2 0 2\n1 1 2\n",
+        "11\n11\n35\n"
+      ],
+      [
+        "3 2\n1 1 1\n0 0 0\n2 0 1\n",
+        "0\n3\n"
+      ]
+    ]
   }
 }

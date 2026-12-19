@@ -11,6 +11,7 @@ namespace cp {
 
 // 通用懒线段树 · O(log n) · hitonanode/cplib-cpp/segmenttree/acl_lazysegtree.hpp
 // prod 和 apply 用 [l,r)。composition(f,g) 先执行 g 再执行 f，id 返回恒等标记。二分谓词对 e() 成立且随扩展单调。
+// cp::LazySegTree<A> 可直接传入含 S、F、op、e、mapping、composition、id 的作用规则。
 // struct S { long long sum, len; };
 // using Tree = cp::lazy_segtree<S,
 //     [](S a,S b){return S{a.sum+b.sum,a.len+b.len};},
@@ -225,5 +226,9 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
+
+template <class A>
+using LazySegTree = lazy_segtree<typename A::S, A::op, A::e, typename A::F, A::mapping,
+                                 A::composition, A::id>;
 
 } // namespace cp

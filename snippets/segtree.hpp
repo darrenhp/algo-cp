@@ -9,6 +9,7 @@ namespace cp {
 
 // 线段树与树上二分 · O(log n) · hitonanode/cplib-cpp/segmenttree/acl_segtree.hpp
 // prod 查 [l,r)。谓词在单位元上为真，扩展区间时只能从真变假。
+// cp::SegTree<M> 可直接使用具有 S、op、e 的幺半群。
 // cp::segtree<int,[](int a,int b){return (a>b?a:b);},[](){return -1;}> s(std::vector<int>{2,7,3});
 // s.set(0,1);
 // assert(s.max_right(0,[](int v){return v<=3;})==1);
@@ -158,5 +159,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
+
+template <class M> using SegTree = segtree<typename M::S, M::op, M::e>;
 
 } // namespace cp

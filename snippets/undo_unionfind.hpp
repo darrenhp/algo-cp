@@ -1,5 +1,6 @@
 #pragma once
 #include <cassert>
+#include <cstddef>
 #include <numeric>
 #include <stack>
 #include <utility>
@@ -10,6 +11,7 @@ namespace cp {
 
 // 可撤销并查集 · O(log n) · hitonanode/cplib-cpp/unionfind/undo_unionfind.hpp
 // 每次 unite 包括重复合并都需要对应一次 undo。空历史不可撤销。
+// snapshot() 返回当前历史高度，rollback(s) 回到当前分支的旧快照。
 // cp::UndoUnionFind d(3);
 // d.unite(0,1);
 // d.unite(0,1);
@@ -31,7 +33,13 @@ struct UndoUnionFind {
         history.emplace(y, pint(par[y], cou[x]));
         return x != y ? par[y] = x, cou[x] += cou[y], true : false;
     }
+    std::size_t snapshot() const { return history.size(); }
+    void rollback(std::size_t s) {
+        assert(s <= snapshot());
+        while (snapshot() > s) undo();
+    }
     void undo() {
+        assert(!history.empty());
         cou[par[history.top().first]] = history.top().second.second;
         par[history.top().first] = history.top().second.first;
         history.pop();

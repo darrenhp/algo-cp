@@ -12,7 +12,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def verify(directory):
     source = {"persistent_range_affine_range_sum": "persistent_affine.cpp",
-              "persistent_unionfind": "persistent_unionfind.cpp"}[directory.name]
+              "persistent_unionfind": "persistent_unionfind.cpp",
+              "range_parallel_unionfind": "range_parallel_unionfind.cpp",
+              "point_set_range_composite": "point_set_range_composite.cpp",
+              "range_set_range_composite": "range_set_range_composite.cpp"}[directory.name]
     hashes = json.loads((directory / "hash.json").read_text())
     inputs = sorted(name for name in hashes if name.endswith(".in"))
     if not inputs:

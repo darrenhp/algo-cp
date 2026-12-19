@@ -1,9 +1,5 @@
 name: Publish CP DS site
-on:
-  push:
-    branches: [main]
-    paths: ['docs/**', '.github/workflows/pages.yml']
-  workflow_dispatch:
+on: workflow_call
 permissions:
   contents: read
   pages: write
@@ -16,7 +12,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - run: python3 tools/build.py && git diff --exit-code -- docs/index.html
       - uses: actions/upload-pages-artifact@v5
         with:
           path: docs

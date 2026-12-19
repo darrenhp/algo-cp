@@ -7,6 +7,7 @@ namespace cp {
 
 // 01 字典树 · O(B) · hitonanode/cplib-cpp/data_structure/binary_trie.hpp
 // 传入位数 B，键非负且小于 2^B，B 小于类型位宽。erase 删除该键全部副本。
+// erase_one(x) 仅删一个副本，size() 包含重复键。
 // cp::BinaryTrie<int> t(8);
 // t.insert(5);
 // t.insert(2);
@@ -60,6 +61,14 @@ template <class Int, class Count = int> struct BinaryTrie {
         while (now >= 0) subtree_sum[now] += c, now = par[now];
     }
 
+    Count size() const { return subtree_sum[0]; }
+    bool erase_one(Int x) {
+        int p = _get_index(x);
+        if (p < 0 || !deg[p]) return false;
+        --deg[p];
+        for (; p >= 0; p = par[p]) --subtree_sum[p];
+        return true;
+    }
     // delete x if exists
     void erase(Int x) {
         int now = _get_index(x);

@@ -75,7 +75,7 @@
     "origin": "hitonanode/cplib-cpp/sparse_table/disjoint_sparse_table.hpp",
     "desc": "静态区间复合，支持没有逆元的结合运算。",
     "idea": "在每层块中点两侧预存后缀与前缀。l 和 r−1 的最高不同位唯一确定把两点分开的层，拼接两段即可。",
-    "note": "查询非空 [l,r)，单点直接返回。预处理时间和空间 O(n log n)。",
+    "note": "查询非空 [l,r)，单点直接返回。预处理时间和空间 O(n log n)。 也可使用 cp::DisjointSparseTable<M>，规则见「幺半群与函数复合」。",
     "tip": "矩阵乘法可以直接使用，注意后缀要把新元素乘在左边。",
     "example": "cp::disj_sparse_table<int,+[](int a,int b){return a+b;}> s({3,5,2});\nassert(s.prod(0,3)==10);",
     "problem": "static_range_sum",
@@ -96,7 +96,7 @@
     "origin": "hitonanode/cplib-cpp/data_structure/sliding_window_aggregation.hpp",
     "desc": "支持队头删除、队尾插入与整队聚合。",
     "idea": "前栈聚合从栈顶到栈底，后栈反过来。前栈空时把后栈全部倒入，每项最多转移一次，因此总工作量线性。",
-    "note": "pop 前队列非空。构造时传单位元，运算须结合。",
+    "note": "pop 前队列非空。构造时传单位元，运算须结合。 也可使用 cp::Swag<M>，规则见「幺半群与函数复合」。",
     "tip": "窗口里存仿射函数时，按出队次序复合。用交换律成立的求和测试容易漏掉顺序错误。",
     "example": "cp::swag_queue<int,int,+[](int x){return x;},+[](int a,int b){return a+b;}> q(0);\nq.push(3);\nq.push(5);\nq.pop();\nassert(q.fold_all()==5);",
     "problem": "queue_operate_all_composite",
@@ -119,7 +119,7 @@
     "origin": "hitonanode/cplib-cpp/segmenttree/acl_segtree.hpp",
     "desc": "单点赋值，区间聚合与首个失败位置。",
     "idea": "迭代查询维护左右两个累积量，右侧新块总是前插。二分先跳过满足条件的整块，再在第一个失败的块中向下走。",
-    "note": "prod 查 [l,r)。谓词在单位元上为真，扩展区间时只能从真变假。",
+    "note": "prod 查 [l,r)。谓词在单位元上为真，扩展区间时只能从真变假。 也可使用 cp::SegTree<M>，规则见「幺半群与函数复合」。",
     "tip": "寻找首个大于 x 的数时维护最大值，谓词取最大值不超过 x。若返回 n，整个后缀均合法。",
     "example": "cp::segtree<int,[](int a,int b){return (a>b?a:b);},[](){return -1;}> s(std::vector<int>{2,7,3});\ns.set(0,1);\nassert(s.max_right(0,[](int v){return v<=3;})==1);",
     "problem": "point_add_range_sum,cses/1143",
@@ -232,7 +232,7 @@
     "origin": "hitonanode/cplib-cpp/data_structure/binary_trie.hpp",
     "desc": "最小异或值与异或小于阈值的计数。",
     "idea": "从高到低尽量走与查询数相同的位，高位节省的代价大于所有低位之和。统计时若阈值当前位是 1，可直接收下异或位为 0 的整支。",
-    "note": "传入位数 B，键非负且小于 2^B，B 小于类型位宽。erase 删除该键全部副本。",
+    "note": "传入位数 B，键非负且小于 2^B，B 小于类型位宽。erase 删除该键全部副本。 erase_one 只删除一个副本，失败返回 false。size 包含重复键。",
     "tip": "xor_min 返回异或结果。若需要原键，再与查询数异或一次。空树返回转换到键类型的 −1。",
     "example": "cp::BinaryTrie<int> t(8);\nt.insert(5);\nt.insert(2);\nassert(t.xor_min(4)==1 && t.count_less_xor(4,3)==1);",
     "problem": "set_xor_min,cf/665/E",
@@ -241,7 +241,9 @@
       "calls": [
         "insert",
         "xor_min",
-        "count_less_xor"
+        "count_less_xor",
+        "erase_one",
+        "size"
       ]
     }
   },
@@ -438,7 +440,7 @@
     "origin": "hitonanode/cplib-cpp/unionfind/undo_unionfind.hpp",
     "desc": "按相反顺序撤回合并操作。",
     "idea": "仅按大小合并，父链高度至多为对数。每次只改父指针和根大小，把旧值入栈即可常数时间撤回。",
-    "note": "每次 unite 包括重复合并都需要对应一次 undo。空历史不可撤销。",
+    "note": "每次 unite 包括重复合并都需要对应一次 undo。空历史不可撤销。 snapshot 和 rollback 可直接对接时间线段树，冗余合并也占一个历史位置。",
     "tip": "分治进入节点前保存 history.size()，退出时回退到原高度。路径压缩会让需要记录的改动增多。",
     "example": "cp::UndoUnionFind d(3);\nd.unite(0,1);\nd.unite(0,1);\nd.undo();\nassert(d.same(0,1));\nd.undo();\nassert(!d.same(0,1));",
     "problem": "luogu/P5787,cf/1140/F",
@@ -447,7 +449,9 @@
       "calls": [
         "unite",
         "undo",
-        "same"
+        "same",
+        "snapshot",
+        "rollback"
       ]
     }
   },
@@ -902,16 +906,19 @@
     "origin": "CP DS",
     "desc": "维护滑动窗口内最小的 k 个元素及其和。",
     "idea": "用两个有序多重集合分隔排名。左侧任何数都不大于右侧任何数，且左侧大小为 k 与当前总数的较小者。每次插入或删除后最多移动一个边界元素。",
-    "note": "k 表示个数，允许为 0。erase 只删除一个副本，键不存在时返回 false。set_k 按实际移动的元素数付费。",
+    "note": "k 表示个数，允许为 0。erase 只删除一个副本，键不存在时返回 false。set_k 按实际移动的元素数付费。 sum_rest 返回其余元素之和。left_max 和 right_min 返回两侧边界，空侧返回 nullopt。Sum 须能容纳两侧的和。",
     "tip": "求中位数绝对偏差时，设左侧含中位数 m。左侧代价为 m 乘左侧大小减左侧和，右侧则为右侧和减 m 乘右侧大小。",
-    "example": "cp::SmallestSum<int> s(2);\ns.insert(5);\ns.insert(2);\ns.insert(2);\nassert(s.sum()==4);\ns.erase(2);\nassert(s.sum()==7);",
+    "example": "cp::SmallestSum<int> s(2);\ns.insert(5);\ns.insert(2);\ns.insert(2);\nassert(s.sum()==4);\ns.erase(2);\nassert(s.sum()==7);\nassert(s.sum_rest()==0 && s.left_max()==5 && !s.right_min());",
     "problem": "at/abc281/abc281_e,cses/1077",
     "api": {
       "entry": "cp::SmallestSum",
       "calls": [
         "insert",
         "sum",
-        "erase"
+        "erase",
+        "sum_rest",
+        "left_max",
+        "right_min"
       ]
     }
   },
@@ -970,7 +977,7 @@
     "origin": "hitonanode/cplib-cpp/segmenttree/acl_lazysegtree.hpp",
     "desc": "自行定义区间信息和标记，支持区间修改、查询与双向二分。",
     "idea": "op 合并相邻段，e 返回空段。mapping(f,s) 把修改作用到整段摘要上，必须与合并相容。若只存和，区间加法无法得知要加多少次，所以示例把长度一起存入 S。",
-    "note": "prod 和 apply 用 [l,r)。composition(f,g) 先执行 g 再执行 f，id 返回恒等标记。二分谓词对 e() 成立且随扩展单调。",
+    "note": "prod 和 apply 用 [l,r)。composition(f,g) 先执行 g 再执行 f，id 返回恒等标记。二分谓词对 e() 成立且随扩展单调。 也可使用 cp::LazySegTree<A>，规则见「可复用懒标记规则」。",
     "tip": "用覆盖和加法测试顺序。先覆盖为 3 再加 2 得到 5，反过来得到 3。构造 n 个零值叶子时要传 n 个 {0,1}，直接传 n 会初始化为空段。",
     "example": "struct S { long long sum, len; };\nusing Tree = cp::lazy_segtree<S,\n    [](S a,S b){return S{a.sum+b.sum,a.len+b.len};},\n    [](){return S{0,0};}, long long,\n    [](long long d,S x){return S{x.sum+d*x.len,x.len};},\n    [](long long f,long long g){return f+g;},\n    [](){return 0LL;}>;\nTree t(std::vector<S>(4,{0,1}));\nt.apply(1,4,3);\nassert(t.prod(0,3).sum==6);\nassert(t.max_right(0,[](S x){return x.sum<=4;})==2);\nassert(t.min_left(4,[](S x){return x.sum<=4;})==3);",
     "problem": "luogu/P3372,range_affine_range_sum,at/practice2/practice2_l",
@@ -1202,7 +1209,7 @@
     "origin": "CP DS",
     "desc": "对单个元素合并贡献，支持前缀聚合和前缀二分。",
     "idea": "每个块存其中所有贡献的聚合。修改把贡献合并到包含该位置的块。只需前缀时不必求逆，因此可以维护最大值或按位或。",
-    "note": "op 须结合且可交换，e 为单位元。apply 是合并，prefix(r) 查 [0,r)。max_right 要求谓词先真后假。",
+    "note": "op 须结合且可交换，e 为单位元。apply 是合并，prefix(r) 查 [0,r)。max_right 要求谓词先真后假。 也可使用 cp::MonoidBIT<M>（仅可交换），规则见「幺半群与函数复合」。",
     "tip": "求严格上升子序列时，当前值排名为 i 就查 prefix(i) 加一。相等的值不会互相转移。",
     "example": "cp::FenwickMonoid<int,[](int a,int b){return (a>b?a:b);},[](){return 0;}> t(5);\nt.apply(1,4);\nt.apply(1,2);\nassert(t.prefix(3)==4 && t.max_right([](int x){return x<4;})==1);",
     "problem": "luogu/P1020,at/dp/dp_q",
@@ -1650,6 +1657,123 @@
         "reset",
         "apply",
         "check"
+      ]
+    }
+  },
+  {
+    "id": "monoid",
+    "title": "幺半群与函数复合",
+    "name": "AffineMonoid · SumMonoid · MinMonoid · MaxMonoid · ReverseMonoid · ProductMonoid",
+    "rating": 1900,
+    "cost": "O(1) 合并",
+    "category": "range",
+    "origin": "CP DS",
+    "desc": "用同一个 S、op、e 接口给线段树、不交稀疏表和双栈队列提供合并规则。",
+    "idea": "把一个区间看成一个函数。左段是 f(x)=ax+b，右段是 g(x)=cx+d，先走左段再走右段得到 ca·x+cb+d。单位元为恒等函数。ReverseMonoid 交换参数，ProductMonoid 同时维护两个独立统计量。",
+    "note": "AffineMonoid<Mod> 的 S 可直接写 f(x)，系数和输入都应在 [0,Mod)。整数求和要自行选择足够宽的类型。MonoidBIT 要求可交换，不能维护有序函数复合。",
+    "tip": "要双向维护函数链，可用 ProductMonoid<M,ReverseMonoid<M>>，每个叶子填 {f,f}。用两个不交换的函数检查方向。",
+    "example": "using M=cp::AffineMonoid<>;\nusing Both=cp::ProductMonoid<M,cp::ReverseMonoid<M>>;\nM::S f{2,1},g{3,4};\nauto [forward,backward]=Both::op({f,f},{g,g});\nassert(forward(5)==37 && backward(5)==39);",
+    "problem": "point_set_range_composite,range_set_range_composite",
+    "api": {
+      "entry": "cp::AffineMonoid",
+      "calls": [
+        "op",
+        "e"
+      ]
+    }
+  },
+  {
+    "id": "actions",
+    "title": "可复用懒标记规则",
+    "name": "AffineSumAction · FlipInversions · Acted Monoid",
+    "rating": 2100,
+    "cost": "O(1) 映射",
+    "category": "segment",
+    "origin": "CP DS",
+    "desc": "用一份作用规则驱动普通与可回滚懒线段树，涵盖区间加、乘、覆盖和二进制翻转。",
+    "idea": "AffineSumAction 把覆盖 x 写为 0·v+x，加 x 写为 v+x。对区间和的常数项需要乘长度。FlipInversions 维护零、一和逆序对数，翻转后逆序对与顺序对互换。",
+    "note": "用 A::leaf(x) 创建单个元素。A::e() 表示空段，长度是零，不能用它初始化 n 个零。整数仿射不取模，保证中间值可表示。",
+    "tip": "composition(f,g) 对应先 g 后 f。把赋值和加法的顺序互换，结果通常不同。普通区间复合的 op 则按从左到右执行。",
+    "example": "using A=cp::AffineSumAction<>;\nauto f=A::composition(A::add(2),A::assign(4));\nassert(A::mapping(f,A::leaf(1)).sum==6);\nusing B=cp::FlipInversions;\nassert(B::op(B::leaf(1),B::leaf(0)).inv==1);",
+    "problem": "at/practice2/practice2_l,luogu/P3372",
+    "api": {
+      "entry": "cp::AffineSumAction",
+      "calls": [
+        "leaf",
+        "op",
+        "mapping",
+        "composition",
+        "id"
+      ]
+    }
+  },
+  {
+    "id": "range_parallel_unionfind",
+    "title": "区间并行并查集",
+    "name": "Range Parallel Union Find",
+    "rating": 2600,
+    "cost": "总计 O((n log n + q) α(n))",
+    "category": "version",
+    "origin": "CP DS",
+    "desc": "一次合并两个等长区间的对应位置，支持重叠区间和分量贡献回调。",
+    "idea": "第 k 层的一个点代表长度 2^k 的一段。将任意区间用首尾两个等长二次幂块覆盖。只有块第一次连通才拆成两半继续递归。所有层至多发生 O(n log n) 次有效合并，因此按整批操作计费。",
+    "note": "unite(a,b,len) 返回底层成功合并次数。可追加回调 f(保留根,被并根)，用来合并外部统计量。len 可为零。空间 O(n log n)，单次长区间操作可能耗时线性。",
+    "tip": "底层每对都连通不代表对应高层节点一定已经合并。不能直接用高层根判断两段是否逐点等价。",
+    "example": "cp::RangeParallelUnionFind d(6);\nint changed=d.unite(0,2,4);\nassert(changed==4 && d.same(1,5));\nassert(d.count(0)==3 && d.groups()==2);",
+    "problem": "range_parallel_unionfind",
+    "api": {
+      "entry": "cp::RangeParallelUnionFind",
+      "calls": [
+        "unite",
+        "same",
+        "count",
+        "groups"
+      ]
+    }
+  },
+  {
+    "id": "range_assign_prod",
+    "title": "区间覆盖与非交换聚合",
+    "name": "Range Assign Product",
+    "rating": 2500,
+    "cost": "查询 O(log n)",
+    "category": "segment",
+    "origin": "CP DS",
+    "desc": "将一段全部设成同一个元素，按原顺序聚合任意幺半群，支持函数和矩阵。",
+    "idea": "有序映射记录每一段的左端点与单个元素。线段树仅在段首放整段积，其他位置为单位元。覆盖时切开两端、删除内部段首。查询时分别算两端残段的幺半群幂，再夹入完整中段。",
+    "note": "构建 O(n)，空间 O(n)。每次覆盖最多新增两个段首，删除的段首可向初始或新增段收费。q 次操作总计 O((n+q) log(n+1))，单次覆盖可能删除 Θ(n) 个段首。查询不改变分段。",
+    "tip": "左右端点落在同一段时只求一次幂。非交换时右侧累积要向前拼接。重复函数复合用二进制幂，不需要除以 a−1。",
+    "example": "struct M {using S=int; static int op(int a,int b){return a+b;} static int e(){return 0;}};\ncp::RangeAssignProd<M> t({1,2,3});\nt.assign(0,2,4);\nassert(t.prod(0,3)==11);",
+    "problem": "range_set_range_composite",
+    "api": {
+      "entry": "cp::RangeAssignProd",
+      "calls": [
+        "assign",
+        "prod"
+      ]
+    }
+  },
+  {
+    "id": "rollback_lazy_segtree",
+    "title": "可回滚懒线段树",
+    "name": "Rollback Lazy Segment Tree",
+    "rating": 2600,
+    "cost": "更新与查询 O(log n)",
+    "category": "version",
+    "origin": "CP DS",
+    "desc": "保存快照、执行区间作用、回退到祖先状态。只读查询不下传，不增长历史。",
+    "idea": "更新前记录旧节点。局部覆盖时沿递归传递祖先作用，左右孩子都接收，父节点重算后标记归零。查询只带着祖先的合成标记向下走，较高的标记较新。",
+    "note": "规则 A 与 LazySegTree<A> 相同。回滚耗时与弹出的记录数成正比。当前分支有 u 次未撤销更新时需要 O(n+u log(n+1)) 个有效节点和记录，已分配容量取决于峰值。",
+    "tip": "与时间线段树组合时，事件遍历顺序可能不同于输入顺序。加法可交换，可直接使用。赋值与加法混用则需要另行保证顺序。",
+    "example": "struct A {\n    using S=int; using F=int;\n    static S op(S a,S b){return a>b?a:b;}\n    static S e(){return -1;}\n    static F id(){return -1;}\n    static S mapping(F f,S x){return x<0?x:op(f,x);}\n    static F composition(F f,F g){return op(f,g);}\n};\ncp::RollbackLazySegTree<A> t({1,2,3});\nauto s=t.snapshot();\nt.apply(0,2,6);\nassert(t.prod(1,3)==6);\nt.rollback(s);\nassert(t.all_prod()==3);",
+    "problem": "luogu/P3372",
+    "api": {
+      "entry": "cp::RollbackLazySegTree",
+      "calls": [
+        "snapshot",
+        "apply",
+        "prod",
+        "rollback"
       ]
     }
   }

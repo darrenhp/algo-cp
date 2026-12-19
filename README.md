@@ -1,12 +1,12 @@
 # CP DS · 数据结构算法库
 
-[在线网站](https://darrenhp.github.io/cp_ds/) · [训练题单](https://darrenhp.github.io/cp_ds/#road) · [离线网站](docs/index.html) · [73 份 C++20 模板](snippets/) · [下载模板包](https://darrenhp.github.io/cp_ds/cp-ds-snippets.zip) · [分段路线](ROADMAP.md) · [随机对拍](tests/random.cpp)
+[在线网站](https://darrenhp.github.io/cp_ds/) · [训练题单](https://darrenhp.github.io/cp_ds/#road) · [离线网站](docs/index.html) · [78 份 C++20 模板](snippets/) · [下载模板包](https://darrenhp.github.io/cp_ds/cp-ds-snippets.zip) · [分段路线](ROADMAP.md) · [随机对拍](tests/random.cpp)
 
 下载仓库后用浏览器打开 `docs/index.html`，搜索、筛选、源码和交互示例均可离线使用。整包下载需保留同目录下的 ZIP。收藏、主题、已掌握模板与练习进度保存在当前浏览器。
 
 ## 从 2100 到 3000
 
-首页的「从题面选结构」按操作类型比较候选算法。点击线段树的叶子可以沿路径核对祖先区间和。训练题单按六档组织，收录 94 道去重后的相关练习与拓展题。CF 标签为建议学习难度，题目可能还需要额外建模。
+首页的「从题面选结构」按操作类型比较候选算法。点击线段树的叶子可以沿路径核对祖先区间和。训练题单按六档组织，收录 97 道去重后的相关练习与拓展题。CF 标签为建议学习难度，题目可能还需要额外建模。
 
 | 阶段 | 练习 | 复盘问题 |
 | --- | --- | --- |
@@ -16,6 +16,35 @@
 | 2800+ | 历史最大值、分层位图、动态锦标赛树 | 是否丢失了中间状态？时间倒退时哪些证明会失效？ |
 
 可从 `#chairman` 开始，拖动两个端点和排名，观察每层左右子树的计数差。再用 `#wavelet_matrix` 与 `#parallel_bs` 解决同一题。加入单点修改后，切换到 `#dynamic_kth`，检查整体二分如何保留修改与询问的先后次序。树剖、LCT、动态连通性等专题见 [CP Graph](https://darrenhp.github.io/cp_graph/)。
+
+## 用一份合并规则切换容器
+
+把按下标依次执行的函数存进 [AffineMonoid](https://darrenhp.github.io/cp_ds/#monoid)。例如先执行 2x+1，再执行 3x+4，输入 5 得到 37。把合并顺序写反会得到 39。
+
+```cpp
+#include "snippets/monoid.hpp"
+#include "snippets/segtree.hpp"
+
+int main() {
+    using M = cp::AffineMonoid<>;
+    cp::SegTree<M> t({{2, 1}, {3, 4}});
+    assert(t.prod(0, 2)(5) == 37);
+}
+```
+
+| 操作 | 写法 | 需要注意 |
+| --- | --- | --- |
+| 单点修改、区间二分 | `cp::SegTree<M>` | `M::op(left,right)` 从左到右 |
+| 静态非空区间查询 | `cp::DisjointSparseTable<M>` | O(n log n) 预处理，O(1) 查询 |
+| 固定顺序滑动窗口 | `cp::Swag<M>` | 均摊 O(1) 入队出队 |
+| 整段改为相同函数 | `cp::RangeAssignProd<M>` | 段首总数按操作数摊还，单次覆盖可能删除许多段 |
+| 可交换前缀聚合 | `cp::MonoidBIT<M>` | 不能直接用于有序函数复合 |
+| 区间作用 | `cp::LazySegTree<A>` | `A::composition(f,g)` 先执行 g |
+| 区间作用与撤销 | `cp::RollbackLazySegTree<A>` | 查询不写历史，支持 `snapshot()` 与 `rollback(s)` |
+
+规则 M 提供 `S / op / e`。可用 `ReverseMonoid<M>` 翻转顺序，或用 `ProductMonoid<L,R>` 同时保存两套信息。作用规则 A 还提供 `F / mapping / composition / id`。[加乘覆盖与翻转逆序对](https://darrenhp.github.io/cp_ds/#actions) 都用 `A::leaf(x)` 生成叶子。初始化 n 个零时要区分空段和单个零。
+
+对照 [单点修改](examples/point_set_range_composite.cpp) 和 [区间覆盖](examples/range_set_range_composite.cpp)，两份程序的查询完全相同。再看 [成段连边](examples/range_parallel_unionfind.cpp)，每次通过保留根与被并根的回调更新外部贡献。
 
 ## 倍增与区间修改
 
@@ -55,7 +84,7 @@
 
 ## 实战题解
 
-搜索「实战题解」可找到 17 个模板对应的 18 份完整程序。详情页可切换模板用法、源码和题解，查看自测输入输出，或下载已展开依赖的单文件 C++20 程序。也可直接搜索题号或模板名，例如 `CF1100F`、`lazy_segtree`、`LazySegTree`。
+搜索「实战题解」可找到 20 个模板对应的 21 份完整程序。详情页可切换模板用法、源码和题解，查看自测输入输出，或下载已展开依赖的单文件 C++20 程序。也可直接搜索题号或模板名，例如 `CF1100F`、`lazy_segtree`、`LazySegTree`。
 
 | 原题 | 建模与实现 |
 | --- | --- |
@@ -95,6 +124,13 @@ int main() {
 
 下标和排名从 0 开始，序列使用左闭右开区间。KD 树按闭矩形报告点。各文件开头注明参数、边界和示例。KTT、凸包和李超树示例使用 GCC 与 Clang 的 `__int128`。
 
+在网站收藏模板后，进入[我的收藏](https://darrenhp.github.io/cp_ds/#saved) 即可合并当前筛选结果。复制适合粘贴到 main 前，下载会额外加上 `#pragma once`。本地可用同一套去重逻辑生成单文件。
+
+```sh
+python3 tools/build.py --bundle monoid segtree swag > combined.hpp
+python3 tools/build.py --bundle actions time_segment_tree rollback_lazy_segtree > offline.hpp
+```
+
 VS Code 的 Compro Snippet from File 可直接指向解压后的目录。
 
 ```json
@@ -114,20 +150,23 @@ CXX=clang++ python3 tools/build.py --test
 CXX=g++ python3 tools/build.py --test
 ```
 
-测试会逐份编译运行网页示例，再将所有头文件放进同一翻译单元执行随机对拍。[扩展测试](tests/extensions.cpp) 还会单独检查终止状态、非交换聚合、双向二分、历史分支和重复元素。构建脚本还会展开实战题解的头文件，逐组比对 [36 组自测数据](examples/cases.json) 的标准输出。题解未提交在线评测。
+测试会逐份编译运行网页示例，再将所有头文件放进同一翻译单元执行随机对拍。[扩展测试](tests/extensions.cpp) 还会单独检查终止状态、非交换聚合、双向二分、历史分支和重复元素。构建脚本还会展开实战题解的头文件，逐组比对 [42 组自测数据](examples/cases.json) 的标准输出。题解未提交在线评测。
 
 [进阶测试](tests/advanced.cpp) 用朴素数组检查版本隔离和区间变换，通过穷举染色检查时间分治的叶子状态。新增组合题解时，在文件开头连续包含所需的 snippets 头文件，第一份决定题解所在文章。构建时会按顺序展开所有头文件，测试与网页复制共用相同的程序内容。
 
-### 复测持久化仿射线段树
+[组合测试](tests/composition.cpp) 比较同一规则下不同容器的结果，并检查历史回滚及区间合并的回调。[补充对拍](tests/coverage.cpp) 覆盖带修莫队、李超树、矩形查询和历史版本等。每次构建测试还会运行 [9 个网页组合示例](web/recipes.json)，并编译全量合并结果。发布前 CI 在 GCC 和 Clang 下运行测试，核对 ZIP 内容和 HTML，并在 Chromium 中检查网页行为。
 
-[持久化仿射题解](examples/persistent_affine.cpp) 已在本地通过 [Library Checker 官方数据](https://github.com/yosupo06/library-checker-problems/tree/3fa0e478c1440b8cf2c0c119a49c3bca70b1cfb8/data_structure/persistent_range_affine_range_sum) 的 26 组用例。[全可持久化并查集](examples/persistent_unionfind.cpp) 通过了同一版本的 14 组官方用例。在仓库根目录执行以下命令可复测。生成器依赖 Python、uv 和 C++ 编译器。校验脚本先核对输入和参考输出的哈希，再逐项比对答案。
+### 复测 Library Checker 数据
+
+[持久化仿射题解](examples/persistent_affine.cpp) 已在本地通过 [Library Checker 官方数据](https://github.com/yosupo06/library-checker-problems/tree/3fa0e478c1440b8cf2c0c119a49c3bca70b1cfb8/data_structure/persistent_range_affine_range_sum) 的 26 组用例。[全可持久化并查集](examples/persistent_unionfind.cpp) 通过了同一版本的 14 组官方用例。区间并行并查集、单点修改与函数复合、区间覆盖与函数复合分别通过 29、16、23 组，共计五题 108 组。在仓库根目录执行以下命令可复测。生成器依赖 Python、uv 和 C++ 编译器。校验脚本先核对输入和参考输出的哈希，再逐项比对答案。
 
 ```sh
 checker=$(mktemp -d)
 git clone --filter=blob:none --sparse https://github.com/yosupo06/library-checker-problems.git "$checker"
-git -C "$checker" sparse-checkout set common data_structure/persistent_range_affine_range_sum data_structure/persistent_unionfind
+git -C "$checker" sparse-checkout set common data_structure/persistent_range_affine_range_sum data_structure/persistent_unionfind \
+    data_structure/range_parallel_unionfind data_structure/point_set_range_composite data_structure/range_set_range_composite
 git -C "$checker" checkout 3fa0e478c1440b8cf2c0c119a49c3bca70b1cfb8
-for name in persistent_range_affine_range_sum persistent_unionfind; do
+for name in persistent_range_affine_range_sum persistent_unionfind range_parallel_unionfind point_set_range_composite range_set_range_composite; do
     problem="$checker/data_structure/$name"
     (cd "$checker" && uv run --with colorlog python generate.py "$problem/info.toml")
     python3 tools/verify_library_checker.py "$problem"
@@ -143,3 +182,4 @@ done
 - 页面与离线构建方式改编自 [darrenhp/cp_graph](https://github.com/darrenhp/cp_graph/tree/9024ff78d339cac41d58acf0baa33e72885e81ea)。
 - 部分实现改编自 [hitonanode/cplib-cpp](https://github.com/hitonanode/cplib-cpp/tree/d6b5225cd27427b4c99ac6d3579df42f0d4dd9f6)，头文件注明上游路径并保留 [MIT 许可](LICENSE.hitonanode)。其中 ACL 系列源自 [AtCoder Library](https://github.com/atcoder/ac-library)。
 - 二维树状数组、可并堆和带修莫队改编自本地 darrenhp-ex。动态锦标赛树参考同目录的接口和 [CF 82094](https://codeforces.com/blog/entry/82094)。主席树、线段树合并、分块和隐式 Treap 等结合个人笔记重新实现。
+- 幺半群与作用规则参考本地 darrenhp-ex/atcoder-monoid 的接口约定，分组统计参考 Slide_Split_Sum。区间覆盖、可回滚懒线段树及区间并行并查集参考 [maspypy/library 的专题和接口](https://github.com/maspypy/library/tree/e8c67dbbd25a7391d253e332b8c3c5da06b08431/ds)，在本库独立实现。

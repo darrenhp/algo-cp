@@ -1,5 +1,5 @@
 name: Check CP DS
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
@@ -14,5 +14,21 @@ jobs:
         env:
           CXX: ${{ matrix.compiler }}
       - run: |
+          python3 tools/build.py --check-archive
           python3 tools/build.py
           git diff --exit-code docs/index.html
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: npm install --no-save --ignore-scripts playwright@1.63.0
+      - run: npx playwright install --with-deps chromium --only-shell
+      - run: node tests/browser.cjs
+  publish:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [verify, browser]
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml

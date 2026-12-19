@@ -9,6 +9,7 @@ namespace cp {
 
 // 双栈聚合队列 · 均摊 O(1) · hitonanode/cplib-cpp/data_structure/sliding_window_aggregation.hpp
 // pop 前队列非空。构造时传单位元，运算须结合。
+// cp::Swag<M> q; 使用 M::S、M::op 和 M::e()。
 // cp::swag_queue<int,int,+[](int x){return x;},+[](int a,int b){return a+b;}> q(0);
 // q.push(3);
 // q.push(5);
@@ -99,5 +100,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
+
+template <class M>
+struct Swag : swag_queue<typename M::S, typename M::S, swag_op_id<typename M::S>, M::op> {
+    Swag() : Swag::swag_queue(M::e()) {}
+};
 
 } // namespace cp

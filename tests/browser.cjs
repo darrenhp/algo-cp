@@ -202,6 +202,39 @@ const { chromium } = require("playwright"),
         id,
       );
     }
+    await page.evaluate(() => (location.hash = "monoid"));
+    await page.locator(".paper .chooser summary").first().click();
+    await page.locator("[data-recipe]").first().click();
+    const sample = await page.evaluate(() => navigator.clipboard.readText());
+    assert(
+      sample.includes("cp::SegTree<M>") &&
+        sample.includes("struct AffineMonoid"),
+    );
+    await page.evaluate(() => {
+      location.hash = "saved";
+    });
+    await page.waitForSelector("[data-pack]");
+    await page.evaluate(() => {
+      saved.clear();
+      for (const id of ["lazy_segtree", "rectangle_union", "beats"])
+        saved.add(id);
+      render();
+    });
+    await page.locator('[data-pack="copy"]').click();
+    const pack = await page.evaluate(() => navigator.clipboard.readText());
+    assert.equal(pack.match(/struct lazy_segtree \{/g)?.length, 1);
+    assert.equal(pack.match(/#include <vector>/g)?.length, 1);
+    assert(
+      pack.includes("RangeChminChmaxAddRangeSum") &&
+        pack.includes("AreaOfUnionOfRectangles"),
+    );
+    await page.locator("#search input").fill("beats");
+    await page.locator('[data-pack="copy"]').click();
+    assert(
+      !(await page.evaluate(() => navigator.clipboard.readText())).includes(
+        "AreaOfUnionOfRectangles",
+      ),
+    );
     assert.deepEqual(errors, []);
     console.log("UI passed");
   } finally {

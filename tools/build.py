@@ -3,6 +3,7 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import tempfile
@@ -11,6 +12,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"
 OUT = ROOT / "docs"
+RECIPES = json.loads((WEB / "recipes.json").read_text())
 
 
 def catalog():
@@ -50,8 +52,33 @@ def catalog():
     return items
 
 
-def test(items):
-    sources = {item["id"]: item["code"] for item in items}
+def split_sources(items):
+    """Intern identical include lines and guarded definitions once, retaining source order."""
+    chunks = {}
+    guards = {}
+    pattern = re.compile(r"(^#include <[^>]+>\n|^#ifndef (?:CP_DS_\w+)\n.*?^#endif // CP_DS_\w+\n)", re.M | re.S)
+    for x in items:
+        keys = []
+        for part in filter(None, pattern.split(x["code"])):
+            shared = part.startswith(("#include <", "#ifndef CP_DS_"))
+            if part.startswith("#ifndef"):
+                guard = part.splitlines()[0]
+                if guards.setdefault(guard, part) != part:
+                    raise ValueError(f"Inconsistent shared definition: {guard}")
+            # Never deduplicate matching closing braces or other unguarded fragments.
+            key = part if shared else (x["id"], len(keys))
+            keys.append(chunks.setdefault(key, (len(chunks), part))[0])
+        x["parts"] = keys
+    return [part for _, part in chunks.values()]
+
+
+def bundle(templates, chunks):
+    indices = dict.fromkeys(k for x in templates for k in x["parts"])
+    return "".join(chunks[i] for i in indices)
+
+
+def test(items, chunks):
+    sources = {item["id"]: item for item in items}
     with tempfile.TemporaryDirectory() as tmp:
         def run(name, code, cases=None):
             src = Path(tmp) / (name + ".cpp")
@@ -72,7 +99,7 @@ def test(items):
             run(x["id"], x["code"] + "\nint main() {\n" + x["example"] + "\n}\n")
 
             for sol in x.get("solutions", []):
-                program = "\n".join([sources[key] for key in sol["headers"]] + [sol["body"]])
+                program = bundle([sources[k] for k in sol["headers"]], chunks) + "\n" + sol["body"]
                 run("solution_" + sol["id"], program, sol["cases"])
 
         with ThreadPoolExecutor(4) as pool:
@@ -98,19 +125,38 @@ int main() {
     assert(t.all_prod()==3);
 }
 """)
-        run("extensions", (ROOT / "tests/extensions.cpp").read_text())
-        run("advanced", (ROOT / "tests/advanced.cpp").read_text())
+        for i, recipe in enumerate(RECIPES):
+            code = bundle([sources[k] for k in recipe["headers"]], chunks)
+            run(f"recipe_{i}", code + "\n" + recipe["body"])
+        run("bundle", bundle(items, chunks) + "\nint main() {}")
+        for name in ("composition", "coverage", "extensions", "advanced"):
+            run(name, (ROOT / f"tests/{name}.cpp").read_text())
         programs = [s for x in items for s in x.get("solutions", [])]
-        print(len(items), "templates,", len(programs), "solutions,",
+        print(len(items), "templates,", len(RECIPES), "recipes,", len(programs), "solutions,",
               sum(len(s["cases"]) for s in programs), "I/O cases and random tests passed")
 
 
-def build(items):
+def check_archive(items):
+    with ZipFile(OUT / "cp-ds-snippets.zip") as archive:
+        if sorted(archive.namelist()) != sorted(x["path"] for x in items):
+            raise ValueError("Stale template list in ZIP")
+        for x in items:
+            if archive.read(x["path"]) != (ROOT / x["path"]).read_bytes():
+                raise ValueError(f"Stale template in ZIP: {x['path']}")
+
+
+def build(items, chunks):
     OUT.mkdir(exist_ok=True)
     html = (WEB / "index.html").read_text()
     for name in ("style.css", "app.js"):
         html = html.replace("/*" + name + "*/", (WEB / name).read_text())
-    for key, value in [("roadmap", (ROOT / "ROADMAP.md").read_text()), ("catalog", items)]:
+    data = {
+        "roadmap": (ROOT / "ROADMAP.md").read_text(),
+        "recipes": RECIPES,
+        "chunks": chunks,
+        "catalog": [{k: v for k, v in x.items() if k != "code"} for x in items],
+    }
+    for key, value in data.items():
         html = html.replace("/*" + key + "*/", json.dumps(value, ensure_ascii=False).replace("<", r"\u003c"))
     (OUT / "index.html").write_text(html)
     with ZipFile(OUT / "cp-ds-snippets.zip", "w") as archive:
@@ -121,10 +167,22 @@ def build(items):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--test", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--test", action="store_true")
+    mode.add_argument("--check-archive", action="store_true")
+    mode.add_argument("--bundle", nargs="+", metavar="ID", help="Print combined standalone C++ headers")
     args = parser.parse_args()
     items = catalog()
-    if args.test:
-        test(items)
+    chunks = split_sources(items)
+    if args.bundle:
+        by_id = {x["id"]: x for x in items}
+        for name in args.bundle:
+            if name not in by_id:
+                parser.error(f"Unknown template: {name}")
+        print(bundle([by_id[name] for name in args.bundle], chunks), end="")
+    elif args.check_archive:
+        check_archive(items)
+    elif args.test:
+        test(items, chunks)
     else:
-        build(items)
+        build(items, chunks)

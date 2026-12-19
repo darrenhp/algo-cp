@@ -8,6 +8,7 @@ namespace cp {
 
 // 通用前缀树状数组 · O(log n) · CP DS
 // op 须结合且可交换，e 为单位元。apply 是合并，prefix(r) 查 [0,r)。max_right 要求谓词先真后假。
+// cp::MonoidBIT<M> 使用可交换幺半群的 S、op、e。
 // cp::FenwickMonoid<int,[](int a,int b){return (a>b?a:b);},[](){return 0;}> t(5);
 // t.apply(1,4);
 // t.apply(1,2);
@@ -40,5 +41,7 @@ template <class T, auto op, auto e> class FenwickMonoid {
         return p;
     }
 };
+
+template <class M> using MonoidBIT = FenwickMonoid<typename M::S, M::op, M::e>;
 
 } // namespace cp
