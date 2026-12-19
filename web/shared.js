@@ -231,6 +231,39 @@ int main() {
     };
   }
   const recipes = {
+    abc032d: {
+      title: "ABC 032 D · 三种规模的背包",
+      task: "abc032:D",
+      names: ["mitm_knapsack", "knapsack", "value_knapsack"],
+      note: "输入每行先价值后重量。少量物品按折半做，容量或总重量小则用普通背包，剩余情况由题设保证总价值小。样例中的重量和价值均较大。",
+      input:
+        "4 1000000000\n800000000 700000000\n900000000 500000000\n700000000 500000000\n500000000 300000000",
+      out: "1600000000",
+      main: `#include <iostream>
+int main() {
+    int n;
+    long long W, sum = 0;
+    std::cin >> n >> W;
+    std::vector<std::pair<long long,int>> items(n);
+    for (auto &[w,v] : items) {
+        std::cin >> v >> w;
+        sum += w;
+    }
+    W = std::min(W,sum);
+    if (n <= 30) {
+        std::vector<std::pair<long long,long long>> wide(items.begin(),items.end());
+        std::cout << cp::mitm_knapsack(W,wide);
+    } else if (W <= 200000) {
+        cp::Knapsack<long long> bag{int(W)};
+        for (auto [w,v] : items) bag.once(int(w),v);
+        std::cout << bag.f[W];
+    } else {
+        std::cout << cp::value_knapsack(W,items);
+    }
+    std::cout << '\\n';
+}`,
+    },
+
     cf815c: {
       title: "CF 815C · 树上优惠券",
       task: "CF:815C",

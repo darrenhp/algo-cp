@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cassert>
 #include <deque>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -24,16 +25,18 @@ template <class T> struct Knapsack {
         if (!count || w > W) return;
         if (count == 1) return once(w, v);
         if (count >= W/w) return unlimited(w, v);
+        // The transformed key can overflow even when every feasible value fits T.
+        using Key = std::conditional_t<std::is_integral_v<T>, __int128, T>;
         for (int r = 0; r < w; ++r) {
-            std::deque<std::pair<int,T>> q;
+            std::deque<std::pair<int,Key>> q;
             for (int i = r, k = 0; i <= W; i += w, ++k) {
                 if (!q.empty() && q.front().first < k-count) q.pop_front();
                 if (reachable(i)) {
-                    T x = f[i] - k*v;
+                    Key x = Key(f[i]) - Key(k)*v;
                     while (!q.empty() && q.back().second <= x) q.pop_back();
                     q.emplace_back(k, x);
                 }
-                if (!q.empty()) f[i] = q.front().second + k*v;
+                if (!q.empty()) f[i] = T(q.front().second + Key(k)*v);
             }
         }
     }

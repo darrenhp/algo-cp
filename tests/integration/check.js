@@ -24,6 +24,20 @@ try {
     const file = path.join(dir, key + ".cpp");
     fs.writeFileSync(file, pack("--recipe", key));
     assert.equal(run(file, r.input), r.out);
+    if (key === "abc032d") {
+      const check = (item, cap, expected) => {
+        const input = "31 " + cap + "\n" + (item + "\n").repeat(31);
+        assert.equal(
+          execFileSync(path.join(dir, "check"), {
+            input,
+            encoding: "utf8",
+          }).trim(),
+          expected,
+        );
+      };
+      check("1000000000 1", 20, "20000000000");
+      check("1000 1000000", 12000000, "12000");
+    }
     console.log(key, "passed");
   }
   fs.writeFileSync(

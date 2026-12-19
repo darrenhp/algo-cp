@@ -16,6 +16,14 @@ using V = vector<ll>;
 const ll inf = 1LL << 58;
 
 int main() {
+    // At penalty -7 every path ties, including counts skipped by both tie breakers.
+    for (int k=1;k<=50;++k) {
+        vector<int> cuts;
+        auto flat=[](int l,int r){return 7LL+(r-l)*3;};
+        assert(cp::monge_k_edges(50,k,flat,-7,-7,&cuts)==150+7*k);
+        assert(cuts.front()==0 && cuts.back()==50 && int(cuts.size())==k+1);
+        for(int i=0;i<k;++i) assert(cuts[i]<cuts[i+1]);
+    }
     mt19937 gen(62026);
     auto rnd = [&](int n) { return int(gen()%n); };
     assert(cp::monge_violation(3, [](int j,int i){return i*j;}));
@@ -67,8 +75,18 @@ int main() {
             ll sum=0;
             for(int i=0;i<k;++i) sum+=cost(cuts[i],cuts[i+1]);
             assert(sum==dp[n]);
-            if(k==1 || k==n || rnd(5)==0)
+            if(k==1 || k==n || rnd(5)==0) {
                 assert(cp::monge_k_edges(n,k,cost,-100000,100000)==dp[n]);
+                cuts.clear();
+                assert(cp::monge_k_edges(n,k,cost,-100000,100000,&cuts)==dp[n]);
+                assert(int(cuts.size())==k+1 && cuts.front()==0 && cuts.back()==n);
+                sum=0;
+                for(int i=0;i<k;++i) {
+                    assert(cuts[i]<cuts[i+1]);
+                    sum+=cost(cuts[i],cuts[i+1]);
+                }
+                assert(sum==dp[n]);
+            }
         }
         V a(n),b(1+rnd(30));
         for(ll &x:a) x=rnd(40)-20;

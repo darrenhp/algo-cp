@@ -45,6 +45,14 @@ function combineHeaders(sources, compact = true) {
   };
 }
 const api = {
+  sparse_knapsack: [
+    "SparseKnapsack<W,T>(capacity, record=false)",
+    "once(w,v) 加入单件。best(limit) 查不超过给定重量的最大收益。开启记录后用 chosen(limit) 返回从 0 开始的物品编号。",
+  ],
+  mitm_knapsack: [
+    "mitm_knapsack(capacity, items[, &chosen])",
+    "每件为 (重量, 价值)，重量非负，支持空选、零重与负收益。可还原物品编号。",
+  ],
   coupon_knapsack: [
     "coupon_knapsack<T>(parent, price, discount)",
     "返回恰买 0 到 n 件的最低费用。根编号 0，父编号小于子编号。折后价为原价减优惠额。",
@@ -257,8 +265,8 @@ const api = {
     "返回最优值。可选输出 k+1 个边界，cost(j,i) 计算 [j,i)。",
   ],
   monge_k_edges: [
-    "monge_k_edges(n,k,cost,lo,hi)",
-    "返回恰好 k 段的最优值。整数边权，lo 和 hi 是罚金边界。",
+    "monge_k_edges(n,k,cost,lo,hi[, &cuts])",
+    "返回恰好 k 段的最优值，可还原 k+1 个端点。整数边权，lo 和 hi 是罚金边界。",
   ],
   monge_check: [
     "monge_violation(n,cost)",
@@ -274,6 +282,7 @@ const api = {
   ],
 };
 const presets = [
+  ["稀疏与折半背包", ["sparse_knapsack", "mitm_knapsack", "value_knapsack"]],
   ["恰好 k 段", ["monge_check", "monge_partition", "monge_k_edges"]],
   ["凸卷积背包", ["minplus", "weight_knapsack", "knapsack"]],
   ["保序拟合", ["isotonic", "isotonic_l1"]],

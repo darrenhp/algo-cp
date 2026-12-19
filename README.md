@@ -21,11 +21,11 @@ int main() {
 
 ## 模板与例题覆盖
 
-[模板库](https://darrenhp.github.io/cp_dp/#code)可以按专题和接口检索。算法库中的 138 篇笔记按所附代码分成三类。同一份实现可能关联多篇笔记。
+[模板库](https://darrenhp.github.io/cp_dp/#code)可以按专题和接口检索。算法库中的 140 篇笔记按所附代码分成三类。同一份实现可能关联多篇笔记。
 
 | 入口 | 文件与用途 |
 |---|---|
-| [本地模板](snippets/) | 58 份独立头文件，适合直接包含或复制。[下载模板 ZIP](https://darrenhp.github.io/cp_dp/cp-dp-snippets.zip) |
+| [本地模板](snippets/) | 60 份独立头文件，适合直接包含或复制。[下载模板 ZIP](https://darrenhp.github.io/cp_dp/cp-dp-snippets.zip) |
 | [跨库组件](web/shared.js) | 45 份固定版本的组件。部分提供转移所需的数据结构，具体建模仍需按题意完成 |
 | [完整程序](examples/) | 18 份单独编译的 C++17 程序，示例输入与预期输出见 [programs.js](web/programs.js)。[下载例题 ZIP](https://darrenhp.github.io/cp_dp/cp-dp-examples.zip) |
 
@@ -79,9 +79,10 @@ int main() {
 | 移动窗口分段 | `window_partition<T>` + `OccurrenceCost` | 每层最左最优切点单调，O(kn log n) 次端点移动。相等对数、首末跨度求最小，不同数求最大 |
 | 最大值乘段长 | `max_length_partition` + `OfflineCHT` | O(kn log n)，可还原。离线凸包还支持任意编号区间查线、直线只在一段查询内有效 |
 | 分段并还原 | `monge_partition<T>` | 完整 Monge 代价，O(kn)，传 cuts 才保存各层决策 |
-| 只求定段数最优值 | `monge_k_edges` | 整数 Monge 代价，O(n log P)，罚金范围须覆盖支持斜率 |
+| 定段数与路径还原 | `monge_k_edges` | 整数 Monge 代价，O(n log P)，罚金范围须覆盖支持斜率，传入 &cuts 可在线性空间还原路径 |
 | 离散凸优化 | `aliens_search` | 回调返回费用与最少次数，接口返回原值与支持罚金 |
 | 单侧凸或凹卷积 | `minplus`、`maxplus` | 第二列分别为凸、凹，可选传入最优下标数组，O(n+m) |
+| 大容量背包 | `SparseKnapsack<W,T>`、`mitm_knapsack` | 允许空选，可恢复物品下标。前沿最坏指数增长，折半法适合 n 较小 |
 | 背包 | `Knapsack<T>(W, neg_inf)`、`weight_knapsack` | 前者显式处理恰好装满，后者按不同重量分组求至多容量 |
 | 大预算 | `allocate_threshold` | 边际费用整数且不降，返回各项目分配量，不枚举所有单位 |
 | 至多 k 个不交子段 | `segment_gains` | O(n log n) 同时返回所有 k 的最优值，允许空选 |
@@ -99,12 +100,13 @@ int main() {
 
 ## 跨库组合
 
-[模板组合器](https://darrenhp.github.io/cp_dp/#code)支持 58 份本地头文件和 45 份外部组件。外部模块按需从 GitHub Raw 读取，版本固定在 [web/shared.js](web/shared.js) 列出的 Git 提交。本地 ZIP 只含 cp_dp 的独立实现。外部代码保留原命名空间和许可说明，其中 cp_game 的取分游戏接口使用 `cpgame`。组合文件与同一批独立片段不要重复引入同一翻译单元。
+[模板组合器](https://darrenhp.github.io/cp_dp/#code)支持 60 份本地头文件和 45 份外部组件。外部模块按需从 GitHub Raw 读取，版本固定在 [web/shared.js](web/shared.js) 列出的 Git 提交。本地 ZIP 只含 cp_dp 的独立实现。外部代码保留原命名空间和许可说明，其中 cp_game 的取分游戏接口使用 `cpgame`。组合文件与同一批独立片段不要重复引入同一翻译单元。
 
-下面九道 CF 题的完整程序由模板和主函数组合生成，按题面格式从标准输入读入。网页选择题号即可查看样例并下载单文件。命令行也可以用 `node tools/combine.js --recipe cf1175g > main.cpp`。
+下面十道 CF 和 AtCoder 题的完整程序由模板和主函数组合生成，按题面格式从标准输入读入。网页选择题号即可查看样例并下载单文件。命令行也可以用 `node tools/combine.js --recipe cf1175g > main.cpp`。
 
 | 可运行示例 | 命令行键 | 组合内容 |
 |---|---|---|
+| [ABC 032 D](https://darrenhp.github.io/cp_dp/#code?recipe=abc032d) | `abc032d` | 折半、容量与价值三种背包 |
 | [CF 815C](https://darrenhp.github.io/cp_dp/#code?recipe=cf815c) | `cf815c` | 原价购买与树上优惠券 |
 | [CF 932F](https://darrenhp.github.io/cp_dp/#code?recipe=cf932f) | `cf932f` | 真后代转移、重链剖分与动态凸包 |
 | [CF 613D](https://darrenhp.github.io/cp_dp/#code?recipe=cf613d) | `cf613d` | 虚树与关键点分离 |
@@ -132,12 +134,12 @@ c++ -std=c++17 -O2 offline.cpp -o offline && ./offline
 
 命令行优先通过 `git show` 读取同级仓库的指定提交，不读取未提交修改。可用 `CP_REPOS` 指定存放各仓库的父目录。本地缺少提交时自动请求 GitHub Raw，设置 `CP_OFFLINE=1` 可关闭网络回退。使用 Node.js 18+。
 
-本地模板和 18 个组合示例均使用 C++17。以下五个外部模块使用 C++20 位运算接口，选择后组合器会自动提示编译标准。
+本地模板和 19 个组合示例均使用 C++17。以下五个外部模块使用 C++20 位运算接口，选择后组合器会自动提示编译标准。
 
 - `ds/doubling`、`ds/dynamic_bitset`、`ds/fenwick_monoid`、`ds/lazy_segtree`
 - `graph/tree/long_chain`
 
-`tests/run.sh` 只运行本库测试。另运行 `node tests/integration/check.js` 可以编译并执行 18 套组合示例，核对随机离线背包、虚树分离与子树凸包结果，并用 C++17 和 C++20 分别编译对应的组合。
+`tests/run.sh` 只运行本库测试。另运行 `node tests/integration/check.js` 可以编译并执行 19 套组合示例，核对随机离线背包、虚树分离与子树凸包结果，并用 C++17 和 C++20 分别编译对应的组合。
 
 ## 学习入口
 
@@ -159,3 +161,12 @@ c++ -std=c++17 -O2 offline.cpp -o offline && ./offline
 大屏按浏览器的 CSS 视口宽度选择与 [cp_graph](https://darrenhp.github.io/cp_graph/) 一致的缩放档位。宽度至少 1550px 且高度至少 740px 时，本地模板和程序的推导、源码分栏显示，两侧可独立滚动。手机和较窄的桌面窗口使用单栏。
 
 启动本地静态服务器后，使用安装了 Playwright 和 Chromium 的 Node.js 环境运行 `node tests/browser.cjs http://127.0.0.1:8000/`。覆盖手机、笔记本、4K 和 5K，包含 2560×1440 两倍像素密度。
+
+## 持续验证
+
+[Verify CP DP](https://github.com/darrenhp/cp_dp/actions/workflows/verify.yml) 在主分支和拉取请求上检查 GCC、Clang、跨库组合与浏览器布局。扩展对拍比较 WQS 路径、SMAWK、分治、段长乘最大值、不交子段和与相邻合并。下面从种子 123 开始跑 60 秒，第二个参数省略时只复现单个种子。
+
+```sh
+clang++ -std=c++17 -O1 -g -Isnippets -fsanitize=address,undefined -fno-sanitize-recover=all tests/stress/differential.cpp -o /tmp/check-dp
+/tmp/check-dp 123 60
+```
