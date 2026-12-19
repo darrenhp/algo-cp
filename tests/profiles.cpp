@@ -78,10 +78,10 @@ int main() {
     };
     for (int round = 0; round < 500; ++round) {
         int masks = 1 << rnd(9);
-        vector<int> costs(masks), groups;
+        vector<int> costs(masks), chosen_blocks;
         for (auto &v : costs) v = rnd(51) - 25;
         for (int sign : {-1, 1}) {
-            auto dp = sign == 1 ? cp::partition_min(costs, &groups) : cp::partition_max(costs, &groups);
+            auto dp = sign == 1 ? cp::partition_min(costs, &chosen_blocks) : cp::partition_max(costs, &chosen_blocks);
             vector<int> slow(masks, 1000000);
             slow[0] = 0;
             for (int s = 1; s < masks; ++s) {
@@ -90,7 +90,7 @@ int main() {
                 assert(dp[s] == sign * slow[s]);
             }
             int used = 0, total = 0;
-            for (int block : groups) {
+            for (int block : chosen_blocks) {
                 assert(block && !(used & block));
                 used |= block;
                 total += costs[block];
