@@ -9,8 +9,42 @@
 #include <iostream>
 #include <optional>
 #include <vector>
+#include <stdexcept>
+#include <utility>
 
 namespace comb {
+namespace detail {
+constexpr int add_mod(int a, int b, int p) { return a >= p-b ? a-(p-b) : a+b; }
+constexpr int sub_mod(int a, int b, int p) { return a < b ? a+(p-b) : a-b; }
+
+template <class M> std::optional<M> inverse_mod(M value) {
+    long long a = value.val(), b = M::mod(), x = 1, y = 0;
+    while (b) {
+        long long q = a/b;
+        a -= q*b; std::swap(a,b);
+        x -= q*y; std::swap(x,y);
+    }
+    if(a != 1) return std::nullopt;
+    return M(x);
+}
+template <class M> M signed_power(M a, long long k) {
+    if(k < 0) a = a.inv();
+    unsigned long long n = k < 0 ? 0ULL-k : k;
+    M r = 1;
+    for (; n; n >>= 1, a *= a) if(n&1) r *= a;
+    return r;
+}
+// One inversion of the total product. All entries must be units.
+template <class M> std::vector<M> batch_inverse(const std::vector<M> &a) {
+    std::vector<M> r(a.size());
+    M p = 1;
+    for (std::size_t i = 0; i < a.size(); ++i) r[i] = p, p *= a[i];
+    p = p.inv();
+    for (std::size_t i = a.size(); i--;) r[i] *= p, p *= a[i];
+    return r;
+}
+} // namespace detail
+
 // Arithmetic works for any modulus. Combinatorics, sqrt and primitive_root require prime P.
 template <int P = 998244353> class ModInt {
     static_assert(P > 1);
@@ -25,14 +59,8 @@ public:
     constexpr int val() const { return v; }
     explicit constexpr operator bool() const { return v != 0; }
     constexpr M operator-() const { return v ? P - v : 0; }
-    constexpr M &operator+=(M b) {
-        v = v >= P - b.v ? v - (P - b.v) : v + b.v;
-        return *this;
-    }
-    constexpr M &operator-=(M b) {
-        if((v -= b.v) < 0) v += P;
-        return *this;
-    }
+    constexpr M &operator+=(M b) { v = detail::add_mod(v,b.v,P); return *this; }
+    constexpr M &operator-=(M b) { v = detail::sub_mod(v,b.v,P); return *this; }
     constexpr M &operator*=(M b) { v = ll(v) * b.v % P; return *this; }
     M &operator/=(M b) { return *this *= b.inv(); }
     friend constexpr M operator+(M a, M b) { return a += b; }
@@ -48,46 +76,40 @@ public:
         if(s >> x) a = x;
         return s;
     }
-    std::optional<M> try_inv() const {
-        ll a = v, b = P, x = 1, y = 0;
-        while (b) {
-            ll q = a / b;
-            a -= q * b; std::swap(a, b);
-            x -= q * y; std::swap(x, y);
-        }
-        if(a != 1) return std::nullopt;
-        return M(x);
-    }
-    // One inversion of the total product. All entries must be units.
-    static std::vector<M> batch_inv(const std::vector<M> &a) {
-        std::vector<M> r(a.size());
-        M p = 1;
-        for (std::size_t i = 0; i < a.size(); ++i) r[i] = p, p *= a[i];
-        p = p.inv();
-        for (std::size_t i = a.size(); i--;) r[i] *= p, p *= a[i];
-        return r;
-    }
-    // C(n,l),...,C(n,r), including zero padding past n. Prime P, r < P.
-    static std::vector<M> binomial_range(ll n, int l, int r) {
-        if(l > r) return {};
-        assert(n >= 0 && l >= 0 && r < P);
-        std::vector<M> row(r-l+1);
-        if(l <= n) {
-            reserve(r);
-            row[0] = C_large(n,l);
-            for (int k = l; k < r && k < n; ++k) row[k+1-l] = row[k-l]*(n-k)/(k+1);
-        }
-        return row;
-    }
+    std::optional<M> try_inv() const { return detail::inverse_mod(*this); }
+    M pow(long long k) const { return detail::signed_power(*this,k); }
+    static std::vector<M> batch_inv(const std::vector<M> &a) { return detail::batch_inverse(a); }
     M inv() const {
-        if(v && v < int(f.size())) return f[v - 1] * g[v];
+        if(v && v < int(f.size())) return f[v-1]*g[v];
         return try_inv().value();
     }
-    M pow(ll k) const {
-        M a = k < 0 ? inv() : *this, r = 1;
-        unsigned long long n = k < 0 ? 0ULL - k : k;
-        for (; n; n >>= 1, a *= a) if(n & 1) r *= a;
-        return r;
+    // Prime P, 0 <= l <= r < P. No factorial table growth.
+    static std::vector<M> binomial_range(ll n, int l, int r) {
+        if(l > r) return {};
+        if(n < 0 || l < 0 || r >= P) throw std::invalid_argument("binomial_range: require n >= 0 and 0 <= l <= r < mod");
+        std::vector<M> row(r-l+1);
+        int a = int(n%P); // Lucas: k has just one base-P digit.
+        if(l > a) return row;
+        r = std::min(r,a);
+        if(a < int(f.size())) {
+            for (int k = l; k <= r; ++k) row[k-l] = f[a]*g[k]*g[a-k];
+            return row;
+        }
+        int w = r-l, start = std::min(l,a-r);
+        // Store numerator prefixes. Walk back from the last denominator
+        // so even a narrow middle interval needs no extra arrays.
+        M num = 1, den = 1;
+        for (int k = 1; k <= start; ++k) num *= a-k+1, den *= k;
+        row[0] = num;
+        for (int i = 1; i <= w; ++i) {
+            row[i] = row[i-1]*(a-start-i+1);
+            den *= start+i;
+        }
+        M inv = den.inv();
+        for (int i = w; i > 0; --i) row[i] *= inv, inv *= start+i;
+        row[0] *= inv;
+        if(start != l) std::reverse(row.begin(),row.begin()+w+1);
+        return row;
     }
     // Tonelli-Shanks. Return the smaller root, if it exists.
     std::optional<M> sqrt() const {
@@ -125,7 +147,7 @@ public:
     }
     // Cache up to n inclusive. Each specialization owns its tables.
     static void reserve(int n) {
-        assert(0 <= n && n < P);
+        if(n < 0 || n >= P) throw std::out_of_range("factorial: require 0 <= n < mod");
         if(f.empty()) f = g = {1};
         int l = int(f.size());
         if(n < l) return;
@@ -151,14 +173,19 @@ public:
         if(n <= 0) return n == 0 && k == 0;
         return k < 0 ? M(0) : C(n - 1 + k, k);
     }
-    // Huge n, small k. Cache only min(k,n-k).
+    // Huge n, small k. Reuse cached factorials without growing the tables.
     static M C_large(ll n, ll k) {
         if(k < 0 || k > n) return 0;
         k = std::min(k, n - k);
-        assert(k < P);
-        M r = ifac(int(k));
-        for (ll i = 0; i < k; ++i) r *= n - i;
-        return r;
+        if(k >= P) throw std::out_of_range("C_large: use Lucas when both sides reach mod");
+        int a = int(n%P);
+        if(k > a) return 0;
+        if(a < int(f.size())) return f[a]*g[k]*g[a-k];
+        int j = std::min(int(k),a-int(k));
+        if(j < int(g.size())) return falling(a,j)*g[j];
+        M num = 1, den = 1;
+        for (int i = 1; i <= j; ++i) num *= a-i+1, den *= i;
+        return num/den;
     }
     static M lucas(ll n, ll k) {
         if(k < 0 || k > n) return 0;
@@ -349,17 +376,51 @@ template <class M = mint> struct FPS : std::vector<M> {
         return r;
     }
     FPS rev() const { return FPS(this->rbegin(), this->rend()); }
-    void trim() { while (len() && !this->back()) this->pop_back(); }
-    friend FPS operator+(FPS a, const FPS &b) {
-        if(a.len() < b.len()) a.resize(b.len());
-        for (int i = 0; i < b.len(); ++i) a[i] += b[i];
-        return a;
+    // Keep trailing zeroes as precision until trim() is explicitly requested.
+    int deg() const {
+        int d = len()-1;
+        while (d >= 0 && !(*this)[d]) --d;
+        return d;
     }
-    friend FPS operator-(FPS a, const FPS &b) {
-        if(a.len() < b.len()) a.resize(b.len());
-        for (int i = 0; i < b.len(); ++i) a[i] -= b[i];
-        return a;
+    int ord() const {
+        int i = 0;
+        while (i < len() && !(*this)[i]) ++i;
+        return i;
     }
+    void trim() { this->resize(deg()+1); }
+    FPS &operator+=(const FPS &b) {
+        if(len() < b.len()) this->resize(b.len());
+        for (int i = 0; i < b.len(); ++i) (*this)[i] += b[i];
+        return *this;
+    }
+    FPS &operator-=(const FPS &b) {
+        if(len() < b.len()) this->resize(b.len());
+        for (int i = 0; i < b.len(); ++i) (*this)[i] -= b[i];
+        return *this;
+    }
+    FPS &operator*=(FPS b) {
+        *this = NTT<M>::multiply(std::move(*this),std::move(b));
+        return *this;
+    }
+    FPS &operator*=(M c) { for (M &x : *this) x *= c; return *this; }
+    FPS &operator/=(M c) { return *this *= c.inv(); }
+    FPS &operator<<=(int k) {
+        if(k < 0) throw std::invalid_argument("FPS: negative shift");
+        this->insert(this->begin(),k,M(0));
+        return *this;
+    }
+    FPS &operator>>=(int k) {
+        if(k < 0) throw std::invalid_argument("FPS: negative shift");
+        this->erase(this->begin(),this->begin()+std::min(k,len()));
+        return *this;
+    }
+    friend FPS operator+(FPS a, const FPS &b) { a += b; return a; }
+    friend FPS operator-(FPS a, const FPS &b) { a -= b; return a; }
+    friend FPS operator*(FPS a, M c) { a *= c; return a; }
+    friend FPS operator*(M c, FPS a) { a *= c; return a; }
+    friend FPS operator/(FPS a, M c) { a /= c; return a; }
+    friend FPS operator<<(FPS a, int k) { a <<= k; return a; }
+    friend FPS operator>>(FPS a, int k) { a >>= k; return a; }
     friend FPS operator*(FPS a, FPS b) { return NTT<M>::multiply(std::move(a), std::move(b)); }
     FPS mul_pre(const FPS &b, int n) const {
         assert(n >= 0);
@@ -369,7 +430,6 @@ template <class M = mint> struct FPS : std::vector<M> {
         r.resize(n);
         return FPS(std::move(r));
     }
-    friend FPS operator*(FPS a, M c) { for (M &x : a) x *= c; return a; }
     FPS diff() const {
         FPS r(std::max(0, len() - 1)); for (int i = 1; i < len(); ++i) r[i - 1] = (*this)[i] * i;
         return r;
@@ -411,23 +471,23 @@ template <class M = mint> struct FPS : std::vector<M> {
     }
     FPS exp(int n) const {
         assert(!at_or_zero(0));
+        if(!n) return {};
         FPS g{1};
         while (g.len() < n) {
             int m = std::min(n, 2 * g.len());
             g = g.mul_pre(FPS{1} + pre(m) - g.log(m),m);
         }
-        return g.pre(n);
+        return g;
     }
     FPS pow(long long k, int n) const {
         assert(k >= 0);
         if(!k) return FPS{1}.pre(n);
-        int i = 0;
-        while (i < len() && !(*this)[i]) ++i;
+        int i = ord();
         if(i == len() || !n || i > (n - 1) / k) return FPS(n);
         int shift = int(i * k), m = n - shift;
         M c = (*this)[i];
-        FPS u(this->begin() + i, this->end());
-        FPS r = ((u * c.inv()).log(m) * M(k)).exp(m) * c.pow(k); r.insert(r.begin(), shift, M(0));
+        FPS u(this->begin()+i,this->begin()+i+std::min(m,len()-i)); u /= c;
+        FPS r = (u.log(m)*M(k)).exp(m)*c.pow(k); r <<= shift;
         return r;
     }
     std::optional<FPS> sqrt(int n) const {
@@ -438,13 +498,15 @@ template <class M = mint> struct FPS : std::vector<M> {
         if(i & 1) return std::nullopt;
         auto c = (*this)[i].sqrt();
         if(!c) return std::nullopt;
-        FPS u(this->begin() + i, this->end()), g{*c};
+        FPS u(this->begin()+i,this->begin()+std::min(n,len())), g{*c};
+        M half = M(2).inv();
         while (g.len() < n - i) {
             int m = std::min(n - i, g.len() * 2);
-            g = (g + (u.pre(m) * g.inv(m)).pre(m)) * M(2).inv();
+            g += u.mul_pre(g.inv(m),m);
+            g *= half;
         }
-        g.insert(g.begin(), i / 2, M(0));
-        return g.pre(n);
+        g <<= i/2; g.resize(n);
+        return g;
     }
     std::pair<FPS, FPS> divmod(FPS d) const {
         FPS a = *this; a.trim(); d.trim();
@@ -473,6 +535,9 @@ template <class M = mint> struct ProductTree {
     using V = std::vector<M>;
     int n;
     std::vector<F> tree;
+private:
+    mutable V weights;
+public:
     explicit ProductTree(const V &xs) : n(int(xs.size())), tree(2*n) {
         for (int i = 0; i < n; ++i) tree[n+i] = {-xs[i],1};
         for (int i = n-1; i > 0; --i) tree[i] = tree[2*i]*tree[2*i+1];
@@ -498,11 +563,13 @@ template <class M = mint> struct ProductTree {
     F interpolate(const V &y) const {
         if(y.size() != std::size_t(n)) throw std::invalid_argument("interpolate: size mismatch");
         if(!n) return {};
-        F d = eval(tree[1].diff());
-        for (M x : d) if(!x) throw std::invalid_argument("interpolate: duplicate points");
-        auto inv = M::batch_inv(d);
+        if(weights.empty()) {
+            F d = eval(tree[1].diff());
+            for (M x : d) if(!x) throw std::invalid_argument("interpolate: duplicate points");
+            weights = M::batch_inv(d);
+        }
         auto combine = [&](auto &&self, int i) -> F {
-            if(i >= n) return F{y[i-n]*inv[i-n]};
+            if(i >= n) return F{y[i-n]*weights[i-n]};
             return self(self,2*i)*tree[2*i+1]+self(self,2*i+1)*tree[2*i];
         };
         return combine(combine,1).pre(n);

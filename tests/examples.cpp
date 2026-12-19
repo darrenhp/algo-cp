@@ -160,7 +160,7 @@ int main(){
     assert((DP<>::inequalities("<><") == 5));
     assert((Counting<>::interval_sum({1,2,3}) == 20));
     assert((mint::falling(4,2)*mint(2).pow(2) == 48));
-    assert((mint::batch_inv({2,3})[1]*3==1 && mint::binomial_range(5,2,6)==std::vector<mint>({10,10,5,1,0})));
+    assert((mint::batch_inv({2,3})[1]*3==1));
     assert((Counting<>::ranges_auto(6,{1,0,2},{3,2,4})==7));
     assert((RookBoard<>({3,2,4}).distribution()==std::vector<mint>({1,3,1,1})));
     assert((Structures<>::records(3,2,2)==2));
@@ -196,4 +196,7 @@ int main(){
     assert(([] { Trees<> g(3,1); g.arc(0,1,2); g.arc(0,2,3); g.arc(2,1,5); g.arc(2,0,7); return g.count(); }()==39));
     assert((GraphCount<>::trails(2,{{0,1},{0,1},{1,0}},0,1)==2));
     assert((Poly{1,-1}.inv(129)==Poly(129,1)));
+    assert((ModInt<13>::binomial_range(23,8,12)==std::vector<ModInt<13>>({6,10,1,0,0})));
+    assert(([] { Poly f{0,0,3,1,0}; auto g=f; g>>=2; return f.ord()==2 && f.deg()==3 && g==Poly({3,1,0}) && (g<<2)==f; }()));
+    assert(([] { LinearRecurrence<> r({0,1},{1,1}); return r.nth(10)==55 && r.nth(12)==144 && r.kitamasa(12)==144; }()));
 }

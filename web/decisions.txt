@@ -21,13 +21,13 @@
 树、图与对称|去掉根、忽略兄弟顺序|对每个根递归排序孩子的括号编码，无根树再取所有根编码的最小值。|有序树用括号双射，无标号无序孩子用多重集，去根用树中心。|星形树的叶子等价，根的位置并非总有 n 种。|dyck-tree rooted-ogf dissymmetry treedp treecolors|30
 递推与生成函数|部件如何连接|先固定部件数，枚举每个部件大小，再分配标号。|连续位置用 OGF，需分发标号用 EGF。组间有序、无序、环形分别用 SEQ、SET、CYC。|存在空部件时，固定大小可能允许无限多个部件，先检查常数项。|species connected logexp inv|33
 递推与生成函数|对象递归包含自身|按根的孩子数分类，从小到大算前几项。|只取一个系数看拉格朗日反演。整段解隐函数，互相递归时检查是否满足交叉依赖。|公式需要的导数若不可逆，牛顿迭代可能没有唯一解。|lagrange raney implicit ode good dyck-tree|11
-递推与生成函数|只求极远的一项|用原转移生成可手算的前缀并保留几项独立验算。|固定阶递推可用矩阵或特征多项式。分母已知时用 Bostan–Mori。系数随位置变化时另看整式递推。|拟合出递推并不证明后续都成立。若有重复根，别漏掉多项式因子。|matrix kitamasa bm bostan repeated holonomic|9
-递推与生成函数|转移只依赖下标之差|枚举所有前驱，把贡献写成双重和。|核固定且线性时求逆，按时间揭示的项用 CDQ 或在线卷积。只要低次项可先截断输入。|核的常数项不为零时先移到等号左侧，并检查分母是否可逆。|cdq online inv inv-high mul-pre divmod pow|14
+递推与生成函数|只求极远的一项|用原转移生成可手算的前缀并保留几项独立验算。|固定阶递推可用矩阵或特征多项式。分母已知时用 Bostan–Mori。系数随位置变化时另看整式递推。|拟合出递推并不证明后续都成立。若有重复根，别漏掉多项式因子。|matrix kitamasa bm bostan rec-many repeated holonomic|9
+递推与生成函数|转移只依赖下标之差|枚举所有前驱，把贡献写成双重和。|核固定且线性时求逆，按时间揭示的项用 CDQ 或在线卷积。只要低次项可先截断输入。|核的常数项不为零时先移到等号左侧，并检查分母是否可逆。|cdq online inv inv-high fps-order mul-pre divmod pow|14
 递推与生成函数|多个维度或幂次同时变化|先保留完整系数矩形，逐项乘法核对小规模。|两维相等取对角线，线性分配看 MacMahon，多列是同一函数的幂时看 Riordan 或幂投影。|把 x 和 y 都换成 t 只保留总次数，无法区分每种资源的用量。|diagonal macmahon riordan bivariate projection compose revert|11
 递推与生成函数|需要很多点值、幂和或基底转换|逐点代入或逐项累加，先证明次数界。|等距点用拉格朗日，任意点用乘积树，等比点用 Chirp-Z。平移参数也可转卷积。|模数下看似不同的整数可能落在同一点，插值分母会为零。|interpolation multipoint product-tree chirp shift bernoulli basis|9
 概率与期望|收集齐、首次命中或状态会重来|用小状态写一步方程，将一次尝试的消耗单列。|等到最后一个事件可用 min-max 容斥，随机游走找势能，带环状态解线性方程。|一半概率原地等待时，重试也消耗一步。把等待时间当成独立变量相乘通常不成立。|collect walk exit-moments linearity|10
 概率与期望|要求分布或波动大小|枚举所有结果，先检查概率之和为一。|独立和对应概率生成函数乘法。只有方差时只求前两阶矩，有环则复用期望方程。|两个完全相同的随机变量相加时不能把分布独立卷积。|pgf fft exit-moments|31
-数论与实现|总量很大或模数特殊|先用小范围 Pascal 三角对照整数结果，记录需要做除法的每一步。|素数小用 Lucas，小下标用乘积，合数拆素数幂。只做加乘时可直接动态换模。|模 6 下 2 没有逆元，但 C(4,2) 仍是合法整数。|binomial modint batch-inv lucas kummer primepower exlucas runtime-binomial runtime-mod|16
+数论与实现|总量很大或模数特殊|先用小范围 Pascal 三角对照整数结果，记录需要做除法的每一步。|素数小用 Lucas，小下标用乘积，合数拆素数幂。只做加乘时可直接动态换模。|模 6 下 2 没有逆元，但 C(4,2) 仍是合法整数。|binomial modint batch-inv binomial-range lucas kummer primepower exlucas runtime-binomial runtime-mod|16
 数论与实现|按乘积、最大公约数或最小公倍数统计|枚举两个标签，写出组合规则和最大输出下标。|乘积枚举约数，gcd 统计倍数，lcm 统计约数。最小周期也可以按整除关系反演。|标签 4 与 6 的 lcm 为 12，只保留到 6 会丢掉这个答案。|gcd-conv lcm-conv dirichlet mobius period|19
 数论与实现|乘积上界或积性函数前缀和|先枚举一个质数幂上的合法分配，再看不同质数能否独立相乘。|单次简单整除和先分块。质数前缀可求且局部权复杂时再用 Min_25 或杜教筛。|在质数上的值一样，平方上的值也可能不同。先验算 4、8、12。|multiplicative prime-sums min25 du totient-model|17
 数论与实现|卷积换模或出现精度误差|用双循环乘法对照长度刚跨过朴素阈值的输入。|原模数有足够阶的单位根才做直接 NTT。否则检查三模重构范围，实数用 FFT。|全一数组的平方系数应先递增再递减。只测很短的数组走不到变换分支。|ntt crt fft mul-pre|25

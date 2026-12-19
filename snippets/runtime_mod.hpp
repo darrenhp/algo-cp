@@ -7,8 +7,42 @@
 #include <iostream>
 #include <optional>
 #include <vector>
+#include <stdexcept>
+#include <utility>
 
 namespace comb {
+namespace detail {
+constexpr int add_mod(int a, int b, int p) { return a >= p-b ? a-(p-b) : a+b; }
+constexpr int sub_mod(int a, int b, int p) { return a < b ? a+(p-b) : a-b; }
+
+template <class M> std::optional<M> inverse_mod(M value) {
+    long long a = value.val(), b = M::mod(), x = 1, y = 0;
+    while (b) {
+        long long q = a/b;
+        a -= q*b; std::swap(a,b);
+        x -= q*y; std::swap(x,y);
+    }
+    if(a != 1) return std::nullopt;
+    return M(x);
+}
+template <class M> M signed_power(M a, long long k) {
+    if(k < 0) a = a.inv();
+    unsigned long long n = k < 0 ? 0ULL-k : k;
+    M r = 1;
+    for (; n; n >>= 1, a *= a) if(n&1) r *= a;
+    return r;
+}
+// One inversion of the total product. All entries must be units.
+template <class M> std::vector<M> batch_inverse(const std::vector<M> &a) {
+    std::vector<M> r(a.size());
+    M p = 1;
+    for (std::size_t i = 0; i < a.size(); ++i) r[i] = p, p *= a[i];
+    p = p.inv();
+    for (std::size_t i = a.size(); i--;) r[i] *= p, p *= a[i];
+    return r;
+}
+} // namespace detail
+
 // Arithmetic works for any modulus. Combinatorics, sqrt and primitive_root require prime P.
 template <int P = 998244353> class ModInt {
     static_assert(P > 1);
@@ -23,14 +57,8 @@ public:
     constexpr int val() const { return v; }
     explicit constexpr operator bool() const { return v != 0; }
     constexpr M operator-() const { return v ? P - v : 0; }
-    constexpr M &operator+=(M b) {
-        v = v >= P - b.v ? v - (P - b.v) : v + b.v;
-        return *this;
-    }
-    constexpr M &operator-=(M b) {
-        if((v -= b.v) < 0) v += P;
-        return *this;
-    }
+    constexpr M &operator+=(M b) { v = detail::add_mod(v,b.v,P); return *this; }
+    constexpr M &operator-=(M b) { v = detail::sub_mod(v,b.v,P); return *this; }
     constexpr M &operator*=(M b) { v = ll(v) * b.v % P; return *this; }
     M &operator/=(M b) { return *this *= b.inv(); }
     friend constexpr M operator+(M a, M b) { return a += b; }
@@ -46,46 +74,40 @@ public:
         if(s >> x) a = x;
         return s;
     }
-    std::optional<M> try_inv() const {
-        ll a = v, b = P, x = 1, y = 0;
-        while (b) {
-            ll q = a / b;
-            a -= q * b; std::swap(a, b);
-            x -= q * y; std::swap(x, y);
-        }
-        if(a != 1) return std::nullopt;
-        return M(x);
-    }
-    // One inversion of the total product. All entries must be units.
-    static std::vector<M> batch_inv(const std::vector<M> &a) {
-        std::vector<M> r(a.size());
-        M p = 1;
-        for (std::size_t i = 0; i < a.size(); ++i) r[i] = p, p *= a[i];
-        p = p.inv();
-        for (std::size_t i = a.size(); i--;) r[i] *= p, p *= a[i];
-        return r;
-    }
-    // C(n,l),...,C(n,r), including zero padding past n. Prime P, r < P.
-    static std::vector<M> binomial_range(ll n, int l, int r) {
-        if(l > r) return {};
-        assert(n >= 0 && l >= 0 && r < P);
-        std::vector<M> row(r-l+1);
-        if(l <= n) {
-            reserve(r);
-            row[0] = C_large(n,l);
-            for (int k = l; k < r && k < n; ++k) row[k+1-l] = row[k-l]*(n-k)/(k+1);
-        }
-        return row;
-    }
+    std::optional<M> try_inv() const { return detail::inverse_mod(*this); }
+    M pow(long long k) const { return detail::signed_power(*this,k); }
+    static std::vector<M> batch_inv(const std::vector<M> &a) { return detail::batch_inverse(a); }
     M inv() const {
-        if(v && v < int(f.size())) return f[v - 1] * g[v];
+        if(v && v < int(f.size())) return f[v-1]*g[v];
         return try_inv().value();
     }
-    M pow(ll k) const {
-        M a = k < 0 ? inv() : *this, r = 1;
-        unsigned long long n = k < 0 ? 0ULL - k : k;
-        for (; n; n >>= 1, a *= a) if(n & 1) r *= a;
-        return r;
+    // Prime P, 0 <= l <= r < P. No factorial table growth.
+    static std::vector<M> binomial_range(ll n, int l, int r) {
+        if(l > r) return {};
+        if(n < 0 || l < 0 || r >= P) throw std::invalid_argument("binomial_range: require n >= 0 and 0 <= l <= r < mod");
+        std::vector<M> row(r-l+1);
+        int a = int(n%P); // Lucas: k has just one base-P digit.
+        if(l > a) return row;
+        r = std::min(r,a);
+        if(a < int(f.size())) {
+            for (int k = l; k <= r; ++k) row[k-l] = f[a]*g[k]*g[a-k];
+            return row;
+        }
+        int w = r-l, start = std::min(l,a-r);
+        // Store numerator prefixes. Walk back from the last denominator
+        // so even a narrow middle interval needs no extra arrays.
+        M num = 1, den = 1;
+        for (int k = 1; k <= start; ++k) num *= a-k+1, den *= k;
+        row[0] = num;
+        for (int i = 1; i <= w; ++i) {
+            row[i] = row[i-1]*(a-start-i+1);
+            den *= start+i;
+        }
+        M inv = den.inv();
+        for (int i = w; i > 0; --i) row[i] *= inv, inv *= start+i;
+        row[0] *= inv;
+        if(start != l) std::reverse(row.begin(),row.begin()+w+1);
+        return row;
     }
     // Tonelli-Shanks. Return the smaller root, if it exists.
     std::optional<M> sqrt() const {
@@ -123,7 +145,7 @@ public:
     }
     // Cache up to n inclusive. Each specialization owns its tables.
     static void reserve(int n) {
-        assert(0 <= n && n < P);
+        if(n < 0 || n >= P) throw std::out_of_range("factorial: require 0 <= n < mod");
         if(f.empty()) f = g = {1};
         int l = int(f.size());
         if(n < l) return;
@@ -149,14 +171,19 @@ public:
         if(n <= 0) return n == 0 && k == 0;
         return k < 0 ? M(0) : C(n - 1 + k, k);
     }
-    // Huge n, small k. Cache only min(k,n-k).
+    // Huge n, small k. Reuse cached factorials without growing the tables.
     static M C_large(ll n, ll k) {
         if(k < 0 || k > n) return 0;
         k = std::min(k, n - k);
-        assert(k < P);
-        M r = ifac(int(k));
-        for (ll i = 0; i < k; ++i) r *= n - i;
-        return r;
+        if(k >= P) throw std::out_of_range("C_large: use Lucas when both sides reach mod");
+        int a = int(n%P);
+        if(k > a) return 0;
+        if(a < int(f.size())) return f[a]*g[k]*g[a-k];
+        int j = std::min(int(k),a-int(k));
+        if(j < int(g.size())) return falling(a,j)*g[j];
+        M num = 1, den = 1;
+        for (int i = 1; i <= j; ++i) num *= a-i+1, den *= i;
+        return num/den;
     }
     static M lucas(ll n, ll k) {
         if(k < 0 || k > n) return 0;
@@ -220,8 +247,8 @@ public:
     int val() const { return v; }
     explicit operator bool() const { return v != 0; }
     M operator-() const { return M(-v); }
-    M &operator+=(M b) { v = v >= p-b.v ? v-(p-b.v) : v+b.v; return *this; }
-    M &operator-=(M b) { if((v -= b.v) < 0) v += p; return *this; }
+    M &operator+=(M b) { v = detail::add_mod(v,b.v,p); return *this; }
+    M &operator-=(M b) { v = detail::sub_mod(v,b.v,p); return *this; }
     M &operator*=(M b) { v = int(1LL*v*b.v%p); return *this; }
     M &operator/=(M b) { return *this *= b.inv(); }
     friend M operator+(M a, M b) { return a += b; }
@@ -236,21 +263,10 @@ public:
         if(s >> x) a = x;
         return s;
     }
-    std::optional<M> try_inv() const {
-        long long a = v,b = p,x = 1,y = 0;
-        while (b) {
-            long long q = a/b;
-            a -= q*b; std::swap(a,b);
-            x -= q*y; std::swap(x,y);
-        }
-        return a == 1 ? std::optional<M>(M(x)) : std::nullopt;
-    }
+    std::optional<M> try_inv() const { return detail::inverse_mod(*this); }
+    M pow(long long k) const { return detail::signed_power(*this,k); }
+    static std::vector<M> batch_inv(const std::vector<M> &a) { return detail::batch_inverse(a); }
     M inv() const { return try_inv().value(); }
-    M pow(long long k) const {
-        M a = k < 0 ? inv() : *this, r = 1;
-        for (auto e = k < 0 ? 0ULL-k : static_cast<unsigned long long>(k); e; e >>= 1, a *= a) if(e&1) r *= a;
-        return r;
-    }
 };
 } // namespace comb
 #endif

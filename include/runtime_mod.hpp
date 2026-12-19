@@ -18,8 +18,8 @@ public:
     int val() const { return v; }
     explicit operator bool() const { return v != 0; }
     M operator-() const { return M(-v); }
-    M &operator+=(M b) { v = v >= p-b.v ? v-(p-b.v) : v+b.v; return *this; }
-    M &operator-=(M b) { if((v -= b.v) < 0) v += p; return *this; }
+    M &operator+=(M b) { v = detail::add_mod(v,b.v,p); return *this; }
+    M &operator-=(M b) { v = detail::sub_mod(v,b.v,p); return *this; }
     M &operator*=(M b) { v = int(1LL*v*b.v%p); return *this; }
     M &operator/=(M b) { return *this *= b.inv(); }
     friend M operator+(M a, M b) { return a += b; }
@@ -34,20 +34,9 @@ public:
         if(s >> x) a = x;
         return s;
     }
-    std::optional<M> try_inv() const {
-        long long a = v,b = p,x = 1,y = 0;
-        while (b) {
-            long long q = a/b;
-            a -= q*b; std::swap(a,b);
-            x -= q*y; std::swap(x,y);
-        }
-        return a == 1 ? std::optional<M>(M(x)) : std::nullopt;
-    }
+    std::optional<M> try_inv() const { return detail::inverse_mod(*this); }
+    M pow(long long k) const { return detail::signed_power(*this,k); }
+    static std::vector<M> batch_inv(const std::vector<M> &a) { return detail::batch_inverse(a); }
     M inv() const { return try_inv().value(); }
-    M pow(long long k) const {
-        M a = k < 0 ? inv() : *this, r = 1;
-        for (auto e = k < 0 ? 0ULL-k : static_cast<unsigned long long>(k); e; e >>= 1, a *= a) if(e&1) r *= a;
-        return r;
-    }
 };
 } // namespace comb

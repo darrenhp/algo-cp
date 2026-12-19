@@ -26,17 +26,51 @@ template <class M = mint> struct FPS : std::vector<M> {
         return r;
     }
     FPS rev() const { return FPS(this->rbegin(), this->rend()); }
-    void trim() { while (len() && !this->back()) this->pop_back(); }
-    friend FPS operator+(FPS a, const FPS &b) {
-        if(a.len() < b.len()) a.resize(b.len());
-        for (int i = 0; i < b.len(); ++i) a[i] += b[i];
-        return a;
+    // Keep trailing zeroes as precision until trim() is explicitly requested.
+    int deg() const {
+        int d = len()-1;
+        while (d >= 0 && !(*this)[d]) --d;
+        return d;
     }
-    friend FPS operator-(FPS a, const FPS &b) {
-        if(a.len() < b.len()) a.resize(b.len());
-        for (int i = 0; i < b.len(); ++i) a[i] -= b[i];
-        return a;
+    int ord() const {
+        int i = 0;
+        while (i < len() && !(*this)[i]) ++i;
+        return i;
     }
+    void trim() { this->resize(deg()+1); }
+    FPS &operator+=(const FPS &b) {
+        if(len() < b.len()) this->resize(b.len());
+        for (int i = 0; i < b.len(); ++i) (*this)[i] += b[i];
+        return *this;
+    }
+    FPS &operator-=(const FPS &b) {
+        if(len() < b.len()) this->resize(b.len());
+        for (int i = 0; i < b.len(); ++i) (*this)[i] -= b[i];
+        return *this;
+    }
+    FPS &operator*=(FPS b) {
+        *this = NTT<M>::multiply(std::move(*this),std::move(b));
+        return *this;
+    }
+    FPS &operator*=(M c) { for (M &x : *this) x *= c; return *this; }
+    FPS &operator/=(M c) { return *this *= c.inv(); }
+    FPS &operator<<=(int k) {
+        if(k < 0) throw std::invalid_argument("FPS: negative shift");
+        this->insert(this->begin(),k,M(0));
+        return *this;
+    }
+    FPS &operator>>=(int k) {
+        if(k < 0) throw std::invalid_argument("FPS: negative shift");
+        this->erase(this->begin(),this->begin()+std::min(k,len()));
+        return *this;
+    }
+    friend FPS operator+(FPS a, const FPS &b) { a += b; return a; }
+    friend FPS operator-(FPS a, const FPS &b) { a -= b; return a; }
+    friend FPS operator*(FPS a, M c) { a *= c; return a; }
+    friend FPS operator*(M c, FPS a) { a *= c; return a; }
+    friend FPS operator/(FPS a, M c) { a /= c; return a; }
+    friend FPS operator<<(FPS a, int k) { a <<= k; return a; }
+    friend FPS operator>>(FPS a, int k) { a >>= k; return a; }
     friend FPS operator*(FPS a, FPS b) { return NTT<M>::multiply(std::move(a), std::move(b)); }
     FPS mul_pre(const FPS &b, int n) const {
         assert(n >= 0);
@@ -46,7 +80,6 @@ template <class M = mint> struct FPS : std::vector<M> {
         r.resize(n);
         return FPS(std::move(r));
     }
-    friend FPS operator*(FPS a, M c) { for (M &x : a) x *= c; return a; }
     FPS diff() const {
         FPS r(std::max(0, len() - 1)); for (int i = 1; i < len(); ++i) r[i - 1] = (*this)[i] * i;
         return r;
@@ -88,23 +121,23 @@ template <class M = mint> struct FPS : std::vector<M> {
     }
     FPS exp(int n) const {
         assert(!at_or_zero(0));
+        if(!n) return {};
         FPS g{1};
         while (g.len() < n) {
             int m = std::min(n, 2 * g.len());
             g = g.mul_pre(FPS{1} + pre(m) - g.log(m),m);
         }
-        return g.pre(n);
+        return g;
     }
     FPS pow(long long k, int n) const {
         assert(k >= 0);
         if(!k) return FPS{1}.pre(n);
-        int i = 0;
-        while (i < len() && !(*this)[i]) ++i;
+        int i = ord();
         if(i == len() || !n || i > (n - 1) / k) return FPS(n);
         int shift = int(i * k), m = n - shift;
         M c = (*this)[i];
-        FPS u(this->begin() + i, this->end());
-        FPS r = ((u * c.inv()).log(m) * M(k)).exp(m) * c.pow(k); r.insert(r.begin(), shift, M(0));
+        FPS u(this->begin()+i,this->begin()+i+std::min(m,len()-i)); u /= c;
+        FPS r = (u.log(m)*M(k)).exp(m)*c.pow(k); r <<= shift;
         return r;
     }
     std::optional<FPS> sqrt(int n) const {
@@ -115,13 +148,15 @@ template <class M = mint> struct FPS : std::vector<M> {
         if(i & 1) return std::nullopt;
         auto c = (*this)[i].sqrt();
         if(!c) return std::nullopt;
-        FPS u(this->begin() + i, this->end()), g{*c};
+        FPS u(this->begin()+i,this->begin()+std::min(n,len())), g{*c};
+        M half = M(2).inv();
         while (g.len() < n - i) {
             int m = std::min(n - i, g.len() * 2);
-            g = (g + (u.pre(m) * g.inv(m)).pre(m)) * M(2).inv();
+            g += u.mul_pre(g.inv(m),m);
+            g *= half;
         }
-        g.insert(g.begin(), i / 2, M(0));
-        return g.pre(n);
+        g <<= i/2; g.resize(n);
+        return g;
     }
     std::pair<FPS, FPS> divmod(FPS d) const {
         FPS a = *this; a.trim(); d.trim();
@@ -150,6 +185,9 @@ template <class M = mint> struct ProductTree {
     using V = std::vector<M>;
     int n;
     std::vector<F> tree;
+private:
+    mutable V weights;
+public:
     explicit ProductTree(const V &xs) : n(int(xs.size())), tree(2*n) {
         for (int i = 0; i < n; ++i) tree[n+i] = {-xs[i],1};
         for (int i = n-1; i > 0; --i) tree[i] = tree[2*i]*tree[2*i+1];
@@ -175,11 +213,13 @@ template <class M = mint> struct ProductTree {
     F interpolate(const V &y) const {
         if(y.size() != std::size_t(n)) throw std::invalid_argument("interpolate: size mismatch");
         if(!n) return {};
-        F d = eval(tree[1].diff());
-        for (M x : d) if(!x) throw std::invalid_argument("interpolate: duplicate points");
-        auto inv = M::batch_inv(d);
+        if(weights.empty()) {
+            F d = eval(tree[1].diff());
+            for (M x : d) if(!x) throw std::invalid_argument("interpolate: duplicate points");
+            weights = M::batch_inv(d);
+        }
         auto combine = [&](auto &&self, int i) -> F {
-            if(i >= n) return F{y[i-n]*inv[i-n]};
+            if(i >= n) return F{y[i-n]*weights[i-n]};
             return self(self,2*i)*tree[2*i+1]+self(self,2*i+1)*tree[2*i];
         };
         return combine(combine,1).pre(n);

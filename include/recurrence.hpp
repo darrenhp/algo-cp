@@ -2,6 +2,7 @@
 #include "fps.hpp"
 
 namespace comb {
+template <class M> class LinearRecurrence;
 template <class M = mint> struct Recurrence {
     using F = FPS<M>;
     // Shortest relation a[i] = sum c[j-1] a[i-j] consistent with the samples.
@@ -23,24 +24,39 @@ template <class M = mint> struct Recurrence {
         F c(l); for (int j = 0; j < l; ++j) c[j] = -p[j + 1];
         return c;
     }
+private:
+    friend class LinearRecurrence<M>;
+    static F reflect(F a) {
+        for (int i = 1; i < a.len(); i += 2) a[i] = -a[i];
+        return a;
+    }
+    static F parity(F a, int bit) {
+        int n = (a.len()+1-bit)/2;
+        for (int i = 0; i < n; ++i) a[i] = a[2*i+bit];
+        a.resize(n);
+        return a;
+    }
+    static F denominator(const F &c) {
+        F q(c.len()+1); q[0] = 1;
+        for (int i = 0; i < c.len(); ++i) q[i+1] = -c[i];
+        return q;
+    }
+public:
     // Bostan-Mori: [x^n] p/q
     static M coeff(F p, F q, long long n) {
-        assert(n >= 0 && q.at_or_zero(0));
-        auto parity = [](const F &a, int bit) {
-            F r; for (int i = bit; i < a.len(); i += 2) r.push_back(a[i]);
-            return r;
-        };
+        if(n < 0 || !q.at_or_zero(0)) throw std::invalid_argument("coeff: invalid index or denominator");
         for (; n; n >>= 1) {
-            F b = q; for (int i = 1; i < b.len(); i += 2) b[i] = -b[i];
-            p = parity(p * b, n & 1);
-            q = parity(q * b, 0);
+            F b = reflect(q);
+            p = parity(std::move(p)*b,n&1);
+            q = parity(std::move(q)*std::move(b),0);
         }
-        return p.at_or_zero(0) / q[0];
+        return p.at_or_zero(0)/q[0];
     }
-    static M nth(F a, F c, long long n) {
-        assert(a.len() >= c.len());
-        F q{1}; for (M x : c) q.push_back(-x);
-        return coeff((a.pre(c.len()) * q).pre(c.len()), q, n);
+    static M nth(const F &a, const F &c, long long n) {
+        if(n < 0 || a.len() < c.len()) throw std::invalid_argument("nth: invalid index or initial terms");
+        if(n < c.len()) return a[n];
+        F q = denominator(c), p = a.mul_pre(q,c.len());
+        return coeff(std::move(p),std::move(q),n);
     }
     // Kitamasa: x^n modulo x^d - c[0]x^(d-1) - ... - c[d-1].
     static M kitamasa(const F &a, const F &c, long long n) {
@@ -63,16 +79,51 @@ template <class M = mint> struct Recurrence {
     static F polynomial(F initial, const std::vector<F> &p, int n) {
         assert(!p.empty() && initial.len()+1 >= int(p.size()));
         for (int i = initial.len(); i < n; ++i) {
-            auto eval = [i](const F &f) {
-                M r = 0;
-                for (int k = f.len()-1; k >= 0; --k) r = r*i + f[k];
-                return r;
-            };
             M s = 0;
-            for (int j = 1; j < int(p.size()); ++j) s -= initial[i-j]*eval(p[j]);
-            initial.push_back(s/eval(p[0]));
+            for (int j = 1; j < int(p.size()); ++j) s -= initial[i-j]*p[j].eval(i);
+            initial.push_back(s/p[0].eval(i));
         }
         return initial.pre(n);
+    }
+};
+
+// Many queries on the same sequence. Level i stores Q_i(-x), independent
+// of the index bits. The denominator constant remains 1 at every level.
+template <class M = mint> class LinearRecurrence {
+    using R = Recurrence<M>;
+    using F = FPS<M>;
+    F initial, c, numerator;
+    mutable std::vector<F> reflected;
+public:
+    LinearRecurrence(const F &a, F coefficients) : c(std::move(coefficients)) {
+        if(a.len() < order()) throw std::invalid_argument("LinearRecurrence: missing initial terms");
+        initial = a.pre(order());
+        if(!order()) return;
+        F q = R::denominator(c);
+        numerator = initial.mul_pre(q,order());
+        reflected.push_back(R::reflect(std::move(q)));
+    }
+    static LinearRecurrence infer(const F &samples) { return {samples,R::infer(samples)}; }
+    int order() const { return c.len(); }
+    const F &coefficients() const { return c; }
+    M nth(long long n) const {
+        if(n < 0) throw std::invalid_argument("nth: negative index");
+        if(!order()) return 0;
+        if(n < order()) return initial[n];
+        F p = numerator;
+        for (int i = 0; n; n >>= 1, ++i) {
+            if(i == int(reflected.size())) {
+                const F &b = reflected.back();
+                F q = R::parity(b*R::reflect(b),0);
+                reflected.push_back(R::reflect(std::move(q)));
+            }
+            p = R::parity(std::move(p)*reflected[i],n&1);
+        }
+        return p[0];
+    }
+    M kitamasa(long long n) const {
+        if(n < 0) throw std::invalid_argument("kitamasa: negative index");
+        return order() ? R::kitamasa(initial,c,n) : M(0);
     }
 };
 } // namespace comb

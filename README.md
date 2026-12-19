@@ -13,7 +13,7 @@
 - [集合反演实验](https://darrenhp.github.io/cp_comb/#set-lab) 改变成员、目标和并交规则，对照逐位变换与暴力枚举。
 - [组合数变形](https://darrenhp.github.io/cp_comb/#transforms) 按求和式特征查询 34 条公式，包含广义二项式、上下标变换、差分、反演、单位根筛与模数条件。
 - [题单](https://darrenhp.github.io/cp_comb/#practice) 提供 71 道题，支持按平台和专题筛选。28 道题共 641 组已用 [Library Checker 官方数据本地验证](verify/)。
-- 算法库有 11 个专题、164 篇讲解和 32 个可独立使用的 C++17 头文件。
+- 算法库有 11 个专题、167 篇讲解和 32 个可独立使用的 C++17 头文件。
 
 ## 使用模板
 
@@ -50,7 +50,7 @@ int main() {
 | 头文件 | 入口与用途 |
 | --- | --- |
 | [modint](include/modint.hpp) | ModInt&lt;P&gt;、mint，四则运算、负指数、try_inv、模平方根、原根、阶乘缓存、排列组合、Lucas、批量求逆和连续组合数 |
-| [runtime_mod](include/runtime_mod.hpp) | RuntimeMod，按 Id 隔离的运行时模数，换模前清空旧值 |
+| [runtime_mod](include/runtime_mod.hpp) | RuntimeMod，按 Id 隔离的运行时模数、批量求逆，换模前清空旧值 |
 | [rook](include/rook.hpp) | RookBoard，禁格车多项式和命中数分布，支持合数模 |
 | [structures](include/structures.hpp) | Structures，车多项式、记录值、相邻捆绑、禁串簇、无标号树、括号与树的双射 |
 | [coefficients](include/coefficients.hpp) | Coefficients，SEQ、SET、CYC、上升段、Riordan 阵、对角线、MacMahon 与交叉依赖的二元反演 |
@@ -59,9 +59,9 @@ int main() {
 | [sequences](include/sequences.hpp) | Sequences，两类斯特林数、Bell 数、整数拆分、上下三角二项式变换 |
 | [sets](include/sets.hpp) | Sets、SetFPS，子集与超集反演、位运算卷积、不交子集卷积、集合幂级数求逆、指数、对数、复合与幂投影 |
 | [ntt](include/ntt.hpp) | NTT，原地变换、卷积与三模重构 |
-| [fps](include/fps.hpp) | FPS、Poly、ProductTree，单点与多点求值、插值、微积分、逆、对数、指数、幂、开方、除法和平移 |
+| [fps](include/fps.hpp) | FPS、Poly、ProductTree，原地运算、单点与多点求值、固定点集插值、微积分、逆、对数、指数、幂、开方、除法和平移 |
 | [lagrange](include/lagrange.hpp) | Lagrange，隐式树方程系数提取 |
-| [recurrence](include/recurrence.hpp) | Recurrence，Berlekamp–Massey、Bostan–Mori |
+| [recurrence](include/recurrence.hpp) | Recurrence、LinearRecurrence，BM 推断、Kitamasa、Bostan–Mori 多次查询 |
 | [interpolation](include/interpolation.hpp) | Interpolation，连续整数点插值和幂和 |
 | [trees](include/trees.hpp) | Trees，Prüfer、Cayley、有向与无向加权矩阵树、LGV 用行列式、一次矩阵行列式与度数分布 |
 | [burnside](include/burnside.hpp) | Burnside，项链、手链与多色库存 |
@@ -83,6 +83,11 @@ int main() {
 | [series](include/series.hpp) | Series，隐函数、微分方程、伯努利数、图类 EGF |
 
 默认 mint 为 ModInt&lt;998244353&gt;。阶乘表要求下标小于素数模数，Lucas 适合小素数，超大 n 和小 k 用 C_large。多项式按升幂存储，精度 n 截断到 xⁿ 之前。
+
+- 同一行只取一段时用 [binomial_range](https://darrenhp.github.io/cp_comb/#binomial-range)。下标为闭区间，要求 0≤l≤r＜p。它和 C_large 都会复用已有阶乘表，均不会触发扩容。
+- [FPS 的移位](https://darrenhp.github.io/cp_comb/#fps-order)支持乘 x 的幂和丢弃低次项。shift(c) 计算 f(x+c)。
+- 同一递推求多个远项时可用 [LinearRecurrence](https://darrenhp.github.io/cp_comb/#rec-many)。只查一次时 Recurrence::nth 更省空间。
+
 直接调用 NTT::transform 要求素数模数，长度是整除 P−1 的二次幂，默认模数支持到 2²³。NTT::multiply 和 FPS 乘法在原模数不支持对应长度时会自动使用三模重构（补零长度至多 2²⁴）。FPS 中间乘积也要核对长度，除法仍要求分母可逆。
 
 ### 接口选择与兼容性
