@@ -1,6 +1,6 @@
 # CP Graph · cp_graph
 
-面向 Codeforces 2100 → 3000 训练的 GNU C++20 图论模板库。当前有 80 个可独立粘贴的头文件，覆盖 8 个专题。
+面向 Codeforces 2100 → 3000 训练的 GNU C++20 图论模板库。当前有 81 个可独立粘贴的头文件，覆盖 8 个专题。
 
 - **[在线网站](https://darrenhp.github.io/cp_graph/)**　[训练路线](https://darrenhp.github.io/cp_graph/#road) · [下载最新版](https://github.com/darrenhp/cp_graph/releases/latest)
 - **[离线网站](docs/index.html)**　直接在浏览器打开本地文件即可。支持搜索、CF 参考分段、复制、下载、收藏和训练打卡。收藏与进度只存在当前浏览器，移动文件后可能需要重新记录。
@@ -144,7 +144,7 @@ int main() {
 | 最小费用流 | `CostFlow::flow(s,t,k)` | 返回本次新增流量与费用。支持 `clear_flow()`，重跑前需保证网络无负环 |
 | 上下界最大流 | `BoundedFlow::flow(s,t)` | 每次按原约束完整重算。返回 −1 表示无非负可行流，成功后读取 `get_edge(i).flow` |
 | 带供需的费用流 | `BFlow::work()` | 每次按原供需完整重算。成功后 `f[i]` 为第 i 条输入弧的真实流量，失败会清空旧方案 |
-| 匹配方案 | `work()` 后 `pairs()` | 一般图和统一编号二分图按小编号在前输出。BipartiteFlow 的点对保持左右独立编号，点覆盖则对右侧编号加左侧大小 |
+| 匹配方案 | `work()` 后 `pairs()` | 一般图和统一编号二分图按小编号在前输出。BipartiteFlow 的点对保持左右独立编号，`cover()` 保持独立编号，`min_vertex_cover()` 对右侧编号加左侧大小 |
 
 三种普通最大流实现可以直接使用下面的调用流程。令 `limit` 为 2，先预留一次小流量，再求剩余流量，最后从原始容量重新计算。
 
@@ -163,6 +163,50 @@ int main() {
     assert(total == first + more);
 }
 ```
+
+### 匹配与图分解 · v0.8
+
+左右两侧各从 0 编号时用 `BipartiteFlow`。仅求大小用 `matching_size()`，输出匹配用 `work()`。两者都能在加边或删边后沿用剩余匹配。以下图中左点 0 和 1 都只能去右点 0。
+
+```cpp
+#include <cp/matching/bipartite_cover.hpp>
+
+int main() {
+    cp::BipartiteFlow g(3, 2);
+    g.add(0, 0);
+    g.add(1, 0);
+    g.add(2, 1);
+    auto [l, r] = g.cover();
+    auto [x, y] = g.hall_witness();
+    assert(l.size() + r.size() == 2);
+    assert(x.size() == 2 && y.size() == 1);
+}
+```
+
+`hall_witness()` 返回左点集 X 和它的完整邻居集 N(X)，大小差恰好是左侧未匹配点数。满左匹配时两个集合都为空。输入只给统一点号时用 `BipartiteMatching`，先检查 `work() != -1` 再取覆盖或独立集。两个入口与 `DAGPathCover` 共用非递归增广实现。旧代码若直接访问内部的 used、vv、alive 或 time_stamp，需要改用公开接口。
+
+对静态图做一次 DFS 后，可以把结果用于多个查询。包含 `cp/structure/extended_block_cut_trees.hpp` 和 `cp/structure/failure_connectivity.hpp` 后即可运行下例。
+
+```cpp
+#include <cp/structure/extended_block_cut_trees.hpp>
+#include <cp/structure/failure_connectivity.hpp>
+
+int main() {
+    cp::Lowlink g(3);
+    int e = g.add(0, 1);
+    g.add(0, 1);
+    g.add(1, 2);
+    auto bridges = g.bridge_forest();
+    cp::BlockCutTree b(g);
+    cp::FailureConnectivity f(std::move(g));
+    assert(bridges.size() == 1 && b.is_articulation_point(1));
+    assert(f.without_edge(0, 2, e) && !f.without_vertex(0, 2, 1));
+}
+```
+
+构造时传入已完成的 Lowlink 会复用编号。传左值会复制整图，最后一次使用可传 `std::move(g)`。两种结构也支持 `Graph::undirected<T>()` 后调用 `work()`。圆方树忽略自环，孤立点配一个方点。方点顺序可能随版本变化，请用 `block_of[id]` 查全局编号。每次失效询问都基于原图，删除操作不累积。
+
+[方案测试](tests/certificates.cpp) 穷举小规模二分图与 1024 张固定拓扑序的五点 DAG，检查最优值和具体方案。随机多重图逐个删点或删边后用 BFS 验证全部点对，另测 20 万点链上的圆方树和左右各 20 万点的长增广路。
 
 ### 从 v0.5 迁移
 
@@ -216,19 +260,19 @@ int main() {
 
 ## 接口和题解验收
 
-构建时对 67 个带重置语句的示例运行两轮，保留原对象并在中间执行网站显示的重置语句。[重复求解与方案验证](tests/reuse.cpp) 覆盖动态增删二分图边、加边后重求带权匹配、逐边枚举上下界与费用、删边删点判桥和割点。还以 20 万点长链验证 Lowlink、容量缩放最大流、带权树直径和 RMQ LCA。
+构建时对 69 个带重置语句的示例运行两轮，保留原对象并在中间执行网站显示的重置语句。[重复求解与方案验证](tests/reuse.cpp) 覆盖动态增删二分图边、加边后重求带权匹配、逐边枚举上下界与费用、删边删点判桥和割点。还以 20 万点长链验证 Lowlink、容量缩放最大流、带权树直径和 RMQ LCA。
 
 [接口测试](tests/interface.cpp) 用 C++20 concepts 检查调用签名，运行时覆盖多测重置、0/1 起点输入、同一张图转多种树结构、换根和边权模式。另有 1000 组随机有向图，用传递闭包核对强连通分量与环，用枚举割核对 Dinic 限流、续流和最小割。
 
 | 操作 | 统一调用 |
 | --- | --- |
-| 多测重置 | 本轮验收的十一份模板均支持构造时给点数和后续 `reset(n)` |
+| 多测重置 | 本轮验收的十二份模板均支持构造时给点数和后续 `reset(n)` |
 | 读树 | `read_tree()` 读 n−1 条从 1 编号的无权边。输入从 0 编号时用 `read_tree(cin, 0)` |
 | 一树多用 | 无向树建在 `cp::Graph g` 上，分别包含目标头文件后用 `g.tree<cp::HLD>(root)` 或 `g.tree<cp::TreeDist>()`。HLD 距离按边数，TreeDist 保留边长 |
 | 点值与路径和 | `TreeSum`、`LazyHLD<RangeAddSum>` 和 `LinkCut` 共用 `set`、`get`、`add_value`、`apply_path`、`prod_path`、`dist`、`jump` |
 | 有向边 | `SCC::arc(u,v)`、`Dinic<>::arc(u,v,cap)`、`CostFlow<>::arc(u,v,cap,cost)` |
 
-[十一份完整题解](tests/solutions/) 覆盖 Graph、HLD、换根、点分治与点分树、SCC、最大流、费用流、LCT、最短路还原和最短路必经点。详情页切至“实战题解”即可复制含模板的完整程序。验收会原样展开第一行 include，脱离仓库头文件编译，逐份运行 32 组固定种子的小图对拍及 20 万点长链和星形测试。最大流的宽图改用源汇间 n−2 条两边路径。动态结构的大图只做少量操作，测得的峰值不代表所有更新序列的内存上界。
+[十二份完整题解](tests/solutions/) 覆盖 Graph、HLD、换根、点分治与点分树、SCC、最大流、费用流、LCT、最短路还原、最短路必经点和删点连通性。详情页切至“实战题解”即可复制含模板的完整程序。验收会原样展开第一行 include，脱离仓库头文件编译，逐份运行 32 组固定种子的小图对拍及 20 万点长链和星形测试。最大流的宽图改用源汇间 n−2 条两边路径。动态结构的大图只做少量操作，测得的峰值不代表所有更新序列的内存上界。
 
 `python3 tools/quality.py` 在 macOS 或 Linux 上复验，依赖系统 /usr/bin/time，Linux 需要 GNU time。加 `--record` 才会更新本地实测数据，再运行 `python3 tools/build.py` 发布到离线页。源码、题解或验收脚本改变后，构建会隐藏过期记录。数据包含启动与输入输出，未向 OJ 提交。
 
@@ -245,7 +289,7 @@ int main() {
 ```sh
 python3 tools/build.py                      # 生成 docs/index.html
 CXX=g++-16 python3 tools/build.py --test     # 合并全部示例，并执行随机对拍
-CXX=g++-16 python3 tools/build.py --standalone  # 另逐个构建并运行 80 份示例
+CXX=g++-16 python3 tools/build.py --standalone  # 另逐个构建并运行 81 份示例
 ```
 
 修改 `include/cp/` 后运行 `python3 tools/shared.py --sync` 生成单文件，再运行 `python3 tools/build.py` 重建网站。构建和 CI 均检查生成结果。

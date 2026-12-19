@@ -9,5 +9,6 @@
   "mincostflow_nonegativeloop": ["Parcel Delivery", "https://cses.fi/problemset/task/2121", "限制增广总量为 k，实际流量不足时输出 −1。"],
   "link_cut": ["Vertex Add Path Sum", "https://judge.yosupo.jp/problem/dynamic_tree_vertex_add_path_sum", "题目从 0 编号。换边先 cut 后 link，单点累加用 add_value。"],
   "shortest_path": ["Shortest Path", "https://judge.yosupo.jp/problem/shortest_path", "从 0 编号，先判 reachable(t)，再将 path(t) 中相邻顶点按行输出。"],
-  "shortest_dag": ["Visiting Cities", "https://cses.fi/problemset/task/1203", "正权图只需一次 Dijkstra。按原顶点编号扫描 mandatory，直接得到升序答案。"]
+  "shortest_dag": ["Visiting Cities", "https://cses.fi/problemset/task/1203", "正权图只需一次 Dijkstra。按原顶点编号扫描 mandatory，直接得到升序答案。"],
+  "failure_connectivity": ["Forbidden Cities", "https://cses.fi/problemset/task/1705/", "对无向图预处理一次，每条询问独立排除一个城市。被排除的城市恰好是起点或终点时同样返回 NO。"]
 }

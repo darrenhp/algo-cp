@@ -71,7 +71,10 @@ def check(exe, key, case, measure=False):
         cmd, input=data, text=True, capture_output=True, timeout=25, check=True
     )
     ms = round((time.perf_counter() - start) * 1000)
-    got = list(map(int, p.stdout.split()))
+    if key == "failure_connectivity":
+        got = [{"YES": 1, "NO": 0}[x] for x in p.stdout.split()]
+    else:
+        got = list(map(int, p.stdout.split()))
     if key == "shortest_path" and expected != [-1]:
         # Any simple optimal route is valid. Check the entire witness.
         header, *arcs = data.splitlines()

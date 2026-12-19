@@ -1,7 +1,70 @@
-#include <cassert>
 #ifndef CPG_EI_GRAPH_FLOW_BIPARTITE_FLOW_HPP
 #define CPG_EI_GRAPH_FLOW_BIPARTITE_FLOW_HPP
 // Adapted from ei1333/library/graph/flow/bipartite-flow.hpp (Unlicense)
+#ifndef CPG_HOPCROFT_KARP
+#define CPG_HOPCROFT_KARP
+#include <algorithm>
+#include <utility>
+#include <vector>
+
+namespace cp::detail {
+// left and right can alias when the partitions use disjoint vertex numbers.
+// Keep a valid initial matching. On exit d marks alternating reachability.
+inline int hopcroft_karp(const std::vector<std::vector<int>> &g, std::vector<int> &left,
+                         std::vector<int> &right, std::vector<int> &d,
+                         const std::vector<int> &color = {}) {
+    int n = g.size(), size = 0;
+    std::vector<int> roots, q, next(n), path;
+    for (int u = 0; u < n; u++) if (color.empty() || !color[u]) {
+        roots.push_back(u);
+        size += left[u] >= 0;
+    }
+    for (;;) {
+        q.clear();
+        d.assign(n, -1);
+        for (int u : roots) if (left[u] < 0) q.push_back(u), d[u] = 0;
+        int last = n;
+        for (int i = 0; i < (int)q.size() && d[q[i]] <= last; i++) {
+            int u = q[i];
+            for (int v : g[u]) {
+                int w = right[v];
+                if (w < 0)
+                    last = d[u];
+                else if (d[w] < 0)
+                    d[w] = d[u] + 1, q.push_back(w);
+            }
+        }
+        if (last == n) return size;
+        std::fill(next.begin(), next.end(), 0);
+        for (int s : roots) if (left[s] < 0) {
+            path = {s};
+            while (!path.empty()) {
+                int u = path.back();
+                if (next[u] == (int)g[u].size()) {
+                    d[u] = -1;
+                    path.pop_back();
+                    continue;
+                }
+                int v = g[u][next[u]++], w = right[v];
+                if (w >= 0) {
+                    if (d[u] < last && d[w] == d[u] + 1) path.push_back(w);
+                    continue;
+                }
+                if (d[u] != last) continue;
+                // The previous match of each left vertex leads back to its parent.
+                for (auto it = path.rbegin(); it != path.rend(); ++it) {
+                    right[v] = *it;
+                    std::swap(left[*it], v);
+                    d[*it] = -1;
+                }
+                ++size;
+                break;
+            }
+        }
+    }
+}
+} // namespace cp::detail
+#endif
 #include <algorithm>
 #include <cassert>
 #include <cstddef>
@@ -10,20 +73,16 @@
 #include <utility>
 #include <vector>
 namespace cp {
-/**
- * @brief Bipartite Flow(二部グラフのフロー)
- *
- */
 struct BipartiteFlow {
-    std::size_t n, m, time_stamp;
+    std::size_t n, m;
     std::vector<std::vector<int>> g, rg;
-    std::vector<int> match_l, match_r, dist, used, alive;
+    std::vector<int> match_l, match_r, dist;
     bool matched;
+    int cardinality = 0;
 
   public:
     explicit BipartiteFlow(std::size_t n, std::size_t m)
-        : n(n), m(m), time_stamp(0), g(n), rg(m), match_l(n, -1), match_r(m, -1), used(n),
-          alive(n, 1), matched(false) {}
+        : n(n), m(m), g(n), rg(m), match_l(n, -1), match_r(m, -1), matched(false) {}
 
     void add(int u, int v) { add_edge(u, v); }
     void add_edge(int u, int v) {
@@ -34,17 +93,13 @@ struct BipartiteFlow {
 
     void reset(int left, int right) { *this = BipartiteFlow(left, right); }
     auto work() { return max_matching(); }
-    std::vector<std::pair<int, int>> max_matching() {
+    int matching_size() {
+        if (!matched) cardinality = detail::hopcroft_karp(g, match_l, match_r, dist);
         matched = true;
-        for (;;) {
-            build_augment_path();
-            ++time_stamp;
-            int flow = 0;
-            for (int i = 0; i < (int)n; i++) {
-                if (match_l[i] == -1) flow += find_min_dist_augment_path(i);
-            }
-            if (flow == 0) break;
-        }
+        return cardinality;
+    }
+    std::vector<std::pair<int, int>> max_matching() {
+        matching_size();
         return pairs();
     }
     // Endpoints retain the two independent input index spaces.
@@ -69,7 +124,7 @@ struct BipartiteFlow {
 
     /* http://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=0334 */
     std::vector<std::pair<int, int>> lex_max_matching() {
-        int matching_size = (int)max_matching().size();
+        int matching_size = this->matching_size();
         int dummy_size = (int)n - matching_size;
         BipartiteFlow aux(n, m + dummy_size);
         for (int i = 0; i < (int)n; i++) {
@@ -84,15 +139,28 @@ struct BipartiteFlow {
         return ret;
     }
 
+    using Sides = std::pair<std::vector<int>, std::vector<int>>;
+    // If not left-perfect, X and N(X) certify Hall deficiency. Otherwise both are empty.
+    Sides hall_witness() {
+        matching_size();
+        Sides ans;
+        for (int i = 0; i < (int)n; i++) if (dist[i] >= 0) ans.first.push_back(i);
+        for (int j = 0; j < (int)m; j++)
+            if (match_r[j] >= 0 && dist[match_r[j]] >= 0) ans.second.push_back(j);
+        return ans;
+    }
+    Sides cover() {
+        matching_size();
+        Sides ans;
+        for (int i = 0; i < (int)n; i++) if (dist[i] < 0) ans.first.push_back(i);
+        for (int j = 0; j < (int)m; j++)
+            if (match_r[j] >= 0 && dist[match_r[j]] >= 0) ans.second.push_back(j);
+        return ans;
+    }
     std::vector<int> min_vertex_cover() {
-        auto visited = find_residual_path();
-        std::vector<int> ret;
-        for (int i = 0; i < (int)(n + m); i++) {
-            if (visited[i] ^ (i < (int)n)) {
-                ret.emplace_back(i);
-            }
-        }
-        return ret;
+        auto [a, b] = cover();
+        for (int v : b) a.push_back(n + v);
+        return a;
     }
 
     /* https://atcoder.jp/contests/utpc2013/tasks/utpc2013_11 */
@@ -149,14 +217,10 @@ struct BipartiteFlow {
     }
 
     std::vector<int> max_independent_set() {
-        auto visited = find_residual_path();
-        std::vector<int> ret;
-        for (int i = 0; i < (int)(n + m); i++) {
-            if (visited[i] ^ (i >= (int)n)) {
-                ret.emplace_back(i);
-            }
-        }
-        return ret;
+        auto [a, b] = hall_witness();
+        for (int v = 0; v < (int)m; v++)
+            if (match_r[v] < 0 || dist[match_r[v]] < 0) a.push_back(n + v);
+        return a;
     }
 
     std::vector<std::pair<int, int>> min_edge_cover() {
@@ -174,7 +238,7 @@ struct BipartiteFlow {
 
     // left: [0,n), right: [n,n+m), S: n+m, T: n+m+1
     std::vector<std::vector<int>> build_risidual_graph() {
-        if (!matched) max_matching();
+        matching_size();
         const std::size_t S = n + m;
         const std::size_t T = n + m + 1;
         std::vector<std::vector<int>> ris(n + m + 2);
@@ -206,83 +270,31 @@ struct BipartiteFlow {
         auto es = max_matching();
         assert(es.size() == n);
         for (auto &vs : g) std::sort(std::begin(vs), std::end(vs));
-        es.clear();
+        std::vector<int> seen(n, -1), next(n), path;
         for (int i = 0; i < (int)n; i++) {
             match_r[match_l[i]] = -1;
             match_l[i] = -1;
-            ++time_stamp;
-            find_augment_path(i);
-            alive[i] = 0;
-            es.emplace_back(i, match_l[i]);
-        }
-        return es;
-    }
-
-    std::vector<int> find_residual_path() {
-        auto res = build_risidual_graph();
-        std::queue<int> que;
-        std::vector<int> visited(n + m + 2);
-        que.emplace(n + m);
-        visited[n + m] = true;
-        while (!que.empty()) {
-            int idx = que.front();
-            que.pop();
-            for (auto &to : res[idx]) {
-                if (visited[to]) continue;
-                visited[to] = true;
-                que.emplace(to);
-            }
-        }
-        return visited;
-    }
-
-    void build_augment_path() {
-        std::queue<int> que;
-        dist.assign(g.size(), -1);
-        for (int i = 0; i < (int)n; i++) {
-            if (match_l[i] == -1) {
-                que.emplace(i);
-                dist[i] = 0;
-            }
-        }
-        while (!que.empty()) {
-            int a = que.front();
-            que.pop();
-            for (auto &b : g[a]) {
-                int c = match_r[b];
-                if (c >= 0 && dist[c] == -1) {
-                    dist[c] = dist[a] + 1;
-                    que.emplace(c);
+            path = {i};
+            seen[i] = i;
+            next[i] = 0;
+            while (!path.empty()) {
+                int u = path.back();
+                if (next[u] == (int)g[u].size()) {
+                    path.pop_back();
+                    continue;
                 }
+                int v = g[u][next[u]++], w = match_r[v];
+                if (w < 0) {
+                    for (auto it = path.rbegin(); it != path.rend(); ++it) {
+                        match_r[v] = *it;
+                        std::swap(match_l[*it], v);
+                    }
+                    break;
+                }
+                if (w > i && seen[w] != i) seen[w] = i, next[w] = 0, path.push_back(w);
             }
         }
-    }
-
-    bool find_min_dist_augment_path(int a) {
-        used[a] = time_stamp;
-        for (auto &b : g[a]) {
-            int c = match_r[b];
-            if (c < 0 || (used[c] != (int)time_stamp && dist[c] == dist[a] + 1 &&
-                          find_min_dist_augment_path(c))) {
-                match_r[b] = a;
-                match_l[a] = b;
-                return true;
-            }
-        }
-        return false;
-    }
-
-    bool find_augment_path(int a) {
-        used[a] = time_stamp;
-        for (auto &b : g[a]) {
-            int c = match_r[b];
-            if (c < 0 || (alive[c] == 1 && used[c] != (int)time_stamp && find_augment_path(c))) {
-                match_r[b] = a;
-                match_l[a] = b;
-                return true;
-            }
-        }
-        return false;
+        return pairs();
     }
 };
 } // namespace cp

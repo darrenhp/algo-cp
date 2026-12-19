@@ -1,6 +1,7 @@
 #ifndef CPG_GRAPH_BIPARTITE_MATCHING_HPP
 #define CPG_GRAPH_BIPARTITE_MATCHING_HPP
 // hitonanode/cplib-cpp/graph/bipartite_matching.hpp
+#include "../detail/hopcroft_karp.hpp"
 #include <cassert>
 #include <iostream>
 #include <utility>
@@ -15,47 +16,15 @@ struct BipartiteMatching {
     std::vector<std::vector<int>> to; // Adjacency list
     std::vector<int> dist;            // dist[i] = (Distance from i'th node)
     std::vector<int> match;           // match[i] = (Partner of i'th node) or -1 (No partner)
-    std::vector<int> used, vv,
-        color; // color of each node(checking bipartition): 0/1/-1(not determined)
-
+    std::vector<int> color;
     BipartiteMatching() = default;
-    BipartiteMatching(int V_) : V(V_), to(V_), match(V_, -1), used(V_), color(V_, -1) {}
+    BipartiteMatching(int V_) : V(V_), to(V_), match(V_, -1), color(V_, -1) {}
 
     void add(int u, int v) { add_edge(u, v); }
     void add_edge(int u, int v) {
         assert(u >= 0 and u < V and v >= 0 and v < V);
         to[u].push_back(v);
         to[v].push_back(u);
-    }
-
-    void _bfs() {
-        dist.assign(V, -1);
-        std::vector<int> q;
-        int lq = 0;
-        for (int i = 0; i < V; i++) {
-            if (!color[i] and !used[i]) q.push_back(i), dist[i] = 0;
-        }
-
-        while (lq < int(q.size())) {
-            int now = q[lq++];
-            for (auto nxt : to[now]) {
-                int c = match[nxt];
-                if (c >= 0 and dist[c] == -1) q.push_back(c), dist[c] = dist[now] + 1;
-            }
-        }
-    }
-
-    bool _dfs(int now) {
-        vv[now] = true;
-        for (auto nxt : to[now]) {
-            int c = match[nxt];
-            if (c < 0 or (!vv[c] and dist[c] == dist[now] + 1 and _dfs(c))) {
-                match[nxt] = now, match[now] = nxt;
-                used[now] = true;
-                return true;
-            }
-        }
-        return false;
     }
 
     bool _color_bfs(int root) {
@@ -85,23 +54,27 @@ struct BipartiteMatching {
     int solve() {
         // New edges can join components with incompatible former colorings.
         match.assign(V, -1);
-        used.assign(V, 0);
+        dist.clear();
         color.assign(V, -1);
         for (int i = 0; i < V; i++) {
             if (color[i] == -1 and !_color_bfs(i)) return -1;
         }
-        int ret = 0;
-        while (true) {
-            _bfs();
-            vv.assign(V, false);
-            int flow = 0;
-            for (int i = 0; i < V; i++) {
-                if (!color[i] and !used[i] and _dfs(i)) flow++;
-            }
-            if (!flow) break;
-            ret += flow;
-        }
-        return ret;
+        return cp::detail::hopcroft_karp(to, match, match, dist, color);
+    }
+    // After a successful work(), take unreachable left and reachable right vertices.
+    std::vector<int> min_vertex_cover() const {
+        assert((int)dist.size() == V);
+        std::vector<int> ans;
+        for (int u = 0; u < V; u++)
+            if (!color[u] ? dist[u] < 0 : match[u] >= 0 && dist[match[u]] >= 0) ans.push_back(u);
+        return ans;
+    }
+    std::vector<int> max_independent_set() const {
+        std::vector<bool> covered(V);
+        for (int u : min_vertex_cover()) covered[u] = true;
+        std::vector<int> ans;
+        for (int u = 0; u < V; u++) if (!covered[u]) ans.push_back(u);
+        return ans;
     }
 
     template <class OStream> friend OStream &operator<<(OStream &os, const BipartiteMatching &bm) {

@@ -1,83 +1,47 @@
 #ifndef CPG_GRAPH_EXTENDED_BLOCK_CUT_TREES_HPP
 #define CPG_GRAPH_EXTENDED_BLOCK_CUT_TREES_HPP
 // hitonanode/cplib-cpp/graph/extended_block_cut_trees.hpp
+#include "lowlink.hpp"
 #include <cassert>
 #include <utility>
 #include <vector>
 
 // Construct block cut tree (or forest) from a given graph
 // Complexity: O(N + M), N = |vertices|, M = |edges|
-// based on this idea: https://x.com/noshi91/status/1529858538650374144
-// based on this implementation:
-// https://ssrs-cp.github.io/cp_library/graph/extended_block_cut_tree.hpp.html
 struct extended_block_cut_trees {
-    int N;                            // number of vertices
-    int B;                            // number of blocks
-    std::vector<std::vector<int>> to; // (0, ..., N - 1): vertices, (N, ..., N + B - 1): blocks
-
-    extended_block_cut_trees(int N, const std::vector<std::pair<int, int>> &edges)
-        : N(N), B(0), to(N) {
-        std::vector<std::vector<int>> adj(N);
-        for (auto [u, v] : edges) {
-            if (u != v) adj.at(u).push_back(v), adj.at(v).push_back(u);
-        }
-
-        std::vector<int> dfs_next(N, -1), dist(N, -1), back_cnt(N);
-
-        auto rec1 = [&](auto &&self, int now) -> void {
-            for (int nxt : adj[now]) {
-                if (dist[nxt] == -1) {
-                    dist[nxt] = dist[now] + 1;
-                    dfs_next[now] = nxt;
-                    self(self, nxt);
-                    back_cnt[now] += back_cnt[nxt];
-                } else if (dist[nxt] < dist[now] - 1) {
-                    ++back_cnt[now];
-                    --back_cnt[dfs_next[nxt]];
-                }
+    int N, B = 0;
+    // [0,N) original vertices, [N,N+B) blocks. Self-loops have block -1.
+    std::vector<std::vector<int>> to;
+    std::vector<int> block_of;
+    cp::Lowlink graph;
+    explicit extended_block_cut_trees(int n) : N(n), graph(n) {}
+    extended_block_cut_trees(int n, const std::vector<std::pair<int, int>> &edges)
+        : extended_block_cut_trees(n) {
+        for (auto [u, v] : edges) add(u, v);
+        work();
+    }
+    explicit extended_block_cut_trees(cp::Lowlink g) : N(g.V), graph(std::move(g)) { work(); }
+    void reset(int n) { *this = extended_block_cut_trees(n); }
+    int add(int u, int v) { return graph.add(u, v); }
+    void work() {
+        graph.work();
+        to.clear();
+        to.resize(N);
+        B = 0;
+        block_of.assign(graph.E, -1);
+        std::vector<int> index(graph.tvcc_num, -1);
+        for (int u = 0; u < N; u++) {
+            for (auto [v, id] : graph.to[u]) if (u != v) {
+                int &b = index[graph.tvcc_id[id]];
+                if (b < 0) b = B++, to.emplace_back();
+                block_of[id] = N + b;
+                auto &vs = to[N + b];
+                if (vs.empty() || vs.back() != u) add_edge(u, b);
             }
-        };
-
-        for (int i = 0; i < N; ++i) {
-            if (dist[i] == -1) dist[i] = 0, rec1(rec1, i);
-        }
-
-        std::vector<bool> used(N);
-
-        auto rec2 = [&](auto &&self, int now, int current_b) -> void {
-            used[now] = true;
-            bool ok = false;
-
-            for (int nxt : adj[now]) {
-                if (dist[nxt] == dist[now] + 1 and !used[nxt]) {
-                    if (back_cnt[nxt] > 0) {
-                        if (!ok) {
-                            ok = true;
-                            add_edge(now, current_b);
-                        }
-                        self(self, nxt, current_b);
-                    } else {
-                        to.push_back({});
-                        ++B;
-                        add_edge(now, B - 1);
-                        self(self, nxt, B - 1);
-                    }
-                }
-            }
-
-            if (!ok and dist[now] > 0) {
-                add_edge(now, current_b);
-            }
-        };
-
-        for (int i = 0; i < N; ++i) {
-            if (dist[i] == 0) {
-                rec2(rec2, i, B - 1);
-            }
-            if (adj[i].empty()) {
-                to.push_back({});
-                ++B;
-                add_edge(i, B - 1);
+            // Preserve singleton components, including vertices incident only to loops.
+            if (to[u].empty()) {
+                to.emplace_back();
+                add_edge(u, B++);
             }
         }
     }

@@ -27,6 +27,39 @@ def small(key, seed):
     vertices = range(n)
     edges = [(r.randrange(v), v) for v in range(1, n)]
     tree = lines((u + 1, v + 1) for u, v in edges)
+    if key == "failure_connectivity":
+        es = edges + [
+            e
+            for e in itertools.combinations(vertices, 2)
+            if e not in edges and r.randrange(4) == 0
+        ]
+        queries = list(itertools.product(vertices, repeat=3))
+        answers = []
+        for x in vertices:
+            adj = [[] for _ in vertices]
+            for u, v in es:
+                if x not in (u, v):
+                    adj[u].append(v)
+                    adj[v].append(u)
+            labels = [-1] * n
+            for u in vertices:
+                if labels[u] >= 0:
+                    continue
+                labels[u] = u
+                q = [u]
+                for a in q:
+                    for b in adj[a]:
+                        if labels[b] < 0:
+                            labels[b] = u
+                            q.append(b)
+            answers.append(labels)
+        data = f"{n} {len(es)} {len(queries)}\n" + lines(
+            tuple(i + 1 for i in row) for row in es + queries
+        )
+        return data, [
+            int(x not in (u, v) and answers[x][u] == answers[x][v])
+            for u, v, x in queries
+        ]
     if key in ("shortest_path", "shortest_dag"):
         source, target = 0, n - 1
         pairs = list(itertools.permutations(vertices, 2))
@@ -156,6 +189,11 @@ def large(key, star, n):
     def edges():
         return ((1 if star else i, i + 1) for i in range(1, n))
 
+    if key == "failure_connectivity":
+        queries = ((2, n, x) for x in range(1, n + 1))
+        return f"{n} {n - 1} {n}\n" + lines(edges()) + lines(queries), [
+            int(x not in (1, 2, n) if star else x == 1) for x in range(1, n + 1)
+        ]
     d = 1 if star else n - 1
     if key == "shortest_path":
         return f"{n} {n - 1} 0 {n - 1}\n" + lines(

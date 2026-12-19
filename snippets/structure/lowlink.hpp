@@ -33,7 +33,10 @@ struct lowlink {
         : V(V), E(0), k(0), to(V), is_articulation(V, 0), order(V, -1), lowlink_(V, -1),
           tecc_num(0), tvcc_num(0) {}
 
-    void add(int u, int v) { add_edge(u, v); }
+    int add(int u, int v) {
+        add_edge(u, v);
+        return E - 1;
+    }
     void add_edge(int v1, int v2) {
         assert(v1 >= 0 and v1 < V);
         assert(v2 >= 0 and v2 < V);
@@ -112,8 +115,9 @@ struct lowlink {
 
     // Find two-edge-connected components and classify all vertices
     // Complexity: O(V + E)
-    std::vector<std::vector<int>> two_edge_connected_components() {
+    void label_edge_components() {
         build();
+        if ((int)tecc_id.size() == V) return;
         tecc_num = 0;
         tecc_id.assign(V, -1);
 
@@ -134,30 +138,40 @@ struct lowlink {
             }
             ++tecc_num;
         }
+    }
+
+    struct Bridge {
+        int u, v, id;
+    };
+    // Endpoints are compressed component numbers. id stays in input order.
+    std::vector<Bridge> bridge_forest() {
+        label_edge_components();
+        std::vector<Bridge> ans;
+        for (int i = 0; i < E; i++) if (is_bridge[i]) {
+            auto [u, v] = edges[i];
+            ans.push_back({tecc_id[u], tecc_id[v], i});
+        }
+        return ans;
+    }
+    std::vector<std::vector<int>> two_edge_connected_components() {
+        label_edge_components();
         std::vector<std::vector<int>> ret(tecc_num);
         for (int i = 0; i < V; ++i) ret[tecc_id[i]].push_back(i);
         return ret;
     }
 
     // Find biconnected components and enumerate vertices for each component.
-    // Complexity: O(V \log V + E)
+    // Scan vertices in order, so a block only needs its last vertex to deduplicate.
     std::vector<std::vector<int>> biconnected_components_by_vertices() {
         build();
         std::vector<std::vector<int>> ret(tvcc_num);
-        for (int i = 0; i < E; ++i) {
-            ret[tvcc_id[i]].push_back(edges[i].first);
-            ret[tvcc_id[i]].push_back(edges[i].second);
+        for (int u = 0; u < V; u++) {
+            for (auto [v, id] : to[u]) {
+                auto &block = ret[tvcc_id[id]];
+                if (block.empty() || block.back() != u) block.push_back(u);
+            }
+            if (to[u].empty()) ret.push_back({u});
         }
-
-        for (auto &vec : ret) {
-            std::sort(vec.begin(), vec.end());
-            vec.erase(std::unique(vec.begin(), vec.end()), vec.end());
-        }
-
-        for (int i = 0; i < V; ++i) {
-            if (to[i].empty()) ret.push_back({i});
-        }
-
         return ret;
     }
 

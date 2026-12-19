@@ -1,115 +1,125 @@
 {
-  "sha256": "b7dac5a6966568ecd953a648aa8611aaba748690f5f8b9ce689b3082ae9bcf5a",
+  "sha256": "185260e125314ca1d39cddf9a97cc0013d2fdca7f26a6875629ab7897b97d219",
   "machine": "Darwin arm64 \u00b7 g++-16 (Homebrew GCC 16.2.0) 16.2.0",
   "results": {
     "graph": {
       "chain": {
-        "ms": 41,
+        "ms": 32,
         "mib": 18.5
       },
       "star": {
-        "ms": 36,
+        "ms": 33,
         "mib": 23.6
       }
     },
     "hld": {
       "chain": {
-        "ms": 48,
-        "mib": 22.1
+        "ms": 31,
+        "mib": 22.8
       },
       "star": {
-        "ms": 26,
+        "ms": 28,
         "mib": 23.6
       }
     },
     "reroot": {
       "chain": {
-        "ms": 42,
+        "ms": 37,
         "mib": 26.7
       },
       "star": {
-        "ms": 31,
+        "ms": 30,
         "mib": 33.2
       }
     },
     "centroid_decomposition": {
       "chain": {
-        "ms": 47,
+        "ms": 49,
         "mib": 15.1
       },
       "star": {
-        "ms": 25,
+        "ms": 26,
         "mib": 15.9
       }
     },
     "nearest_marked": {
       "chain": {
-        "ms": 78,
+        "ms": 97,
         "mib": 123.8
       },
       "star": {
-        "ms": 33,
+        "ms": 36,
         "mib": 42.0
       }
     },
     "strongly_connected_components": {
       "chain": {
-        "ms": 32,
+        "ms": 38,
         "mib": 22.8
       },
       "star": {
-        "ms": 26,
+        "ms": 29,
         "mib": 19.9
       }
     },
     "maxflow": {
       "chain": {
-        "ms": 30,
+        "ms": 36,
         "mib": 28.4
       },
       "star": {
-        "ms": 41,
+        "ms": 45,
         "mib": 33.0
       }
     },
     "mincostflow_nonegativeloop": {
       "chain": {
-        "ms": 33,
+        "ms": 38,
         "mib": 40.0
       },
       "star": {
-        "ms": 28,
+        "ms": 34,
         "mib": 44.3
       }
     },
     "link_cut": {
       "chain": {
-        "ms": 27,
+        "ms": 28,
         "mib": 15.1
       },
       "star": {
-        "ms": 28,
+        "ms": 27,
         "mib": 15.1
       }
     },
     "shortest_path": {
       "chain": {
-        "ms": 33,
+        "ms": 38,
         "mib": 18.5
       },
       "star": {
-        "ms": 23,
+        "ms": 26,
         "mib": 17.5
       }
     },
     "shortest_dag": {
       "chain": {
-        "ms": 31,
+        "ms": 36,
         "mib": 18.8
       },
       "star": {
-        "ms": 29,
+        "ms": 33,
         "mib": 20.5
+      }
+    },
+    "failure_connectivity": {
+      "chain": {
+        "ms": 48,
+        "mib": 33.2
+      },
+      "star": {
+        "ms": 41,
+        "mib": 28.1
       }
     }
   }
