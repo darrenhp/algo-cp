@@ -112,7 +112,22 @@ const { chromium } = require("playwright"),
       1,
     );
     await search.fill("实战题解");
-    assert.equal(await page.locator(".entry").count(), 7);
+    const solutionTopics = new Set(
+      Object.keys(require("../examples/cases.json")).map(
+        (name) =>
+          require("node:fs")
+            .readFileSync(
+              require("node:path").join(
+                __dirname,
+                "../examples",
+                name + ".cpp",
+              ),
+              "utf8",
+            )
+            .split("\n")[0],
+      ),
+    );
+    assert.equal(await page.locator(".entry").count(), solutionTopics.size);
     await page.locator('.entry a[href="#doubling"]').click();
     await page.locator("[data-reveal]").last().click();
     assert((await page.locator(".solution").innerText()).includes("702E"));
@@ -137,6 +152,32 @@ const { chromium } = require("playwright"),
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
+    );
+    await page.evaluate(() => (location.hash = "solution/time_segment_tree"));
+    await page.waitForSelector("#time-result");
+    assert(
+      (await page.locator("#time-result").innerText()).includes("无法二染色"),
+    );
+    await page.locator("#time-step").fill("6");
+    assert(
+      (await page.locator("#time-result").innerText()).includes("可以二染色"),
+    );
+    await page.locator("[data-solution]").click();
+    const multi = await page.evaluate(() => navigator.clipboard.readText());
+    assert(
+      multi.includes("class RollbackParity") &&
+        multi.includes("class TimeSegmentTree") &&
+        !multi.includes('#include "snippets/'),
+    );
+    await page.evaluate(() => (location.hash = "persistent_affine"));
+    await page.locator("#copy-l").fill("0");
+    await page.locator("#copy-r").fill("8");
+    assert(
+      (await page.locator("#copy-result").innerText()).includes("区间总和 72"),
+    );
+    await page.locator("#copy-r").fill("0");
+    assert(
+      (await page.locator("#copy-result").innerText()).includes("区间总和 68"),
     );
     for (const id of await page.evaluate(() => catalog.map((x) => x.id))) {
       await page.evaluate((x) => (location.hash = x), id);

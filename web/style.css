@@ -1096,3 +1096,16 @@ footer div {
     gap: 0 6px;
   }
 }
+.split-lab .cells {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 5px;
+  margin: 6px 0 14px;
+}
+.split-lab .cursor {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+.split-lab code {
+  overflow-wrap: anywhere;
+}

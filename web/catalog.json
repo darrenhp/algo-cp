@@ -1416,5 +1416,167 @@
       "entry": "range_distinct",
       "calls": []
     }
+  },
+  {
+    "id": "range_mod",
+    "title": "区间取模与求和",
+    "name": "Range Modulo · Potential Analysis",
+    "rating": 2300,
+    "cost": "单次最坏 O(n)",
+    "category": "segment",
+    "origin": "CP DS",
+    "desc": "支持非负数的区间取模、单点赋值和区间和。",
+    "idea": "节点同时保存最大值与总和。若最大值小于模数，整段不变。否则向下访问。对发生变化的值 x，模数 m 不超过 x。若 m 不超过 x/2，余数小于 m。若 m 更大，余数为 x−m。两种情况都使值至少减半。",
+    "note": "区间 [l,r)，模数必须为正，值非负且总和不溢出。设 A 为初值和所有赋值的最大值，q 次操作总时间 O((n+q) log(A+2) log(n+1))。",
+    "tip": "以二进制位数之和为势能，真正修改一个叶子至少消耗一单位势能。一次赋值最多补回 O(log(A+2)) 单位。不能仅凭总和与最大值打标记，例如 [6,4,0] 和 [6,2,2] 对 4 取模的和不同。",
+    "example": "RangeModulo t({9,4,12});\nt.mod(0,2,5);\nassert(t.sum(0,3)==20);\nt.set(2,1);\nassert(t.sum(0,3)==9);",
+    "problem": "cf/438/D",
+    "api": {
+      "entry": "RangeModulo",
+      "calls": [
+        "mod",
+        "sum",
+        "set"
+      ]
+    }
+  },
+  {
+    "id": "binary_runs",
+    "title": "二进制翻转与最长连续段",
+    "name": "Binary Runs · Flip and Assign",
+    "rating": 2100,
+    "cost": "O(log n)",
+    "category": "segment",
+    "origin": "CP DS",
+    "desc": "区间翻转、整段赋值、计数与最长连续 0 或 1。",
+    "idea": "对两个字符分别记录最长前缀、后缀和内部连续段。跨中点的最优段只能由左后缀和右前缀组成。仅当左段全是目标字符时，前缀才能延伸到右段。",
+    "note": "构造参数是二进制字符串。所有区间左闭右开，空段答案为 0。longest 默认查 1，第三个参数传 0 可查连续零。count 统计 1 的个数。",
+    "tip": "把标记写成 0 和 1 各自的去向。覆盖为 0 是 [0,0]，翻转是 [1,0]。先覆盖再翻转得到 [1,1]，反序则得到 [0,0]。直接把新映射作用在旧映射的两个输出上即可。",
+    "example": "BinaryRuns t(\"00110\");\nt.flip(0,2);\nassert(t.longest(0,5)==4);\nt.assign(1,4,0);\nassert(t.count(0,5)==1 && t.longest(0,5,0)==4);",
+    "problem": "at/abc322/abc322_f,luogu/P2572",
+    "api": {
+      "entry": "BinaryRuns",
+      "calls": [
+        "flip",
+        "longest",
+        "assign",
+        "count"
+      ]
+    }
+  },
+  {
+    "id": "range_add_gcd",
+    "title": "区间加与区间 GCD",
+    "name": "Range Add Range GCD · Difference",
+    "rating": 2200,
+    "cost": "O(log n)",
+    "category": "segment",
+    "origin": "CP DS",
+    "desc": "整段平移后，动态维护任意区间的最大公约数。",
+    "idea": "令 d[i]=a[i]−a[i−1]，并令 d[0]=a[0]。反复使用 gcd(x,y)=gcd(x,y−x)，可把 [l,r) 的答案改写成首项 a[l] 与 d[l+1..r) 的 GCD。差分树同时存和与 GCD，前缀和给出首项。",
+    "note": "区间加只改变 d[l] 与存在时的 d[r]。空区间与全零区间的 GCD 为 0。差分、求和及绝对值均须在 long long 范围内。",
+    "tip": "不能给原数组的 GCD 直接加标记。[2,6] 与 [2,8] 原本的 GCD 都是 2，整体加 2 后分别为 4 和 2。内部差分却完全不变，因此只需更新边界。",
+    "example": "RangeAddGCD t({6,9,15});\nt.add(1,3,3);\nassert(t.gcd(0,3)==6);",
+    "problem": "luogu/P10463,cf/1458/A",
+    "api": {
+      "entry": "RangeAddGCD",
+      "calls": [
+        "add",
+        "gcd"
+      ]
+    }
+  },
+  {
+    "id": "persistent_affine",
+    "title": "可持久化仿射与区间复制",
+    "name": "Persistent Range Affine Range Sum · Copy",
+    "rating": 2800,
+    "cost": "O(log n)",
+    "category": "version",
+    "origin": "CP DS",
+    "desc": "从任意历史数组派生新版本，支持仿射更新、区间求和和跨版本同位置复制。",
+    "idea": "同步遍历目标和来源的两棵树。完全位于复制区间内就选来源，完全在外就选目标。部分相交时仅沿两个边界继续向下。两条路径各自携带祖先尚未下传的变换，因此不会把目标的旧标记错误地套到来源上。",
+    "note": "初始版本为 0。copy(dst,src,l,r) 用 src 的 [l,r) 替换 dst 同一段，返回新版本号。默认模 998244353。一次更新新增 O(log n) 个节点，查询不建点。任意错位粘贴不在此接口内。",
+    "tip": "普通更新也可看作一次复制，来源就是附加变换后的自身。遇到完整子树且额外变换为恒等时，直接复用节点。否则只复制这个根并合成标记，无需遍历整棵子树。",
+    "example": "PersistentAffine<> t({1,2,3});\nint a=t.apply(0,0,3,2,1);\nint b=t.copy(a,0,1,3);\nassert(t.sum(b,0,3)==8 && t.sum(a,0,3)==15);",
+    "problem": "persistent_range_affine_range_sum,range_affine_range_sum",
+    "api": {
+      "entry": "PersistentAffine",
+      "calls": [
+        "apply",
+        "copy",
+        "sum"
+      ]
+    }
+  },
+  {
+    "id": "persistent_treap",
+    "title": "可持久化有序多重集",
+    "name": "Persistent Treap · Order Statistics",
+    "rating": 2600,
+    "cost": "期望 O(log n)",
+    "category": "version",
+    "origin": "CP DS",
+    "desc": "在任意历史版本插入、删除、按键查排名或按排名查键。",
+    "idea": "随机优先级确定树形，相同键共用一个计数。修改沿搜索路径重建节点，离开递归时只旋转局部副本。未变化的孩子直接引用旧编号，因此从同一个版本分叉不会彼此影响。",
+    "note": "版本 0 为空。erase 只删一个副本，键不存在也返回新版本号。rank(v,x) 统计严格小于 x 的元素，kth(v,k) 要求 0 ≤ k < size(v)。查询不分配节点。",
+    "tip": "若题目把每次操作都编号，查询操作也要继承来源根。可另存一个题面编号到模板版本的映射，避免把操作次数误当成修改次数。",
+    "example": "PersistentTreap<int> t;\nint a=t.insert(0,4), b=t.insert(a,1);\nint c=t.erase(b,4);\nassert(t.kth(b,1)==4 && t.size(c)==1 && t.rank(a,4)==0);",
+    "problem": "luogu/P3835,luogu/P3369",
+    "api": {
+      "entry": "PersistentTreap",
+      "calls": [
+        "insert",
+        "erase",
+        "kth",
+        "rank"
+      ]
+    }
+  },
+  {
+    "id": "time_segment_tree",
+    "title": "时间线段树与离线删除",
+    "name": "Segment Tree over Time · Divide and Conquer",
+    "rating": 2500,
+    "cost": "每个事件 O(log T) 次应用",
+    "category": "offline",
+    "origin": "CP DS",
+    "desc": "把任意顺序的删除改成栈序回滚，适用于动态约束、集合统计与线性基。",
+    "idea": "将事件的有效区间拆成互不相交的树节点。每个时刻的根到叶路径恰好命中每个有效事件一次。进入节点先保存快照，退出节点恢复快照，两个子树互不影响。",
+    "note": "时刻为 [0,T)。状态须提供 snapshot 和 rollback。叶子回调按时间递增调用。事件应用顺序由树决定，答案必须与插入次序无关。m 个事件共占 O(T+m log(T+1)) 空间。",
+    "tip": "同一个值有多个副本时，先按插入编号或栈配对生存期。若操作是覆盖，最后写入者取胜，直接用遍历次序覆盖会出错；可改为维护还有效的最大时间戳。",
+    "example": "struct State {\n    int sum=0;\n    int snapshot() const { return sum; }\n    void rollback(int s){ sum=s; }\n} state;\nTimeSegmentTree<int> t(4);\nt.add(1,3,7);\nt.run(state, [](State& s,int x){s.sum+=x;},\n    [](const State& s,int i){assert(s.sum==(i==1 || i==2 ? 7:0));});\nassert(state.sum==0);",
+    "problem": "luogu/P5787,cf/1140/F",
+    "api": {
+      "entry": "TimeSegmentTree",
+      "calls": [
+        "add",
+        "run"
+      ]
+    }
+  },
+  {
+    "id": "rollback_parity",
+    "title": "可撤销奇偶并查集",
+    "name": "Rollback Parity DSU · Bipartite",
+    "rating": 2400,
+    "cost": "合并 O(log n)",
+    "category": "version",
+    "origin": "CP DS",
+    "desc": "加入相同或不同颜色约束，随时检测矛盾并回到快照。",
+    "idea": "每个点记录到父亲的颜色异或。两点到根的异或为 u、v，约束为 bit，则两根之间的异或只能为 u xor v xor bit。按大小合并且不压缩路径，修改只涉及常数个字段。",
+    "note": "merge(x,y,bit) 默认要求不同色。相容的冗余约束不写历史，冲突单独入栈。rollback(s) 只允许回到当前分支上的快照，每条历史记录撤回耗时 O(1)。",
+    "tip": "只有一个布尔冲突标志时，撤回第二次冲突可能误清第一次。这里记录冲突次数。自环要求异色立即矛盾，重复的相同约束仍相容。",
+    "example": "RollbackParity d(3);\nd.merge(0,1);\nd.merge(1,2);\nint s=d.snapshot();\nd.merge(2,0);\nassert(!d.valid());\nd.rollback(s);\nassert(d.valid());",
+    "problem": "luogu/P5787,cf/813/F",
+    "api": {
+      "entry": "RollbackParity",
+      "calls": [
+        "merge",
+        "snapshot",
+        "valid",
+        "rollback"
+      ]
+    }
   }
 ]

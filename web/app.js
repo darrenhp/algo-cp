@@ -156,6 +156,27 @@ $("#network").onkeydown = (e) => {
 };
 const choices = [
   [
+    "操作会失效或删除",
+    "每个事件有生存期时，按时间分治。叶子需要判定异色约束或求最大异或时，配合相应的回滚结构。",
+    "time_segment_tree",
+    "rollback_parity",
+    "rollback_xor_basis",
+  ],
+  [
+    "从旧版本继续修改",
+    "数组单点修改复制一条路径。跨版本复制区间要处理两边的标记。若还需动态增删键，按排名查询，使用可持久化 Treap。",
+    "persistent_segtree",
+    "persistent_affine",
+    "persistent_treap",
+  ],
+  [
+    "更新很难直接合并",
+    "取模用最大值剪枝；整体平移后求 GCD 可改维护差分；二进制翻转时同时记录两种字符的摘要。",
+    "range_mod",
+    "range_add_gcd",
+    "binary_runs",
+  ],
+  [
     "重复执行同一转移",
     "只问落点用后继倍增。路径还要合并信息时，使用带聚合的倍增。",
     "binary_lifting",
@@ -482,8 +503,10 @@ function guide() {
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
 }
+const byId = new Map(catalog.map((x) => [x.id, x]));
 function solutionCode(x, i) {
-  return x.code + "\n" + x.solutions[i].body;
+  const sol = x.solutions[i];
+  return [...sol.headers.map((id) => byId.get(id).code), sol.body].join("\n");
 }
 function codePanel(x, mode) {
   const options = [
@@ -500,14 +523,14 @@ function codePanel(x, mode) {
       ? `<div class="actions">${x.solutions.map((s, i) => `<button data-mode="solution-${i}" aria-pressed="${i === index}">${s.title.split(" · ")[0]}</button>`).join("")}</div>`
       : "";
   const details = sol
-    ? `${selector}<div class="solution"><strong>${sol.title}</strong><p>${sol.idea}</p><div class="exercises">${exercises({ problem: sol.problem })}</div><details><summary>自测输入与输出 · ${sol.cases.length} 组</summary>${sol.cases.map(([stdin, out], i) => `<p>输入 ${i + 1}</p><pre>${esc(stdin)}</pre><p>预期输出</p><pre>${esc(out)}</pre>`).join("")}</details></div>`
+    ? `${selector}<div class="solution"><strong>${sol.title}</strong><p>${sol.idea}</p>${sol.headers.length > 1 ? `<p>复制时一并展开 ${sol.headers.map((id) => `<a href="#${id}">${byId.get(id).title}</a>`).join("、")}</p>` : ""}<div class="exercises">${exercises({ problem: sol.problem })}</div><details><summary>自测输入与输出 · ${sol.cases.length} 组</summary>${sol.cases.map(([stdin, out], i) => `<p>输入 ${i + 1}</p><pre>${esc(stdin)}</pre><p>预期输出</p><pre>${esc(out)}</pre>`).join("")}</details></div>`
     : "";
   $("#snippet").innerHTML =
     `<div class="tabs">${options.map(([key, name]) => `<button data-mode="${key}" class="${(solving ? "solution" : mode) === key ? "active" : ""}">${name}</button>`).join("")}</div>
     ${details}<pre tabindex="0">${highlight(text)}</pre>
     ${
       sol
-        ? `<div class="actions"><button class="primary" data-solution="${index}">复制完整题解</button><button data-cpp="${index}">下载 .cpp</button></div><small>展示调用代码，复制和下载时自动展开模板。使用自测数据本地验证，未提交在线评测。</small>`
+        ? `<div class="actions"><button class="primary" data-solution="${index}">复制完整题解</button><button data-cpp="${index}">下载 .cpp</button></div><small>展示调用代码，复制和下载时自动展开模板。${sol.id === "persistent_affine" ? "已通过 Library Checker 的 26 组官方数据本地验证" : "使用自测数据本地验证"}，未提交在线评测。</small>`
         : `
   <div class="actions"><button class="primary" data-copy="${x.id}">${icon("copy", 16)}复制完整模板</button><button data-run="${x.id}">复制可运行示例</button><button data-example="${x.id}">复制示例</button><button data-download="${x.id}">下载</button></div>
   <small>可运行示例包含全部依赖及 main，使用 C++20。断言通过时无输出。</small>`
@@ -617,7 +640,92 @@ function jumpLab() {
   $("#jump-start").oninput = $("#jump-steps").oninput = update;
   update();
 }
+function versionLab() {
+  const left = $("#copy-l"),
+    right = $("#copy-r");
+  const original = [1, 2, 3, 4, 5, 6, 7, 8];
+  const dst = original.map((v) => v + 4),
+    src = original.map((v) => v * 2);
+  function update() {
+    const l = +left.value;
+    right.min = l;
+    const r = +right.value;
+    const inside = (i) => i >= l && i < r;
+    const result = dst.map((v, i) => (inside(i) ? src[i] : v));
+    const row = (name, a, highlight) =>
+      `<div>${name}<div class="cells">${a.map((v, i) => `<span class="${highlight(i) ? "chosen" : ""}">${v}</span>`).join("")}</div></div>`;
+    const blocks = [];
+    function visit(a, b) {
+      if (l === r || b <= l || a >= r) blocks.push(`A[${a},${b})`);
+      else if (l <= a && b <= r) blocks.push(`B[${a},${b})`);
+      else {
+        const m = (a + b) / 2;
+        visit(a, m);
+        visit(m, b);
+      }
+    }
+    visit(0, 8);
+    $("#copy-result").innerHTML =
+      `<b>copy(A, B, ${l}, ${r})</b>` +
+      row("A · 原数组各项加 4", dst, (i) => !inside(i)) +
+      row("B · 原数组各项乘 2", src, inside) +
+      row("新版本 · 高亮部分来自 B", result, inside) +
+      `<b>区间总和 ${result.reduce((a, b) => a + b, 0)}</b><p>从两棵树中选取的整段</p><code>${blocks.join(" + ")}</code>`;
+  }
+  left.oninput = right.oninput = update;
+  update();
+}
+function timelineLab() {
+  const intervals = [
+    ["A–B", 0, 6],
+    ["B–C", 1, 8],
+    ["A–C", 3, 7],
+  ];
+  const slider = $("#time-step");
+  function update() {
+    const t = +slider.value;
+    const active = intervals.filter(([, l, r]) => l <= t && t < r);
+    const path = [];
+    for (let size = 8; size; size >>= 1) {
+      const l = Math.floor(t / size) * size,
+        r = l + size;
+      const here = active
+        .filter(([, a, b]) => {
+          const parent = Math.floor(t / (size * 2)) * size * 2;
+          return (
+            a <= l &&
+            r <= b &&
+            (size === 8 || a > parent || b < parent + 2 * size)
+          );
+        })
+        .map(([name]) => name);
+      path.push(
+        `<li>[${l}, ${r})　${here.length ? "加入 " + here.join("、") : "无新增约束"}</li>`,
+      );
+    }
+    $("#time-result").innerHTML =
+      intervals
+        .map(
+          ([name, l, r]) =>
+            `<div>${name} · [${l}, ${r})<div class="cells">${Array.from({ length: 8 }, (_, i) => `<span class="${l <= i && i < r ? "chosen" : ""} ${i === t ? "cursor" : ""}">${i}</span>`).join("")}</div></div>`,
+        )
+        .join("") +
+      `<b>时刻 ${t} · ${active.length === 3 ? "三条边组成奇环，无法二染色" : "可以二染色"}</b><ol>${path.join("")}</ol><p>离开当前节点时，撤销在该节点加入的约束。</p>`;
+  }
+  slider.oninput = update;
+  update();
+}
 function experiment(x) {
+  if (x.id === "persistent_affine")
+    return `<h2>从两个版本拼出新数组</h2><div class="rank-lab split-lab"><p>原数组为 1 到 8。拖动端点，将 B 的一段复制到 A 的同一位置。原版本保持不变。</p>
+ <label>左端 l<input type="range" id="copy-l" min="0" max="8" value="2"></label>
+ <label>右端 r<input type="range" id="copy-r" min="0" max="8" value="6"></label>
+ <div id="copy-result" aria-live="polite"></div></div>`;
+  if (["time_segment_tree", "rollback_parity"].includes(x.id))
+    return `<h2>沿时间树检查生效的边</h2><div class="rank-lab split-lab"><p>每条边要求两端异色。实色方格表示生效，描边列是选中的时刻。观察根到叶路径上在哪一层加入每条边。</p>
+ <label>时刻 t<input id="time-step" type="range" min="0" max="7" value="3"></label>
+ <div id="time-result" aria-live="polite"></div></div>`;
+
   if (
     ["lazy_segtree", "affine_sum", "lazy_treap", "dual_segtree"].includes(x.id)
   ) {
@@ -670,6 +778,8 @@ function show(x) {
   <div class="origin">${x.name} · ${origin}</div>
   <div class="row more">${link(section[index - 1], "←")}${link(section[index + 1], "下一篇 ·")}</div></article>
   <section class="panel" id="snippet"></section>`;
+  if ($("#copy-result")) versionLab();
+  if ($("#time-result")) timelineLab();
   if ($("#lab-result")) rankLab();
   if ($("#tag-result")) tagLab();
   if ($("#jump-result")) jumpLab();

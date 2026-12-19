@@ -28,19 +28,27 @@ def catalog():
     cases = json.loads((examples / "cases.json").read_text())
     headers = {x["path"]: x for x in items}
     for path in sorted(examples.glob("*.cpp")):
-        first, body = path.read_text().split("\n", 1)
-        header = first.removeprefix('#include "').removesuffix('"')
-        x = headers[header]
+        body = path.read_text()
+        # First include owns the article. Keep additional snippets in source order.
+        dependencies = []
+        while body.startswith('#include "snippets/'):
+            first, body = body.split("\n", 1)
+            dependencies.append(headers[first.removeprefix('#include "').removesuffix('"')])
+        if not dependencies or '#include "' in body:
+            raise ValueError(f"List all snippet includes first in {path}")
+        x = dependencies[0]
+        data_ids = [dep["id"] for dep in dependencies]
         data = cases.pop(path.stem)
         if data["problem"] not in x["problem"].split(",") or not data["cases"]:
             raise ValueError(path)
-        x.setdefault("solutions", []).append(dict(data, body=body, id=path.stem))
+        x.setdefault("solutions", []).append(dict(data, body=body, id=path.stem, headers=data_ids))
     if cases:
         raise ValueError(f"Missing solution sources: {list(cases)}")
     return items
 
 
 def test(items):
+    sources = {item["id"]: item["code"] for item in items}
     with tempfile.TemporaryDirectory() as tmp:
         def run(name, code, cases=None):
             src = Path(tmp) / (name + ".cpp")
@@ -61,14 +69,18 @@ def test(items):
             run(x["id"], x["code"] + "\nint main() {\n" + x["example"] + "\n}\n")
 
             for sol in x.get("solutions", []):
-                run("solution_" + sol["id"], x["code"] + "\n" + sol["body"], sol["cases"])
+                program = "\n".join([sources[key] for key in sol["headers"]] + [sol["body"]])
+                run("solution_" + sol["id"], program, sol["cases"])
 
         with ThreadPoolExecutor(4) as pool:
             list(pool.map(check, items))
         run("combined", "".join(f'#include "{x["path"]}"\n' for x in items)
             + (ROOT / "tests/random.cpp").read_text())
         run("extensions", (ROOT / "tests/extensions.cpp").read_text())
-        print(len(items), "standalone examples and combined tests passed")
+        run("advanced", (ROOT / "tests/advanced.cpp").read_text())
+        programs = [s for x in items for s in x.get("solutions", [])]
+        print(len(items), "templates,", len(programs), "solutions,",
+              sum(len(s["cases"]) for s in programs), "I/O cases and random tests passed")
 
 
 def build(items):

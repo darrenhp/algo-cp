@@ -1,12 +1,12 @@
 # CP DS · 数据结构算法库
 
-[在线网站](https://darrenhp.github.io/cp_ds/) · [训练题单](https://darrenhp.github.io/cp_ds/#road) · [离线网站](docs/index.html) · [63 份 C++20 模板](snippets/) · [下载模板包](https://darrenhp.github.io/cp_ds/cp-ds-snippets.zip) · [分段路线](ROADMAP.md) · [随机对拍](tests/random.cpp)
+[在线网站](https://darrenhp.github.io/cp_ds/) · [训练题单](https://darrenhp.github.io/cp_ds/#road) · [离线网站](docs/index.html) · [70 份 C++20 模板](snippets/) · [下载模板包](https://darrenhp.github.io/cp_ds/cp-ds-snippets.zip) · [分段路线](ROADMAP.md) · [随机对拍](tests/random.cpp)
 
 下载仓库后用浏览器打开 `docs/index.html`，搜索、筛选、源码和交互示例均可离线使用。整包下载需保留同目录下的 ZIP。收藏、主题、已掌握模板与练习进度保存在当前浏览器。
 
 ## 从 2100 到 3000
 
-首页的「从题面选结构」按操作类型比较候选算法。点击线段树的叶子可以沿路径核对祖先区间和。训练题单按六档组织，收录 85 道去重后的相关练习与拓展题。CF 标签为建议学习难度，题目可能还需要额外建模。
+首页的「从题面选结构」按操作类型比较候选算法。点击线段树的叶子可以沿路径核对祖先区间和。训练题单按六档组织，收录 92 道去重后的相关练习与拓展题。CF 标签为建议学习难度，题目可能还需要额外建模。
 
 | 阶段 | 练习 | 复盘问题 |
 | --- | --- | --- |
@@ -30,12 +30,32 @@
 
 在网站搜索 `lazy_segtree` 后可交换覆盖、加法和乘法的顺序，核对区间和与复合标记。搜索 `doubling` 可逐步观察转移块、落点与路径权值。
 
+## 从单点修改到跨版本复制
+
+1. 在 [CSES 1737](https://darrenhp.github.io/cp_ds/#solution/persistent_segtree) 里，复制整个数组只要保留另一个根编号。修改指定数组时，只更新这个编号。
+2. 在 [区间复制实验](https://darrenhp.github.io/cp_ds/#persistent_affine) 里，先从同一数组派生加法和乘法两个版本。拖动左右端点，观察新数组如何从两棵树中选择整段。
+3. 用 [Library Checker 的持久化仿射题](https://darrenhp.github.io/cp_ds/#solution/persistent_affine) 检验标记复合和版本编号。部分复制时，目标与来源都可能有未下传的祖先标记。
+
+## 从离线删除到动态约束
+
+[时间线段树](snippets/time_segment_tree.hpp) 负责事件的生存期，[可撤销奇偶并查集](snippets/rollback_parity.hpp) 负责检查冲突。先在[交互实验](https://darrenhp.github.io/cp_ds/#time_segment_tree)中观察时刻 2、3 和 6 的区别，再对照两种输入方式。
+
+- 洛谷 P5787 直接给出每条边的有效区间。
+- CF 813F 每次切换边的状态，需要自行配对插入和删除，最后补全仍然有效的边。
+
 ## 实战题解
 
-搜索「实战题解」可找到 7 个专题中的 8 份完整程序。详情页可切换模板用法、源码和题解，查看自测输入输出，或下载已展开依赖的单文件 C++20 程序。也可直接搜索题号或模板名，例如 `CF1100F`、`lazy_segtree`、`LazySegTree`。
+搜索「实战题解」可找到 14 个模板对应的 15 份完整程序。详情页可切换模板用法、源码和题解，查看自测输入输出，或下载已展开依赖的单文件 C++20 程序。也可直接搜索题号或模板名，例如 `CF1100F`、`lazy_segtree`、`LazySegTree`。
 
 | 原题 | 建模与实现 |
 | --- | --- |
+| [CF 438D](https://codeforces.com/problemset/problem/438/D) | [区间取模与势能分析](examples/range_mod.cpp) |
+| [ABC322 F](https://atcoder.jp/contests/abc322/tasks/abc322_f) | [二进制翻转与最长连续段](examples/binary_runs.cpp) |
+| [洛谷 P10463](https://www.luogu.com.cn/problem/P10463) | [差分与区间 GCD](examples/range_add_gcd.cpp) |
+| [CSES 1737](https://cses.fi/problemset/task/1737/) | [数组复制与路径复制](examples/persistent_segtree.cpp) |
+| [Library Checker](https://judge.yosupo.jp/problem/persistent_range_affine_range_sum) | [可持久化仿射与区间复制](examples/persistent_affine.cpp) |
+| [洛谷 P5787](https://www.luogu.com.cn/problem/P5787) | [按时间分治与回滚](examples/time_segment_tree.cpp) |
+| [CF 813F](https://codeforces.com/problemset/problem/813/F) | [从边的开关记录恢复生存期](examples/rollback_parity.cpp) |
 | [CF 702E](https://codeforces.com/problemset/problem/702/E) | [倍增同时累计和与最小值](examples/doubling_cf702e.cpp) |
 | [CF 1100F](https://codeforces.com/problemset/problem/1100/F) | [带位置线性基限制区间](examples/range_xor_basis.cpp) |
 | [AtCoder practice2 L](https://atcoder.jp/contests/practice2/tasks/practice2_l) | [懒标记翻转与逆序对](examples/lazy_segtree.cpp) |
@@ -82,7 +102,25 @@ CXX=clang++ python3 tools/build.py --test
 CXX=g++ python3 tools/build.py --test
 ```
 
-测试会逐份编译运行网页示例，再将所有头文件放进同一翻译单元执行随机对拍。[扩展测试](tests/extensions.cpp) 还会单独检查终止状态、非交换聚合、双向二分、历史分支和重复元素。构建脚本还会展开实战题解的头文件，逐组比对 [16 组自测数据](examples/cases.json) 的标准输出。题解未提交在线评测。
+测试会逐份编译运行网页示例，再将所有头文件放进同一翻译单元执行随机对拍。[扩展测试](tests/extensions.cpp) 还会单独检查终止状态、非交换聚合、双向二分、历史分支和重复元素。构建脚本还会展开实战题解的头文件，逐组比对 [30 组自测数据](examples/cases.json) 的标准输出。题解未提交在线评测。
+
+[进阶测试](tests/advanced.cpp) 用朴素数组检查版本隔离和区间变换，通过穷举染色检查时间分治的叶子状态。新增组合题解时，在文件开头连续包含所需的 snippets 头文件，第一份决定题解所在文章。构建时会按顺序展开所有头文件，测试与网页复制共用相同的程序内容。
+
+### 复测持久化仿射线段树
+
+[持久化仿射题解](examples/persistent_affine.cpp) 已在本地通过 [Library Checker 官方数据](https://github.com/yosupo06/library-checker-problems/tree/3fa0e478c1440b8cf2c0c119a49c3bca70b1cfb8/data_structure/persistent_range_affine_range_sum) 的 26 组用例。在仓库根目录执行以下命令可复测。生成器依赖 Python、uv 和 C++ 编译器。校验脚本先核对输入和参考输出的哈希，再逐项比对答案。
+
+```sh
+checker=$(mktemp -d)
+git clone --filter=blob:none --sparse https://github.com/yosupo06/library-checker-problems.git "$checker"
+git -C "$checker" sparse-checkout set common data_structure/persistent_range_affine_range_sum
+git -C "$checker" checkout 3fa0e478c1440b8cf2c0c119a49c3bca70b1cfb8
+problem="$checker/data_structure/persistent_range_affine_range_sum"
+(cd "$checker" && uv run --with colorlog python generate.py "$problem/info.toml")
+python3 tools/verify_persistent_affine.py "$problem"
+```
+
+### 浏览器验证
 
 安装 Playwright 与 Chromium 后可选运行 `node tests/browser.cjs`，检查离线页面、筛选、剪贴板、下载和移动端布局。
 
