@@ -17,15 +17,15 @@ int main() {
 }
 ```
 
-本地运行 `python3 -m http.server 8000`，打开 http://localhost:8000/ 。运行 `tests/run.sh` 检查目录和题号、头文件独立编译、示例、随机对拍及 ZIP 内容。需要 Node.js、Python 3 与 GCC 或 Clang。平方距离变换、罚金还原与大范围二分使用 GCC / Clang 的 `__int128`。
+本地运行 `python3 -m http.server 8000`，打开 http://localhost:8000/ 。运行 `tests/run.sh` 检查目录和题号、头文件独立编译、示例、随机对拍及 ZIP 内容。需要 Node.js、Python 3 与 GCC 或 Clang。离线凸包、平方距离变换、罚金还原与大范围二分使用 GCC / Clang 的 `__int128`。
 
 ## 模板与例题覆盖
 
-[模板库](https://darrenhp.github.io/cp_dp/#code)可以按专题和接口检索。算法库中的 136 篇笔记按所附代码分成三类。同一份实现可能关联多篇笔记。
+[模板库](https://darrenhp.github.io/cp_dp/#code)可以按专题和接口检索。算法库中的 137 篇笔记按所附代码分成三类。同一份实现可能关联多篇笔记。
 
 | 入口 | 文件与用途 |
 |---|---|
-| [本地模板](snippets/) | 50 份独立头文件，适合直接包含或复制。[下载模板 ZIP](https://darrenhp.github.io/cp_dp/cp-dp-snippets.zip) |
+| [本地模板](snippets/) | 54 份独立头文件，适合直接包含或复制。[下载模板 ZIP](https://darrenhp.github.io/cp_dp/cp-dp-snippets.zip) |
 | [跨库组件](web/shared.js) | 44 份固定版本的组件。部分提供转移所需的数据结构，具体建模仍需按题意完成 |
 | [完整程序](examples/) | 18 份单独编译的 C++17 程序，示例输入与预期输出见 [programs.js](web/programs.js)。[下载例题 ZIP](https://darrenhp.github.io/cp_dp/cp-dp-examples.zip) |
 
@@ -76,6 +76,8 @@ int main() {
 |---|---|---|
 | 分治 / SMAWK | `monotone_argmin`、`smawk_argmin` | 比较器 `better(row,x,y)` 中 x > y，严格更优返回 true。分别要求最左决策单调、全单调 |
 | 在线转移 | `larsch(n,value,commit)` | 调用 `value(j,i)` 时 j 已就绪，按 i 从小到大执行 `commit(i,j)`，O(n) 次求值 |
+| 移动窗口分段 | `window_partition<T>` + `OccurrenceCost` | 每层最左最优切点单调，O(kn log n) 次端点移动。相等对数、首末跨度求最小，不同数求最大 |
+| 最大值乘段长 | `max_length_partition` + `OfflineCHT` | O(kn log n)，可还原。离线凸包还支持任意编号区间查线、直线只在一段查询内有效 |
 | 分段并还原 | `monge_partition<T>` | 完整 Monge 代价，O(kn)，传 cuts 才保存各层决策 |
 | 只求定段数最优值 | `monge_k_edges` | 整数 Monge 代价，O(n log P)，罚金范围须覆盖支持斜率 |
 | 离散凸优化 | `aliens_search` | 回调返回费用与最少次数，接口返回原值与支持罚金 |
@@ -86,10 +88,17 @@ int main() {
 
 ## 跨库组合
 
-[模板组合器](https://darrenhp.github.io/cp_dp/#code)支持 50 份本地头文件和 44 份外部组件。外部模块按需从 GitHub Raw 读取，版本固定在 [web/shared.js](web/shared.js) 列出的 Git 提交。本地 ZIP 只含 cp_dp 的独立实现。外部代码保留原命名空间和许可说明，其中 cp_game 的取分游戏接口使用 `cpgame`。组合文件与同一批独立片段不要重复引入同一翻译单元。
+[模板组合器](https://darrenhp.github.io/cp_dp/#code)支持 54 份本地头文件和 44 份外部组件。外部模块按需从 GitHub Raw 读取，版本固定在 [web/shared.js](web/shared.js) 列出的 Git 提交。本地 ZIP 只含 cp_dp 的独立实现。外部代码保留原命名空间和许可说明，其中 cp_game 的取分游戏接口使用 `cpgame`。组合文件与同一批独立片段不要重复引入同一翻译单元。
+
+下面五道 CF 题的完整程序由模板和主函数组合生成，按题面格式从标准输入读入。网页选择题号即可查看样例并下载单文件。命令行也可以用 `node tools/combine.js --recipe cf1175g > main.cpp`。
 
 | 可运行示例 | 命令行键 | 组合内容 |
 |---|---|---|
+| [CF 1175G](https://darrenhp.github.io/cp_dp/#code?recipe=cf1175g) | `cf1175g` | 单调栈与两轮离线凸包 |
+| [CF 868F](https://darrenhp.github.io/cp_dp/#code?recipe=cf868f) | `cf868f` | 移动窗口与相等对数 |
+| [CF 833B](https://darrenhp.github.io/cp_dp/#code?recipe=cf833b) | `cf833b` | 不同数与最大化比较器 |
+| [CF 1527E](https://darrenhp.github.io/cp_dp/#code?recipe=cf1527e) | `cf1527e` | 同值相邻间距与分治 |
+| [CF 321E](https://darrenhp.github.io/cp_dp/#code?recipe=cf321e) | `cf321e` | 二维前缀和与 SMAWK |
 | [石子合并](https://darrenhp.github.io/cp_dp/#code?recipe=merge) | `merge` | 三次方区间 DP、Knuth 与 Hu–Tucker |
 | [网格覆盖与回路](https://darrenhp.github.io/cp_dp/#code?recipe=frontier) | `frontier` | 轮廓线、插头与模整数 |
 | [数位区间](https://darrenhp.github.io/cp_dp/#code?recipe=digits) | `digits` | 双边界数位 DP 统计数量与数值和 |
@@ -108,12 +117,12 @@ c++ -std=c++17 -O2 offline.cpp -o offline && ./offline
 
 命令行优先通过 `git show` 读取同级仓库的指定提交，不读取未提交修改。可用 `CP_REPOS` 指定存放各仓库的父目录。本地缺少提交时自动请求 GitHub Raw，设置 `CP_OFFLINE=1` 可关闭网络回退。使用 Node.js 18+。
 
-本地模板和九个组合示例均使用 C++17。以下五个外部模块使用 C++20 位运算接口，选择后组合器会自动提示编译标准。
+本地模板和14 个组合示例均使用 C++17。以下五个外部模块使用 C++20 位运算接口，选择后组合器会自动提示编译标准。
 
 - `ds/doubling`、`ds/dynamic_bitset`、`ds/fenwick_monoid`、`ds/lazy_segtree`
 - `graph/tree/long_chain`
 
-`tests/run.sh` 只运行本库测试。另运行 `node tests/integration/check.js` 可以编译并执行九套组合示例，核对随机离线背包结果，并用 C++17 和 C++20 分别编译对应的组合。
+`tests/run.sh` 只运行本库测试。另运行 `node tests/integration/check.js` 可以编译并执行14 套组合示例，核对随机离线背包结果，并用 C++17 和 C++20 分别编译对应的组合。
 
 ## 学习入口
 

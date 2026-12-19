@@ -367,7 +367,7 @@ async function detail(e) {
     );
   }
   for (const [key, r] of Object.entries(shared.recipes)) {
-    if (r.names.includes(e.src))
+    if (r.task && e.task ? r.task === e.task : r.names.includes(e.src))
       a.insertAdjacentHTML(
         "beforeend",
         '<a href="#code?recipe=' +
@@ -446,6 +446,9 @@ async function detail(e) {
   }
 }
 function code() {
+  const examples = new Map(
+    Object.entries(shared.recipes).filter(([, r]) => r.task).map(([key, r]) => [r.task, key]),
+  );
   main.innerHTML =
     hero(
       "C++17 / 20 • HEADER ONLY",
@@ -477,9 +480,9 @@ function code() {
           ".hpp</p><code></code></button>",
       )
       .join("") +
-    '</div><section id="program-list"><h2>完整程序</h2><p class="muted">按题面读写输入输出，含测试样例。点击查看推导和源码。</p><div class="grid">' +
+    '</div><section id="program-list"><h2>完整程序</h2><p class="muted">按题面读写输入输出，含测试样例。标有「组合」的程序可在组合器中下载。</p><div class="grid">' +
     entries
-      .filter((e) => e.program)
+      .filter((e) => e.program || examples.has(e.task))
       .map(
         (e) =>
           '<button class="program-card" data-id="' +
@@ -487,7 +490,7 @@ function code() {
           '"><strong>' +
           e.name +
           "</strong><br><code>" +
-          e.program.file +
+          (e.program ? e.program.file : "组合 · " + examples.get(e.task)) +
           ".cpp</code></button>",
       )
       .join("") +
@@ -551,6 +554,8 @@ function code() {
     let count = 0;
     for (const card of document.querySelectorAll(".program-card")) {
       const e = entries.find((x) => x.id === +card.dataset.id);
+      if (examples.has(e.task))
+        card.dataset.example = examples.get(e.task);
       card.hidden =
         (section >= 0 && e.g !== section) ||
         !(card.textContent + " " + (e.task || "")).toLowerCase().includes(q);
@@ -757,6 +762,10 @@ main.onclick = (ev) => {
     else solved.add(d.solve);
     localStorage.setItem("cpdp-solved", JSON.stringify([...solved]));
     results();
+    return;
+  }
+  if ("example" in d) {
+    location.hash = "code?recipe=" + d.example;
     return;
   }
   if ("id" in d) {

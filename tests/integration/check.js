@@ -14,16 +14,16 @@ const pack = (...args) =>
     [path.join(__dirname, "../../tools/combine.js"), ...args],
     { encoding: "utf8" },
   );
-const run = (file) => {
+const run = (file, input = "") => {
   const exe = path.join(dir, "check");
   execFileSync(cxx, ["-std=c++17", "-I" + dir, "-O2", file, "-o", exe]);
-  return execFileSync(exe, { encoding: "utf8" }).trim();
+  return execFileSync(exe, { input, encoding: "utf8" }).trim();
 };
 try {
   for (const [key, r] of Object.entries(recipes)) {
     const file = path.join(dir, key + ".cpp");
     fs.writeFileSync(file, pack("--recipe", key));
-    assert.equal(run(file), r.out);
+    assert.equal(run(file, r.input), r.out);
     console.log(key, "passed");
   }
   fs.writeFileSync(

@@ -185,7 +185,65 @@ SOFTWARE.
     result.standard = external.some((x) => cpp20.has(x)) ? 20 : 17;
     return result;
   }
+  function partitionExample(task, title, metric, out) {
+    const distinct = metric === "Distinct";
+    const solve = metric
+      ? `cp::OccurrenceCost cost(a, cp::OccurrenceCost::${metric});
+    std::cout << cp::window_partition<long long>(n, k, cost${distinct ? ", nullptr, std::greater<long long>{}" : ""})`
+      : "std::cout << cp::max_length_partition(a, k)";
+    return {
+      title: "CF " + task + " · " + title,
+      task: "CF:" + task,
+      names: metric
+        ? ["window_partition", "occurrence_cost"]
+        : ["max_length_partition"],
+      note:
+        "读入 n、k 和 n 个整数，恰分 k 个非空段。" +
+        (distinct ? "不同数之和求最大，传入 greater。" : "求最小总费用。"),
+      input: metric ? "5 2\n1 2 1 2 1" : "4 2\n6 1 7 4",
+      out,
+      main: `#include <iostream>
+int main() {
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+    int n, k;
+    if (!(std::cin >> n >> k)) return 1;
+    std::vector<${metric ? "int" : "long long"}> a(n);
+    for (auto &v : a) std::cin >> v;
+    ${solve} << '\\n';
+}`,
+    };
+  }
   const recipes = {
+    cf1175g: partitionExample("1175G", "最大值乘段长", null, "25"),
+    cf868f: partitionExample("868F", "相等对数", "Pairs", "1"),
+    cf833b: partitionExample("833B", "不同数", "Distinct", "4"),
+    cf1527e: partitionExample("1527E", "首末跨度", "Span", "2"),
+    cf321e: {
+      title: "CF 321E · 分组费用",
+      task: "CF:321E",
+      names: ["monge_partition"],
+      note: "对称 0/1 矩阵的正方形子矩阵之和为双倍费用。二维前缀和支持随机访问，适合 SMAWK。总时间 O(n² + kn)。",
+      input: "3 2\n0 1 0\n1 0 1\n0 1 0",
+      out: "1",
+      main: `#include <iostream>
+int main() {
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+    int n, k;
+    if (!(std::cin >> n >> k)) return 1;
+    std::vector<std::vector<int>> s(n+1, std::vector<int>(n+1));
+    for (int i=1; i<=n; ++i) for (int j=1; j<=n; ++j) {
+        char c;
+        std::cin >> c;
+        s[i][j] = s[i-1][j]+s[i][j-1]-s[i-1][j-1]+(c-'0');
+    }
+    auto cost = [&](int l, int r) {
+        return s[r][r]-s[l][r]-s[r][l]+s[l][l];
+    };
+    std::cout << cp::monge_partition<int>(n,k,cost)/2 << '\\n';
+}`,
+    },
     merge: {
       title: "石子合并三种算法",
       names: ["interval_merge", "knuth", "hu_tucker"],

@@ -45,6 +45,22 @@ function combineHeaders(sources, compact = true) {
   };
 }
 const api = {
+  offline_cht: [
+    "OfflineCHT(slopes, points, mode, ranges).argmin(b, first=0)",
+    "QueryRanges 限制每次查询的直线编号，LineRanges 限制每条线的查询编号。跳过编号小于 first 的线，无解返回 −1。",
+  ],
+  max_length_partition: [
+    "max_length_partition(a, k, cuts=nullptr)",
+    "恰分 k 段，最小化段长乘最大值之和。可返回含 0 和 n 的边界。乘积、截距与答案须在 long long 范围内。",
+  ],
+  window_partition: [
+    "window_partition<T>(n, k, cost, cuts=nullptr, better={})",
+    "要求每层最左最优切点不降。cost(l,r) 可移动共享窗口，默认求最小，传 std::greater<T>{} 求最大。",
+  ],
+  occurrence_cost: [
+    "OccurrenceCost(a, metric)(l, r)",
+    "半开区间，支持 Pairs 等值对数、Distinct 不同数、Span 各值跨度之和。允许任意 int 标签。",
+  ],
   independent_path: [
     "independent_path(a)",
     "返回最大权值与选中下标，允许空选。",
@@ -298,10 +314,16 @@ function mountBuilder(el, entries) {
         example.title +
         "</b><p>" +
         example.note +
-        "</p><pre></pre><p>预期输出 <code>" +
+        "</p><pre></pre>" +
+        (example.input
+          ? "<p>样例输入</p><pre class='sample-input'></pre>"
+          : "") +
+        "<p>预期输出 <code>" +
         example.out +
         "</code></p>";
       note.querySelector("pre").textContent = example.main;
+      if (example.input)
+        note.querySelector(".sample-input").textContent = example.input;
     }
     $("#selected").innerHTML = picked
       .map((n) => '<button data-remove="' + n + '">' + n + " ×</button>")
