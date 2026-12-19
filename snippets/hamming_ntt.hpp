@@ -42,17 +42,38 @@ inline void transform(std::vector<int> &a, bool inverse) {
     for (int &x : a) x = 1LL * x * scale % mod;
   }
 }
+inline int transform_size(std::size_t need) {
+  if (need > (1u << 23)) throw std::length_error("NTT size exceeds 2^23");
+  int len = 1;
+  while (len < (int)need) len *= 2;
+  return len;
+}
 } // namespace hamming_detail
+
+// 输入系数已归一化到 [0,998244353)。保留末尾零，便于组合 Bostan–Mori。
+inline std::vector<int> convolution998(std::vector<int> a, std::vector<int> b) {
+  using namespace hamming_detail;
+  if (a.empty() || b.empty()) return {};
+  auto need = a.size()+b.size()-1;
+  int len = transform_size(need);
+  a.resize(len);
+  b.resize(len);
+  transform(a, false);
+  transform(b, false);
+  for (int i = 0; i < len; ++i) a[i] = 1LL*a[i]*b[i] % mod;
+  transform(a, true);
+  a.resize(need);
+  return a;
+}
+
 // 每个对齐起点的 Hamming 距离。wildcard 仅对模式生效，-1 表示关闭。
 inline std::vector<int> hamming_distances(std::string_view text, std::string_view pattern,
                                           int wildcard = -1) {
   using namespace hamming_detail;
   if (pattern.empty()) return std::vector<int>(text.size() + 1);
   if (pattern.size() > text.size()) return {};
-  if (text.size() + pattern.size() - 1 > (1u << 23))
-    throw std::length_error("NTT size exceeds 2^23");
-  int n = text.size(), m = pattern.size(), len = 1;
-  while (len < n + m - 1) len *= 2;
+  int len = transform_size(text.size()+pattern.size()-1);
+  int n = text.size(), m = pattern.size();
   std::array<bool, 256> used{};
   int valid = 0;
   for (unsigned char c : pattern) if (c != wildcard) {

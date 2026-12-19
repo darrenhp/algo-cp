@@ -117,4 +117,24 @@ struct WaveletMatrix {
     return len;
   }
 };
+
+// 两个方向的矩阵分别处理排名与起点。sa 需已构建 RMQ。
+struct MinSuffixIndex {
+  WaveletMatrix starts, ranks;
+  template <class SA> explicit MinSuffixIndex(const SA &sa) : starts(sa.sa), ranks(sa.rank) {}
+  // 返回 s[l,r) 的最小非空后缀的起点。空区间返回 r。
+  template <class SA> int query(const SA &sa, int l, int r) const {
+    assert(sa.n == starts.n && 0 <= l && l <= r && r <= sa.n);
+    if (l == r) return r;
+    int best = r-1;
+    for (int k = 1 << (31 - __builtin_clz(r-l)); k; k >>= 1) {
+      int a = std::max(l, r-k-(k-1)), b = r-k+1;
+      int x = sa.sa[ranks.kth(a, b, 0)];
+      auto g = starts.ipm(sa, x, x+k, a, r);
+      // 候选均为同一周期块的若干次重复，后接同一尾串。
+      for (int i : {g.first, g.last()}) if (sa.compare(i, r, best, r) < 0) best = i;
+    }
+    return best;
+  }
+};
 } // namespace cp

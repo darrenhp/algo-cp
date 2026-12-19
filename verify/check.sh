@@ -28,3 +28,14 @@ for name in suffixarray number_of_substrings aho_corasick sparse_ac eertree zalg
   done
   echo "$name OK ($n)"
 done
+# 最短递推可能不唯一，交给题库的 checker 校验。
+task=find_linear_recurrence
+dir="$lc/other/$task"
+"${CXX:-g++}" -std=c++17 -O2 -Isnippets "verify/$task.cpp" -o "$tmp/run"
+n=0
+for input in "$dir/in/"*.in; do
+  "$tmp/run" < "$input" > "$tmp/result"
+  "$dir/checker" "$input" "$tmp/result" "$dir/out/$(basename "$input" .in).out"
+  n=$((n + 1))
+done
+echo "$task OK ($n)"

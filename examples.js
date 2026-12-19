@@ -1,4 +1,12 @@
 const examples = {
+  lyndon_tree: `auto a = cp::SA::sais("banana");
+cp::LyndonTree t(a.rank);
+assert(t.length(1) == 2 && t.roots.size() == 4);
+assert(t.t[t.longest[1]].r == 3);`,
+  linear_recurrence: `using R = cp::LinearRecurrence<>;
+std::vector<int> a{0, 1, 1, 2, 3, 5};
+auto c = R::berlekamp_massey(a);
+assert(R::nth(a, c, 10) == 55);`,
   deque_eertree: `cp::DequeEertree<> d;
 d.push_front('b');
 d.push_back('a');
@@ -38,7 +46,8 @@ assert(cp::PalindromeCounts("aaa").count(0, 3) == 6);`,
 cp::OnlineAC<cp::AhoCorasick<>> dict;
 dict.add("he");
 assert(dict.query("she") == 1);`,
-  hamming_ntt: `auto d = cp::hamming_distances("abcabc", "a?c", '?');
+  hamming_ntt: `assert(cp::convolution998({1,2}, {3,4}) == std::vector<int>({3,10,8}));
+auto d = cp::hamming_distances("abcabc", "a?c", '?');
 assert(d[0] == 0 && d[3] == 0);`,
   substring_index: `// 同时引入 suffix_array.hpp
 cp::SuffixArray sa("banana", true);

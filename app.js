@@ -102,14 +102,14 @@ function problem(k) {
 }
 const groups = [
   ["基础与构造", [0, 1, 2, 3, 4, 5, 12, 13]],
-  ["前缀、匹配与周期", [6, 69, 7, 15, 48, 16, 52, 20, 30, 36, 39]],
+  ["前缀、匹配与周期", [6, 69, 7, 15, 48, 16, 52, 20, 75, 30, 36, 39, 77]],
   ["哈希与位运算", [8, 26, 56, 27, 35]],
-  ["字典树与 AC 自动机", [9, 49, 18, 24, 72, 55, 28, 58, 59, 34, 38, 50, 53]],
+  ["字典树与 AC 自动机", [9, 49, 18, 24, 72, 55, 28, 58, 59, 34, 38, 78, 50, 53]],
   ["序列与编辑距离", [10, 68, 64, 11, 43]],
   ["回文与划分", [14, 19, 23, 70, 33, 60, 61]],
-  ["后缀数组与后缀树", [21, 54, 65, 66, 31, 37, 41, 67, 73, 74, 45]],
+  ["后缀数组与后缀树", [21, 54, 65, 66, 31, 37, 41, 67, 73, 74, 76, 45]],
   ["后缀自动机", [22, 71, 47, 25, 29, 32, 57, 62, 63, 40, 51]],
-  ["组合与压缩", [17, 44, 46, 42]],
+  ["组合与压缩", [17, 44, 46, 79, 42]],
 ];
 const favorites = new Set(
   JSON.parse(localStorage.getItem("favorites") || "[]"),
@@ -247,7 +247,7 @@ $("#rating").onchange = (e) => {
 const cache = {};
 function source(file) {
   if (!cache[file])
-    cache[file] = fetch(partPath(file) + "?v=14")
+    cache[file] = fetch(partPath(file) + "?v=15")
       .then((r) => {
         if (!r.ok) throw Error();
         return r.text();
@@ -333,7 +333,7 @@ function detail(t, mode) {
   const lesson = lessons[title],
     demo = dpExamples[title];
   const extra = dependency(t);
-  const paper = id === 70 ? "2210.02292" : [73, 74].includes(id) ? "1311.6235" : "";
+  const paper = id === 76 ? "1601.08051" : id === 70 ? "2210.02292" : [73, 74].includes(id) ? "1311.6235" : "";
   const ref = {
     suffix_array: "sa",
     sam: "sam",
@@ -525,7 +525,7 @@ document.addEventListener("click", async (e) => {
     try {
       if (d.bundleCopy) code = $("#bundlePreview").textContent;
       else if (d.solution) {
-        const response = await fetch("verify/" + d.solution + ".cpp?v=14");
+        const response = await fetch("verify/" + d.solution + ".cpp?v=15");
         if (!response.ok) throw Error("读取评测程序失败");
         code = await standaloneSolution(await response.text(), source);
       } else if (d.run) code = await program(topics[d.run], source, d.usage === "1");

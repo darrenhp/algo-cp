@@ -33,4 +33,17 @@ std::vector<std::array<int, 3>> runs(std::string_view s, const Index &fwd, const
   return out;
 }
 
+// 输入去重的 runs。每个 (l,r,h) 表示所有起点 i ∈ [l,r) 的平方 s[i,i+2h)。
+// h 是半长，不要求是最小周期。各组之间没有重复的 (i,h)。
+template <class Visit>
+void square_groups(const std::vector<std::array<int, 3>> &ranges, Visit visit) {
+  for (auto [l, r, p] : ranges)
+    for (int h = p; h <= (r-l)/2; h += p) visit(l, r-2*h+1, h);
+}
+inline long long count_squares(const std::vector<std::array<int, 3>> &ranges) {
+  long long ans = 0;
+  square_groups(ranges, [&](int l, int r, int) { ans += r-l; });
+  return ans;
+}
+
 } // namespace cp

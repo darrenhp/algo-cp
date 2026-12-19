@@ -76,6 +76,11 @@ Wavelet Matrix 区间定位|给定模式子串和窗口，最多可选多少次�
 可编辑文本的自动机索引|翻转或替换一段文本后，怎样统计允许重叠的 aba 出现次数？|对每一段 X，F_X[v] 保存从状态 v 读完 X 后的状态和匹配次数。空段为 (v,0)。读一个字符时按 KMP 转移，到达状态 3 便加一。|设 F_A[v]=(u,x)，F_B[u]=(w,y)，则 F_AB[v]=(w,x+y)。右段必须从 u 开始。反向摘要按照反向 B 再反向 A 的顺序合并。|树上自底向上合并。查询片段内部匹配取 prod(root,l,r)[0].second。若已有前文状态，改用该状态下标即可统计跨界命中。|ababa 中有两次 aba，翻转前两位变为 baaba，只剩一次。旧根仍能返回 2。
 短窗口 IPM|将一段里的所有匹配起点视为可选标记，相邻所选起点至少相距 g，能选出多少个不同的非空集合？|有 m 个匹配，f[i] 表示前 i 个起点的合法子集数，含空集。f[0]=1。若公差为 d，则所选下标至少相差 h=⌈g/d⌉。|跳过第 i 个起点贡献 f[i−1]。选它时，剩余选择只能来自前 max(0,i−h) 个起点。两项相加取模，最后减去空集。|要求 g 为正。只有一个匹配时直接令 h=1，避免除以零。这里限制起点间距，允许匹配串彼此重叠。|aaaaaaa 中 aaaa 的起点为 0、1、2、3。要求间距至少 2 时，有四个单点集合和三个双点集合，答案 7。
 子串最小周期查询|如何把串切成尽量少的段，每段都由某个更短的串完整重复至少两次？|f[r] 为前 r 位的最少段数，f[0]=0，其余为不可达。枚举末段 [l,r)，取最小周期 p。|若 p 小于段长且整除段长，用 f[l]+1 更新 f[r]。若存在整除段长的真周期 q，则 q 至多为半长，由周期引理得 p 整除 q，所以只检查 p 即可。|查询内部对候选公差 d 计算 P=d+LCP(l,l+d)、T=末候选+d+LCP(末候选,末候选+d)。若 T 小于 r，两边首次失配必须对齐，只验 T−P。否则取第一个不小于 r−P 的候选。最终再用 LCP 验证。|ababaaa 可分为 abab 和 aaa。ababa 的周期为 2，但长度 5 不能被 2 整除，不能单独成段。
+Lyndon 树与标准分解|只能选标准分解树中的节点覆盖所有字符，每块长度不超过 K，至少需要几块？|f[v] 为恰好覆盖节点 v 对应区间的最少块数。K 至少为 1，叶子的代价为 1。|若区间长度不超过 K，直接选整棵子树，代价为 1。否则任何合法选择都必须分别覆盖左右孩子，答案为两者之和。|fold 按节点编号递增计算。森林各根区间互不相交，将根答案相加。这里限制可选块必须来自这棵森林，任意 Lyndon 子串切分是另一个问题。|abac 的标准分解为 ab 和 ac。K=2 时可直接选两个孩子，K=1 时必须选四个叶子。
+区间最小后缀|每次删去当前前缀的最小非空后缀，求所有前缀各需多少步删空。|f[r] 表示从 s[0,r) 开始的删除次数。f[0]=0。|令 i=query(a,0,r)，本次删除 [i,r)，剩余前缀长度恰为 i。所以 f[r]=1+f[i]。|按 r 从小到大计算。非空查询保证 i 小于 r。双向矩阵分别按排名找起点、按起点找排名，底层 SA 要先建 RMQ。|banana 依次删去 a、an、an、b，共四步。每一步都以剩余串的末端重新截断。
+平方串压缩枚举|怎样得到每个前缀内平方串的总出现次数，而不展开每个起点？|end[r] 表示以开右端点 r 结束的平方数，f[r] 表示前缀 [0,r) 内的总数。初值皆为 0。|一组 (l,r,h) 覆盖起点 [l,r)，对应开右端点 [l+2h,r+2h)。在这段区间上加 1，用差分数组的两次修改完成。|第一次前缀和还原 end，第二次用 f[r]=f[r−1]+end[r] 累加。右端差分可能写到 n+1，要分配 n+2 个位置。|aaaa 中 aa 的起点为 0、1、2，aaaa 的起点为 0。含空前缀的累计答案依次为 0、0、1、2、4。
+AC 自动机与线性递推|长度达到 10 的 18 次方时，怎样统计不含任何禁词的字符串？|f[i,v] 表示读完 i 位停在状态 v 且没有命中禁词的方案数。先沿 fail 树向下传播禁用标记。若根合法则 f[0,0]=1。|对每个字符转移到合法状态 u 时，f[i+1,u] 加上 f[i,v]。令 a[i] 为本层总和。由前 2S 项恢复递推 c 后，构造 Q=1−c[0]x−…−c[d−1]x^d，取前 d 项与 Q 之积的低 d 项作为 P。|Bostan–Mori 每轮让分子分母同乘 Q(−x)。分母只剩偶次项，分子按目标下标奇偶保留对应项，下标减半。直到 n=0，返回常数项之比。|二元字母表禁用 bb。以 a 结尾时前缀任意合法，以 b 结尾且长度至少 2 时末两位必须是 ab。前几项为 1、2、3、5、8，递推系数为 1、1。
+自相关多项式与禁串计数|怎样从首次命中推导单禁串的生成函数？|令 F 统计不含模式的文本，H 统计第一次命中恰好发生在末尾的文本。模式非空时 F 的常数项为 1，H 的常数项为 0。|在合法文本后加一个字母，得到 F−1+H=σxF。在合法文本后拼接整个模式，第一次命中一定与末尾模式重叠。根据两次起点偏移唯一分解，得到 x^m F=HC。|消去 H 得 F=C/((1−σx)C+x^m)。用 coefficient 按下标奇偶反复缩小多项式。若需多个长度，可以复用同一对分子分母。|aba 允许位移 0 和 2，故 C=1+x²。二元长度 5 的文本中，两次命中可能重叠成 ababa，保留该重叠项得到 21 个合法文本。
 `
     .trim()
     .split("\n")
@@ -88,6 +93,47 @@ Wavelet Matrix 区间定位|给定模式子串和窗口，最多可选多少次�
 
 // 对应专题的调用示例，由 tests/check.sh 与页面共用。
 const dpExamples = {
+  "Lyndon 树与标准分解": `auto a = cp::SA::sais("abac");
+cp::LyndonTree t(a.rank);
+int k = 2, ans = 0;
+auto f = t.fold<int>([](int) { return 1; },
+    [&](const auto &v, int x, int y) { return v.r-v.l <= k ? 1 : x+y; });
+for (int v : t.roots) ans += f[v];
+assert(ans == 2);`,
+  "区间最小后缀": `auto a = cp::SA::sais("banana");
+a.build_linear_rmq();
+cp::MinSuffixIndex index(a);
+std::vector<int> f(a.n+1);
+for (int r = 1; r <= a.n; ++r) f[r] = 1 + f[index.query(a, 0, r)];
+assert(f.back() == 4);`,
+  "平方串压缩枚举": `std::string s = "aaaa";
+auto a = cp::SA::with_rmq(s), b = cp::SA::with_rmq(std::string(s.rbegin(), s.rend()));
+auto ranges = cp::runs(s, a, b);
+std::vector<long long> diff(a.n+2), f(a.n+1);
+cp::square_groups(ranges, [&](int l, int r, int h) {
+  ++diff[l+2*h];
+  --diff[r+2*h];
+});
+for (int r = 1; r <= a.n; ++r) {
+  diff[r] += diff[r-1];
+  f[r] = f[r-1] + diff[r];
+}
+assert(f.back() == 4 && f.back() == cp::count_squares(ranges));`,
+  "AC 自动机与线性递推": `using R = cp::LinearRecurrence<>;
+cp::AC<2> ac;
+int bad = ac.insert("bb");
+ac.build();
+auto a = R::avoiding_prefix(ac, {bad});
+auto c = R::berlekamp_massey(a);
+assert(c == std::vector<int>({1, 1}));
+assert(R::nth(a, c, 100) == 741707250);
+auto ans = R::nth(a, c, 1000000000000000000ULL);
+assert(ans == R::avoiding(ac, {bad}, 1000000000000000000ULL));`,
+  "自相关多项式与禁串计数": `using R = cp::LinearRecurrence<>;
+auto z = cp::z_function(std::string("aba"));
+assert(R::autocorrelation(z) == std::vector<int>({1, 0, 1}));
+auto [p, q] = R::avoiding_fraction(z, 2);
+assert(R::coefficient(p, q, 5) == 21);`,
   "双端回文树": `cp::DequeEertree<> d;
 std::vector<long long> ans;
 for (char c : std::string("aaab")) {
@@ -973,6 +1019,7 @@ const dpTypes = [
   "乘积 DAG",
   "后缀 DP", "平方串划分", "贪心转移", "行差分", "版本树 DP",
   "回文链接 DP", "版本树增量", "自动机函数复合", "等差位置 DP", "周期划分",
+  "森林覆盖", "前缀删除", "差分与前缀 DP", "线性递推", "首次命中",
 ];
 
 // 这里列页面任务的时间界，和索引本身的建表、单次查询分开。
@@ -1044,4 +1091,5 @@ const dpCosts = [
   "O((n+1)(m+1)σ)",
   "O(n²) 时间，O(n) 空间", "O(n²) 时间，O(n) 空间", "建表 O(n log n)，查询 O((答案+1) log n)", "建掩码后 O(m⌈n/64⌉)", "O(节点数 × σ)",
   "O(nσ)", "取决于各版本的改写总量", "翻转期望 O(S log n)", "建表后 O(log n + m)", "O(n² log² n)",
+  "O(n)", "O(n log² n)", "给定 runs 后 O(n+G)", "O(σS² + d² log(n+1))", "O(m² log(n+2))",
 ];

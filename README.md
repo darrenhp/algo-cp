@@ -47,9 +47,16 @@ int main() {
 
 [动态结构对拍](tests/dynamic_indexes.cpp) 覆盖双端编辑、稠密和稀疏 SAM 回退、历史版本计分及短串穷举。双端回文树参考 [Wang、Yang、Zhu 的 surface 方法](https://arxiv.org/abs/2210.02292)，短窗口模型参考 [Internal Pattern Matching Queries in a Text and Applications](https://arxiv.org/abs/1311.6235)。这里使用稠密字符表和现有 Wavelet Matrix，复杂度按本库实现标注。
 
+## 字典序、重复与大长度计数
+
+- [Lyndon 树](https://darrenhp.github.io/cp_string/#dp/75) 从 SA 的 rank 构造标准分解森林，支持自定义 fold。[区间最小后缀](https://darrenhp.github.io/cp_string/#dp/76) 用双向 Wavelet Matrix 和短窗口 IPM，单次 O(log² n)。[研究背景](https://arxiv.org/abs/1601.08051)给出了更强的理论界。
+- [平方串压缩枚举](https://darrenhp.github.io/cp_string/#dp/77) 接受去重后的 runs，按半长和连续起点分组。回调参数 l、r 是起点范围，平方长度为 2h。
+- [AC 与线性递推](https://darrenhp.github.io/cp_string/#dp/78) 适用于多禁词。[自相关多项式](https://darrenhp.github.io/cp_string/#dp/79) 用 Z 数组直接构造单禁词的生成函数，参见 [Guibas 与 Odlyzko 的论文](https://www.sciencedirect.com/science/article/pii/0097316581900054)。两者共用 Bostan–Mori 系数提取，默认朴素卷积。大阶递推可以引入 `hamming_ntt.hpp` 并调用 `cp::LinearRecurrence<>::nth(a,c,n,cp::convolution998)`，单次求项 O(d log(d+1) log(n+2))，不含求递推系数的时间。
+- [交叉验证](tests/advanced_strings.cpp) 穷举长度至 11 的二元串，比较最小后缀、Lyndon 标准切分、平方出现和禁词计数。
+
 ## [DP 专题](https://darrenhp.github.io/cp_string/#dp)
 
-每篇给出一个建模任务、初始状态、转移、依赖顺序与边界样例。75 篇文章都提供对应任务的 DP 示例。代码区可切换到基础用法和各个头文件，DP 时间界与基础算法的复杂度分开标注。「复制可运行示例」将依赖和 main 合成一个文件，断言通过时没有输出。
+每篇给出一个建模任务、初始状态、转移、依赖顺序与边界样例。80 篇文章都提供对应任务的 DP 示例。代码区可切换到基础用法和各个头文件，DP 时间界与基础算法的复杂度分开标注。「复制可运行示例」将依赖和 main 合成一个文件，断言通过时没有输出。
 
 | 结构 | 接口 | 遍历方向 |
 | --- | --- | --- |
@@ -156,7 +163,7 @@ CXX=g++ sh tests/check.sh --standalone
 
 ### 模板设计与验证范围
 
-[接口速查数据](guide.js) 覆盖 42 个头文件。每个专题的「接口速查」介绍常用入口、扩展方式和边界条件。模板按需组合，独立使用无需安装整个库。带依赖的示例由 [programs.js](programs.js) 拼接。
+[接口速查数据](guide.js) 覆盖 44 个头文件。每个专题的「接口速查」介绍常用入口、扩展方式和边界条件。模板按需组合，独立使用无需安装整个库。带依赖的示例由 [programs.js](programs.js) 拼接。
 
 | 需求 | 直接调用 | 自定义状态或转移 |
 |---|---|---|
@@ -167,18 +174,18 @@ CXX=g++ sh tests/check.sh --standalone
 | 后缀树 | longest_repeated | fold_up 汇总叶子，fold_down 继承祖先信息 |
 | 异或区间统计 | XorTrie.kth、count_less | 通过 root 的两个版本作差访问子树频次 |
 
-[接口回归测试](tests/review.cpp) 覆盖字面量与高位字节、分块 KMP、区间出现统计、动态 LCP、异或排名、编码恢复等。所有模板均运行网页示例。下列 10 道题另有 Library Checker 本地验证，不能据此推断所有扩展接口都通过了在线评测。
+[接口回归测试](tests/review.cpp) 覆盖字面量与高位字节、分块 KMP、区间出现统计、动态 LCP、异或排名、编码恢复等。所有模板均运行网页示例。下列 11 道题另有 Library Checker 本地验证，不能据此推断所有扩展接口都通过了在线评测。
 
 ### 核心接口与复现
 
 Trie、AC、PAM 和 SAM 的字符串入口按无符号字节解码。小写字母使用默认参数，全字节串使用模板参数 `<256, 0>`。多组数据可以先 `reserve(总输入长度)` 再反复 `clear()`，清空后旧编号失效。AC 和 SAM 支持 `scan` 分块读取，SAM 要同时保留状态和匹配长度。各专题的「接口速查」和「基础用法」包含更多说明。
 
 `tests/core.cpp` 覆盖高位字节、分块扫描、稀疏转移、整数回文树、限长 border 和子串比较。
-[Library Checker 题库](https://github.com/yosupo06/library-checker-problems) 本地验证使用版本 `3fa0e478c1440b8cf2c0c119a49c3bca70b1cfb8`。生成输入和参考输出后，从本仓库执行逐文件比较。无需向在线评测提交。
+[Library Checker 题库](https://github.com/yosupo06/library-checker-problems) 本地验证使用版本 `3fa0e478c1440b8cf2c0c119a49c3bca70b1cfb8`。生成输入和参考输出后，从本仓库执行逐文件比较。最短递推允许多解，使用题库生成的 checker 校验。无需向在线评测提交。
 
 ```sh
 LC_DIR=/path/to/library-checker-problems
-(cd "$LC_DIR" && CXX=g++ CXXFLAGS="-O2 -std=c++17" python3 generate.py -p suffixarray number_of_substrings aho_corasick eertree zalgorithm enumerate_palindromes lyndon_factorization runenumerate range_kth_smallest static_range_frequency)
+(cd "$LC_DIR" && CXX=g++ CXXFLAGS="-O2 -std=c++17" python3 generate.py -p suffixarray number_of_substrings aho_corasick eertree zalgorithm enumerate_palindromes lyndon_factorization runenumerate range_kth_smallest static_range_frequency find_linear_recurrence)
 CXX=g++ sh verify/check.sh "$LC_DIR"
 
 # 对同一串构造并统计不同子串数，取五次中位数。参数是串长、字母表大小（1 至 26）

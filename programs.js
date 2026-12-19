@@ -1,6 +1,8 @@
 // 网站复制与本地独立编译测试共用此依赖表和拼接逻辑。
 const solutionTopics = { "1037H": 57, "163E": 58, "1207G": 59, "932G": 60, "906E": 61, "666E": 62, "700E": 63 };
 const extraHeaders = {
+  lyndon_tree: "suffix_array",
+  linear_recurrence: "aho_corasick",
   rollback_sam: "sam",
   document_index: "sam",
   fail_index: "aho_corasick",
@@ -16,6 +18,7 @@ const extraHeaders = {
   online_ac: "aho_corasick",
 };
 function dependency(t) {
+  if (t.id === 79) return "z_function";
   if (t.id === 72) return "kmp_dfa";
   if (t.id === 64) return "product_dp";
   return t.title === "SAM 与 AC 的乘积图"

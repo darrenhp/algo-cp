@@ -1,4 +1,13 @@
 const coreGuide = {
+  lyndon_tree: [
+    ["怎样取出最长 Lyndon 前缀？", "length(i) 返回从 i 开始的最长 Lyndon 词的长度。longest[i] 是对应的节点编号。t[v].l 和 t[v].r 给出半开区间，根的 parent 为 −1。"],
+    ["怎样自定义 DP？", "fold<T>(leaf,join) 对单字符调用 leaf(i)，对内部节点调用 join(node,leftValue,rightValue)，返回全部节点的结果。空串没有根节点。"],
+  ],
+  linear_recurrence: [
+    ["怎样复用同一条递推？", "先用 avoiding_prefix(ac,ends) 生成初始项，再用 berlekamp_massey(a) 求系数 c。每次 nth(a,c,n) 允许 64 位无符号下标。只查一次可直接用 avoiding(ac,ends,n)。"],
+    ["怎样从 Z 数组转成生成函数？", "对非空模式用 avoiding_fraction(z,sigma) 取得分子与分母。coefficient(p,q,n) 求第 n 项，要求 q[0] 非零。空模式返回零生成函数。"],
+    ["如何更换模数和卷积？", "LinearRecurrence<Mod> 默认使用质数 998244353，输入元素需已归一化。nth 和 coefficient 的第四个参数可传卷积函数，模数为 998244353 时可引入 hamming_ntt.hpp，调用 R::nth(a,c,n,cp::convolution998)。其他卷积也要保持模数一致并保留末尾零。"],
+  ],
   deque_eertree: [
     ["何时可以 pop_front 或 pop_back？", "只要 size() 非零，可从任意一端删除。longest_prefix 与 longest_suffix 返回长度，prefix_count 与 suffix_count 返回非空回文边界的数量，空串均返回 0。"],
     ["distinct 和 occurrences 的区别", "前者按内容去重，后者按区间计数并允许重叠。默认字符集为小写字母，全字节可用 <256,0> 并传 unsigned char。"],
@@ -12,6 +21,7 @@ const coreGuide = {
     ["extend(i,j) 与 period(l,r,p)", "前者要求 i < j，返回极大半开区间。后者检查指定周期，非正周期或周期超过串长时返回 false。"],
   ],
   wavelet_matrix: [
+    ["MinSuffixIndex(a) 怎样用？", "构造时同时给 a.sa 和 a.rank 建表。query(a,l,r) 返回最小非空后缀在原串中的起点，空区间返回 r。查询时传入同一份开启 RMQ 的后缀数组。"],
     ["ipm 和 min_period 的边界", "ipm(a,l,r,L,R) 要求模式非空且 R−L < 2(r−l)，返回 first、step、count。min_period(a,l,r) 对空串返回 0。a 须启用 RMQ，矩阵按 a.sa 构造。"],
     ["kth(l,r,k) 与 range_freq(l,r,lo,hi)", "下标和值域都用半开区间。k 从零开始且必须合法。允许带负数、重复值的 int 数组，值域边界可以用 long long。"],
     ["怎样按文本位置查第 k 次出现？", "用 w(a.sa) 建表，a 开启 RMQ。kth_occurrence(a,l,r,L,R,k) 在窗口 [L,R) 中找完整匹配，允许重叠。k 从零开始，不足时返回 −1。"],
@@ -115,6 +125,7 @@ const coreGuide = {
     ["输出规模", "递归维护当前 Lyndon 候选的周期 p，只有 p 整除 n 才输出前 p 位。结果占 O(kⁿ) 空间，工作数组和递归深度为 O(n)。只需写出时可将 out.insert 改为逐项输出。"],
   ],
   hamming_ntt: [
+    ["怎样单独调用 NTT？", "convolution998(a,b) 返回模 998244353 的完整卷积。系数先归一化，输出长度不能超过 2 的 23 次方。任一输入为空时返回空数组。"],
     ["需要每次对齐的失配数", "hamming_distances(text,pattern,wildcard) 返回各起点的替换距离。通配符仅作用于模式，默认 −1 关闭。空模式给出 n+1 个零。筛选距离 ≤k 的位置即可做近似匹配。"],
     ["卷积的边界", "令 L 为覆盖 n+m−1 的最小二次幂，要求 L≤2²³。按模式中实际出现的 d 种普通字节分别做变换，频域求和后只反变换一次，耗时 O((d+1)L log L)，空间 O(L)。"],
   ],
@@ -131,6 +142,7 @@ const coreGuide = {
     ["什么时候能压缩 DP？", "若一个游程内的重复操作可一次结算，可按段长更新状态。若允许从游程中间切开，还需保留段内位置或枚举切分长度。最坏有 n 段。"],
   ],
   runs: [
+    ["square_groups(ranges,visit)", "传入 runs 的去重结果。回调 visit(l,r,h) 给出起点半开区间和半长，完整平方长度为 2h。count_squares 返回含重叠出现的总数，使用 long long。"],
     ["两个 LCP 索引的方向", "runs(s,fwd,rev) 需要原串和反串各自的 LCP 索引，使用 SuffixArray 时两边均启用 RMQ。反向延伸位置 i 映射到 n−i，索引要支持空后缀。"],
     ["怎样使用结果？", "按 (l,r,p) 返回去重后的左闭右开区间和最小周期。长度 2p 的平方串可从 l 到 r−2p 开始。若题目按周期优先排序需重新排。常数时间 LCP 下扫描线性，排序去重 O(n log n)。"],
   ],
