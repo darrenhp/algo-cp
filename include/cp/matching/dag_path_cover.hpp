@@ -1,8 +1,8 @@
+#ifndef CPG_DAG_PATH_COVER
+#define CPG_DAG_PATH_COVER
 #include "../detail/hopcroft_karp.hpp"
 #include <cassert>
 
-#ifndef CPG_DAG_PATH_COVER
-#define CPG_DAG_PATH_COVER
 namespace cp {
 
 // Vertex-disjoint path cover of a DAG, including singleton paths.

@@ -60,6 +60,9 @@ def check_namespace(p):
         p.read_text(),
         flags=re.S,
     )
+    guard = re.match(r"\s*#ifndef (\w+)\n#define \1\n", s)
+    if not guard or not s.rstrip().endswith("#endif"):
+        raise ValueError(f"{p}: wrap all includes and declarations in a header guard")
     d = 0
     for i, ln in enumerate(s.splitlines(), 1):
         if not ln.strip() or ln.lstrip().startswith("#"):
@@ -69,11 +72,16 @@ def check_namespace(p):
         d += ln.count("{") - ln.count("}")
     if d:
         raise ValueError(f"{p}: unbalanced namespace braces")
+    return guard[1]
 
 
 def sync(write=False):
+    guards = {}
     for path in SOURCE.glob("*/*.hpp"):
-        check_namespace(path)
+        guard = check_namespace(path)
+        if guard in guards:
+            raise ValueError(f"{guard} is shared by {guards[guard]} and {path}")
+        guards[guard] = path
     expected = set()
     for src in public_headers():
         dest = OUTPUT / src.relative_to(SOURCE)

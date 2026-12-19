@@ -1,7 +1,7 @@
-#include "../detail/heavy_light.hpp"
-
 #ifndef CPG_TREE_DIFFERENCE
 #define CPG_TREE_DIFFERENCE
+#include "../detail/heavy_light.hpp"
+
 namespace cp {
 
 // Batch path additions. Finish in O(n) without modifying the accumulated differences.

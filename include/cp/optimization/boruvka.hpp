@@ -1,7 +1,7 @@
-#include "../detail/union_find.hpp"
-#include <cassert>
 #ifndef CPG_EI_GRAPH_MST_BORUVKA_HPP
 #define CPG_EI_GRAPH_MST_BORUVKA_HPP
+#include "../detail/union_find.hpp"
+#include <cassert>
 // Adapted from ei1333/library/graph/mst/boruvka.hpp (Unlicense)
 #include <algorithm>
 #include <cstddef>

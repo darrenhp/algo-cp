@@ -1,7 +1,7 @@
-#include "../detail/adj_graph.hpp"
-#include <cassert>
 #ifndef CPG_EI_GRAPH_SHORTEST_PATH_COMPLEMENT_SHOTEST_PATH_HPP
 #define CPG_EI_GRAPH_SHORTEST_PATH_COMPLEMENT_SHOTEST_PATH_HPP
+#include "../detail/adj_graph.hpp"
+#include <cassert>
 // Adapted from ei1333/library/graph/shortest-path/complement-shotest-path.hpp (Unlicense)
 #include <algorithm>
 #include <iterator>

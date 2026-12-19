@@ -1,3 +1,5 @@
+#ifndef CPG_EI_GRAPH_TREE_TREE_DIAMETER_HPP
+#define CPG_EI_GRAPH_TREE_TREE_DIAMETER_HPP
 #ifndef CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP
 #define CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP
 // Adapted from ei1333/library/graph/graph-template.hpp (Unlicense)
@@ -61,8 +63,6 @@ template <class Tree> void read_tree(Tree &t, int n, std::istream &in, int base)
 } // namespace cp::detail
 #endif
 #include <cassert>
-#ifndef CPG_EI_GRAPH_TREE_TREE_DIAMETER_HPP
-#define CPG_EI_GRAPH_TREE_TREE_DIAMETER_HPP
 // Adapted from ei1333/library/graph/tree/tree-diameter.hpp (Unlicense)
 #include <algorithm>
 #include <utility>

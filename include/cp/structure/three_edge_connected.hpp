@@ -1,8 +1,8 @@
+#ifndef CPG_EI_GRAPH_CONNECTED_COMPONENTS_INCREMENTAL_BRIDGE_CONNECTIVITY_HPP
+#define CPG_EI_GRAPH_CONNECTED_COMPONENTS_INCREMENTAL_BRIDGE_CONNECTIVITY_HPP
 #include "../detail/adj_graph.hpp"
 #include "../detail/union_find.hpp"
 #include <cassert>
-#ifndef CPG_EI_GRAPH_CONNECTED_COMPONENTS_INCREMENTAL_BRIDGE_CONNECTIVITY_HPP
-#define CPG_EI_GRAPH_CONNECTED_COMPONENTS_INCREMENTAL_BRIDGE_CONNECTIVITY_HPP
 // Adapted from ei1333/library/graph/connected-components/incremental-bridge-connectivity.hpp
 // (Unlicense)
 #include <cstddef>

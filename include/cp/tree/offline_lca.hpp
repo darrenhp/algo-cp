@@ -1,8 +1,8 @@
+#ifndef CPG_EI_GRAPH_TREE_OFFLINE_LCA_HPP
+#define CPG_EI_GRAPH_TREE_OFFLINE_LCA_HPP
 #include "../detail/adj_graph.hpp"
 #include "../detail/union_find.hpp"
 #include <cassert>
-#ifndef CPG_EI_GRAPH_TREE_OFFLINE_LCA_HPP
-#define CPG_EI_GRAPH_TREE_OFFLINE_LCA_HPP
 // Adapted from ei1333/library/graph/tree/offline-lca.hpp (Unlicense)
 #include <utility>
 #include <vector>

@@ -1,3 +1,5 @@
+#ifndef CPG_EI_GRAPH_MST_BORUVKA_HPP
+#define CPG_EI_GRAPH_MST_BORUVKA_HPP
 #ifndef CPG_EI_STRUCTURE_UNION_FIND_UNION_FIND_HPP
 #define CPG_EI_STRUCTURE_UNION_FIND_UNION_FIND_HPP
 // Adapted from ei1333/library/structure/union-find/union-find.hpp (Unlicense)
@@ -47,8 +49,6 @@ struct UnionFind {
 } // namespace cp
 #endif
 #include <cassert>
-#ifndef CPG_EI_GRAPH_MST_BORUVKA_HPP
-#define CPG_EI_GRAPH_MST_BORUVKA_HPP
 // Adapted from ei1333/library/graph/mst/boruvka.hpp (Unlicense)
 #include <limits>
 namespace cp {

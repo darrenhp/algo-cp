@@ -1,3 +1,5 @@
+#ifndef CPG_EI_GRAPH_OTHERS_TOPOLOGICAL_SORT_HPP
+#define CPG_EI_GRAPH_OTHERS_TOPOLOGICAL_SORT_HPP
 #ifndef CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP
 #define CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP
 // Adapted from ei1333/library/graph/graph-template.hpp (Unlicense)
@@ -299,8 +301,6 @@ struct Condensation {
 };
 } // namespace cp
 #endif
-#ifndef CPG_EI_GRAPH_OTHERS_TOPOLOGICAL_SORT_HPP
-#define CPG_EI_GRAPH_OTHERS_TOPOLOGICAL_SORT_HPP
 // Adapted from ei1333/library/graph/others/topological-sort.hpp (Unlicense)
 #include <stack>
 namespace cp {

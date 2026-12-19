@@ -1,3 +1,5 @@
+#ifndef CPG_EI_GRAPH_FLOW_DINIC_CAPACITY_SCALING_HPP
+#define CPG_EI_GRAPH_FLOW_DINIC_CAPACITY_SCALING_HPP
 #ifndef CPG_BLOCKING_FLOW
 #define CPG_BLOCKING_FLOW
 #include <algorithm>
@@ -96,8 +98,6 @@ template <class Cap, class Solver> struct ResidualOps {
 };
 } // namespace cp::detail
 #endif
-#ifndef CPG_EI_GRAPH_FLOW_DINIC_CAPACITY_SCALING_HPP
-#define CPG_EI_GRAPH_FLOW_DINIC_CAPACITY_SCALING_HPP
 // Adapted from ei1333/library/graph/flow/dinic-capacity-scaling.hpp (Unlicense)
 #include <iostream>
 #include <limits>

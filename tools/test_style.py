@@ -39,3 +39,22 @@ class StyleTest(unittest.TestCase):
         ]:
             code = loop + "\n" + tail
             self.assertEqual(compact(code), code)
+
+
+class HeaderTest(unittest.TestCase):
+    def test_guard_precedes_includes(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+
+        from shared import check_namespace
+
+        with TemporaryDirectory() as tmp:
+            p = Path(tmp) / "test.hpp"
+            guard = "#ifndef CP_TEST\n#define CP_TEST\n"
+            include = "#include <vector>\n"
+            p.write_text("/* source */\n" + guard + include + "#endif\n")
+            self.assertEqual(check_namespace(p), "CP_TEST")
+            for text in [include + guard + "#endif\n", guard + "#endif\n" + include]:
+                p.write_text(text)
+                with self.assertRaises(ValueError):
+                    check_namespace(p)

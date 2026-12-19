@@ -1,8 +1,8 @@
+#ifndef CPG_EI_GRAPH_TREE_TREE_DIAMETER_HPP
+#define CPG_EI_GRAPH_TREE_TREE_DIAMETER_HPP
 #include "../detail/adj_graph.hpp"
 #include "../detail/tree_input.hpp"
 #include <cassert>
-#ifndef CPG_EI_GRAPH_TREE_TREE_DIAMETER_HPP
-#define CPG_EI_GRAPH_TREE_TREE_DIAMETER_HPP
 // Adapted from ei1333/library/graph/tree/tree-diameter.hpp (Unlicense)
 #include <algorithm>
 #include <utility>

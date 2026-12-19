@@ -1,3 +1,5 @@
+#ifndef CPG_TREE_DIFFERENCE
+#define CPG_TREE_DIFFERENCE
 #ifndef CPG_HLD
 #define CPG_HLD
 #ifndef CPG_CHAIN_LAYOUT
@@ -167,8 +169,6 @@ struct HLD : detail::ChainLayout {
 } // namespace cp
 #endif
 
-#ifndef CPG_TREE_DIFFERENCE
-#define CPG_TREE_DIFFERENCE
 namespace cp {
 
 // Batch path additions. Finish in O(n) without modifying the accumulated differences.

@@ -1,8 +1,8 @@
+#ifndef CPG_EI_GRAPH_FLOW_DINIC_CAPACITY_SCALING_HPP
+#define CPG_EI_GRAPH_FLOW_DINIC_CAPACITY_SCALING_HPP
 #include "../detail/blocking_flow.hpp"
 #include "../detail/residual.hpp"
 #include <cassert>
-#ifndef CPG_EI_GRAPH_FLOW_DINIC_CAPACITY_SCALING_HPP
-#define CPG_EI_GRAPH_FLOW_DINIC_CAPACITY_SCALING_HPP
 // Adapted from ei1333/library/graph/flow/dinic-capacity-scaling.hpp (Unlicense)
 #include <algorithm>
 #include <iostream>

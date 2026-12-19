@@ -1,7 +1,7 @@
-#include "../detail/adj_graph.hpp"
-#include <cassert>
 #ifndef CPG_EI_GRAPH_TREE_STATIC_TOP_TREE_HPP
 #define CPG_EI_GRAPH_TREE_STATIC_TOP_TREE_HPP
+#include "../detail/adj_graph.hpp"
+#include <cassert>
 // Adapted from ei1333/library/graph/tree/static-top-tree.hpp (Unlicense)
 #include <cstddef>
 #include <stdexcept>

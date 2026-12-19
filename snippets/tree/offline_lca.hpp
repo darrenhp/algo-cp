@@ -1,3 +1,5 @@
+#ifndef CPG_EI_GRAPH_TREE_OFFLINE_LCA_HPP
+#define CPG_EI_GRAPH_TREE_OFFLINE_LCA_HPP
 #ifndef CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP
 #define CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP
 // Adapted from ei1333/library/graph/graph-template.hpp (Unlicense)
@@ -95,8 +97,6 @@ struct UnionFind {
 } // namespace cp
 #endif
 #include <cassert>
-#ifndef CPG_EI_GRAPH_TREE_OFFLINE_LCA_HPP
-#define CPG_EI_GRAPH_TREE_OFFLINE_LCA_HPP
 // Adapted from ei1333/library/graph/tree/offline-lca.hpp (Unlicense)
 namespace cp {
 /**

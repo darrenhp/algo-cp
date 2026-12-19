@@ -1,3 +1,5 @@
+#ifndef CPG_DYNAMIC_MWIS
+#define CPG_DYNAMIC_MWIS
 #ifndef CPG_HLD
 #define CPG_HLD
 #ifndef CPG_CHAIN_LAYOUT
@@ -166,8 +168,6 @@ struct HLD : detail::ChainLayout {
 };
 } // namespace cp
 #endif
-#ifndef CPG_DYNAMIC_MWIS
-#define CPG_DYNAMIC_MWIS
 #include <initializer_list>
 namespace cp {
 // Point updates on a static tree. Sum of absolute weights must stay below 2^59.

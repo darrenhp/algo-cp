@@ -1,6 +1,6 @@
-#include <cassert>
 #ifndef CPG_EI_GRAPH_OTHERS_TREE_DECOMPOSITION_WIDTH_2_HPP
 #define CPG_EI_GRAPH_OTHERS_TREE_DECOMPOSITION_WIDTH_2_HPP
+#include <cassert>
 // Adapted from ei1333/library/graph/others/tree-decomposition-width-2.hpp (Unlicense)
 #include <algorithm>
 #include <iterator>

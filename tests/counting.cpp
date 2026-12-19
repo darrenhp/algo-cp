@@ -1,3 +1,4 @@
+#include "snippets/optimization/chromatic_number.hpp"
 #include "seed.hpp"
 #include "snippets/optimization/color_forest.hpp"
 #include "snippets/optimization/euler_count.hpp"
@@ -138,7 +139,37 @@ void directed() {
     dfs(dfs, s, 0);
     for (int t = 0; t < n; t++) assert(e.trail(s, t) == ways[t] % 5);
 }
+void chromatic(int n, unsigned mask) {
+    vector<vector<int>> g(n, vector<int>(n));
+    int edge = 0;
+    for (int u = 0; u < n; ++u)
+        for (int v = 0; v < u; ++v) g[u][v] = g[v][u] = mask >> edge++ & 1;
+    vector<int> color(n);
+    int best = n;
+    auto search = [&](auto &&self, int u, int used) -> void {
+        if (used >= best) return;
+        if (u == n) {
+            best = used;
+            return;
+        }
+        for (int c = 0; c <= used; ++c) {
+            bool ok = true;
+            for (int v = 0; v < u; ++v) if (g[u][v] && color[v] == c) ok = false;
+            if (!ok) continue;
+            color[u] = c;
+            self(self, u + 1, max(used, c + 1));
+        }
+    };
+    search(search, 0, 0);
+    assert(cp::chromatic_number(g) == best);
+}
 int main() {
+    chromatic(0, 0);
+    for (int i = 0; i < 200; ++i) chromatic(1 + pick(8), rng());
+    vector<vector<int>> clique(16, vector<int>(16));
+    for (int u = 0; u < 8; ++u)
+        for (int v = 0; v < 8; ++v) clique[u][v] = u != v;
+    assert(cp::chromatic_number(clique) == 8);
     for (int it = 0; it < 800; it++) {
         cactus();
         forests();

@@ -1,7 +1,7 @@
-#include "../detail/tree_input.hpp"
-#include <cassert>
 #ifndef CPG_EI_STRUCTURE_OTHERS_SPARSE_TABLE_HPP
 #define CPG_EI_STRUCTURE_OTHERS_SPARSE_TABLE_HPP
+#include "../detail/tree_input.hpp"
+#include <cassert>
 // Adapted from ei1333/library/structure/others/sparse-table.hpp (Unlicense)
 #include <vector>
 namespace cp {

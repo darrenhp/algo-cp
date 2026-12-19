@@ -1,3 +1,5 @@
+#ifndef CPG_EI_GRAPH_TREE_STATIC_TOP_TREE_HPP
+#define CPG_EI_GRAPH_TREE_STATIC_TOP_TREE_HPP
 #ifndef CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP
 #define CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP
 // Adapted from ei1333/library/graph/graph-template.hpp (Unlicense)
@@ -49,8 +51,6 @@ template <typename T = int> using Edges = std::vector<Edge<T>>;
 } // namespace cp
 #endif
 #include <cassert>
-#ifndef CPG_EI_GRAPH_TREE_STATIC_TOP_TREE_HPP
-#define CPG_EI_GRAPH_TREE_STATIC_TOP_TREE_HPP
 // Adapted from ei1333/library/graph/tree/static-top-tree.hpp (Unlicense)
 #include <stdexcept>
 #include <utility>

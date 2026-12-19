@@ -1,3 +1,5 @@
+#ifndef CPG_DAG_PATH_COVER
+#define CPG_DAG_PATH_COVER
 #ifndef CPG_HOPCROFT_KARP
 #define CPG_HOPCROFT_KARP
 #include <algorithm>
@@ -69,8 +71,6 @@ inline int hopcroft_karp(const std::vector<std::vector<int>> &g, std::vector<int
 #endif
 #include <cassert>
 
-#ifndef CPG_DAG_PATH_COVER
-#define CPG_DAG_PATH_COVER
 namespace cp {
 
 // Vertex-disjoint path cover of a DAG, including singleton paths.

@@ -1,3 +1,5 @@
+#ifndef CPG_EI_STRUCTURE_OTHERS_SPARSE_TABLE_HPP
+#define CPG_EI_STRUCTURE_OTHERS_SPARSE_TABLE_HPP
 #ifndef CPG_TREE_INPUT
 #define CPG_TREE_INPUT
 #include <iostream>
@@ -12,8 +14,6 @@ template <class Tree> void read_tree(Tree &t, int n, std::istream &in, int base)
 } // namespace cp::detail
 #endif
 #include <cassert>
-#ifndef CPG_EI_STRUCTURE_OTHERS_SPARSE_TABLE_HPP
-#define CPG_EI_STRUCTURE_OTHERS_SPARSE_TABLE_HPP
 // Adapted from ei1333/library/structure/others/sparse-table.hpp (Unlicense)
 #include <vector>
 namespace cp {

@@ -1,3 +1,5 @@
+#ifndef CPG_EI_GRAPH_CONNECTED_COMPONENTS_INCREMENTAL_BRIDGE_CONNECTIVITY_HPP
+#define CPG_EI_GRAPH_CONNECTED_COMPONENTS_INCREMENTAL_BRIDGE_CONNECTIVITY_HPP
 #ifndef CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP
 #define CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP
 // Adapted from ei1333/library/graph/graph-template.hpp (Unlicense)
@@ -95,8 +97,6 @@ struct UnionFind {
 } // namespace cp
 #endif
 #include <cassert>
-#ifndef CPG_EI_GRAPH_CONNECTED_COMPONENTS_INCREMENTAL_BRIDGE_CONNECTIVITY_HPP
-#define CPG_EI_GRAPH_CONNECTED_COMPONENTS_INCREMENTAL_BRIDGE_CONNECTIVITY_HPP
 // Adapted from ei1333/library/graph/connected-components/incremental-bridge-connectivity.hpp
 // (Unlicense)
 #include <unordered_set>

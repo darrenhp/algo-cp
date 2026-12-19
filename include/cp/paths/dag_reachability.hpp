@@ -1,8 +1,8 @@
+#ifndef CPG_EI_GRAPH_OTHERS_TOPOLOGICAL_SORT_HPP
+#define CPG_EI_GRAPH_OTHERS_TOPOLOGICAL_SORT_HPP
 #include "../detail/adj_graph.hpp"
 #include "../detail/condensation.hpp"
 #include <cassert>
-#ifndef CPG_EI_GRAPH_OTHERS_TOPOLOGICAL_SORT_HPP
-#define CPG_EI_GRAPH_OTHERS_TOPOLOGICAL_SORT_HPP
 // Adapted from ei1333/library/graph/others/topological-sort.hpp (Unlicense)
 #include <stack>
 #include <vector>

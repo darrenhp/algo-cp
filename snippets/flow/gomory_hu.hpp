@@ -1,3 +1,5 @@
+#ifndef CPG_GOMORY_HU
+#define CPG_GOMORY_HU
 #ifndef CPG_FLOW_MAXFLOW_HPP
 #define CPG_FLOW_MAXFLOW_HPP
 // hitonanode/cplib-cpp/flow/maxflow.hpp
@@ -246,8 +248,6 @@ SOFTWARE.
 */
 
 
-#ifndef CPG_GOMORY_HU
-#define CPG_GOMORY_HU
 #include <tuple>
 namespace cp {
 struct GomoryHu {

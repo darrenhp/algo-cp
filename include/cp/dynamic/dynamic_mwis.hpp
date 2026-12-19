@@ -1,6 +1,6 @@
-#include "../detail/heavy_light.hpp"
 #ifndef CPG_DYNAMIC_MWIS
 #define CPG_DYNAMIC_MWIS
+#include "../detail/heavy_light.hpp"
 #include <initializer_list>
 namespace cp {
 // Point updates on a static tree. Sum of absolute weights must stay below 2^59.

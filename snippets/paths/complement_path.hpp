@@ -1,3 +1,5 @@
+#ifndef CPG_EI_GRAPH_SHORTEST_PATH_COMPLEMENT_SHOTEST_PATH_HPP
+#define CPG_EI_GRAPH_SHORTEST_PATH_COMPLEMENT_SHOTEST_PATH_HPP
 #ifndef CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP
 #define CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP
 // Adapted from ei1333/library/graph/graph-template.hpp (Unlicense)
@@ -49,8 +51,6 @@ template <typename T = int> using Edges = std::vector<Edge<T>>;
 } // namespace cp
 #endif
 #include <cassert>
-#ifndef CPG_EI_GRAPH_SHORTEST_PATH_COMPLEMENT_SHOTEST_PATH_HPP
-#define CPG_EI_GRAPH_SHORTEST_PATH_COMPLEMENT_SHOTEST_PATH_HPP
 // Adapted from ei1333/library/graph/shortest-path/complement-shotest-path.hpp (Unlicense)
 #include <algorithm>
 #include <iterator>
