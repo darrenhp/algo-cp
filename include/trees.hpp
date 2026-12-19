@@ -43,6 +43,12 @@ public:
         return ans;
     }
     M count() const { return det(minor); }
+    // Weighted sum over trees using this specific undirected edge.
+    M through(int i, int j, M weight = 1) const {
+        Trees without = *this;
+        without.edge(i,j,-weight);
+        return count()-without.count();
+    }
     static M cayley(int n) { return n == 1 ? M(1) : M(n).pow(n-2); }
     static M degrees(std::vector<int> d) {
         if(d.size() == 1) return d[0] == 0;
@@ -140,19 +146,26 @@ public:
     explicit RootedForests(int size) : lap(size+1), n(size) {}
     void arc(int i, int j, M w = 1) { check(i); check(j); lap.arc(i,j,w); }
     void edge(int i, int j, M w = 1) { check(i); check(j); lap.edge(i,j,w); }
-    M fixed(const std::vector<int> &roots) const {
-        std::vector<bool> root(n);
-        for (int i : roots) {
-            check(i);
-            if(root[i]) throw std::invalid_argument("RootedForests: duplicate root");
-            root[i] = true;
-        }
-        std::vector<int> keep; for (int i = 0; i < n; ++i) if(!root[i]) keep.push_back(i);
-        int d = int(keep.size());
+    // Raw (unsigned) complementary minor. Row and column sets are unordered.
+    M minor(const std::vector<int> &rows, const std::vector<int> &cols) const {
+        if(rows.size() != cols.size()) throw std::invalid_argument("minor: unequal deletion counts");
+        auto keep = [&](const std::vector<int> &drop) {
+            std::vector<bool> erased(n);
+            for (int i : drop) {
+                check(i);
+                if(erased[i]) throw std::invalid_argument("minor: duplicate vertex");
+                erased[i] = true;
+            }
+            std::vector<int> ids; for (int i = 0; i < n; ++i) if(!erased[i]) ids.push_back(i);
+            return ids;
+        };
+        auto r = keep(rows), c = keep(cols);
+        int d = int(r.size());
         Matrix a(d,std::vector<M>(d));
-        for (int i = 0; i < d; ++i) for (int j = 0; j < d; ++j) a[i][j] = lap.minor[keep[i]][keep[j]];
+        for (int i = 0; i < d; ++i) for (int j = 0; j < d; ++j) a[i][j] = lap.minor[r[i]][c[j]];
         return T::det(std::move(a));
     }
+    M fixed(const std::vector<int> &roots) const { return minor(roots,roots); }
     // Coefficient k counts forests with k chosen roots, including root weights.
     std::vector<M> distribution(const std::vector<M> &weights = {}) const {
         if(!weights.empty() && int(weights.size()) != n) throw std::invalid_argument("RootedForests: weights");

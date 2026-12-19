@@ -3,9 +3,9 @@
 
 namespace cp {
 template <class M = mint> struct Counting {
-    static M catalan(int n) { return M::C(2*n, n) - M::C(2*n, n-1); }
+    static M catalan(int n) { return M::choose(2LL*n,n)-M::choose(2LL*n,1LL*n-1); }
     static M ballot(int up, int down) {
-        return up < down ? M(0) : M::C(up+down, down) - M::C(up+down, down-1);
+        return up < down ? M(0) : M::choose(1LL*up+down,down)-M::choose(1LL*up+down,1LL*down-1);
     }
     static M narayana(int n, int peaks) {
         if(!n) return peaks == 0;
@@ -42,9 +42,12 @@ template <class M = mint> struct Counting {
     }
     // Number of strictly positive rotations, counting starts with multiplicity.
     static int cycle_lemma(const std::vector<int> &steps) {
-        int s = 0;
-        for (int x : steps) { assert(x <= 1); s += x; }
-        return std::max(0,s);
+        long long s = 0;
+        for (int x : steps) {
+            if(x > 1) throw std::invalid_argument("cycle_lemma: step exceeds one");
+            s += x;
+        }
+        return int(std::max(0LL,s));
     }
     static M circular(int n) { return n == 0 ? M(1) : M::fac(n-1); }
     static M onto(int n, int m) {
@@ -105,6 +108,31 @@ template <class M = mint> struct Counting {
         for (int k = 1; k < int(y.size()); ++k) for (int j = int(y.size())-1; j >= k; --j) y[j] -= y[j-1];
         return y;
     }
+    // Sum f(i) for 0 <= i < n using samples at 0,...,d.
+    static M discrete_sum(std::vector<M> values, long long n) {
+        if(n < 0) throw std::invalid_argument("negative upper bound");
+        auto a = differences(std::move(values));
+        M r = 0;
+        for (int j = 0; j < int(a.size()); ++j) r += a[j]*M::choose(n,j+1);
+        return r;
+    }
+    // Words over steps (dx,dy) ending in a prescribed pair of residue classes.
+    static M residue_pair(long long n, const std::vector<std::pair<int,int>> &steps,
+                          int d, int e, int r, int s) {
+        if(n < 0 || d <= 0 || e <= 0 || (M::mod()-1)%d || (M::mod()-1)%e)
+            throw std::invalid_argument("residue_pair: unavailable root");
+        M g = M::primitive_root(), w = g.pow((M::mod()-1)/d), z = g.pow((M::mod()-1)/e);
+        M a = 1, sum = 0;
+        for (int i = 0; i < d; ++i, a *= w) {
+            M b = 1;
+            for (int j = 0; j < e; ++j, b *= z) {
+                M t = 0;
+                for (auto [x,y] : steps) t += a.pow(x)*b.pow(y);
+                sum += t.pow(n)*a.pow(-1LL*r)*b.pow(-1LL*s);
+            }
+        }
+        return sum/d/e;
+    }
     static M moment(long long n, int d) {
         assert(n >= 0 && d >= 0 && d < M::mod());
         int power = d;
@@ -164,7 +192,7 @@ template <class M = mint> struct Counting {
     }
     // Raney numbers, with p-ary trees and r ordered roots.
     static M raney(int n, int p, int r = 1) {
-        assert(n >= 0 && p >= 1 && r >= 1 && 1LL*p*n+r < M::mod());
+        if(n < 0 || p < 1 || r < 1 || 1LL*p*n+r >= M::mod()) throw std::invalid_argument("raney: invalid parameters");
         return M::C(p*n+r,n)*r/(p*n+r);
     }
     // Sum of all subarray sums.

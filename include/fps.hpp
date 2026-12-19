@@ -22,7 +22,7 @@ template <class M = mint> struct FPS : std::vector<M> {
     FPS eval(std::initializer_list<M> xs) const { return eval(V(xs)); }
     static FPS interpolate(const V &xs, const V &ys);
     FPS pre(int n) const {
-        assert(n >= 0);
+        if(n < 0) throw std::invalid_argument("FPS: negative precision");
         FPS r(this->begin(), this->begin() + std::min(n, len())); r.resize(n);
         return r;
     }
@@ -74,12 +74,49 @@ template <class M = mint> struct FPS : std::vector<M> {
     friend FPS operator>>(FPS a, int k) { a >>= k; return a; }
     friend FPS operator*(FPS a, FPS b) { return NTT<M>::multiply(std::move(a), std::move(b)); }
     FPS mul_pre(const FPS &b, int n) const {
-        assert(n >= 0);
+        if(n < 0) throw std::invalid_argument("FPS: negative precision");
         if(!n) return {};
         V r = NTT<M>::multiply(V(this->begin(),this->begin()+std::min(n,len())),
                                V(b.begin(),b.begin()+std::min(n,b.len())));
         r.resize(n);
         return FPS(std::move(r));
+    }
+    // Balanced multiplication modulo x^n, empty product = 1.
+    static FPS product(std::vector<FPS> factors, int n) {
+        if(n < 0) throw std::invalid_argument("product: negative precision");
+        if(factors.empty()) return FPS{1}.pre(n);
+        for (auto &f : factors) if(f.len() > n) f.resize(n);
+        for (int h = 1; h < int(factors.size()); h *= 2)
+            for (int i = 0; i+h < int(factors.size()); i += 2*h) {
+                auto &f = factors[i]; f *= std::move(factors[i+h]);
+                if(f.len() > n) f.resize(n);
+            }
+        factors[0].resize(n);
+        return std::move(factors[0]);
+    }
+    using Sparse = std::vector<std::pair<int,M>>;
+    FPS mul_sparse(const Sparse &terms, int n) const {
+        if(n < 0) throw std::invalid_argument("negative precision");
+        FPS r(n);
+        for (auto [j,c] : terms) {
+            if(j < 0) throw std::invalid_argument("negative degree");
+            for (int i = 0; i < std::min(len(),n-j); ++i) r[i+j] += c*(*this)[i];
+        }
+        return r;
+    }
+    FPS div_sparse(const Sparse &terms, int n) const {
+        FPS r = pre(n);
+        M c = 0;
+        for (auto [j,x] : terms) {
+            if(j < 0) throw std::invalid_argument("negative degree");
+            if(!j) c += x;
+        }
+        c = c.inv();
+        for (int i = 0; i < n; ++i) {
+            for (auto [j,x] : terms) if(j && j <= i) r[i] -= x*r[i-j];
+            r[i] *= c;
+        }
+        return r;
     }
     FPS diff() const {
         FPS r(std::max(0, len() - 1)); for (int i = 1; i < len(); ++i) r[i - 1] = (*this)[i] * i;
@@ -91,7 +128,7 @@ template <class M = mint> struct FPS : std::vector<M> {
         return r;
     }
     FPS inv(int n) const {
-        assert(n >= 0 && at_or_zero(0));
+        if(n < 0 || !at_or_zero(0)) throw std::invalid_argument("FPS: inv: require nonzero constant");
         if(!n) return {};
         FPS g{(*this)[0].inv()};
         while (g.len() < n) {
@@ -116,7 +153,7 @@ template <class M = mint> struct FPS : std::vector<M> {
         return g;
     }
     FPS log(int n) const {
-        assert(at_or_zero(0) == 1);
+        if(n < 0 || n > M::mod() || at_or_zero(0) != 1) throw std::invalid_argument("FPS: log: require constant one and valid precision");
         if(!n) return {};
         return pre(n).diff().mul_pre(inv(n-1),n-1).integral();
     }
@@ -149,7 +186,7 @@ private:
     }
 public:
     FPS exp(int n) const {
-        assert(!at_or_zero(0));
+        if(n < 0 || n > M::mod() || at_or_zero(0)) throw std::invalid_argument("FPS: exp: require zero constant and valid precision");
         if(!n) return {};
         FPS g = sparse_series<true>(n,0,1);
         if(!g.empty()) return g;
@@ -168,7 +205,7 @@ public:
         return g;
     }
     FPS pow(long long k, int n) const {
-        assert(k >= 0);
+        if(k < 0 || n < 0) throw std::invalid_argument("FPS: pow: negative exponent or precision");
         if(!k) return FPS{1}.pre(n);
         int i = ord();
         if(i == len() || !n || i > (n - 1) / k) return FPS(n);
@@ -182,7 +219,7 @@ public:
         return r;
     }
     std::optional<FPS> sqrt(int n) const {
-        assert(M::mod() != 2);
+        if(n < 0 || M::mod() == 2) throw std::invalid_argument("FPS: sqrt: invalid precision or characteristic");
         int i = 0;
         while (i < n && !at_or_zero(i)) ++i;
         if(i == n) return FPS(n);
@@ -306,6 +343,15 @@ public:
     // Field coefficients. The gcd is monic, and gcd(0,0) is empty.
     FPS gcd(FPS b) const { return std::get<0>(euclid<false>(*this,std::move(b))); }
     std::tuple<FPS,FPS,FPS> xgcd(FPS b) const { return euclid<true>(*this,std::move(b)); }
+    FPS pow_mod(long long k, const FPS &d) const {
+        if(k < 0 || d.deg() < 1) throw std::invalid_argument("pow_mod: invalid exponent or divisor");
+        FPS r{1}, a = divmod(d).second;
+        for (; k; k >>= 1) {
+            if(k&1) r = (r*a).divmod(d).second;
+            if(k > 1) a = (a*a).divmod(d).second;
+        }
+        return r;
+    }
     std::optional<FPS> inv_mod(const FPS &d) const {
         if(d.deg() < 1) throw std::invalid_argument("inv_mod: positive degree required");
         auto [g,x,y] = xgcd(d);

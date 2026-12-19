@@ -65,6 +65,14 @@ template <class M = mint> struct Sequences {
         }
         return logf.exp(limit+1)*M(2).pow(cnt[0]);
     }
+    // Given marked counts a[j], sum weight[t] over objects with t true events.
+    static M sieve(const F &a, F weight) {
+        if(weight.size() != a.size()) throw std::invalid_argument("sieve: size mismatch");
+        F coeff = binomial_inverse(std::move(weight));
+        M r = 0;
+        for (int i = 0; i < a.len(); ++i) r += a[i]*coeff[i];
+        return r;
+    }
     // All k: sum_{j>=k} (-1)^(j-k) C(j-1,k-1) a[j], with a[0] = universe size.
     static F at_least(F a) {
         F r = upper_inverse(std::move(a)); for (int i = r.len()-2; i >= 0; --i) r[i] += r[i+1];

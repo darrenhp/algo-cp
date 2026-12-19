@@ -58,6 +58,18 @@ template <class M = mint> struct Burnside {
         dfs(dfs,n,1,0,1,0);
         return r;
     }
+    // Reflection fixes zero, one or two singletons; remaining cycles are pairs.
+    static M bracelets(const std::vector<int> &counts) {
+        int n = 0, odd = 0;
+        std::vector<int> halves;
+        for (int c : counts) {
+            if(c < 0 || c >= M::mod()-n) throw std::invalid_argument("invalid inventory");
+            n += c; odd += c&1; halves.push_back(c/2);
+        }
+        if(n <= 1) return 1;
+        M fixed = odd <= 2 ? M::multinomial(halves) : M(0);
+        return (inventory(counts)+fixed)/2;
+    }
     // Rotations only, prescribed counts for distinguishable colors.
     static M inventory(const std::vector<int> &counts) {
         int n = 0;

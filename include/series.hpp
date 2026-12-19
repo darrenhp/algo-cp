@@ -1,5 +1,5 @@
 #pragma once
-#include "fps.hpp"
+#include "composition.hpp"
 
 namespace cp {
 template <class M = mint> struct Series {
@@ -25,6 +25,24 @@ template <class M = mint> struct Series {
         F b = a.inv(n+1); for (int i = 0; i <= n; ++i) b[i] *= M::fac(i);
         return b;
     }
+    // Counts <-> exponential generating function, both indexed from zero.
+    static F egf(F counts) {
+        for (int i = 0; i < counts.len(); ++i) counts[i] *= M::ifac(i);
+        return counts;
+    }
+    static F counts(F egf) {
+        for (int i = 0; i < egf.len(); ++i) egf[i] *= M::fac(i);
+        return egf;
+    }
+    // Labeled blocks (a bridge counts as a two-vertex block).
+    // R = x C'(x), B'(R) = log C'(x).
+    static F blocks(int n) {
+        if(n < 0 || n >= M::mod()) throw std::invalid_argument("blocks: invalid bound");
+        if(n < 2) return F(n+1);
+        F d = egf(connected(n)).diff();
+        F x = Composition<M>::revert(d<<1,n);
+        return counts(Composition<M>::compose(d.log(n),x,n).integral());
+    }
     // Labeled simple connected graphs, by vertex count.
     static F connected(int n) {
         F g(n+1);
@@ -33,8 +51,7 @@ template <class M = mint> struct Series {
             g[i] = ways*M::ifac(i);
             ways *= step; step *= 2;
         }
-        F r = g.log(n+1); for (int i = 0; i <= n; ++i) r[i] *= M::fac(i);
-        return r;
+        return counts(g.log(n+1));
     }
     static F forests(int n) {
         F a(n+1); for (int i = 1; i <= n; ++i) a[i] = M(i).pow(i-2)*M::ifac(i);

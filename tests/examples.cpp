@@ -1,4 +1,5 @@
 #include "../snippets/arithmetic.hpp"
+#include "../snippets/automaton.hpp"
 #include "../snippets/burnside.hpp"
 #include "../snippets/classic.hpp"
 #include "../snippets/coefficients.hpp"
@@ -9,6 +10,7 @@
 #include "../snippets/evaluation.hpp"
 #include "../snippets/fft.hpp"
 #include "../snippets/fps.hpp"
+#include "../snippets/gosper.hpp"
 #include "../snippets/graph_count.hpp"
 #include "../snippets/interpolation.hpp"
 #include "../snippets/lagrange.hpp"
@@ -27,8 +29,11 @@
 #include "../snippets/sequences.hpp"
 #include "../snippets/series.hpp"
 #include "../snippets/sets.hpp"
+#include "../snippets/sieve.hpp"
 #include "../snippets/structures.hpp"
+#include "../snippets/subgraphs.hpp"
 #include "../snippets/trees.hpp"
+#include "../snippets/twelvefold.hpp"
 #include "../snippets/young.hpp"
 using namespace cp;
 int main(){
@@ -210,4 +215,36 @@ int main(){
     assert((BinomialMod(1073741824,0).C(1000000000005LL,6)==823187456));
     assert(([] { cp::Poly a{1,0,1}, b{0,1}; auto [g,u,v]=a.xgcd(b); auto t=u*a+v*b; t.trim(); return t==g && g==cp::Poly{1}; }()));
     assert(([] { auto r=cp::Poly{1,2,3,5}.pade(); return r && r->first==cp::Poly({1,1}) && r->second==cp::Poly({1,-1,-1}); }()));
+    assert(([] { auto a=Twelvefold<>::count(4,3); return a[0][2]==36 && a[1][2]==3 && a[2][2]==6 && a[3][2]==1; }()));
+    assert((Twelvefold<>::count(6,3)[3][2]==3));
+    assert((ModInt<7>::choose(100,2,0)==1 && mint::decimal("998244354")==1));
+    assert((ModInt<7>::multinomial_lucas({7,1,1})==2 && ModInt<7>::multinomial_lucas({6,1})==0));
+    assert((ModInt<2>::nonzero_count(10)==4));
+    assert((Sieve(12).multiplicative<int>([](int,int e,int){return e+1;})[12]==6));
+    assert(([] { long long s=0; Sieve::blocks(6,[&](auto l,auto r,auto q){ s+=(r-l+1)*q; }); return s==14; }()));
+    assert((Counting<>::discrete_sum({0,1,4},5)==30));
+    assert(([] { auto r=Gosper<>::solve({2,2},{0,1},2,1); return r && r->first.eval(3)==r->second.eval(3)/3; }()));
+    assert((Counting<>::residue_pair(2,{{0,0},{1,1}},2,2,1,1)==2));
+    assert((Coefficients<>::bounded({2,2},{{{1,0},0,2},{{0,1},0,2},{{1,1},0,2}})==3));
+    assert((Sequences<>::sieve({3,3,1},{0,1,4})==5));
+    assert(([] { SetFPS<>::Workspace w; auto a=SetFPS<>::from_coeffs({1,2}); return a.multiply(a,w)[1]==4; }()));
+    assert((Poly::product({{1,1},{1,0,1},{1,1}},4)==Poly({1,2,2,2})));
+    assert((Poly{1}.div_sparse({{0,1},{1,-1},{2,-1}},6)==Poly({1,1,2,3,5,8})));
+    assert((Poly{0,1}.pow_mod(5,{-1,-1,1})==Poly({3,5})));
+    assert(([] { auto f=Series<>::egf({1,1,1,1}); return Series<>::counts(f.diff()<<1)==Poly({0,1,2,3}); }()));
+    assert((Series<>::ode({1},{1},0,6)[5]*mint::fac(5)==1));
+    assert(([] { std::vector<mint> a{1,2}; NTT<>::transform(a); auto b=NTT<>::doubling(a); return b[0]==3 && b[2]==-1; }()));
+    assert(([] { Online<>::Fixed z({2,3}); z.push(4); auto x=z.push(5); z.reset(); return x==22 && z.push(1)==2; }()));
+    assert((LinearRecurrence<>({0,1},{1,1}).sum(2,6)==11));
+    assert((LinearRecurrence<>({0,1},{1,1}).stride(1,2,4)==Poly({1,2,5,13})));
+    assert((AvoidWords<>("01",{"11"}).recurrence().nth(5)==13));
+    assert((Burnside<>::bracelets({2,2,2})==11));
+    assert(([] { Trees<> t(3); t.edge(0,1,2); t.edge(1,2); t.edge(2,0); return t.through(0,1,2)==4 && t.count()==5; }()));
+    assert(([] { RootedForests<> g(3); g.edge(0,1); g.edge(1,2); return g.minor({0},{1})==-1; }()));
+    assert(([] { Subgraphs<> g(3); g.edge(0,1); g.edge(1,2); g.edge(2,0); return g.connected()[7]==4; }()));
+    assert(([] { Subgraphs<> g(3); g.edge(0,1); g.edge(1,2); return g.components()==Poly({0,1,2,1}); }()));
+    assert(([] { Subgraphs<> g(3); g.edge(0,1); g.edge(1,2); return g.independence()==Poly({1,3,1,0}); }()));
+    assert(([] { Subgraphs<> g(3); g.edge(0,1); g.edge(1,2); return g.matching_polynomial()==Poly({0,-2,0,1}); }()));
+    assert(([] { Subgraphs<> g(3); g.edge(0,1); g.edge(1,2); return g.chromatic().eval(3)==12; }()));
+    assert((Series<>::blocks(4)==Poly({0,0,1,1,10})));
 }

@@ -1,4 +1,5 @@
 const {topics,groups,icons,files,models,identities,problems,decisions}=data
+for(const t of topics)t.time=data.times[t.time]
 const $=selector=>document.querySelector(selector)
 const main=$('main')
 const symbols=['sigma','chart-spline','blocks','braces','shuffle','network','hash','binary','layers','boxes','triangle']
@@ -37,11 +38,13 @@ function side(){
     <hr><h3>知识分类</h3>${groupOrder.map(i=>entry(i,groups[i],symbols[i],topics.filter(t=>t.group===i).length)).join('')}`
     $('aside').scrollLeft=offset
 }
+const searchText=new Map(topics.map(t=>[t,[t.title,t.tags,t.file+'.hpp',t.id,t.problem,t.example,groups[t.group],...identities.filter(i=>i.id===t.id).map(i=>i.signal),...models.filter(m=>m.links.includes(t.id)).map(m=>m.title)].join(' ').toLowerCase()]))
 function filter(){
+    const keys=query.toLowerCase().trim().split(/\s+/)
     side()
     const list=topics.filter(t=>(category===-1||category===t.group||category===-2&&favorites.has(t.id))
         && (!band||rank(t)===band)
-        && query.toLowerCase().trim().split(/\s+/).every(w=>[t.title,t.tags,t.file+'.hpp',t.id,t.problem,t.example,groups[t.group],...identities.filter(i=>i.id===t.id).map(i=>i.signal),...models.filter(m=>m.links.includes(t.id)).map(m=>m.title)].join(' ').toLowerCase().includes(w)))
+        && keys.every(w=>searchText.get(t).includes(w)))
     $('#results').innerHTML=groupOrder.map(i=>{
         const g=groups[i]
         const items=list.filter(t=>t.group===i)
@@ -53,7 +56,7 @@ function filter(){
 function library(){
     main.innerHTML=`<div class="hero">
     <h1>组合数学算法库</h1>
-    <p>面向算法竞赛的组合数学讲解与 C++ 模板 · <a class="entry" href="#decide">按题面选算法 →</a></p>
+    <p>面向算法竞赛的组合数学讲解与 C++ 模板 · <a class="entry" href="#decide">按题面选算法</a> · <a class="entry" href="#select">按规模估算 →</a></p>
     <div class="stats"><span>${icons['book-open']}${topics.length} 篇讲解</span><span>${icons['file-code-2']}${Object.keys(files).length} 个模板</span><span>${icons['code-xml']}C++17</span></div>
     </div>
     <div class="layout"><aside></aside><div class="catalog">
@@ -92,12 +95,13 @@ function article(t){
     <div class="heading"><h1>${t.title}</h1>${bookmark(t)}</div>
     <div class="meta">${badge(t)}${t.time}<code>${t.file}.hpp</code></div>
     <div class="quick-actions">${actions(t)}<button class="secondary" data-run="${t.file}">${icons['code-xml']}复制可运行示例</button></div>
+    <div class="tags"><a href="#api-${t.file}">${t.file}.hpp 接口文档</a><a href="#pitfalls">易错点与反例</a></div>
     <p class="lead">${t.problem}</p><h2>思路与推导</h2><p>${t.idea}</p><div class="formula">${t.formula}</div><p>${t.proof}</p>
     <h2>适用条件与复杂度</h2><p>${t.limit}</p>
     <h2>从题面选方法</h2>
     ${decisions.map((d,i)=>d.links.includes(t.id)?'<details class="direction"><summary>'+d.signal+'</summary>'+decisionCard(d)+'<a href="#decide-'+i+'">比较相近题面</a></details>':'').join('')}
     <h2>调用示例</h2><pre><code id="example"></code></pre><p>${t.result}</p>
-    ${related(t)}
+    ${minimal(t)}${statusLine(t)}${pathLinks(t)}${related(t)}
     ${readings[t.id]?'<p>延伸阅读 · <a href="'+readings[t.id][1]+'">'+readings[t.id][0]+'</a></p>':''}
     <h2>C++17 模板</h2>
     <p class="note">下方展示模块源码，复制或下载会自动展开全部本地依赖。请在全局作用域插入。</p>
@@ -154,9 +158,11 @@ auto ordered = a * a;         // ordered[3] = 12</code></pre>
     })
     function draw(){
         const keys=input.value.toLowerCase().split(/[^a-z0-9_\u3400-\u9fff]+/).filter(Boolean)
-        $('#module-list').innerHTML=modules.filter(m=>keys.every(w=>m.words.includes(w))).map(({id,file,articles})=>
-            '<div class="module"><div><a href="#'+articles[0].id+'">'+id+'.hpp</a><div class="note">'+
-            file.code.trimEnd().split('\n').length+' 行 · '+(file.deps.length?'已展开 '+file.deps.length+' 个依赖':'仅依赖标准库')+
+        const owner=input.value.toLowerCase().match(/(?:^|::)(\w+)::[^:]*$/)?.[1]
+        const qualified=modules.some(m=>m.file.types.includes(owner))
+        $('#module-list').innerHTML=modules.filter(m=>(!qualified||m.file.types.includes(owner))&&keys.every(w=>m.words.includes(w))).map(({id,file,articles})=>
+            '<div class="module"><div><a href="#api-'+id+'">'+id+'.hpp · API</a><div class="note">'+
+            file.lines+' 行 · '+(file.deps.length?'已展开 '+file.deps.length+' 个依赖':'仅依赖标准库')+
             '</div></div>'+actions({file:id})+'<details><summary>相关教程与依赖</summary>'+
             links(articles.map(t=>t.id))+dependencyLinks(id)+'</details></div>'
         ).join('')||'<p>没有匹配的模板，请尝试较短的函数名。</p>'
@@ -332,10 +338,13 @@ std::cout &lt;&lt; ans[${target}];  // ${exact[target]}</code></pre>
 }
 
 function modeling(id){
-    const tab=id.startsWith('decide')?'decide':['transforms','experiment','fixed-lab','set-lab'].includes(id)?id:'model'
+    const tab=id.startsWith('decide')?'decide':['select','twelve','pitfalls','transforms','experiment','fixed-lab','set-lab'].includes(id)?id:'model'
     main.innerHTML=`<article><h1>建模与转换</h1><p>先定义什么算一个方案，再找唯一的拆分方式。最后检查边界、规模与取模条件。</p>
-    <div class="tabs">${[['model','建模案例'],['decide','决策索引'],['transforms','组合数变形'],['experiment','分配实验'],['fixed-lab','二项式反演'],['set-lab','集合反演']].map(([key,label])=>`<a class="${key===tab?'active':''}" href="#${key}">${label}</a>`).join('')}</div><div id="lesson"></div></article>`
+    <div class="tabs">${[['model','建模案例'],['decide','决策索引'],['select','规模估算'],['pitfalls','易错点与反例'],['twelve','十二重计数'],['transforms','组合数变形'],['experiment','分配实验'],['fixed-lab','二项式反演'],['set-lab','集合反演']].map(([key,label])=>`<a class="${key===tab?'active':''}" href="#${key}">${label}</a>`).join('')}</div><div id="lesson"></div></article>`
     const box=$('#lesson')
+    if(tab==='select')return selectorLab(box)
+    if(tab==='twelve')return twelveLab(box)
+    if(tab==='pitfalls')return pitfalls(box)
     if(tab==='decide'){decisionsPage(box,id);return}
     if(tab==='set-lab'){setLab(box);return}
     if(tab==='fixed-lab'){fixedPointLab(box);return}
@@ -468,13 +477,33 @@ function experiment(box){
 
 function reset(){category=-1;query='';band=0}
 let savedY=0
-function render(){
+let revision=0
+async function render(){
+    const ticket=++revision
     const id=location.hash.slice(1)||'library'
     const t=topics.find(t=>t.id===id)
-    const page=['guide','roadmap','practice'].includes(id)?id:/^(model(-[0-9]+)?|decide(-[0-9]+)?|transforms|experiment|fixed-lab|set-lab)$/.test(id)?'model':'library'
+    const api=id.startsWith('api-')&&Object.hasOwn(files,id.slice(4))?id.slice(4):null
+    const page=api?'guide':['guide','roadmap','practice'].includes(id)?id:/^(model(-[0-9]+)?|decide(-[0-9]+)?|transforms|experiment|fixed-lab|set-lab|pitfalls|select|twelve)$/.test(id)?'model':'library'
     document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('current',a.hash==='#'+page))
     document.title=(t?.title||$('.current').textContent)+' · CP Comb'
-    if(t)article(t)
+    const key=api||t?.file||(/^model-\d+$/.test(id)&&models[id.slice(6)]?.demo.header)
+    const needed=[]
+    if(key&&!files[key].code)needed.push(key)
+    if((id==='transforms'||t&&identities.some(i=>i.id===t.id))&&!identities[0].formula)needed.push('formulas')
+    if(needed.length){
+        main.innerHTML='<p class="note">正在加载讲解与公式…</p>'
+        try { await Promise.all(needed.map(loadModule)) }
+        catch {
+            if(ticket===revision){
+                main.innerHTML='<p>加载失败，请检查连接。</p><button class="primary">重新加载</button>'
+                main.querySelector('button').onclick=render
+            }
+            return
+        }
+        if(ticket!==revision)return
+    }
+    if(api)reference(api)
+    else if(t)article(t)
     else if(page==='model')modeling(id)
     else if(page==='practice')practice()
     else if(page==='guide')guide()
@@ -504,13 +533,20 @@ document.addEventListener('click',async e=>{
         if($('aside'))filter()
         else document.querySelectorAll('[data-save="'+id+'"]').forEach(x=>x.outerHTML=bookmark(topics.find(t=>t.id===id)))
     }
-    if(b.dataset.copy||b.dataset.run||b.dataset.demo){
+    if(b.dataset.minimal||b.dataset.copy||b.dataset.run||b.dataset.demo){
         try{
             const demo=models[b.dataset.demo]?.demo
-            const file=b.dataset.copy||b.dataset.run||demo.header
+            const topic=topicById[b.dataset.minimal]
+            const file=topic?.file||b.dataset.copy||b.dataset.run||demo.header
             const example=demo?demo.body:b.dataset.run?'\n'+$('#example').textContent.split('\n').slice(1).join('\n'):''
-            await navigator.clipboard.writeText(files[file].code+example)
-            $('#toast').textContent=(demo||b.dataset.run)?'已复制完整示例（含 main）':'已复制 '+file+'.hpp（含依赖）'
+            if(!files[file].code&&window.ClipboardItem){
+                const blob=loadModule(file).then(()=>new Blob([files[file].code],{type:'text/plain'}))
+                await navigator.clipboard.write([new ClipboardItem({'text/plain':blob})])
+            }else{
+                if(!files[file].code)await loadModule(file)
+                await navigator.clipboard.writeText(topic?callExample(topic):files[file].code+example)
+            }
+            $('#toast').textContent=topic?'已复制调用示例（需引入模板）':(demo||b.dataset.run)?'已复制完整示例（含 main）':'已复制 '+file+'.hpp（含依赖）'
         }catch{
             $('#toast').textContent='剪贴板不可用，请使用下载按钮'
         }

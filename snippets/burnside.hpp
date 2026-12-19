@@ -9,9 +9,27 @@
 #include <vector>
 #include <stdexcept>
 #include <utility>
+#include <string_view>
+#include <type_traits>
+#include <limits>
 
 namespace cp {
 namespace detail {
+template <class M> M parse_decimal(std::string_view s) {
+    bool minus = !s.empty() && s.front() == '-';
+    if(minus || (!s.empty() && s.front() == '+')) s.remove_prefix(1);
+    if(s.empty()) throw std::invalid_argument("missing digits");
+    M r = 0;
+    for (char c : s) {
+        if(c < '0' || c > '9') throw std::invalid_argument("invalid decimal");
+        r = r*10+(c-'0');
+    }
+    return minus ? -r : r;
+}
+constexpr bool prime(int p) {
+    for (int i = 2; i <= p/i; ++i) if(p%i == 0) return false;
+    return p >= 2;
+}
 constexpr int add_mod(int a, int b, int p) { return a >= p-b ? a-(p-b) : a+b; }
 constexpr int sub_mod(int a, int b, int p) { return a < b ? a+(p-b) : a-b; }
 
@@ -54,6 +72,10 @@ public:
     static constexpr int mod() { return P; }
     constexpr ModInt() = default;
     constexpr ModInt(ll x) : v(int(x % P)) { if(v < 0) v += P; }
+    template <class T, std::enable_if_t<std::is_unsigned_v<T> && sizeof(T) >= 8,int> = 0>
+    constexpr ModInt(T x) : v(int(x%P)) {}
+    static M decimal(std::string_view s) { return detail::parse_decimal<M>(s); }
+    static constexpr bool is_prime() { return detail::prime(P); }
     constexpr int val() const { return v; }
     explicit constexpr operator bool() const { return v != 0; }
     constexpr M operator-() const { return v ? P - v : 0; }
@@ -111,6 +133,7 @@ public:
     }
     // Tonelli-Shanks. Return the smaller root, if it exists.
     std::optional<M> sqrt() const {
+        if constexpr (!is_prime()) throw std::invalid_argument("sqrt: prime modulus required");
         if(!v || P == 2) return *this;
         if(pow((P - 1) / 2) != 1) return std::nullopt;
         int q = P - 1, s = 0, z = 2;
@@ -127,6 +150,7 @@ public:
         return std::min(r, -r);
     }
     static M primitive_root() {
+        if constexpr (!is_prime()) throw std::invalid_argument("primitive_root: prime modulus required");
         static const M root = [] {
             int n = P - 1;
             std::vector<int> primes;
@@ -146,15 +170,20 @@ public:
     // Cache up to n inclusive. Each specialization owns its tables.
     static void reserve(int n) {
         if(n < 0 || n >= P) throw std::out_of_range("factorial: require 0 <= n < mod");
-        if(f.empty()) f = g = {1};
+        if constexpr (!is_prime()) throw std::invalid_argument("factorial: prime modulus required");
         int l = int(f.size());
         if(n < l) return;
         n = int(std::min<ll>(P - 1, std::max<ll>(n, 2LL * l - 1)));
-        f.resize(n + 1); g.resize(n + 1);
+        // Reserve both buffers before publishing a larger logical size.
+        f.reserve(n+1); g.reserve(n+1);
+        f.resize(n+1); g.resize(n+1);
+        if(!l) f[0] = g[0] = 1, l = 1;
         for (int i = l; i <= n; ++i) f[i] = f[i - 1] * i;
         g[n] = f[n].try_inv().value();
         for (int i = n; i > l; --i) g[i - 1] = g[i] * i;
     }
+    static int cached_through() { return int(f.size())-1; }
+    static void clear_cache() { std::vector<M>().swap(f); std::vector<M>().swap(g); }
     static M fac(int n) { reserve(n); return f[n]; }
     static M ifac(int n) { reserve(n); return g[n]; }
     static M perm(int n, int k) {
@@ -169,7 +198,7 @@ public:
     }
     static M H(int n, int k) {
         if(n <= 0) return n == 0 && k == 0;
-        return k < 0 ? M(0) : C(n - 1 + k, k);
+        return k < 0 ? M(0) : choose(1LL*n-1+k,k);
     }
     // Huge n, small k. Reuse cached factorials without growing the tables.
     static M C_large(ll n, ll k) {
@@ -194,11 +223,42 @@ public:
         }
         return r;
     }
+    // Use an existing table, a bounded new table, or short products per Lucas digit.
+    static M choose(ll n, ll k, int limit = 1000000) {
+        if constexpr (!is_prime()) throw std::invalid_argument("choose: prime modulus required");
+        if(k < 0 || k > n) return 0;
+        M r = 1;
+        for (; k; n /= P, k /= P) {
+            int a = n%P, b = k%P;
+            if(b > a) return 0;
+            if(b && b != a) {
+                bool table = a <= cached_through() || (a <= limit && std::min(b,a-b) > 32);
+                r *= table ? C(a,b) : C_large(a,b);
+            }
+        }
+        return r;
+    }
+    static M multinomial_lucas(const std::vector<ll> &parts) {
+        ll n = 0;
+        M r = 1;
+        for (ll c : parts) {
+            if(c < 0 || c > std::numeric_limits<ll>::max()-n) throw std::invalid_argument("invalid count");
+            n += c; r *= choose(n,c);
+        }
+        return r;
+    }
+    // Exact count, including both ends of the row.
+    static unsigned long long nonzero_count(ll n) {
+        if(n < 0 || !is_prime()) throw std::invalid_argument("nonzero_count: require n >= 0 and prime");
+        unsigned long long r = 1;
+        for (; n; n /= P) r *= n%P+1;
+        return r;
+    }
     static M multinomial(const std::vector<int> &counts) {
         M r = 1;
         int n = 0;
         for (int c : counts) {
-            assert(c >= 0 && c < P - n);
+            if(!(c >= 0 && c < P - n)) throw std::invalid_argument("multinomial: invalid index");
             n += c;
             r *= C(n, c);
         }
@@ -207,20 +267,20 @@ public:
     // Generalized upper argument in F_P. Distinct from C(-1,k)=0.
     static M generalized(M x, int k) {
         if(k < 0) return 0;
-        assert(k < P);
+        if(!(k < P)) throw std::invalid_argument("generalized: invalid index");
         M r = ifac(k);
         for (int i = 0; i < k; ++i) r *= x-i;
         return r;
     }
     static std::vector<M> binomial_series(M x, int n) {
-        assert(0 <= n && n <= P);
+        if(!(0 <= n && n <= P)) throw std::invalid_argument("binomial_series: invalid index");
         if(!n) return {};
         reserve(n-1);
         std::vector<M> a(n,1); for (int i = 1; i < n; ++i) a[i] = a[i-1]*(x-(i-1))/M(i);
         return a;
     }
     static M falling(M x, int k) {
-        assert(k >= 0);
+        if(!(k >= 0)) throw std::invalid_argument("falling: invalid index");
         M r = 1;
         for (int i = 0; i < k; ++i) r *= x-i;
         return r;
@@ -286,6 +346,18 @@ template <class M = mint> struct Burnside {
         };
         dfs(dfs,n,1,0,1,0);
         return r;
+    }
+    // Reflection fixes zero, one or two singletons; remaining cycles are pairs.
+    static M bracelets(const std::vector<int> &counts) {
+        int n = 0, odd = 0;
+        std::vector<int> halves;
+        for (int c : counts) {
+            if(c < 0 || c >= M::mod()-n) throw std::invalid_argument("invalid inventory");
+            n += c; odd += c&1; halves.push_back(c/2);
+        }
+        if(n <= 1) return 1;
+        M fixed = odd <= 2 ? M::multinomial(halves) : M(0);
+        return (inventory(counts)+fixed)/2;
     }
     // Rotations only, prescribed counts for distinguishable colors.
     static M inventory(const std::vector<int> &counts) {

@@ -1,0 +1,71 @@
+principles modint batch-inv runtime-mod runtime-binomial
+principles binomial multi multi-lucas
+binomial lucas auto-choose multi-lucas nonzero-row
+lucas kummer primepower exlucas runtime-binomial small-side
+principles pigeon erdos
+binomial identities absorb hockey binomial-range
+binomial generalized negative chu
+identities vandermonde chu rothe abel
+identities newtonbin difference sum-difference interpolation
+binomial marking contribution linearity moment pgf exit-moments
+binomial stars ranges auto-bounds bounded-multi
+stars spacing paths corridor
+principles inclusion derange inversion rook bonds runs
+inclusion onto stirling2 bell
+stars twelvefold unlabeled-boxes partitions
+twelvefold stirling2 lah
+binomial catalan narayana dyck-tree motzkin
+catalan cycle raney lagrange
+binomial circular burnside polya inventory bracelet-inventory
+burnside unlabeled rooted-ogf dissymmetry
+principles matrix bm kitamasa rec-stride
+matrix automaton cluster
+bm bostan rational-reduce rec-many rec-sum
+bostan repeated holonomic
+principles knapsack range-dp inversions gaussian
+range-dp rank-dp eulerian worpitzky
+knapsack digits distinct
+principles treedp treecolors
+binomial stirling1 records first-last
+principles hall dilworth poset
+binomial cantor
+linearity collect walk exit-moments
+modint ntt middle-product projection compose revert block-egf
+ntt ntt-double online semi-online
+ntt cdq online
+ntt crt bivariate diagonal macmahon good
+principles fft crt
+ntt mul-pre inv inv-high newton-high implicit ode ode-model
+inv logexp pow fps-order sparse-fps sparse-div
+inv divmod mod-power rec-stride
+divmod poly-gcd poly-xgcd half-gcd pade
+divmod multipoint product-tree
+ntt shift chirp
+interpolation basis weighted-sieve
+difference gosper
+modint roots double-roots
+ntt product-fps subset-sum partitions
+ntt lower-binomial upper-binomial
+logexp bernoulli
+logexp species egf-mark connected block-egf
+species riordan run-transform
+connected tournament
+connected bipartite
+inclusion mask-choice sos subset-mobius superset-mobius fwt
+subset-mobius subset ranked compact-subset set-work
+subset setfps set-inv set-compose set-project set-partitions
+setfps connected-subgraphs component-dist
+mask-choice independent-poly chromatic
+set-partitions chromatic
+independent-poly matching-poly tutte matroid
+binomial prufer degree fixed-forest
+matrix kirchhoff tree-edge all-minors
+kirchhoff arborescence best trails
+kirchhoff pencil forest-poly all-minors
+kirchhoff even
+matrix lgv paths-lgv schur
+paths paths-lgv
+binomial hook rsk schur
+principles linear-sieve mobius period
+linear-sieve quotient-blocks du min25 prime-sums multiplicative totient-model
+mobius dirichlet gcd-conv lcm-conv gcd-subsets

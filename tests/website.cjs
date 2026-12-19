@@ -12,14 +12,61 @@ async function check(browser) {
     page.on('response', r => { if (!r.ok()) errors.push(r.url() + ' ' + r.status()) })
     await page.goto(process.argv[2] || 'http://127.0.0.1:8000/')
     await page.waitForSelector('.rows')
+    assert(await page.evaluate(()=>Object.values(data.files).every(f=>!f.code)))
+    await page.click('nav a[href="#guide"]')
+    await page.click('[data-copy="fps"]')
+    await page.waitForFunction(async()=>data.files.fps.code===await navigator.clipboard.readText())
+    await page.evaluate(()=>{location.hash='select'})
+    await page.waitForSelector('#estimate')
+    await page.evaluate(()=>{
+        const fields=[...document.querySelectorAll('.constraints input')]
+        function test(kind,values,word){
+            const select=document.querySelector('#kind')
+            select.value=kind
+            values.forEach((v,i)=>fields[i].value=v)
+            select.dispatchEvent(new Event('input',{bubbles:true}))
+            const text=document.querySelector('#estimate').innerText
+            if(!text.includes(word))throw Error(text)
+        }
+        test('bin',['9223372036854775807',1,7],'直接返回 0')
+        test('bin',[10,4,12],'BinomialMod')
+        test('mul',[100,100,998244353],'单模')
+        test('mul',[100,100,1000000007],'三模')
+        test('sets',[22],'超出内存')
+    })
+    await page.click('a[href="#twelve"]')
+    await page.waitForSelector('.twelve')
+    await page.evaluate(()=>{
+        const [a,b]=document.querySelectorAll('.sliders input')
+        for(let n=0;n<=5;n++)for(let k=0;k<=3;k++){
+            a.value=n
+            b.value=k
+            a.dispatchEvent(new Event('input',{bubbles:true}))
+            const sets=Array.from({length:12},()=>new Set())
+            for(let r=0;r<k**n;r++){
+                const boxes=Array(k).fill('')
+                for(let i=0;i<n;i++)boxes[Math.floor(r/k**i)%k]+=i
+                for(let row=0;row<4;row++){
+                    const v=boxes.map(x=>row%2?x.length:x)
+                    if(row>=2)v.sort()
+                    const key=JSON.stringify(v)
+                    sets[3*row].add(key)
+                    if(boxes.every(x=>x.length<=1))sets[3*row+1].add(key)
+                    if(boxes.every(x=>x.length))sets[3*row+2].add(key)
+                }
+            }
+            const actual=[...document.querySelectorAll('[data-cell]')].map(b=>+b.textContent)
+            if(actual.join()!==sets.map(s=>s.size).join())throw Error([n,k,actual])
+        }
+    })
     const routes = await page.evaluate(() => [
-        ...data.topics.map(t => t.id), 'guide', 'roadmap', 'model',
+        ...data.topics.map(t => t.id), ...Object.keys(data.files).map(f=>'api-'+f), 'select','twelve','pitfalls', 'guide', 'roadmap', 'model',
         ...data.models.map((_,i) => 'model-' + i), 'decide', ...data.decisions.map((_,i) => 'decide-' + i), 'practice', 'transforms', 'fixed-lab', 'set-lab', 'experiment'
     ])
     for (const id of routes) {
         await page.evaluate(id => {
             history.replaceState(null, '', '#' + id)
-            render()
+            return render()
         }, id)
         if (id.startsWith('model-')) {
             assert.equal(await page.locator('[data-demo]').count(), 1, id)
@@ -147,6 +194,8 @@ async function check(browser) {
     const demo=await page.evaluate(()=>navigator.clipboard.readText())
     assert(demo.includes('namespace cp {') && demo.includes('using namespace cp;'))
     assert(demo.includes('int main()') && !demo.includes('#include "modint.hpp"'))
+    await page.click('[data-minimal]')
+    await page.waitForFunction(async()=> (await navigator.clipboard.readText()).startsWith('using namespace cp;'))
     assert.deepEqual(errors, [])
     console.log(setChecks, 'set inversion targets passed')
     console.log(routes.length, 'routes and', count, 'allocation cases and', checks, 'inversion cases passed')

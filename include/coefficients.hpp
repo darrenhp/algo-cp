@@ -6,6 +6,50 @@ namespace cp {
 template <class M = mint> struct Coefficients {
     using F = FPS<M>;
     using Matrix = std::vector<std::vector<M>>;
+    // [x^target] product of sums x^(t*weight) for lo <= t <= hi.
+    struct Factor { std::vector<int> weight; int lo,hi; };
+    static M bounded(std::vector<int> target, const std::vector<Factor> &factors) {
+        int d = int(target.size());
+        for (int t : target) if(t < 0) return 0;
+        for (const auto &f : factors) {
+            if(int(f.weight.size()) != d || f.lo < 0 || f.hi < f.lo) throw std::invalid_argument("invalid factor");
+            for (int j = 0; j < d; ++j) {
+                if(f.weight[j] < 0) throw std::invalid_argument("negative weight");
+                long long cost = 1LL*f.lo*f.weight[j];
+                if(cost > target[j]) return 0;
+                target[j] -= int(cost);
+            }
+        }
+        std::size_t size = 1;
+        std::vector<std::size_t> stride(d);
+        for (int j = 0; j < d; ++j) {
+            stride[j] = size;
+            if(size > F().max_size()/(1ULL+target[j])) throw std::length_error("coefficient box");
+            size *= 1ULL+target[j];
+        }
+        F a(size); a[0] = 1;
+        for (const auto &f : factors) {
+            int cap = f.hi-f.lo;
+            std::size_t step = 0;
+            for (int j = 0; j < d; ++j) if(f.weight[j]) {
+                cap = std::min(cap,target[j]/f.weight[j]);
+                if(!cap) break;
+                step += stride[j]*f.weight[j];
+            }
+            if(!cap) continue;
+            if(!step) { a *= M(1LL+cap); continue; }
+            F b = a;
+            for (std::size_t i = step; i < size; ++i) {
+                int dist = std::numeric_limits<int>::max();
+                for (int j = 0; j < d; ++j) if(f.weight[j])
+                    dist = std::min(dist,int(i/stride[j]%(1ULL+target[j]))/f.weight[j]);
+                if(dist) b[i] += b[i-step];
+                if(dist > cap) b[i] -= a[i-step*(cap+1ULL)];
+            }
+            a.swap(b);
+        }
+        return a.back();
+    }
     // Labeled assemblies. Inputs and outputs already include 1/n!.
     static F seq(const F &a, int n) {
         assert(!a.at_or_zero(0));

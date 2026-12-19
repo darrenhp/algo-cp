@@ -6,14 +6,17 @@
 
 ## 从题面开始
 
-- [决策索引](https://darrenhp.github.io/cp_comb/#decide) 有 40 个题面分支。先问条件能否独立选择、对象能否交换、合并状态是否丢信息，再查看朴素做法、提速依据和反例。
-- [建模与转换](https://darrenhp.github.io/cp_comb/#model) 从对象是否有标号、首个违规点、带权选择、等价关系和递推结构等题面特征切入，逐步建立模型，包含 41 个案例。每篇附变式、解答、样例和可复制下载的完整 C++17 程序。
+- [决策索引](https://darrenhp.github.io/cp_comb/#decide) 有 44 个题面分支。先问条件能否独立选择、对象能否交换、合并状态是否丢信息，再查看朴素做法、提速依据和反例。
+- [建模与转换](https://darrenhp.github.io/cp_comb/#model) 从对象是否有标号、首个违规点、带权选择、等价关系和递推结构等题面特征切入，逐步建立模型，包含 44 个案例。每篇附变式、解答、样例和可复制下载的完整 C++17 程序。
+- [十二重计数实验](https://darrenhp.github.io/cp_comb/#twelve) 同时比较四种标号方式、三种容量条件，点击单元格查看推导。
+- [按规模估算](https://darrenhp.github.io/cp_comb/#select) 比较单次组合数、多项式乘法和不交子集卷积的时间、内存与模数条件。估算仅作初筛。
+- [易错点与反例](https://darrenhp.github.io/cp_comb/#pitfalls) 按条件、题面和算法检索。
 - [分配实验](https://darrenhp.github.io/cp_comb/#experiment) 可调整物品数、盒子数和上限，对照枚举、容斥与生成函数。
 - [反演实验](https://darrenhp.github.io/cp_comb/#fixed-lab) 按排列长度和目标不动点数对比恰好数、至少数、钦定数。
 - [集合反演实验](https://darrenhp.github.io/cp_comb/#set-lab) 改变成员、目标和并交规则，对照逐位变换与暴力枚举。
 - [组合数变形](https://darrenhp.github.io/cp_comb/#transforms) 按求和式特征查询 34 条公式，包含广义二项式、上下标变换、差分、反演、单位根筛与模数条件。
 - [题单](https://darrenhp.github.io/cp_comb/#practice) 提供 71 道题，支持按平台和专题筛选。28 道题共 641 组已用 [Library Checker 官方数据本地验证](verify/)。
-- 算法库有 11 个专题、178 篇讲解和 32 个可独立使用的 C++17 头文件。
+- 算法库有 11 个专题、210 篇讲解和 37 个可独立使用的 C++17 头文件。
 
 ## 使用模板
 
@@ -51,21 +54,26 @@ int main() {
 
 | 头文件 | 入口与用途 |
 | --- | --- |
-| [modint](include/modint.hpp) | ModInt&lt;P&gt;、mint，四则运算、负指数、try_inv、模平方根、原根、阶乘缓存、排列组合、Lucas、批量求逆和连续组合数 |
+| [twelvefold](include/twelvefold.hpp) | Twelvefold，返回物品与盒子分配的十二种计数 |
+| [subgraphs](include/subgraphs.hpp) | Subgraphs，独立集、匹配、染色多项式、连通生成子图与分量分布 |
+| [automaton](include/automaton.hpp) | AvoidWords，禁串自动机、前缀计数与线性递推 |
+| [gosper](include/gosper.hpp) | Gosper，在指定次数和平移范围搜索超几何求和证书，搜索失败不能证明无解 |
+| [sieve](include/sieve.hpp) | Sieve，线性筛、积性函数表和整除分块 |
+| [modint](include/modint.hpp) | ModInt&lt;P&gt;、mint，四则运算、超长十进制读入、负指数、try_inv、模平方根、原根、阶乘缓存、排列组合、自动选法、多项式系数 Lucas、批量求逆和连续组合数 |
 | [runtime_mod](include/runtime_mod.hpp) | RuntimeMod，按 Id 隔离的运行时模数、批量求逆，换模前清空旧值 |
 | [rook](include/rook.hpp) | RookBoard，禁格车多项式和命中数分布，支持合数模 |
 | [structures](include/structures.hpp) | Structures，车多项式、记录值、相邻捆绑、禁串簇、无标号树、括号与树的双射 |
-| [coefficients](include/coefficients.hpp) | Coefficients，SEQ、SET、CYC、上升段、Riordan 阵、对角线、MacMahon 与交叉依赖的二元反演 |
+| [coefficients](include/coefficients.hpp) | Coefficients，SEQ、SET、CYC、上升段、Riordan 阵、对角线、MacMahon、交叉依赖的二元反演与多维有界分配 |
 | [counting](include/counting.hpp) | Counting，反射法、Narayana、错排、不动点、有界分配自动选法、二项式反演、Raney 数 |
 | [paths](include/paths.hpp) | Paths，障碍格路径、边界走廊与 LGV |
 | [sequences](include/sequences.hpp) | Sequences，两类斯特林数、Bell 数、整数拆分、上下三角二项式变换 |
 | [sets](include/sets.hpp) | Sets、SetFPS，子集与超集反演、位运算卷积、不交子集卷积、集合幂级数求逆、指数、对数、复合与幂投影 |
-| [ntt](include/ntt.hpp) | NTT，原地变换、卷积、中间积与三模重构 |
-| [fps](include/fps.hpp) | FPS、Poly、ProductTree，原地运算、单点与多点求值、固定点集插值、微积分、逆、对数、指数、幂、开方、除法、Half-GCD、扩展欧几里得、Padé 逼近、模逆和平移 |
+| [ntt](include/ntt.hpp) | NTT，原地变换、频谱倍增、固定核复用、卷积、中间积与三模重构 |
+| [fps](include/fps.hpp) | FPS、Poly、ProductTree，原地运算、稀疏乘除、连乘、模多项式幂、单点与多点求值、固定点集插值、微积分、逆、对数、指数、幂、开方、除法、Half-GCD、扩展欧几里得、Padé 逼近、模逆和平移 |
 | [lagrange](include/lagrange.hpp) | Lagrange，隐式树方程系数提取 |
-| [recurrence](include/recurrence.hpp) | Recurrence、LinearRecurrence，BM 推断、Kitamasa、Bostan–Mori 多次查询 |
+| [recurrence](include/recurrence.hpp) | Recurrence、LinearRecurrence，BM 推断、Kitamasa、Bostan–Mori 多次查询、区间和与等距采样 |
 | [interpolation](include/interpolation.hpp) | Interpolation，连续整数点插值和幂和 |
-| [trees](include/trees.hpp) | Trees、RootedForests，指定根集与有根森林分布、Prüfer、Cayley、有向与无向加权矩阵树、LGV 用行列式、一次矩阵行列式与度数分布 |
+| [trees](include/trees.hpp) | Trees、RootedForests，指定边、一般子式、指定根集与有根森林分布、Prüfer、Cayley、有向与无向加权矩阵树、LGV 用行列式、一次矩阵行列式与度数分布 |
 | [burnside](include/burnside.hpp) | Burnside，项链、手链与多色库存 |
 | [prime_power](include/prime_power.hpp) | PrimePower&lt;P,Q&gt;，模小素数幂 Q 的组合数，BinomialMod 支持运行时合数模、素数幂表与短乘积混用 |
 | [mobius](include/mobius.hpp) | Mobius，线性筛、矩形 gcd 计数 |
@@ -79,10 +87,10 @@ int main() {
 | [evaluation](include/evaluation.hpp) | Evaluation，多点求值、插值、几何点列与下降幂转换 |
 | [fft](include/fft.hpp) | FFT，实系数卷积 |
 | [graph_count](include/graph_count.hpp) | GraphCount，有向矩阵树、BEST、指定起终点的欧拉路径、Tutte、偶度子图 |
-| [online](include/online.hpp) | Online，在线卷积、CDQ |
+| [online](include/online.hpp) | Online，在线卷积、固定核半在线卷积、CDQ |
 | [order](include/order.hpp) | Order，匹配、偏序、康托展开 |
 | [probability](include/probability.hpp) | Probability，概率分布、收集期望、随机游走、方差与吸收时间高阶矩 |
-| [series](include/series.hpp) | Series，隐函数、微分方程、伯努利数、图类 EGF |
+| [series](include/series.hpp) | Series，隐函数、微分方程、伯努利数、图类 EGF、点双连通图 |
 
 默认 mint 为 ModInt&lt;998244353&gt;。阶乘表要求下标小于素数模数，Lucas 适合小素数，超大 n 和小 k 用 C_large。多项式按升幂存储，精度 n 截断到 xⁿ 之前。
 
@@ -93,6 +101,13 @@ int main() {
 直接调用 NTT::transform 要求素数模数，长度是整除 P−1 的二次幂，默认模数支持到 2²³。NTT::multiply 和 FPS 乘法在原模数不支持对应长度时会自动使用三模重构（补零长度至多 2²⁴）。FPS 中间乘积也要核对长度，除法仍要求分母可逆。
 
 同一个模数的多次询问可复用 BinomialMod。默认构造按每个素数幂 q 建表，先估算约 8∑q 字节。若较小下标很小，用 [BinomialMod(m,0)](https://darrenhp.github.io/cp_comb/#small-side) 禁用表，也可把第二参数设为允许建表的单个素数幂上限。
+
+### 如何组合模板
+
+- [ModInt](https://darrenhp.github.io/cp_comb/#api-modint) 的 choose(n,k,limit) 按 Lucas 数位选择查表或短乘积。limit 只限制新表的触发条件，扩容可能翻倍。cached_through() 查看范围，clear_cache() 释放缓存。
+- [禁串计数](https://darrenhp.github.io/cp_comb/#automaton) 中 AvoidWords 的 recurrence() 返回 LinearRecurrence，可直接查 nth(n)、prefix(end)、sum(l,r) 或 stride(start,step,count)。两个求和接口均不含右端点。
+- [集合卷积](https://darrenhp.github.io/cp_comb/#set-work) 可把同一个 SetFPS<>::Workspace 传给 a.multiply(b,work)。Subgraphs 将连通生成子图装进 SetFPS 后调用 partitions() 得到按分量数的分布。
+- [半在线卷积](https://darrenhp.github.io/cp_comb/#semi-online) 用 Online<>::Fixed 保存固定序列。逐项 push，reset() 清除输入与输出，保留固定核的频点。
 
 ### 接口选择与兼容性
 
@@ -184,6 +199,7 @@ python3 -m http.server 8000 --directory dist
 - C++ 模板和案例使用紧凑写法，短分支、短循环尽量放在一行。vector、map 等容器的声明和简短初始化也放在同一行。循环开头只做筛选时可写成 `for (...) if(条件) { ... }`。若跳过前还有状态更新，保留原有执行顺序。
 - 修改 [include](include/) 和 [基础文章](web/topics.txt)、[扩展文章](web/extended.txt)，运行构建同步 snippets、tests/examples.cpp 和 dist。提交前检查生成文件。
 - 建模案例、组合数变形和题单分别维护在 web/models.txt、web/identities.txt、web/problems.txt，关联算法时使用文章锚点。变式见 web/thinking.txt，程序与输入输出见 examples/cases.json 和对应 .cpp，使用从零开始的案例编号。构建会校验引用与案例完整性。
+- web/api.txt 记录各模块的核心参数与返回值。web/paths.txt 每行按建议学习顺序列出文章锚点。构建时将正文和源码拆到 dist/modules，需通过 HTTP 预览。
 - web/decisions.txt 每行依次为题面类别、识别信号、朴素方案、选型理由、反例、相关锚点和案例编号。构建检查每篇教程均有可达分支。
 - 每篇讲解一行，以竖线分隔，字段依次为锚点、模块、标题、参考分、复杂度、问题、思路、公式、推导、限制、断言表达式、样例解释、搜索关键词。以 # 开头的行划分主题。
 - 测试包括各头文件独立编译、讲解示例运行、随机对拍和恒等式检查。tests/cases.py 会编译站点实际提供下载的程序并核对样例。所有文章的示例还会分别仅含对应独立头文件进行编译运行。官方测试数据的运行方式见 [verify](verify/)。
@@ -210,3 +226,12 @@ python3 -m http.server 8000 --directory dist
 
     c++ -O2 -DNDEBUG -std=c++17 -Iinclude benchmarks/euclid.cpp -o /tmp/cp-euclid
     /tmp/cp-euclid 16384
+
+## 复测在线卷积、复合与幂投影
+
+使用同一随机种子，预热后取三次计时的中位数。各操作在独立进程中执行，可用系统计时工具额外记录峰值内存。
+
+    c++ -O2 -DNDEBUG -std=c++17 -Iinclude benchmarks/streams.cpp -o /tmp/cp-streams
+    for op in online compose project; do
+        /tmp/cp-streams 15 "$op"
+    done

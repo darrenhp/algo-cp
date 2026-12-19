@@ -11,11 +11,7 @@ template <class M = mint> struct NTT {
     using V = std::vector<M>;
     // Direct transforms need a prime field and an n-th root of unity.
     static bool supports(std::size_t n) {
-        static const bool prime = [] {
-            int p = M::mod();
-            for (int d = 2; d <= p/d; ++d) if(p%d == 0) return false;
-            return p >= 2;
-        }();
+        static constexpr bool prime = detail::prime(M::mod());
         return prime && n && !(n & (n-1)) && (M::mod()-1)%n == 0;
     }
     // Forward DIF emits bit-reversed frequencies. Inverse DIT consumes
@@ -66,6 +62,40 @@ template <class M = mint> struct NTT {
         }
         if(inverse) butterfly(a,true);
     }
+    // Natural-order n-point evaluations -> 2n, assuming degree < n.
+    static V doubling(const V &values) {
+        if(!supports(2*values.size())) throw std::invalid_argument("doubling: unsupported length");
+        int n = int(values.size());
+        V odd = values, out(2*n); transform(odd,true);
+        M w = M::primitive_root().pow((M::mod()-1)/(2*n)), t = 1;
+        for (auto &x : odd) x *= t, t *= w;
+        transform(odd);
+        for (int i = 0; i < n; ++i) out[2*i] = values[i], out[2*i+1] = odd[i];
+        return out;
+    }
+    // Fixed left operand. Cache a transform only when the modulus supports it.
+    class Kernel {
+        V data;
+        int len, cap;
+        bool fast;
+    public:
+        Kernel(V a, int max_length) : data(std::move(a)), len(int(data.size())), cap(max_length), fast(false) {
+            if(cap < 0 || 1LL*len+cap > (1LL<<30)) throw std::invalid_argument("kernel: invalid length");
+            if(std::min(len,cap) <= 24) return;
+            int n = 1;
+            while (n < len+cap-1) n *= 2;
+            if((fast = supports(n))) { data.resize(n); butterfly(data); }
+        }
+        V operator()(V b) const {
+            if(int(b.size()) > cap) throw std::length_error("kernel: operand too long");
+            if(!fast || b.empty()) return multiply(data,std::move(b));
+            int size = len+int(b.size())-1;
+            b.resize(data.size()); butterfly(b);
+            for (int i = 0; i < int(b.size()); ++i) b[i] *= data[i];
+            butterfly(b,true); b.resize(size);
+            return b;
+        }
+    };
 private:
     static void cyclic_product(V &a, V &b, int n) {
         a.resize(n); b.resize(n);

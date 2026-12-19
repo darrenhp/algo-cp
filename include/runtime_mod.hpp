@@ -15,6 +15,9 @@ public:
     }
     static int mod() { return p; }
     RuntimeMod(long long x = 0) : v(int(x%p)) { if(v < 0) v += p; }
+    template <class T, std::enable_if_t<std::is_unsigned_v<T> && sizeof(T) >= 8,int> = 0>
+    RuntimeMod(T x) : v(int(x%p)) {}
+    static M decimal(std::string_view s) { return detail::parse_decimal<M>(s); }
     int val() const { return v; }
     explicit operator bool() const { return v != 0; }
     M operator-() const { return M(-v); }

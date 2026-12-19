@@ -1,12 +1,12 @@
-恰好满足若干条件|只保留条件个数|把每个对象满足的 t 个条件列出，分别枚举钦定其中 j 个的方式。|一个对象会进入 C(t,j) 次。只求一项直接交错求和，整行用上三角平移。|若还要知道是 A 还是 B 成立，合并同大小的桶会丢信息。|inversion upper-binomial lower-binomial inclusion onto|3
+恰好满足若干条件|只保留条件个数|把每个对象满足的 t 个条件列出，分别枚举钦定其中 j 个的方式。|一个对象会进入 C(t,j) 次。只求一项直接交错求和，整行用上三角平移。|若还要知道是 A 还是 B 成立，合并同大小的桶会丢信息。|weighted-sieve inversion upper-binomial lower-binomial inclusion onto|3
 恰好满足若干条件|必须保留条件身份|逐个目标枚举所有子集，记录谁被重复计入。|写清真实集合 T 与目标 S 的包含方向，再按位做加减。|取一个只有 A 的人。若他被计入“拥有 AB”的人数，方向就写反了。|subset-mobius superset-mobius sos mask-choice poset|24
 恰好满足若干条件|禁令是人和位置的配对|枚举所有排列，逐格检查禁令。|能同时钦定的禁格必须行列互异，先数车再填空位。|当同一人有两个禁位时，不能把两条禁令当成能同时命中的事件。|rook derange hall|27
 恰好满足若干条件|条件是字符串中的出现位置|枚举所有串和模式起点，允许同一字符属于多个匹配。|按最后一个标记的重叠长度分类，短模式也可建状态机。|在 000 中找 00 有两个起点。只数不相交匹配会少算。|first-last cluster runs matrix|28
 恰好满足若干条件|条件描述图的连通块|枚举边集后跑一次连通性检查。|有标号图按连通块无序分解，先算任意图再取 EGF 对数。|有向图的强连通块之间仍有边，试着找唯一源块再递推。|connected tournament bipartite even setfps|5
-分配、选择与去重|交换物品或盒子会不会改变方案|枚举每个球的去向，去掉空盒，再按题意将相同结果归为一类。|先判断球和盒子各自有没有标号，再决定用隔板、满射、集合划分或整数拆分。|两个空盒互换后方案不变，因此允许空盒时不能一律除以盒子数的阶乘。|stars stirling2 bell partitions multi principles pigeon binomial|0
-分配、选择与去重|每个变量有上下界|逐个变量递归，记录当前和。|先平移下界。变量少时枚举违规集合，目标贴近任一端时把总量作为 DP 维度。|若有负下界，不能在平移之前因为目标为负就立即判零。|auto-bounds range-dp ranges negative knapsack subset-sum|1
+分配、选择与去重|交换物品或盒子会不会改变方案|枚举每个球的去向，去掉空盒，再按题意将相同结果归为一类。|先判断球和盒子各自有没有标号，再决定用隔板、满射、集合划分或整数拆分。|两个空盒互换后方案不变，因此允许空盒时不能一律除以盒子数的阶乘。|twelvefold unlabeled-boxes stars stirling2 bell partitions multi principles pigeon binomial|0
+分配、选择与去重|每个变量有上下界|逐个变量递归，记录当前和。|先平移下界。变量少时枚举违规集合，目标贴近任一端时把总量作为 DP 维度。|若有负下界，不能在平移之前因为目标为负就立即判零。|bounded-multi auto-bounds range-dp ranges negative knapsack subset-sum|1
 分配、选择与去重|相同值重复出现|枚举下标集合，将取出的值序列放入集合去重。|按下标计数用背包，按结果计数用末次出现。若重新排列所有物品，先判断同色副本是否有标号。|在 1、1、2 中，总和为 1 的下标集合有两个，值序列只有一个。|distinct multi bonds|18
-分配、选择与去重|两边选择的集合能否重叠|枚举两个掩码，计算并、交、异或和大小。|允许重叠时看位运算，禁止重叠时多记一维大小。只保存当前掩码能用到的层。|一个任务由两人承担，至少一人有三种，恰好一人只有两种。|fwt subset ranked compact-subset|22
+分配、选择与去重|两边选择的集合能否重叠|枚举两个掩码，计算并、交、异或和大小。|允许重叠时看位运算，禁止重叠时多记一维大小。只保存当前掩码能用到的层。|一个任务由两人承担，至少一人有三种，恰好一人只有两种。|set-work fwt subset ranked compact-subset|22
 分配、选择与去重|分组有权重或依赖成员身份|固定最小元素所在块，递归枚举剩余划分。|小集合保留每个标号，用不交卷积组合。只按大小给权时也可以改用 EGF。|若空块权重不为零，多出的空块可以任意交换，除以组数阶乘需要重审。|set-partitions set-compose set-project set-inv setfps species|23
 排列、段与路径|给定相邻大小关系|列出全排列，检查相邻符号或下降数。|指定方向就记录末项排名。只问下降个数则插入最大值并按间隙分类。|交换相邻值会改变局部比较。只保存下降总数无法恢复具体符号串。|rank-dp eulerian worpitzky run-transform|26
 排列、段与路径|限制逆序、轮换或可见记录|枚举排列并为每个统计量分别打表。|逆序看最大值右侧元素数，轮换看是否自成一环，可见记录看最矮元素插在何处。|反转排列会互补逆序数，但通常不会保持轮换个数。|inversions gaussian stirling1 records cantor lah|6
@@ -14,23 +14,23 @@
 排列、段与路径|前缀不能违规或有禁区|枚举步序列，找到最早越界的一步。|单条直线边界先试反射，稀疏禁点按首次命中扣除，密集禁区逐列 DP，多条互斥路径看 LGV。|终点合法不保证所有前缀合法。若要求严格为正，第一次触界也算违规。|catalan narayana cycle corridor paths paths-lgv lgv motzkin|2
 排列、段与路径|链、匹配和线性扩展|枚举子序列、填表顺序或匹配，用小规模反例排除不充分条件。|先区分存在性、最优值和方案数。链覆盖与匹配有关，排列形状和杨表对应。|两个左点各有候选却只有同一个邻点，逐点非空仍无完美匹配。|hall dilworth erdos hook rsk schur tutte|26
 求和、权重与恒等式|每个方案还有一个分数|列出所有方案，逐个计算分数。|把分数解释为若干标记方式。固定一个位置、两个位置或不同标记的集合，交换求和。|平方权重允许两次标记落在同一点，下降幂则不允许。|contribution marking linearity absorb moment basis|4
-求和、权重与恒等式|组合数的上下标有规律|列出求和的实际非零区间，再比较相邻项比值。|上下标互补先试 Vandermonde，分界点看曲棍球棒，交错和看差分，同余限制看单位根筛。|负上标有时表示剩余资源不足，有时来自广义展开，代入 −1 就能区分。|vandermonde hockey generalized difference chu newtonbin roots identities|15
-求和、权重与恒等式|幂底或上标中也有求和变量|代入 k=0 和末项，检查两边随 k 的平移是否正好抵消。|幂底成对平移看 Abel，组合数上标成对平移看 Rothe，普通幂按下降数分组看 Worpitzky。|首项可能写成 0/0，先用吸收公式消去分母再代值。|abel rothe worpitzky lagrange|4
-树、图与对称|限制边数、度数或经过指定边|枚举边集，检查连通且无环，再按目标权分桶。|完全图优先试 Prüfer。一般图把需要统计的边权设成 x，求行列式的系数。|只求 x=1 会抹掉度数信息。存在多重边时每条独立边都要贡献一次。|degree pencil kirchhoff prufer best matroid|7
-树、图与对称|旋转、翻转或重命名视为相同|生成全部对象，取所有等价变换中字典序最小者作代表。|检查轨道大小是否相同。若不同，按群元素求不动点并平均，固定库存时还要提取系数。|全同色和交替色的轨道大小不同。若允许翻转，群中还要加入反射。|burnside polya inventory circular unlabeled|8
+求和、权重与恒等式|组合数的上下标有规律|列出求和的实际非零区间，再比较相邻项比值。|上下标互补先试 Vandermonde，分界点看曲棍球棒，交错和看差分，同余限制看单位根筛。|负上标有时表示剩余资源不足，有时来自广义展开，代入 −1 就能区分。|vandermonde hockey sum-difference generalized difference chu newtonbin roots identities|15
+求和、权重与恒等式|幂底或上标中也有求和变量|代入 k=0 和末项，检查两边随 k 的平移是否正好抵消。|幂底成对平移看 Abel，组合数上标成对平移看 Rothe，普通幂按下降数分组看 Worpitzky。|首项可能写成 0/0，先用吸收公式消去分母再代值。|gosper abel rothe worpitzky lagrange|4
+树、图与对称|限制边数、度数或经过指定边|枚举边集，检查连通且无环，再按目标权分桶。|完全图优先试 Prüfer。一般图把需要统计的边权设成 x，求行列式的系数。|只求 x=1 会抹掉度数信息。存在多重边时每条独立边都要贡献一次。|all-minors tree-edge degree pencil kirchhoff prufer best matroid|7
+树、图与对称|旋转、翻转或重命名视为相同|生成全部对象，取所有等价变换中字典序最小者作代表。|检查轨道大小是否相同。若不同，按群元素求不动点并平均，固定库存时还要提取系数。|全同色和交替色的轨道大小不同。若允许翻转，群中还要加入反射。|burnside polya inventory bracelet-inventory circular unlabeled|8
 树、图与对称|去掉根、忽略兄弟顺序|对每个根递归排序孩子的括号编码，无根树再取所有根编码的最小值。|有序树用括号双射，无标号无序孩子用多重集，去根用树中心。|星形树的叶子等价，根的位置并非总有 n 种。|dyck-tree rooted-ogf dissymmetry treedp treecolors|30
-递推与生成函数|部件如何连接|先固定部件数，枚举每个部件大小，再分配标号。|连续位置用 OGF，需分发标号用 EGF。组间有序、无序、环形分别用 SEQ、SET、CYC。|存在空部件时，固定大小可能允许无限多个部件，先检查常数项。|species connected logexp inv|33
-递推与生成函数|对象递归包含自身|按根的孩子数分类，从小到大算前几项。|只取一个系数看拉格朗日反演。整段解隐函数，互相递归时检查是否满足交叉依赖。|公式需要的导数若不可逆，牛顿迭代可能没有唯一解。|lagrange raney implicit ode good dyck-tree|11
-递推与生成函数|只求极远的一项|用原转移生成可手算的前缀并保留几项独立验算。|固定阶递推可用矩阵或特征多项式。分母已知时用 Bostan–Mori。系数随位置变化时另看整式递推。|拟合出递推并不证明后续都成立。若有重复根，别漏掉多项式因子。|matrix kitamasa bm bostan rec-many repeated holonomic|9
-递推与生成函数|转移只依赖下标之差|枚举所有前驱，把贡献写成双重和。|核固定且线性时求逆，按时间揭示的项用 CDQ 或在线卷积。只要低次项可先截断输入。|核的常数项不为零时先移到等号左侧，并检查分母是否可逆。|cdq online inv inv-high middle-product sparse-fps newton-high fps-order mul-pre divmod pow|14
+递推与生成函数|部件如何连接|先固定部件数，枚举每个部件大小，再分配标号。|连续位置用 OGF，需分发标号用 EGF。组间有序、无序、环形分别用 SEQ、SET、CYC。|存在空部件时，固定大小可能允许无限多个部件，先检查常数项。|egf-mark block-egf species connected logexp inv|33
+递推与生成函数|对象递归包含自身|按根的孩子数分类，从小到大算前几项。|只取一个系数看拉格朗日反演。整段解隐函数，互相递归时检查是否满足交叉依赖。|公式需要的导数若不可逆，牛顿迭代可能没有唯一解。|lagrange raney implicit ode ode-model good dyck-tree|11
+递推与生成函数|只求极远的一项|用原转移生成可手算的前缀并保留几项独立验算。|固定阶递推可用矩阵或特征多项式。分母已知时用 Bostan–Mori。系数随位置变化时另看整式递推。|拟合出递推并不证明后续都成立。若有重复根，别漏掉多项式因子。|matrix kitamasa bm bostan rec-many rec-sum rec-stride mod-power repeated holonomic|9
+递推与生成函数|转移只依赖下标之差|枚举所有前驱，把贡献写成双重和。|核固定且线性时求逆，按时间揭示的项用 CDQ 或在线卷积。只要低次项可先截断输入。|核的常数项不为零时先移到等号左侧，并检查分母是否可逆。|cdq online semi-online product-fps sparse-div inv inv-high middle-product sparse-fps newton-high fps-order mul-pre divmod pow|14
 递推与生成函数|多个维度或幂次同时变化|先保留完整系数矩形，逐项乘法核对小规模。|两维相等取对角线，线性分配看 MacMahon，多列是同一函数的幂时看 Riordan 或幂投影。|把 x 和 y 都换成 t 只保留总次数，无法区分每种资源的用量。|diagonal macmahon riordan bivariate projection compose revert|11
 递推与生成函数|需要很多点值、幂和或基底转换|逐点代入或逐项累加，先证明次数界。|等距点用拉格朗日，任意点用乘积树，等比点用 Chirp-Z。平移参数也可转卷积。|模数下看似不同的整数可能落在同一点，插值分母会为零。|interpolation multipoint product-tree chirp shift bernoulli basis|9
 概率与期望|收集齐、首次命中或状态会重来|用小状态写一步方程，将一次尝试的消耗单列。|等到最后一个事件可用 min-max 容斥，随机游走找势能，带环状态解线性方程。|一半概率原地等待时，重试也消耗一步。把等待时间当成独立变量相乘通常不成立。|collect walk exit-moments linearity|10
 概率与期望|要求分布或波动大小|枚举所有结果，先检查概率之和为一。|独立和对应概率生成函数乘法。只有方差时只求前两阶矩，有环则复用期望方程。|两个完全相同的随机变量相加时不能把分布独立卷积。|pgf fft exit-moments|31
-数论与实现|总量很大或模数特殊|先用小范围 Pascal 三角对照整数结果，记录需要做除法的每一步。|素数小用 Lucas，小下标用乘积，合数拆素数幂。只做加乘时可直接动态换模。|模 6 下 2 没有逆元，但 C(4,2) 仍是合法整数。|binomial modint batch-inv binomial-range lucas kummer primepower exlucas runtime-binomial runtime-mod|16
+数论与实现|总量很大或模数特殊|先用小范围 Pascal 三角对照整数结果，记录需要做除法的每一步。|素数小用 Lucas，小下标用乘积，合数拆素数幂。只做加乘时可直接动态换模。|模 6 下 2 没有逆元，但 C(4,2) 仍是合法整数。|binomial modint auto-choose nonzero-row multi-lucas batch-inv binomial-range lucas kummer primepower exlucas runtime-binomial runtime-mod|16
 数论与实现|按乘积、最大公约数或最小公倍数统计|枚举两个标签，写出组合规则和最大输出下标。|乘积枚举约数，gcd 统计倍数，lcm 统计约数。最小周期也可以按整除关系反演。|标签 4 与 6 的 lcm 为 12，只保留到 6 会丢掉这个答案。|gcd-conv lcm-conv dirichlet mobius period|19
-数论与实现|乘积上界或积性函数前缀和|先枚举一个质数幂上的合法分配，再看不同质数能否独立相乘。|单次简单整除和先分块。质数前缀可求且局部权复杂时再用 Min_25 或杜教筛。|在质数上的值一样，平方上的值也可能不同。先验算 4、8、12。|multiplicative prime-sums min25 du totient-model|17
-数论与实现|卷积换模或出现精度误差|用双循环乘法对照长度刚跨过朴素阈值的输入。|原模数有足够阶的单位根才做直接 NTT。否则检查三模重构范围，实数用 FFT。|全一数组的平方系数应先递增再递减。只测很短的数组走不到变换分支。|ntt crt fft mul-pre|25
+数论与实现|乘积上界或积性函数前缀和|先枚举一个质数幂上的合法分配，再看不同质数能否独立相乘。|单次简单整除和先分块。质数前缀可求且局部权复杂时再用 Min_25 或杜教筛。|在质数上的值一样，平方上的值也可能不同。先验算 4、8、12。|linear-sieve quotient-blocks multiplicative prime-sums min25 du totient-model|17
+数论与实现|卷积换模或出现精度误差|用双循环乘法对照长度刚跨过朴素阈值的输入。|原模数有足够阶的单位根才做直接 NTT。否则检查三模重构范围，实数用 FFT。|全一数组的平方系数应先递增再递减。只测很短的数组走不到变换分支。|ntt ntt-double double-roots crt fft mul-pre|25
 数论与实现|十进制上界太大，限制各位数字|从零枚举到上界，按数位和的余数分桶。|只需区分前缀是否已经小于上界，若已经小于上界，后面每位都能独立枚举。|若改成要求含数字 0，补出的前导零就不能计入，需要增加是否已经开始的状态。|digits matrix|34
 数论与实现|选 k 个不同位置并统计所有 gcd|枚举位置子集并逐个求 gcd，核对总数是否为 C(n,k)。|先筛出 d 的倍数位置，从中任选 k 个，再做倍数反演。|只统计不同数值会把重复元素的下标合并。|gcd-subsets gcd-conv mobius|35
 树、图与对称|每张有向票恰用一次，指定出发和结束地点|枚举票的编号排列，检查相邻票能否衔接。|补一条终点到起点的特殊首边，再检查平衡性和指向终点的树形图。|指定起点和指定第一张票的答案可能不同，起终点相同时也要补边。|trails best arborescence kirchhoff|36
@@ -38,3 +38,7 @@
 树、图与对称|每个无环连通块必须有且仅有一个根|枚举边集，排除环，再检查每个连通块的根数。|根集固定就删对应行列，根可选则在对角线上给每个根加标记，取行列式的系数。|根位置可选时，一个大小为 s 的无根块会被计 s 次。|fixed-forest forest-poly kirchhoff arborescence|38
 数论与实现|合数模含很大的素数幂，选入或排除的对象很少|把组合数写成短乘积，列出不能直接求逆的分母因子。|每个素数幂单独剥离素因子，合并单位部分与净指数后再做 CRT。|整张表的空间随素数幂增长。小下标法的时间则随较小一侧增长。|small-side primepower kummer runtime-binomial|39
 递推与生成函数|只能跑短前缀，但已证固定线性状态数上界|从初始状态生成前 2d 项，额外留几项核对。|中小规模可用 BM，阶数大且已有 2d 项时用 Padé 恢复分子和分母，再用 Bostan–Mori。|保留末尾的零项。有限样本符合递推不能单独证明未来项。|pade half-gcd bm bostan|40
+递推与生成函数|串中不能出现多种局部模式|对短长度枚举字符串，在每个起点匹配禁串。|保留决定未来的最长后缀，沿失败指针传播禁令。可先生成小项再求递推。|禁用状态不能在下一步重新回到合法集合。|automaton matrix bm pade|41
+分配、选择与去重|团队内部存在两两冲突|枚举掩码并检查所有冲突边。|单个团队看独立集，多组上色用独立划分，边上配对改按覆盖点集统计。|不同人可以空闲和不同颜色可以空闲的模型不同。|independent-poly chromatic matching-poly set-partitions|42
+树、图与对称|给定底图选边并按连通块数分桶|枚举边子集，用并查集计算块数。|每个点集分别求全部边选择，再取集合对数得到单个连通块，按块数无序划分。|孤点是一个块，底图缺边时不能只看点集大小。|connected-subgraphs component-dist setfps connected|5
+分配、选择与去重|物品和容器都可能无法区分|固定 n 和 k 枚举映射，对可交换的标签做规范化。|把标号的四种情况与任意、单射、满射三列交叉，定位十二重计数表。|空盒和相同大小的组会破坏统一除以阶乘的推理。|twelvefold unlabeled-boxes bell partitions|43

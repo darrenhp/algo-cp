@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync, mkdirSync, cpSync, readdirSync, rmSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import katex from 'katex'
 import hljs from 'highlight.js/lib/core'
 import cpp from 'highlight.js/lib/languages/cpp'
@@ -31,7 +32,8 @@ for(const [id,src] of headers){
     const code=expand(id)
     const deps=[...emitted].filter(x=>x!==id)
     const names=[...new Set(src.match(/[A-Za-z_]\w*/g))]
-    files[id]={code,src:highlight(src),deps,names}
+    const types=Array.from(src.matchAll(/\b(?:class|struct|using)\s+(\w+)\s*[{=:]/g),m=>m[1].toLowerCase())
+    files[id]={code,src:highlight(src),deps,names,types}
     write('snippets/'+id+'.hpp',code)
 }
 const groups = [], topics = []
@@ -46,6 +48,13 @@ for(const line of [read('web/topics.txt'),read('web/extended.txt')].map(s=>s.tri
 }
 for(const id of headers.keys()) if(!topics.some(t=>t.file===id)) throw Error('Missing tutorial for '+id)
 write('tests/examples.cpp',checks+'}\n')
+const paths=read('web/paths.txt').trim().split('\n').map(refs)
+for(const t of topics){
+    const neighbors=step=>[...new Set(paths.flatMap(p=>p.includes(t.id)?[p[p.indexOf(t.id)+step]]:[]).filter(Boolean))]
+    t.prev=neighbors(-1)
+    t.next=neighbors(1)
+    if(!t.prev.length&&!t.next.length) throw Error('No path for '+t.id)
+}
 const icons={}
 for(const i of 'layers library-big book-open route moon sun search bookmark menu x network chart-spline blocks braces triangle hash sigma boxes binary shuffle grid-2x2 copy check chevron-down chevron-right download folder file-code-2 code-xml panel-left list-filter external-link corner-down-left star'.split(' ')){
     icons[i]=read('node_modules/lucide-static/icons/'+i+'.svg').replace(/<!--.*?-->/gs,'')
@@ -81,8 +90,35 @@ const decisions=rows('decisions').map(([family,signal,baseline,method,trap,ids,m
 for(const t of topics) if(!decisions.some(d=>d.links.includes(t.id))) throw Error('No decision for '+t.id)
 const identities=rows('identities').map(([signal,id,formula,note])=>
     ({signal,id:refs(id)[0],formula:math(formula),note}))
-write('dist/data.js','const data='+JSON.stringify({groups,topics,files,icons,problems,models,identities,decisions}))
-for(const f of ['index.html','style.css','app.js','grid.svg']) cpSync('web/'+f,'dist/'+f)
+mkdirSync('dist/modules')
+const version=body=>createHash('sha256').update(body).digest('hex').slice(0,12)
+function chunk(id,payload){
+    const body=JSON.stringify(payload)
+    write('dist/modules/'+id+'.json',body)
+    return 'modules/'+id+'.json?v='+version(body)
+}
+const formulas=chunk('formulas',identities.map(i=>i.formula))
+for(const i of identities)delete i.formula
+const times=[...new Set(topics.map(t=>t.time))]
+for(const t of topics)t.time=times.indexOf(t.time)
+const api=Object.fromEntries(rows('api'))
+for(const [id,{code,src,deps,names,types}] of Object.entries(files)){
+    if(!api[id]) throw Error('Missing API '+id)
+    const articles={}
+    for(const t of topics.filter(t=>t.file===id)){
+        const detail=articles[t.id]={}
+        for(const key of ['idea','formula','proof','limit','result']){
+            detail[key]=t[key]
+            delete t[key]
+        }
+    }
+    const url=chunk(id,{code,src,articles,description:api[id]})
+    files[id]={url,deps,names,types,lines:code.trimEnd().split('\n').length}
+}
+write('dist/data.js','const data='+JSON.stringify({groups,topics,files,icons,problems,models,identities,decisions,formulas,times}))
+for(const f of ['index.html','style.css','app.js','reference.js','grid.svg']) cpSync('web/'+f,'dist/'+f)
+write('dist/index.html',read('web/index.html').replace(/"(style.css|data.js|reference.js|app.js)"/g,
+    (_,file)=>'"'+file+'?v='+version(read('dist/'+file))+'"'))
 cpSync('node_modules/katex/dist/katex.min.css','dist/katex.min.css')
 cpSync('node_modules/katex/dist/fonts','dist/fonts',{recursive:true})
 mkdirSync('dist/snippets')

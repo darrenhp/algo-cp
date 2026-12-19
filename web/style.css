@@ -200,3 +200,12 @@ th{background:var(--hero)}
 .module .note{font-size:.85rem}
 #module-list .module>div:first-child>a{color:var(--accent);font-weight:600}
 @media(max-width:680px){.module details{margin-top:10px}}
+.contract{border-top:1px solid var(--line);margin:22px 0;padding-top:8px;overflow-wrap:anywhere}
+.contract>.katex{display:block;overflow-x:auto;padding:5px 0}
+.constraints{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
+.constraints input,.constraints select{display:block;width:100%;box-sizing:border-box;padding:9px;border-radius:8px;background:var(--code);margin-top:5px}
+.twelve{width:100%;border-collapse:collapse;font-size:.93rem}
+.twelve th,.twelve td{border-bottom:1px solid var(--line);text-align:center;padding:7px 1px}
+.twelve button{padding:8px 3px;width:100%;border-radius:6px;font-variant-numeric:tabular-nums}
+.twelve button[aria-pressed=true]{background:var(--accent);color:var(--paper)}
+.constraints{grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr))}.constraints label{min-width:0}#estimate{overflow-wrap:anywhere}

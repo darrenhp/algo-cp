@@ -77,12 +77,23 @@ template <class M = mint> struct Sets {
     }
     // Rank j lives at off[s]+j until multiplication. Afterwards that
     // slot holds degree |s|+j, the only degrees needed by supersets.
-    static V subset(const V &a, const V &b) {
+    class Workspace {
+        friend struct Sets;
+        std::vector<std::size_t> off;
+        V x,y;
+    public:
+        void clear() { *this = Workspace{}; }
+    };
+    static V subset(const V &a, const V &b, Workspace &work) {
         if(a.size() != b.size()) throw std::invalid_argument("Sets: size mismatch");
         int k = bits(a.size()), n = int(a.size());
-        std::vector<std::size_t> off(n+1);
-        for (int s = 0; s < n; ++s) off[s+1] = off[s]+1+__builtin_popcount(s);
-        V x(off[n]), y(off[n]);
+        auto &off = work.off;
+        if(int(off.size()) != n+1) {
+            off.resize(n+1);
+            for (int s = 0; s < n; ++s) off[s+1] = off[s]+1+__builtin_popcount(s);
+        }
+        V &x = work.x, &y = work.y;
+        x.assign(off[n],0); y.assign(off[n],0);
         for (int s = 0; s < n; ++s) {
             x[off[s+1]-1] = a[s];
             y[off[s+1]-1] = b[s];
@@ -102,7 +113,6 @@ template <class M = mint> struct Sets {
                 u[i] = sum;
             }
         }
-        V().swap(y);
         for (int h = 1; h < n; h *= 2) for (int l = 0; l < n; l += 2*h)
             for (int s = l; s < l+h; ++s) {
                 int m = __builtin_popcount(s);
@@ -111,6 +121,10 @@ template <class M = mint> struct Sets {
             }
         V ans(n); for (int s = 0; s < n; ++s) ans[s] = x[off[s]];
         return ans;
+    }
+    static V subset(const V &a, const V &b) {
+        Workspace work;
+        return subset(a,b,work);
     }
     static V subset_compact(const V &a, const V &b) { return subset(a,b); }
     // Split by highest bit: exp(a + t*b) = exp(a) * (1+t*b), t^2=0.
@@ -235,6 +249,8 @@ template <class M = mint> class SetFPS {
         if(size() != b.size()) throw std::invalid_argument("SetFPS: dimension mismatch");
     }
 public:
+    using Workspace = typename S::Workspace;
+    SetFPS multiply(const SetFPS &b, Workspace &work) const { return from_coeffs(S::subset(a,b.a,work)); }
     explicit SetFPS(int k = 0) : a(length(k)) {}
     static SetFPS from_coeffs(V data) { return SetFPS(std::move(data)); }
     static SetFPS one(int k) { SetFPS f(k); f[0] = 1; return f; }

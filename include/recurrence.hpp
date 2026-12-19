@@ -61,7 +61,7 @@ public:
     // Kitamasa: x^n modulo x^d - c[0]x^(d-1) - ... - c[d-1].
     static M kitamasa(const F &a, const F &c, long long n) {
         int d = c.len();
-        assert(d > 0 && a.len() >= d && n >= 0);
+        if(d <= 0 || a.len() < d || n < 0) throw std::invalid_argument("kitamasa: invalid terms or index");
         auto mul = [&](const F &u, const F &v) {
             F z(2*d-1);
             for (int i = 0; i < d; ++i) for (int j = 0; j < d; ++j) z[i+j] += u[i]*v[j];
@@ -77,7 +77,7 @@ public:
     }
     // sum_j p[j](i) a[i-j] = 0 from i = initial.size().
     static F polynomial(F initial, const std::vector<F> &p, int n) {
-        assert(!p.empty() && initial.len()+1 >= int(p.size()));
+        if(p.empty() || initial.len()+1 < int(p.size()) || n < 0) throw std::invalid_argument("polynomial: invalid recurrence");
         for (int i = initial.len(); i < n; ++i) {
             M s = 0;
             for (int j = 1; j < int(p.size()); ++j) s -= initial[i-j]*p[j].eval(i);
@@ -120,6 +120,28 @@ public:
             p = R::parity(std::move(p)*reflected[i],n&1);
         }
         return p[0];
+    }
+    // Half-open intervals. Prefix sums have denominator (1-x)Q.
+    M prefix(long long end) const {
+        if(end < 0) throw std::invalid_argument("prefix: negative end");
+        return end && order() ? R::coeff(numerator,R::denominator(c)*F{1,-1},end-1) : M(0);
+    }
+    M sum(long long l, long long r) const {
+        if(l < 0 || l > r) throw std::invalid_argument("sum: invalid interval");
+        return prefix(r)-prefix(l);
+    }
+    // Sample x^start (x^step)^i in the characteristic quotient ring.
+    F stride(long long start, long long step, int count) const {
+        if(start < 0 || step < 0 || count < 0) throw std::invalid_argument("stride: negative parameter");
+        F out(count);
+        if(!order() || !count) return out;
+        F d = R::denominator(c).rev(), x{0,1};
+        F a = x.pow_mod(start,d), b = x.pow_mod(step,d);
+        for (int i = 0; i < count; ++i) {
+            for (int j = 0; j < a.len(); ++j) out[i] += a[j]*initial[j];
+            if(i+1 < count) a = (a*b).divmod(d).second;
+        }
+        return out;
     }
     M kitamasa(long long n) const {
         if(n < 0) throw std::invalid_argument("kitamasa: negative index");

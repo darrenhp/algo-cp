@@ -1,5 +1,7 @@
 #ifndef CP_COMB_SERIES_HPP
 #define CP_COMB_SERIES_HPP
+#ifndef CP_COMB_COMPOSITION_HPP
+#define CP_COMB_COMPOSITION_HPP
 #ifndef CP_COMB_FPS_HPP
 #define CP_COMB_FPS_HPP
 #ifndef CP_COMB_NTT_HPP
@@ -13,9 +15,27 @@
 #include <vector>
 #include <stdexcept>
 #include <utility>
+#include <string_view>
+#include <type_traits>
+#include <limits>
 
 namespace cp {
 namespace detail {
+template <class M> M parse_decimal(std::string_view s) {
+    bool minus = !s.empty() && s.front() == '-';
+    if(minus || (!s.empty() && s.front() == '+')) s.remove_prefix(1);
+    if(s.empty()) throw std::invalid_argument("missing digits");
+    M r = 0;
+    for (char c : s) {
+        if(c < '0' || c > '9') throw std::invalid_argument("invalid decimal");
+        r = r*10+(c-'0');
+    }
+    return minus ? -r : r;
+}
+constexpr bool prime(int p) {
+    for (int i = 2; i <= p/i; ++i) if(p%i == 0) return false;
+    return p >= 2;
+}
 constexpr int add_mod(int a, int b, int p) { return a >= p-b ? a-(p-b) : a+b; }
 constexpr int sub_mod(int a, int b, int p) { return a < b ? a+(p-b) : a-b; }
 
@@ -58,6 +78,10 @@ public:
     static constexpr int mod() { return P; }
     constexpr ModInt() = default;
     constexpr ModInt(ll x) : v(int(x % P)) { if(v < 0) v += P; }
+    template <class T, std::enable_if_t<std::is_unsigned_v<T> && sizeof(T) >= 8,int> = 0>
+    constexpr ModInt(T x) : v(int(x%P)) {}
+    static M decimal(std::string_view s) { return detail::parse_decimal<M>(s); }
+    static constexpr bool is_prime() { return detail::prime(P); }
     constexpr int val() const { return v; }
     explicit constexpr operator bool() const { return v != 0; }
     constexpr M operator-() const { return v ? P - v : 0; }
@@ -115,6 +139,7 @@ public:
     }
     // Tonelli-Shanks. Return the smaller root, if it exists.
     std::optional<M> sqrt() const {
+        if constexpr (!is_prime()) throw std::invalid_argument("sqrt: prime modulus required");
         if(!v || P == 2) return *this;
         if(pow((P - 1) / 2) != 1) return std::nullopt;
         int q = P - 1, s = 0, z = 2;
@@ -131,6 +156,7 @@ public:
         return std::min(r, -r);
     }
     static M primitive_root() {
+        if constexpr (!is_prime()) throw std::invalid_argument("primitive_root: prime modulus required");
         static const M root = [] {
             int n = P - 1;
             std::vector<int> primes;
@@ -150,15 +176,20 @@ public:
     // Cache up to n inclusive. Each specialization owns its tables.
     static void reserve(int n) {
         if(n < 0 || n >= P) throw std::out_of_range("factorial: require 0 <= n < mod");
-        if(f.empty()) f = g = {1};
+        if constexpr (!is_prime()) throw std::invalid_argument("factorial: prime modulus required");
         int l = int(f.size());
         if(n < l) return;
         n = int(std::min<ll>(P - 1, std::max<ll>(n, 2LL * l - 1)));
-        f.resize(n + 1); g.resize(n + 1);
+        // Reserve both buffers before publishing a larger logical size.
+        f.reserve(n+1); g.reserve(n+1);
+        f.resize(n+1); g.resize(n+1);
+        if(!l) f[0] = g[0] = 1, l = 1;
         for (int i = l; i <= n; ++i) f[i] = f[i - 1] * i;
         g[n] = f[n].try_inv().value();
         for (int i = n; i > l; --i) g[i - 1] = g[i] * i;
     }
+    static int cached_through() { return int(f.size())-1; }
+    static void clear_cache() { std::vector<M>().swap(f); std::vector<M>().swap(g); }
     static M fac(int n) { reserve(n); return f[n]; }
     static M ifac(int n) { reserve(n); return g[n]; }
     static M perm(int n, int k) {
@@ -173,7 +204,7 @@ public:
     }
     static M H(int n, int k) {
         if(n <= 0) return n == 0 && k == 0;
-        return k < 0 ? M(0) : C(n - 1 + k, k);
+        return k < 0 ? M(0) : choose(1LL*n-1+k,k);
     }
     // Huge n, small k. Reuse cached factorials without growing the tables.
     static M C_large(ll n, ll k) {
@@ -198,11 +229,42 @@ public:
         }
         return r;
     }
+    // Use an existing table, a bounded new table, or short products per Lucas digit.
+    static M choose(ll n, ll k, int limit = 1000000) {
+        if constexpr (!is_prime()) throw std::invalid_argument("choose: prime modulus required");
+        if(k < 0 || k > n) return 0;
+        M r = 1;
+        for (; k; n /= P, k /= P) {
+            int a = n%P, b = k%P;
+            if(b > a) return 0;
+            if(b && b != a) {
+                bool table = a <= cached_through() || (a <= limit && std::min(b,a-b) > 32);
+                r *= table ? C(a,b) : C_large(a,b);
+            }
+        }
+        return r;
+    }
+    static M multinomial_lucas(const std::vector<ll> &parts) {
+        ll n = 0;
+        M r = 1;
+        for (ll c : parts) {
+            if(c < 0 || c > std::numeric_limits<ll>::max()-n) throw std::invalid_argument("invalid count");
+            n += c; r *= choose(n,c);
+        }
+        return r;
+    }
+    // Exact count, including both ends of the row.
+    static unsigned long long nonzero_count(ll n) {
+        if(n < 0 || !is_prime()) throw std::invalid_argument("nonzero_count: require n >= 0 and prime");
+        unsigned long long r = 1;
+        for (; n; n /= P) r *= n%P+1;
+        return r;
+    }
     static M multinomial(const std::vector<int> &counts) {
         M r = 1;
         int n = 0;
         for (int c : counts) {
-            assert(c >= 0 && c < P - n);
+            if(!(c >= 0 && c < P - n)) throw std::invalid_argument("multinomial: invalid index");
             n += c;
             r *= C(n, c);
         }
@@ -211,20 +273,20 @@ public:
     // Generalized upper argument in F_P. Distinct from C(-1,k)=0.
     static M generalized(M x, int k) {
         if(k < 0) return 0;
-        assert(k < P);
+        if(!(k < P)) throw std::invalid_argument("generalized: invalid index");
         M r = ifac(k);
         for (int i = 0; i < k; ++i) r *= x-i;
         return r;
     }
     static std::vector<M> binomial_series(M x, int n) {
-        assert(0 <= n && n <= P);
+        if(!(0 <= n && n <= P)) throw std::invalid_argument("binomial_series: invalid index");
         if(!n) return {};
         reserve(n-1);
         std::vector<M> a(n,1); for (int i = 1; i < n; ++i) a[i] = a[i-1]*(x-(i-1))/M(i);
         return a;
     }
     static M falling(M x, int k) {
-        assert(k >= 0);
+        if(!(k >= 0)) throw std::invalid_argument("falling: invalid index");
         M r = 1;
         for (int i = 0; i < k; ++i) r *= x-i;
         return r;
@@ -244,11 +306,7 @@ template <class M = mint> struct NTT {
     using V = std::vector<M>;
     // Direct transforms need a prime field and an n-th root of unity.
     static bool supports(std::size_t n) {
-        static const bool prime = [] {
-            int p = M::mod();
-            for (int d = 2; d <= p/d; ++d) if(p%d == 0) return false;
-            return p >= 2;
-        }();
+        static constexpr bool prime = detail::prime(M::mod());
         return prime && n && !(n & (n-1)) && (M::mod()-1)%n == 0;
     }
     // Forward DIF emits bit-reversed frequencies. Inverse DIT consumes
@@ -299,6 +357,40 @@ template <class M = mint> struct NTT {
         }
         if(inverse) butterfly(a,true);
     }
+    // Natural-order n-point evaluations -> 2n, assuming degree < n.
+    static V doubling(const V &values) {
+        if(!supports(2*values.size())) throw std::invalid_argument("doubling: unsupported length");
+        int n = int(values.size());
+        V odd = values, out(2*n); transform(odd,true);
+        M w = M::primitive_root().pow((M::mod()-1)/(2*n)), t = 1;
+        for (auto &x : odd) x *= t, t *= w;
+        transform(odd);
+        for (int i = 0; i < n; ++i) out[2*i] = values[i], out[2*i+1] = odd[i];
+        return out;
+    }
+    // Fixed left operand. Cache a transform only when the modulus supports it.
+    class Kernel {
+        V data;
+        int len, cap;
+        bool fast;
+    public:
+        Kernel(V a, int max_length) : data(std::move(a)), len(int(data.size())), cap(max_length), fast(false) {
+            if(cap < 0 || 1LL*len+cap > (1LL<<30)) throw std::invalid_argument("kernel: invalid length");
+            if(std::min(len,cap) <= 24) return;
+            int n = 1;
+            while (n < len+cap-1) n *= 2;
+            if((fast = supports(n))) { data.resize(n); butterfly(data); }
+        }
+        V operator()(V b) const {
+            if(int(b.size()) > cap) throw std::length_error("kernel: operand too long");
+            if(!fast || b.empty()) return multiply(data,std::move(b));
+            int size = len+int(b.size())-1;
+            b.resize(data.size()); butterfly(b);
+            for (int i = 0; i < int(b.size()); ++i) b[i] *= data[i];
+            butterfly(b,true); b.resize(size);
+            return b;
+        }
+    };
 private:
     static void cyclic_product(V &a, V &b, int n) {
         a.resize(n); b.resize(n);
@@ -406,7 +498,7 @@ template <class M = mint> struct FPS : std::vector<M> {
     FPS eval(std::initializer_list<M> xs) const { return eval(V(xs)); }
     static FPS interpolate(const V &xs, const V &ys);
     FPS pre(int n) const {
-        assert(n >= 0);
+        if(n < 0) throw std::invalid_argument("FPS: negative precision");
         FPS r(this->begin(), this->begin() + std::min(n, len())); r.resize(n);
         return r;
     }
@@ -458,12 +550,49 @@ template <class M = mint> struct FPS : std::vector<M> {
     friend FPS operator>>(FPS a, int k) { a >>= k; return a; }
     friend FPS operator*(FPS a, FPS b) { return NTT<M>::multiply(std::move(a), std::move(b)); }
     FPS mul_pre(const FPS &b, int n) const {
-        assert(n >= 0);
+        if(n < 0) throw std::invalid_argument("FPS: negative precision");
         if(!n) return {};
         V r = NTT<M>::multiply(V(this->begin(),this->begin()+std::min(n,len())),
                                V(b.begin(),b.begin()+std::min(n,b.len())));
         r.resize(n);
         return FPS(std::move(r));
+    }
+    // Balanced multiplication modulo x^n, empty product = 1.
+    static FPS product(std::vector<FPS> factors, int n) {
+        if(n < 0) throw std::invalid_argument("product: negative precision");
+        if(factors.empty()) return FPS{1}.pre(n);
+        for (auto &f : factors) if(f.len() > n) f.resize(n);
+        for (int h = 1; h < int(factors.size()); h *= 2)
+            for (int i = 0; i+h < int(factors.size()); i += 2*h) {
+                auto &f = factors[i]; f *= std::move(factors[i+h]);
+                if(f.len() > n) f.resize(n);
+            }
+        factors[0].resize(n);
+        return std::move(factors[0]);
+    }
+    using Sparse = std::vector<std::pair<int,M>>;
+    FPS mul_sparse(const Sparse &terms, int n) const {
+        if(n < 0) throw std::invalid_argument("negative precision");
+        FPS r(n);
+        for (auto [j,c] : terms) {
+            if(j < 0) throw std::invalid_argument("negative degree");
+            for (int i = 0; i < std::min(len(),n-j); ++i) r[i+j] += c*(*this)[i];
+        }
+        return r;
+    }
+    FPS div_sparse(const Sparse &terms, int n) const {
+        FPS r = pre(n);
+        M c = 0;
+        for (auto [j,x] : terms) {
+            if(j < 0) throw std::invalid_argument("negative degree");
+            if(!j) c += x;
+        }
+        c = c.inv();
+        for (int i = 0; i < n; ++i) {
+            for (auto [j,x] : terms) if(j && j <= i) r[i] -= x*r[i-j];
+            r[i] *= c;
+        }
+        return r;
     }
     FPS diff() const {
         FPS r(std::max(0, len() - 1)); for (int i = 1; i < len(); ++i) r[i - 1] = (*this)[i] * i;
@@ -475,7 +604,7 @@ template <class M = mint> struct FPS : std::vector<M> {
         return r;
     }
     FPS inv(int n) const {
-        assert(n >= 0 && at_or_zero(0));
+        if(n < 0 || !at_or_zero(0)) throw std::invalid_argument("FPS: inv: require nonzero constant");
         if(!n) return {};
         FPS g{(*this)[0].inv()};
         while (g.len() < n) {
@@ -500,7 +629,7 @@ template <class M = mint> struct FPS : std::vector<M> {
         return g;
     }
     FPS log(int n) const {
-        assert(at_or_zero(0) == 1);
+        if(n < 0 || n > M::mod() || at_or_zero(0) != 1) throw std::invalid_argument("FPS: log: require constant one and valid precision");
         if(!n) return {};
         return pre(n).diff().mul_pre(inv(n-1),n-1).integral();
     }
@@ -533,7 +662,7 @@ private:
     }
 public:
     FPS exp(int n) const {
-        assert(!at_or_zero(0));
+        if(n < 0 || n > M::mod() || at_or_zero(0)) throw std::invalid_argument("FPS: exp: require zero constant and valid precision");
         if(!n) return {};
         FPS g = sparse_series<true>(n,0,1);
         if(!g.empty()) return g;
@@ -552,7 +681,7 @@ public:
         return g;
     }
     FPS pow(long long k, int n) const {
-        assert(k >= 0);
+        if(k < 0 || n < 0) throw std::invalid_argument("FPS: pow: negative exponent or precision");
         if(!k) return FPS{1}.pre(n);
         int i = ord();
         if(i == len() || !n || i > (n - 1) / k) return FPS(n);
@@ -566,7 +695,7 @@ public:
         return r;
     }
     std::optional<FPS> sqrt(int n) const {
-        assert(M::mod() != 2);
+        if(n < 0 || M::mod() == 2) throw std::invalid_argument("FPS: sqrt: invalid precision or characteristic");
         int i = 0;
         while (i < n && !at_or_zero(i)) ++i;
         if(i == n) return FPS(n);
@@ -690,6 +819,15 @@ public:
     // Field coefficients. The gcd is monic, and gcd(0,0) is empty.
     FPS gcd(FPS b) const { return std::get<0>(euclid<false>(*this,std::move(b))); }
     std::tuple<FPS,FPS,FPS> xgcd(FPS b) const { return euclid<true>(*this,std::move(b)); }
+    FPS pow_mod(long long k, const FPS &d) const {
+        if(k < 0 || d.deg() < 1) throw std::invalid_argument("pow_mod: invalid exponent or divisor");
+        FPS r{1}, a = divmod(d).second;
+        for (; k; k >>= 1) {
+            if(k&1) r = (r*a).divmod(d).second;
+            if(k > 1) a = (a*a).divmod(d).second;
+        }
+        return r;
+    }
     std::optional<FPS> inv_mod(const FPS &d) const {
         if(d.deg() < 1) throw std::invalid_argument("inv_mod: positive degree required");
         auto [g,x,y] = xgcd(d);
@@ -779,6 +917,91 @@ using Poly = FPS<>;
 #endif
 
 namespace cp {
+// Kinoshita-Li via power projection and its transpose.
+// Pack x^i y^j at i + (2*d+1)*j before multiplying polynomials of x-degree d.
+template <class M = mint> struct Composition {
+    using F = FPS<M>;
+private:
+    struct Layer {
+        int d, h, stride;
+        F neg, next;
+        Layer(const F &q, int d, int h) : d(d), h(h), stride(2*d+1), neg(h*stride+d+1) {
+            for (int j = 0; j <= h; ++j)
+                for (int i = 0; i <= d; ++i) neg[j*stride+i] = (i&1) ? -q[j*(d+1)+i] : q[j*(d+1)+i];
+            F pos = neg;
+            for (int j = 0; j <= h; ++j) for (int i = 1; i <= d; i+=2) pos[j*stride+i] = -pos[j*stride+i];
+            F prod = std::move(pos)*neg;
+            next.reserve((2*h+1)*(d/2+1));
+            for (int j = 0; j <= 2*h; ++j) for (int i = 0; i <= d; i+=2) next.push_back(prod[j*stride+i]);
+        }
+        // p has y-degree < h. Odd/even extraction halves x precision.
+        F forward(const F &p) const {
+            F a((h-1)*stride+d+1), r;
+            for (int j = 0; j < h; ++j) for (int i = 0; i <= d; ++i) a[j*stride+i] = p[j*(d+1)+i];
+            a *= neg;
+            for (int j = 0; j < 2*h; ++j) for (int i = d&1; i <= d; i+=2) r.push_back(a[j*stride+i]);
+            return r;
+        }
+        F transpose(const F &p) const {
+            F a((2*h-1)*stride+d+1), r;
+            int k = 0;
+            for (int j = 0; j < 2*h; ++j) for (int i = d&1; i <= d; i+=2) a[j*stride+i] = p[k++];
+            a *= neg.rev();
+            for (int j = 0; j < h; ++j) for (int i = 0; i <= d; ++i) r.push_back(a[neg.len()-1+j*stride+i]);
+            return r;
+        }
+    };
+    static F apply(F p, F q, int d, int h, bool transposed) {
+        // Projection needs no layers on the return path.
+        while (d) {
+            Layer layer(q,d,h);
+            F().swap(q);
+            if(transposed) {
+                F r = apply(std::move(p),std::move(layer.next),d/2,2*h,true);
+                return layer.transpose(r);
+            }
+            p = layer.forward(p);
+            q = std::move(layer.next);
+            d /= 2; h *= 2;
+        }
+        p.resize(h);
+        return p;
+    }
+    static F denominator(const F &g, int n) {
+        if(n <= 0 || g.at_or_zero(0)) throw std::invalid_argument("project: expected g(0)=0");
+        F q(2*n); q[0] = 1; for (int i = 1; i < n; ++i) q[n+i] = -g.at_or_zero(i);
+        return q;
+    }
+public:
+    // Return [x^(n-1)] w(x) g(x)^i for 0 <= i < n, g(0)=0.
+    static F project(F w, const F &g, int n) {
+        if(!n) return {};
+        return apply(w.pre(n),denominator(g,n),n-1,1,false).pre(n);
+    }
+    static F compose(F f, F g, int n) {
+        if(!n) return {};
+        if(g.at_or_zero(0)) {
+            f = f.shift(g[0]);
+            g[0] = 0;
+        }
+        return apply(f.pre(n),denominator(g,n),n-1,1,true).rev();
+    }
+    static F revert(const F &f, int n) {
+        if(n < 0 || f.at_or_zero(0) || !f.at_or_zero(1) || n >= M::mod()) throw std::invalid_argument("revert: invalid series or precision");
+        if(n <= 1) return F(n);
+        int d = n-1;
+        F p = project({1},f,n), a(d);
+        M scale = f[1].pow(-d);
+        M::reserve(d);
+        for (int k = 1; k <= d; ++k) a[d-k] = p[k]*d/M(k)*scale;
+        F g = (a.log(d)*(-M(d).inv())).exp(d)*f[1].inv(); g.insert(g.begin(),M(0));
+        return g;
+    }
+};
+} // namespace cp
+#endif
+
+namespace cp {
 template <class M = mint> struct Series {
     using F = FPS<M>;
     // y' = a*y + b, y(0)=c
@@ -802,6 +1025,24 @@ template <class M = mint> struct Series {
         F b = a.inv(n+1); for (int i = 0; i <= n; ++i) b[i] *= M::fac(i);
         return b;
     }
+    // Counts <-> exponential generating function, both indexed from zero.
+    static F egf(F counts) {
+        for (int i = 0; i < counts.len(); ++i) counts[i] *= M::ifac(i);
+        return counts;
+    }
+    static F counts(F egf) {
+        for (int i = 0; i < egf.len(); ++i) egf[i] *= M::fac(i);
+        return egf;
+    }
+    // Labeled blocks (a bridge counts as a two-vertex block).
+    // R = x C'(x), B'(R) = log C'(x).
+    static F blocks(int n) {
+        if(n < 0 || n >= M::mod()) throw std::invalid_argument("blocks: invalid bound");
+        if(n < 2) return F(n+1);
+        F d = egf(connected(n)).diff();
+        F x = Composition<M>::revert(d<<1,n);
+        return counts(Composition<M>::compose(d.log(n),x,n).integral());
+    }
     // Labeled simple connected graphs, by vertex count.
     static F connected(int n) {
         F g(n+1);
@@ -810,8 +1051,7 @@ template <class M = mint> struct Series {
             g[i] = ways*M::ifac(i);
             ways *= step; step *= 2;
         }
-        F r = g.log(n+1); for (int i = 0; i <= n; ++i) r[i] *= M::fac(i);
-        return r;
+        return counts(g.log(n+1));
     }
     static F forests(int n) {
         F a(n+1); for (int i = 1; i <= n; ++i) a[i] = M(i).pow(i-2)*M::ifac(i);
