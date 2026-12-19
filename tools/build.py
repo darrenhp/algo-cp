@@ -134,7 +134,7 @@ int main() {
             code = bundle([sources[k] for k in recipe["headers"]], chunks)
             run(f"recipe_{i}", code + "\n" + recipe["body"])
         run("bundle", bundle(items, chunks) + "\nint main() {}")
-        for name in ("composition", "coverage", "extensions", "advanced", "advanced_composition"):
+        for name in ("composition", "coverage", "extensions", "advanced", "advanced_composition", "sequence"):
             run(name, (ROOT / f"tests/{name}.cpp").read_text())
         programs = [s for x in items for s in x.get("solutions", [])]
         print(len(items), "templates,", len(RECIPES), "recipes,", len(programs), "solutions,",

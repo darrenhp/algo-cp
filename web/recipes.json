@@ -103,5 +103,45 @@
       "segtree"
     ],
     "body": "int main() {\n    using M=cp::MaxPlus<2>;\n    auto leaf=[](int w){\n        auto a=M::zero();\n        a[0][0]=a[1][0]=0;\n        a[0][1]=w;\n        return a;\n    };\n    cp::SegTree<M> t({leaf(3),leaf(5),leaf(4)});\n    auto best=[&]{\n        auto a=t.all_prod();\n        return a[0][0]>a[0][1]?a[0][0]:a[0][1];\n    };\n    assert(best()==7);\n    t.set(1,leaf(9));\n    assert(best()==9);\n}\n"
+  },
+  {
+    "title": "静态区间 · 非空最大子段和",
+    "headers": [
+      "monoid",
+      "sqrt_tree"
+    ],
+    "body": "int main() {\n    using M=cp::MaxSubarrayMonoid<>;\n    cp::SqrtTree<M> t({M::leaf(-3),M::leaf(-1),M::leaf(4)});\n    assert(t.prod(0,2).best==-1 && t.prod(1,3).best==4);\n}\n"
+  },
+  {
+    "title": "历史序列 · 重排函数链",
+    "headers": [
+      "monoid",
+      "weight_balanced_tree"
+    ],
+    "body": "int main() {\n    using M=cp::AffineMonoid<>;\n    cp::WeightBalancedTree<M> t;\n    int p=t.build({{2,1},{3,4}});\n    auto [a,b]=t.split(p,1);\n    int q=t.concat(b,a);\n    assert(t.prod(p,0,2)(5)==37 && t.prod(q,0,2)(5)==39);\n}\n"
+  },
+  {
+    "title": "在线点权 · 矩形 GCD",
+    "headers": [
+      "monoid",
+      "dynamic_segtree_2d"
+    ],
+    "body": "int main() {\n    cp::DynamicSegTree2D<cp::GcdMonoid<int>> t(-100,100);\n    t.set(-1,2,12); t.set(1,2,18);\n    assert(t.prod(-2,2,0,3)==6);\n}\n"
+  },
+  {
+    "title": "等差数列 · 按绝对下标更新",
+    "headers": [
+      "actions",
+      "dynamic_lazy_segtree"
+    ],
+    "body": "int main() {\n    using A=cp::IndexedAffineAction<>;\n    cp::DynamicLazySegTree<A> t(0,1000000);\n    t.apply(3,7,A::progression(3,5,2));\n    assert(t.prod(3,7).sum==5+7+9+11);\n}\n"
+  },
+  {
+    "title": "区间覆盖 · 零覆盖长度",
+    "headers": [
+      "actions",
+      "lazy_segtree"
+    ],
+    "body": "int main() {\n    using A=cp::AddMinCountAction<>;\n    cp::LazySegTree<A> t(std::vector<A::S>(8,A::leaf(0)));\n    t.apply(2,6,1); t.apply(4,7,1);\n    auto s=t.all_prod();\n    assert(s.min==0 && s.count==3);\n}\n"
   }
 ]

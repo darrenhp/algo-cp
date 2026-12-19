@@ -54,6 +54,54 @@ template <int Mod = 998244353> struct ModAffineSumAction {
         return {int(1LL * f.a * g.a % Mod), int((1LL * f.a * g.b + f.b) % Mod)};
     }
 };
+// 区间加、最小值和达到最小值的位置个数。空段以 count==0 标记。
+template <class T = long long> struct AddMinCountAction {
+    struct S {
+        T min;
+        long long count;
+    };
+    using F = T;
+    static S e() { return {}; }
+    static S initial(long long l, long long r) { return {T{}, r - l}; }
+    static S leaf(T x) { return {x, 1}; }
+    static S op(S x, S y) {
+        if (!x.count) return y;
+        if (!y.count) return x;
+        if (x.min == y.min) return {x.min, x.count + y.count};
+        return x.min < y.min ? x : y;
+    }
+    static F id() { return T{}; }
+    static F composition(F f, F g) { return f + g; }
+    static S mapping(F f, S x) {
+        if (x.count) x.min += f;
+        return x;
+    }
+};
+// a[i] <- mul*a[i]+slope*i+bias，i 是原数组的绝对下标。
+template <class T = long long> struct IndexedAffineAction {
+    struct S {
+        T sum, index_sum, len;
+    };
+    struct F {
+        T mul, slope, bias;
+    };
+    static S e() { return {}; }
+    static S leaf(long long i, T x) { return {x, T(i), T(1)}; }
+    static S initial(long long l, long long r) {
+        T len = T(r) - T(l);
+        return {T{}, (T(l) + T(r) - 1) * len / 2, len};
+    }
+    static S op(S x, S y) { return {x.sum + y.sum, x.index_sum + y.index_sum, x.len + y.len}; }
+    static F id() { return {1, 0, 0}; }
+    static F progression(long long l, T first, T step) { return {1, step, first - step * T(l)}; }
+    static F composition(F f, F g) {
+        return {f.mul * g.mul, f.mul * g.slope + f.slope, f.mul * g.bias + f.bias};
+    }
+    static S mapping(F f, S x) {
+        x.sum = f.mul * x.sum + f.slope * x.index_sum + f.bias * x.len;
+        return x;
+    }
+};
 struct FlipInversions {
     struct S {
         long long zeros, ones, inv;

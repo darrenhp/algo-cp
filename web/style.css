@@ -1126,3 +1126,14 @@ footer div {
   color: var(--card);
   font-weight: 600;
 }
+
+#wm-result .cells span {
+  flex: 1;
+}
+#wm-result .inserted {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+#wm-result hr {
+  margin: 12px 0;
+}

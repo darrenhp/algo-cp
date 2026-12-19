@@ -202,6 +202,37 @@ const { chromium } = require("playwright"),
         id,
       );
     }
+    await page.evaluate(() => (location.hash = "dynamic_wavelet_matrix"));
+    await page.waitForSelector("#wm-result strong");
+    for (const [pos, v, l, r, k] of [
+      [0, 7, 0, 9, 8],
+      [8, 0, 8, 9, 0],
+      [3, 2, 1, 8, 2],
+      [6, 7, 0, 7, 4],
+    ]) {
+      for (const [id, x] of Object.entries({
+        pos,
+        value: v,
+        left: l,
+        right: r,
+        k,
+      }))
+        await page.locator("#wm-" + id).fill(String(x));
+      const a = [4, 1, 4, 2, 7, 1, 6, 3];
+      a.splice(pos, 0, v);
+      assert.equal(
+        await page.locator("#wm-result strong").innerText(),
+        "答案为 " + a.slice(l, r).sort((a, b) => a - b)[k],
+      );
+      assert.equal(await page.locator("#wm-result .inserted").count(), 4);
+    }
+    await page.locator('.paper a[href="#solution/dynamic_kth_p2617"]').click();
+    await page.waitForSelector(".solution");
+    assert(
+      (await page.locator(".solution strong").innerText()).includes(
+        "离线整体二分",
+      ),
+    );
     await page.evaluate(() => (location.hash = "tropical_matrix"));
     const word = page.locator("#matrix-word"),
       split = page.locator("#matrix-cut");

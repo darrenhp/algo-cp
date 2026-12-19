@@ -212,6 +212,7 @@ const choices = [
     "persistent_segtree",
     "persistent_affine",
     "persistent_treap",
+    "weight_balanced_tree",
   ],
   [
     "更新很难直接合并",
@@ -263,17 +264,19 @@ const choices = [
   ],
   [
     "静态区间聚合",
-    "允许重叠选 ST 表。只有结合律选不交稀疏表。",
+    "幂等运算可以用 ST 表。一般结合运算用不交稀疏表，或用 Sqrt Tree 降低预处理空间的渐进上界。",
     "sparse_table",
     "disjoint_sparse_table",
+    "sqrt_tree",
   ],
   [
     "区间第 k 小",
-    "静态在线用小波矩阵，需要前缀版本用主席树。可离线时还可同时二分所有答案。混合单点赋值时要保留事件顺序。",
+    "静态在线用小波矩阵，需要前缀版本用主席树。可离线时还可同时二分所有答案。固定长度带修可离线整体二分。需要在线插入删除可用动态小波矩阵。",
     "wavelet_matrix",
     "chairman",
     "parallel_bs",
     "dynamic_kth",
+    "dynamic_wavelet_matrix",
   ],
   [
     "区间批量修改",
@@ -293,9 +296,10 @@ const choices = [
   ],
   [
     "二维点与矩形",
-    "稠密网格用二维树状数组，更新位置已知可用树套树。求面积并要维护覆盖长度。",
+    "稠密网格用二维树状数组，更新位置已知可用树套树，未知时可动态开点。求面积并要维护覆盖长度。",
     "bit2d",
     "range_tree",
+    "dynamic_segtree_2d",
     "rectangle_union",
   ],
   [
@@ -611,7 +615,58 @@ function apiPanel(x) {
     <div class="sequence">${sequence}</div>
     </div>`;
 }
-// Split the compressed value domain just as Chairman::kth does.
+function waveletLab() {
+  const pos = $("#wm-pos"),
+    value = $("#wm-value"),
+    left = $("#wm-left"),
+    right = $("#wm-right"),
+    rank = $("#wm-k");
+  function update() {
+    let row = [4, 1, 4, 2, 7, 1, 6, 3].map((v) => ({ v }));
+    if (pos) row.splice(+pos.value, 0, { v: +value.value, added: true });
+    let l = +left.value;
+    right.min = l + 1;
+    let r = +right.value;
+    rank.max = r - l - 1;
+    let k = +rank.value,
+      answer = 0;
+    const cells = (render) =>
+      `<div class="cells">${row.map((item, i) => `<span class="${i >= l && i < r ? "chosen" : ""} ${item.added ? "inserted" : ""}">${render(item.v)}</span>`).join("")}</div>`;
+    let html = `<b>查询 [${l}, ${r})，k = ${k}</b>${cells((x) => x)}`;
+    for (let bit = 2; bit >= 0; --bit) {
+      const digit = (x) => (x >> bit) & 1;
+      const zero = row.filter((x) => !digit(x.v)),
+        one = row.filter((x) => digit(x.v));
+      const ones = (i) => row.slice(0, i).filter((x) => digit(x.v)).length;
+      const a = ones(l),
+        b = ones(r),
+        count = r - l - b + a,
+        goRight = k >= count;
+      html += `<div>第 ${bit} 位 · [${l}, ${r}) 内有 ${count} 个 0</div>${cells(digit)}`;
+      if (pos) {
+        const i = row.findIndex((x) => x.added),
+          s = ones(i),
+          v = digit(row[i].v);
+        html += `<small>插入位置 ${i} → ${v ? zero.length + s : i - s}（${v ? "零数 " + zero.length + " + 前缀一数 " + s : "前缀零数 " + (i - s)}）</small><br>`;
+      }
+      if (goRight) {
+        l = zero.length + a;
+        r = zero.length + b;
+        k -= count;
+        answer += 1 << bit;
+      } else {
+        l -= a;
+        r -= b;
+      }
+      html += `<small>选 ${Number(goRight)} → [${l}, ${r})，k = ${k}</small><hr>`;
+      row = zero.concat(one);
+    }
+    $("#wm-result").innerHTML = html + `<strong>答案为 ${answer}</strong>`;
+  }
+  for (const slider of [pos, value, left, right, rank])
+    if (slider) slider.oninput = update;
+  update();
+}
 function rankLab() {
   const sample = [4, 1, 4, 2, 7, 1, 6, 3];
   const keys = [...new Set(sample)].sort((a, b) => a - b);
@@ -853,7 +908,17 @@ function experiment(x) {
  <label>步数<input type="range" min="0" max="63" value="13" id="jump-steps"></label>
  <div id="jump-result" aria-live="polite"></div></div>
  <p>要分解环、确定入环点或计算有向距离，可用 <a href="https://darrenhp.github.io/cp_graph/#functional_graph">CP Graph · FunctionalGraph ↗</a>。</p>`;
-  if (!["chairman", "wavelet_matrix", "parallel_bs"].includes(x.id)) return "";
+  if (["wavelet_matrix", "dynamic_wavelet_matrix"].includes(x.id)) {
+    const dynamic = x.id === "dynamic_wavelet_matrix",
+      n = dynamic ? 9 : 8;
+    return `<h2>小波矩阵如何追踪第 k 小</h2><div class="rank-lab"><p>只看低三位。实色表示本层查询范围，每层先排 0，再排 1，组内保持顺序。${dynamic ? "描边标出新插入的元素。" : ""}</p>
+    ${dynamic ? '<label>插入位置<input id="wm-pos" type="range" min="0" max="8" value="2"></label><label>插入值<input id="wm-value" type="range" min="0" max="7" value="5"></label>' : ""}
+    <label>左端 l<input id="wm-left" type="range" min="0" max="${n - 1}" value="0"></label>
+    <label>右端 r<input id="wm-right" type="range" min="1" max="${n}" value="${n}"></label>
+    <label>排名 k<input id="wm-k" type="range" min="0" max="${n - 1}" value="3"></label>
+    <div id="wm-result" aria-live="polite"></div></div>`;
+  }
+  if (!["chairman", "parallel_bs"].includes(x.id)) return "";
   return `<h2>用主席树追踪第 k 小</h2><div class="rank-lab"><p>拖动端点与排名。每一步用两个前缀版本相减，计算左半值域有多少项。</p>
  ${[
    ["left", "左端 l", 0, 7, 1],
@@ -883,6 +948,7 @@ function show(x) {
   <p class="note">${x.desc}</p>
   ${x.solutions ? `<div class="actions">${x.solutions.map((s, i) => `<button data-mode="solution-${i}" data-reveal>${s.title} ↗</button>`).join("")}</div>` : ""}
   ${["partial_unionfind", "parallel_first_true"].includes(x.id) ? `<p>同题对照 · AGC002 D　<a href="#solution/partial_unionfind">逐问查询历史版本</a>　<a href="#solution/parallel_first_true">批量并行二分</a></p>` : ""}
+  ${["dynamic_kth", "dynamic_wavelet_matrix"].includes(x.id) ? `<p>同题对照 · P2617　<a href="#solution/dynamic_kth_p2617">离线整体二分</a>　<a href="#solution/dynamic_wavelet_matrix_p2617">在线小波矩阵</a></p>` : ""}
   ${apiPanel(x)}
   <h2>思路与推导</h2><p>${x.idea}</p>
   <h2>适用条件与边界</h2><p>${x.note}</p>
@@ -898,6 +964,7 @@ function show(x) {
   if ($("#copy-result")) versionLab();
   if ($("#time-result")) timelineLab();
   if ($("#lab-result")) rankLab();
+  if ($("#wm-result")) waveletLab();
   if ($("#tag-result")) tagLab();
   if ($("#jump-result")) jumpLab();
   codePanel(x, tab === "templates" ? "source" : "sample");

@@ -1663,14 +1663,14 @@
   {
     "id": "monoid",
     "title": "幺半群与函数复合",
-    "name": "AffineMonoid · SumMonoid · MinMonoid · MaxMonoid · ReverseMonoid · ProductMonoid",
+    "name": "AffineMonoid · SumMonoid · MinMonoid · MaxMonoid · ReverseMonoid · ProductMonoid · GcdMonoid · MaxSubarrayMonoid",
     "rating": 1900,
     "cost": "O(1) 合并",
     "category": "range",
     "origin": "CP DS",
     "desc": "用同一个 S、op、e 接口给线段树、不交稀疏表和双栈队列提供合并规则。",
     "idea": "把一个区间看成一个函数。左段是 f(x)=ax+b，右段是 g(x)=cx+d，先走左段再走右段得到 ca·x+cb+d。单位元为恒等函数。ReverseMonoid 交换参数，ProductMonoid 同时维护两个独立统计量。",
-    "note": "AffineMonoid<Mod> 的 S 可直接写 f(x)，系数和输入都应在 [0,Mod)。整数求和要自行选择足够宽的类型。MonoidBIT 要求可交换，不能维护有序函数复合。",
+    "note": "AffineMonoid<Mod> 的 S 可直接写 f(x)，系数和输入都应在 [0,Mod)。整数求和要自行选择足够宽的类型。MonoidBIT 要求可交换，不能维护有序函数复合。 GcdMonoid 接受非负整数。MaxSubarrayMonoid::leaf(x) 表示单个元素，best 要求选取非空子段。先用 empty 区分空区间。",
     "tip": "要双向维护函数链，可用 ProductMonoid<M,ReverseMonoid<M>>，每个叶子填 {f,f}。用两个不交换的函数检查方向。",
     "example": "using M=cp::AffineMonoid<>;\nusing Both=cp::ProductMonoid<M,cp::ReverseMonoid<M>>;\nM::S f{2,1},g{3,4};\nauto [forward,backward]=Both::op({f,f},{g,g});\nassert(forward(5)==37 && backward(5)==39);",
     "problem": "point_set_range_composite,range_set_range_composite",
@@ -1685,14 +1685,14 @@
   {
     "id": "actions",
     "title": "可复用懒标记规则",
-    "name": "AffineSumAction · FlipInversions · Acted Monoid · ModAffineSumAction",
+    "name": "AffineSumAction · FlipInversions · Acted Monoid · ModAffineSumAction · AddMinCountAction · IndexedAffineAction",
     "rating": 2100,
     "cost": "O(1) 映射",
     "category": "segment",
     "origin": "CP DS",
     "desc": "用一份作用规则驱动普通与可回滚懒线段树，涵盖区间加、乘、覆盖和二进制翻转。",
     "idea": "AffineSumAction 把覆盖 x 写为 0·v+x，加 x 写为 v+x。对区间和的常数项需要乘长度。FlipInversions 维护零、一和逆序对数，翻转后逆序对与顺序对互换。",
-    "note": "用 A::leaf(x) 创建单个元素。A::e() 表示空段，长度是零，不能用它初始化 n 个零。整数仿射不取模，保证中间值可表示。 ModAffineSumAction<Mod> 将和与长度对 Mod 取余，输入系数使用 [0,Mod)。三种规则均提供全零初值 initial(l,r)。",
+    "note": "用 A::leaf(x) 创建单个元素。A::e() 表示空段，长度是零，不能用它初始化 n 个零。整数仿射不取模，保证中间值可表示。 ModAffineSumAction<Mod> 将和与长度对 Mod 取余，输入系数使用 [0,Mod)。三种规则均提供全零初值 initial(l,r)。 AddMinCountAction 同时维护最小值与其出现次数。IndexedAffineAction::leaf(i,x) 需要绝对下标，progression(l,first,step) 从 l 开始叠加等差数列。选择有符号整数类型，确保下标和与中间乘积也可表示。",
     "tip": "composition(f,g) 对应先 g 后 f。把赋值和加法的顺序互换，结果通常不同。普通区间复合的 op 则按从左到右执行。",
     "example": "using A=cp::AffineSumAction<>;\nauto f=A::composition(A::add(2),A::assign(4));\nassert(A::mapping(f,A::leaf(1)).sum==6);\nusing B=cp::FlipInversions;\nassert(B::op(B::leaf(1),B::leaf(0)).inv==1);",
     "problem": "at/practice2/practice2_l,luogu/P3372",
@@ -1894,6 +1894,108 @@
         "zero",
         "e",
         "op"
+      ]
+    }
+  },
+  {
+    "id": "sqrt_tree",
+    "title": "Sqrt Tree 静态区间聚合",
+    "name": "Sqrt Tree · Static Range Product",
+    "rating": 2400,
+    "cost": "查询 O(1)",
+    "category": "range",
+    "origin": "CP DS",
+    "desc": "把一次区间聚合拆成左后缀、中间完整块和右前缀，支持非交换运算。",
+    "idea": "令当前父块长度为 2^h，每个子块长度为 2^⌊h/2⌋。预处理每个子块的前后缀，以及同一父块内每对完整块端点之间的积。一层总工作量线性。h 逐层减半，层数 O(log log n)。",
+    "note": "prod(l,r) 按原顺序合并，空区间返回 M::e()。非空区间看 l 与 r−1 的最高不同位，查表定位首次分到不同子块的层。建表时间和空间 O(n log log n)，假定单次合并为 O(1)。",
+    "tip": "普通 ST 表可以重叠覆盖，要求幂等。这里三段严格不交。只求最小值时普通 ST 更短，函数复合等非幂等场景可比较不交稀疏表与 Sqrt Tree 的内存。",
+    "example": "struct M { using S=int; static S op(S a,S b){return a+b;} static S e(){return 0;} };\ncp::SqrtTree<M> t({2,3,4,5,6});\nassert(t.prod(1,5)==18 && t.prod(2,2)==0);",
+    "problem": "staticrmq",
+    "api": {
+      "entry": "cp::SqrtTree",
+      "calls": [
+        "prod"
+      ]
+    }
+  },
+  {
+    "id": "dynamic_segtree_2d",
+    "title": "在线动态二维线段树",
+    "name": "Dynamic Segment Tree 2D · Patricia Trie",
+    "rating": 2700,
+    "cost": "O(W log U)",
+    "category": "plane",
+    "origin": "CP DS",
+    "desc": "未知后续更新坐标时在线改点，查询矩形内的可交换聚合。可用最大值或 GCD，无需逆元。",
+    "idea": "外层按 x 的区间二分，节点只在更新路径上建立。每个外层节点用压缩二进制 Trie 管理 y，只为不同 y 的叶子和实际分叉分配空间。单点覆盖后，向上用两侧相同 y 的值重新合并。",
+    "note": "构造指定非空横轴 [lo,hi)，纵坐标为 int。prod(xl,xr,yl,yr) 双轴左闭右开，边界参数支持 long long。set 覆盖，apply 将新值与原值合并。M 必须可交换。W 为 int 位数，U 为横轴跨度，m 个不同点占 O(m log(U+1)) 空间。",
+    "tip": "同一 y 可能在左右两棵子树出现。只把新值写到父层会抹掉兄弟的贡献。未写入的位置返回单位元，覆盖为单位元不会回收节点。已知全部坐标且只求和时优先比较 range_tree。",
+    "example": "struct M {using S=int; static S op(S x,S y){return x+y;} static S e(){return 0;}};\ncp::DynamicSegTree2D<M> t(-10,10);\nt.apply(1,-3,7); t.set(2,-3,4);\nt.set(1,-3,2);\nassert(t.prod(0,3,-4,0)==6);",
+    "problem": "point_add_rectangle_sum",
+    "api": {
+      "entry": "cp::DynamicSegTree2D",
+      "calls": [
+        "apply",
+        "set",
+        "get",
+        "prod"
+      ]
+    }
+  },
+  {
+    "id": "weight_balanced_tree",
+    "title": "持久化重量平衡树",
+    "name": "Persistent Weight Balanced Tree · WBT · Rope",
+    "rating": 2800,
+    "cost": "切分与拼接 O(log n)",
+    "category": "version",
+    "origin": "CP DS",
+    "desc": "从任意历史序列切出片段，跨版本拼接，保留原版本并按位置查询聚合。",
+    "idea": "元素只存在叶子。每个内部节点记录左右子树的总叶数和有序积。拼接时往较重一侧的内边下降，直到两侧叶数之比不超过 3，返回时用单旋或双旋恢复平衡。所有改动都新建节点，未变子树直接共享。",
+    "note": "根 0 表示空序列。split(p,k) 在前 k 个元素之后切开。concat(a,b) 允许两根相同。insert、erase、set 返回新根，prod 和 get 不分配。根只能在同一对象中使用，总长度和节点编号须能用 int 表示。",
+    "tip": "拼接共享节点可以让逻辑长度迅速翻倍。空间按实际新建节点计，构建 O(n)，每次编辑新增 O(log(n+1)) 个节点。丢弃根不会回收节点。仅需历史队列时可选更简单的 persistent_queue。",
+    "example": "struct M {using S=int; static S op(S a,S b){return a+b;} static S e(){return 0;}};\ncp::WeightBalancedTree<M> t;\nint a=t.build({1,2,3});\nauto [l,r]=t.split(a,1);\nint b=t.concat(r,l);\nassert(t.get(b,0)==2 && t.get(a,0)==1);",
+    "problem": "persistent_queue",
+    "api": {
+      "entry": "cp::WeightBalancedTree",
+      "calls": [
+        "build",
+        "split",
+        "concat",
+        "insert",
+        "erase",
+        "set",
+        "get",
+        "prod",
+        "size"
+      ]
+    }
+  },
+  {
+    "id": "dynamic_wavelet_matrix",
+    "title": "动态小波矩阵",
+    "name": "Dynamic Wavelet Matrix · Dynamic Bit Vector",
+    "rating": 2900,
+    "cost": "O(B log(n+1))",
+    "category": "order",
+    "origin": "CP DS",
+    "desc": "在线插入、删除、改值后查询区间第 k 小、第 k 大和频数，无需提前收集值域。",
+    "idea": "每一层按当前位稳定分组。记录位置 i 前的 1 的数量 s 和整层的零数 z。当前位为 0 时下一层位置是 i−s，为 1 时是 z+s。每层位序列由 AVL 树维护，叶子最多存 64 位，内部记录长度和 1 的数量。",
+    "note": "支持 int、long long 等非 bool 整数。以符号位翻转保持有符号数的顺序。k 从 0 开始，越界返回 nullopt。range_freq(l,r,u) 统计小于 u，四参版统计 [lower,upper)。构建 O(nB)，B 为类型位数。节点池复用删除的节点，容量取决于峰值。",
+    "tip": "插入和删除都先用修改前的 rank 与零数算好下一层位置。set 等价于原位删后插。静态题选 wavelet_matrix 更省常数，固定下标且能离线时可用 dynamic_kth。只有序列位置变化或必须实时回答时才需要这套完整接口。",
+    "example": "cp::DynamicWaveletMatrix<int> w({3,-1,3});\nw.insert(1,7); w.erase(0);\nassert(w.kth_smallest(0,3,1)==3);\nw.set(0,-5);\nassert(w.range_freq(0,3,-5,0)==2 && w.kth_largest(0,3,0)==3);",
+    "problem": "range_kth_smallest,luogu/P2617,static_range_frequency",
+    "api": {
+      "entry": "cp::DynamicWaveletMatrix",
+      "calls": [
+        "insert",
+        "erase",
+        "set",
+        "access",
+        "kth_smallest",
+        "kth_largest",
+        "range_freq",
+        "size"
       ]
     }
   }

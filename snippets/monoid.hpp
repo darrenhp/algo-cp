@@ -1,6 +1,8 @@
 #pragma once
+#include <algorithm>
 #include <cassert>
 #include <limits>
+#include <numeric>
 #include <utility>
 
 // CUT begin
@@ -22,6 +24,27 @@ template <class T> struct MinMonoid {
     using S = T;
     static S op(S a, S b) { return a < b ? a : b; }
     static S e() { return std::numeric_limits<S>::max(); }
+};
+// 非负整数，空段为 0。
+template <class T> struct GcdMonoid {
+    using S = T;
+    static S e() { return 0; }
+    static S op(S a, S b) { return std::gcd(a, b); }
+};
+// 非空最大子段和。空段只用作合并单位元。
+template <class T = long long> struct MaxSubarrayMonoid {
+    struct S {
+        T sum, pref, suff, best;
+        bool empty;
+    };
+    static S e() { return {0, 0, 0, 0, true}; }
+    static S leaf(T x) { return {x, x, x, x, false}; }
+    static S op(S a, S b) {
+        if (a.empty) return b;
+        if (b.empty) return a;
+        return {a.sum + b.sum, std::max(a.pref, a.sum + b.pref), std::max(b.suff, b.sum + a.suff),
+                std::max({a.best, b.best, a.suff + b.pref}), false};
+    }
 };
 template <int Mod = 998244353> struct AffineMonoid {
     static_assert(Mod > 1);
