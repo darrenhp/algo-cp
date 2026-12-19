@@ -135,6 +135,7 @@ def test(items, standalone=False):
             ROOT / "tests/interface.cpp",
             ROOT / "tests/composition.cpp",
             ROOT / "tests/reuse.cpp",
+            ROOT / "tests/routes.cpp",
         ]:
             subprocess.run(cc + [str(file), "-o", str(exe)], check=True)
             subprocess.run([str(exe)], check=True)

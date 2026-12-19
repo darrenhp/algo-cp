@@ -7,16 +7,10 @@ int main() {
     int n, q;
     cin >> n >> q;
     cp::LinkCut t(n);
-    for (int u = 0; u < n; u++) {
-        long long x;
-        cin >> x;
-        t.set(u, x);
-    }
-    for (int i = 1; i < n; i++) {
-        int u, v;
-        cin >> u >> v;
-        t.link(u, v);
-    }
+    vector<long long> a(n);
+    for (auto &x : a) cin >> x;
+    t.read_tree(cin, 0);
+    t.work(a);
     while (q--) {
         int op, u;
         cin >> op >> u;

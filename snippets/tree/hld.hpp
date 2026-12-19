@@ -153,11 +153,27 @@ template <class Range> struct TreeRanges : HLD {
         for (int u : rev) b.push_back(edges && u == root ? Range::identity() : a[u]);
         data.build(b);
     }
+    // Root the tree first, then map each unordered edge to its deeper endpoint.
+    template <class Edges> void work_edges(const Edges &input, int root = 0) {
+        assert(edges && (int)input.size() == n - 1);
+        HLD::work(root);
+        std::vector<S> b(n, Range::identity());
+        for (auto [u, v, x] : input) {
+            assert(par[u] == v || par[v] == u);
+            b[in[par[u] == v ? u : v]] = x;
+        }
+        data.build(b);
+    }
     void set(int u, const S &x) {
         assert(!edges || par[u] != -1);
         data.set(in[u], x);
     }
     S get(int u) const { return data.prod(in[u], in[u] + 1, false); }
+    void add_value(int u, const S &x)
+        requires requires(S a) { a + a; }
+    {
+        set(u, get(u) + x);
+    }
     void apply_path(int u, int v, const F &f) {
         path(u, v, [&](int l, int r, bool) { data.apply(l, r, f); }, edges);
     }

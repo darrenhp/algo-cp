@@ -129,6 +129,7 @@ struct HLD {
 #endif
 #ifndef CPG_DYNAMIC_MWIS
 #define CPG_DYNAMIC_MWIS
+#include <initializer_list>
 namespace cp {
 // Point updates on a static tree. Sum of absolute weights must stay below 2^59.
 struct DynamicMWIS : HLD {
@@ -151,6 +152,12 @@ struct DynamicMWIS : HLD {
         seg.resize(2 * h);
     }
     void reset(int vertices) { *this = DynamicMWIS(vertices); }
+    void work(std::initializer_list<W> a, int r = 0) { work(std::vector<W>(a), r); }
+    void work(const std::vector<W> &a, int r = 0) {
+        assert((int)a.size() == n);
+        weight = a;
+        work(r);
+    }
     void work(int r = 0) {
         HLD::work(r);
         root = r;

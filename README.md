@@ -97,6 +97,40 @@ int main() {
 
 `work(a,root)` 按原点序读取初值。边模式的根位置固定为单位元，禁止给根设边权。传入单个初值时用 `work({value})`，指定根时用 `work(root)`。[组合测试](tests/composition.cpp) 对照枚举割、朴素路径和子树，覆盖三种最大流、换根、单点覆盖、仿射标记合成和非交换路径拼接。
 
+### 同一棵树切换静态和动态实现
+
+```cpp
+#include <cp/core/graph.hpp>
+#include <cp/tree/hld.hpp>
+#include <cp/dynamic/link_cut.hpp>
+
+int main() {
+    cp::Graph g(3);
+    g.add(0, 1, 7);
+    g.add(1, 2, 9);
+    std::vector<long long> a{1, 2, 3};
+    auto t = g.tree<cp::TreeSum>(a); // 需要动态连边时换成 cp::LinkCut
+    t.apply_path(0, 2, 4);
+    assert(t.prod_path(0, 2) == 18);
+    assert(t.dist(0, 2) == 2 && t.jump(2, 0, 1) == 1);
+    auto e = g.edge_tree<cp::TreeSum>(2);
+    assert(e.prod_path(0, 2) == 16);
+}
+```
+
+`tree<T>(a,root)` 按点号装入初值，也适用于 `TreeDist` 和 `DynamicMWIS`。`edge_tree<T>(root)` 将原边权放到较深端点，支持 `TreeSum` 和 `LazyHLD<RangeAddSum>`。各对象独立，修改互不影响。
+
+`LinkCut` 查路径前需保证连通。`work(a)` 线性替换全部点权，`work()` 清零，两者都保留连边。清空森林用 `reset(n)`。普通对象的 `get` 均摊 O(log n)，const 对象的只读查询最坏 O(n)。
+
+### 最短路还原与 v0.6 迁移
+
+`Graph`、`ShortestPath<>`、`ShortestDAG` 和 `KShortestWalk` 共用 `read_arcs(m,weighted,base,in)`，默认从标准输入读带权有向边，起始编号为 1。内部点号和边号都从 0 开始。
+
+- 非负权图用 `auto p = g.dijkstra_to(std::vector<int>{t1,t2});`。一次求所有点到最近终点的距离。`p.path(v)` 和 `p.edge_path(v)` 都从 v 沿原图方向走，空边序列需结合 `p.reachable(v)` 判断。
+- `ShortestPath::work(s)` 现在返回 bool。返回 false 表示有可达负环，所有结果作废。`work(s,t)` 允许提前停止，仅查询 t。负权松弛的中间结果须在权值类型范围内，有限距离要小于 INF。
+- `ShortestPath` 的 `tos` 元素改为 `Arc{to,id,w}`。还原方案优先使用 `path(v)`、`edge_path(v)`。一次 `add` 的两条反向弧共用输入边号，平行边各有独立编号。
+- [路径对拍](tests/routes.cpp) 用 Floyd 核对距离，按原边号重算路径代价，枚举小图最短路核对必经点和必经边。树上操作在三种实现间交叉验证。
+
 ### 多测、重复求解与方案恢复
 
 每页的“多测”使用该页示例中的参数。换题组时把示例规模换成新输入规模，重置后重新加边。树链剖分的点权或边权模式保持不变。部分页面的重置对象是算法的输入容器，例如离线 LCA 的 `AdjGraph`。纯函数直接传入下一组输入，构造即求解的算法换图时重新构造对象。
@@ -188,13 +222,13 @@ int main() {
 
 | 操作 | 统一调用 |
 | --- | --- |
-| 多测重置 | 本轮验收的九份模板均支持构造时给点数和后续 `reset(n)` |
+| 多测重置 | 本轮验收的十一份模板均支持构造时给点数和后续 `reset(n)` |
 | 读树 | `read_tree()` 读 n−1 条从 1 编号的无权边。输入从 0 编号时用 `read_tree(cin, 0)` |
 | 一树多用 | 无向树建在 `cp::Graph g` 上，分别包含目标头文件后用 `g.tree<cp::HLD>(root)` 或 `g.tree<cp::TreeDist>()`。HLD 距离按边数，TreeDist 保留边长 |
-| 点值与路径和 | `TreeSum`、`LazyHLD<RangeAddSum>` 和 `LinkCut` 共用 `set(u,x)`、`get(u)`、`prod_path(u,v)` |
+| 点值与路径和 | `TreeSum`、`LazyHLD<RangeAddSum>` 和 `LinkCut` 共用 `set`、`get`、`add_value`、`apply_path`、`prod_path`、`dist`、`jump` |
 | 有向边 | `SCC::arc(u,v)`、`Dinic<>::arc(u,v,cap)`、`CostFlow<>::arc(u,v,cap,cost)` |
 
-[九份完整题解](tests/solutions/) 覆盖 Graph、HLD、换根、点分治与点分树、SCC、最大流、费用流、LCT。详情页切至“实战题解”即可复制含模板的完整程序。验收会原样展开第一行 include，脱离仓库头文件编译，逐份运行 32 组固定种子的小图对拍及 20 万点长链和星形测试。最大流的宽图改用源汇间 n−2 条两边路径。动态结构的大图只做少量操作，测得的峰值不代表所有更新序列的内存上界。
+[十一份完整题解](tests/solutions/) 覆盖 Graph、HLD、换根、点分治与点分树、SCC、最大流、费用流、LCT、最短路还原和最短路必经点。详情页切至“实战题解”即可复制含模板的完整程序。验收会原样展开第一行 include，脱离仓库头文件编译，逐份运行 32 组固定种子的小图对拍及 20 万点长链和星形测试。最大流的宽图改用源汇间 n−2 条两边路径。动态结构的大图只做少量操作，测得的峰值不代表所有更新序列的内存上界。
 
 `python3 tools/quality.py` 在 macOS 或 Linux 上复验，依赖系统 /usr/bin/time，Linux 需要 GNU time。加 `--record` 才会更新本地实测数据，再运行 `python3 tools/build.py` 发布到离线页。源码、题解或验收脚本改变后，构建会隐藏过期记录。数据包含启动与输入输出，未向 OJ 提交。
 

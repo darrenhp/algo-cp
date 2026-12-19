@@ -1,4 +1,4 @@
-"""Independent small-instance oracles for the nine complete programs."""
+"""Independent small-instance oracles for the complete programs."""
 
 import itertools
 import random
@@ -27,6 +27,38 @@ def small(key, seed):
     vertices = range(n)
     edges = [(r.randrange(v), v) for v in range(1, n)]
     tree = lines((u + 1, v + 1) for u, v in edges)
+    if key in ("shortest_path", "shortest_dag"):
+        source, target = 0, n - 1
+        pairs = list(itertools.permutations(vertices, 2))
+        r.shuffle(pairs)
+        chosen = list(
+            dict.fromkeys(
+                (edges if key == "shortest_dag" else [])
+                + pairs[: r.randrange(1, len(pairs) + 1)]
+            )
+        )
+        arcs = [(u, v, r.randint(int(key == "shortest_dag"), 4)) for u, v in chosen]
+
+        def distance(skip):
+            d = [10**6] * n
+            d[source] = 0
+            for _ in range(n - 1):
+                for u, v, w in arcs:
+                    if skip not in (u, v):
+                        d[v] = min(d[v], d[u] + w)
+            return d[target]
+
+        best = distance(-1)
+        header = f"{n} {len(arcs)}"
+        if key == "shortest_path":
+            return header + f" {source} {target}\n" + lines(arcs), [
+                -1 if best == 10**6 else best
+            ]
+        must = [u + 1 for u in vertices if distance(u) > best]
+        return header + "\n" + lines((u + 1, v + 1, w) for u, v, w in arcs), [
+            len(must),
+            *must,
+        ]
     if key in ("graph", "strongly_connected_components"):
         arcs = edges + [(r.randrange(n), r.randrange(n)) for _ in range(seed % 16)]
         arcs = [(u, v, r.randint(1, 25)) for u, v in arcs]
@@ -125,6 +157,16 @@ def large(key, star, n):
         return ((1 if star else i, i + 1) for i in range(1, n))
 
     d = 1 if star else n - 1
+    if key == "shortest_path":
+        return f"{n} {n - 1} 0 {n - 1}\n" + lines(
+            (u - 1, v - 1, 1) for u, v in edges()
+        ), [d]
+    if key == "shortest_dag":
+        return f"{n} {n - 1}\n" + lines((u, v, 1) for u, v in edges()), [
+            2,
+            1,
+            n,
+        ] if star else [n, *range(1, n + 1)]
     if key == "graph":
         return f"{n} {n - 1}\n" + lines((u, v, 1) for u, v in edges()), [0] + [1] * (
             n - 1

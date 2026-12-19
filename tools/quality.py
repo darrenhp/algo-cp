@@ -72,6 +72,22 @@ def check(exe, key, case, measure=False):
     )
     ms = round((time.perf_counter() - start) * 1000)
     got = list(map(int, p.stdout.split()))
+    if key == "shortest_path" and expected != [-1]:
+        # Any simple optimal route is valid. Check the entire witness.
+        header, *arcs = data.splitlines()
+        n, m, s, t = map(int, header.split())
+        w = {(u, v): c for u, v, c in (map(int, row.split()) for row in arcs)}
+        cost, count, *route = got
+        assert len(w) == m and 0 < count < n and len(route) == 2 * count
+        seen = {s}
+        total = 0
+        for u, v in zip(route[::2], route[1::2]):
+            assert u == s and v not in seen
+            total += w[u, v]
+            seen.add(v)
+            s = v
+        assert s == t and total == cost
+        got = [cost]
     if key == "strongly_connected_components":
         count, *ids = got
         rep = {}

@@ -14,6 +14,7 @@ template <class Tree> void read_tree(Tree &t, int n, std::istream &in, int base)
 } // namespace cp::detail
 #endif
 #include <cassert>
+#include <initializer_list>
 #include <utility>
 #include <vector>
 namespace cp {
@@ -75,6 +76,14 @@ struct TreeDist : Reroot {
     void reset(int vertices) { *this = TreeDist(vertices); }
     void set(int u, W w) { setWeight(u, w); }
     void setWeight(int u, W w) { weight[u] = w; }
+    const std::vector<W> &work(std::initializer_list<W> a, int r = 0) {
+        return work(std::vector<W>(a), r);
+    }
+    const std::vector<W> &work(const std::vector<W> &a, int r = 0) {
+        assert((int)a.size() == n);
+        weight = a;
+        return work(r);
+    }
     // ans[u] = sum_v weight[v] * dist(u,v)
     const std::vector<W> &work(int root = 0) {
         using P = std::pair<W, W>;

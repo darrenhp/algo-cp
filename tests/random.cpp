@@ -45,6 +45,17 @@ void forests(int n) {
             for (int x = v; x != u; x = p[x])
                 s += val[x];
             assert(t.prod_path(u, v) == s);
+            vector<int> path;
+            for(int x=v;;x=p[x]){
+                path.push_back(x);
+                if(x==u)break;
+            }
+            int k=pick(path.size());
+            assert(t.dist(v,u)==int(path.size())-1 && t.jump(v,u,k)==path[k]);
+            int delta=pick(21)-10;
+            t.apply_path(u,v,delta);
+            for(int x:path) val[x]+=delta;
+            assert(as_const(t).get(path[k])==val[path[k]]);
         }
         switch (pick(3)) {
         case 0:

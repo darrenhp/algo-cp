@@ -1,5 +1,7 @@
 #ifndef CPG_GRAPH
 #define CPG_GRAPH
+#include "../detail/arc_input.hpp"
+#include "../detail/dijkstra.hpp"
 #include <algorithm>
 #include <cassert>
 #include <climits>
@@ -31,18 +33,16 @@ struct Graph {
     // Append m edges. Convert input labels to 0-based during extraction.
     void read(int m, bool weighted = false, bool directed = false, int base = 1,
               std::istream &in = std::cin) {
+        if (directed) return read_arcs(m, weighted, base, in);
         for (int i = 0; i < m; i++) {
             int u, v;
             W w = 1;
             if (!(in >> u >> v) || (weighted && !(in >> w))) return;
-            if (directed)
-                arc(u - base, v - base, w);
-            else
-                add(u - base, v - base, w);
+            add(u - base, v - base, w);
         }
     }
     void read_arcs(int m, bool weighted = true, int base = 1, std::istream &in = std::cin) {
-        read(m, weighted, true, base, in);
+        detail::read_arcs<W>(*this, m, weighted, base, in);
     }
     void read_tree(std::istream &in = std::cin, int base = 1) {
         read(n - 1, false, false, base, in);
@@ -77,6 +77,21 @@ struct Graph {
         t.work(root);
         return t;
     }
+    // Initial values are indexed by vertex, independently of edge weights.
+    template <class Tree, class S> Tree tree(const std::vector<S> &values, int root = 0) const {
+        assert((int)edges.size() == n - 1 && (int)values.size() == n);
+        auto t = undirected<Tree>();
+        t.work(values, root);
+        return t;
+    }
+    // Use the input edge weights with an edge-mode TreeRanges specialization.
+    template <class Tree> Tree edge_tree(int root = 0) const {
+        assert(directed_count == 0 && (int)edges.size() == n - 1);
+        Tree t(n, true);
+        for (auto [u, v, w] : edges) t.add(u, v);
+        t.work_edges(edges, root);
+        return t;
+    }
     const auto &operator[](int u) const { return adj[u]; }
     int arc(int u, int v, W w = 1) {
         assert(0 <= u && u < n && 0 <= v && v < n);
@@ -95,7 +110,9 @@ struct Graph {
     struct Paths {
         std::vector<W> dist;
         std::vector<int> par, pe;
-        explicit Paths(int n) : dist(n, INF), par(n, -1), pe(n, -1) {}
+        bool to_target;
+        explicit Paths(int n, bool reverse = false)
+            : dist(n, INF), par(n, -1), pe(n, -1), to_target(reverse) {}
         bool reachable(int v) const { return dist[v] != INF; }
         std::vector<int> edge_path(int v) const {
             std::vector<int> ids;
@@ -103,14 +120,14 @@ struct Graph {
                 ids.push_back(pe[v]);
                 v = par[v];
             }
-            std::reverse(ids.begin(), ids.end());
+            if (!to_target) std::reverse(ids.begin(), ids.end());
             return ids;
         }
         std::vector<int> path(int v) const {
             std::vector<int> a;
             if (dist[v] != INF)
                 for (; v != -1; v = par[v]) a.push_back(v);
-            std::reverse(a.begin(), a.end());
+            if (!to_target) std::reverse(a.begin(), a.end());
             return a;
         }
     };
@@ -146,30 +163,31 @@ struct Graph {
     }
     Paths bfs(int s) const { return bfs(std::vector<int>{s}); }
     Paths bfs01(int s) const { return bfs({s}, true); }
-    Paths dijkstra(const std::vector<int> &sources) const {
-        Paths p(n);
-        using P = std::pair<W, int>;
-        std::priority_queue<P, std::vector<P>, std::greater<P>> q;
-        for (int s : sources) if (p.dist[s] == INF) {
-            p.dist[s] = 0;
-            q.emplace(0, s);
-        }
-        while (!q.empty()) {
-            auto [d, u] = q.top();
-            q.pop();
-            if (d != p.dist[u]) continue;
-            for (auto [v, i, w] : adj[u]) {
-                assert(w >= 0);
-                if (w >= p.dist[v] - d) continue;
-                p.dist[v] = d + w;
+    Paths dijkstra(const std::vector<int> &sources) const { return search(adj, sources, false); }
+    Paths dijkstra(int s) const { return dijkstra(std::vector<int>{s}); }
+    // One backward run. path(u) and edge_path(u) are in original u -> target order.
+    Paths dijkstra_to(const std::vector<int> &targets) const {
+        std::vector<std::vector<Arc>> incoming(n);
+        for (int u = 0; u < n; u++)
+            for (auto [v, id, w] : adj[u]) incoming[v].push_back({u, id, w});
+        return search(incoming, targets, true);
+    }
+    Paths dijkstra_to(int t) const { return dijkstra_to(std::vector<int>{t}); }
+
+  private:
+    Paths search(const std::vector<std::vector<Arc>> &g, const std::vector<int> &sources,
+                 bool reverse) const {
+        Paths p(n, reverse);
+        detail::heap_dijkstra(p.dist, sources, [&](int u, auto relax) {
+            for (auto [v, id, w] : g[u]) if (relax(v, w)) {
                 p.par[v] = u;
-                p.pe[v] = i;
-                q.emplace(d + w, v);
+                p.pe[v] = id;
             }
-        }
+        });
         return p;
     }
-    Paths dijkstra(int s) const { return dijkstra(std::vector<int>{s}); }
+
+  public:
     std::vector<int> topo() const {
         std::vector<int> deg(n), a;
         for (auto &row : adj)
