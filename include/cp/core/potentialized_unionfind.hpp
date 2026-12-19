@@ -18,7 +18,8 @@ template <class S> struct PotentializedUnionFind {
     int find(int x) {
         if (par[x] != x) {
             int r = find(par[x]);
-            pot[x] = pot[x] + pot[par[x]], par[x] = r;
+            pot[x] = pot[x] + pot[par[x]];
+            par[x] = r;
         }
         return par[x];
     }
@@ -31,7 +32,9 @@ template <class S> struct PotentializedUnionFind {
             std::swap(s, t);
             rel_diff = -rel_diff;
         }
-        par[t] = s, sz[s] += sz[t], pot[t] = rel_diff;
+        par[t] = s;
+        sz[s] += sz[t];
+        pot[t] = rel_diff;
         return true;
     }
     S weight(int x) { return find(x), pot[x]; }

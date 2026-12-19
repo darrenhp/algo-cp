@@ -36,7 +36,8 @@ struct BipartiteMatching {
             int now = q[lq++], c = color[now];
             for (auto nxt : to[now]) {
                 if (color[nxt] == -1) {
-                    color[nxt] = !c, q.push_back(nxt);
+                    color[nxt] = !c;
+                    q.push_back(nxt);
                 } else if (color[nxt] == c) {
                     return false;
                 }

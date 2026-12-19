@@ -139,7 +139,10 @@ class GraphicMatroid {
         int qb = 0, qe = 0;
         for (Vertex i = 0; i < V; i++) {
             if (depth[i] >= 0) continue;
-            que[qb = 0] = i, qe = 1, depth[i] = 0;
+            qb = 0;
+            que[qb] = i;
+            qe = 1;
+            depth[i] = 0;
             while (qb < qe) {
                 Vertex now = que[qb++];
                 root[now] = i;

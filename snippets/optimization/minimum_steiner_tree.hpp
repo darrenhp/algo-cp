@@ -144,10 +144,12 @@ MinimumSteinerTreeDense(int n, const std::vector<std::tuple<int, int, T>> &edges
         }
         int find(int x) { return (par[x] == x) ? x : (par[x] = find(par[x])); }
         void merge(int x, int y) {
-            x = find(x), y = find(y);
+            x = find(x);
+            y = find(y);
             if (x == y) return;
             if (cou[x] < cou[y]) std::swap(x, y);
-            par[y] = x, cou[x] += cou[y];
+            par[y] = x;
+            cou[x] += cou[y];
         }
         bool same(int x, int y) { return find(x) == find(y); }
     } dsu{n};

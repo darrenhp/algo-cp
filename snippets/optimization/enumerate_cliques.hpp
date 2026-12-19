@@ -60,7 +60,8 @@ struct enumerate_cliques {
             for (int j = 0; j < i; ++j) {
                 int u = cand_vs.at(i), v = cand_vs.at(j);
                 if (!std::binary_search(to.at(u).cbegin(), to.at(u).cend(), v)) {
-                    ok_masks.at(i) &= ~(1 << j), ok_masks.at(j) &= ~(1 << i);
+                    ok_masks.at(i) &= ~(1 << j);
+                    ok_masks.at(j) &= ~(1 << i);
                 }
             }
         }
@@ -118,7 +119,9 @@ struct enumerate_cliques {
             }
             bruteforce(cand_vs, i, op);
 
-            --rem_n, deg.at(i) = 0, is_alive.at(i) = 0;
+            --rem_n;
+            deg.at(i) = 0;
+            is_alive.at(i) = 0;
             for (int j : cand_vs) {
                 --rem_m;
                 --deg.at(j);

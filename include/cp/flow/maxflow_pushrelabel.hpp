@@ -61,7 +61,8 @@ struct mf_pushrelabel
     std::vector<Cap> excess;
     int gap = 0;
     void global_relabeling(int t) {
-        dist.assign(_n, _n), dist[t] = 0;
+        dist.assign(_n, _n);
+        dist[t] = 0;
         std::vector<int> q(_n);
         q[0] = t;
         int qb = 0, qe = 1;
@@ -96,7 +97,8 @@ struct mf_pushrelabel
         assert(0 <= t and t < _n);
         assert(s != t);
         excess.resize(_n, 0);
-        excess[s] += flow_limit, excess[t] -= flow_limit;
+        excess[s] += flow_limit;
+        excess[t] -= flow_limit;
         dist.assign(_n, 0);
         dist[s] = _n;
         if (UseGapRelabeling) {
@@ -108,7 +110,8 @@ struct mf_pushrelabel
         for (auto &e : g[s]) _push(s, e);
         _run(t);
         Cap ret = excess[t] + flow_limit;
-        excess[s] += excess[t], excess[t] = 0;
+        excess[s] += excess[t];
+        excess[t] = 0;
         if (retrieve) {
             global_relabeling(s);
             _run(s);
@@ -147,7 +150,8 @@ struct mf_pushrelabel
                 if (!UseGapRelabeling or dist[i] < gap) pque.push(i, dist[i]);
             }
             if (GlobalRelabelFreq and --tick == 0) {
-                tick = pos.size() * GlobalRelabelFreq, global_relabeling(t);
+                tick = pos.size() * GlobalRelabelFreq;
+                global_relabeling(t);
             }
         }
         return;
@@ -155,8 +159,10 @@ struct mf_pushrelabel
 
     void _push(int i, _edge &e) {
         Cap delta = e.cap < excess[i] ? e.cap : excess[i];
-        excess[i] -= delta, e.cap -= delta;
-        excess[e.to] += delta, g[e.to][e.rev].cap += delta;
+        excess[i] -= delta;
+        e.cap -= delta;
+        excess[e.to] += delta;
+        g[e.to][e.rev].cap += delta;
         if (excess[e.to] > 0 and excess[e.to] <= delta) {
             if (!UseGapRelabeling or dist[e.to] <= gap) pque.push(e.to, dist[e.to]);
         }

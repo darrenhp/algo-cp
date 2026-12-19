@@ -66,7 +66,8 @@ class GeneralWeightedMatching {
             int nv = root[mate[u]];
             match(u, v);
             if (!nv) break;
-            v = nv, u = root[par[nv]];
+            v = nv;
+            u = root[par[nv]];
             match(v, u);
         }
     }
@@ -77,7 +78,9 @@ class GeneralWeightedMatching {
         flower[id].clear();
         for (int i = 1; i < m + 1; ++i) G[id][i].w = G[i][id].w = 0;
         for (int i = 1; i < n + 1; ++i) belong[id][i] = 0;
-        isS[id] = 1, dual[id] = 0, mate[id] = mate[lca];
+        isS[id] = 1;
+        dual[id] = 0;
+        mate[id] = mate[lca];
         while (u != lca) {
             flower[id].push_back(u);
             u = root[mate[u]];
@@ -97,7 +100,8 @@ class GeneralWeightedMatching {
         set(id, id);
         for (auto &c : flower[id]) {
             for (int i = 1; i < m + 1; ++i) if (!G[id][i].w or dist(G[c][i]) < dist(G[id][i])) {
-                G[id][i] = G[c][i], G[i][id] = G[i][c];
+                G[id][i] = G[c][i];
+                G[i][id] = G[i][c];
             }
             for (int i = 1; i < n + 1; ++i) if (belong[c][i]) belong[id][i] = c;
         }
@@ -106,11 +110,13 @@ class GeneralWeightedMatching {
     void expand(int b) {
         for (auto &c : flower[b]) set(c, c);
         int x = belong[b][G[b][par[b]].u];
-        isS[x] = 2, par[x] = par[b];
+        isS[x] = 2;
+        par[x] = par[b];
         int pos = findeven(b, x);
         for (int i = 0; i < pos; i += 2) {
             int T = flower[b][i], S = flower[b][i + 1];
-            isS[S] = 1, isS[T] = 2;
+            isS[S] = 1;
+            isS[T] = 2;
             par[T] = G[S][T].u;
             slack[S] = slack[T] = 0;
             push(S);
@@ -150,7 +156,8 @@ class GeneralWeightedMatching {
             if (lca)
                 make(u, v, lca);
             else {
-                link(u, v), link(v, u);
+                link(u, v);
+                link(v, u);
                 return true;
             }
         }
@@ -221,7 +228,8 @@ class GeneralWeightedMatching {
     void add_edge(int u, int v, ll w) {
         if (u == v || w <= 0) return;
         assert(w < INF / 2);
-        u++, v++;
+        u++;
+        v++;
         G[u][v].w = std::max(G[u][v].w, w * 2);
         G[v][u].w = std::max(G[v][u].w, w * 2);
     }

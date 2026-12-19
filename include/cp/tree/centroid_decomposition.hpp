@@ -58,7 +58,8 @@ struct CentroidDecomposition {
     void add_edge(int v1, int v2) {
         assert(0 <= v1 and v1 < V and 0 <= v2 and v2 < V);
         assert(v1 != v2);
-        to.at(v1).push_back(v2), to.at(v2).emplace_back(v1);
+        to.at(v1).push_back(v2);
+        to.at(v2).emplace_back(v1);
     }
 
     std::pair<int, int> find_current_centroids(int r, int conn_size) {

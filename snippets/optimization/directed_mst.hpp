@@ -25,7 +25,8 @@ template <typename Weight = long long> struct MinimumSpanningArborescence {
         }
         int find(int x) { return (par[x] == x) ? x : par[x] = find(par[x]); }
         bool unite(int child, int parent) {
-            child = find(child), parent = find(parent);
+            child = find(child);
+            parent = find(parent);
             if (child == parent) return false;
             par[child] = parent;
             return true;

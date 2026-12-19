@@ -20,7 +20,8 @@ struct UnionFind {
     explicit UnionFind(std::size_t sz) : data(sz, -1) {}
 
     bool unite(int x, int y) {
-        x = find(x), y = find(y);
+        x = find(x);
+        y = find(y);
         if (x == y) return false;
         if (data[x] > data[y]) std::swap(x, y);
         data[x] += data[y];
@@ -120,9 +121,10 @@ template <class E> struct MSTExchange {
     long long cost = 0;
     Top merge(Top x, Top y) const {
         for (int i : {y.a, y.b}) if (i >= 0) {
-            if (x.a < 0 || edges[i].w > edges[x.a].w)
-                x.b = x.a, x.a = i;
-            else if (edges[i].w < edges[x.a].w && (x.b < 0 || edges[i].w > edges[x.b].w))
+            if (x.a < 0 || edges[i].w > edges[x.a].w) {
+                x.b = x.a;
+                x.a = i;
+            } else if (edges[i].w < edges[x.a].w && (x.b < 0 || edges[i].w > edges[x.b].w))
                 x.b = i;
         }
         return x;

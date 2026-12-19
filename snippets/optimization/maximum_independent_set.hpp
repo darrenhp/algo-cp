@@ -44,11 +44,14 @@ template <int BS = 64> struct maximum_independent_set {
             for (int i = find_first(_avail); i < V; i = find_next(_avail, i)) {
                 int nb = (_avail & conn[i]).count();
                 if (nb <= 1) {
-                    st.emplace(i), _avail.reset(i), _tmp_state.set(i);
+                    st.emplace(i);
+                    _avail.reset(i);
+                    _tmp_state.set(i);
                     retry = true;
                     if (nb == 1) {
                         int j = find_first(_avail & conn[i]);
-                        st.emplace(j), _avail.reset(j);
+                        st.emplace(j);
+                        _avail.reset(j);
                     }
                 }
             }
@@ -121,11 +124,14 @@ struct maximum_independent_set_int_based {
             for (int i = 0; i < V; i++) if (_avail & (1LL << i)) {
                 int nb = __builtin_popcountll(_avail & conn[i]);
                 if (nb <= 1) {
-                    st.emplace(i), _avail -= 1LL << i, _tmp_state |= 1LL << i;
+                    st.emplace(i);
+                    _avail -= 1LL << i;
+                    _tmp_state |= 1LL << i;
                     retry = true;
                     if (nb == 1) {
                         int j = __builtin_ctzll(_avail & conn[i]);
-                        st.emplace(j), _avail &= ~(1LL << j);
+                        st.emplace(j);
+                        _avail &= ~(1LL << j);
                     }
                 }
             }

@@ -28,7 +28,8 @@ class fast_set {
     // 0 以上 n_ 未満の整数が入れられる sorted set を作成
     fast_set(int n_) : n(n_), cnt(0) {
         do {
-            n_ = (n_ + B - 1) / B, _d.push_back(std::vector<uint64_t>(n_));
+            n_ = (n_ + B - 1) / B;
+            _d.push_back(std::vector<uint64_t>(n_));
         } while (n_ > 1);
     }
 
@@ -43,7 +44,8 @@ class fast_set {
         ++cnt;
         for (auto &vec : _d) {
             bool f = vec.at(i / B);
-            vec.at(i / B) |= 1ULL << (i % B), i /= B;
+            vec.at(i / B) |= 1ULL << (i % B);
+            i /= B;
             if (f) break;
         }
     }
@@ -53,7 +55,8 @@ class fast_set {
         if (!contains(i)) return;
         --cnt;
         for (auto &vec : _d) {
-            vec.at(i / B) &= ~(1ULL << (i % B)), i /= B;
+            vec.at(i / B) &= ~(1ULL << (i % B));
+            i /= B;
             if (vec.at(i)) break;
         }
     }
@@ -105,7 +108,8 @@ class fast_set {
             if (d) {
                 for (auto m = _d.at(d).at(x); m;) {
                     int i = bsf(m);
-                    m -= 1ULL << i, self(self, d - 1, x * B + i);
+                    m -= 1ULL << i;
+                    self(self, d - 1, x * B + i);
                 }
             }
             _d.at(d).at(x) = 0;

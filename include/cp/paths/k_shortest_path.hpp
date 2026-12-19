@@ -35,8 +35,10 @@ std::vector<std::pair<T, std::vector<int>>> k_shortest_path(const AdjGraph<T> &g
             d, {u},
             [&](int v, auto relax) {
                 for (auto e : g[v])
-                    if (!blocked[e.to] && ban[e.idx] != step && relax(e.to, e.cost))
-                        par[e.to] = v, pe[e.to] = e.idx;
+                    if (!blocked[e.to] && ban[e.idx] != step && relax(e.to, e.cost)) {
+                        par[e.to] = v;
+                        pe[e.to] = e.idx;
+                    }
             },
             t);
         if (d[t] >= INF - base) return;

@@ -104,7 +104,8 @@ template <bool DIRECTED, typename T> struct shortest_cycle {
             if (T L = dist.at(a) + dist.at(b) + w;
                 !minimum_cycle.has_value() or L < minimum_cycle.value()) {
                 minimum_cycle = L;
-                s = a, t = b;
+                s = a;
+                t = b;
             }
         }
 

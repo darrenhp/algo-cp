@@ -50,7 +50,8 @@ template <typename T = long long> struct SegmentEdgeShortestPath {
     void arc(int l, int r, int a, int b, T w) { add_edge(l, r, a, b, w); }
     void work(int source) { solve_dijkstra(source); }
     void add_edge(int from_l, int from_r, int to_l, int to_r, T len) {
-        from_vs.clear(), to_vs.clear();
+        from_vs.clear();
+        to_vs.clear();
         _add_dfs(1, from_l, from_r, 0, h, from_vs);
         _add_dfs(1, to_l, to_r, 0, h, to_vs);
         for (auto &x : from_vs) if (x < h) x += h * 2;

@@ -36,8 +36,10 @@ inline int hopcroft_karp(const std::vector<std::vector<int>> &g, std::vector<int
                 int w = right[v];
                 if (w < 0)
                     last = d[u];
-                else if (d[w] < 0)
-                    d[w] = d[u] + 1, q.push_back(w);
+                else if (d[w] < 0) {
+                    d[w] = d[u] + 1;
+                    q.push_back(w);
+                }
             }
         }
         if (last == n) return size;
@@ -103,7 +105,8 @@ struct BipartiteMatching {
             int now = q[lq++], c = color[now];
             for (auto nxt : to[now]) {
                 if (color[nxt] == -1) {
-                    color[nxt] = !c, q.push_back(nxt);
+                    color[nxt] = !c;
+                    q.push_back(nxt);
                 } else if (color[nxt] == c) {
                     return false;
                 }
@@ -315,7 +318,8 @@ dulmage_mendelsohn(int L, int R, const std::vector<std::pair<int, int>> &edges) 
         }
         for (int i = 0; i < L + R; ++i) {
             if (bm.match[i] >= 0 or color(i) != c or vis[i]) continue;
-            vis[i] = 1, st = {i};
+            vis[i] = 1;
+            st = {i};
             while (!st.empty()) {
                 int now = st.back();
                 cmp_map[scc.cmp[now]] = c - 1;

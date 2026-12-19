@@ -182,7 +182,8 @@ template <class Cap> struct mf_graph : cp::detail::ResidualOps<Cap, mf_graph<Cap
         assert(0 <= t && t < _n);
         assert(s != t);
 
-        level.assign(_n, 0), iter.assign(_n, 0);
+        level.assign(_n, 0);
+        iter.assign(_n, 0);
         que.clear();
 
         Cap flow = 0;

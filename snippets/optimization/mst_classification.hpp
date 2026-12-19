@@ -20,7 +20,8 @@ struct UnionFind {
     explicit UnionFind(std::size_t sz) : data(sz, -1) {}
 
     bool unite(int x, int y) {
-        x = find(x), y = find(y);
+        x = find(x);
+        y = find(y);
         if (x == y) return false;
         if (data[x] > data[y]) std::swap(x, y);
         data[x] += data[y];

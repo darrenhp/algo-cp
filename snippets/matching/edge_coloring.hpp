@@ -33,8 +33,10 @@ inline int hopcroft_karp(const std::vector<std::vector<int>> &g, std::vector<int
                 int w = right[v];
                 if (w < 0)
                     last = d[u];
-                else if (d[w] < 0)
-                    d[w] = d[u] + 1, q.push_back(w);
+                else if (d[w] < 0) {
+                    d[w] = d[u] + 1;
+                    q.push_back(w);
+                }
             }
         }
         if (last == n) return size;
@@ -81,7 +83,8 @@ struct UnionFind {
     explicit UnionFind(std::size_t sz) : data(sz, -1) {}
 
     bool unite(int x, int y) {
-        x = find(x), y = find(y);
+        x = find(x);
+        y = find(y);
         if (x == y) return false;
         if (data[x] > data[y]) std::swap(x, y);
         data[x] += data[y];

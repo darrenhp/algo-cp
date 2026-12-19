@@ -53,7 +53,8 @@ dulmage_mendelsohn(int L, int R, const std::vector<std::pair<int, int>> &edges) 
         }
         for (int i = 0; i < L + R; ++i) {
             if (bm.match[i] >= 0 or color(i) != c or vis[i]) continue;
-            vis[i] = 1, st = {i};
+            vis[i] = 1;
+            st = {i};
             while (!st.empty()) {
                 int now = st.back();
                 cmp_map[scc.cmp[now]] = c - 1;

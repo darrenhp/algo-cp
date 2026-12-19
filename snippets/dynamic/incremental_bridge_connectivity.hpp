@@ -17,7 +17,8 @@ struct UnionFind {
     explicit UnionFind(std::size_t sz) : data(sz, -1) {}
 
     bool unite(int x, int y) {
-        x = find(x), y = find(y);
+        x = find(x);
+        y = find(y);
         if (x == y) return false;
         if (data[x] > data[y]) std::swap(x, y);
         data[x] += data[y];
@@ -80,7 +81,10 @@ struct IncrementalBridgeConnectivity {
     void _compress(int now, int lca) {
         while (bicon.find(now) != bicon.find(lca)) {
             int nxt = _bicon_par(now);
-            bbf[now] = bbf[lca], bicon.unite(now, lca), now = nxt, nb_bridge--;
+            bbf[now] = bbf[lca];
+            bicon.unite(now, lca);
+            now = nxt;
+            nb_bridge--;
         }
     }
 
@@ -91,17 +95,22 @@ struct IncrementalBridgeConnectivity {
     void add_edge(int u, int v) {
         assert(u >= 0 and u < V);
         assert(v >= 0 and v < V);
-        u = bicon.find(u), v = bicon.find(v);
+        u = bicon.find(u);
+        v = bicon.find(v);
         if (con.find(u) == con.find(v)) {
             int lca = _lca(u, v);
-            _compress(u, lca), _compress(v, lca);
+            _compress(u, lca);
+            _compress(v, lca);
         } else {
             if (con.size(u) > con.size(v)) std::swap(u, v);
             for (int now = u, pre = v; now != -1;) {
                 int nxt = _bicon_par(now);
-                bbf[now] = pre, pre = now, now = nxt;
+                bbf[now] = pre;
+                pre = now;
+                now = nxt;
             }
-            con.unite(u, v), nb_bridge++;
+            con.unite(u, v);
+            nb_bridge++;
         }
     }
     int count_bridge() const { return nb_bridge; }

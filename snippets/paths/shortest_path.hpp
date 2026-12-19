@@ -226,10 +226,12 @@ struct shortest_path {
         dist[s] = 0;
         std::deque<int> q;
         std::vector<char> in_queue(V);
-        q.push_back(s), in_queue[s] = 1;
+        q.push_back(s);
+        in_queue[s] = 1;
         while (!q.empty()) {
             int now = q.front();
-            q.pop_front(), in_queue[now] = 0;
+            q.pop_front();
+            in_queue[now] = 0;
             for (int e = head[now]; e < head[now + 1]; ++e) {
                 const auto &nx = tos[e];
                 int nxt = nx.to;
@@ -292,7 +294,8 @@ struct shortest_path {
             while (!q[cur].empty()) {
                 int v = q[cur].back().first;
                 T dnow = q[cur].back().second;
-                q[cur].pop_back(), --ninq;
+                q[cur].pop_back();
+                --ninq;
                 if (v == t) return;
                 if (dist[v] < dnow) continue;
 
@@ -302,7 +305,8 @@ struct shortest_path {
                         T dnx = dist[nx.to];
                         int nxtcur = cur + int(nx.w);
                         if (nxtcur >= int(q.size())) nxtcur -= q.size();
-                        q[nxtcur].emplace_back(nx.to, dnx), ++ninq;
+                        q[nxtcur].emplace_back(nx.to, dnx);
+                        ++ninq;
                     }
                 }
             }
