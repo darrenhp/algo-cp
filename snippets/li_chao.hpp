@@ -1,13 +1,15 @@
 #pragma once
-#include <cassert>
 #include <algorithm>
+#include <cassert>
 #include <tuple>
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 李超线段树 · O(log n) 整线 · hitonanode/cplib-cpp/convex_hull_trick/li_chao_tree.hpp
 // init 登记所有查询横坐标，get 结果先看 is_valid。add_segment 作用于 [xl,xr)，耗时 O(log² n)。
-// li_chao_tree<long long,__int128> t;
+// cp::li_chao_tree<long long,__int128> t;
 // t.init({0,1,2});
 // t.add_line(2,1);
 // t.add_line(-1,5);
@@ -144,3 +146,5 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
+
+} // namespace cp

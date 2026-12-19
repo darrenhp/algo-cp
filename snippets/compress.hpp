@@ -5,9 +5,11 @@
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 坐标离散化 · O(log n) 查询 · CP DS
 // id 对未登记的键返回 −1。lower 和 upper 可返回 size()，反查时不能传入尾后下标。
-// Compress<int> c({9,-2,9,5});
+// cp::Compress<int> c({9,-2,9,5});
 // assert(c.id(5)==1 && c.lower(6)==2 && c[2]==9);
 template <class T> struct Compress {
     std::vector<T> vals;
@@ -31,3 +33,5 @@ template <class T> struct Compress {
         return vals[i];
     }
 };
+
+} // namespace cp

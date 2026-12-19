@@ -4,9 +4,11 @@
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 树状数组与前缀二分 · O(log n) · CP DS
 // 下标和 k 从 0 开始，sum(l,r) 查 [l,r)。kth 要求频数非负，越界返回 n。
-// Fenwick<long long> f(4);
+// cp::Fenwick<long long> f(4);
 // f.add(1,2);
 // f.add(3,1);
 // assert(f.sum(1,3)==2 && f.kth(2)==3 && f.kth(3)==4);
@@ -43,3 +45,5 @@ template <class T> struct Fenwick {
         return p;
     }
 };
+
+} // namespace cp

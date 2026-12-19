@@ -5,9 +5,11 @@
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 静态区间不同值数 · O((n+q) log n) · CP DS
 // 按输入次序返回 [l,r) 的答案，空区间为 0。键可为负，要求支持排序。
-// auto v=range_distinct<int>({4,4,-2,1},{{0,3},{1,4},{0,0}});
+// auto v=cp::range_distinct<int>({4,4,-2,1},{{0,3},{1,4},{0,0}});
 // assert((v==std::vector<int>{2,3,0}));
 template <class T>
 std::vector<int> range_distinct(const std::vector<T> &a,
@@ -36,3 +38,5 @@ std::vector<int> range_distinct(const std::vector<T> &a,
     }
     return ans;
 }
+
+} // namespace cp

@@ -1,68 +1,21 @@
 #pragma once
-#include <cassert>
-
-// CUT begin
-// 线段树与树上二分 · O(log n) · hitonanode/cplib-cpp/segmenttree/acl_segtree.hpp
-// prod 查 [l,r)。谓词在单位元上为真，扩展区间时只能从真变假。
-// atcoder::segtree<int,[](int a,int b){return (a>b?a:b);},[](){return -1;}> s(std::vector<int>{2,7,3});
-// s.set(0,1);
-// assert(s.max_right(0,[](int v){return v<=3;})==1);
-#ifndef ATCODER_INTERNAL_BITOP_HPP
-#define ATCODER_INTERNAL_BITOP_HPP 1
-
-#ifdef _MSC_VER
-#include <intrin.h>
-#endif
-
-#if __cplusplus >= 202002L
 #include <bit>
-#endif
-
-namespace atcoder {
-
-namespace internal {
-
-#if __cplusplus >= 202002L
-
-using std::bit_ceil;
-
-#else
-
-// @return same with std::bit::bit_ceil
-unsigned int bit_ceil(unsigned int n) {
-    unsigned int x = 1;
-    while (x < (unsigned int)(n)) x *= 2;
-    return x;
-}
-
-#endif
-
-// @param n `1 <= n`
-// @return same with std::bit::countr_zero
-int countr_zero(unsigned int n) {
-#ifdef _MSC_VER
-    unsigned long index;
-    _BitScanForward(&index, n);
-    return index;
-#else
-    return __builtin_ctz(n);
-#endif
-}
-
-} // namespace internal
-
-} // namespace atcoder
-
-#endif // ATCODER_INTERNAL_BITOP_HPP
-
-#ifndef ATCODER_SEGTREE_HPP
-#define ATCODER_SEGTREE_HPP 1
-
+#include <cassert>
 #include <functional>
 #include <vector>
 
+// CUT begin
+namespace cp {
 
-namespace atcoder {
+// 线段树与树上二分 · O(log n) · hitonanode/cplib-cpp/segmenttree/acl_segtree.hpp
+// prod 查 [l,r)。谓词在单位元上为真，扩展区间时只能从真变假。
+// cp::segtree<int,[](int a,int b){return (a>b?a:b);},[](){return -1;}> s(std::vector<int>{2,7,3});
+// s.set(0,1);
+// assert(s.max_right(0,[](int v){return v<=3;})==1);
+
+#ifndef CP_DS_SEGTREE_HPP
+#define CP_DS_SEGTREE_HPP 1
+
 template <class S, auto op, auto e> struct segtree {
     static_assert(std::is_convertible_v<decltype(op), std::function<S(S, S)>>,
                   "op must work as S(S, S)");
@@ -72,8 +25,8 @@ public:
     segtree() : segtree(0) {}
     explicit segtree(int n) : segtree(std::vector<S>(n, e())) {}
     explicit segtree(const std::vector<S> &v) : _n(int(v.size())) {
-        size = (int)internal::bit_ceil((unsigned int)(_n));
-        log = internal::countr_zero((unsigned int)size);
+        size = (int)std::bit_ceil((unsigned int)(_n));
+        log = std::countr_zero((unsigned int)size);
         d = std::vector<S>(2 * size, e());
         for (int i = 0; i < _n; i++) d[size + i] = v[i];
         for (int i = size - 1; i >= 1; i--) { update(i); }
@@ -169,9 +122,7 @@ private:
     void update(int k) { d[k] = op(d[2 * k], d[2 * k + 1]); }
 };
 
-} // namespace atcoder
-
-#endif // ATCODER_SEGTREE_HPP
+#endif // CP_DS_SEGTREE_HPP
 
 // Reference: https://atcoder.github.io/ac-library/production/document_ja/segtree.html
 /* usage:
@@ -182,7 +133,7 @@ struct S {
 S e() { return {0, 0}; }
 S op(S l, S r) { return {l.su + r.su, l.nb + r.nb}; }
 vector<S> seginit(100000, e());
-atcoder::segtree<S, op, e> segtree(seginit);
+cp::segtree<S, op, e> segtree(seginit);
 */
 /*
 MIT License
@@ -207,3 +158,5 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
+
+} // namespace cp

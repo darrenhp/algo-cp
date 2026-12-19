@@ -28,6 +28,11 @@ const { chromium } = require("playwright"),
         "int main()",
       ),
     );
+    const snippet = await page.evaluate(() => navigator.clipboard.readText());
+    assert(
+      snippet.includes("namespace cp {") &&
+        snippet.includes("cp::Chairman<int>"),
+    );
     const download = page.waitForEvent("download");
     await page.locator("[data-download]").click();
     assert.equal((await download).suggestedFilename(), "chairman.hpp");
@@ -100,6 +105,14 @@ const { chromium } = require("playwright"),
     assert(
       (await page.locator(".solution").innerText()).includes("翻转与逆序对"),
     );
+    await page.locator(".back").click();
+    await search.fill("cp::PartialUnionFind");
+    await page.locator('.entry a[href="#partial_unionfind"]').click();
+    await page
+      .locator('.paper a[href="#solution/parallel_first_true"]')
+      .click();
+    await page.waitForSelector(".solution");
+    assert((await page.locator(".solution").innerText()).includes("并行二分"));
     await page.locator(".back").click();
     await search.fill("LazySegTree");
     assert.equal(

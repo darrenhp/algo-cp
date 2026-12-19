@@ -1,14 +1,16 @@
 #pragma once
-#include <cassert>
 #include <algorithm>
+#include <cassert>
 #include <tuple>
 #include <utility>
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 二维 KD 树 · 最坏 O(n) 查询 · hitonanode/cplib-cpp/data_structure/kd_tree_2d.hpp
 // get_rect(xmin,xmax,ymin,ymax) 用闭区间，传非空点集。输出顺序不保证有序。
-// kd_tree<int> t({{0,1},{3,2},{5,4}});
+// cp::kd_tree<int> t({{0,1},{3,2},{5,4}});
 // assert(t.get_rect(2,3,1,2).size()==1);
 // 2次元の kd-tree
 // 矩形内の全頂点取得が可能
@@ -126,3 +128,5 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
+
+} // namespace cp

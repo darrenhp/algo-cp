@@ -1,13 +1,15 @@
 #pragma once
-#include <cassert>
 #include <algorithm>
+#include <cassert>
 #include <utility>
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 树套树与矩形点权和 · O(log² n) · hitonanode/cplib-cpp/segmenttree/rangetree_bit.hpp
 // 先 add_point 登记所有更新坐标，再 build。sum(xl,xr,yl,yr) 两维均为左闭右开。
-// rangetree_bit<int,+[](int&a,int b){a+=b;},+[](int&a,int b){a-=b;},+[](){return 0;},int> t;
+// cp::rangetree_bit<int,+[](int&a,int b){a+=b;},+[](int&a,int b){a-=b;},+[](){return 0;},int> t;
 // t.add_point(1,2);
 // t.build();
 // t.add(1,2,7);
@@ -116,3 +118,5 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
+
+} // namespace cp

@@ -6,9 +6,11 @@
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 可撤销线性基 · 插入 O(B) · CP DS
 // snapshot 返回历史高度，只能回退到当前分支上的快照。回退成本与清掉的主元数成正比。
-// RollbackXorBasis<8> b;
+// cp::RollbackXorBasis<8> b;
 // b.insert(3);
 // int s=b.snapshot();
 // b.insert(6);
@@ -49,3 +51,5 @@ template <int B = 64> class RollbackXorBasis {
         return x;
     }
 };
+
+} // namespace cp

@@ -3,9 +3,11 @@
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 稀疏表 · O(1) 查询 · hitonanode/cplib-cpp/sparse_table/sparse_table.hpp
 // prod(l,r) 左闭右开。op 需结合且幂等，空区间返回 e()。
-// sparse_table<int,+[](int a,int b){return a<b?a:b;},+[](){return 100;}> s({4,2,7});
+// cp::sparse_table<int,+[](int a,int b){return a<b?a:b;},+[](){return 100;}> s({4,2,7});
 // assert(s.prod(1,3)==2);
 // Static sequence sparse table
 // Complexity: O(NlogN) for precalculation, O(1) per query
@@ -56,3 +58,5 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
+
+} // namespace cp

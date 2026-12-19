@@ -6,9 +6,11 @@
 #include <optional>
 
 // CUT begin
+namespace cp {
+
 // 异或线性基 · O(B) · CP DS
 // B 取 1 到 64。k 从 0 开始，包含空集产生的 0。越界返回空 optional。合并两个基耗时 O(B²)。
-// XorBasis<8> b;
+// cp::XorBasis<8> b;
 // b.insert(3);
 // b.insert(5);
 // assert(b.contains(6) && b.rank()==2);
@@ -60,3 +62,5 @@ template <int B = 64> class XorBasis {
         return x;
     }
 };
+
+} // namespace cp

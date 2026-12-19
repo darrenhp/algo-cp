@@ -4,8 +4,10 @@
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 带权并查集 · 合并与查询均摊 O(α(n))，T 需支持加减与相等比较。
-// WeightedDSU<long long> d(3);
+// cp::WeightedDSU<long long> d(3);
 // d.merge(0,1,4);
 // d.merge(1,2,-2);
 // assert(d.diff(0,2)==2 && !d.merge(0,2,3));
@@ -43,3 +45,5 @@ template <class T> class WeightedDSU {
         return true;
     }
 };
+
+} // namespace cp

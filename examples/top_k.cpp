@@ -6,7 +6,7 @@ int main() {
     std::cin.tie(nullptr);
     int n, m, k;
     std::cin >> n >> m >> k;
-    SmallestSum<int> t(k);
+    cp::SmallestSum<int> t(k);
     std::vector<int> a(n);
     for (int i = 0; i < n; i++) {
         std::cin >> a[i];

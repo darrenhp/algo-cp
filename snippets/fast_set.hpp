@@ -4,9 +4,11 @@
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 64 叉有序集合 · O(log₆₄ U) · hitonanode/cplib-cpp/data_structure/fast_set.hpp
 // 键属于 [0,n)。next 和 prev 均包含自身，默认无解值分别为 n 和 −1。
-// fast_set s(130);
+// cp::fast_set s(130);
 // s.insert(65);
 // s.insert(129);
 // assert(s.next(1)==65 && s.prev(128)==65);
@@ -132,3 +134,5 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
+
+} // namespace cp

@@ -1,13 +1,15 @@
 #pragma once
-#include <cassert>
 #include <bit>
+#include <cassert>
 #include <functional>
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 可持久化线段树 · O(log n) · hitonanode/cplib-cpp/segmenttree/persistent_segtree.hpp
 // get_root() 取初始根。set 返回新根，prod 在指定根上查询 [l,r)。根不能跨对象使用。
-// persistent_segtree<int,[](int a,int b){return a+b;},[](){return 0;}> s(3);
+// cp::persistent_segtree<int,[](int a,int b){return a+b;},[](){return 0;}> s(3);
 // auto a=s.get_root();
 // auto b=s.set(a,1,7);
 // assert(s.prod(a,0,3)==0 && s.prod(b,0,3)==7);
@@ -174,3 +176,5 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
+
+} // namespace cp

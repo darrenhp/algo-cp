@@ -25,6 +25,7 @@
 #include <numeric>
 #include <random>
 #include <set>
+using namespace cp;
 using namespace std;
 using ll = long long;
 mt19937 gen(21003000);

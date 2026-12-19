@@ -1,23 +1,25 @@
 #pragma once
-#include <cassert>
 #include <algorithm>
+#include <cassert>
 #include <cmath>
 #include <numeric>
 #include <utility>
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 带修莫队 · O(n⁵ᐟ³) 同阶 · darrenhp-ex/mos/mos_with_update.hpp
 // 按时间交错登记 [l,r) 和赋值。对象借用数组并原地修改，运行后不会恢复原数组。内部替换使用右端增删回调，适合无序频数统计。
 // std::vector<int> a{1,2};
-// MosAlgorithmWithUpdate<int> m(a);
+// cp::MosAlgorithmWithUpdate<int> m(a);
 // m.add_range(0,2);
 // m.add_update(0,5);
 // m.add_range(0,2);
 // int s=0;
 // m.run([&](int i){s+=a[i];},[&](int i){s-=a[i];},[&](int i){assert(s==(i?7:3));});
 // Mo's algorithm with updates (带修莫队)
-// - MosAlgorithmWithUpdate<T> mo(a) : a 为初始数组 (即所有修改之前的状态), 模板内部会直接修改它.
+// - cp::MosAlgorithmWithUpdate<T> mo(a) : a 为初始数组 (即所有修改之前的状态), 模板内部会直接修改它.
 // - add_range(l, r)   : Add [l, r) as query. 询问看到的是此前所有 add_update 已生效后的数组.
 // - add_update(p, x)  : a[p] = x. 与 add_range 按时间顺序穿插调用即可.
 // - run(Add, Remove, Query) : run Mo's algorithm.
@@ -98,3 +100,5 @@ public:
         run(Add, Add, Remove, Remove, Query);
     }
 };
+
+} // namespace cp

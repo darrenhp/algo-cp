@@ -7,7 +7,7 @@ int main() {
     std::cin >> n >> q;
     std::vector<long long> a(n);
     for (auto &x : a) std::cin >> x;
-    RangeAddGCD t(a);
+    cp::RangeAddGCD t(a);
     while (q--) {
         char op;
         int l, r;

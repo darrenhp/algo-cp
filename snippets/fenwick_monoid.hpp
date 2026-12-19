@@ -4,9 +4,11 @@
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 通用前缀树状数组 · O(log n) · CP DS
 // op 须结合且可交换，e 为单位元。apply 是合并，prefix(r) 查 [0,r)。max_right 要求谓词先真后假。
-// FenwickMonoid<int,[](int a,int b){return (a>b?a:b);},[](){return 0;}> t(5);
+// cp::FenwickMonoid<int,[](int a,int b){return (a>b?a:b);},[](){return 0;}> t(5);
 // t.apply(1,4);
 // t.apply(1,2);
 // assert(t.prefix(3)==4 && t.max_right([](int x){return x<4;})==1);
@@ -38,3 +40,5 @@ template <class T, auto op, auto e> class FenwickMonoid {
         return p;
     }
 };
+
+} // namespace cp

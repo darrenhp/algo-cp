@@ -1,13 +1,16 @@
 #pragma once
-#include <cassert>
 #include <algorithm>
+#include <cassert>
+#include <numeric>
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 整体二分求排名 · O((n+q) log² n) · hitonanode/cplib-cpp/data_structure/range_kth_smallest_offline.hpp
 // k 从 0 开始，区间 [l,r)。solve 返回原数组下标，需再取值。
 // std::vector<int> a{4,1,2};
-// range_kth_smallest s(a);
+// cp::range_kth_smallest s(a);
 // s.add_query(0,3,1);
 // assert(a[s.solve()[0]]==2);
 // 0-indexed KthOfflineBIT (binary indexed tree / Fenwick tree) (i : [0, len))
@@ -38,9 +41,6 @@ template <class T> struct KthOfflineBIT {
         return os << ']';
     }
 };
-#include <algorithm>
-#include <numeric>
-#include <vector>
 
 // Offline solver to find k-th smallest elements in continuous subsequences
 // - Problem statement: <https://judge.yosupo.jp/problem/range_kth_smallest>
@@ -113,3 +113,5 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
+
+} // namespace cp

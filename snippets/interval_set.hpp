@@ -5,9 +5,11 @@
 #include <map>
 
 // CUT begin
+namespace cp {
+
 // 区间集合与动态 MEX · O(log n + s) · CP DS
 // 所有区间为 [l,r)，s 为被移除的段数。size 返回覆盖整数个数，长度和须在 long long 内。
-// IntervalSet s;
+// cp::IntervalSet s;
 // s.insert(0,4);
 // s.insert(4,8);
 // s.erase(2,5);
@@ -55,3 +57,5 @@ class IntervalSet {
         }
     }
 };
+
+} // namespace cp

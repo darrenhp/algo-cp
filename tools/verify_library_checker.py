@@ -11,6 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def verify(directory):
+    source = {"persistent_range_affine_range_sum": "persistent_affine.cpp",
+              "persistent_unionfind": "persistent_unionfind.cpp"}[directory.name]
     hashes = json.loads((directory / "hash.json").read_text())
     inputs = sorted(name for name in hashes if name.endswith(".in"))
     if not inputs:
@@ -18,7 +20,7 @@ def verify(directory):
     with tempfile.TemporaryDirectory() as temp:
         binary = Path(temp) / "test"
         subprocess.run([os.getenv("CXX", "c++"), "-std=c++20", "-O2", "-I", str(ROOT),
-                        str(ROOT / "examples/persistent_affine.cpp"), "-o", str(binary)], check=True)
+                        str(ROOT / "examples" / source), "-o", str(binary)], check=True)
         for name in inputs:
             src = directory / "in" / name
             ref = directory / "out" / (src.stem + ".out")

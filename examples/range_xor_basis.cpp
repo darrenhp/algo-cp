@@ -5,7 +5,7 @@ int main() {
     std::cin.tie(nullptr);
     int n;
     std::cin >> n;
-    RangeXorBasis<20> t;
+    cp::RangeXorBasis<20> t;
     t.reserve(n);
     for (int i = 0; i < n; i++) {
         int x;

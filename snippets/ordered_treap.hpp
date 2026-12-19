@@ -4,9 +4,11 @@
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 有序多重集 Treap · 期望 O(log n) · CP DS
 // rank(x) 返回严格小于 x 的数量，kth 从 0 起且不能越界。删除缺失键返回 false。节点池空间随累计建点数增长。
-// OrderedTreap<int> t;
+// cp::OrderedTreap<int> t;
 // t.insert(4);
 // t.insert(1);
 // t.insert(1);
@@ -107,3 +109,5 @@ template <class T> class OrderedTreap {
         }
     }
 };
+
+} // namespace cp

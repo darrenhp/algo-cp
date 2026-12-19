@@ -5,9 +5,11 @@
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 静态区间 MEX · O((n+q) log n) · CP DS
 // 询问 [l,r)，允许空区间。答案不超过 n，负数和大于 n 的数都忽略。
-// auto v=range_mex({0,1,0,3},{{1,4},{1,2},{0,0}});
+// auto v=cp::range_mex({0,1,0,3},{{1,4},{1,2},{0,0}});
 // assert((v==std::vector<int>{2,0,0}));
 inline std::vector<int> range_mex(const std::vector<int> &a,
                                   const std::vector<std::pair<int, int>> &qs) {
@@ -37,3 +39,5 @@ inline std::vector<int> range_mex(const std::vector<int> &a,
     }
     return ans;
 }
+
+} // namespace cp

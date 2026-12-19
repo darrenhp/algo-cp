@@ -9,7 +9,7 @@ int main() {
     std::cin >> n >> q;
     using Edge = std::pair<int, int>;
     std::map<Edge, int> start;
-    TimeSegmentTree<Edge> timeline(q);
+    cp::TimeSegmentTree<Edge> timeline(q);
     for (int i = 0; i < q; ++i) {
         int u, v;
         std::cin >> u >> v;
@@ -21,8 +21,8 @@ int main() {
         }
     }
     for (auto [e, l] : start) timeline.add(l, q, e);
-    RollbackParity d(n);
+    cp::RollbackParity d(n);
     timeline.run(
-        d, [](RollbackParity &s, Edge e) { s.merge(e.first, e.second); },
-        [](const RollbackParity &s, int) { std::cout << (s.valid() ? "YES" : "NO") << '\n'; });
+        d, [](cp::RollbackParity &s, Edge e) { s.merge(e.first, e.second); },
+        [](const cp::RollbackParity &s, int) { std::cout << (s.valid() ? "YES" : "NO") << '\n'; });
 }

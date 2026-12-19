@@ -1,15 +1,17 @@
 #pragma once
-#include <cassert>
 #include <algorithm>
+#include <cassert>
 #include <cmath>
 #include <numeric>
 #include <utility>
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 普通莫队 · O(n√q + q log q) · hitonanode/cplib-cpp/other_algorithms/mos_algorithm.hpp
 // add_range(l,r) 登记 [l,r)。run 回调取元素下标，最后一个回调取询问编号。
-// MosAlgorithm m;
+// cp::MosAlgorithm m;
 // m.add_range(1,4);
 // int s=0;
 // m.run([&](int i){s+=i;},[&](int i){s-=i;},[&](int){assert(s==6);});
@@ -89,3 +91,5 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
+
+} // namespace cp

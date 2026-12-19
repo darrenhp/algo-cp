@@ -5,9 +5,11 @@
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 历史最大值线段树 · O(log n) · CP DS
 // 非空 [l,r)，历史包括初值。所有中间值和标记增量须在 long long 内。
-// HistoryMax h({1,-5});
+// cp::HistoryMax h({1,-5});
 // h.add(0,2,9);
 // h.add(0,2,-7);
 // h.assign(0,2,0);
@@ -84,3 +86,5 @@ class HistoryMax {
     T max(int l, int r) { return run(l, r, {}); }
     T history(int l, int r) { return run(l, r, {}, true); }
 };
+
+} // namespace cp

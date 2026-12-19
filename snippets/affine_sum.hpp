@@ -3,9 +3,11 @@
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 区间仿射与求和 · O(log n) · CP DS
 // apply(l,r,a,b) 作用于 [l,r)，默认模数 998244353，可通过模板参数指定其他模数。
-// AffineSum<> s({1,2,3});
+// cp::AffineSum<> s({1,2,3});
 // s.apply(0,3,1,3);
 // s.apply(1,3,2,0);
 // assert(s.sum(0,2)==14);
@@ -66,3 +68,5 @@ template <int MOD = 998244353> class AffineSum {
         return l == r ? 0 : visit(1, 0, n, l, r, 1, 0);
     }
 };
+
+} // namespace cp

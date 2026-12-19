@@ -19,7 +19,7 @@ int main() {
         s.low = s.sum;
     }
     auto merge = [](Stat a, Stat b) { return Stat{a.sum + b.sum, std::min(a.low, b.low)}; };
-    auto t = make_doubling(to, weight, merge, Stat{0, std::numeric_limits<long long>::max()});
+    auto t = cp::make_doubling(to, weight, merge, Stat{0, std::numeric_limits<long long>::max()});
     for (int v = 0; v < n; v++) {
         auto s = t.prod(v, k);
         std::cout << s.sum << ' ' << s.low << '\n';

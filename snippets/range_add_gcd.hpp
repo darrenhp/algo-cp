@@ -4,8 +4,10 @@
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 差分树同时维护和与最大公约数，区间加与区间 GCD 均 O(log n)。
-// RangeAddGCD t({6,9,15});
+// cp::RangeAddGCD t({6,9,15});
 // t.add(1,3,3);
 // assert(t.gcd(0,3)==6);
 class RangeAddGCD {
@@ -51,3 +53,5 @@ class RangeAddGCD {
         return std::gcd(prod(0, l + 1).sum, prod(l + 1, r).g);
     }
 };
+
+} // namespace cp

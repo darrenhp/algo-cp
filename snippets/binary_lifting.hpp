@@ -6,9 +6,11 @@
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 后继倍增 · O(log K) 查询 · CP DS
 // jump(v,0) 返回 v，-1 表示终止。first_true 包含起点，谓词沿可达轨迹必须先假后真。首次扩层总开销 O(n log K)。
-// BinaryLifting t({1,2,3,-1});
+// cp::BinaryLifting t({1,2,3,-1});
 // assert(t.jump(0,2)==2 && t.jump(0,4)==-1);
 // assert(t.first_true(0,10,[](int v){return v>=2;})==2);
 class BinaryLifting {
@@ -54,3 +56,5 @@ class BinaryLifting {
         return used + 1;
     }
 };
+
+} // namespace cp

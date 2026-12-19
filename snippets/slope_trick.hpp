@@ -1,14 +1,16 @@
 #pragma once
-#include <cassert>
 #include <algorithm>
+#include <cassert>
 #include <limits>
 #include <queue>
 #include <utility>
 
 // CUT begin
+namespace cp {
+
 // 斜率技巧 · O(log n) 加折点 · hitonanode/cplib-cpp/other_algorithms/slope_trick.hpp
 // 初始函数恒为零。get_min 返回 min、lo、hi。位移和累计代价须留出足够数值范围。
-// slope_trick<long long> s;
+// cp::slope_trick<long long> s;
 // s.add_abs(2);
 // s.add_abs(7);
 // auto q=s.get_min();
@@ -135,3 +137,5 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
+
+} // namespace cp

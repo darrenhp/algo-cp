@@ -4,9 +4,11 @@
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 主席树与区间第 k 小 · O(log σ) 查询 · CP DS
 // k 从 0 开始，要求 0 ≤ k < r−l。count_less(l,r,x) 严格小于 x。
-// Chairman<int> s({4,1,4,2});
+// cp::Chairman<int> s({4,1,4,2});
 // assert(s.kth(1,4,1)==2 && s.count_less(0,4,4)==2);
 template <class T> class Chairman {
     struct Node {
@@ -68,3 +70,5 @@ template <class T> class Chairman {
         return ans;
     }
 };
+
+} // namespace cp

@@ -4,9 +4,11 @@
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 单调队列 · O(n) · CP DS
 // 窗口长 k 为正，超过数组长度时返回空。下标从 0 开始。
-// auto p=window_min<int>({2,1,1,3},2);
+// auto p=cp::window_min<int>({2,1,1,3},2);
 // assert((p==std::vector<int>{1,1,2}));
 template <class T> std::vector<int> window_min(const std::vector<T> &a, int k) {
     assert(k > 0);
@@ -20,3 +22,5 @@ template <class T> std::vector<int> window_min(const std::vector<T> &a, int k) {
     }
     return ans;
 }
+
+} // namespace cp

@@ -3,9 +3,11 @@
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 可持久化数组 · O(log n) · CP DS
 // 版本 0 用同一个值初始化 n 项。set(v,i,x) 返回新版本号，get(v,i) 不建点。
-// PersistentArray<int> a(8,-1);
+// cp::PersistentArray<int> a(8,-1);
 // int x=a.set(0,3,7);
 // int y=a.set(0,3,2);
 // assert(a.get(x,3)==7 && a.get(y,3)==2 && a.get(0,3)==-1);
@@ -43,3 +45,5 @@ template <class T> class PersistentArray {
         return t[p].value;
     }
 };
+
+} // namespace cp

@@ -6,7 +6,7 @@ int main() {
     int n, q;
     std::string s;
     std::cin >> n >> q >> s;
-    BinaryRuns t(s);
+    cp::BinaryRuns t(s);
     while (q--) {
         int type, l, r;
         std::cin >> type >> l >> r;

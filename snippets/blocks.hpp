@@ -5,9 +5,11 @@
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 排序分块 · O(√n log n) · CP DS
 // 区间 [l,r)，比较严格小于。阈值减偏移量和累加结果须在 T 内。
-// SortedBlocks<long long> s({4,2,1,6});
+// cp::SortedBlocks<long long> s({4,2,1,6});
 // s.add(1,4,3);
 // assert(s.count_less(0,4,5)==2);
 template <class T> class SortedBlocks {
@@ -54,3 +56,5 @@ template <class T> class SortedBlocks {
         return ans;
     }
 };
+
+} // namespace cp

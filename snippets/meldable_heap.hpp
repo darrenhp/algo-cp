@@ -7,9 +7,11 @@
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 可并左偏堆 · O(log n) · darrenhp-ex/meldable_heap.hpp
 // 根编号 0 为空，默认大根堆。第二模板参数为 true 时保留旧版本，否则合并消耗输入。
-// Meldable_Heap<int,true> h;
+// cp::Meldable_Heap<int,true> h;
 // int a=h.push(0,3);
 // int b=h.push(0,8);
 // int c=h.meld(a,b);
@@ -229,3 +231,5 @@ struct Lazy_Meldable_Heap {
  *    int r = mh.push(0, 10);
  *    r = mh.apply(r, {2, 3});      // x → 2x + 3, 堆顶 = 23
  */
+
+} // namespace cp

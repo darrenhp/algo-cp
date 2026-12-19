@@ -10,7 +10,7 @@ int main() {
         std::cin >> v;
         --v;
     }
-    BinaryLifting t(to);
+    cp::BinaryLifting t(to);
     while (q--) {
         int v;
         std::uint64_t k;

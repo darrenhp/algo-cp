@@ -5,8 +5,10 @@
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 回滚莫队 · 区间内相等元素最大距离，输入已离散至 [0,n)。
-// RollbackMo m({1,0,1,1});
+// cp::RollbackMo m({1,0,1,1});
 // m.add_range(0,4);
 // assert(m.solve()[0]==3);
 class RollbackMo {
@@ -66,3 +68,5 @@ class RollbackMo {
         return ans;
     }
 };
+
+} // namespace cp

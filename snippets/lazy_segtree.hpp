@@ -1,13 +1,18 @@
 #pragma once
-#include <cassert>
 #include <algorithm>
+#include <bit>
+#include <cassert>
+#include <functional>
 #include <utility>
+#include <vector>
 
 // CUT begin
+namespace cp {
+
 // 通用懒线段树 · O(log n) · hitonanode/cplib-cpp/segmenttree/acl_lazysegtree.hpp
 // prod 和 apply 用 [l,r)。composition(f,g) 先执行 g 再执行 f，id 返回恒等标记。二分谓词对 e() 成立且随扩展单调。
 // struct S { long long sum, len; };
-// using Tree = atcoder::lazy_segtree<S,
+// using Tree = cp::lazy_segtree<S,
 //     [](S a,S b){return S{a.sum+b.sum,a.len+b.len};},
 //     [](){return S{0,0};}, long long,
 //     [](long long d,S x){return S{x.sum+d*x.len,x.len};},
@@ -18,69 +23,8 @@
 // assert(t.prod(0,3).sum==6);
 // assert(t.max_right(0,[](S x){return x.sum<=4;})==2);
 // assert(t.min_left(4,[](S x){return x.sum<=4;})==3);
-#ifndef ATCODER_INTERNAL_BITOP_HPP
-#define ATCODER_INTERNAL_BITOP_HPP 1
-
-#ifdef _MSC_VER
-#include <intrin.h>
-#endif
-
-#if __cplusplus >= 202002L
-#include <bit>
-#endif
-
-namespace atcoder {
-
-namespace internal {
-
-#if __cplusplus >= 202002L
-
-using std::bit_ceil;
-
-#else
-
-// @return same with std::bit::bit_ceil
-unsigned int bit_ceil(unsigned int n) {
-    unsigned int x = 1;
-    while (x < (unsigned int)(n)) x *= 2;
-    return x;
-}
-
-#endif
-
-// @param n `1 <= n`
-// @return same with std::bit::countr_zero
-int countr_zero(unsigned int n) {
-#ifdef _MSC_VER
-    unsigned long index;
-    _BitScanForward(&index, n);
-    return index;
-#else
-    return __builtin_ctz(n);
-#endif
-}
-
-// @param n `1 <= n`
-// @return same with std::bit::countr_zero
-constexpr int countr_zero_constexpr(unsigned int n) {
-    int x = 0;
-    while (!(n & (1 << x))) x++;
-    return x;
-}
-
-} // namespace internal
-
-} // namespace atcoder
-
-#endif // ATCODER_INTERNAL_BITOP_HPP
-#ifndef ATCODER_LAZYSEGTREE_HPP
-#define ATCODER_LAZYSEGTREE_HPP 1
-
-#include <functional>
-#include <vector>
-
-
-namespace atcoder {
+#ifndef CP_DS_LAZYSEGTREE_HPP
+#define CP_DS_LAZYSEGTREE_HPP 1
 
 template <class S, auto op, auto e, class F, auto mapping, auto composition, auto id>
 struct lazy_segtree {
@@ -97,8 +41,8 @@ public:
     lazy_segtree() : lazy_segtree(0) {}
     explicit lazy_segtree(int n) : lazy_segtree(std::vector<S>(n, e())) {}
     explicit lazy_segtree(const std::vector<S> &v) : _n(int(v.size())) {
-        size = (int)internal::bit_ceil((unsigned int)(_n));
-        log = internal::countr_zero((unsigned int)size);
+        size = (int)std::bit_ceil((unsigned int)(_n));
+        log = std::countr_zero((unsigned int)size);
         d = std::vector<S>(2 * size, e());
         lz = std::vector<F>(size, id());
         for (int i = 0; i < _n; i++) d[size + i] = v[i];
@@ -256,8 +200,8 @@ protected:
         lz[k] = id();
     }
 };
-} // namespace atcoder
-#endif // ATCODER_LAZYSEGTREE_HPP
+
+#endif // CP_DS_LAZYSEGTREE_HPP
 /*
 MIT License
 
@@ -281,3 +225,5 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
+
+} // namespace cp

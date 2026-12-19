@@ -5,9 +5,11 @@
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 动态位集与子集和 · O(n / 64 + 1) · CP DS
 // shift_or(k) 只接受非负位移。next(i) 包含 i，无解返回 n。set 和 test 为常数时间。
-// DynamicBitset b(130);
+// cp::DynamicBitset b(130);
 // b.set(0);
 // b.shift_or(64);
 // b.shift_or(3);
@@ -60,3 +62,5 @@ class DynamicBitset {
         if (n % 64) w.back() &= (U(1) << (n % 64)) - 1;
     }
 };
+
+} // namespace cp

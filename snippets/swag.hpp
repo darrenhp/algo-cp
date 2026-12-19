@@ -5,9 +5,11 @@
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 双栈聚合队列 · 均摊 O(1) · hitonanode/cplib-cpp/data_structure/sliding_window_aggregation.hpp
 // pop 前队列非空。构造时传单位元，运算须结合。
-// swag_queue<int,int,+[](int x){return x;},+[](int a,int b){return a+b;}> q(0);
+// cp::swag_queue<int,int,+[](int x){return x;},+[](int a,int b){return a+b;}> q(0);
 // q.push(3);
 // q.push(5);
 // q.pop();
@@ -97,3 +99,5 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
+
+} // namespace cp

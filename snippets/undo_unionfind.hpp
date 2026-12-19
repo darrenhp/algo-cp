@@ -6,9 +6,11 @@
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 可撤销并查集 · O(log n) · hitonanode/cplib-cpp/unionfind/undo_unionfind.hpp
 // 每次 unite 包括重复合并都需要对应一次 undo。空历史不可撤销。
-// UndoUnionFind d(3);
+// cp::UndoUnionFind d(3);
 // d.unite(0,1);
 // d.unite(0,1);
 // d.undo();
@@ -63,3 +65,5 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
+
+} // namespace cp

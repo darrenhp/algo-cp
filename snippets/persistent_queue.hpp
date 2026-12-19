@@ -1,13 +1,15 @@
 #pragma once
-#include <cassert>
 #include <array>
+#include <cassert>
 #include <utility>
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 可持久化队列 · O(D) · hitonanode/cplib-cpp/data_structure/persistent_queue.hpp
 // 初始版本为 0，禁止空队出队。操作数小于 2^(D+1)，取 D=20 可处理百万次操作。
-// persistent_queue<int,20> q;
+// cp::persistent_queue<int,20> q;
 // int a=q.push(0,3);
 // int b=q.push(a,7);
 // assert(q.pop(b).second==3 && q.pop(a).second==3);
@@ -70,3 +72,5 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
+
+} // namespace cp

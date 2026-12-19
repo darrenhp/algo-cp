@@ -7,11 +7,13 @@
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 带聚合的倍增 · O(log K) 查询 · CP DS
 // 进入 -1 的最后一步计权，随后停止。max_right 要求单位元通过且谓词先真后假。按需扩层总计 O(n log K)，类型须容纳整个预处理表。
 // std::vector<int> to{1,2,-1};
 // std::vector<long long> w{3,2,4};
-// auto d=make_doubling(to,w,[](auto a,auto b){return a+b;},0LL);
+// auto d=cp::make_doubling(to,w,[](auto a,auto b){return a+b;},0LL);
 // auto [v,s]=d.jump_prod(0,2);
 // assert(v==2 && s==5);
 // assert(d.max_right(0,10,[](auto x){return x<=5;})==2);
@@ -93,3 +95,5 @@ template <class T, class Op>
 auto make_doubling(const std::vector<int> &next, const std::vector<T> &w, Op op, T unit) {
     return Doubling<T, Op>(next, w, op, unit);
 }
+
+} // namespace cp

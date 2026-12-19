@@ -4,8 +4,10 @@
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 非负数组，区间取模、区间和与单点赋值。每次真正取模至少将该数减半。
-// RangeModulo t({9,4,12});
+// cp::RangeModulo t({9,4,12});
 // t.mod(0,2,5);
 // assert(t.sum(0,3)==20);
 class RangeModulo {
@@ -75,3 +77,5 @@ class RangeModulo {
         return l == r ? 0 : query(1, 0, n, l, r);
     }
 };
+
+} // namespace cp

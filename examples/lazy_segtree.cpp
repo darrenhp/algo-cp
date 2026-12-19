@@ -30,7 +30,7 @@ int main() {
         std::cin >> x;
         s = {1 - x, x, 0};
     }
-    atcoder::lazy_segtree<Info, combine, empty_segment, bool, flip_bits, compose, no_flip> t(a);
+    cp::lazy_segtree<Info, combine, empty_segment, bool, flip_bits, compose, no_flip> t(a);
     while (q--) {
         int type, l, r;
         std::cin >> type >> l >> r;

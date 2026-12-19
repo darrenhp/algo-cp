@@ -1,79 +1,22 @@
 #pragma once
-#include <tuple>
-#include <cassert>
 #include <algorithm>
+#include <bit>
+#include <cassert>
+#include <functional>
+#include <tuple>
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 扫描线与矩形面积并 · O(n log n) · hitonanode/cplib-cpp/data_structure/area_of_union_of_rectangles.hpp
 // add_rectangle(xl,xr,yl,yr) 传正面积矩形，面积和乘积须在类型范围内。
-// AreaOfUnionOfRectangles<long long> s;
+// cp::AreaOfUnionOfRectangles<long long> s;
 // s.add_rectangle(0,2,0,2);
 // s.add_rectangle(1,3,1,3);
 // assert(s.solve()==7);
-#ifndef ATCODER_INTERNAL_BITOP_HPP
-#define ATCODER_INTERNAL_BITOP_HPP 1
-
-#ifdef _MSC_VER
-#include <intrin.h>
-#endif
-
-#if __cplusplus >= 202002L
-#include <bit>
-#endif
-
-namespace atcoder {
-
-namespace internal {
-
-#if __cplusplus >= 202002L
-
-using std::bit_ceil;
-
-#else
-
-// @return same with std::bit::bit_ceil
-unsigned int bit_ceil(unsigned int n) {
-    unsigned int x = 1;
-    while (x < (unsigned int)(n)) x *= 2;
-    return x;
-}
-
-#endif
-
-// @param n `1 <= n`
-// @return same with std::bit::countr_zero
-int countr_zero(unsigned int n) {
-#ifdef _MSC_VER
-    unsigned long index;
-    _BitScanForward(&index, n);
-    return index;
-#else
-    return __builtin_ctz(n);
-#endif
-}
-
-// @param n `1 <= n`
-// @return same with std::bit::countr_zero
-constexpr int countr_zero_constexpr(unsigned int n) {
-    int x = 0;
-    while (!(n & (1 << x))) x++;
-    return x;
-}
-
-} // namespace internal
-
-} // namespace atcoder
-
-#endif // ATCODER_INTERNAL_BITOP_HPP
-#ifndef ATCODER_LAZYSEGTREE_HPP
-#define ATCODER_LAZYSEGTREE_HPP 1
-
-#include <functional>
-#include <vector>
-
-
-namespace atcoder {
+#ifndef CP_DS_LAZYSEGTREE_HPP
+#define CP_DS_LAZYSEGTREE_HPP 1
 
 template <class S, auto op, auto e, class F, auto mapping, auto composition, auto id>
 struct lazy_segtree {
@@ -90,8 +33,8 @@ public:
     lazy_segtree() : lazy_segtree(0) {}
     explicit lazy_segtree(int n) : lazy_segtree(std::vector<S>(n, e())) {}
     explicit lazy_segtree(const std::vector<S> &v) : _n(int(v.size())) {
-        size = (int)internal::bit_ceil((unsigned int)(_n));
-        log = internal::countr_zero((unsigned int)size);
+        size = (int)std::bit_ceil((unsigned int)(_n));
+        log = std::countr_zero((unsigned int)size);
         d = std::vector<S>(2 * size, e());
         lz = std::vector<F>(size, id());
         for (int i = 0; i < _n; i++) d[size + i] = v[i];
@@ -249,8 +192,8 @@ protected:
         lz[k] = id();
     }
 };
-} // namespace atcoder
-#endif // ATCODER_LAZYSEGTREE_HPP
+
+#endif // CP_DS_LAZYSEGTREE_HPP
 // Reference: https://atcoder.github.io/ac-library/production/document_ja/lazysegtree.html
 //            https://betrue12.hateblo.jp/entry/2020/09/22/194541
 //            https://betrue12.hateblo.jp/entry/2020/09/23/005940
@@ -268,7 +211,7 @@ F composition(F fnew, F gold) { return fnew ^ gold; }
 F id() { return false; }
 
 vector<S> A;
-atcoder::lazy_segtree<S, op, e, F, mp, composition, id> seg(A);
+cp::lazy_segtree<S, op, e, F, mp, composition, id> seg(A);
 */
 
 template <class T> class AreaOfUnionOfRectangles {
@@ -311,7 +254,7 @@ public:
             for (int i = 0; i < (int)xs.size() - 1; ++i) {
                 inits.emplace_back(S{0, xs[i + 1] - xs[i], xs[i + 1] - xs[i]});
             }
-            return atcoder::lazy_segtree<S, op, e, F, mapping, composition, id>{inits};
+            return cp::lazy_segtree<S, op, e, F, mapping, composition, id>{inits};
         }();
 
         std::vector<std::tuple<T, int, int, bool>> updates;
@@ -360,3 +303,5 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
+
+} // namespace cp

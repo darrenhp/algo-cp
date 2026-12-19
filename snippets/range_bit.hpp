@@ -3,9 +3,11 @@
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 双树状数组 · O(log n) · CP DS
 // 从 0 开始，区间 [l,r)。乘积与累加均须落在 T 内。
-// RangeBIT<long long> t(5);
+// cp::RangeBIT<long long> t(5);
 // t.add(1,5,3);
 // t.add(2,4,-1);
 // assert(t.sum(0,5)==10);
@@ -34,3 +36,5 @@ template <class T> class RangeBIT {
         return sum(r) - sum(l);
     }
 };
+
+} // namespace cp

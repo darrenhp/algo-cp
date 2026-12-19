@@ -4,8 +4,10 @@
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 可持久化 01 Trie · 每次 O(B) 时间，追加分配 B+1 个节点。
-// PersistentTrie<8> t;
+// cp::PersistentTrie<8> t;
 // t.push(3);
 // t.push(6);
 // assert(t.max_xor(0,2,1)==7);
@@ -52,3 +54,5 @@ template <int B = 32> class PersistentTrie {
         return ans;
     }
 };
+
+} // namespace cp

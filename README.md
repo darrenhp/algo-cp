@@ -1,12 +1,12 @@
 # CP DS · 数据结构算法库
 
-[在线网站](https://darrenhp.github.io/cp_ds/) · [训练题单](https://darrenhp.github.io/cp_ds/#road) · [离线网站](docs/index.html) · [70 份 C++20 模板](snippets/) · [下载模板包](https://darrenhp.github.io/cp_ds/cp-ds-snippets.zip) · [分段路线](ROADMAP.md) · [随机对拍](tests/random.cpp)
+[在线网站](https://darrenhp.github.io/cp_ds/) · [训练题单](https://darrenhp.github.io/cp_ds/#road) · [离线网站](docs/index.html) · [73 份 C++20 模板](snippets/) · [下载模板包](https://darrenhp.github.io/cp_ds/cp-ds-snippets.zip) · [分段路线](ROADMAP.md) · [随机对拍](tests/random.cpp)
 
 下载仓库后用浏览器打开 `docs/index.html`，搜索、筛选、源码和交互示例均可离线使用。整包下载需保留同目录下的 ZIP。收藏、主题、已掌握模板与练习进度保存在当前浏览器。
 
 ## 从 2100 到 3000
 
-首页的「从题面选结构」按操作类型比较候选算法。点击线段树的叶子可以沿路径核对祖先区间和。训练题单按六档组织，收录 92 道去重后的相关练习与拓展题。CF 标签为建议学习难度，题目可能还需要额外建模。
+首页的「从题面选结构」按操作类型比较候选算法。点击线段树的叶子可以沿路径核对祖先区间和。训练题单按六档组织，收录 94 道去重后的相关练习与拓展题。CF 标签为建议学习难度，题目可能还需要额外建模。
 
 | 阶段 | 练习 | 复盘问题 |
 | --- | --- | --- |
@@ -43,9 +43,19 @@
 - 洛谷 P5787 直接给出每条边的有效区间。
 - CF 813F 每次切换边的状态，需要自行配对插入和删除，最后补全仍然有效的边。
 
+## 历史连通性怎么选
+
+| 需求 | 参考实现 | 代价 |
+| --- | --- | --- |
+| 只在末尾加边，回看任意时刻 | [部分可持久化并查集](examples/partial_unionfind.cpp) | 分量大小与首次连通时刻均为 O(log n)，总空间 O(n) |
+| 从任意旧图继续加边 | [全可持久化并查集](examples/persistent_unionfind.cpp) | 合并与查询 O(log² n)，每次成功合并新增 O(log n) 节点 |
+| 批量求最早达标的前缀 | [并行二分](examples/parallel_first_true.cpp) | O(log(m+2)) 轮，每轮顺序重放事件 |
+
+对照 [Stamp Rally](https://atcoder.jp/contests/agc002/tasks/agc002_d) 的两种解法。先只看前 t 条边，两个起点的分量大小之和在它们连通后会重复计数。改为求并集大小后，判定才准确。若询问必须随到随答，可在历史版本上二分。若能收集全部询问，可重放加边过程并共用一次扫描。
+
 ## 实战题解
 
-搜索「实战题解」可找到 14 个模板对应的 15 份完整程序。详情页可切换模板用法、源码和题解，查看自测输入输出，或下载已展开依赖的单文件 C++20 程序。也可直接搜索题号或模板名，例如 `CF1100F`、`lazy_segtree`、`LazySegTree`。
+搜索「实战题解」可找到 17 个模板对应的 18 份完整程序。详情页可切换模板用法、源码和题解，查看自测输入输出，或下载已展开依赖的单文件 C++20 程序。也可直接搜索题号或模板名，例如 `CF1100F`、`lazy_segtree`、`LazySegTree`。
 
 | 原题 | 建模与实现 |
 | --- | --- |
@@ -69,13 +79,15 @@
 
 ## 比赛使用
 
+所有模板统一使用 `namespace cp`。旧代码迁移时，为原来的全局接口添加 `cp::` 前缀，将 `atcoder::segtree` 和 `atcoder::lazy_segtree` 分别换成 `cp::segtree` 和 `cp::lazy_segtree`。
+
 所有头文件平铺在 [snippets/](snippets/)，不依赖本地公共头。下载的头文件保留 `#pragma once`，网站复制的版本去掉这一行，便于直接贴到 main 前。点击「复制可运行示例」可以一起复制带断言的 main。
 
 ```cpp
 #include "snippets/chairman.hpp"
 
 int main() {
-    Chairman<int> t({4, 1, 4, 2});
+    cp::Chairman<int> t({4, 1, 4, 2});
     assert(t.kth(1, 4, 1) == 2);
     assert(t.count_less(0, 4, 4) == 2);
 }
@@ -102,22 +114,24 @@ CXX=clang++ python3 tools/build.py --test
 CXX=g++ python3 tools/build.py --test
 ```
 
-测试会逐份编译运行网页示例，再将所有头文件放进同一翻译单元执行随机对拍。[扩展测试](tests/extensions.cpp) 还会单独检查终止状态、非交换聚合、双向二分、历史分支和重复元素。构建脚本还会展开实战题解的头文件，逐组比对 [30 组自测数据](examples/cases.json) 的标准输出。题解未提交在线评测。
+测试会逐份编译运行网页示例，再将所有头文件放进同一翻译单元执行随机对拍。[扩展测试](tests/extensions.cpp) 还会单独检查终止状态、非交换聚合、双向二分、历史分支和重复元素。构建脚本还会展开实战题解的头文件，逐组比对 [36 组自测数据](examples/cases.json) 的标准输出。题解未提交在线评测。
 
 [进阶测试](tests/advanced.cpp) 用朴素数组检查版本隔离和区间变换，通过穷举染色检查时间分治的叶子状态。新增组合题解时，在文件开头连续包含所需的 snippets 头文件，第一份决定题解所在文章。构建时会按顺序展开所有头文件，测试与网页复制共用相同的程序内容。
 
 ### 复测持久化仿射线段树
 
-[持久化仿射题解](examples/persistent_affine.cpp) 已在本地通过 [Library Checker 官方数据](https://github.com/yosupo06/library-checker-problems/tree/3fa0e478c1440b8cf2c0c119a49c3bca70b1cfb8/data_structure/persistent_range_affine_range_sum) 的 26 组用例。在仓库根目录执行以下命令可复测。生成器依赖 Python、uv 和 C++ 编译器。校验脚本先核对输入和参考输出的哈希，再逐项比对答案。
+[持久化仿射题解](examples/persistent_affine.cpp) 已在本地通过 [Library Checker 官方数据](https://github.com/yosupo06/library-checker-problems/tree/3fa0e478c1440b8cf2c0c119a49c3bca70b1cfb8/data_structure/persistent_range_affine_range_sum) 的 26 组用例。[全可持久化并查集](examples/persistent_unionfind.cpp) 通过了同一版本的 14 组官方用例。在仓库根目录执行以下命令可复测。生成器依赖 Python、uv 和 C++ 编译器。校验脚本先核对输入和参考输出的哈希，再逐项比对答案。
 
 ```sh
 checker=$(mktemp -d)
 git clone --filter=blob:none --sparse https://github.com/yosupo06/library-checker-problems.git "$checker"
-git -C "$checker" sparse-checkout set common data_structure/persistent_range_affine_range_sum
+git -C "$checker" sparse-checkout set common data_structure/persistent_range_affine_range_sum data_structure/persistent_unionfind
 git -C "$checker" checkout 3fa0e478c1440b8cf2c0c119a49c3bca70b1cfb8
-problem="$checker/data_structure/persistent_range_affine_range_sum"
-(cd "$checker" && uv run --with colorlog python generate.py "$problem/info.toml")
-python3 tools/verify_persistent_affine.py "$problem"
+for name in persistent_range_affine_range_sum persistent_unionfind; do
+    problem="$checker/data_structure/$name"
+    (cd "$checker" && uv run --with colorlog python generate.py "$problem/info.toml")
+    python3 tools/verify_library_checker.py "$problem"
+done
 ```
 
 ### 浏览器验证

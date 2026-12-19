@@ -5,9 +5,11 @@
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 隐式 FHQ Treap · 期望 O(log n) · CP DS
 // 位置从 0 开始，区间 [l,r)。删除后节点留在池内，空间随累计插入数增长。
-// SequenceTreap t;
+// cp::SequenceTreap t;
 // t.insert(0,2);
 // t.insert(1,5);
 // t.reverse(0,2);
@@ -94,3 +96,5 @@ class SequenceTreap {
         return ans;
     }
 };
+
+} // namespace cp

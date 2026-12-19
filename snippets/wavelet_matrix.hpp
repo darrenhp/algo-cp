@@ -1,15 +1,17 @@
 #pragma once
-#include <cassert>
 #include <algorithm>
 #include <bit>
+#include <cassert>
 #include <cstdint>
 #include <optional>
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 小波矩阵 · O(log n) 查询 · hitonanode/cplib-cpp/data_structure/wavelet_matrix.hpp
 // k 从 0 开始，kth_smallest(l,r,k) 返回 optional。range_freq(l,r,y) 统计 [l,r) 中严格小于 y 的项。
-// wavelet_matrix<int> w(std::vector<int>{5,1,5,2});
+// cp::wavelet_matrix<int> w(std::vector<int>{5,1,5,2});
 // assert(w.kth_smallest(1,4,1)==2 && w.range_freq(0,4,5)==2);
 template <class Int> class wavelet_matrix {
 
@@ -362,3 +364,5 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
+
+} // namespace cp

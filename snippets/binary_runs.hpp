@@ -5,8 +5,10 @@
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 二进制区间覆盖、翻转、最长同色段和计数，均为 O(log n)。
-// BinaryRuns t("00110");
+// cp::BinaryRuns t("00110");
 // t.flip(0,2);
 // assert(t.longest(0,5)==4);
 class BinaryRuns {
@@ -99,3 +101,5 @@ class BinaryRuns {
         return range(l, r, {}).best[bit];
     }
 };
+
+} // namespace cp

@@ -1,12 +1,14 @@
 #pragma once
-#include <cassert>
 #include <algorithm>
+#include <cassert>
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 归并树 · O(log² n) · hitonanode/cplib-cpp/segmenttree/merge_sort_tree.hpp
 // 从 0 开始，区间 [l,r)。cntLess 严格小于，cntLesseq 包含相等项。
-// merge_sort_tree<int> s({3,1,3,2});
+// cp::merge_sort_tree<int> s({3,1,3,2});
 // assert(s.cntLess(0,4,3)==2 && s.cntLesseq(0,3,3)==3);
 // Count elements in $[A_\mathrm{begin}, ..., A_{\mathrm{end}-1}]$ which satisfy $A_i < \mathrm{query}$
 // Complexity: $O(N \log N)$ for initialization, $O(\log^2 N)$ for each query
@@ -85,3 +87,5 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
+
+} // namespace cp

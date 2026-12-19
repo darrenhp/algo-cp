@@ -12,5 +12,5 @@ int main() {
         std::cin >> l >> r;
         --l;
     }
-    for (int x : range_distinct(a, queries)) std::cout << x << '\n';
+    for (int x : cp::range_distinct(a, queries)) std::cout << x << '\n';
 }

@@ -1,6 +1,9 @@
 #include "snippets/binary_runs.hpp"
+#include "snippets/parallel_first_true.hpp"
+#include "snippets/partial_unionfind.hpp"
 #include "snippets/persistent_affine.hpp"
 #include "snippets/persistent_treap.hpp"
+#include "snippets/persistent_unionfind.hpp"
 #include "snippets/range_add_gcd.hpp"
 #include "snippets/range_mod.hpp"
 #include "snippets/rollback_parity.hpp"
@@ -9,8 +12,10 @@
 #include <cassert>
 #include <numeric>
 #include <random>
+#include <set>
 #include <string>
 #include <vector>
+using namespace cp;
 using namespace std;
 using ll = long long;
 mt19937 rng(438322);
@@ -150,7 +155,65 @@ void timeline(int n) {
         assert(visits == ticks && d.valid() && d.snapshot() == snap);
     }
 }
+void versions(int n) {
+    using Labels = std::vector<int>;
+    Labels init(n);
+    std::iota(init.begin(), init.end(), 0);
+    std::vector<Labels> versions{init}, prefix{init};
+    PersistentUnionFind d(n);
+    PartialUnionFind h(n);
+    auto join = [](Labels a, int x, int y) {
+        int from = a[x], to = a[y];
+        std::replace(a.begin(), a.end(), from, to);
+        return a;
+    };
+    for (int i = 1; i <= 60; ++i) {
+        int x = pick(n), y = pick(n), v = pick(i);
+        versions.push_back(join(versions[v], x, y));
+        prefix.push_back(join(prefix.back(), x, y));
+        int id = d.unite(v, x, y);
+        bool changed = h.unite(x, y);
+        assert(id == i && h.time() == i && changed == (prefix[i] != prefix[i - 1]));
+        for (int k = 0; k < 8; ++k) {
+            int t = pick(i + 1), a = pick(n), b = pick(n);
+            auto &u = versions[t], &w = prefix[t];
+            assert(d.same(t, a, b) == (u[a] == u[b]));
+            assert(d.count(t, a) == std::count(u.begin(), u.end(), u[a]));
+            assert(d.groups(t) == int(std::set<int>(u.begin(), u.end()).size()));
+            assert(h.same(t, a, b) == (w[a] == w[b]));
+            assert(h.count(t, a) == std::count(w.begin(), w.end(), w[a]));
+            int first = -1;
+            for (int s = 0; s <= i; s++)
+                if (prefix[s][a] == prefix[s][b]) {
+                    first = s;
+                    break;
+                }
+            assert(h.first_same(a, b) == first);
+        }
+    }
+}
+void prefixes(int m, int q) {
+    std::vector<int> want(q);
+    for (int &x : want) x = pick(m + 2);
+    int t = -1;
+    auto got = parallel_first_true(
+        m, q, [&] { t = 0; },
+        [&](int i) {
+            assert(t == i);
+            ++t;
+        },
+        [&](int i) {
+            assert(0 <= t && t <= m);
+            return t >= want[i];
+        });
+    assert(got == want);
+}
 int main() {
+    for (int i = 0; i < 120; i++) {
+        versions(1 + pick(30));
+        prefixes(i % 40, pick(80));
+    }
+    prefixes(0, 0);
     for (int n = 0; n <= 56; n++) {
         segments(n);
         persistence(n);

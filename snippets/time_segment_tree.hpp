@@ -3,8 +3,10 @@
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 离线删除。每个事件在 [l,r) 内有效，状态支持 snapshot() 和 rollback(s)。
-// TimeSegmentTree<int> t(4);
+// cp::TimeSegmentTree<int> t(4);
 // t.add(1,3,7);
 // run(state, apply, query) 两个回调的参数分别为 (state,event) 和 (const state,time)。
 template <class Event> class TimeSegmentTree {
@@ -42,3 +44,5 @@ template <class Event> class TimeSegmentTree {
         dfs(dfs, 1, 0, base);
     }
 };
+
+} // namespace cp

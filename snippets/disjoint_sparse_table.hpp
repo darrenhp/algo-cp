@@ -1,12 +1,14 @@
 #pragma once
-#include <cassert>
 #include <algorithm>
+#include <cassert>
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 不交稀疏表 · O(1) 查询 · hitonanode/cplib-cpp/sparse_table/disjoint_sparse_table.hpp
 // 查询非空 [l,r)，单点直接返回。预处理时间和空间 O(n log n)。
-// disj_sparse_table<int,+[](int a,int b){return a+b;}> s({3,5,2});
+// cp::disj_sparse_table<int,+[](int a,int b){return a+b;}> s({3,5,2});
 // assert(s.prod(0,3)==10);
 // Disjoint sparse table
 // https://discuss.codechef.com/t/tutorial-disjoint-sparse-table/17404
@@ -63,3 +65,5 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
+
+} // namespace cp

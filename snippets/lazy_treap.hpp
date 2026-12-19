@@ -5,9 +5,11 @@
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 仿射与翻转隐式 Treap · 期望 O(log n) · CP DS
 // 位置从 0 开始，区间 [l,r)。默认模 998244353，apply(l,r,a,b) 表示 ax+b。空间随累计插入数增长。
-// LazyTreap<> t;
+// cp::LazyTreap<> t;
 // t.insert(0,2);
 // t.insert(1,3);
 // t.apply(0,2,2,1);
@@ -121,3 +123,5 @@ template <int MOD = 998244353> class LazyTreap {
         return ans;
     }
 };
+
+} // namespace cp

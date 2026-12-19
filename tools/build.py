@@ -20,6 +20,9 @@ def catalog():
         path = paths.pop(x["id"])
         x["path"] = path.relative_to(ROOT).as_posix()
         x["code"] = path.read_text().removeprefix("#pragma once\n")
+        entry = x["api"]["entry"]
+        if not entry.startswith("cp::") or entry not in x["example"]:
+            raise ValueError(f"Use the qualified cp:: entry point in {path}")
         if '#include "' in x["code"] or "assert(" not in x["example"]:
             raise ValueError(path)
     if paths:
@@ -76,6 +79,25 @@ def test(items):
             list(pool.map(check, items))
         run("combined", "".join(f'#include "{x["path"]}"\n' for x in items)
             + (ROOT / "tests/random.cpp").read_text())
+        # Public names must also coexist with a contestant's global types and ACL.
+        run("namespaces", """
+#define ATCODER_INTERNAL_BITOP_HPP 1
+#define ATCODER_LAZYSEGTREE_HPP 1
+#define ATCODER_SEGTREE_HPP 1
+struct UnionFind {};
+namespace atcoder { struct segtree {}; struct lazy_segtree {}; }
+#include "snippets/unionfind.hpp"
+#include "snippets/segtree.hpp"
+#include "snippets/lazy_segtree.hpp"
+int main() {
+    cp::UnionFind d(2);
+    d.unite(0, 1);
+    assert(d.same(0, 1));
+    cp::segtree<int, [](int a, int b){return a+b;}, [](){return 0;}> t(2);
+    t.set(1, 3);
+    assert(t.all_prod()==3);
+}
+""")
         run("extensions", (ROOT / "tests/extensions.cpp").read_text())
         run("advanced", (ROOT / "tests/advanced.cpp").read_text())
         programs = [s for x in items for s in x.get("solutions", [])]

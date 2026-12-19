@@ -7,9 +7,11 @@
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 带位置区间线性基 · O(B) 每次 · CP DS
 // max_xor(l,r,x) 在 [l,r) 中选子集与 x 异或，允许空集。每次追加复制一整份基，总空间 O(nB)。
-// RangeXorBasis<8> b;
+// cp::RangeXorBasis<8> b;
 // b.push(7);
 // b.push(2);
 // b.push(3);
@@ -51,3 +53,5 @@ template <int B = 64> class RangeXorBasis {
         return x;
     }
 };
+
+} // namespace cp

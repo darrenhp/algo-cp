@@ -5,9 +5,11 @@
 #include <set>
 
 // CUT begin
+namespace cp {
+
 // 动态直线凸包 · 均摊 O(log n) · CP DS
 // 先加线再查询。系数和横坐标为 long long，返回 __int128。支持任意顺序插入，不支持删除。
-// LineContainer h;
+// cp::LineContainer h;
 // h.add_line(1,4);
 // h.add_line(3,0);
 // h.add_line(1,2);
@@ -62,3 +64,5 @@ class LineContainer {
         return W(it->a) * x + it->b;
     }
 };
+
+} // namespace cp

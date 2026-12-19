@@ -5,9 +5,11 @@
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // CDQ 分治与三维偏序 · O(n log² n) · CP DS
 // 坐标可负，返回原输入顺序，排除自身。相同三元组互相计入。
-// auto v=dominance({{1,1,1},{2,1,2},{1,1,1}});
+// auto v=cp::dominance({{1,1,1},{2,1,2},{1,1,1}});
 // assert((v==std::vector<int>{1,2,1}));
 inline std::vector<int> dominance(const std::vector<std::array<int, 3>> &a) {
     auto xs = a;
@@ -55,3 +57,5 @@ inline std::vector<int> dominance(const std::vector<std::array<int, 3>> &a) {
     for (int &i : ids) i = ans[i];
     return ids;
 }
+
+} // namespace cp

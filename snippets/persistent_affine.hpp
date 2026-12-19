@@ -4,8 +4,10 @@
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 可持久化仿射变换与同下标区间复制，O(log n) 时间与新增空间。版本 0 为初始数组。
-// PersistentAffine<> t({1,2,3});
+// cp::PersistentAffine<> t({1,2,3});
 // int a=t.apply(0,0,3,2,1);
 // int b=t.copy(a,0,1,3);
 // assert(t.sum(b,0,3)==8 && t.sum(a,0,3)==15);
@@ -90,3 +92,5 @@ template <int MOD = 998244353> class PersistentAffine {
         return read({roots.at(v), {}}, 0, n, l, r);
     }
 };
+
+} // namespace cp

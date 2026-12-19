@@ -1,14 +1,16 @@
 #pragma once
-#include <cassert>
 #include <algorithm>
+#include <cassert>
 #include <cmath>
 #include <utility>
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 分块求区间逆序对 · O(√n) 查询 · hitonanode/cplib-cpp/data_structure/static_range_inversion.hpp
 // get(l,r) 查询非空 [l,r)，相等不计。预处理时间与空间均为 O(n√n)。
-// StaticRangeInversion<int> s({3,1,2,2});
+// cp::StaticRangeInversion<int> s({3,1,2,2});
 // assert(s.get(0,4)==3);
 // Static Range Inversion Query (Online)
 // Complexity: O((N + Q)sqrt(N)) time, O(Nsqrt(N)) space (~128MB for N=1e5)
@@ -133,3 +135,5 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
+
+} // namespace cp

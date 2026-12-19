@@ -3,9 +3,11 @@
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 可持久化懒线段树 · O(log n) · CP DS
 // 版本 0 是全零数组。add(v,l,r,d) 返回新版本，sum(v,l,r) 查询 [l,r)。查询不分配节点。
-// PersistentLazySegTree<> t(5);
+// cp::PersistentLazySegTree<> t(5);
 // int a=t.add(0,0,5,5);
 // int b=t.add(a,1,4,-2);
 // assert(t.sum(a,0,5)==25 && t.sum(b,0,5)==19);
@@ -34,3 +36,5 @@ template<class T=long long>class PersistentLazySegTree{
  int add(int v,int l,int r,T d){check(v,l,r);roots.push_back(l==r?roots[v]:change(roots[v],0,n,l,r,d));return int(roots.size())-1;}
  T sum(int v,int l,int r)const{check(v,l,r);return l==r?T{}:read(roots[v],0,n,l,r,T{});}
 };
+
+} // namespace cp

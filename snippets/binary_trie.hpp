@@ -3,9 +3,11 @@
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 01 字典树 · O(B) · hitonanode/cplib-cpp/data_structure/binary_trie.hpp
 // 传入位数 B，键非负且小于 2^B，B 小于类型位宽。erase 删除该键全部副本。
-// BinaryTrie<int> t(8);
+// cp::BinaryTrie<int> t(8);
 // t.insert(5);
 // t.insert(2);
 // assert(t.xor_min(4)==1 && t.count_less_xor(4,3)==1);
@@ -139,3 +141,5 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
+
+} // namespace cp

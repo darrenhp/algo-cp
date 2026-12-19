@@ -8,7 +8,7 @@ int main() {
     std::cin >> n >> q;
     std::vector<long long> a(n);
     for (auto &x : a) std::cin >> x;
-    RangeModulo t(a);
+    cp::RangeModulo t(a);
     while (q--) {
         int op, l, r;
         std::cin >> op >> l >> r;

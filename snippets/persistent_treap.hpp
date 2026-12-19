@@ -5,8 +5,10 @@
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 可持久化有序多重集。每次增删返回新版本，rank 严格小于，kth 从 0 起。
-// PersistentTreap<int> t;
+// cp::PersistentTreap<int> t;
 // int a=t.insert(0,4), b=t.insert(a,1);
 // int c=t.erase(b,4);
 // assert(t.kth(b,1)==4 && t.size(c)==1 && t.rank(a,4)==0);
@@ -92,3 +94,5 @@ template <class T> class PersistentTreap {
         }
     }
 };
+
+} // namespace cp

@@ -8,16 +8,16 @@ int main() {
     int n, m, k;
     std::cin >> n >> m >> k;
     using Edge = std::pair<int, int>;
-    TimeSegmentTree<Edge> tree(k);
+    cp::TimeSegmentTree<Edge> tree(k);
     while (m--) {
         int u, v, l, r;
         std::cin >> u >> v >> l >> r;
         tree.add(l, r, {u - 1, v - 1});
     }
-    RollbackParity d(n);
+    cp::RollbackParity d(n);
     tree.run(
-        d, [](RollbackParity &state, Edge e) { state.merge(e.first, e.second); },
-        [](const RollbackParity &state, int) {
+        d, [](cp::RollbackParity &state, Edge e) { state.merge(e.first, e.second); },
+        [](const cp::RollbackParity &state, int) {
             std::cout << (state.valid() ? "Yes" : "No") << '\n';
         });
 }

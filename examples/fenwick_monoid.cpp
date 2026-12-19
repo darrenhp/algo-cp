@@ -17,7 +17,7 @@ int main() {
         std::cin >> x;
         --x;
     }
-    FenwickMonoid<long long, best, zero> t(n);
+    cp::FenwickMonoid<long long, best, zero> t(n);
     for (int x : h) {
         long long beauty;
         std::cin >> beauty;

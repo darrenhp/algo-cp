@@ -22,6 +22,7 @@
 #include <random>
 #include <set>
 #include <string>
+using namespace cp;
 using namespace std;
 using ll = long long;
 mt19937 gen(63085);
@@ -93,7 +94,7 @@ F identity_f() {
 }
 void check_ranges(int n) {
     vector<ll> a(n);
-    atcoder::lazy_segtree<S, combine, empty_node, F, apply_node, compose, identity_f> t(
+    cp::lazy_segtree<S, combine, empty_node, F, apply_node, compose, identity_f> t(
         vector<S>(n, {0, 1}));
     DualSegTree<ll, F, apply_value, compose, identity_f> dual(a);
     DynamicSegTree<ll, [](ll x, ll y) { return x + y; }, []() { return 0LL; }> sparse(

@@ -4,8 +4,10 @@
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 带修区间第 k 小 · 离线整体二分，O((n+q) log σ log n) 时间、O(n+q) 空间。
-// DynamicKth<int> d({4,1,4,2});
+// cp::DynamicKth<int> d({4,1,4,2});
 // d.query(0,4,1);
 // d.set(1,7);
 // d.query(0,4,1);
@@ -94,3 +96,5 @@ template <class T> class DynamicKth {
         return ans;
     }
 };
+
+} // namespace cp

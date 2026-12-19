@@ -1,77 +1,23 @@
 #pragma once
+#include <algorithm>
+#include <bit>
 #include <cassert>
+#include <functional>
+#include <type_traits>
+#include <vector>
 
 // CUT begin
+namespace cp {
+
 // 吉司机线段树 · 均摊 O(log² n) · hitonanode/cplib-cpp/segmenttree/trees/range-chmin-chmax-add-range-sum.hpp
 // 使用 [l,r)，INF 要超过所有实际极值且为偏移预留空间。时间界为均摊。
-// using B=RangeChminChmaxAddRangeSum<long long,(1LL<<60)>;
+// using B=cp::RangeChminChmaxAddRangeSum<long long,(1LL<<60)>;
 // B::segtree s(std::vector<B::S>{B::Gen(9),B::Gen(6),B::Gen(1)});
 // s.apply(0,3,B::Chmin(6));
 // s.apply(0,2,B::Add(1));
 // assert(s.prod(0,3).sum==15);
-#ifndef ATCODER_INTERNAL_BITOP_HPP
-#define ATCODER_INTERNAL_BITOP_HPP 1
-
-#ifdef _MSC_VER
-#include <intrin.h>
-#endif
-
-#if __cplusplus >= 202002L
-#include <bit>
-#endif
-
-namespace atcoder {
-
-namespace internal {
-
-#if __cplusplus >= 202002L
-
-using std::bit_ceil;
-
-#else
-
-// @return same with std::bit::bit_ceil
-unsigned int bit_ceil(unsigned int n) {
-    unsigned int x = 1;
-    while (x < (unsigned int)(n)) x *= 2;
-    return x;
-}
-
-#endif
-
-// @param n `1 <= n`
-// @return same with std::bit::countr_zero
-int countr_zero(unsigned int n) {
-#ifdef _MSC_VER
-    unsigned long index;
-    _BitScanForward(&index, n);
-    return index;
-#else
-    return __builtin_ctz(n);
-#endif
-}
-
-// @param n `1 <= n`
-// @return same with std::bit::countr_zero
-constexpr int countr_zero_constexpr(unsigned int n) {
-    int x = 0;
-    while (!(n & (1 << x))) x++;
-    return x;
-}
-
-} // namespace internal
-
-} // namespace atcoder
-
-#endif // ATCODER_INTERNAL_BITOP_HPP
-#ifndef ATCODER_LAZYSEGTREE_HPP
-#define ATCODER_LAZYSEGTREE_HPP 1
-
-#include <functional>
-#include <vector>
-
-
-namespace atcoder {
+#ifndef CP_DS_LAZYSEGTREE_HPP
+#define CP_DS_LAZYSEGTREE_HPP 1
 
 template <class S, auto op, auto e, class F, auto mapping, auto composition, auto id>
 struct lazy_segtree {
@@ -88,8 +34,8 @@ public:
     lazy_segtree() : lazy_segtree(0) {}
     explicit lazy_segtree(int n) : lazy_segtree(std::vector<S>(n, e())) {}
     explicit lazy_segtree(const std::vector<S> &v) : _n(int(v.size())) {
-        size = (int)internal::bit_ceil((unsigned int)(_n));
-        log = internal::countr_zero((unsigned int)size);
+        size = (int)std::bit_ceil((unsigned int)(_n));
+        log = std::countr_zero((unsigned int)size);
         d = std::vector<S>(2 * size, e());
         lz = std::vector<F>(size, id());
         for (int i = 0; i < _n; i++) d[size + i] = v[i];
@@ -247,8 +193,8 @@ protected:
         lz[k] = id();
     }
 };
-} // namespace atcoder
-#endif // ATCODER_LAZYSEGTREE_HPP
+
+#endif // CP_DS_LAZYSEGTREE_HPP
 // Reference: https://atcoder.github.io/ac-library/production/document_ja/lazysegtree.html
 //            https://betrue12.hateblo.jp/entry/2020/09/22/194541
 //            https://betrue12.hateblo.jp/entry/2020/09/23/005940
@@ -266,12 +212,12 @@ F composition(F fnew, F gold) { return fnew ^ gold; }
 F id() { return false; }
 
 vector<S> A;
-atcoder::lazy_segtree<S, op, e, F, mp, composition, id> seg(A);
+cp::lazy_segtree<S, op, e, F, mp, composition, id> seg(A);
 */
 
 template <class S, auto op, auto e, class F, auto mapping, auto composition, auto id>
-class segtree_beats : public atcoder::lazy_segtree<S, op, e, F, mapping, composition, id> {
-    using Base = atcoder::lazy_segtree<S, op, e, F, mapping, composition, id>;
+class segtree_beats : public cp::lazy_segtree<S, op, e, F, mapping, composition, id> {
+    using Base = cp::lazy_segtree<S, op, e, F, mapping, composition, id>;
     using Base::lazy_segtree;
     void all_apply(int k, F f) override {
         Base::d[k] = mapping(f, Base::d[k]);
@@ -281,9 +227,6 @@ class segtree_beats : public atcoder::lazy_segtree<S, op, e, F, mapping, composi
         }
     }
 };
-
-#include <algorithm>
-#include <type_traits>
 
 template <typename Num, Num INF> struct RangeChminChmaxAddRangeSum {
     static_assert(std::is_signed<Num>::value, "Num must be signed");
@@ -423,3 +366,5 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
+
+} // namespace cp

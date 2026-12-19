@@ -4,9 +4,11 @@
 #include <limits>
 
 // CUT begin
+namespace cp {
+
 // 单调斜率凸包 · 插入均摊 O(1) · CP DS
 // 斜率非增，至少插入一条线再查。get 二分 O(log n)，pop_min 均摊 O(1) 并丢弃旧候选，之后两种查询都不得小于最近一次 pop_min 的横坐标。
-// MonotoneCHT h;
+// cp::MonotoneCHT h;
 // h.add_line(3,0);
 // h.add_line(1,4);
 // assert(h.get(5)==9 && h.pop_min(1)==3 && h.pop_min(3)==7);
@@ -54,3 +56,5 @@ class MonotoneCHT {
         return h.front().at(x);
     }
 };
+
+} // namespace cp

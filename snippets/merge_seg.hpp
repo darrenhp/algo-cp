@@ -3,9 +3,11 @@
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 线段树合并与分裂 · 单改 O(log U) · CP DS
 // 值域 [0,U)，根 0 为空。meld 消耗两个互不共享的输入根，合并后仅使用返回值。
-// MergeSeg s(8);
+// cp::MergeSeg s(8);
 // int a=s.add(0,2),b=s.add(0,5);
 // int c=s.meld(a,b);
 // assert(s.kth(c,1)==5);
@@ -81,3 +83,5 @@ class MergeSeg {
         return l;
     }
 };
+
+} // namespace cp

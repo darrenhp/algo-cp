@@ -4,9 +4,11 @@
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 可撤销数组 · 单改 O(1) 均摊 · CP DS
 // 快照是当前分支的栈高度。rollback 逐项撤销，不能重访已经弹出的分支。
-// RollbackArray<int> a(3,0);
+// cp::RollbackArray<int> a(3,0);
 // int s=a.snapshot();
 // a.set(2,7);
 // a.set(2,9);
@@ -34,3 +36,5 @@ template <class T> class RollbackArray {
         }
     }
 };
+
+} // namespace cp

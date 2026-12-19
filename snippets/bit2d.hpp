@@ -3,9 +3,11 @@
 #include <vector>
 
 // CUT begin
+namespace cp {
+
 // 二维树状数组 · O(log n log m) · darrenhp-ex/fenwick_trees/fenwick_2d_range_sum.hpp
 // 参数按 r1,c1,r2,c2 排列，行列均从 0 开始，范围 [r1,r2) × [c1,c2)。
-// Fenwick2DRangeSum<long long> t(3,4);
+// cp::Fenwick2DRangeSum<long long> t(3,4);
 // t.add_rect(0,1,2,4,2);
 // assert(t.sum(0,0,3,4)==12);
 // 10. 二维区间加 + 子矩阵求和 (0-based: [0, R - 1] x [0, C - 1])
@@ -112,3 +114,5 @@ template <typename T> class Fenwick2DRangeSum {
                prefixSum(r1 - 1, c1 - 1);
     }
 };
+
+} // namespace cp

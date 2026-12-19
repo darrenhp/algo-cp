@@ -156,6 +156,13 @@ $("#network").onkeydown = (e) => {
 };
 const choices = [
   [
+    "回看历史连通性",
+    "只在末尾加边时记录挂接时刻。从旧图继续加边时保留分支。若只求最早达标的前缀，可把询问一起二分。",
+    "partial_unionfind",
+    "persistent_unionfind",
+    "parallel_first_true",
+  ],
+  [
     "操作会失效或删除",
     "每个事件有生存期时，按时间分治。叶子需要判定异色约束或求最大异或时，配合相应的回滚结构。",
     "time_segment_tree",
@@ -499,7 +506,7 @@ function highlight(code) {
 }
 function guide() {
   $("#detail").innerHTML =
-    `<div class="heading"><h2>使用指南</h2><button data-close title="关闭">×</button></div><div class="content"><h3>复制与提交</h3><p>将完整模板粘贴在 main 前，再把调用示例放进 main。按 C++20 编译。默认下标和排名从 0 开始，序列使用左闭右开区间。二维查询请核对各篇的边界约定。头文件已展开本地依赖。</p><h3>多测复用</h3><p>每组数据在局部作用域创建对象，节点池和版本编号随对象一起释放。带修莫队会修改传入数组。</p><h3>Compro Snippet from File</h3><p>把 VS Code 扩展的 snippetDirectory 设为仓库中 snippets 的绝对路径，snippetExtensions 设为 ["hpp"]。重新打开编辑器后运行 Insert snippet。</p><h3>训练与搜索</h3><p>CF 评分为建议学习难度，并非官方题目评分。训练路线按阶段分组，勾选已掌握的算法。进度、主题和收藏只保存在当前浏览器。搜索“实战题解”可以集中查看带输入输出的完整程序。文件名可省略下划线，也可以直接输入 CF1100F。按 / 或 Ctrl / ⌘ + K 搜索，Esc 关闭详情。</p></div>`;
+    `<div class="heading"><h2>使用指南</h2><button data-close title="关闭">×</button></div><div class="content"><h3>复制与提交</h3><p>将完整模板粘贴在 main 前，再把调用示例放进 main。按 C++20 编译。模板统一使用 <code>namespace cp</code>，例如 <code>cp::UnionFind d(n);</code>。默认下标和排名从 0 开始，序列使用左闭右开区间。二维查询请核对各篇的边界约定。头文件已展开本地依赖。</p><h3>多测复用</h3><p>每组数据在局部作用域创建对象，节点池和版本编号随对象一起释放。带修莫队会修改传入数组。</p><h3>Compro Snippet from File</h3><p>把 VS Code 扩展的 snippetDirectory 设为仓库中 snippets 的绝对路径，snippetExtensions 设为 ["hpp"]。重新打开编辑器后运行 Insert snippet。</p><h3>训练与搜索</h3><p>CF 评分为建议学习难度，并非官方题目评分。训练路线按阶段分组，勾选已掌握的算法。进度、主题和收藏只保存在当前浏览器。搜索“实战题解”可以集中查看带输入输出的完整程序。文件名可省略下划线，也可以直接输入 CF1100F。按 / 或 Ctrl / ⌘ + K 搜索，Esc 关闭详情。</p></div>`;
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
 }
@@ -530,7 +537,7 @@ function codePanel(x, mode) {
     ${details}<pre tabindex="0">${highlight(text)}</pre>
     ${
       sol
-        ? `<div class="actions"><button class="primary" data-solution="${index}">复制完整题解</button><button data-cpp="${index}">下载 .cpp</button></div><small>展示调用代码，复制和下载时自动展开模板。${sol.id === "persistent_affine" ? "已通过 Library Checker 的 26 组官方数据本地验证" : "使用自测数据本地验证"}，未提交在线评测。</small>`
+        ? `<div class="actions"><button class="primary" data-solution="${index}">复制完整题解</button><button data-cpp="${index}">下载 .cpp</button></div><small>展示调用代码，复制和下载时自动展开模板。${sol.officialCases ? `已通过 Library Checker 的 ${sol.officialCases} 组官方数据本地验证` : "使用自测数据本地验证"}，未提交在线评测。</small>`
         : `
   <div class="actions"><button class="primary" data-copy="${x.id}">${icon("copy", 16)}复制完整模板</button><button data-run="${x.id}">复制可运行示例</button><button data-example="${x.id}">复制示例</button><button data-download="${x.id}">下载</button></div>
   <small>可运行示例包含全部依赖及 main，使用 C++20。断言通过时无输出。</small>`
@@ -768,6 +775,7 @@ function show(x) {
   <div class="actions">${mastery(x)}<button data-scroll="practice">相关练习 ↓</button><button data-scroll="snippet">代码示例 ↓</button><a href="https://oi-wiki.org/ds/" target="_blank" rel="noopener">OI Wiki ↗</a></div>
   <p class="note">${x.desc}</p>
   ${x.solutions ? `<div class="actions">${x.solutions.map((s, i) => `<button data-mode="solution-${i}" data-reveal>${s.title} ↗</button>`).join("")}</div>` : ""}
+  ${["partial_unionfind", "parallel_first_true"].includes(x.id) ? `<p>同题对照 · AGC002 D　<a href="#solution/partial_unionfind">逐问查询历史版本</a>　<a href="#solution/parallel_first_true">批量并行二分</a></p>` : ""}
   ${apiPanel(x)}
   <h2>思路与推导</h2><p>${x.idea}</p>
   <h2>适用条件与边界</h2><p>${x.note}</p>
