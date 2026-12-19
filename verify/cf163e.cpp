@@ -13,7 +13,10 @@ int main() {
   {
     std::vector<std::string> words(k);
     int total = 0;
-    for (auto &w : words) { std::cin >> w; total += w.size(); }
+    for (auto &w : words) {
+      std::cin >> w;
+      total += w.size();
+    }
     ac.reserve(total);
     for (int i = 1; i <= k; ++i) end[i] = ac.insert(words[i - 1]);
   }

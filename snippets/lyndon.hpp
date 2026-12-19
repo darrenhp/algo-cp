@@ -27,7 +27,10 @@ inline int min_rotation(std::string_view s) {
   int n = s.size(), i = 0, j = 1, k = 0;
   while (i < n && j < n && k < n) {
     unsigned char a = s[(i + k) % n], b = s[(j + k) % n];
-    if (a == b) { ++k; continue; }
+    if (a == b) {
+      ++k;
+      continue;
+    }
     if (a > b) i += k + 1;
     else j += k + 1;
     if (i == j) ++j;

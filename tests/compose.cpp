@@ -71,11 +71,12 @@ int main() {
     auto common = cp::longest_common_substring<2>({x, y, z});
     for (auto &s : {x, y, z}) assert(s.find(common) != string::npos);
     set<string> all;
-    for (int l = 0; l < (int)x.size(); ++l) for (int r = l + 1; r <= (int)x.size(); ++r) {
-      auto w = x.substr(l, r - l);
-      all.insert(w);
-      if (y.find(w) != string::npos && z.find(w) != string::npos) assert(w.size() <= common.size());
-    }
+    for (int l = 0; l < (int)x.size(); ++l)
+      for (int r = l + 1; r <= (int)x.size(); ++r) {
+        auto w = x.substr(l, r - l);
+        all.insert(w);
+        if (y.find(w) != string::npos && z.find(w) != string::npos) assert(w.size() <= common.size());
+      }
     cp::Subseq<2> first(x), second(y);
     auto f = cp::product_dp(first, second, [](int, int) { return 1; },
       [](int, int, int, int, int, int &v, int u) { v += u; });

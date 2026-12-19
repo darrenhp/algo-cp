@@ -52,11 +52,12 @@ int main() {
     }
     for (bool lift : {false, true}) {
       auto t = cp::BorderTree::from_sequence(a, lift);
-      for (int i = 0; i <= n; ++i) for (int j = 0; j <= i; ++j) {
-        int k = j;
-        while (s.substr(0, k) != s.substr(i - k, k)) --k;
-        assert(t.longest_at_most(i, j) == k);
-      }
+      for (int i = 0; i <= n; ++i)
+        for (int j = 0; j <= i; ++j) {
+          int k = j;
+          while (s.substr(0, k) != s.substr(i - k, k)) --k;
+          assert(t.longest_at_most(i, j) == k);
+        }
     }
     using P = cp::Eertree<3, 0, int>;
     P p(b);
@@ -71,8 +72,9 @@ int main() {
     cp::sparse_suffix_automaton sp;
     auto ids = sp.insert(a), cnt = sp.counts(ids);
     multiset<vector<int>> words;
-    for (int i = 0; i < n; ++i) for (int j = i + 1; j <= n; ++j)
-      words.emplace(a.begin() + i, a.begin() + j);
+    for (int i = 0; i < n; ++i)
+      for (int j = i + 1; j <= n; ++j)
+        words.emplace(a.begin() + i, a.begin() + j);
     set<vector<int>> unique(words.begin(), words.end());
     cp::substring_order all(sp, ids), one(sp);
     assert(sp.distinct() == (long long)unique.size() && one.size() == sp.distinct());

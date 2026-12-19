@@ -94,12 +94,13 @@ template <class AC> void check_ac(mt19937 &rng) {
 
 int main() {
   assert(!Solver::reversals("a", ""));
-  for (int n = 0; n <= 12; ++n) for (int i = 0; i < (1 << n); ++i) {
-    string a = binary(n, i);
-    int expected = partitions(a, 0, n);
-    for (int mod : {1, 6, 1000000007}) assert(Solver::count_mirrored(a, mod) == expected % mod);
-    if (n <= 7) for (int j = 0; j < (1 << n); ++j) check_reverse(a, binary(n, j));
-  }
+  for (int n = 0; n <= 12; ++n)
+    for (int i = 0; i < (1 << n); ++i) {
+      string a = binary(n, i);
+      int expected = partitions(a, 0, n);
+      for (int mod : {1, 6, 1000000007}) assert(Solver::count_mirrored(a, mod) == expected % mod);
+      if (n <= 7) for (int j = 0; j < (1 << n); ++j) check_reverse(a, binary(n, j));
+    }
   mt19937 rng(923);
   check_ac<cp::AhoCorasick<2>>(rng);
   check_ac<cp::SparseAC<char>>(rng);

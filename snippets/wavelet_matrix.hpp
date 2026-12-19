@@ -46,8 +46,15 @@ struct WaveletMatrix {
     for (const auto &v : levels) {
       int a = v.ones(l), b = v.ones(r), z = r - l - (b - a);
       x *= 2;
-      if (k < z) l -= a, r -= b;
-      else ++x, k -= z, l = v.zeros + a, r = v.zeros + b;
+      if (k < z) {
+        l -= a;
+        r -= b;
+      } else {
+        ++x;
+        k -= z;
+        l = v.zeros + a;
+        r = v.zeros + b;
+      }
     }
     return keys[x];
   }
@@ -57,8 +64,15 @@ struct WaveletMatrix {
     if (t == (int)keys.size()) return r - l;
     for (const auto &v : levels) {
       int a = v.ones(l), b = v.ones(r);
-      if (t >> --bit & 1) ans += r - l - (b - a), l = v.zeros + a, r = v.zeros + b;
-      else l -= a, r -= b;
+      --bit;
+      if (t >> bit & 1) {
+        ans += r - l - (b - a);
+        l = v.zeros + a;
+        r = v.zeros + b;
+      } else {
+        l -= a;
+        r -= b;
+      }
     }
     return ans;
   }
@@ -132,7 +146,8 @@ struct MinSuffixIndex {
       int x = sa.sa[ranks.kth(a, b, 0)];
       auto g = starts.ipm(sa, x, x+k, a, r);
       // 候选均为同一周期块的若干次重复，后接同一尾串。
-      for (int i : {g.first, g.last()}) if (sa.compare(i, r, best, r) < 0) best = i;
+      for (int i : {g.first, g.last()})
+        if (sa.compare(i, r, best, r) < 0) best = i;
     }
     return best;
   }

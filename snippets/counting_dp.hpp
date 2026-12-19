@@ -11,7 +11,10 @@ namespace cp {
 inline int bounded_words(const std::vector<int> &freq, int k, int mod = 998244353) {
   assert(k >= 0 && mod > 0);
   long long total = 0;
-  for (int limit : freq) { assert(limit >= 0); total += limit; }
+  for (int limit : freq) {
+    assert(limit >= 0);
+    total += limit;
+  }
   if (total < k) return 0;
   std::vector<std::vector<int>> choose(k + 1);
   for (int i = 0; i <= k; ++i) {
@@ -32,7 +35,8 @@ inline int subsequence_count(std::string_view s, std::string_view p, int mod = 9
   assert(mod > 0);
   std::vector<int> f(p.size() + 1); f[0] = 1 % mod;
   for (char x : s)
-    for (int j = p.size(); j > 0; --j) if (x == p[j - 1]) f[j] = (f[j] + 0LL + f[j - 1]) % mod;
+    for (int j = p.size(); j > 0; --j)
+      if (x == p[j - 1]) f[j] = (f[j] + 0LL + f[j - 1]) % mod;
   return f.back();
 }
 // 按内容统计不同非空子序列。支持可哈希的序列元素。

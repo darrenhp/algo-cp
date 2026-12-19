@@ -40,7 +40,10 @@ private:
     while (k > weight[v]) {
       k -= weight[v];
       sam.visit_edges(v, [&](int c, int u) {
-        if (k > ways[u]) { k -= ways[u]; return true; }
+        if (k > ways[u]) {
+          k -= ways[u];
+          return true;
+        }
         emit(c); v = u;
         return false;
       });

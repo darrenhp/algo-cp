@@ -39,7 +39,10 @@ public:
   // 仅当父编号先于子编号时使用。森林中所有根的父亲均为 -1。
   static link_tree from_parent(std::vector<int> p) {
     std::vector<int> ord(p.size());
-    for (int v = 0; v < (int)p.size(); ++v) { assert(-1 <= p[v] && p[v] < v); ord[v] = v; }
+    for (int v = 0; v < (int)p.size(); ++v) {
+      assert(-1 <= p[v] && p[v] < v);
+      ord[v] = v;
+    }
     return {std::move(p), std::move(ord)};
   }
   template <class SAM> explicit link_tree(const SAM &sam) : link_tree(sam.links(), sam.order()) {}

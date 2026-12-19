@@ -39,7 +39,8 @@ struct Manacher {
   template <class T, class Relax> std::vector<T> partition_dp(T empty, T zero, Relax relax) const {
     std::vector<T> f(odd.size() + 1, zero); f[0] = empty;
     for (int r = 1; r < (int)f.size(); ++r)
-      for (int l = 0; l < r; ++l) if (is_pal(l, r)) relax(l, r, f[l], f[r]);
+      for (int l = 0; l < r; ++l)
+        if (is_pal(l, r)) relax(l, r, f[l], f[r]);
     return f;
   }
 };

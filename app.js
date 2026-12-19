@@ -247,7 +247,7 @@ $("#rating").onchange = (e) => {
 const cache = {};
 function source(file) {
   if (!cache[file])
-    cache[file] = fetch(partPath(file) + "?v=15")
+    cache[file] = fetch(partPath(file) + "?v=16")
       .then((r) => {
         if (!r.ok) throw Error();
         return r.text();
@@ -525,7 +525,7 @@ document.addEventListener("click", async (e) => {
     try {
       if (d.bundleCopy) code = $("#bundlePreview").textContent;
       else if (d.solution) {
-        const response = await fetch("verify/" + d.solution + ".cpp?v=15");
+        const response = await fetch("verify/" + d.solution + ".cpp?v=16");
         if (!response.ok) throw Error("读取评测程序失败");
         code = await standaloneSolution(await response.text(), source);
       } else if (d.run) code = await program(topics[d.run], source, d.usage === "1");

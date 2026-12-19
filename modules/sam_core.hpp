@@ -68,7 +68,8 @@ public:
     if constexpr (SIGMA == 0) {
       for (auto [c, u] : nxt_[v]) if (!visit(c, u)) break;
     } else {
-      for (int c = 0; c < SIGMA; ++c) if (nxt_[v][c] != -1 && !visit(c, nxt_[v][c])) break;
+      for (int c = 0; c < SIGMA; ++c)
+        if (nxt_[v][c] != -1 && !visit(c, nxt_[v][c])) break;
     }
   }
   template <class Visit> void for_each_edge(int v, Visit visit) const {

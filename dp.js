@@ -172,9 +172,11 @@ a.build_linear_rmq();
 cp::WaveletMatrix w(a.sa);
 std::vector<int> f(a.n+1, a.n+1);
 f[0] = 0;
-for (int r = 1; r <= a.n; ++r) for (int l = 0; l < r; ++l) if (f[l] <= a.n) {
-  int p = w.min_period(a, l, r);
-  if (p < r-l && (r-l)%p == 0) f[r] = std::min(f[r], f[l]+1);
+for (int r = 1; r <= a.n; ++r) {
+  for (int l = 0; l < r; ++l) if (f[l] <= a.n) {
+    int p = w.min_period(a, l, r);
+    if (p < r-l && (r-l)%p == 0) f[r] = std::min(f[r], f[l]+1);
+  }
 }
 assert(f.back() == 2);`,
   "线性空间 RMQ": `std::string s = "abab";
@@ -441,7 +443,8 @@ a.erase(std::unique(a.begin(), a.end()), a.end());
 std::vector<std::string> w;
 for (const auto &x : a) {
   bool covered = false;
-  for (const auto &y : a) if (x != y && y.find(x) != std::string::npos) covered = true;
+  for (const auto &y : a)
+    if (x != y && y.find(x) != std::string::npos) covered = true;
   if (!covered) w.push_back(x);
 }
 int m = w.size(); // 小规模例子，指数复杂度
@@ -473,7 +476,8 @@ std::vector<int> f(h.n + 1);
 auto rebuild = [&](int p) {
   for (int r = p + 1; r <= h.n; ++r) {
     f[r] = r;
-    for (int l = 0; l < r; ++l) if (h.is_pal(l, r)) f[r] = std::min(f[r], f[l] + 1);
+    for (int l = 0; l < r; ++l)
+      if (h.is_pal(l, r)) f[r] = std::min(f[r], f[l] + 1);
   }
 };
 rebuild(0);
@@ -568,7 +572,8 @@ for (int v = 0; v < n; ++v) {
 // 部分选主元的 Gauss-Jordan 消元
 for (int j = 0; j < n; ++j) {
   int p = j;
-  for (int i = j + 1; i < n; ++i) if (std::abs(a[i][j]) > std::abs(a[p][j])) p = i;
+  for (int i = j + 1; i < n; ++i)
+    if (std::abs(a[i][j]) > std::abs(a[p][j])) p = i;
   std::swap(a[j], a[p]);
   long double pivot = a[j][j];
   assert(std::abs(pivot) > 1e-16L);
@@ -770,18 +775,25 @@ using Row = std::array<std::array<int, 2>, 2>;
 std::vector<Row> f(ac.t.size()); f[0][1][0] = 1;
 for (char ch : R) {
   std::vector<Row> g(f.size());
-  for (int v : ac.order) for (int t : {0, 1})
-    for (int s : {0, 1}) for (int d = 0; d <= (t ? ch - '0' : 9); ++d) {
-      bool start = s || d;
-      int u = start ? ac.t[v].go[d] : 0;
-      if (bad[u]) continue;
-      auto &x = g[u][t && d == ch - '0'][start];
-      x = (x + f[v][t][s]) % mod;
+  for (int v : ac.order) {
+    for (int t : {0, 1}) {
+      int limit = t ? ch - '0' : 9;
+      for (int s : {0, 1}) {
+        for (int d = 0; d <= limit; ++d) {
+          bool start = s || d;
+          int u = start ? ac.t[v].go[d] : 0;
+          if (bad[u]) continue;
+          auto &x = g[u][t && d == limit][start];
+          x = (x + f[v][t][s]) % mod;
+        }
+      }
     }
+  }
   f.swap(g);
 }
 int ans = !bad[ac.step(0, '0')];
-for (auto &row : f) for (int t : {0, 1}) ans = (ans + row[t][1]) % mod;
+for (auto &row : f)
+  for (int t : {0, 1}) ans = (ans + row[t][1]) % mod;
 assert(ans == 11);`,
 
   "Border 树": examples.border_tree,
@@ -835,7 +847,8 @@ std::vector<long long> occ(sam.size());
 for (int v : ids) ++occ[v];
 tree.fold_up(occ, std::plus<long long>());
 long long ans = 0;
-for (int v = 1; v < sam.size(); ++v) if (occ[v] >= 2) ans = std::max(ans, occ[v] * sam.len(v));
+for (int v = 1; v < sam.size(); ++v)
+  if (occ[v] >= 2) ans = std::max(ans, occ[v] * sam.len(v));
 assert(ans == 6);`,
   "第 k 小子串": `cp::suffix_automaton<> sam;
 auto ids = sam.insert("aaa");

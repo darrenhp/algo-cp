@@ -148,7 +148,10 @@ private:
   template <class S> void finish(const S &s, bool rmq) {
     for (int i = 0; i < n; ++i) rank[sa[i]] = i;
     for (int i = 0, k = 0; i < n; ++i) {
-      if (!rank[i]) { k = 0; continue; }
+      if (!rank[i]) {
+        k = 0;
+        continue;
+      }
       int j = sa[rank[i] - 1];
       while (i + k < n && j + k < n && s[i + k] == s[j + k]) ++k;
       height[rank[i]] = k;

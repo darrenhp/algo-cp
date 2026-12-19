@@ -26,7 +26,8 @@ public:
   }
   int kth_ancestor(int v, int k) const { // 不存在返回 -1
     if (k >> LOG) return -1;
-    for (int j = 0; j < LOG && v >= 0; j++) if (k >> j & 1) v = up[j][v];
+    for (int j = 0; j < LOG && v >= 0; j++)
+      if (k >> j & 1) v = up[j][v];
     return v;
   }
   // 同 link_tree::top_most

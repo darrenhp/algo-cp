@@ -29,8 +29,13 @@ template <class Symbol = int> class SparseAC {
     int l = 0, r = code.size();
     while (v && r - l > 1) {
       int m = l + (r - l) / 2;
-      if (i < m) v = pool[v].l, r = m;
-      else v = pool[v].r, l = m;
+      if (i < m) {
+        v = pool[v].l;
+        r = m;
+      } else {
+        v = pool[v].r;
+        l = m;
+      }
     }
     return v;
   }

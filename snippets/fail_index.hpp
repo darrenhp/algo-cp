@@ -81,11 +81,17 @@ std::vector<int> version_counts(const AC &ac, const std::vector<int> &parent, co
   while (true) {
     visits.add(state[v], 1);
     for (int i = head[v]; i != -1; i = next[i]) ans[i] = visits.query(queries[i].second);
-    if (first[v] != -1) { v = first[v]; continue; }
+    if (first[v] != -1) {
+      v = first[v];
+      continue;
+    }
     while (true) {
       visits.add(state[v], -1);
       if (!v) return ans;
-      if (sibling[v] != -1) { v = sibling[v]; break; }
+      if (sibling[v] != -1) {
+        v = sibling[v];
+        break;
+      }
       v = parent[v];
     }
   }

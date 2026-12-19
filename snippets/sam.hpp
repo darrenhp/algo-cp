@@ -73,7 +73,8 @@ public:
     if constexpr (SIGMA == 0) {
       for (auto [c, u] : nxt_[v]) if (!visit(c, u)) break;
     } else {
-      for (int c = 0; c < SIGMA; ++c) if (nxt_[v][c] != -1 && !visit(c, nxt_[v][c])) break;
+      for (int c = 0; c < SIGMA; ++c)
+        if (nxt_[v][c] != -1 && !visit(c, nxt_[v][c])) break;
     }
   }
   template <class Visit> void for_each_edge(int v, Visit visit) const {
@@ -306,7 +307,10 @@ public:
   // 仅当父编号先于子编号时使用。森林中所有根的父亲均为 -1。
   static link_tree from_parent(std::vector<int> p) {
     std::vector<int> ord(p.size());
-    for (int v = 0; v < (int)p.size(); ++v) { assert(-1 <= p[v] && p[v] < v); ord[v] = v; }
+    for (int v = 0; v < (int)p.size(); ++v) {
+      assert(-1 <= p[v] && p[v] < v);
+      ord[v] = v;
+    }
     return {std::move(p), std::move(ord)};
   }
   template <class SAM> explicit link_tree(const SAM &sam) : link_tree(sam.links(), sam.order()) {}
@@ -463,7 +467,8 @@ public:
   }
   int kth_ancestor(int v, int k) const { // 不存在返回 -1
     if (k >> LOG) return -1;
-    for (int j = 0; j < LOG && v >= 0; j++) if (k >> j & 1) v = up[j][v];
+    for (int j = 0; j < LOG && v >= 0; j++)
+      if (k >> j & 1) v = up[j][v];
     return v;
   }
   // 同 link_tree::top_most
@@ -679,7 +684,10 @@ private:
     while (k > weight[v]) {
       k -= weight[v];
       sam.visit_edges(v, [&](int c, int u) {
-        if (k > ways[u]) { k -= ways[u]; return true; }
+        if (k > ways[u]) {
+          k -= ways[u];
+          return true;
+        }
         emit(c); v = u;
         return false;
       });

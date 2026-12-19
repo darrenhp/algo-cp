@@ -41,10 +41,11 @@ template <int Sigma = 26, int Base = 'a'> struct KmpDfa {
       std::fill(g.begin(), g.end(), zero);
       bool any = (unsigned char)text[i] == wildcard;
       int l = any ? 0 : code(text[i]), r = any ? Sigma : l + 1;
-      for (int v = 0; v < size(); ++v) for (int c = l; c < r; ++c) {
-        int u = go[v][c];
-        relax(i, v, c, u, f[v], g[u]);
-      }
+      for (int v = 0; v < size(); ++v)
+        for (int c = l; c < r; ++c) {
+          int u = go[v][c];
+          relax(i, v, c, u, f[v], g[u]);
+        }
       f.swap(g);
     }
     return f;

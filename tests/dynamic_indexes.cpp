@@ -13,13 +13,14 @@ using namespace std;
 void check(const cp::DequeEertree<3> &d, const string &s) {
   int n = s.size(), cnt = 0, pre = 0, suf = 0, a = 0, b = 0;
   set<string> seen;
-  for (int i = 0; i < n; ++i) for (int j = i+1; j <= n; ++j) {
-    if (!equal(s.begin()+i, s.begin()+j, s.rbegin()+n-j)) continue;
-    ++cnt;
-    seen.insert(s.substr(i,j-i));
-    if (!i) ++a, pre = j;
-    if (j == n) ++b, suf = max(suf,j-i);
-  }
+  for (int i = 0; i < n; ++i)
+    for (int j = i+1; j <= n; ++j) {
+      if (!equal(s.begin()+i, s.begin()+j, s.rbegin()+n-j)) continue;
+      ++cnt;
+      seen.insert(s.substr(i,j-i));
+      if (!i) ++a, pre = j;
+      if (j == n) ++b, suf = max(suf,j-i);
+    }
   assert(d.size() == n && d.distinct() == (int)seen.size() && d.occurrences() == cnt);
   assert(d.longest_prefix() == pre && d.longest_suffix() == suf);
   assert(d.prefix_count() == a && d.suffix_count() == b);
@@ -38,7 +39,9 @@ template <class Core> void check_sam(mt19937 &rng) {
     auto &a = d.index();
     assert(a.links() == ref.links() && a.lens() == ref.lens() && d.distinct() == ref.distinct());
     assert(a.len(d.last()) == (int)s.size());
-    for (int i = 0; i < a.size(); ++i) for (char c : {'a','b','c'}) assert(a.go(i,c) == ref.go(i,c));
+    for (int i = 0; i < a.size(); ++i)
+      for (char c : {'a','b','c'})
+        assert(a.go(i,c) == ref.go(i,c));
   }
 }
 
@@ -47,20 +50,21 @@ void check_periods(const string &s) {
   auto a = cp::SA::sais(s);
   a.build_linear_rmq();
   cp::WaveletMatrix w(a.sa);
-  for (int l = 0; l <= n; ++l) for (int r = l; r <= n; ++r) {
-    int p = l == r ? 0 : 1;
-    while (p < r-l && s.compare(l,r-l-p,s,l+p,r-l-p)) ++p;
-    assert(w.min_period(a,l,r) == p);
-    for (int m = (r-l)/2+1; m <= r-l; ++m) {
-      int i = (l+r)%(n-m+1), count = 0;
-      auto g = w.ipm(a,i,i+m,l,r);
-      for (int j = l; j+m <= r; ++j) if (!s.compare(i,m,s,j,m)) {
-        assert(j == g.first + count*g.step);
-        ++count;
+  for (int l = 0; l <= n; ++l)
+    for (int r = l; r <= n; ++r) {
+      int p = l == r ? 0 : 1;
+      while (p < r-l && s.compare(l,r-l-p,s,l+p,r-l-p)) ++p;
+      assert(w.min_period(a,l,r) == p);
+      for (int m = (r-l)/2+1; m <= r-l; ++m) {
+        int i = (l+r)%(n-m+1), count = 0;
+        auto g = w.ipm(a,i,i+m,l,r);
+        for (int j = l; j+m <= r; ++j) if (!s.compare(i,m,s,j,m)) {
+          assert(j == g.first + count*g.step);
+          ++count;
+        }
+        assert(count == g.count);
       }
-      assert(count == g.count);
     }
-  }
 }
 
 int main() {

@@ -83,7 +83,9 @@ int main() {
       int l = rnd(n), r = rnd(n);
       if (l > r) swap(l, r);
       set<string> all;
-      for (int i = l; i < r; ++i) for (int j = i + 1; j <= r; ++j) all.insert(s.substr(i, j - i));
+      for (int i = l; i < r; ++i)
+        for (int j = i + 1; j <= r; ++j)
+          all.insert(s.substr(i, j - i));
       auto x = word(rnd(10));
       auto pos = all.upper_bound(x);
       assert(idx.next(l, r, x) == (pos == all.end() ? "" : *pos));

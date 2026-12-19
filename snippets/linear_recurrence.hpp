@@ -13,7 +13,8 @@ template <int Mod = 998244353> struct LinearRecurrence {
   static int inv(int x) {
     assert(x);
     int y = 1;
-    for (int k = Mod-2; k; k >>= 1, x = 1LL*x*x % Mod) if (k&1) y = 1LL*x*y % Mod;
+    for (int k = Mod-2; k; k >>= 1, x = 1LL*x*x % Mod)
+      if (k&1) y = 1LL*x*y % Mod;
     return y;
   }
   // 返回 c，使 a[i] = c[0]*a[i-1] + ... + c[d-1]*a[i-d]。
@@ -23,7 +24,10 @@ template <int Mod = 998244353> struct LinearRecurrence {
     for (int i = 0; i < (int)a.size(); ++i) {
       int e = a[i];
       for (int j = 1; j <= d; ++j) e = (e + 1LL*q[j]*a[i-j]) % Mod;
-      if (!e) { ++shift; continue; }
+      if (!e) {
+        ++shift;
+        continue;
+      }
       int k = 1LL*e*scale % Mod;
       Poly old = q;
       q.resize(std::max(q.size(), b.size()+shift));
@@ -60,7 +64,8 @@ template <int Mod = 998244353> struct LinearRecurrence {
     };
     for (; n && !p.empty(); n >>= 1) {
       Poly t = q;
-      for (int i = 1; i < (int)t.size(); i += 2) if (t[i]) t[i] = Mod-t[i];
+      for (int i = 1; i < (int)t.size(); i += 2)
+        if (t[i]) t[i] = Mod-t[i];
       p = parity(mul(p, t), n&1);
       q = parity(mul(q, t), 0);
     }
@@ -119,7 +124,8 @@ template <int Mod = 998244353> struct LinearRecurrence {
     auto c = autocorrelation(z);
     Poly q = c;
     q.push_back(1);
-    for (int i = 0; i < (int)c.size(); ++i) if (c[i]) q[i+1] = norm(1LL*q[i+1]-sigma);
+    for (int i = 0; i < (int)c.size(); ++i)
+      if (c[i]) q[i+1] = norm(1LL*q[i+1]-sigma);
     return {std::move(c), std::move(q)};
   }
 };

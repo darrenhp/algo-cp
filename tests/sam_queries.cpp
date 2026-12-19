@@ -25,13 +25,14 @@ void check_chain(const string &s) {
   }
   int best = 0;
   vector<pair<string, int>> dp;
-  for (int d = 1; d <= (int)s.size(); ++d) for (int j = 0; j + d <= (int)s.size(); ++j) {
-    string x = s.substr(j, d);
-    int f = 1;
-    for (auto &[y, cost] : dp) if (cost >= f && occurrences(x, y) >= 2) f = cost + 1;
-    dp.emplace_back(x, f);
-    best = max(best, f);
-  }
+  for (int d = 1; d <= (int)s.size(); ++d)
+    for (int j = 0; j + d <= (int)s.size(); ++j) {
+      string x = s.substr(j, d);
+      int f = 1;
+      for (auto &[y, cost] : dp) if (cost >= f && occurrences(x, y) >= 2) f = cost + 1;
+      dp.emplace_back(x, f);
+      best = max(best, f);
+    }
   assert((int)path.size() == best);
 }
 
@@ -45,11 +46,12 @@ int main() {
   assert(seg.all_prod(x) == 4 && seg.get(x, 1) == 3);
   int z = seg.merge_destructive(x, y);
   assert(seg.all_prod(z) == 5 && seg.get(z, 2) == 4);
-  for (int n = 0; n <= 11; ++n) for (int mask = 0; mask < (1 << n); ++mask) {
-    string s(n, 'a');
-    for (int i = 0; i < n; ++i) s[i] += (mask >> i) & 1;
-    check_chain(s);
-  }
+  for (int n = 0; n <= 11; ++n)
+    for (int mask = 0; mask < (1 << n); ++mask) {
+      string s(n, 'a');
+      for (int i = 0; i < n; ++i) s[i] += (mask >> i) & 1;
+      check_chain(s);
+    }
   mt19937 rng(666700);
   auto word = [&](int n) {
     string s(n, 'a');

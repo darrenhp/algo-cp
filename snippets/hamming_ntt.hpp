@@ -10,7 +10,8 @@ namespace hamming_detail {
 constexpr int mod = 998244353;
 inline int power(int x, int e) {
   int r = 1;
-  for (; e; e >>= 1, x = 1LL * x * x % mod) if (e & 1) r = 1LL * r * x % mod;
+  for (; e; e >>= 1, x = 1LL * x * x % mod)
+    if (e & 1) r = 1LL * r * x % mod;
   return r;
 }
 inline void transform(std::vector<int> &a, bool inverse) {

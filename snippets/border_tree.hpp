@@ -27,7 +27,8 @@ struct BorderTree {
       while (v > limit) v = parent[v];
       return v;
     }
-    for (int j = (int)up.size() - 1; j >= 0; --j) if (up[j][v] > limit) v = up[j][v];
+    for (int j = (int)up.size() - 1; j >= 0; --j)
+      if (up[j][v] > limit) v = up[j][v];
     return parent[v];
   }
   // 复用已经算出的零下标 pi，适用于任意字符类型。

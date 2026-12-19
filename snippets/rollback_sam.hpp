@@ -36,11 +36,17 @@ public:
     while ((int)log.size() > mark) {
       auto [v, c, old] = log.back();
       log.pop_back();
-      if (c < 0) a.link_[v] = old;
-      else {
-        if constexpr (!Core::sigma) if (old < 0) { a.nxt_[v].erase(c); continue; }
-        a.nxt_[v][c] = old;
+      if (c < 0) {
+        a.link_[v] = old;
+        continue;
       }
+      if constexpr (!Core::sigma) {
+        if (old < 0) {
+          a.nxt_[v].erase(c);
+          continue;
+        }
+      }
+      a.nxt_[v][c] = old;
     }
     a.nxt_.resize(n);
     a.len_.resize(n);

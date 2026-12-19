@@ -7,7 +7,10 @@ int main() {
   std::cin.tie(nullptr);
   std::string s, t; std::cin >> s >> t;
   auto ans = cp::PairedPalindrome<cp::Eertree<>>::reversals(s, t);
-  if (!ans) { std::cout << -1 << '\n'; return 0; }
+  if (!ans) {
+    std::cout << -1 << '\n';
+    return 0;
+  }
   std::cout << ans->size() << '\n';
   for (auto [l, r] : *ans) std::cout << l + 1 << ' ' << r << '\n';
 }

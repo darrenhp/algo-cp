@@ -77,10 +77,11 @@ public:
   // f[0..n] 由调用者初始化。每种字符只走最早可用位置，跳过死状态。
   template <class T, class Merge> void dag_dp(std::vector<T> &f, Merge merge) const {
     assert((int)f.size() == _n + 1);
-    for (int v = _n; v >= 0; --v) for (int c = 0; c < Sigma; ++c) {
-      int u = _nxt[v][c];
-      if (u <= _n) merge(v, c, u, f[v], f[u]);
-    }
+    for (int v = _n; v >= 0; --v)
+      for (int c = 0; c < Sigma; ++c) {
+        int u = _nxt[v][c];
+        if (u <= _n) merge(v, c, u, f[v], f[u]);
+      }
   }
   int distinct_count(int mod = 1000000007, bool include_empty = false) const {
     assert(mod > 0);
