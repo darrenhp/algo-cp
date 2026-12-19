@@ -1,4 +1,5 @@
-#pragma once
+#ifndef CP_DP_PARTITION_HPP
+#define CP_DP_PARTITION_HPP
 #include <cassert>
 #include <vector>
 
@@ -20,3 +21,4 @@ std::vector<T> partition_min(const std::vector<T> &cost) {
     return dp;
 }
 } // namespace cp
+#endif

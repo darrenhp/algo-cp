@@ -549,3 +549,48 @@ aside[hidden] {
 #gap {
   font-variant-numeric: tabular-nums;
 }
+.builder {
+  padding: 18px 22px;
+  margin-bottom: 16px;
+}
+.builder summary {
+  cursor: pointer;
+  font-weight: 650;
+  color: var(--teal);
+}
+.builder input {
+  accent-color: var(--teal);
+}
+.builder pre {
+  max-height: 430px;
+}
+.picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px;
+}
+.picks label {
+  font: 14px monospace;
+  cursor: pointer;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.picks label:has(:checked) {
+  color: var(--teal);
+  font-weight: bold;
+}
+#apis code {
+  display: block;
+  font-size: 13px;
+  color: var(--teal);
+  overflow-wrap: anywhere;
+  margin-top: 12px;
+}
+#apis .card[hidden] {
+  display: none;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}

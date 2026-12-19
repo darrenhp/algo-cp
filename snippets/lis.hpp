@@ -1,4 +1,5 @@
-#pragma once
+#ifndef CP_DP_LIS_HPP
+#define CP_DP_LIS_HPP
 #include <algorithm>
 #include <vector>
 
@@ -22,3 +23,4 @@ std::vector<int> lis_indices(const std::vector<T> &a, bool strict = true) {
     return ans;
 }
 } // namespace cp
+#endif

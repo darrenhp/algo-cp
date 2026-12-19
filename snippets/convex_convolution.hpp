@@ -1,4 +1,5 @@
-#pragma once
+#ifndef CP_DP_CONVEX_CONVOLUTION_HPP
+#define CP_DP_CONVEX_CONVOLUTION_HPP
 #include <vector>
 
 namespace cp {
@@ -16,3 +17,4 @@ std::vector<T> convex_minplus(const std::vector<T> &a, const std::vector<T> &b) 
     return c;
 }
 } // namespace cp
+#endif

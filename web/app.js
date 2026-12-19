@@ -360,12 +360,14 @@ async function detail(e) {
   const file = "snippets/" + e.src + ".hpp";
   a.insertAdjacentHTML(
     "beforeend",
-    '<h3>调用示例</h3><pre id="example"></pre><div class="flex"><b>' +
+    '<h3>接口</h3><pre id="sig"></pre><p id="contract"></p><h3>调用示例</h3><pre id="example"></pre><div class="flex"><b>' +
       e.src +
       '.hpp</b><button class="primary" disabled id="copy">复制模板</button><a download href="' +
       file +
       '">下载 .hpp ↓</a></div><pre id="src">加载中…</pre>',
   );
+  $("#sig").textContent = api[e.src][0];
+  $("#contract").textContent = api[e.src][1];
   $("#example").textContent = usage[e.src];
   const pre = $("#src"),
     btn = $("#copy");
@@ -374,15 +376,7 @@ async function detail(e) {
     if (!response.ok) throw Error();
     pre.textContent = await response.text();
     btn.disabled = false;
-    btn.onclick = async () => {
-      try {
-        await navigator.clipboard.writeText(pre.textContent);
-        btn.textContent = "已复制";
-      } catch {
-        getSelection().selectAllChildren(pre);
-        btn.textContent = "已选中，请手动复制";
-      }
-    };
+    btn.onclick = () => copySource(btn, pre);
   } catch {
     pre.textContent = "未能读取，请点击下载链接。";
   }
@@ -399,7 +393,7 @@ function code() {
       "https://github.com/darrenhp/cp_dp/tree/main/snippets",
       "snippets 目录",
     ) +
-    '</div><div class="grid">' +
+    '</div><div id="builder"></div><div class="tools"><input id="api-search" type="search" placeholder="查找 API、文件名或算法…" aria-label="查找模板"></div><div class="grid" id="apis">' +
     templates
       .map(
         (e) =>
@@ -411,7 +405,7 @@ function code() {
           e.name +
           "</h3><p>" +
           e.src +
-          ".hpp</p></button>",
+          ".hpp</p><code></code></button>",
       )
       .join("") +
     '</div><div class="panel"><b>搭配使用</b><p>添加编译选项 -std=c++17 -Isnippets，按需包含头文件。也可将 snippets 目录设为 Compro Snippet from File 的片段目录。已有专题的实现保留在各自仓库。</p><div class="flex">' +
@@ -419,6 +413,26 @@ function code() {
       .map((r) => link("https://github.com/darrenhp/cp_" + r, "cp_" + r))
       .join("") +
     "</div></div>";
+  mountBuilder($("#builder"), templates);
+  const cards = [...document.querySelectorAll("#apis .card")];
+  cards.forEach(
+    (card, i) =>
+      (card.querySelector("code").textContent = api[templates[i].src][0]),
+  );
+  $("#api-search").oninput = (ev) => {
+    const q = ev.target.value.toLowerCase().trim();
+    cards.forEach(
+      (card, i) =>
+        (card.hidden = ![
+          card.textContent,
+          ...api[templates[i].src],
+          usage[templates[i].src],
+        ]
+          .join(" ")
+          .toLowerCase()
+          .includes(q)),
+    );
+  };
 }
 function road() {
   main.innerHTML =

@@ -54,3 +54,29 @@ console.log("int main(){");
 for (const example of Object.values(usage))
   console.log("{\n" + example + "\n}");
 console.log("}");
+
+// Exercise the exact browser bundler. Run the public examples with both modes.
+const { combineHeaders, api, presets } = require("../web/bundle.js");
+assert.deepEqual(Object.keys(api).sort(), [...headers].sort());
+const load = (name) => fs.readFileSync("snippets/" + name + ".hpp", "utf8");
+for (const [, names] of presets) for (const n of names) assert(headers.has(n));
+const pairs = [...presets, ["all", [...headers]]];
+if (process.argv[2])
+  for (const [i, [label, names]] of pairs.entries()) {
+    for (const compact of [false, true]) {
+      const sources = names.map(load);
+      const pack = combineHeaders(
+        [...sources, ...sources.slice().reverse()],
+        compact,
+      );
+      assert.equal(pack.names.length, new Set(pack.names).size);
+      assert(pack.names.every((n) => headers.has(n)));
+      let src = pack.code + "\nint main(){\n";
+      for (const name of pack.names) src += "{\n" + usage[name] + "\n}\n";
+      src += "}\n";
+      fs.writeFileSync(
+        process.argv[2] + "/bundle" + i + "-" + Number(compact) + ".cpp",
+        src,
+      );
+    }
+  }

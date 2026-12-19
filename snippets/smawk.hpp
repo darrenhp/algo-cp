@@ -1,12 +1,14 @@
-#pragma once
+#ifndef CP_DP_SMAWK_HPP
+#define CP_DP_SMAWK_HPP
 #include <cassert>
 #include <numeric>
 #include <vector>
 
 namespace cp {
 // Every submatrix must have nondecreasing leftmost row minima.
-template <class Cost>
-std::vector<int> smawk(int n, int m, Cost cost) {
+// better(i,x,y) compares column x against y, always with x > y.
+template <class Better>
+std::vector<int> smawk_argmin(int n, int m, Better &&better) {
     assert(m > 0 || !n);
     using V = std::vector<int>;
     V ans(n), rows(n), cols(m);
@@ -18,7 +20,7 @@ std::vector<int> smawk(int n, int m, Cost cost) {
         for (int j : c) {
             while (!s.empty()) {
                 int i = r[s.size() - 1];
-                if (!(cost(i, j) < cost(i, s.back()))) break;
+                if (!better(i, j, s.back())) break;
                 s.pop_back();
             }
             if (s.size() < r.size()) s.push_back(j);
@@ -31,7 +33,7 @@ std::vector<int> smawk(int n, int m, Cost cost) {
             int stop = k + 1 < int(r.size()) ? ans[r[k + 1]] : s.back();
             while (s[p] != stop) {
                 ++p;
-                if (cost(i, s[p]) < cost(i, j)) j = s[p];
+                if (better(i, s[p], j)) j = s[p];
             }
             ans[i] = j;
         }
@@ -39,4 +41,10 @@ std::vector<int> smawk(int n, int m, Cost cost) {
     solve(solve, rows, cols);
     return ans;
 }
+
+template <class Cost>
+std::vector<int> smawk(int n, int m, Cost &&cost) {
+    return smawk_argmin(n, m, [&](int i, int x, int y) { return cost(i, x) < cost(i, y); });
+}
 } // namespace cp
+#endif

@@ -1,4 +1,5 @@
-#pragma once
+#ifndef CP_DP_WEIGHTED_INTERVALS_HPP
+#define CP_DP_WEIGHTED_INTERVALS_HPP
 #include <algorithm>
 #include <cassert>
 #include <numeric>
@@ -35,3 +36,4 @@ std::pair<T, std::vector<int>> weighted_intervals(const std::vector<Job<X,T>> &j
     return {dp.back(), chosen};
 }
 } // namespace cp
+#endif

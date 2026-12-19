@@ -1,4 +1,5 @@
-#pragma once
+#ifndef CP_DP_ISOTONIC_L1_HPP
+#define CP_DP_ISOTONIC_L1_HPP
 #include <algorithm>
 #include <queue>
 #include <vector>
@@ -19,3 +20,4 @@ std::vector<T> isotonic_l1(const std::vector<T> &a) {
     return x;
 }
 } // namespace cp
+#endif

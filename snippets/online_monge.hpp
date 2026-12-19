@@ -1,4 +1,5 @@
-#pragma once
+#ifndef CP_DP_ONLINE_MONGE_HPP
+#define CP_DP_ONLINE_MONGE_HPP
 #include <algorithm>
 #include <deque>
 #include <utility>
@@ -35,3 +36,4 @@ std::vector<T> monge_dp(int n, Cost cost) {
     return dp;
 }
 } // namespace cp
+#endif

@@ -4,11 +4,13 @@ cd "$(dirname "$0")/.."
 out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
 compiler=${CXX:-c++}
-node tests/catalog.js > "$out/examples.cpp"
-for file in snippets/*.hpp; do
+python3 tools/build.py --check
+node tests/catalog.js "$out" > "$out/examples.cpp"
+node tools/combine.js monge_check monge_k_edges monge_partition > "$out/monge.hpp"
+for file in snippets/*.hpp "$out/monge.hpp"; do
     "$compiler" -std=c++17 -x c++-header -fsyntax-only "$file"
 done
-for file in tests/*.cpp "$out/examples.cpp"; do
+for file in tests/*.cpp "$out"/*.cpp; do
     "$compiler" -std=c++17 -O2 -Isnippets "$file" -o "$out/check"
     "$out/check"
 done

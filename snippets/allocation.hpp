@@ -1,4 +1,5 @@
-#pragma once
+#ifndef CP_DP_ALLOCATION_HPP
+#define CP_DP_ALLOCATION_HPP
 #include <cassert>
 #include <functional>
 #include <queue>
@@ -26,3 +27,4 @@ std::pair<T, std::vector<int>> allocate_convex(const std::vector<int> &cap, int 
     return {sum, x};
 }
 } // namespace cp
+#endif

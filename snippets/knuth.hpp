@@ -1,4 +1,5 @@
-#pragma once
+#ifndef CP_DP_KNUTH_HPP
+#define CP_DP_KNUTH_HPP
 #include <algorithm>
 #include <vector>
 
@@ -21,3 +22,4 @@ template <class T> struct Knuth {
     }
 };
 } // namespace cp
+#endif

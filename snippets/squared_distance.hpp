@@ -1,4 +1,5 @@
-#pragma once
+#ifndef CP_DP_SQUARED_DISTANCE_HPP
+#define CP_DP_SQUARED_DISTANCE_HPP
 #include <vector>
 
 namespace cp {
@@ -29,3 +30,4 @@ inline std::vector<long long> squared_distance(const std::vector<long long> &f) 
     return g;
 }
 } // namespace cp
+#endif

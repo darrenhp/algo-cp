@@ -1,4 +1,5 @@
-#pragma once
+#ifndef CP_DP_ISOTONIC_HPP
+#define CP_DP_ISOTONIC_HPP
 #include <cassert>
 #include <vector>
 
@@ -30,3 +31,4 @@ inline std::vector<long double> isotonic_l2(const std::vector<long double> &a,
     return x;
 }
 } // namespace cp
+#endif
