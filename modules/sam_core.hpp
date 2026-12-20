@@ -3,8 +3,10 @@
 #include <algorithm>
 #include <array>
 #include <cassert>
+#include <concepts>
 #include <cstddef>
 #include <map>
+#include <ranges>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -98,19 +100,28 @@ private:
     return cur;
   }
 public:
-  // 插入一个字符串，返回每个前缀所在的节点 (长度 = |s|)
-  std::vector<int> insert(const std::string &s) {
-    std::vector<int> ids; ids.reserve(s.size());
+  // char 走字母表映射，int 表示已编码的转移编号。视图只遍历一次。
+  template <std::ranges::input_range R>
+    requires (std::same_as<std::ranges::range_value_t<R>, char> ||
+              std::same_as<std::ranges::range_value_t<R>, int>)
+  std::vector<int> insert_range(R &&s) {
+    std::vector<int> ids;
+    if constexpr (std::ranges::sized_range<R>) ids.reserve(std::ranges::size(s));
     int p = 0;
-    for (char ch : s) ids.push_back(p = extend(p, code(ch)));
+    for (std::ranges::range_value_t<R> x : s) {
+      if constexpr (std::same_as<decltype(x), char>) p = extend(p, code(x));
+      else p = extend(p, x);
+      ids.push_back(p);
+    }
     return ids;
   }
-  std::vector<int> insert(const std::vector<int> &s) { // 直接给字符编号
-    std::vector<int> ids; ids.reserve(s.size());
-    int p = 0;
-    for (int c : s) ids.push_back(p = extend(p, c));
-    return ids;
+  template <std::size_t N> std::vector<int> insert(const char (&s)[N]) {
+    return insert_range(std::string_view(s, N - (s[N-1] == 0)));
   }
+  std::vector<int> insert(std::string_view s) { return insert_range(s); }
+  std::vector<int> insert(const std::vector<int> &s) { return insert_range(s); }
+  template <class V> requires std::ranges::view<std::remove_cvref_t<V>>
+  std::vector<int> insert(V &&s) { return insert_range(s); }
 
   // ---- 通用工具 -----------------------------------------------------------
   // 所有节点按 len 升序 (根在最前)，O(n) 计数排序。

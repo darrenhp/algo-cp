@@ -27,7 +27,7 @@ struct LyndonTree {
       }
       roots.push_back(longest[i] = v);
     }
-    std::reverse(roots.begin(), roots.end());
+    std::ranges::reverse(roots);
   }
   int size() const { return t.size(); }
   int length(int i) const {

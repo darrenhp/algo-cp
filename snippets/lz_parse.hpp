@@ -37,7 +37,7 @@ struct LZParse {
       ans.push_back(last[i]);
       i -= last[i].length;
     }
-    std::reverse(ans.begin(), ans.end());
+    std::ranges::reverse(ans);
     return ans;
   }
   // 小串基线：枚举窗口内所有引用，允许来源与目标重叠。

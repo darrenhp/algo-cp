@@ -1,6 +1,7 @@
 #pragma once
 #include <array>
 #include <cstdint>
+#include <ranges>
 #include <string_view>
 #include <vector>
 
@@ -28,11 +29,12 @@ struct BitsetLCS {
     if (id[c] < 0) return;
     const auto &m = masks[id[c]];
     Word carry = 1, borrow = 0;
-    for (int i = 0; i < (int)row.size(); ++i) {
-      Word x = row[i] | m[i], y = (row[i] << 1) | carry, z = x - y - borrow;
-      carry = row[i] >> 63;
+    for (auto [word, mask] : std::views::zip(row, m)) {
+      Word x = word | mask, y = (word << 1) | carry;
+      Word z = x - y - borrow;
+      carry = word >> 63;
       borrow = x < y || (borrow && x == y);
-      row[i] = x & ~z;
+      word = x & ~z;
     }
   }
   int length() const {

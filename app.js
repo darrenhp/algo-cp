@@ -205,7 +205,7 @@ function render() {
   $("#info").innerHTML = practice
     ? '按题目实际评分分档，勾选记录保存在当前浏览器。<button class="route-link" data-road>2100 → 3000 训练路线 ↗</button>　<button class="route-link" data-solutions>查看完整题解</button>'
     : code
-      ? 'C++17 · <a href="https://github.com/darrenhp/cp_string/tree/main/snippets">snippets/ ↗</a>　<button class="route-link" data-builder="sam_core">组合模板</button>　<button class="route-link" data-config>配置 Compro Snippet</button>'
+      ? 'C++23 · <a href="https://github.com/darrenhp/cp_string/tree/main/snippets">snippets/ ↗</a>　<button class="route-link" data-builder="sam_core">组合模板</button>　<button class="route-link" data-config>配置 Compro Snippet</button>'
       : page === "dp"
         ? '<details class="guide" open><summary>先确定依赖方向，再选转移顺序</summary><p>沿树边聚合子树信息，用子节点在前的顺序。继承祖先信息时反过来。SAM 字符边严格增加长度，可以逆拓扑计算；AC 和 KMP 的补全转移会成环，需要再加已读长度这一维。</p><p>计数从空方案 1 开始，不可达为 0。求最大值时不可达设为 −∞，最小值则用 +∞。先判断可达再加代价。下方难度沿用所属专题的学习分档。</p></details>'
         : "";
@@ -247,7 +247,7 @@ $("#rating").onchange = (e) => {
 const cache = {};
 function source(file) {
   if (!cache[file])
-    cache[file] = fetch(partPath(file) + "?v=16")
+    cache[file] = fetch(partPath(file) + "?v=17")
       .then((r) => {
         if (!r.ok) throw Error();
         return r.text();
@@ -268,7 +268,7 @@ const runnable = (t) => program(t, source);
 // 展示层只给受控的 C++ 词法片段着色；复制始终使用未修改的源码。
 function highlightCpp(code) {
   const tokens =
-    /(\/\/[^\n]*)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|\b(auto|bool|char|class|const|constexpr|else|explicit|for|if|int|long|namespace|private|public|return|static|struct|template|typename|using|void|while)\b|\b\d+\b/g;
+    /(\/\/[^\n]*)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|\b(auto|bool|char|class|const|constexpr|else|explicit|for|if|int|long|namespace|private|public|requires|return|static|struct|template|typename|using|void|while)\b|\b\d+\b/g;
   let html = "",
     start = 0;
   for (const m of code.matchAll(tokens)) {
@@ -350,7 +350,7 @@ function detail(t, mode) {
   }[file];
   const key = t.problems.find(k => solutionTopics[k] === id);
   const solution = key ? `<section id="solution"><h3>CF ${key} · ${esc(problems[key][0])}</h3>
-    <p>完整程序包含模板和输入输出，可直接用 GNU C++17 编译。已做本地测试，未提交在线评测。</p>
+    <p>完整程序包含模板和输入输出，可直接用 GNU C++23 编译。已做本地测试，未提交在线评测。</p>
     <div class="options"><button class="primary" data-solution="cf${key.toLowerCase()}">复制 CF ${key} 完整程序</button>
     <a class="pill" href="https://github.com/darrenhp/cp_string/blob/main/verify/cf${key.toLowerCase()}.cpp" target="_blank" rel="noopener">查看输入输出代码 ↗</a></div></section>` : "";
   const siblings = groups.find(([, keys]) => keys.includes(id));
@@ -359,7 +359,7 @@ function detail(t, mode) {
   const tools = `<button class="primary" data-run="${id}">${icon("copy", 16)} 复制可运行示例</button><button class="pill" data-builder="topic">组合模板</button><button class="pill" data-copy="${file}">复制头文件</button><a class="pill" id="download" href="snippets/${file}.hpp" download>下载</a>`;
   const side = `<section class="codePanel"><div class="codeNav"><button data-tab="demo">DP 示例</button><button data-tab="usage">基础用法</button><button data-tab="source" data-file="${file}">${file}.hpp</button>${extra ? `<button data-tab="dep" data-file="${extra}">${extra}.hpp</button>` : ""}</div>
  <pre id="demo">${highlightCpp(demo)}</pre><pre id="usage">${highlightCpp(examples[file])}</pre><pre id="source">加载中…</pre>${extra ? '<pre id="dep">加载中…</pre>' : ""}<div class="options">${tools}</div>
- <small>${extra ? `DP 示例依赖 ${file}.hpp 和 ${extra}.hpp，可分别切换查看。 ` : ""}可运行示例含全部依赖，使用 GNU C++17。断言通过时无输出。</small></section>`;
+ <small>${extra ? `DP 示例依赖 ${file}.hpp 和 ${extra}.hpp，可分别切换查看。 ` : ""}可运行示例含全部依赖，使用 GNU C++23。断言通过时无输出。</small></section>`;
   $("#reader").className = file ? "" : "theory";
   $("#reader").innerHTML =
     `<div class="toc"><a class="back" href="#${page}">← 返回${titles[page]}</a><div class="sectionLabel">${siblings[0]}</div>${siblings[1].map((k) => `<a class="${id === k ? "active" : ""}" href="#${page}/${k}">${topics[k].title}</a>`).join("")}</div>
@@ -419,7 +419,7 @@ function route() {
   $("h1").textContent = titles[page];
   document.title = (current?.title || titles[page]) + " · CP String";
   $("#tagline").textContent = {
-    map: "面向算法竞赛的字符串讲解、DP 推导与 C++17 模板",
+    map: "面向算法竞赛的字符串讲解、DP 推导与 C++23 模板",
     dp: "从状态设计到转移实现，按结构学习动态规划。",
     code: "独立头文件、调用示例与可直接复制的竞赛代码。",
     practice: "从 2100 走向 3000，按实际题分选择下一场练习。",
@@ -525,7 +525,7 @@ document.addEventListener("click", async (e) => {
     try {
       if (d.bundleCopy) code = $("#bundlePreview").textContent;
       else if (d.solution) {
-        const response = await fetch("verify/" + d.solution + ".cpp?v=16");
+        const response = await fetch("verify/" + d.solution + ".cpp?v=17");
         if (!response.ok) throw Error("读取评测程序失败");
         code = await standaloneSolution(await response.text(), source);
       } else if (d.run) code = await program(topics[d.run], source, d.usage === "1");
@@ -587,7 +587,7 @@ document.addEventListener("click", async (e) => {
       `<h2>Compro Snippet from File</h2><p>克隆仓库，将下方目录改成本机 snippets 的绝对路径，写入工作区 settings.json 后重载窗口。用命令面板的 Insert snippet 选择文件。</p><pre>{
   "compro-snippet-from-file.snippetDirectory": "/path/to/cp_string/snippets",
   "compro-snippet-from-file.snippetExtensions": ["hpp"]
-}</pre><p>默认使用 C++17、0 下标和左闭右开区间。稠密字母表默认为小写英文字母。示例若标注两个头文件，请同时插入。也可以点击「组合模板」自动展开依赖。</p><p>按需生成适合直接插入的独立文件目录，可在仓库根目录运行以下命令，再把上面的路径指向新目录。</p><pre>node tools/bundle.js --dir ./bundles --compact</pre>`,
+}</pre><p>用 g++ -std=c++23 编译。部分模板需要标准库支持 views::zip、views::chunk_by 和 ranges::to。默认使用 0 下标和左闭右开区间。稠密字母表默认为小写英文字母。示例若标注两个头文件，请同时插入。也可以点击「组合模板」自动展开依赖。</p><p>按需生成适合直接插入的独立文件目录，可在仓库根目录运行以下命令，再把上面的路径指向新目录。</p><pre>node tools/bundle.js --dir ./bundles --compact</pre>`,
     );
 });
 route();

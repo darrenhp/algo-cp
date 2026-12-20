@@ -47,6 +47,7 @@ const coreGuide = {
     ["整数序列怎样接入划分 DP？", "用 Eertree<K, 0, int> 处理 [0,K) 编号，push、min_parts、count_parts 和 partition_dp 共用这个字母表。每个节点分配 K 个转移槽，适合小字母表。"],
   ],
   sam: [
+    ["能直接插入视图吗？", "可以。sam.insert(s | std::views::reverse) 按反序读取，无需构造反串。char 使用字母表偏移，int 视作已编码的转移编号。insert_range 接受单遍输入，返回前缀状态数组。原生字符数组用 insert 自动排除末尾终止符。"],
     ["只需要 SAM 核心？", "cp::SAM<> sam(s) 直接建表，build(s) 清空后重建。需要保留前缀编号时用空构造再 insert(s)。fold_up、fold_down 直接沿后缀链接传播，for_each_desc 按长度降序访问，for_each_edge 枚举实际转移。"],
     ["如何组合树和自动机？", "cp::LinkTree tree(sam) 提供 jump、subtree、lca 和重链路径分解，也能用 from_ac、from_pam、from_border 构造。cp::product_dp 左侧接受 SAM 或子序列自动机，右侧可用同字母表的 AC、KMP DFA、SAM 或子序列自动机。空间是两边状态数的乘积。"],
     ["多串最长公共子串", "cp::longest_common_substring(words) 在最短串上建 SAM，返回任一最长公共子串。固定字母表时总时间与输入总长成正比。空集合或含空串时返回空串。"],
@@ -72,6 +73,7 @@ const coreGuide = {
     ["layers(text, f, zero, relax, wildcard)", "每层以 zero 清空下一行，再调用 relax(i,v,c,u,from,to)。回调要处理不可达状态。禁串计数跳过 u=m，最大命中数则累加 [u=m]。默认 ? 为通配符，传 −1 关闭。滚动数组占 O(m)，每个通配位置需要 O(mσ) 时间。"],
   ],
   subsequence_automaton: [
+    ["如何跳过查询中的分隔符？", "把查询串经 std::views::filter 过滤后直接交给 is_subsequence。查询只遍历一次，遇到死状态会提前退出。"],
     ["与另一台自动机同步转移", "cp::Subseq<> 是子序列自动机短名。size() 保留原序列长度，states() 包含初始状态。用 cp::product_dp 连接两台相同字母表的子序列自动机时，状态数为两侧 states() 的乘积。"],
     ["状态表示已消耗的字符数", "next(u,ch) 接收原字符，返回选中位置加一，失败返回 n+1。状态 n 合法。is_subsequence 支持字符串字面量，含末尾零字节的原始数据请显式传 string_view 和长度。"],
     ["dag_dp(f, merge)", "给 n+1 个有效状态赋初值，从后往前调用 merge(v,c,u,f[v],f[u])，c 为零起编号。每种字符只保留最早可选位置，因此按内容去重。建表时空均为 O(nσ)，若只求总数可用 counting_dp 的 distinct_subsequences。"],
@@ -138,6 +140,7 @@ const coreGuide = {
     ["按位置统计区间回文", "PalindromeCounts 用三角表存每个区间的答案。预处理 O(n²)，count(l,r) 为 O(1)。相同内容的不同出现分别计数，空区间返回 0。只查某段是否回文可改用 Manacher。"],
   ],
   rle: [
+    ["rle_view 与 rle 如何选择？", "只遍历一次时用 rle_view(s)，通过 views::chunk_by 惰性分组，支持字符和整数。传入左值时需保持底层序列有效。要随机访问或存下结果，字符序列用 rle(s)，通用视图可接 std::ranges::to<std::vector>()。"],
     ["游程和原坐标", "rle(s) 返回相邻同字符的 (字符,次数)，耗时 O(n)。维护前面各段次数和 l，当前长度为 k 的段就对应原串 [l,l+k)。空串返回空数组。"],
     ["什么时候能压缩 DP？", "若一个游程内的重复操作可一次结算，可按段长更新状态。若允许从游程中间切开，还需保留段内位置或枚举切分长度。最坏有 n 段。"],
   ],

@@ -38,7 +38,7 @@ function exampleParts(t, usage = false) {
 async function program(t, load, usage = false) {
   const deps = exampleParts(t, usage);
   const headers = await bundle(deps, load);
-  const includes = ["algorithm", "cassert", "cmath", "functional", "numeric",
+  const includes = ["algorithm", "cassert", "cmath", "functional", "numeric", "ranges",
     "string", "unordered_map", "unordered_set", "vector"];
   return [
     ...includes.filter(h => !headers.includes("#include <" + h + ">")).map(h => "#include <" + h + ">"),

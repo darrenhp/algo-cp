@@ -2,7 +2,10 @@
 #include <algorithm>
 #include <array>
 #include <cassert>
+#include <concepts>
+#include <ranges>
 #include <string_view>
+#include <type_traits>
 #include <unordered_map>
 #include <vector>
 
@@ -40,9 +43,11 @@ inline int subsequence_count(std::string_view s, std::string_view p, int mod = 9
   return f.back();
 }
 // 按内容统计不同非空子序列。支持可哈希的序列元素。
-template <class S> int distinct_subsequences(const S &s, int mod = 998244353) {
+template <std::ranges::input_range S>
+  requires (!std::is_array_v<std::remove_reference_t<S>> || !std::same_as<std::ranges::range_value_t<S>, char>)
+int distinct_subsequences(S &&s, int mod = 998244353) {
   assert(mod > 0);
-  std::unordered_map<typename S::value_type, int> prev;
+  std::unordered_map<std::ranges::range_value_t<S>, int> prev;
   int f = 1 % mod;
   for (auto x : s) {
     auto &last = prev[x];

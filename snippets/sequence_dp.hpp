@@ -23,7 +23,7 @@ inline int lcs_length(std::string_view a, std::string_view b) {
 }
 inline int edit_distance(std::string_view a, std::string_view b) {
   if (a.size() < b.size()) a.swap(b);
-  std::vector<int> f(b.size() + 1); std::iota(f.begin(), f.end(), 0);
+  std::vector<int> f(b.size() + 1); std::ranges::iota(f, 0);
   for (char x : a) {
     int last = f[0]++;
     for (int j = 1; j <= (int)b.size(); ++j) {
@@ -50,7 +50,7 @@ inline std::string lcs(std::string_view a, std::string_view b) {
     } else if (f[n - 1][m] >= f[n][m - 1]) --n;
     else --m;
   }
-  std::reverse(ans.begin(), ans.end());
+  std::ranges::reverse(ans);
   return ans;
 }
 // 带状 Levenshtein DP。超出 k 时返回 k+1。
@@ -65,7 +65,7 @@ inline int bounded_edit_distance(std::string_view a, std::string_view b, int k) 
   std::vector<int> f(2 * k + 3, inf), g = f;
   for (int j = 0; j <= std::min(k, m); ++j) f[j + k + 1] = j;
   for (int i = 1; i <= n; ++i) {
-    std::fill(g.begin(), g.end(), inf);
+    std::ranges::fill(g, inf);
     for (int j = std::max(0, i - k); j <= std::min(m, i + k); ++j) {
       int d = j - i + k + 1;
       g[d] =

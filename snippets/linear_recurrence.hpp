@@ -94,7 +94,7 @@ template <int Mod = 998244353> struct LinearRecurrence {
     ac.fold_down(bad, [](int x, int y) { return x | y; });
     f[0] = !bad[0];
     for (int &sum : a) {
-      std::fill(g.begin(), g.end(), 0);
+      std::ranges::fill(g, 0);
       for (int v = 0; v < s; ++v) if (f[v]) {
         sum = (sum + 0LL + f[v]) % Mod;
         for (int c = 0; c < AC::sigma; ++c) {

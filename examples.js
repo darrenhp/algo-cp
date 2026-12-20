@@ -90,7 +90,7 @@ std::vector<int> s{2, 0, 2, 0};
 auto b = SA::sais(s, 2);
 assert(b.sa == std::vector<int>({3, 1, 2, 0}));`,
   sam: `cp::SAM<> sam;
-auto ids = sam.insert(std::string("ababa"));
+auto ids = sam.insert("ababa");
 cp::LinkTree tree(sam);
 auto count = sam.counts(ids);
 int v = tree.locate(sam, ids[2], 3); // [0,3)
@@ -178,6 +178,9 @@ assert(parts.size() == 2);`,
 assert(cp::edit_distance("abc", "ac") == 1);`,
   subsequence_automaton: `cp::Subseq<> a("abc");
 assert(a.is_subsequence("ac"));
+std::string query = "a-c";
+auto letters = query | std::views::filter([](char c) { return c != '-'; });
+assert(a.is_subsequence(letters));
 assert(a.next(0, 'c') == 3);`,
   manacher: `cp::Manacher m("abba");
 assert(m.lengths() == std::vector<int>({1, 0, 1, 4, 1, 0, 1}));
@@ -189,7 +192,12 @@ assert(b.match("a?a").count() == 1);`,
   brackets: `auto s = cp::Brackets::scan("(()") + cp::Brackets::scan(")");
 assert(s.valid() && s.pairs == 2);`,
   rle: `auto a = cp::rle("aaabb");
-assert(a[0].second == 3);`,
+assert(a[0].second == 3);
+std::string s = "aaabb";
+int longest = 0;
+for (auto [c, len] : cp::rle_view(s | std::views::reverse))
+  longest = std::max(longest, len);
+assert(longest == 3);`,
   suffix_stats: `assert(cp::lcp_sum({0, 1, 2}) == 4); // aaa`,
   runs: `// 同时引入 suffix_array.hpp
 std::string s = "ababa";

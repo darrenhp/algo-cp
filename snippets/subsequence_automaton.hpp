@@ -1,8 +1,11 @@
 #pragma once
 #include <array>
 #include <cassert>
+#include <concepts>
+#include <ranges>
 #include <string>
 #include <string_view>
+#include <type_traits>
 #include <vector>
 
 namespace cp {
@@ -50,7 +53,9 @@ public:
   template <std::size_t N> bool is_subsequence(const char (&s)[N]) const {
     return is_subsequence(std::string_view(s, N - (s[N - 1] == 0)));
   }
-  template <class Container> bool is_subsequence(const Container &t) const {
+  template <std::ranges::input_range R>
+    requires (!std::is_array_v<std::remove_reference_t<R>> || !std::same_as<std::ranges::range_value_t<R>, char>)
+  bool is_subsequence(R &&t) const {
     int u = 0;
     for (const auto &ch : t) {
       u = next(u, ch);

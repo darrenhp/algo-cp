@@ -9,7 +9,7 @@ int main() {
   cp::BidirectionalLCE<cp::SA> index(s);
   auto runs = cp::runs(s, index.fwd, index.rev);
   for (auto &x : runs) x = {x[2], x[0], x[1]};
-  std::sort(runs.begin(), runs.end());
+  std::ranges::sort(runs);
   std::cout << runs.size() << '\n';
   for (auto [p, l, r] : runs) std::cout << p << ' ' << l << ' ' << r << '\n';
 }

@@ -4,8 +4,10 @@
 #include <algorithm>
 #include <array>
 #include <cassert>
+#include <concepts>
 #include <cstddef>
 #include <map>
+#include <ranges>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -103,19 +105,28 @@ private:
     return cur;
   }
 public:
-  // 插入一个字符串，返回每个前缀所在的节点 (长度 = |s|)
-  std::vector<int> insert(const std::string &s) {
-    std::vector<int> ids; ids.reserve(s.size());
+  // char 走字母表映射，int 表示已编码的转移编号。视图只遍历一次。
+  template <std::ranges::input_range R>
+    requires (std::same_as<std::ranges::range_value_t<R>, char> ||
+              std::same_as<std::ranges::range_value_t<R>, int>)
+  std::vector<int> insert_range(R &&s) {
+    std::vector<int> ids;
+    if constexpr (std::ranges::sized_range<R>) ids.reserve(std::ranges::size(s));
     int p = 0;
-    for (char ch : s) ids.push_back(p = extend(p, code(ch)));
+    for (std::ranges::range_value_t<R> x : s) {
+      if constexpr (std::same_as<decltype(x), char>) p = extend(p, code(x));
+      else p = extend(p, x);
+      ids.push_back(p);
+    }
     return ids;
   }
-  std::vector<int> insert(const std::vector<int> &s) { // 直接给字符编号
-    std::vector<int> ids; ids.reserve(s.size());
-    int p = 0;
-    for (int c : s) ids.push_back(p = extend(p, c));
-    return ids;
+  template <std::size_t N> std::vector<int> insert(const char (&s)[N]) {
+    return insert_range(std::string_view(s, N - (s[N-1] == 0)));
   }
+  std::vector<int> insert(std::string_view s) { return insert_range(s); }
+  std::vector<int> insert(const std::vector<int> &s) { return insert_range(s); }
+  template <class V> requires std::ranges::view<std::remove_cvref_t<V>>
+  std::vector<int> insert(V &&s) { return insert_range(s); }
 
   // ---- 通用工具 -----------------------------------------------------------
   // 所有节点按 len 升序 (根在最前)，O(n) 计数排序。
@@ -710,18 +721,18 @@ namespace cp {
 template <int Sigma = 26, int Base = 'a'>
 std::string longest_common_substring(const std::vector<std::string> &words) {
   if (words.empty()) return {};
-  auto it = std::min_element(words.begin(), words.end(),
-    [](const auto &a, const auto &b) { return a.size() < b.size(); });
+  auto it = std::ranges::min_element(words, {}, &std::string::size);
   if (it->empty()) return {};
   if (words.size() == 1) return *it;
   SAM<Sigma, Base> sam((int)it->size());
   auto ids = sam.insert(*it), ord = sam.order(), best = sam.lens();
+  auto desc = ord | std::views::drop(1) | std::views::reverse;
   std::vector<int> cur(sam.size());
   for (auto j = words.begin(); j != words.end(); ++j) if (j != it) {
-    std::fill(cur.begin(), cur.end(), 0);
+    std::ranges::fill(cur, 0);
     sam.scan(*j, [&](int v, int len) { cur[v] = std::max(cur[v], len); });
-    for (int i = sam.size() - 1; i; --i) {
-      int v = ord[i], p = sam.link(v);
+    for (int v : desc) {
+      int p = sam.link(v);
       cur[p] = std::max(cur[p], std::min(cur[v], sam.len(p)));
       best[v] = std::min(best[v], cur[v]);
     }
@@ -730,8 +741,8 @@ std::string longest_common_substring(const std::vector<std::string> &words) {
   std::vector<int> end(sam.size(), -1);
   for (int i = 0; i < (int)ids.size(); ++i) end[ids[i]] = i;
   int ans = 0;
-  for (int i = sam.size() - 1; i; --i) {
-    int v = ord[i], p = sam.link(v);
+  for (int v : desc) {
+    int p = sam.link(v);
     end[p] = end[v];
     if (best[v] > best[ans]) ans = v;
   }

@@ -54,7 +54,7 @@ template <class SAM, class Seg> struct EndposIndex {
       int r = first_end(v) + 1;
       chain.emplace_back(r - sam.len(v), r);
     }
-    std::reverse(chain.begin(), chain.end());
+    std::ranges::reverse(chain);
     return chain;
   }
 };

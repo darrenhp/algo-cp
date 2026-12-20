@@ -365,7 +365,7 @@ assert(cost == 3 && pal == "ecarace");`,
 int n = s.size(), mod = 998244353;
 std::vector<int> f(n + 1), g(n + 1); f[0] = 1;
 for (int i = 0; i < n; ++i) {
-  std::fill(g.begin(), g.end(), 0);
+  std::ranges::fill(g, 0);
   auto add = [&](int b, int x) {
     if (b >= 0 && b <= n - i - 1) g[b] = (g[b] + x) % mod;
   };
@@ -406,21 +406,23 @@ assert(cp::palindrome_permutations("ab") == 2);
 // 改用二元数字字符集
 assert((cp::palindrome_permutations<2, '0'>("010") == 4));`,
   字典与去重: `std::vector<int> a{1000000000, 7, 1000000000};
+auto small = a | std::views::filter([](int x) { return x < 100; });
+assert(cp::distinct_subsequences(small) == 1);
 // 单元素 2 种，双元素 3 种，三元素 1 种。
 assert(cp::distinct_subsequences(a) == 6);
 assert(cp::distinct_subsequences(a, 5) == 1);`,
   "最小表示与 Lyndon 分解": `std::vector<std::string> words{"bca", "abc", "aaa", "cab"};
 for (auto &s : words) {
   int p = cp::min_rotation(s);
-  std::rotate(s.begin(), s.begin() + p, s.end());
+  std::ranges::rotate(s, s.begin() + p);
 }
 // 排序后离散化；这里用非降子序列的 tails 做等价转移。
 auto keys = words;
-std::sort(keys.begin(), keys.end());
+std::ranges::sort(keys);
 std::vector<int> tails;
 for (auto &s : words) {
-  int x = std::lower_bound(keys.begin(), keys.end(), s) - keys.begin();
-  auto pos = std::upper_bound(tails.begin(), tails.end(), x);
+  int x = std::ranges::lower_bound(keys, s) - keys.begin();
+  auto pos = std::ranges::upper_bound(tails, x);
   if (pos == tails.end()) tails.push_back(x);
   else *pos = x;
 }
@@ -438,13 +440,13 @@ assert(pc.count(0, 3) == 6);
 assert(pc.count(1, 3) == 3);
 assert(pc.count(2, 2) == 0);`,
   多串拼接与重叠: `std::vector<std::string> a{"ab", "bc", "ca", "a", "ab"};
-std::sort(a.begin(), a.end());
-a.erase(std::unique(a.begin(), a.end()), a.end());
+std::ranges::sort(a);
+a.erase(std::ranges::unique(a).begin(), a.end());
 std::vector<std::string> w;
 for (const auto &x : a) {
   bool covered = false;
   for (const auto &y : a)
-    if (x != y && y.find(x) != std::string::npos) covered = true;
+    if (x != y && y.contains(x)) covered = true;
   if (!covered) w.push_back(x);
 }
 int m = w.size(); // 小规模例子，指数复杂度
@@ -470,7 +472,7 @@ for (int mask = 1; mask < (1 << m); ++mask)
       auto &x = f[mask | (1 << j)][j];
       x = std::min(x, f[mask][i] + cost[i][j]);
     }
-assert(*std::min_element(f.back().begin(), f.back().end()) == 4);`,
+assert(std::ranges::min(f.back()) == 4);`,
   动态字符串哈希: `cp::DynamicHash h("aba");
 std::vector<int> f(h.n + 1);
 auto rebuild = [&](int p) {
@@ -675,7 +677,7 @@ assert(cnt[0] == 6);`,
 int m = dfa.go.size() - 1, n = 3;
 std::vector<double> f(m), g(m), hit(n + 1); f[0] = 1;
 for (int i = 1; i <= n; ++i) {
-  std::fill(g.begin(), g.end(), 0);
+  std::ranges::fill(g, 0);
   for (int v = 0; v < m; ++v)
     for (int u : dfa.go[v]) {
       if (u == m) hit[i] += f[v] / 2;
@@ -757,7 +759,7 @@ auto set = [&](int pos, char ch) {
     }
   while (v /= 2) t[v] = join(t[2 * v], t[2 * v + 1]);
 };
-auto ans = [&]() { return *std::max_element(t[1][0].begin(), t[1][0].end()); };
+auto ans = [&]() { return std::ranges::max(t[1][0]); };
 set(0, 'a');
 set(1, '?');
 set(2, 'a');
@@ -883,7 +885,7 @@ for (std::string s : {"xab", "aby"}) {
     best[v] = std::min(best[v], cur[v]);
   }
 }
-assert(*std::max_element(best.begin(), best.end()) == 2);`,
+assert(std::ranges::max(best) == 2);`,
   "SAM 子串定位与合并": `cp::suffix_automaton<> sam;
 auto ids = sam.insert("aaaa");
 cp::link_tree tree(sam);
@@ -906,7 +908,7 @@ std::vector<int> init(ac.t.size(), -1); init[0] = 0;
 auto f = ac.layers(3, init, -1, [aa](int i, int v, int c, int u, int x, int &y) {
   if (x >= 0) y = std::max(y, x + (u == aa));
 });
-assert(*std::max_element(f.begin(), f.end()) == 2);`,
+assert(std::ranges::max(f) == 2);`,
   失配树上的动态查询: `cp::AhoCorasick<> ac;
 int a = ac.insert("he"), b = ac.insert("she");
 ac.build();
@@ -953,7 +955,7 @@ for (int r = 1; r < sa.n; ++r) {
 assert(ans == 14);`,
   反串与后缀树: `std::string s = "ababa";
 cp::suffix_automaton<> sam;
-auto ids = sam.insert(std::string(s.rbegin(), s.rend()));
+auto ids = sam.insert(s | std::views::reverse);
 cp::link_tree tree(sam);
 std::vector<long long> cnt(sam.size()), d(sam.size());
 for (int v : ids) ++cnt[v];

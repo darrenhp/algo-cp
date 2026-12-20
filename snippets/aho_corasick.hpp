@@ -95,7 +95,7 @@ template <int Sigma = 26, int Base = 'a'> struct AhoCorasick {
     assert(n >= 0 && f.size() == t.size() && order.size() == t.size());
     std::vector<T> g(f.size());
     for (int i = 0; i < n; ++i) {
-      std::fill(g.begin(), g.end(), zero);
+      std::ranges::fill(g, zero);
       for (int v : order)
         for (int c = 0; c < Sigma; ++c) {
           int u = t[v].go[c];

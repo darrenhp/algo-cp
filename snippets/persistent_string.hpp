@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <functional>
 #include <random>
+#include <ranges>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -87,7 +88,7 @@ public:
       if (!st.empty()) t[st.back()].r = v;
       st.push_back(v);
     }
-    for (auto it = st.rbegin(); it != st.rend(); ++it) pull(*it);
+    for (int v : st | std::views::reverse) pull(v);
     return st.empty() ? 0 : st.front();
   }
   int replace(int v, int l, int r, std::string_view s) {

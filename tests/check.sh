@@ -9,17 +9,17 @@ node tools/bundle.js --compact --dir "$tmp/bundles"
 for h in "$tmp"/bundles/*.hpp; do
   echo "#include \"$h\""
 done > "$tmp/all.cpp"
-"${CXX:-g++}" -std=c++17 -fsyntax-only "$tmp/all.cpp"
+"${CXX:-g++}" -std=c++23 -fsyntax-only "$tmp/all.cpp"
 for h in snippets/*.hpp modules/*.hpp; do
-  echo "#include \"$h\"" | "${CXX:-g++}" -std=c++17 -x c++ -fsyntax-only -
+  echo "#include \"$h\"" | "${CXX:-g++}" -std=c++23 -x c++ -fsyntax-only -
 done
 for source in tests/*.cpp; do
-  "${CXX:-g++}" -std=c++17 -O2 -Isnippets "$source" -o "$tmp/test"
+  "${CXX:-g++}" -std=c++23 -O2 -Isnippets "$source" -o "$tmp/test"
   "$tmp/test"
 done
 check_solution() {
   node tests/examples.js "--$1" > "$tmp/main.cpp"
-  "${CXX:-g++}" -std=c++17 -O2 "$tmp/main.cpp" -o "$tmp/solve"
+  "${CXX:-g++}" -std=c++23 -O2 "$tmp/main.cpp" -o "$tmp/solve"
   printf '%b' "$2" | "$tmp/solve" > "$tmp/result"
   printf '%b' "$3" | cmp - "$tmp/result"
 }
@@ -32,13 +32,13 @@ check_solution cf666e 'zaaz\n3\naaa\naa\naaa\n3\n1 3 2 3\n2 3 2 3\n2 3 1 2\n' '1
 check_solution cf700e '11\nabracadabra\n' '3\n'
 echo "Standalone CF solutions OK"
 node tests/examples.js > "$tmp/examples.cpp"
-"${CXX:-g++}" -std=c++17 -Isnippets "$tmp/examples.cpp" -o "$tmp/examples"
+"${CXX:-g++}" -std=c++23 -Isnippets "$tmp/examples.cpp" -o "$tmp/examples"
 "$tmp/examples"
 if [ "${1:-}" = "--standalone" ]; then
   mkdir "$tmp/programs"
   node tests/examples.js "$tmp/programs"
   for file in "$tmp"/programs/*.cpp; do
-    "${CXX:-g++}" -std=c++17 "$file" -o "$tmp/run"
+    "${CXX:-g++}" -std=c++23 "$file" -o "$tmp/run"
     "$tmp/run"
   done
   echo "Standalone programs OK"

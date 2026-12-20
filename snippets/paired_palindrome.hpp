@@ -25,7 +25,7 @@ template <class PAM> struct PairedPalindrome {
     if (s.size() % 2) return 0;
     int n = s.size() / 2;
     std::string b(s.substr(n));
-    std::reverse(b.begin(), b.end());
+    std::ranges::reverse(b);
     return PAM::partition_dp(weave(s.substr(0, n), b), 1 % mod, 0,
       [mod](int x, int y) { return int((x + 0LL + y) % mod); },
       [](int x, int i) { return i % 2 ? 0 : x; }).back();
@@ -53,7 +53,7 @@ template <class PAM> struct PairedPalindrome {
     Cuts cuts;
     for (int r = n; r; r = prev[r])
       if (dp[2 * r].first > dp[2 * prev[r]].first) cuts.emplace_back(prev[r], r);
-    std::reverse(cuts.begin(), cuts.end());
+    std::ranges::reverse(cuts);
     return cuts;
   }
 };

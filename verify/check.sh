@@ -18,7 +18,7 @@ for name in suffixarray number_of_substrings aho_corasick sparse_ac eertree zalg
     range_kth_smallest) folder=data_structure ;;
     static_range_frequency) folder=data_structure; driver=range_kth_smallest; set -- -DFREQUENCY ;;
   esac
-  "${CXX:-g++}" -std=c++17 -O2 -Isnippets "$@" "verify/$driver.cpp" -o "$tmp/run"
+  "${CXX:-g++}" -std=c++23 -O2 -Isnippets "$@" "verify/$driver.cpp" -o "$tmp/run"
   n=0
   for input in "$lc/$folder/$task/in/"*.in; do
     case_id=$(basename "$input" .in)
@@ -31,7 +31,7 @@ done
 # 最短递推可能不唯一，交给题库的 checker 校验。
 task=find_linear_recurrence
 dir="$lc/other/$task"
-"${CXX:-g++}" -std=c++17 -O2 -Isnippets "verify/$task.cpp" -o "$tmp/run"
+"${CXX:-g++}" -std=c++23 -O2 -Isnippets "verify/$task.cpp" -o "$tmp/run"
 n=0
 for input in "$dir/in/"*.in; do
   "$tmp/run" < "$input" > "$tmp/result"

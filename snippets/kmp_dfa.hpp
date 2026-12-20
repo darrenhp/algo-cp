@@ -38,7 +38,7 @@ template <int Sigma = 26, int Base = 'a'> struct KmpDfa {
     assert(f.size() == go.size());
     std::vector<T> g(size());
     for (int i = 0; i < (int)text.size(); ++i) {
-      std::fill(g.begin(), g.end(), zero);
+      std::ranges::fill(g, zero);
       bool any = (unsigned char)text[i] == wildcard;
       int l = any ? 0 : code(text[i]), r = any ? Sigma : l + 1;
       for (int v = 0; v < size(); ++v)
@@ -58,7 +58,7 @@ template <int Sigma = 26, int Base = 'a'> struct KmpDfa {
     f = layers(text, std::move(f), -1, [m](int, int, int, int u, int x, int &y) {
       if (x >= 0) y = std::max(y, x + (u == m));
     }, wildcard);
-    return *std::max_element(f.begin(), f.end());
+    return std::ranges::max(f);
   }
 };
 

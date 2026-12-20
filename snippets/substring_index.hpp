@@ -15,7 +15,7 @@ struct SubstringIndex {
     for (int i = n - 1; i > 0; --i) {
       auto &a = t[2 * i];
       auto &b = t[2 * i + 1];
-      std::merge(a.begin(), a.end(), b.begin(), b.end(), std::back_inserter(t[i]));
+      std::ranges::merge(a, b, std::back_inserter(t[i]));
     }
   }
   // 需使用同一文本构造的 SuffixArray，并启用 RMQ。
@@ -26,8 +26,8 @@ struct SubstringIndex {
     if (r - l > R - L) return;
     auto [a, b] = sa.interval(l, r);
     auto collect = [&](const std::vector<int> &v) {
-      auto x = std::lower_bound(v.begin(), v.end(), L);
-      auto y = std::upper_bound(v.begin(), v.end(), R - (r - l));
+      auto x = std::ranges::lower_bound(v, L);
+      auto y = std::ranges::upper_bound(v, R - (r - l));
       if (x != y) visit(x, y);
     };
     for (a += n, b += n; a < b; a /= 2, b /= 2) {
@@ -50,7 +50,7 @@ struct SubstringIndex {
   template <class SA> std::vector<int> occurrences(const SA &sa, int l, int r, int L, int R) const {
     std::vector<int> ans;
     visit_ranges(sa, l, r, L, R, [&](auto x, auto y) { ans.insert(ans.end(), x, y); });
-    std::sort(ans.begin(), ans.end());
+    std::ranges::sort(ans);
     return ans;
   }
 };

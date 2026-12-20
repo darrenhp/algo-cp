@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def check(task, data, expected):
     with tempfile.TemporaryDirectory() as tmp:
         exe = Path(tmp) / "solve"
-        subprocess.run([os.getenv("CXX", "g++"), "-O2", "-std=c++17", "-Isnippets",
+        subprocess.run([os.getenv("CXX", "g++"), "-O2", "-std=c++23", "-Isnippets",
                         f"verify/cf{task}.cpp", "-o", exe], cwd=ROOT, check=True)
         result = subprocess.run([exe], input=data, text=True, stdout=subprocess.PIPE, check=True)
         if result.stdout != expected:

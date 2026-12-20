@@ -84,8 +84,8 @@ inline std::vector<int> hamming_distances(std::string_view text, std::string_vie
   if (!valid) return std::vector<int>(n - m + 1);
   std::vector<int> a(len), b(len), sum(len);
   for (int c = 0; c < 256; ++c) if (used[c]) {
-    std::fill(a.begin(), a.end(), 0);
-    std::fill(b.begin(), b.end(), 0);
+    std::ranges::fill(a, 0);
+    std::ranges::fill(b, 0);
     for (int i = 0; i < n; ++i) a[i] = (unsigned char)text[i] == c;
     for (int j = 0; j < m; ++j) b[m - 1 - j] = (unsigned char)pattern[j] == c;
     transform(a, false);

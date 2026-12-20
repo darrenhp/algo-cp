@@ -1,8 +1,10 @@
 #pragma once
 #include <algorithm>
 #include <cassert>
+#include <functional>
 #include <limits>
 #include <numeric>
+#include <ranges>
 #include <string_view>
 #include <utility>
 #include <vector>
@@ -20,9 +22,9 @@ struct SuffixArray {
     int m = n + 1;
     std::vector<int> p(m), q(m), c(m), d(m), cnt(std::max(m, 257));
     for (int i = 0; i < n; ++i) c[i] = 1 + (unsigned char)s[i];
-    std::iota(q.begin(), q.end(), 0);
+    std::ranges::iota(q, 0);
     auto sort_first = [&]() {
-      std::fill(cnt.begin(), cnt.end(), 0);
+      std::ranges::fill(cnt, 0);
       for (int x : c) ++cnt[x];
       std::partial_sum(cnt.begin(), cnt.end(), cnt.begin());
       for (int i = m - 1; i >= 0; --i) p[--cnt[c[q[i]]]] = q[i];
@@ -39,7 +41,7 @@ struct SuffixArray {
       c.swap(d);
       if (c[p.back()] == n) break;
     }
-    std::copy(p.begin() + 1, p.end(), sa.begin());
+    std::ranges::copy(p | std::views::drop(1), sa.begin());
     finish(s, rmq);
   }
   // 原构造函数继续用倍增。sais() 返回同一类型，两种方法共享 Kasai 与 RMQ。
@@ -65,9 +67,9 @@ struct SuffixArray {
   // 任意可排序序列，先离散化，整体 O(n log n)。
   template <class T> static SuffixArray compressed(const std::vector<T> &s, bool rmq = false) {
     auto a = s;
-    std::sort(a.begin(), a.end());
+    std::ranges::sort(a, std::less<>{});
     std::vector<int> b; b.reserve(s.size());
-    for (const auto &x : s) b.push_back(std::lower_bound(a.begin(), a.end(), x) - a.begin());
+    for (const auto &x : s) b.push_back(std::ranges::lower_bound(a, x, std::less<>{}) - a.begin());
     return sais(b, int(s.size()), rmq);
   }
   int size() const { return n; }
@@ -103,9 +105,9 @@ private:
     for (int c : a) ++bound[c + 1];
     std::partial_sum(bound.begin(), bound.end(), bound.begin());
     auto induce = [&](const std::vector<int> &seeds) {
-      std::fill(out.begin(), out.end(), -1);
+      std::ranges::fill(out, -1);
       auto ptr = bound;
-      for (auto it = seeds.rbegin(); it != seeds.rend(); ++it) out[--ptr[a[*it] + 1]] = *it;
+      for (int i : seeds | std::views::reverse) out[--ptr[a[i] + 1]] = i;
       ptr = bound;
       for (int i = 0; i < m; ++i) {
         int j = out[i] - 1;

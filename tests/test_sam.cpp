@@ -1,4 +1,4 @@
-// 随机对拍: 覆盖 cp 的每个组件。 g++ -std=c++17 -O2 -fsanitize=address,undefined test_sam.cpp
+// 随机对拍: 覆盖 cp 的每个组件。 g++ -std=c++23 -O2 -fsanitize=address,undefined test_sam.cpp
 #include <bits/stdc++.h>
 
 #include "sam.hpp"

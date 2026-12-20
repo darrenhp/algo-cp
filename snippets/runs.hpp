@@ -28,8 +28,8 @@ std::vector<std::array<int, 3>> runs(std::string_view s, const Index &fwd, const
       st.push_back(i);
     }
   }
-  std::sort(out.begin(), out.end());
-  out.erase(std::unique(out.begin(), out.end()), out.end());
+  std::ranges::sort(out);
+  out.erase(std::ranges::unique(out).begin(), out.end());
   return out;
 }
 

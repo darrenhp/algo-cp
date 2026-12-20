@@ -21,8 +21,8 @@ struct WaveletMatrix {
   std::vector<int> keys;
   std::vector<Level> levels;
   explicit WaveletMatrix(std::vector<int> a) : n(a.size()), keys(a) {
-    std::sort(keys.begin(), keys.end());
-    keys.erase(std::unique(keys.begin(), keys.end()), keys.end());
+    std::ranges::sort(keys);
+    keys.erase(std::ranges::unique(keys).begin(), keys.end());
     for (int &x : a) x = code(x);
     std::vector<int> tmp(n);
     int m = keys.size();
@@ -39,7 +39,7 @@ struct WaveletMatrix {
       a.swap(tmp);
     }
   }
-  int code(long long x) const { return std::lower_bound(keys.begin(), keys.end(), x) - keys.begin(); }
+  int code(long long x) const { return std::ranges::lower_bound(keys, x) - keys.begin(); }
   int kth(int l, int r, int k) const {
     assert(0 <= l && l <= r && r <= n && 0 <= k && k < r - l);
     int x = 0;

@@ -1,8 +1,27 @@
 # CP String · 字符串算法库
 
-[打开 GitHub Pages](https://darrenhp.github.io/cp_string/) · [C++17 模板目录](snippets/)
+[打开 GitHub Pages](https://darrenhp.github.io/cp_string/) · [C++23 模板目录](snippets/)
 
 按知识分类浏览，也可按六个学习阶段筛选。题单采用 Codeforces problemset.problems 在 2026-12-19 返回的评分。相关练习也包含前置题和拓展题。收藏与进度只保存在本地浏览器。
+
+## C++23 与视图
+
+编译示例用 `g++ -std=c++23 -O2 -Isnippets main.cpp`。部分模板需要标准库提供 `std::views::chunk_by`、`std::views::zip` 和 `std::ranges::to`。仍需 C++17 时可使用[升级前的快照](https://github.com/darrenhp/cp_string/tree/d3e01c1/snippets)。
+
+```cpp
+#include "sam.hpp"
+#include "rle.hpp"
+int main() {
+  std::string s = "aa-bb";
+  auto letters = s | std::views::filter([](char c) { return c != '-'; });
+  cp::SAM<> sam;
+  auto ids = sam.insert(letters | std::views::reverse);
+  assert(ids.size() == 4 && ids.front() == sam.go(0, 'b'));
+  for (auto [ch, len] : cp::rle_view(letters)) assert(len == 2);
+}
+```
+
+以上视图引用原串，遍历时需保持原串有效。SAM 的 char 输入按字母表映射，int 输入直接用作转移编号。字符串字面量直接用 insert，构造视图前可先转成 std::string_view 以排除结尾的零字符。更多用法见[范围接口测试](tests/ranges.cpp)。
 
 ## [SA-IS 诱导排序](https://darrenhp.github.io/cp_string/#map/54)
 
@@ -109,7 +128,7 @@ int main() {
 
 ## 按需组合模板
 
-在[模板库](https://darrenhp.github.io/cp_string/#code)点「组合模板」，或从专题代码区进入。选中一个预设后可以继续增减组件。带「依赖」的选项由上层组件自动引入。精简模式去掉空行和整行注释，保留函数体和行尾提示。复制或下载的内容是 C++17 模板，不带 main。
+在[模板库](https://darrenhp.github.io/cp_string/#code)点「组合模板」，或从专题代码区进入。选中一个预设后可以继续增减组件。带「依赖」的选项由上层组件自动引入。精简模式去掉空行和整行注释，保留函数体和行尾提示。复制或下载的内容是 C++23 模板，不带 main。
 
 本地命令与网站共用 [bundler.js](bundler.js)，可在项目根目录执行以下命令。
 
@@ -148,7 +167,7 @@ node tools/bundle.js --compact --dir ./bundles
 }
 ```
 
-命令面板运行 Compro Snippet from File 的 Insert snippet。请在全局作用域插入。每个头文件可独立编译。runs、substring_index 和 suffix_tree 的示例另用 suffix_array，online_ac 另用 aho_corasick，sam_lct_hook 另用 sam。模板使用 0 下标和左闭右开区间，默认字母表为小写英文。所有公开接口统一放在 `namespace cp`。旧代码请将 SAM 类型改为 `cp::suffix_automaton<>` 等，子序列自动机改为 `cp::subsequence_automaton<>`。随机哈希可能碰撞。哈希使用 128 位整数扩展，测试使用 GNU C++17。
+命令面板运行 Compro Snippet from File 的 Insert snippet。请在全局作用域插入。每个头文件可独立编译。runs、substring_index 和 suffix_tree 的示例另用 suffix_array，online_ac 另用 aho_corasick，sam_lct_hook 另用 sam。模板使用 0 下标和左闭右开区间，默认字母表为小写英文。所有公开接口统一放在 `namespace cp`。旧代码请将 SAM 类型改为 `cp::suffix_automaton<>` 等，子序列自动机改为 `cp::subsequence_automaton<>`。随机哈希可能碰撞。哈希使用 128 位整数扩展，测试使用 GNU C++23。
 
 ## 开发与验证
 
@@ -185,11 +204,11 @@ Trie、AC、PAM 和 SAM 的字符串入口按无符号字节解码。小写字�
 
 ```sh
 LC_DIR=/path/to/library-checker-problems
-(cd "$LC_DIR" && CXX=g++ CXXFLAGS="-O2 -std=c++17" python3 generate.py -p suffixarray number_of_substrings aho_corasick eertree zalgorithm enumerate_palindromes lyndon_factorization runenumerate range_kth_smallest static_range_frequency find_linear_recurrence)
+(cd "$LC_DIR" && CXX=g++ CXXFLAGS="-O2 -std=c++23" python3 generate.py -p suffixarray number_of_substrings aho_corasick eertree zalgorithm enumerate_palindromes lyndon_factorization runenumerate range_kth_smallest static_range_frequency find_linear_recurrence)
 CXX=g++ sh verify/check.sh "$LC_DIR"
 
 # 对同一串构造并统计不同子串数，取五次中位数。参数是串长、字母表大小（1 至 26）
-g++ -std=c++17 -O2 -Isnippets verify/bench.cpp -o /tmp/cp_string_bench
+g++ -std=c++23 -O2 -Isnippets verify/bench.cpp -o /tmp/cp_string_bench
 /tmp/cp_string_bench 200000 26
 /tmp/cp_string_bench 200000 1
 ```

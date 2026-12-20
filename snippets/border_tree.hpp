@@ -34,7 +34,7 @@ struct BorderTree {
   // 复用已经算出的零下标 pi，适用于任意字符类型。
   explicit BorderTree(const std::vector<int> &pi, bool lifting = false)
       : n(pi.size()), parent(n + 1), depth(n + 1) {
-    std::copy(pi.begin(), pi.end(), parent.begin() + 1);
+    std::ranges::copy(pi, parent.begin() + 1);
     finish(lifting);
   }
   std::vector<std::vector<int>> children() const {

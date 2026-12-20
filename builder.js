@@ -12,7 +12,7 @@ function openBuilder(initial) {
   const options = Object.entries(modulesCP).concat(book.map(t =>
     [t.file, t.file === "sam" ? "SAM 全套组件" : t.title]));
   const chosen = new Set(initial);
-  show("C++17 · 模板组合", `<section class="builder">
+  show("C++23 · 模板组合", `<section class="builder">
     <div class="buildPresets">${presets.map(([label], i) =>
       `<button class="pill" data-preset="${i}">${label}</button>`).join("")}</div>
     <div class="buildGrid"><div>
