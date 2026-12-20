@@ -412,11 +412,11 @@ function initOverviewCatalog() {
   const groups = [...contentRoot.querySelectorAll(".cat-group")];
   const rows = [...contentRoot.querySelectorAll(".cat-row")];
   const searchEl = contentRoot.querySelector("#cat-search");
+  const cfEl = contentRoot.querySelector("#cat-cf");
   const tierEl = contentRoot.querySelector("#cat-tier");
   const countEl = contentRoot.querySelector("#cat-count");
   const resetEl = contentRoot.querySelector("#cat-reset");
   const emptyEl = contentRoot.querySelector("#cat-empty");
-  const previewEl = contentRoot.querySelector("#catalog-preview");
   if (!aside || !groups.length) return;
 
   const totalCount = rows.length;
@@ -428,79 +428,10 @@ function initOverviewCatalog() {
   });
 
   let activeCat = -1;
-  let previewRow = null;
-  let previewSeq = 0;
-
-  function setPreviewRow(row, forceLoad = false) {
-    if (!previewEl) return;
-    if (row === previewRow && !forceLoad) return;
-    previewRow = row;
-    rows.forEach((r) => r.classList.toggle("is-previewing", r === row));
-
-    if (!row) {
-      previewEl.innerHTML = `<p class="rail-heading">专题速览</p><p>未找到匹配的博弈专题，请调整左侧筛选条件或清空搜索词。</p>`;
-      return;
-    }
-
-    const cid = row.getAttribute("href")?.slice(1) || "";
-    const ch = chMap[cid];
-    const title = row.querySelector("b")?.textContent?.trim() || ch?.title || cid;
-    const file = row.querySelector("code")?.textContent?.trim() || "";
-    const cppPath = file ? `cpp/${file}` : (CHAPTER_CPP_MAP[cid]?.[0] || "");
-    const timeText = row.querySelector(".cat-time")?.textContent?.trim() || "";
-    const tierHtml = row.querySelector(".tier-pill")?.outerHTML || "";
-    const catGroupTitle = CHAPTER_GROUPS[cid] || "竞赛博弈专题";
-
-    previewEl.innerHTML = `
-      <div class="catalog-preview-head">
-        <span class="rail-heading">${escapeHtml(catGroupTitle)}${ch ? ` · 第 ${escapeHtml(ch.num)} 章` : ""}</span>
-        <span>${tierHtml}</span>
-      </div>
-      <h3>${escapeHtml(title)}</h3>
-      <p>${escapeHtml(ch?.summary || "进入专题查看完整数学推导、例题证明与 C++20 模板。")}</p>
-      <div class="rail-code-actions">
-        <a class="btn primary" href="#${escapeHtml(cid)}">进入专题 →</a>
-        ${cppPath ? `
-          <button type="button" class="copy-btn" data-preview-copy>复制模板</button>
-          <button type="button" class="code-modal-trigger" data-cpp="${escapeHtml(cppPath)}">弹窗查看 ↗</button>
-          <a class="copy-btn" href="./${escapeHtml(cppPath)}" download="${escapeHtml(cppPath.split("/").pop())}">下载</a>
-          <span class="rail-code-meta" data-preview-meta>${timeText ? `${escapeHtml(timeText)} · ` : ""}加载中...</span>
-        ` : ""}
-      </div>
-      ${cppPath ? `<pre class="rail-code-box"><code class="language-cpp" data-preview-code>正在读取 ${escapeHtml(cppPath)}...</code></pre>` : ""}
-    `;
-
-    bindCodeModalTriggers(previewEl);
-
-    if (!cppPath) return;
-    const copyBtn = previewEl.querySelector("[data-preview-copy]");
-    const metaEl = previewEl.querySelector("[data-preview-meta]");
-    const codeEl = previewEl.querySelector("[data-preview-code]");
-    let previewRaw = "";
-    copyBtn?.addEventListener("click", () => copyTextWithFeedback(copyBtn, previewRaw));
-
-    if (!wideRailQuery.matches) return;
-    const mySeq = ++previewSeq;
-    const overviewToken = activeRenderToken;
-    renderCppPreview(cppPath, {
-      codeEl,
-      metaEl,
-      metaPrefix: timeText ? `${timeText} · ` : "",
-      isCurrent: () => currentChapterId === "overview" && overviewToken === activeRenderToken && mySeq === previewSeq,
-      onLoaded: (raw) => { previewRaw = raw; }
-    });
-  }
-
-  if (previewEl) {
-    previewEl.onPreviewSync = () => {
-      if (previewRow && !previewEl.querySelector("[data-preview-code]")?.dataset.loadedPath) {
-        setPreviewRow(previewRow, true);
-      }
-    };
-  }
-
   function applyCatalogFilter() {
     const q = (searchEl?.value || "").trim().toLowerCase();
+    const cfBand = cfEl?.value || "all";
+    const [bandMin, bandMax] = cfBand === "all" ? [0, Infinity] : cfBand.split("-").map(Number);
     const tier = Number(tierEl?.value || 0);
     const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
     let totalVisible = 0;
@@ -511,8 +442,11 @@ function initOverviewCatalog() {
       let grpVis = 0;
       grp.querySelectorAll(".cat-row").forEach((row) => {
         const tierOk = !tier || Number(row.dataset.tier) === tier;
+        const rowMin = Number(row.dataset.cfMin || 0);
+        const rowMax = Number(row.dataset.cfMax || 9999);
+        const cfOk = cfBand === "all" || (rowMin <= bandMax && rowMax >= bandMin);
         const kwOk = tokens.every((tk) => (row.dataset.search || "").includes(tk));
-        const show = grpMatch && tierOk && kwOk;
+        const show = grpMatch && tierOk && cfOk && kwOk;
         row.hidden = !show;
         if (show) { grpVis++; totalVisible++; }
       });
@@ -522,17 +456,8 @@ function initOverviewCatalog() {
     });
     if (emptyEl) emptyEl.hidden = totalVisible > 0;
     if (countEl) countEl.textContent = `显示 ${totalVisible} / ${totalCount} 篇`;
-    if (resetEl) resetEl.hidden = activeCat === -1 && !q && !tier;
-
-    if (!previewRow || previewRow.hidden) {
-      setPreviewRow(rows.find((r) => !r.hidden) || null, true);
-    }
+    if (resetEl) resetEl.hidden = activeCat === -1 && !q && !tier && cfBand === "all";
   }
-
-  rows.forEach((row) => {
-    row.addEventListener("mouseenter", () => setPreviewRow(row));
-    row.addEventListener("focusin", () => setPreviewRow(row));
-  });
 
   catBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -549,11 +474,13 @@ function initOverviewCatalog() {
       applyCatalogFilter();
     }
   });
+  cfEl?.addEventListener("change", applyCatalogFilter);
   tierEl?.addEventListener("change", applyCatalogFilter);
   resetEl?.addEventListener("click", () => {
     activeCat = -1;
     catBtns.forEach((b) => b.classList.toggle("active", Number(b.dataset.cat) === -1));
     if (searchEl) searchEl.value = "";
+    if (cfEl) cfEl.value = "all";
     if (tierEl) tierEl.value = "0";
     applyCatalogFilter();
   });
@@ -692,12 +619,8 @@ drawerBackdrop?.addEventListener("click", () => setDrawerOpen(false));
 desktopDockQuery.addEventListener("change", () => syncLayoutMode(true));
 wideRailQuery.addEventListener("change", () => {
   syncLayoutMode(false);
-  if (wideRailQuery.matches) {
-    if (currentChapterId === "overview") {
-      contentRoot.querySelector("#catalog-preview")?.onPreviewSync?.();
-    } else {
-      readingRail?.onRailSync?.();
-    }
+  if (wideRailQuery.matches && currentChapterId !== "overview") {
+    readingRail?.onRailSync?.();
   }
   renderMath();
 });

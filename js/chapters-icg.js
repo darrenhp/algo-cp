@@ -44,6 +44,15 @@ export const ICG_CHAPTERS = [
               <input type="search" id="cat-search" aria-label="过滤专题" placeholder="搜索专题、定理、模板或题号…" autocomplete="off">
             </label>
             <label class="cat-select-box">
+              <select id="cat-cf" aria-label="按 CF 分数段筛选">
+                <option value="all">全部 CF 分数</option>
+                <option value="1300-2000">CF *1300–*2000</option>
+                <option value="2000-2500">CF *2000–*2500</option>
+                <option value="2500-2900">CF *2500–*2900</option>
+                <option value="3000-3500">CF *3000+</option>
+              </select>
+            </label>
+            <label class="cat-select-box">
               <select id="cat-tier" aria-label="按进阶层级筛选">
                 <option value="0">全部层级</option>
                 <option value="1">基础核心</option>
@@ -60,72 +69,74 @@ export const ICG_CHAPTERS = [
               {
                 title: "I. 公平组合游戏 · Nimber 域与 SG 代数",
                 items: [
-                  ["sg-algebra", "01. 公平组合游戏与 SG 代数进阶", "take_break_sg.hpp", "SG / Anti-Nim / Octal", 1, "基础核心"],
-                  ["classic-models", "02. Wythoff、Beatty 序列与 Fibonacci Nim", "wythoff_fibonacci.hpp", "O(1) / O(log N)", 1, "基础核心"],
-                  ["bipartite-path", "03. 二分图博弈与多重路径博弈", "graph_path_game.hpp", "Dinic O(M√N)", 2, "中高阶"],
-                  ["nimber-field", "04. 翻硬币游戏与 Nimber 域 F(2^64)", "nimber.hpp", "O(1) Nim 积", 2, "中高阶"],
-                  ["green-hackenbush", "05. 删边博弈：Green Hackenbush 与缩环", "green_hackenbush.hpp", "Fusion O(V+E)", 2, "中高阶"],
-                  ["moore-welter-misere", "09. Moore Nim_k、Welter、点格棋与一般 Misère", "moore_nim.hpp", "(k+1) 进制", 2, "中高阶"],
-                  ["algebraic-counting", "10. Nimber 离散对数、SG 周期与 FWT 计数", "nimber_log.hpp", "BSGS + FWT", 2, "中高阶"],
-                  ["smith-octal-nimstring", "14. 广义无偏：Smith 有环、八进制与 Misère 商", "misere_loopy_octal.hpp", "Smith / 商幺半群", 3, "原著拓展"]
+                  ["sg-algebra", "01. 公平组合游戏与 SG 代数进阶", "take_break_sg.hpp", "SG / Anti-Nim / Octal", 1400, 2300, 1, "基础核心"],
+                  ["classic-models", "02. Wythoff、Beatty 序列与 Fibonacci Nim", "wythoff_fibonacci.hpp", "O(1) / O(log N)", 1300, 1900, 1, "基础核心"],
+                  ["bipartite-path", "03. 二分图博弈与多重路径博弈", "graph_path_game.hpp", "Dinic O(M√N)", 1900, 2700, 2, "中高阶"],
+                  ["nimber-field", "04. 翻硬币游戏与 Nimber 域 F(2^64)", "nimber.hpp", "O(1) Nim 积", 2100, 2800, 2, "中高阶"],
+                  ["green-hackenbush", "05. 删边博弈：Green Hackenbush 与缩环", "green_hackenbush.hpp", "Fusion O(V+E)", 1900, 2500, 2, "中高阶"],
+                  ["moore-welter-misere", "09. Moore Nim_k、Welter、点格棋与一般 Misère", "moore_nim.hpp", "(k+1) 进制", 1600, 2400, 2, "中高阶"],
+                  ["algebraic-counting", "10. Nimber 离散对数、SG 周期与 FWT 计数", "nimber_log.hpp", "BSGS + FWT", 2200, 2800, 2, "中高阶"],
+                  ["smith-octal-nimstring", "14. 广义无偏：Smith 有环、八进制与 Misère 商", "misere_loopy_octal.hpp", "Smith / 商幺半群", 2400, 3000, 3, "原著拓展"]
                 ]
               },
               {
                 title: "II. 猫鼠追逐与有环图逆推专题",
                 items: [
-                  ["cat-and-mouse", "07. 专题：猫鼠追逐与有环图逆推 (Cat & Mouse)", "cat_mouse_game.hpp", "O(NM) 三色 BFS", 2, "中高阶"]
+                  ["cat-and-mouse", "07. 专题：猫鼠追逐与有环图逆推 (Cat & Mouse)", "cat_mouse_game.hpp", "O(NM) 三色 BFS", 1600, 2400, 2, "中高阶"]
                 ]
               },
               {
                 title: "III. 不平等博弈与超现实数",
                 items: [
-                  ["surreal-partizan", "06. 不平等博弈与超现实数 (Partizan & Surreal)", "partizan_solver.hpp", "O(1) Dyadic", 2, "中高阶"],
-                  ["thermography-canonical", "13. 热图、降温与原子权：Partizan 正则全书", "partizan_thermograph.hpp", "Thermostrat", 3, "原著拓展"],
-                  ["mixed-hackenbush-tartan-loopy", "19. 混合 Hackenbush、过热算子、Tartan 与 Sidling", "loopy_partizan_tartan_hackenbush.hpp", "BRG / d 维积", 3, "原著拓展"],
-                  ["du-surreal-trees-cutcake", "21. 万级树上超现实数、超限括号串、Cutcake 与 Col", "surreal_tree_duels_bargaining.hpp", "O(N log^2 N)", 3, "原著拓展"]
+                  ["surreal-partizan", "06. 不平等博弈与超现实数 (Partizan & Surreal)", "partizan_solver.hpp", "O(1) Dyadic", 2200, 2800, 2, "中高阶"],
+                  ["thermography-canonical", "13. 热图、降温与原子权：Partizan 正则全书", "partizan_thermograph.hpp", "Thermostrat", 2600, 3300, 3, "原著拓展"],
+                  ["mixed-hackenbush-tartan-loopy", "19. 混合 Hackenbush、过热算子、Tartan 与 Sidling", "loopy_partizan_tartan_hackenbush.hpp", "BRG / d 维积", 2600, 3400, 3, "原著拓展"],
+                  ["du-surreal-trees-cutcake", "21. 万级树上超现实数、超限括号串、Cutcake 与 Col", "surreal_tree_duels_bargaining.hpp", "O(N log^2 N)", 2700, 3500, 3, "原著拓展"]
                 ]
               },
               {
                 title: "IV. 零和 · 一般和 · 合作理论与随机博弈",
                 items: [
-                  ["zero-sum-lp", "08. 零和矩阵博弈、混合策略与线性规划", "matrix_game_simplex.hpp", "Dual Simplex", 2, "中高阶"],
-                  ["stochastic-nonzerosum", "11. 随机期望博弈、非零和双矩阵与树形对抗 DP", "stochastic_game.hpp", "O(N^3) Gauss", 2, "中高阶"],
-                  ["ferguson-zero-sum-complete", "15. 完全矩阵、行为策略与随机递归博弈 (Ferguson II)", "zero_sum_complete.hpp", "Kuhn / Shapley", 3, "原著拓展"],
-                  ["nash-coalitional-solitaire", "16. 一般和均衡、寡头、Core / Shapley 与谜题", "general_sum_coalitional.hpp", "O(n2^n) / DLX", 3, "原著拓展"],
-                  ["sequence-lemke-everett", "18. 序列型 LP、Lemke–Howson、Everett 递归与扑克", "sequence_lemke_recursive.hpp", "Sequence LP", 3, "原著拓展"],
-                  ["ferguson-duels-bargaining-penney", "22. Timing 决斗、Blotto、CE 相关均衡、议价与 Penney", "surreal_tree_duels_bargaining.hpp", "决斗 / 领数", 3, "原著拓展"]
+                  ["zero-sum-lp", "08. 零和矩阵博弈、混合策略与线性规划", "matrix_game_simplex.hpp", "Dual Simplex", 2100, 2700, 2, "中高阶"],
+                  ["stochastic-nonzerosum", "11. 随机期望博弈、非零和双矩阵与树形对抗 DP", "stochastic_game.hpp", "O(N^3) Gauss", 1900, 2600, 2, "中高阶"],
+                  ["ferguson-zero-sum-complete", "15. 完全矩阵、行为策略与随机递归博弈 (Ferguson II)", "zero_sum_complete.hpp", "Kuhn / Shapley", 2400, 3000, 3, "原著拓展"],
+                  ["nash-coalitional-solitaire", "16. 一般和均衡、寡头、Core / Shapley 与谜题", "general_sum_coalitional.hpp", "O(n2^n) / DLX", 2400, 3100, 3, "原著拓展"],
+                  ["sequence-lemke-everett", "18. 序列型 LP、Lemke–Howson、Everett 递归与扑克", "sequence_lemke_recursive.hpp", "Sequence LP", 2600, 3200, 3, "原著拓展"],
+                  ["ferguson-duels-bargaining-penney", "22. Timing 决斗、Blotto、CE 相关均衡、议价与 Penney", "surreal_tree_duels_bargaining.hpp", "决斗 / 领数", 2500, 3200, 3, "原著拓展"]
                 ]
               },
               {
                 title: "V. 竞赛实战模型 · 原著补遗终章",
                 items: [
-                  ["constructive-modeling", "12. 去博弈化构造：对称模仿、不变量与交互对抗", "cp_matrix_solutions.hpp", "构造 / 不变量", 1, "基础核心"],
-                  ["cp-contest-advanced", "17. CF / AtCoder / 洛谷竞赛高阶实战模型全录", "cp_advanced_games.hpp", "Trie / 轮廓线", 2, "中高阶"],
-                  ["cp-ultimate-dp-positional", "20. DP 套博弈计数、Maker–Breaker 势能与数据结构 Nim", "cp_ultimate_ext.hpp", "DFA / SegTree", 3, "原著拓展"],
-                  ["cp-omnibus-complement-ulam", "23. 补图 DAG、层级 XOR、Nimber 消元与 Spencer 谎言 / k-Cops", "cp_omnibus_algebra_search.hpp", "O(N+M) / BFS", 3, "原著拓展"],
-                  ["onag-ww-ferguson-epilogue", "24. ONAG 复合微小数 · WW3 硬币棋盘 · Ferguson 终局", "onag_ww_ferguson_epilogue.hpp", "Remoteness / NTU", 3, "原著拓展"]
+                  ["constructive-modeling", "12. 去博弈化构造：对称模仿、不变量与交互对抗", "cp_matrix_solutions.hpp", "构造 / 不变量", 1700, 2600, 1, "基础核心"],
+                  ["cp-contest-advanced", "17. CF / AtCoder / 洛谷竞赛高阶实战模型全录", "cp_advanced_games.hpp", "Trie / 轮廓线", 1900, 2900, 2, "中高阶"],
+                  ["cp-ultimate-dp-positional", "20. DP 套博弈计数、Maker–Breaker 势能与数据结构 Nim", "cp_ultimate_ext.hpp", "DFA / SegTree", 2400, 3200, 3, "原著拓展"],
+                  ["cp-omnibus-complement-ulam", "23. 补图 DAG、层级 XOR、Nimber 消元与 Spencer 谎言 / k-Cops", "cp_omnibus_algebra_search.hpp", "O(N+M) / BFS", 1600, 2800, 3, "原著拓展"],
+                  ["onag-ww-ferguson-epilogue", "24. ONAG 复合微小数 · WW3 硬币棋盘 · Ferguson 终局", "onag_ww_ferguson_epilogue.hpp", "Remoteness / NTU", 2600, 3400, 3, "原著拓展"]
                 ]
               }
             ].map((grp, gi) => `
               <section class="cat-group" data-group="${gi}">
                 <h2>${grp.title} <small>${grp.items.length}</small></h2>
                 <div class="rows">
-                  ${grp.items.map(([id, label, file, time, tier, tierText]) => `
-                    <a class="cat-row" href="#${id}" data-group="${gi}" data-tier="${tier}">
+                  ${grp.items.map(([id, label, file, time, cfMin, cfMax, tier, tierText]) => {
+                    const cfCls = cfMax <= 2300 ? "c1" : cfMax <= 2800 ? "c2" : cfMax <= 3100 ? "c3" : "c4";
+                    return `
+                    <a class="cat-row" href="#${id}" data-group="${gi}" data-tier="${tier}" data-cf-min="${cfMin}" data-cf-max="${cfMax}">
                       <b>${label}</b>
                       <code>${file}</code>
                       <span class="cat-time">${time}</span>
+                      <span class="cf-pill ${cfCls}" title="参考 Codeforces 分数区间">CF *${cfMin}–*${cfMax}</span>
                       <span class="tier-pill l${tier}">${tierText}</span>
                     </a>
-                  `).join("")}
+                  `;
+                  }).join("")}
                 </div>
               </section>
             `).join("")}
             <div class="cat-empty" id="cat-empty" hidden>未找到匹配的博弈专题，请调整分类或清空搜索词。</div>
           </div>
         </div>
-
-        <aside class="catalog-preview" id="catalog-preview" aria-label="专题与模板速览"></aside>
       </div>
 
       <article class="reading-sheet catalog-ref-sheet">
