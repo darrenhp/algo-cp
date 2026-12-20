@@ -3,6 +3,7 @@
 #include <bit>
 #include <cassert>
 #include <functional>
+#include <ranges>
 #include <utility>
 #include <vector>
 
@@ -246,17 +247,17 @@ template <class A>
 using LazySegTree =
     lazy_segtree<typename A::S, A::op, A::e, typename A::F, A::mapping, A::composition, A::id>;
 
-// 将原始输入映射到叶节点，可显式指定转换函数。
-template <class M, class Range, class Leaf>
-LazySegTree<M> make_lazy_segtree(const Range &a, Leaf leaf) {
+// 按输入顺序逐个生成叶节点，支持单遍输入和没有 size() 的视图。
+template <class M, std::ranges::input_range Range, class Leaf>
+LazySegTree<M> make_lazy_segtree(Range &&a, Leaf leaf) {
     std::vector<typename M::S> v;
-    v.reserve(a.size());
-    for (const auto &x : a)
-        v.push_back(leaf(x));
+    if constexpr (std::ranges::sized_range<Range>) v.reserve(std::ranges::size(a));
+    for (auto &&x : a)
+        v.push_back(std::invoke(leaf, std::forward<decltype(x)>(x)));
     return LazySegTree<M>(v);
 }
-template <class M, class Range> LazySegTree<M> make_lazy_segtree(const Range &a) {
-    return make_lazy_segtree<M>(a, M::leaf);
+template <class M, std::ranges::input_range Range> LazySegTree<M> make_lazy_segtree(Range &&a) {
+    return make_lazy_segtree<M>(std::forward<Range>(a), M::leaf);
 }
 
 } // namespace cp

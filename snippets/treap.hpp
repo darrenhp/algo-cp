@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <memory>
 #include <random>
+#include <ranges>
 #include <type_traits>
 #include <utility>
 #include <vector>
@@ -162,8 +163,8 @@ template <class Rule, bool Shared = false> class ImplicitTreap {
             slot = std::move(p);
             st.push_back(slot.get());
         }
-        for (auto i = st.rbegin(); i != st.rend(); ++i)
-            pull(*i);
+        for (Node *p : std::views::reverse(st))
+            pull(p);
     }
     ImplicitTreap(const ImplicitTreap &other) : root(clone(other.root)), rng(other.rng) {}
     ImplicitTreap(ImplicitTreap &&) = default;

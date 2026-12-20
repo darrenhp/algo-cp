@@ -43,8 +43,8 @@ class MosAlgorithm {
         const int nbbucket = std::max(1, std::min<int>(nmax - nmin, sqrt(Q)));
         const int szbucket = std::max(1, (nmax - nmin + nbbucket - 1) / nbbucket);
         std::vector<int> qs(Q);
-        std::iota(qs.begin(), qs.end(), 0);
-        std::sort(qs.begin(), qs.end(), [&](int q1, int q2) {
+        std::ranges::iota(qs, 0);
+        std::ranges::sort(qs, [&](int q1, int q2) {
             int b1 = (ranges[q1].first - nmin) / szbucket,
                 b2 = (ranges[q2].first - nmin) / szbucket;
             if (b1 != b2)

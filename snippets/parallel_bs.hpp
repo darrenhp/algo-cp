@@ -55,8 +55,8 @@ struct range_kth_smallest {
     std::vector<int> QL, QR, QK;
     template <typename T> range_kth_smallest(const std::vector<T> &A) : N(A.size()) {
         idx.resize(N);
-        std::iota(idx.begin(), idx.end(), 0);
-        std::sort(idx.begin(), idx.end(), [&](int l, int r) { return A[l] < A[r]; });
+        std::ranges::iota(idx, 0);
+        std::ranges::sort(idx, [&](int l, int r) { return A[l] < A[r]; });
     }
 
     // Add a query to find (k + 1)-th smallest value in [l, r)

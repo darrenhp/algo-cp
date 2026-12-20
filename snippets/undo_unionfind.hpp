@@ -25,7 +25,7 @@ struct UndoUnionFind {
     using pint = std::pair<int, int>;
     std::vector<int> par, cou;
     std::stack<std::pair<int, pint>> history;
-    UndoUnionFind(int N) : par(N), cou(N, 1) { std::iota(par.begin(), par.end(), 0); }
+    UndoUnionFind(int N) : par(N), cou(N, 1) { std::ranges::iota(par, 0); }
     int find(int x) const { return (par[x] == x) ? x : find(par[x]); }
     bool unite(int x, int y) {
         x = find(x);

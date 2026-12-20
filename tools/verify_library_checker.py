@@ -47,7 +47,7 @@ def verify_source(directory, source, expected):
         raise ValueError(f"{source}: expected {expected} registered cases, found {len(inputs)}")
     with tempfile.TemporaryDirectory() as temp:
         binary = Path(temp) / "test"
-        subprocess.run([os.getenv("CXX", "c++"), "-std=c++20", "-O2", "-I", str(ROOT),
+        subprocess.run([os.getenv("CXX", "c++"), "-std=c++23", "-O2", "-I", str(ROOT),
                         str(ROOT / "examples" / source), "-o", str(binary)], check=True)
         for name in inputs:
             src = directory / "in" / name

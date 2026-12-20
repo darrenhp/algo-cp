@@ -39,8 +39,7 @@ template <class T = long long> class RectangleAddSum {
     }
     std::vector<T> solve() {
         Compress<I> coords(ys);
-        std::sort(events.begin(), events.end(),
-                  [](const Event &a, const Event &b) { return a.x < b.x; });
+        std::ranges::sort(events, {}, &Event::x);
         using M = RectangleMoment<T>;
         Fenwick<M> bit(coords.size());
         std::vector<T> ans(q);

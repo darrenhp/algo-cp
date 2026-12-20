@@ -104,7 +104,7 @@ $("#setup").onclick = () => (location.hash = "guide");
 $("#search").insertAdjacentHTML("afterbegin", icon("search", 17));
 if (!navigator.platform.includes("Mac")) $("kbd").textContent = "Ctrl K";
 $(".facts").innerHTML =
-  `<span>${icon("code", 17)} ${catalog.length} 个模板</span><span>${icon("all", 15)} ${Object.keys(groups).length - 1} 个专题</span><span>${icon("core", 16)} GNU C++20</span>`;
+  `<span>${icon("code", 17)} ${catalog.length} 个模板</span><span>${icon("all", 15)} ${Object.keys(groups).length - 1} 个专题</span><span>${icon("core", 16)} GNU C++23</span>`;
 
 // Clicking a leaf updates just its ancestors.
 const values = [3, 1, 4, 1, 5, 9, 2, 6];
@@ -698,7 +698,7 @@ function highlight(code) {
 }
 function guide() {
   $("#detail").innerHTML =
-    `<div class="heading"><h2>使用指南</h2><button data-close title="关闭">×</button></div><div class="content"><h3>复制与提交</h3><p>将完整模板粘贴在 main 前，再把调用示例放进 main。按 C++20 编译。模板统一使用 <code>namespace cp</code>，例如 <code>cp::UnionFind d(n);</code>。默认下标和排名从 0 开始，序列使用左闭右开区间。二维查询请核对各篇的边界约定。头文件已展开本地依赖。收藏多份模板后，在「我的收藏」里按当前筛选结果合并复制或下载，自动去掉重复的标准头和共享实现。</p><h3>模板库</h3><p>在搜索框用上下方向键切换文件。勾选多份模板可以跨分类合并，筛选不丢失选择。合并预览会自动展开并去重共享依赖，点文件名旁的 × 移除。</p><h3>多测复用</h3><p>每组数据在局部作用域创建对象，节点池和版本编号随对象一起释放。带修莫队会修改传入数组。</p><h3>Compro Snippet from File</h3><p>把 VS Code 扩展的 snippetDirectory 设为仓库中 snippets 的绝对路径，snippetExtensions 设为 ["hpp"]。重新打开编辑器后运行 Insert snippet。</p><h3>训练与搜索</h3><p>CF 评分为建议学习难度，并非官方题目评分。训练路线按阶段分组，勾选已掌握的算法。进度、主题和收藏只保存在当前浏览器。搜索“实战题解”可以集中查看带输入输出的完整程序。文件名可省略下划线，也可以直接输入 CF1100F。按 / 或 Ctrl / ⌘ + K 搜索，Esc 关闭详情。</p></div>`;
+    `<div class="heading"><h2>使用指南</h2><button data-close title="关闭">×</button></div><div class="content"><h3>复制与提交</h3><p>将完整模板粘贴在 main 前，再把调用示例放进 main。按 C++23 编译。模板统一使用 <code>namespace cp</code>，例如 <code>cp::UnionFind d(n);</code>。默认下标和排名从 0 开始，序列使用左闭右开区间。二维查询请核对各篇的边界约定。头文件已展开本地依赖。收藏多份模板后，在「我的收藏」里按当前筛选结果合并复制或下载，自动去掉重复的标准头和共享实现。</p><h3>模板库</h3><p>在搜索框用上下方向键切换文件。勾选多份模板可以跨分类合并，筛选不丢失选择。合并预览会自动展开并去重共享依赖，点文件名旁的 × 移除。</p><h3>多测复用</h3><p>每组数据在局部作用域创建对象，节点池和版本编号随对象一起释放。带修莫队会修改传入数组。</p><h3>Compro Snippet from File</h3><p>把 VS Code 扩展的 snippetDirectory 设为仓库中 snippets 的绝对路径，snippetExtensions 设为 ["hpp"]。重新打开编辑器后运行 Insert snippet。</p><h3>训练与搜索</h3><p>CF 评分为建议学习难度，并非官方题目评分。训练路线按阶段分组，勾选已掌握的算法。进度、主题和收藏只保存在当前浏览器。搜索“实战题解”可以集中查看带输入输出的完整程序。文件名可省略下划线，也可以直接输入 CF1100F。按 / 或 Ctrl / ⌘ + K 搜索，Esc 关闭详情。</p></div>`;
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
 }
@@ -773,7 +773,7 @@ function codePanel(x, mode) {
         ? `<div class="actions"><button class="primary" data-solution="${index}">复制完整题解</button><button data-cpp="${index}">下载 .cpp</button></div><small>展示调用代码，复制和下载时自动展开模板。${sol.officialCases ? `已通过 Library Checker 的 ${sol.officialCases} 组官方数据本地验证` : "使用自测数据本地验证"}，未提交在线评测。</small>`
         : `
   <div class="actions"><button class="primary" data-copy="${x.id}">${icon("copy", 16)}复制完整模板</button><button data-run="${x.id}">复制可运行示例</button><button data-example="${x.id}">复制示例</button><button data-download="${x.id}">下载</button></div>
-  <small>可运行示例包含全部依赖及 main，使用 C++20。断言通过时无输出。</small>`
+  <small>可运行示例包含全部依赖及 main，使用 C++23。断言通过时无输出。</small>`
     }`;
 }
 function mastery(x) {

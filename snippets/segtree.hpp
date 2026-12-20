@@ -2,6 +2,8 @@
 #include <bit>
 #include <cassert>
 #include <functional>
+#include <ranges>
+#include <utility>
 #include <vector>
 
 // CUT begin
@@ -172,16 +174,17 @@ SOFTWARE.
 
 template <class M> using SegTree = segtree<typename M::S, M::op, M::e>;
 
-// 将原始输入映射到叶节点，可显式指定转换函数。
-template <class M, class Range, class Leaf> SegTree<M> make_segtree(const Range &a, Leaf leaf) {
+// 按输入顺序逐个生成叶节点，支持单遍输入和没有 size() 的视图。
+template <class M, std::ranges::input_range Range, class Leaf>
+SegTree<M> make_segtree(Range &&a, Leaf leaf) {
     std::vector<typename M::S> v;
-    v.reserve(a.size());
-    for (const auto &x : a)
-        v.push_back(leaf(x));
+    if constexpr (std::ranges::sized_range<Range>) v.reserve(std::ranges::size(a));
+    for (auto &&x : a)
+        v.push_back(std::invoke(leaf, std::forward<decltype(x)>(x)));
     return SegTree<M>(v);
 }
-template <class M, class Range> SegTree<M> make_segtree(const Range &a) {
-    return make_segtree<M>(a, M::leaf);
+template <class M, std::ranges::input_range Range> SegTree<M> make_segtree(Range &&a) {
+    return make_segtree<M>(std::forward<Range>(a), M::leaf);
 }
 
 } // namespace cp

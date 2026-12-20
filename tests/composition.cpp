@@ -16,6 +16,8 @@
 #include <algorithm>
 #include <numeric>
 #include <random>
+#include <ranges>
+#include <sstream>
 
 std::mt19937 rng(test_seed(21003000));
 int pick(int n) {
@@ -147,7 +149,33 @@ void multiset_test() {
                std::count_if(a.begin(), a.end(), [&](int z) { return (z ^ x) < y; }));
     }
 }
+void range_inputs() {
+    using M = cp::SumMonoid<int>;
+    using A = cp::AffineSumAction<>;
+    auto odd = std::views::iota(1, 8) | std::views::filter([](int x) { return x % 2 == 1; });
+    auto lazy = cp::make_lazy_segtree<A>(odd);
+    lazy.apply(1, 3, A::add(2));
+    assert(lazy.all_prod().sum == 20);
+
+    std::istringstream input("4 7 2");
+    int prev = 0, calls = 0;
+    auto diff = cp::make_segtree<M>(std::views::istream<int>(input), [&](int x) {
+        ++calls;
+        return x - std::exchange(prev, x);
+    });
+    assert(calls == 3 && diff.prod(0, 2) == 7 && diff.all_prod() == 2);
+
+    struct Item {
+        int value;
+    };
+    Item items[] = {{3}, {5}};
+    auto t = cp::make_segtree<M>(items, &Item::value);
+    assert(t.all_prod() == 8);
+    auto empty = cp::make_lazy_segtree<A>(std::views::empty<int>);
+    assert(empty.all_prod().len == 0);
+}
 int main() {
+    range_inputs();
     for (int n = 0; n <= 55; n++) {
         composition(n);
         rollback(n);

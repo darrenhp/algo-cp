@@ -30,7 +30,7 @@ class RollbackMo {
     std::vector<int> solve() const {
         int n = a.size(), B = std::max(1, int(std::sqrt(n)));
         auto order = qs;
-        std::sort(order.begin(), order.end(), [&](Query a, Query b) {
+        std::ranges::sort(order, [&](Query a, Query b) {
             if (a.l / B != b.l / B) return a.l / B < b.l / B;
             return a.r < b.r;
         });

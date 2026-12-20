@@ -69,8 +69,8 @@ template <typename T> class MosAlgorithmWithUpdate {
         };
 
         std::vector<int> qs(Q);
-        std::iota(qs.begin(), qs.end(), 0);
-        std::sort(qs.begin(), qs.end(), [&](int q1, int q2) {
+        std::ranges::iota(qs, 0);
+        std::ranges::sort(qs, [&](int q1, int q2) {
             int l1 = lb(q1), l2 = lb(q2);
             if (l1 != l2) return l1 < l2;
             int r1 = rb(q1), r2 = rb(q2);

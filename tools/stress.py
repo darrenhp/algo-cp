@@ -24,7 +24,7 @@ def main():
     for name in suites:
         if name not in SUITES:
             parser.error(f"unknown test {name}, choose from {', '.join(SUITES)}")
-    flags = ["-std=c++20", "-I", str(ROOT)]
+    flags = ["-std=c++23", "-I", str(ROOT)]
     if args.sanitize:
         flags.extend(["-O1", "-g", "-fsanitize=address,undefined", "-fno-sanitize-recover=all"])
     else:

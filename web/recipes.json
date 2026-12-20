@@ -252,5 +252,13 @@
       "monoid"
     ],
     "body": "int main() {\n    using M = cp::AffineMonoid<>;\n    auto t = cp::make_doubling<M>({1, 2, -1}, {{2, 1}, {3, 4}, {1, 5}});\n    auto [v, f] = t.jump_prod(0, 2);\n    assert(v == 2 && f(5) == 37);\n    auto [end, g] = t.jump_prod(0, 100);\n    assert(end == -1 && g(5) == 42);\n}\n"
+  },
+  {
+    "title": "C++23 · 过滤记录后直接构建懒线段树",
+    "headers": [
+      "lazy_segtree",
+      "actions"
+    ],
+    "body": "int main() {\n    struct Record {\n        int value;\n        bool active;\n    };\n    std::vector<Record> rows{{3, true}, {8, false}, {5, true}};\n    auto values =\n        rows | std::views::filter(&Record::active) | std::views::transform(&Record::value);\n    using A = cp::AffineSumAction<>;\n    auto t = cp::make_lazy_segtree<A>(values);\n    t.apply(0, 2, A::add(1));\n    assert(t.prod(0, 2).sum == 10);\n}\n"
   }
 ]

@@ -110,7 +110,7 @@ def test(items, chunks):
             src = Path(tmp) / (name + ".cpp")
             src.write_text(code)
             exe = src.with_suffix("")
-            subprocess.run([os.getenv("CXX", "c++"), "-std=c++20", "-I", str(ROOT),
+            subprocess.run([os.getenv("CXX", "c++"), "-std=c++23", "-I", str(ROOT),
                             str(src), "-o", str(exe)], check=True)
             if cases is None:
                 subprocess.run([str(exe)], check=True, timeout=20)

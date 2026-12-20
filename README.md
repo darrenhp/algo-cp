@@ -1,6 +1,6 @@
 # CP DS · 数据结构算法库
 
-[在线网站](https://darrenhp.github.io/cp_ds/) · [训练题单](https://darrenhp.github.io/cp_ds/#road) · [离线网站](docs/index.html) · [95 份 C++20 模板](snippets/) · [下载模板包](https://darrenhp.github.io/cp_ds/cp-ds-snippets.zip) · [分段路线](ROADMAP.md) · [随机对拍](tests/random.cpp)
+[在线网站](https://darrenhp.github.io/cp_ds/) · [训练题单](https://darrenhp.github.io/cp_ds/#road) · [离线网站](docs/index.html) · [95 份 C++23 模板](snippets/) · [下载模板包](https://darrenhp.github.io/cp_ds/cp-ds-snippets.zip) · [分段路线](ROADMAP.md) · [随机对拍](tests/random.cpp)
 
 下载仓库后用浏览器打开 `docs/index.html`，搜索、筛选、源码和交互示例均可离线使用。整包下载需保留同目录下的 ZIP。收藏、主题、已掌握模板与练习进度保存在当前浏览器。
 
@@ -38,6 +38,23 @@ int main() {
     w.erase(0);
     assert(w.kth_smallest(0, 3, 1) == 3);
     assert(w.range_freq(0, 3, -1, 4) == 2);
+}
+```
+
+## 用视图建树
+
+`make_segtree` 和 `make_lazy_segtree` 接受输入范围，包括数组、过滤视图和只能读取一次的输入流。每个元素按顺序转换一次，建树完成后可以释放输入。筛选后的下标按保留元素重新编号。
+
+```cpp
+#include "snippets/lazy_segtree.hpp"
+#include "snippets/actions.hpp"
+
+int main() {
+    using A = cp::AffineSumAction<>;
+    auto odd = std::views::iota(1, 8) | std::views::filter([](int x) { return x % 2 == 1; });
+    auto t = cp::make_lazy_segtree<A>(odd); // 1, 3, 5, 7
+    t.apply(1, 3, A::add(2));
+    assert(t.all_prod().sum == 20);
 }
 ```
 
@@ -197,7 +214,7 @@ int main() {
 
 ## 实战题解
 
-搜索「实战题解」可找到 44 个模板对应的 48 份完整程序。详情页可切换模板用法、源码和题解，查看自测输入输出，或下载已展开依赖的单文件 C++20 程序。也可直接搜索题号或模板名，例如 `CF1100F`、`lazy_segtree`、`LazySegTree`。
+搜索「实战题解」可找到 44 个模板对应的 48 份完整程序。详情页可切换模板用法、源码和题解，查看自测输入输出，或下载已展开依赖的单文件 C++23 程序。也可直接搜索题号或模板名，例如 `CF1100F`、`lazy_segtree`、`LazySegTree`。
 
 | 原题 | 建模与实现 |
 | --- | --- |
@@ -217,7 +234,7 @@ int main() {
 | [CSES 1750](https://cses.fi/problemset/task/1750/) | [跳转与编号转换](examples/binary_lifting.cpp) |
 | [CSES 1734](https://cses.fi/problemset/task/1734/) | [离线统计不同值](examples/range_distinct.cpp) |
 
-仓库里的 [examples/](examples/) 使用本地头文件。可在根目录运行 `clang++ -std=c++20 -I. examples/lazy_segtree.cpp -o /tmp/cp-ds-lazy` 编译程序。
+仓库里的 [examples/](examples/) 使用本地头文件。可在根目录运行 `clang++ -std=c++23 -I. examples/lazy_segtree.cpp -o /tmp/cp-ds-lazy` 编译程序。
 
 ## 比赛使用
 
@@ -302,7 +319,7 @@ CXX=clang++ python3 tools/stress.py --sanitize --seed 1000 --rounds 20 treap_com
 
 [进阶测试](tests/advanced.cpp) 用朴素数组检查版本隔离和区间变换，通过穷举染色检查时间分治的叶子状态。新增组合题解时，在文件开头连续包含所需的 snippets 头文件，第一份决定题解所在文章。构建时会按顺序展开所有头文件，测试与网页复制共用相同的程序内容。
 
-[组合测试](tests/composition.cpp) 比较同一规则下不同容器的结果，并检查历史回滚及区间合并的回调。[补充对拍](tests/coverage.cpp) 覆盖带修莫队、李超树、矩形查询和历史版本等。每次构建测试还会运行 [31 个网页组合示例](web/recipes.json)，并编译全量合并结果。发布前 CI 在 GCC 和 Clang 下运行测试，核对 ZIP 内容和 HTML，并在 Chromium 中检查网页行为。
+[组合测试](tests/composition.cpp) 比较同一规则下不同容器的结果，并检查历史回滚及区间合并的回调。[补充对拍](tests/coverage.cpp) 覆盖带修莫队、李超树、矩形查询和历史版本等。每次构建测试还会运行 [32 个网页组合示例](web/recipes.json)，并编译全量合并结果。发布前 CI 在 GCC 和 Clang 下运行测试，核对 ZIP 内容和 HTML，并在 Chromium 中检查网页行为。
 
 [进阶组合对拍](tests/advanced_composition.cpp) 覆盖重复键的区间排序、超大值域的只读查询、矩形权值叠加、带权约束回退和动态最大独立集。[CF 750E 校验](tests/cf750e.py) 用枚举保留子序列的方法检查 3,130 个小字符串。
 

@@ -3,6 +3,7 @@
 #include <cassert>
 #include <cstdint>
 #include <optional>
+#include <ranges>
 #include <utility>
 #include <vector>
 
@@ -33,9 +34,10 @@ template <class T, class Op> class Doubling {
     Doubling(const std::vector<int> &next, const std::vector<T> &weight, Op op, T unit)
         : table(1), op(op), unit(unit) {
         assert(next.size() == weight.size());
-        for (int i = 0; i < int(next.size()); i++) {
-            assert(-1 <= next[i] && next[i] < int(next.size()));
-            table[0].push_back({next[i], weight[i]});
+        table[0].reserve(next.size());
+        for (auto [v, w] : std::views::zip(next, weight)) {
+            assert(-1 <= v && v < int(next.size()));
+            table[0].push_back({v, w});
         }
     }
     void reserve(U k) {

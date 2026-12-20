@@ -39,7 +39,7 @@ template <class T, class W = long long> class FractionalCascading {
         left.assign(h, std::vector<int>(n));
         if (!weights.empty()) pref.assign(h + 1, std::vector<W>(n));
         std::vector<int> idx(n), tmp(n);
-        std::iota(idx.begin(), idx.end(), 0);
+        std::ranges::iota(idx, 0);
         auto build = [&](auto &&self, int d, int l, int r) -> void {
             int m = (l + r) / 2;
             if (r - l > 1) {
