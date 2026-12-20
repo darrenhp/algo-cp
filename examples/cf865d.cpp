@@ -2,6 +2,7 @@
 #include <iostream>
 #include <vector>
 using namespace std;
+
 void solve() {
   int n;
   cin >> n;
@@ -10,6 +11,7 @@ void solve() {
     cin >> x;
   cout << cp::trading(a) << "\n";
 }
+
 int main() {
   ios::sync_with_stdio(false);
   cin.tie(nullptr);

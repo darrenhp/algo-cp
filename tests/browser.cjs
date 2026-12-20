@@ -38,17 +38,36 @@ const { execFileSync } = require("node:child_process");
     const merged = await p.locator("dialog pre").textContent();
     execFileSync(
       process.env.CXX || "c++",
-      ["-std=c++17", "-x", "c++", "-fsyntax-only", "-"],
+      ["-std=c++23", "-x", "c++", "-fsyntax-only", "-"],
       { input: merged.replace("#pragma once", "") },
     );
     await click("#close");
-    for (const key of ["valley", "snow", "merge", "trade"]) {
+    for (const key of [
+      "valley",
+      "snow",
+      "merge",
+      "trade",
+      "fuel",
+      "bits",
+      "color",
+    ]) {
       await go("lab/" + key);
       await click("#next");
       await click("#prev");
       await click("#last");
       assert(await p.isDisabled("#next"));
     }
+    for (const [key, expected] of [
+      ["fuel", "累计花费 18"],
+      ["bits", "AND 为 5"],
+      ["color", "最大权值 7"],
+    ]) {
+      await go("lab/" + key);
+      await click("#last");
+      assert((await p.textContent("#frame strong")).includes(expected));
+    }
+    await go("theory");
+    assert.equal(await p.locator("details").count(), 9);
     await go("lab/valley");
     await click("#last");
     assert.equal(await p.textContent("#frame strong"), "1 · 3 · 13");
@@ -57,6 +76,10 @@ const { execFileSync } = require("node:child_process");
       "library",
       "practice",
       "guide",
+      "theory",
+      "lab/fuel",
+      "lab/color",
+      "lab/bits",
       "code",
       "lab/valley",
       ...(await p.evaluate(() => lessons.map((x) => "read/" + x.id))),

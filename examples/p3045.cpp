@@ -2,6 +2,7 @@
 #include <iostream>
 #include <vector>
 using namespace std;
+
 void solve() {
   int n, k;
   long long budget;
@@ -10,9 +11,9 @@ void solve() {
   for (auto &[p, c] : a)
     cin >> p >> c;
   auto cost = cp::coupons(a, k);
-  cout << upper_bound(cost.begin(), cost.end(), budget) - cost.begin() - 1
-       << "\n";
+  cout << upper_bound(cost.begin(), cost.end(), budget) - cost.begin() - 1 << "\n";
 }
+
 int main() {
   ios::sync_with_stdio(false);
   cin.tie(nullptr);

@@ -2,6 +2,7 @@
 #include <iostream>
 #include <vector>
 using namespace std;
+
 void solve() {
   int n, k, l;
   cin >> n >> k >> l;
@@ -13,6 +14,7 @@ void solve() {
     cin >> x;
   cout << cp::overlap(a, b, k, l) << "\n";
 }
+
 int main() {
   ios::sync_with_stdio(false);
   cin.tie(nullptr);

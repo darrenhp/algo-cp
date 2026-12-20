@@ -3,6 +3,7 @@
 #include <cassert>
 #include <random>
 using namespace std;
+
 int main() {
   mt19937 g(488);
   for (int r = 0; r < 500; r++) {

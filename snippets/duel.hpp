@@ -4,17 +4,20 @@
 #include <stdexcept>
 #include <utility>
 #include <vector>
+
 namespace cp {
+
 // 每轮比较前两项，较大者留队首，较小者放队尾。查询轮次从 1 开始。
 struct Duel {
   std::vector<std::pair<int, int>> first;
   int champion;
   std::vector<int> tail;
+
   explicit Duel(const std::vector<int> &a) {
     if (a.size() < 2)
       throw std::invalid_argument("need two players");
     std::deque<int> q(a.begin(), a.end());
-    champion = *std::max_element(a.begin(), a.end());
+    champion = std::ranges::max(a);
     while (q.front() != champion) {
       int x = q.front();
       q.pop_front();
@@ -27,6 +30,7 @@ struct Duel {
     q.pop_front();
     tail.assign(q.begin(), q.end());
   }
+
   std::pair<int, int> at(long long t) const {
     if (t < 1)
       throw std::invalid_argument("round starts at 1");

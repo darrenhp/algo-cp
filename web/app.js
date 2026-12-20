@@ -2,6 +2,7 @@ const $ = (s) => document.querySelector(s),
   main = $("main");
 const menu = {
   library: "算法库",
+  theory: "证明方法",
   practice: "训练题单",
   lab: "推演实验",
   code: "模板库",
@@ -30,7 +31,7 @@ const esc = (s) =>
     .replaceAll('"', "&quot;");
 const badge = (x) =>
   '<span class="badge b' + x.band + '">' + bands[x.band] + "</span>";
-const number = (x) => String(x).padStart(2, "0");
+
 const tasks = lessons.filter((x) => x.task);
 const notes = {
   allocate:
@@ -45,6 +46,14 @@ const notes = {
   snowLimited: "此处只给出单次询问的贪心基线。",
 };
 const deeper = {
+  matroidIntersection:
+    "记最短路为 x₀、y₁、x₁、…、yₜ、xₜ，x 在集合外，y 在集合内。在 A 中先加 x₀，再按 i 递增把 yᵢ 换成 xᵢ。原集合加 xᵢ 的基本回路含 yᵢ，却不含更早的 y，否则可以走捷径。它在第 i 步仍完整存在，删 yᵢ 就能恢复独立。B 从另一端反向同理。无路时，若外部 x 不可达，其 A 回路不含任何可达 y，故补集内已选元素张成整个补集。可达部分对 B 同理。",
+  weightedIntersection:
+    "例题主程序同时使用 matroid.hpp 和 intersection.hpp。先读 n 和颜色数，再读每项的零起颜色、二进制向量的十进制表示和权重。输入三项 (0,1,10)、(0,2,4)、(1,1,3) 时，先选择价值 10 的单项，再经过换出它的增广路得到规模 2、权值 7 的解。这里使用带权增广定理，完整证明见证明方法页的组合优化讲义。",
+  fuelCost:
+    "虚拟补满不会产生真正的采购浪费。把每次消耗标回所属批次，按购买日汇总后，真实订单恰好只买以后会用掉的那部分。另一种实现 fuelCostLookahead 在站点供应无限时直接决定当场买多少。两种写法都是线性时间。",
+  andByIncrements:
+    "3 的二进制为 011。若目标是置上 100，直接设位会得到 111，而加一进位只得到 100。前者保留两枚低位，后者必须重新付费，所以两道题无法共用按位缺口计数。",
   overlap:
     "设还要各取 t 项。有余量时，最优续选只需保证至多 t−1 个新增同位。固定这些同位后，每列至少还有一个可替换的名额，能依次换入两列最大值。余量为零时，任何可行续选都能整理成 t 步，每步新增至少一个同位。先将全新同位配好，剩下的两列中，能补旧的项总数至少是剩余步数，因此可把不能补旧的项分别配给另一侧能补旧的项。现在看贪心首步。若最优续选已含两项，先取它们即可。若一项也不含，替换任意一步。若只含一项，替换包含该项的那一步。新步仍补足至少一个同位，其余步依然合法，且费用比较保证收益不降。",
   trading:
@@ -57,6 +66,9 @@ const deeper = {
     "对每个内部节点，把合并代价分摊给下面的叶子。同一个叶子在每一层恰好被收一次费，这解释了为何只算费用时可以省略建树和恢复叶序。最左三元组与重插位置的正确性依赖重排定理，此处不展开定理证明。可以用 tests/check.cpp 中的小规模区间划分穷举核对结果。",
 };
 const examples = {
+  P1016: "p1016",
+  P2209: "p2209",
+  CF1903D1: "cf1903d1",
   P3620: "p3620",
   P1484: "p1484",
   P1792: "p1792",
@@ -71,6 +83,7 @@ function complexity(x) {
   return m ? m[1] + " O(" + m[2] + ")" : "O(" + x.cost + ")";
 }
 function problem(id) {
+  if (id === "LC2429") return "https://leetcode.com/problems/minimize-xor/";
   if (id.startsWith("P")) return "https://www.luogu.com.cn/problem/" + id;
   if (id.startsWith("CF"))
     return (
@@ -108,6 +121,10 @@ const paths = [
   "M5 19v-6h5V8h5V3M10 16l5 5 6-9",
   "M3 7h11a7 7 0 1 1-6 11M8 2 3 7l5 5",
   "M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3",
+  "M4 5h16v14H4zM8 9h8M8 15h8",
+  "M3 5h18M3 12h18M3 19h18M8 5v7M16 12v7",
+  "M4 4h16v16H4zM4 12h16M12 4v16",
+  "M3 6h14l-3-3M21 18H7l3 3M17 6l-10 12",
 ];
 const icon = (d) =>
   '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' +
@@ -124,7 +141,7 @@ function hero() {
     lessons.length +
     "</b> 篇讲解 <i></i><b>" +
     Object.keys(sources).length +
-    "</b> 份 C++17 模板 <i></i><b>" +
+    "</b> 份 C++23 模板 <i></i><b>" +
     tasks.length +
     "</b> 道练习</div>" +
     '<a class="preview" href="#lab/valley"><span>非相邻选取 <em>逐步推演 ↗</em></span><div><s>4</s><s class="hit">1</s><s>3</s><s>2</s><s>6</s><strong>→</strong><s class="new">6</s><s>2</s><s>6</s></div></a></div>'
@@ -156,7 +173,7 @@ function catalog(mode) {
         )
       : code
         ? heading(
-            "C++17 模板库",
+            "C++23 模板库",
             "勾选多个头文件即可合并，重复的标准头只保留一次。",
           )
         : hero()) +
@@ -426,6 +443,8 @@ function read(x, hint) {
       "</article>";
     return;
   }
+  const example =
+    x.id === "weightedIntersection" ? "color_basis" : examples[x.task];
   const same = lessons.filter((y) => y.group === x.group);
   main.innerHTML =
     '<div class="crumb">' +
@@ -452,14 +471,15 @@ function read(x, hint) {
     check(x) +
     "掌握" +
     (x.task ? task(x) : "") +
-    (examples[x.task]
-      ? '<a href="examples/' + examples[x.task] + '.cpp" download>主程序 ↓</a>'
+    (example
+      ? '<a href="examples/' + example + '.cpp" download>主程序 ↓</a>'
       : "") +
     (lab ? link("lab/" + lab[0], "逐步推演 →") : "") +
+    (x.group.startsWith("拟阵") ? link("theory", "证明与出处 →") : "") +
     "</div><h3>同专题</h3>" +
     same.map((y) => link("read/" + y.id, y.name, x === y)).join("　") +
     '</article><section class="panel source">' +
-    (examples[x.task]
+    (example
       ? '<p>主程序依赖 snippets 目录。<a href="cp-greedy-examples.zip" download>下载含依赖的例题包 ↓</a></p>'
       : "") +
     source(x.file, true) +
@@ -498,7 +518,7 @@ function guide() {
             .join("　"),
       )
       .join("") +
-    '<h2>模板与来源</h2><p>使用 GCC 或 Clang 的 C++17 模式。函数在 cp 命名空间下，下标从 0 开始。除特别说明外请保证中间值和答案不溢出，部分比较与收缩使用 __int128。掌握进度保存在本浏览器。</p><p>选题参考 <a href="https://www.luogu.com.cn/article/g8tpeakq">stripe_python《十二重铲雪法》</a>。这里只讲序列和环上的贪心，原文已标注基环树方案存在反例。</p><p><a href="https://www.algowiki.cn/competitions?tab=tricks">AlgoWiki Tricks</a> 可按 #104、#152、#173、#198、#219 交叉阅读。#219 给出的升序选取对应最小和，最大和接口先取负。</p><p>相邻合并使用 <a href="https://en.wikipedia.org/wiki/Garsia%E2%80%93Wachs_algorithm">Garsia–Wachs 算法</a>的费用阶段。更多专题见 <a href="https://darrenhp.github.io/cp_dp/">CP DP</a> 和 <a href="https://darrenhp.github.io/cp_comb/">CP Comb</a>。</p></article>';
+    '<h2>模板与来源</h2><p>使用 GCC 或 Clang 的 C++23 模式。函数在 cp 命名空间下，下标从 0 开始。除特别说明外请保证中间值和答案不溢出，部分比较与收缩使用 __int128。掌握进度保存在本浏览器。</p><p>选题参考 <a href="https://www.luogu.com.cn/article/g8tpeakq">stripe_python《十二重铲雪法》</a>。这里只讲序列和环上的贪心，原文已标注基环树方案存在反例。</p><p><a href="https://www.algowiki.cn/competitions?tab=tricks">AlgoWiki Tricks</a> 可按 #104、#152、#173、#198、#219 交叉阅读。#219 给出的升序选取对应最小和，最大和接口先取负。</p><p>相邻合并使用 <a href="https://en.wikipedia.org/wiki/Garsia%E2%80%93Wachs_algorithm">Garsia–Wachs 算法</a>的费用阶段。更多专题见 <a href="https://darrenhp.github.io/cp_dp/">CP DP</a> 和 <a href="https://darrenhp.github.io/cp_comb/">CP Comb</a>。</p></article>';
 }
 let previous = "",
   positions = {};
@@ -518,6 +538,7 @@ function route() {
     .join("");
   document.title = (mode === "read" ? x.name : menu[tab]) + " · CP Greedy";
   if (mode === "lab") lab(Object.hasOwn(labs, id) ? id : "valley");
+  else if (mode === "theory") theory();
   else if (mode === "guide") guide();
   else if (mode === "read" || mode === "hint") read(x, mode === "hint");
   else catalog(mode);

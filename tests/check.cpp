@@ -19,9 +19,17 @@ using namespace std;
 using namespace cp;
 using V = vector<i64>;
 const i64 inf = 1LL << 55;
-int bits(int x) { return __builtin_popcount(x); }
+
+int bits(int x) {
+  return __builtin_popcount(x);
+}
+
 mt19937 rng(4382);
-int rnd(int n) { return rng() % n; }
+
+int rnd(int n) {
+  return rng() % n;
+}
+
 // 最左非零位置的所有合法操作
 int shovel(V a, int type, int k = 0) {
   static map<tuple<V, int, int>, int> memo;
@@ -34,8 +42,7 @@ int shovel(V a, int type, int k = 0) {
       for (int s = type == 1 ? 0 : i; s <= (type == 1 ? n - 1 : i); s++)
         for (int d = 1; d <= (type == 2 ? 2 : 1); ++d) {
           V b = a;
-          for (int j = 0; j < (k ? k : n) && (type == 1 || s + j * d < n);
-               j++) {
+          for (int j = 0; j < (k ? k : n) && (type == 1 || s + j * d < n); j++) {
             int u = (s + j * d) % n;
             if (!b[u])
               break;
@@ -48,6 +55,7 @@ int shovel(V a, int type, int k = 0) {
     }
   return 0;
 }
+
 i64 mergeOracle(V a) {
   int n = a.size();
   if (!n)
@@ -62,15 +70,16 @@ i64 mergeOracle(V a) {
     }
   return d[0][n - 1];
 }
+
 i64 tradeOracle(const V &a, int i = 0, int stock = 0) {
   if (i == (int)a.size())
     return stock ? -inf : 0;
-  auto best = max(tradeOracle(a, i + 1, stock),
-                  tradeOracle(a, i + 1, stock + 1) - a[i]);
+  auto best = max(tradeOracle(a, i + 1, stock), tradeOracle(a, i + 1, stock + 1) - a[i]);
   if (stock)
     best = max(best, tradeOracle(a, i + 1, stock - 1) + a[i]);
   return best;
 }
+
 void stress(int n) {
   V a(n), b(n);
   vector<Job> jobs;
@@ -135,6 +144,7 @@ void stress(int n) {
     assert(plantCycle(a, m) == cy);
   assert(overlap(a, b, k, l) == two);
 }
+
 void schedule(int n) {
   vector<Job> a;
   vector<int> p;
@@ -173,6 +183,7 @@ void schedule(int n) {
   assert(calc(smith(a))[1] == best[1]);
   assert(capital(a) == best[2]);
 }
+
 int main() {
   for (int i = 0; i < 16384; i++) {
     V a(7);
@@ -208,7 +219,6 @@ int main() {
   assert(splitLoad({1, 4, 2, 3}, 2) == 5 && consecutive({2, 5, 4}) == 2);
   assert(maxAnd({7, 6, 8}, 2) == 6 && huffman({1, 2, 3, 4}, 3) == 13);
   assert(belady({1, 2, 3, 2, 1}, 2) == 4);
-  assert(marginal({{5, 2}, {4, 3}}, 3) == 12 &&
-         team({{2, 3}, {5, 2}, {1, 5}}, 2) == 14);
+  assert(marginal({{5, 2}, {4, 3}}, 3) == 12 && team({{2, 3}, {5, 2}, {1, 5}}, 2) == 14);
   cout << "All checks passed\n";
 }

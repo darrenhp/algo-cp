@@ -2,6 +2,7 @@
 #include <iostream>
 #include <vector>
 using namespace std;
+
 void solve() {
   int n, k;
   cin >> n >> k;
@@ -14,6 +15,7 @@ void solve() {
     cin >> x;
   cout << cp::plantCycle(a, k) << "\n";
 }
+
 int main() {
   ios::sync_with_stdio(false);
   cin.tie(nullptr);

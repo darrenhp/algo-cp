@@ -753,3 +753,44 @@ dialog::backdrop {
     padding: 7px 9px;
   }
 }
+@media (min-width: 821px) {
+  .bar {
+    gap: 4%;
+  }
+  nav {
+    gap: clamp(16px, 2vw, 30px);
+  }
+  aside {
+    max-height: calc(100vh - 32px);
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+  .side button {
+    padding-block: 8px;
+  }
+}
+@media (max-width: 930px) {
+  nav a {
+    white-space: nowrap;
+  }
+  .bar {
+    gap: 2%;
+  }
+}
+@media (max-width: 450px) {
+  nav {
+    font-size: 13px;
+    overflow-x: auto;
+    gap: 12px;
+  }
+}
+.proof summary small {
+  font-weight: 400;
+}
+.proof summary {
+  line-height: 1.8;
+}
+.proof details {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 16px;
+}

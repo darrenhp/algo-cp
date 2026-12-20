@@ -3,44 +3,47 @@
 #include <numeric>
 #include <utility>
 #include <vector>
+
 namespace cp {
+
 using Job = std::pair<long long, long long>;
+
 // (耗时,权重)，耗时正，权重非负，返回下标
 inline std::vector<int> smith(const std::vector<Job> &a) {
   std::vector<int> p(a.size());
   std::iota(p.begin(), p.end(), 0);
-  std::sort(p.begin(), p.end(), [&](int i, int j) {
-    return (__int128)a[i].first * a[j].second <
-           (__int128)a[j].first * a[i].second;
+  std::ranges::sort(p, [&](int i, int j) {
+    return (__int128)a[i].first * a[j].second < (__int128)a[j].first * a[i].second;
   });
   return p;
 }
+
+// 盈利组先做，按门槛升序。亏损组后做，按返还降序。
+// 两机调度使用同一个顺序，两个分量对应两台机器耗时。
+inline bool johnsonBefore(Job a, Job b) {
+  auto [costA, backA] = a;
+  auto [costB, backB] = b;
+  bool earlyA = costA <= backA, earlyB = costB <= backB;
+  if (earlyA != earlyB)
+    return earlyA;
+  return earlyA ? costA < costB : backA > backB;
+}
+
 // (第一台耗时,第二台耗时)，两台同序
 inline std::vector<int> johnson(const std::vector<Job> &a) {
   std::vector<int> p(a.size());
   std::iota(p.begin(), p.end(), 0);
-  std::sort(p.begin(), p.end(), [&](int i, int j) {
-    auto [x, y] = a[i];
-    auto [u, v] = a[j];
-    if ((x <= y) != (u <= v))
-      return x <= y;
-    return x <= y ? x < u : y > v;
-  });
+  std::ranges::sort(p, johnsonBefore, [&](int i) { return a[i]; });
   return p;
 }
+
 // (消耗,返还)，非负，执行前必须付得起。求最少初始资源。
 inline long long capital(std::vector<Job> a) {
-  std::sort(a.begin(), a.end(), [](Job i, Job j) {
-    auto [x, y] = i;
-    auto [u, v] = j;
-    if ((x <= y) != (u <= v))
-      return x <= y;
-    return x <= y ? x < u : y > v;
-  });
-  long long bal = 0, need = 0;
-  for (auto [x, y] : a) {
-    need = std::max(need, x - bal);
-    bal += y - x;
+  std::ranges::sort(a, johnsonBefore);
+  long long balance = 0, need = 0;
+  for (auto [cost, refund] : a) {
+    need = std::max(need, cost - balance);
+    balance += refund - cost;
   }
   return need;
 }

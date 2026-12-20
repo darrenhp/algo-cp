@@ -8,6 +8,7 @@
 #include <vector>
 using namespace std;
 using Job = pair<long long, long long>;
+
 long long brute(vector<vector<Job>> &a, long long time = 0) {
   long long ans = LLONG_MAX;
   for (auto &q : a)
@@ -19,6 +20,7 @@ long long brute(vector<vector<Job>> &a, long long time = 0) {
     }
   return ans == LLONG_MAX ? 0 : ans;
 }
+
 int main() {
   mt19937 g(117);
   for (int r = 0; r < 1000; r++) {
