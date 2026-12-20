@@ -124,6 +124,8 @@ export const ICG_CHAPTERS = [
             <div class="cat-empty" id="cat-empty" hidden>未找到匹配的博弈专题，请调整分类或清空搜索词。</div>
           </div>
         </div>
+
+        <aside class="catalog-preview" id="catalog-preview" aria-label="专题与模板速览"></aside>
       </div>
 
       <article class="reading-sheet catalog-ref-sheet">

@@ -308,8 +308,9 @@ inline std::vector<double> solve_linear_system(std::vector<std::vector<double>> 
       <p>
         当你怀疑题目结论只跟几个极简单的统计量有关时，立刻从<strong>终局形态</strong>倒推不变量（正如 maspy 在 AGC045 感想中所言：“从最后一步往回推，先看最后一步谁能决定胜负”）：
       </p>
-      <table>
-        <caption>表 12.1：竞赛常见博弈不变量与势能速查</caption>
+      <div class="table-wrap">
+        <table>
+          <caption>表 12.1：竞赛常见博弈不变量与势能速查</caption>
         <thead>
           <tr>
             <th scope="col">游戏操作特征</th>
@@ -339,7 +340,8 @@ inline std::vector<double> solve_linear_system(std::vector<std::vector<double>> 
             <td>利用 $\\sum_{\\text{odd}} a_i$ vs $\\sum_{\\text{even}} a_i$ 构造不败下界</td>
           </tr>
         </tbody>
-      </table>
+        </table>
+      </div>
 
       <h2>12.3 自适应交互对抗（Adaptive Adversary）</h2>
       <p>

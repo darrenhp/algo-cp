@@ -82,12 +82,12 @@
     --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
     --header-height: 4.25rem;
-    --sidebar-width: 15.75rem;
-    --rail-width: 16rem;
+    --sidebar-width: 15.25rem;
+    --rail-width: 15.5rem;
     --outline-width: 15.5rem;
-    --wrap-max: 76rem;
-    --reading-wrap-max: 96rem;
-    --wide-wrap-max: 102rem;
+    --wrap-max: 86rem;
+    --reading-wrap-max: 110rem;
+    --wide-wrap-max: 118rem;
     --reading-sheet-max: 62rem;
     --active-wrap-max: var(--wrap-max);
     --radius-sm: 0.45rem;
@@ -95,21 +95,21 @@
     --radius-lg: 1rem;
   }
 
-  /* Wide desktop & ultrawide 21:9 / 5K progressive scaling (respects OS root text scale via %) */
+  /* Wide desktop & ultrawide 21:9 / 5K progressive scaling (matches cp_ds ~95% viewport span) */
   @media (min-width: 90rem) {
     :root {
-      --wrap-max: 92rem;
-      --reading-wrap-max: 102rem;
-      --wide-wrap-max: 108rem;
+      --wrap-max: 98rem;
+      --reading-wrap-max: 112rem;
+      --wide-wrap-max: 118rem;
       --reading-sheet-max: 64rem;
     }
   }
 
   @media (min-width: 112.5rem) {
     :root {
-      --wrap-max: 102rem;
-      --reading-wrap-max: 108rem;
-      --wide-wrap-max: 118rem;
+      --wrap-max: 118rem;
+      --reading-wrap-max: 122rem;
+      --wide-wrap-max: 126rem;
       --reading-sheet-max: 68rem;
     }
   }
@@ -118,9 +118,9 @@
   @media (min-aspect-ratio: 19 / 10) and (min-width: 90rem) {
     :root {
       --header-height: 3.85rem;
-      --wrap-max: 108rem;
-      --reading-wrap-max: 112rem;
-      --wide-wrap-max: 124rem;
+      --wrap-max: 124rem;
+      --reading-wrap-max: 128rem;
+      --wide-wrap-max: 132rem;
     }
   }
 
@@ -128,9 +128,9 @@
   @media (min-width: 125rem) {
     :root {
       font-size: 112.5%;
-      --wrap-max: 110rem;
-      --reading-wrap-max: 114rem;
-      --wide-wrap-max: 126rem;
+      --wrap-max: 136rem;
+      --reading-wrap-max: 136rem;
+      --wide-wrap-max: 136rem;
       --reading-sheet-max: 72rem;
     }
   }
@@ -139,9 +139,9 @@
   @media (min-width: 168.75rem) {
     :root {
       font-size: 137.5%;
-      --wrap-max: 116rem;
-      --reading-wrap-max: 118rem;
-      --wide-wrap-max: 132rem;
+      --wrap-max: 148rem;
+      --reading-wrap-max: 148rem;
+      --wide-wrap-max: 148rem;
       --reading-sheet-max: 74rem;
     }
   }
@@ -150,9 +150,9 @@
   @media (min-width: 225rem) {
     :root {
       font-size: 162.5%;
-      --wrap-max: 122rem;
-      --reading-wrap-max: 122rem;
-      --wide-wrap-max: 136rem;
+      --wrap-max: 148rem;
+      --reading-wrap-max: 148rem;
+      --wide-wrap-max: 148rem;
       --reading-sheet-max: 76rem;
     }
   }
@@ -161,9 +161,9 @@
   @media (min-width: 281.25rem) {
     :root {
       font-size: 193.75%;
-      --wrap-max: 132rem;
-      --reading-wrap-max: 128rem;
-      --wide-wrap-max: 146rem;
+      --wrap-max: 158rem;
+      --reading-wrap-max: 158rem;
+      --wide-wrap-max: 158rem;
       --reading-sheet-max: 80rem;
     }
   }
@@ -382,6 +382,10 @@
     font-size: 1.06em;
   }
 
+  .katex .katex-mathml {
+    inset-inline-start: 0;
+  }
+
   .katex-display {
     margin-block: 1.15rem;
     padding: 1rem 1.25rem;
@@ -489,7 +493,7 @@
   }
 
   .wrap {
-    inline-size: min(var(--wrap-max), 94dvw);
+    inline-size: min(var(--active-wrap-max), 95dvw);
     margin-inline: auto;
   }
 
@@ -916,6 +920,8 @@
   .reading-sheet {
     max-inline-size: var(--reading-sheet-max);
     width: 100%;
+    min-inline-size: 0;
+    overflow-x: clip;
     margin-inline: auto;
     background-color: var(--bg-surface);
     border: 1px solid var(--border-subtle);
@@ -1060,6 +1066,10 @@
 
   @media (min-width: 98rem) {
     .page-shell.is-reading.has-rail {
+      grid-template-columns: var(--sidebar-width) minmax(0, 1.08fr) minmax(0, 0.94fr);
+    }
+
+    .page-shell.is-reading.has-rail.has-compact-rail {
       grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--rail-width);
     }
 
@@ -1082,8 +1092,169 @@
     .reading-sheet p,
     .reading-sheet ul,
     .reading-sheet ol {
-      max-inline-size: 80ch;
+      max-inline-size: 78ch;
     }
+  }
+
+  /* cp_ds-style Right Sticky Code + Outline Tabs & Preview Panel */
+  .rail-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    border-block-end: 1px solid var(--border-subtle);
+    margin-block-end: 0.85rem;
+  }
+
+  .rail-tab {
+    border: 0;
+    border-block-end: 2px solid transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.45rem 0.65rem 0.55rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .rail-tab:hover {
+    color: var(--text-primary);
+  }
+
+  .rail-tab[aria-selected="true"] {
+    color: var(--accent-ink);
+    border-block-end-color: var(--accent);
+  }
+
+  .rail-code-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-block: 0.65rem;
+  }
+
+  .rail-code-actions a.copy-btn,
+  .rail-code-actions a.btn {
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .rail-code-actions a.btn.primary {
+    padding: 0.24rem 0.68rem;
+    font-size: 0.78rem;
+    border-radius: 6px;
+  }
+
+  .rail-code-meta {
+    margin-inline-start: auto;
+    font-size: 0.76rem;
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+  }
+
+  .rail-code-box {
+    background-color: var(--bg-code);
+    color: #d9e6ed;
+    color-scheme: dark;
+    border-radius: 10px;
+    padding: 0.9rem 1rem;
+    margin: 0;
+    overflow: auto;
+    max-block-size: calc(100dvh - var(--header-height) - 18rem);
+    min-block-size: 10rem;
+    line-height: 1.56;
+    font-size: 0.82rem;
+    tab-size: 4;
+  }
+
+  .rail-code-box code {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+  }
+
+  .rail-outline-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .rail-outline-pill {
+    display: inline-block;
+    padding: 0.25rem 0.55rem;
+    border-radius: 6px;
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-canvas);
+    font-size: 0.78rem;
+    line-height: 1.35;
+    color: var(--text-body);
+    text-decoration: none;
+  }
+
+  .rail-outline-pill:hover:not(.is-active) {
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .rail-outline-pill.is-active {
+    background-color: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 650;
+  }
+
+  .catalog-preview {
+    display: none;
+    position: sticky;
+    inset-block-start: calc(var(--header-height) + 1.15rem);
+    max-block-size: calc(100dvh - var(--header-height) - 2.3rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 1.15rem 1.2rem;
+  }
+
+  .catalog-preview-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-block-end: 0.6rem;
+  }
+
+  .catalog-preview-head .rail-heading {
+    margin-block-end: 0;
+    padding-inline: 0;
+  }
+
+  .catalog-preview h3 {
+    margin: 0 0 0.45rem;
+    font-size: 1.12rem;
+    line-height: 1.35;
+  }
+
+  .catalog-preview p {
+    margin: 0 0 0.75rem;
+    font-size: 0.88rem;
+    line-height: 1.65;
+    max-inline-size: none;
+  }
+
+  .catalog-preview .rail-code-box {
+    max-block-size: calc(100dvh - var(--header-height) - 24rem);
+    font-size: 0.79rem;
+  }
+
+  .cat-row.is-previewing {
+    background: var(--bg-canvas);
+    box-shadow: inset 3px 0 0 var(--accent);
   }
 
   .catalog-ref-sheet h2:first-child {
@@ -1250,6 +1421,16 @@
     gap: clamp(1.4rem, 2vw, 2.25rem);
     margin-block-start: 1.85rem;
     align-items: start;
+  }
+
+  @media (min-width: 98rem) {
+    .catalog-layout {
+      grid-template-columns: var(--sidebar-width) minmax(0, 1.2fr) minmax(22rem, 0.92fr);
+    }
+
+    .catalog-preview {
+      display: block;
+    }
   }
 
   .catalog-aside {
@@ -1543,8 +1724,11 @@
 
   .badge {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.3rem;
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
     padding: 0.2rem 0.62rem;
     border-radius: 999px;
     font-size: 0.78rem;
@@ -1552,6 +1736,10 @@
     border: 1px solid var(--border-subtle);
     background-color: var(--bg-elevated);
     color: var(--text-secondary);
+  }
+
+  .reading-sheet :not(pre) > code {
+    overflow-wrap: anywhere;
   }
 
   .badge.level-adv {
@@ -2181,7 +2369,8 @@
     font-family: var(--font-mono);
     font-size: 0.8rem;
     font-weight: 550;
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: anywhere;
     cursor: pointer;
     text-align: start;
     transition: border-color 120ms ease, background-color 120ms ease;

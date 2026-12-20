@@ -45,8 +45,9 @@ export const ULTIMATE_CHAPTERS = [
       </ul>
 
       <h2>18.3 特殊零和矩阵的闭式解与对称群约简</h2>
-      <table>
-        <caption>表 18.1：Ferguson Part II.2–II.3 特型零和矩阵速算表</caption>
+      <div class="table-wrap">
+        <table>
+          <caption>表 18.1：Ferguson Part II.2–II.3 特型零和矩阵速算表</caption>
         <thead>
           <tr>
             <th scope="col">矩阵特征</th>
@@ -76,7 +77,8 @@ export const ULTIMATE_CHAPTERS = [
             <td>指数降维 $+\\ O(|O_1|^2 |O_2|)$</td>
           </tr>
         </tbody>
-      </table>
+        </table>
+      </div>
 
       <h2>18.4 Everett 无贴现递归博弈与 Continuous Uniform[0,1] 扑克</h2>
       <ul>
@@ -151,8 +153,9 @@ namespace cp {
       </ul>
 
       <h2>19.3 有环固定博弈 Sidling、Sylver、Misère Welter、Epstein、Brussels 与军棋追逃</h2>
-      <table>
-        <caption>表 19.1：Winning Ways 卷 3–4 经典非标准与反常/拓扑/追逃模型</caption>
+      <div class="table-wrap">
+        <table>
+          <caption>表 19.1：Winning Ways 卷 3–4 经典非标准与反常/拓扑/追逃模型</caption>
         <thead>
           <tr>
             <th scope="col">课题 / 模型</th>
@@ -192,7 +195,8 @@ namespace cp {
             <td>精确全状态空间 $2640$ 有效节点逆推</td>
           </tr>
         </tbody>
-      </table>
+        </table>
+      </div>
 
       ${renderCodeBlock("cpp/loopy_partizan_tartan_hackenbush.hpp（核心骨架：MixedHackenbush · Sidling · Welter · HareAndHounds）", `#pragma once
 #include "nimber.hpp"

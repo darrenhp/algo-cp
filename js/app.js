@@ -42,6 +42,84 @@ let sectionObserver = null;
 let currentChapterIdx = 0;
 let currentChapterId = "overview";
 let activeHasRail = false;
+let activeCompactRail = false;
+let activeRenderToken = 0;
+const cppCache = new Map();
+
+const CHAPTER_CPP_MAP = {
+  "sg-algebra": ["cpp/take_break_sg.hpp", "cpp/advanced_search_cfr.hpp"],
+  "classic-models": ["cpp/wythoff_fibonacci.hpp"],
+  "bipartite-path": ["cpp/graph_path_game.hpp"],
+  "nimber-field": ["cpp/nimber.hpp"],
+  "green-hackenbush": ["cpp/green_hackenbush.hpp"],
+  "surreal-partizan": ["cpp/partizan_solver.hpp", "cpp/dyadic_rational.hpp"],
+  "cat-and-mouse": ["cpp/cat_mouse_game.hpp", "cpp/graph_game.hpp", "cpp/weighted_graph_game.hpp"],
+  "zero-sum-lp": ["cpp/matrix_game_simplex.hpp", "cpp/lp_simplex.hpp"],
+  "moore-welter-misere": ["cpp/moore_nim.hpp"],
+  "algebraic-counting": ["cpp/nimber_log.hpp", "cpp/game_counting.hpp"],
+  "stochastic-nonzerosum": ["cpp/stochastic_game.hpp", "cpp/lp_simplex.hpp"],
+  "constructive-modeling": ["cpp/cp_matrix_solutions.hpp"],
+  "thermography-canonical": ["cpp/partizan_thermograph.hpp"],
+  "smith-octal-nimstring": ["cpp/misere_loopy_octal.hpp"],
+  "ferguson-zero-sum-complete": ["cpp/zero_sum_complete.hpp"],
+  "nash-coalitional-solitaire": ["cpp/general_sum_coalitional.hpp", "cpp/puzzles_solitaire.hpp"],
+  "cp-contest-advanced": ["cpp/cp_advanced_games.hpp"],
+  "sequence-lemke-everett": ["cpp/sequence_lemke_recursive.hpp"],
+  "mixed-hackenbush-tartan-loopy": ["cpp/loopy_partizan_tartan_hackenbush.hpp"],
+  "cp-ultimate-dp-positional": ["cpp/cp_ultimate_ext.hpp"],
+  "du-surreal-trees-cutcake": ["cpp/surreal_tree_duels_bargaining.hpp"],
+  "ferguson-duels-bargaining-penney": ["cpp/surreal_tree_duels_bargaining.hpp"],
+  "cp-omnibus-complement-ulam": ["cpp/cp_omnibus_algebra_search.hpp", "cpp/cp_matrix_solutions.hpp"],
+  "onag-ww-ferguson-epilogue": ["cpp/onag_ww_ferguson_epilogue.hpp"]
+};
+
+async function loadCppSource(path) {
+  let text = cppCache.get(path);
+  if (text === undefined) {
+    const resp = await fetch(`./${path}`);
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    text = await resp.text();
+    cppCache.set(path, text);
+  }
+  const lines = text.split("\n").length;
+  const kb = (new Blob([text]).size / 1024).toFixed(1);
+  return { text, lines, kb };
+}
+
+async function copyTextWithFeedback(btn, text) {
+  if (!btn || !text) return;
+  const orig = btn.dataset.origLabel || btn.textContent;
+  btn.dataset.origLabel = orig;
+  clearTimeout(btn._copyTimer);
+  try {
+    await navigator.clipboard.writeText(text);
+    btn.textContent = "已复制 ✓";
+  } catch {
+    btn.textContent = "复制失败";
+  }
+  btn._copyTimer = setTimeout(() => {
+    btn.textContent = orig;
+  }, 1600);
+}
+
+async function renderCppPreview(path, { codeEl, metaEl, metaPrefix = "", isCurrent, onLoaded }) {
+  if (!path || !codeEl) return;
+  if (metaEl) metaEl.textContent = `${metaPrefix}加载中...`;
+  codeEl.textContent = "正在读取源码...";
+  try {
+    const { text, lines, kb } = await loadCppSource(path);
+    if (isCurrent && !isCurrent()) return;
+    if (metaEl) metaEl.textContent = `${metaPrefix}${lines} 行 · ${kb} KB`;
+    codeEl.innerHTML = highlightCpp(text);
+    codeEl.dataset.loadedPath = path;
+    onLoaded?.(text);
+  } catch (err) {
+    if (isCurrent && !isCurrent()) return;
+    if (metaEl) metaEl.textContent = `${metaPrefix}读取失败`;
+    codeEl.innerHTML = escapeHtml(`无法加载 ${path} (${err.message})`);
+    onLoaded?.("");
+  }
+}
 
 const CHAPTER_GROUPS = {
   overview: "算法库总览",
@@ -103,6 +181,7 @@ function syncLayoutMode(closeDrawer = false) {
   pageShell?.classList.toggle("is-reading", isReading);
   pageShell?.classList.toggle("has-wide-sheet", isReading && contentRoot.classList.contains("is-wide-sheet"));
   pageShell?.classList.toggle("has-rail", isReading && activeHasRail);
+  pageShell?.classList.toggle("has-compact-rail", isReading && activeHasRail && activeCompactRail);
 
   if (sidebar) {
     sidebar.classList.toggle("is-docked", docked);
@@ -133,7 +212,9 @@ function buildToc() {
 }
 
 function buildInlineOutline(ch) {
+  const renderToken = ++activeRenderToken;
   activeHasRail = false;
+  activeCompactRail = false;
   if (readingRail) readingRail.innerHTML = "";
   if (ch.id === "overview") return;
 
@@ -162,46 +243,116 @@ function buildInlineOutline(ch) {
   let railLinks = [];
   if (readingRail && ch.id !== "problem-index") {
     const uniqueCpps = [];
-    if (ch.id !== "cpp-library") {
+    const isSpecialCompact = ch.id === "cpp-library" || ch.id === "interactive-lab";
+    if (!isSpecialCompact) {
       const seenCpp = new Set();
-      contentRoot.querySelectorAll(".code-modal-trigger[data-cpp]").forEach((btn) => {
-        const path = btn.dataset.cpp;
+      const pushCpp = (path) => {
         if (path && !seenCpp.has(path)) {
           seenCpp.add(path);
           uniqueCpps.push(path);
         }
-      });
+      };
+      (CHAPTER_CPP_MAP[ch.id] || []).forEach(pushCpp);
+      contentRoot.querySelectorAll(".code-modal-trigger[data-cpp]").forEach((btn) => pushCpp(btn.dataset.cpp));
     }
 
+    const isCompact = isSpecialCompact || uniqueCpps.length === 0;
     if (headingItems.length > 0 || uniqueCpps.length > 0) {
       activeHasRail = true;
-      const sectionsHtml = headingItems.length > 0 ? `
-        <div class="rail-section">
-          <p class="rail-heading">本页小节 · ${headingItems.length} 节</p>
-          <div class="rail-outline-list">
-            ${headingItems.map((it) => `<a class="rail-outline-link" href="#${it.secId}" data-sec="${it.secId}">${it.html}</a>`).join("")}
+      activeCompactRail = isCompact;
+
+      if (!isCompact) {
+        const pillsHtml = headingItems.length > 0 ? `
+          <div class="rail-section">
+            <p class="rail-heading">本页小节 · ${headingItems.length} 节</p>
+            <div class="rail-outline-pills">
+              ${headingItems.map((it) => `<a class="rail-outline-pill" href="#${it.secId}" data-sec="${it.secId}">${it.html}</a>`).join("")}
+            </div>
           </div>
-        </div>
-      ` : "";
-      const cppHtml = uniqueCpps.length > 0 ? `
-        <div class="rail-section">
-          <p class="rail-heading">本章 C++20 模板</p>
-          <div class="rail-cpp-list">
-            ${uniqueCpps.map((p) => `<button type="button" class="code-modal-trigger" data-cpp="${escapeHtml(p)}">${escapeHtml(p.split("/").pop())}</button>`).join("")}
+        ` : "";
+        const initialPath = uniqueCpps[0];
+        const initialFile = initialPath.split("/").pop();
+        const codeHtml = `
+          <div class="rail-section">
+            <p class="rail-heading">C++20 源码对照 · ${uniqueCpps.length} 个模板</p>
+            <div class="rail-tabs" role="tablist" aria-label="本章 C++20 模板">
+              ${uniqueCpps.map((p, idx) => `<button type="button" class="rail-tab" role="tab" aria-selected="${idx === 0}" data-cpp="${escapeHtml(p)}">${escapeHtml(p.split("/").pop())}</button>`).join("")}
+            </div>
+            <div class="rail-code-actions">
+              <button type="button" class="copy-btn" data-rail-copy>复制源码</button>
+              <button type="button" class="code-modal-trigger" data-rail-modal data-cpp="${escapeHtml(initialPath)}">完整弹窗 ↗</button>
+              <a class="copy-btn" data-rail-dl href="./${escapeHtml(initialPath)}" download="${escapeHtml(initialFile)}">下载</a>
+              <span class="rail-code-meta" data-rail-meta>加载中...</span>
+            </div>
+            <pre class="rail-code-box"><code class="language-cpp" data-rail-code>正在读取源码...</code></pre>
           </div>
-        </div>
-      ` : "";
-      const kbdHtml = `
-        <div class="rail-section">
-          <p class="rail-heading">快捷导航</p>
-          <div class="rail-kbd">
-            <span><kbd>/</kbd> 全局搜索专题</span>
-            <span><kbd>[</kbd> / <kbd>]</kbd> 切换上下章</span>
+        `;
+        readingRail.innerHTML = pillsHtml + codeHtml;
+
+        const tabs = [...readingRail.querySelectorAll(".rail-tab")];
+        const copyBtn = readingRail.querySelector("[data-rail-copy]");
+        const modalBtn = readingRail.querySelector("[data-rail-modal]");
+        const dlLink = readingRail.querySelector("[data-rail-dl]");
+        const metaEl = readingRail.querySelector("[data-rail-meta]");
+        const codeEl = readingRail.querySelector("[data-rail-code]");
+        let activeCpp = initialPath;
+        let currentRaw = "";
+        let tabSeq = 0;
+
+        const loadTab = (path) => {
+          activeCpp = path;
+          const myTabSeq = ++tabSeq;
+          const fname = path.split("/").pop();
+          if (modalBtn) modalBtn.dataset.cpp = path;
+          if (dlLink) {
+            dlLink.href = `./${path}`;
+            dlLink.setAttribute("download", fname);
+          }
+          currentRaw = "";
+          renderCppPreview(path, {
+            codeEl,
+            metaEl,
+            isCurrent: () => renderToken === activeRenderToken && myTabSeq === tabSeq,
+            onLoaded: (raw) => { currentRaw = raw; }
+          });
+        };
+
+        tabs.forEach((tab) => {
+          tab.addEventListener("click", () => {
+            tabs.forEach((t) => t.setAttribute("aria-selected", String(t === tab)));
+            loadTab(tab.dataset.cpp);
+          });
+        });
+        copyBtn?.addEventListener("click", () => copyTextWithFeedback(copyBtn, currentRaw));
+        readingRail.onRailSync = () => {
+          if (codeEl && codeEl.dataset.loadedPath !== activeCpp) loadTab(activeCpp);
+        };
+        if (wideRailQuery.matches) loadTab(initialPath);
+      } else {
+        const sectionsHtml = headingItems.length > 0 ? `
+          <div class="rail-section">
+            <p class="rail-heading">本页小节 · ${headingItems.length} 节</p>
+            <div class="rail-outline-list">
+              ${headingItems.map((it) => `<a class="rail-outline-link" href="#${it.secId}" data-sec="${it.secId}">${it.html}</a>`).join("")}
+            </div>
           </div>
-        </div>
-      `;
-      readingRail.innerHTML = sectionsHtml + cppHtml + kbdHtml;
-      railLinks = [...readingRail.querySelectorAll(".rail-outline-link")];
+        ` : "";
+        const kbdHtml = `
+          <div class="rail-section">
+            <p class="rail-heading">快捷导航</p>
+            <div class="rail-kbd">
+              <span><kbd>/</kbd> 全局搜索专题</span>
+              <span><kbd>[</kbd> / <kbd>]</kbd> 切换上下章</span>
+            </div>
+          </div>
+        `;
+        readingRail.innerHTML = sectionsHtml + kbdHtml;
+        readingRail.onRailSync = null;
+      }
+
+      railLinks = [...readingRail.querySelectorAll(".rail-outline-link, .rail-outline-pill")];
+    } else {
+      readingRail.onRailSync = null;
     }
   }
 
@@ -248,16 +399,9 @@ function renderMath() {
 
 function bindCopyButtons() {
   contentRoot.querySelectorAll("[data-copy]").forEach((btn) => {
-    btn.addEventListener("click", async () => {
+    btn.addEventListener("click", () => {
       const code = btn.closest(".code-block")?.querySelector("pre")?.textContent ?? "";
-      try {
-        await navigator.clipboard.writeText(code);
-        const orig = btn.textContent;
-        btn.textContent = "已复制 ✓";
-        setTimeout(() => { btn.textContent = orig; }, 1600);
-      } catch {
-        btn.textContent = "复制失败";
-      }
+      copyTextWithFeedback(btn, code);
     });
   });
 }
@@ -272,6 +416,7 @@ function initOverviewCatalog() {
   const countEl = contentRoot.querySelector("#cat-count");
   const resetEl = contentRoot.querySelector("#cat-reset");
   const emptyEl = contentRoot.querySelector("#cat-empty");
+  const previewEl = contentRoot.querySelector("#catalog-preview");
   if (!aside || !groups.length) return;
 
   const totalCount = rows.length;
@@ -283,6 +428,77 @@ function initOverviewCatalog() {
   });
 
   let activeCat = -1;
+  let previewRow = null;
+  let previewSeq = 0;
+
+  function setPreviewRow(row, forceLoad = false) {
+    if (!previewEl) return;
+    if (row === previewRow && !forceLoad) return;
+    previewRow = row;
+    rows.forEach((r) => r.classList.toggle("is-previewing", r === row));
+
+    if (!row) {
+      previewEl.innerHTML = `<p class="rail-heading">专题速览</p><p>未找到匹配的博弈专题，请调整左侧筛选条件或清空搜索词。</p>`;
+      return;
+    }
+
+    const cid = row.getAttribute("href")?.slice(1) || "";
+    const ch = chMap[cid];
+    const title = row.querySelector("b")?.textContent?.trim() || ch?.title || cid;
+    const file = row.querySelector("code")?.textContent?.trim() || "";
+    const cppPath = file ? `cpp/${file}` : (CHAPTER_CPP_MAP[cid]?.[0] || "");
+    const timeText = row.querySelector(".cat-time")?.textContent?.trim() || "";
+    const tierHtml = row.querySelector(".tier-pill")?.outerHTML || "";
+    const catGroupTitle = CHAPTER_GROUPS[cid] || "竞赛博弈专题";
+
+    previewEl.innerHTML = `
+      <div class="catalog-preview-head">
+        <span class="rail-heading">${escapeHtml(catGroupTitle)}${ch ? ` · 第 ${escapeHtml(ch.num)} 章` : ""}</span>
+        <span>${tierHtml}</span>
+      </div>
+      <h3>${escapeHtml(title)}</h3>
+      <p>${escapeHtml(ch?.summary || "进入专题查看完整数学推导、例题证明与 C++20 模板。")}</p>
+      <div class="rail-code-actions">
+        <a class="btn primary" href="#${escapeHtml(cid)}">进入专题 →</a>
+        ${cppPath ? `
+          <button type="button" class="copy-btn" data-preview-copy>复制模板</button>
+          <button type="button" class="code-modal-trigger" data-cpp="${escapeHtml(cppPath)}">弹窗查看 ↗</button>
+          <a class="copy-btn" href="./${escapeHtml(cppPath)}" download="${escapeHtml(cppPath.split("/").pop())}">下载</a>
+          <span class="rail-code-meta" data-preview-meta>${timeText ? `${escapeHtml(timeText)} · ` : ""}加载中...</span>
+        ` : ""}
+      </div>
+      ${cppPath ? `<pre class="rail-code-box"><code class="language-cpp" data-preview-code>正在读取 ${escapeHtml(cppPath)}...</code></pre>` : ""}
+    `;
+
+    bindCodeModalTriggers(previewEl);
+
+    if (!cppPath) return;
+    const copyBtn = previewEl.querySelector("[data-preview-copy]");
+    const metaEl = previewEl.querySelector("[data-preview-meta]");
+    const codeEl = previewEl.querySelector("[data-preview-code]");
+    let previewRaw = "";
+    copyBtn?.addEventListener("click", () => copyTextWithFeedback(copyBtn, previewRaw));
+
+    if (!wideRailQuery.matches) return;
+    const mySeq = ++previewSeq;
+    const overviewToken = activeRenderToken;
+    renderCppPreview(cppPath, {
+      codeEl,
+      metaEl,
+      metaPrefix: timeText ? `${timeText} · ` : "",
+      isCurrent: () => currentChapterId === "overview" && overviewToken === activeRenderToken && mySeq === previewSeq,
+      onLoaded: (raw) => { previewRaw = raw; }
+    });
+  }
+
+  if (previewEl) {
+    previewEl.onPreviewSync = () => {
+      if (previewRow && !previewEl.querySelector("[data-preview-code]")?.dataset.loadedPath) {
+        setPreviewRow(previewRow, true);
+      }
+    };
+  }
+
   function applyCatalogFilter() {
     const q = (searchEl?.value || "").trim().toLowerCase();
     const tier = Number(tierEl?.value || 0);
@@ -307,7 +523,16 @@ function initOverviewCatalog() {
     if (emptyEl) emptyEl.hidden = totalVisible > 0;
     if (countEl) countEl.textContent = `显示 ${totalVisible} / ${totalCount} 篇`;
     if (resetEl) resetEl.hidden = activeCat === -1 && !q && !tier;
+
+    if (!previewRow || previewRow.hidden) {
+      setPreviewRow(rows.find((r) => !r.hidden) || null, true);
+    }
   }
+
+  rows.forEach((row) => {
+    row.addEventListener("mouseenter", () => setPreviewRow(row));
+    row.addEventListener("focusin", () => setPreviewRow(row));
+  });
 
   catBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -467,6 +692,13 @@ drawerBackdrop?.addEventListener("click", () => setDrawerOpen(false));
 desktopDockQuery.addEventListener("change", () => syncLayoutMode(true));
 wideRailQuery.addEventListener("change", () => {
   syncLayoutMode(false);
+  if (wideRailQuery.matches) {
+    if (currentChapterId === "overview") {
+      contentRoot.querySelector("#catalog-preview")?.onPreviewSync?.();
+    } else {
+      readingRail?.onRailSync?.();
+    }
+  }
   renderMath();
 });
 document.addEventListener("keydown", (ev) => {
@@ -582,7 +814,6 @@ const codeModalDl = document.getElementById("code-modal-dl");
 const codeModalWrap = document.getElementById("code-modal-wrap");
 const codeModalTop = document.getElementById("code-modal-top");
 const codeModalBody = codeModal?.querySelector(".code-modal-body");
-const cppCache = new Map();
 let activeRawCode = "";
 
 if (codeModal) {
@@ -600,17 +831,7 @@ if (codeModal) {
   codeModalTop?.addEventListener("click", () => {
     codeModalBody?.scrollTo({ top: 0, behavior: "smooth" });
   });
-  codeModalCopy?.addEventListener("click", async () => {
-    if (!activeRawCode) return;
-    try {
-      await navigator.clipboard.writeText(activeRawCode);
-      const orig = codeModalCopy.textContent;
-      codeModalCopy.textContent = "已复制 ✓";
-      setTimeout(() => { codeModalCopy.textContent = orig; }, 1600);
-    } catch {
-      codeModalCopy.textContent = "复制失败";
-    }
-  });
+  codeModalCopy?.addEventListener("click", () => copyTextWithFeedback(codeModalCopy, activeRawCode));
 }
 
 async function openCodeModal(path) {
@@ -626,17 +847,9 @@ async function openCodeModal(path) {
   codeModal.showModal();
 
   try {
-    let text = cppCache.get(path);
-    if (text === undefined) {
-      const resp = await fetch(`./${path}`);
-      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-      text = await resp.text();
-      cppCache.set(path, text);
-    }
+    const { text, lines, kb } = await loadCppSource(path);
     activeRawCode = text;
-    const lines = text.split("\n").length;
-    const bytes = new Blob([text]).size;
-    codeModalMeta.textContent = `${lines} 行 · ${(bytes / 1024).toFixed(1)} KB`;
+    codeModalMeta.textContent = `${lines} 行 · ${kb} KB`;
     codeModalContent.innerHTML = highlightCpp(text);
   } catch (err) {
     codeModalMeta.textContent = "读取失败";

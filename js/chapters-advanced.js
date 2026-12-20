@@ -23,8 +23,9 @@ export const ADVANCED_CHAPTERS = [
       <p>
         任一局部局面记为 $G = \\{G^L \\mid G^R\\}$，其中 $G^L$ 为 Left 走一步后的局面集，$G^R$ 为 Right 走一步后的局面集。所有有限不平等博弈按谁先手必胜可分为四类：
       </p>
-      <table>
-        <caption>表 6.1：不平等博弈的四种结局类（Normal Play）</caption>
+      <div class="table-wrap">
+        <table>
+          <caption>表 6.1：不平等博弈的四种结局类（Normal Play）</caption>
         <thead>
           <tr>
             <th scope="col">结局类</th>
@@ -59,7 +60,8 @@ export const ADVANCED_CHAPTERS = [
             <td>$* = \\{0 \\mid 0\\},\\ \\{1 \\mid -1\\} = \\pm 1$</td>
           </tr>
         </tbody>
-      </table>
+        </table>
+      </div>
       <p>
         游戏的加法保持同构：$G + H = \\{G^L + H,\\ G + H^L \\mid G^R + H,\\ G + H^R\\}$；负游戏 $-G = \\{-G^R \\mid -G^L\\}$；且 $G \\ge H \\iff G - H \\ge 0$（Right 先手在 $G-H$ 中必败）。
       </p>
@@ -245,8 +247,9 @@ struct NumberAndStar {
       ${DIAGRAMS.weightedAndChordal()}
 
       <h2>7.4 经典猫鼠 / 追逐与图博弈题单</h2>
-      <table>
-        <caption>表 7.1：猫鼠追逐与有环图博弈高阶代表题</caption>
+      <div class="table-wrap">
+        <table>
+          <caption>表 7.1：猫鼠追逐与有环图博弈高阶代表题</caption>
         <thead>
           <tr>
             <th scope="col">题目 / 来源</th>
@@ -281,7 +284,8 @@ struct NumberAndStar {
             <td>状态 $O(N^{k+1})$ 逆推；弦图（Chordal Graph）因存在单调退缩（Retract / Pitfall）必有 $c(G)=1$</td>
           </tr>
         </tbody>
-      </table>
+        </table>
+      </div>
 
       <h2>7.5 从算法逆推到纯图论：Cops &amp; Robbers 的弦图结构</h2>
       <p>
