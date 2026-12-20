@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cassert>
 #include <cstdint>
+#include <ranges>
 #include <utility>
 #include <vector>
 
@@ -47,12 +48,8 @@ inline std::pair<int, int> detect_sg_period(const std::vector<int> &seq) {
     int n = static_cast<int>(seq.size());
     int check_len = std::max(8, n / 4);
     for (int period = 1; period <= n / 2; ++period) {
-        bool ok = true;
-        for (int i = n - 1; i >= n - check_len - period && i - period >= 0; --i) if (seq[i] != seq[i - period]) {
-            ok = false;
-            break;
-        }
-        if (ok) {
+        int lo = std::max(period, n - check_len - period);
+        if (std::ranges::all_of(std::views::iota(lo, n), [&](int i) { return seq[i] == seq[i - period]; })) {
             int mu = n - period;
             while (mu > 0 && seq[mu - 1] == seq[mu - 1 + period]) --mu;
             return {mu, period};

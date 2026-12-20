@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <map>
 #include <queue>
+#include <ranges>
 #include <set>
 #include <string>
 #include <utility>
@@ -218,9 +219,13 @@ struct MisereQuotientSolver {
     // Wait: Under Misere play, player unable to move WINS! So empty position => next player wins (N-position, true).
     std::map<std::vector<int>, bool> memo;
 
+    static void normalize_heaps(std::vector<int> &v) {
+        std::erase(v, 0);
+        std::ranges::sort(v);
+    }
+
     bool first_wins_misere(std::vector<int> heaps) {
-        std::sort(heaps.begin(), heaps.end());
-        heaps.erase(std::remove(heaps.begin(), heaps.end(), 0), heaps.end());
+        normalize_heaps(heaps);
         if (heaps.empty()) return true; // Unable to move => Misere win!
         if (auto it = memo.find(heaps); it != memo.end()) return it->second;
 
@@ -242,16 +247,16 @@ struct MisereQuotientSolver {
     // against all test positions up to size sum <= test_cap.
     std::vector<int> quotient_classes(int limit, int test_cap = 6) {
         std::vector<std::vector<int>> contexts{{}};
-        auto gen = [&](auto &self, std::vector<int> cur, int min_h, int rem) -> void {
+        auto gen = [&](this auto &&self, std::vector<int> cur, int min_h, int rem) -> void {
             if (!cur.empty()) contexts.push_back(cur);
             if (rem == 0) return;
             for (int h = min_h; h <= std::min(limit, rem); ++h) {
                 cur.push_back(h);
-                self(self, cur, h, rem - h);
+                self(cur, h, rem - h);
                 cur.pop_back();
             }
         };
-        gen(gen, {}, 1, test_cap);
+        gen({}, 1, test_cap);
 
         std::map<std::vector<bool>, int> sig_id;
         std::vector<int> cls(limit + 1, 0);
@@ -310,8 +315,7 @@ struct MisereQuotientSolver {
             bfs.push(0);
 
             auto get_or_add = [&](std::vector<int> cand) -> int {
-                std::sort(cand.begin(), cand.end());
-                cand.erase(std::remove(cand.begin(), cand.end(), 0), cand.end());
+                normalize_heaps(cand);
                 auto s = signature(cand);
                 if (auto it = sig_to_id.find(s); it != sig_to_id.end()) return it->second;
                 if (static_cast<int>(reps.size()) >= max_monoid) return -1;
@@ -344,17 +348,15 @@ struct MisereQuotientSolver {
             std::vector<int> conflict_ctx;
             bool has_conflict = false;
             auto add_ctx_if_missing = [&](std::vector<int> cand) {
-                std::sort(cand.begin(), cand.end());
-                cand.erase(std::remove(cand.begin(), cand.end(), 0), cand.end());
-                for (const auto &existing : ctx) if (existing == cand) return false;
+                normalize_heaps(cand);
+                if (std::ranges::contains(ctx, cand)) return false;
                 conflict_ctx = std::move(cand);
                 has_conflict = true;
                 return true;
             };
             auto norm_comb = [](std::vector<int> x, const std::vector<int> &y) {
                 x.insert(x.end(), y.begin(), y.end());
-                std::sort(x.begin(), x.end());
-                x.erase(std::remove(x.begin(), x.end(), 0), x.end());
+                normalize_heaps(x);
                 return x;
             };
 
@@ -462,7 +464,7 @@ struct NimstringSolver {
         std::vector<bool> vis(1 << m_edges, false);
 
         // Dots-and-Boxes: capture of >=1 coin grants immediate bonus turn to same player!
-        auto dfs_diff = [&](auto &self, int taken_mask) -> int {
+        auto dfs_diff = [&](this auto &&self, int taken_mask) -> int {
             if (taken_mask == full) return 0;
             if (vis[taken_mask]) return best_diff[taken_mask];
             vis[taken_mask] = true;
@@ -474,7 +476,7 @@ struct NimstringSolver {
                 auto [u, v] = edges[e];
                 if (u >= 0 && (edge_mask_of_coin[u] & nxt) == edge_mask_of_coin[u]) ++captured;
                 if (v >= 0 && v != u && (edge_mask_of_coin[v] & nxt) == edge_mask_of_coin[v]) ++captured;
-                int val = (captured > 0) ? (captured + self(self, nxt)) : (-self(self, nxt));
+                int val = (captured > 0) ? (captured + self(nxt)) : (-self(nxt));
                 best = std::max(best, val);
             }
             return best_diff[taken_mask] = best;
@@ -482,7 +484,7 @@ struct NimstringSolver {
 
         // Nimstring: same move-continuation rule, last move wins (cannot move -> lose)
         std::vector<int> sg(1 << m_edges, -1);
-        auto dfs_nimstring = [&](auto &self, int taken_mask) -> int {
+        auto dfs_nimstring = [&](this auto &&self, int taken_mask) -> int {
             if (taken_mask == full) return 0;
             if (sg[taken_mask] != -1) return sg[taken_mask];
             int rem = (~taken_mask) & full;
@@ -497,7 +499,7 @@ struct NimstringSolver {
                 // For pure Nimstring SG when viewed as impartial normal-play game:
                 if (captured > 0) {
                     // Equivalent: can reach any terminal continuation state achievable in this chain turn!
-                    int sub_g = self(self, nxt);
+                    int sub_g = self(nxt);
                     if (sub_g == 0) {
                         // Since current player keeps moving and forced into terminal win if all remaining taken?
                         // Wait: in Nimstring, capturing a coin keeps turn, so mover wins iff SOME continuation wins!
@@ -506,13 +508,13 @@ struct NimstringSolver {
                     // More accurately: Nimstring allows passing through captured states directly; any state reachable when turn ends
                     child_vals.push_back(sub_g);
                 } else {
-                    child_vals.push_back(self(self, nxt));
+                    child_vals.push_back(self(nxt));
                 }
             }
             // Wait: if captured > 0 gives turn again, SG recursion above should branch over turn-ending transitions!
             // Recompute turn-ending transitions cleanly:
             std::set<int> turn_ends;
-            auto expand = [&](auto &exp, int mask, bool moved) -> void {
+            auto expand = [&](this auto &&exp, int mask, bool moved) -> void {
                 if (mask == full) { if (moved) turn_ends.insert(mask); return; }
                 int r2 = (~mask) & full;
                 for (int e = 0; e < m_edges; ++e) if ((r2 >> e) & 1) {
@@ -523,22 +525,23 @@ struct NimstringSolver {
                     if (v >= 0 && v != u && (edge_mask_of_coin[v] & nxt) == edge_mask_of_coin[v]) ++cap;
                     if (cap > 0) {
                         if (nxt == full) turn_ends.insert(nxt);
-                        else exp(exp, nxt, true);
+                        else exp(nxt, true);
                     } else {
                         turn_ends.insert(nxt);
                     }
                 }
             };
-            expand(expand, taken_mask, false);
-            std::vector<int> s; for (int nxt : turn_ends) s.push_back(self(self, nxt));
-            std::sort(s.begin(), s.end());
-            s.erase(std::unique(s.begin(), s.end()), s.end());
+            expand(taken_mask, false);
+            auto s = turn_ends | std::views::transform([&](int nxt) { return self(nxt); })
+                               | std::ranges::to<std::vector>();
+            std::ranges::sort(s);
+            s.erase(std::ranges::unique(s).begin(), s.end());
             int mex = 0;
             for (int x : s) if (x == mex) ++mex; else if (x > mex) break;
             return sg[taken_mask] = mex;
         };
 
-        return {dfs_diff(dfs_diff, 0), dfs_nimstring(dfs_nimstring, 0)};
+        return {dfs_diff(0), dfs_nimstring(0)};
     }
 };
 

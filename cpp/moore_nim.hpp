@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cassert>
 #include <cstdint>
+#include <ranges>
 #include <vector>
 
 namespace cp {
@@ -10,12 +11,11 @@ namespace cp {
 // Losing iff for every bit position b, (# of piles with bit b set) % (K + 1) == 0.
 inline bool is_moore_nim_k_losing(const std::vector<unsigned long long> &piles, int k) {
     assert(k >= 1);
-    for (int bit = 0; bit < 64; ++bit) {
-        int cnt = 0;
-        for (auto x : piles) if ((x >> bit) & 1ULL) ++cnt;
-        if (cnt % (k + 1) != 0) return false;
-    }
-    return true;
+    return std::ranges::all_of(std::views::iota(0, 64), [&](int bit) {
+        return std::ranges::count_if(piles, [bit](unsigned long long x) {
+            return ((x >> bit) & 1ULL) != 0;
+        }) % (k + 1) == 0;
+    });
 }
 
 // Welter's Game (distinct coins on 0..MAX, move one coin left to any unoccupied square, jumping allowed).
@@ -50,7 +50,7 @@ inline unsigned long long welter_grundy(const std::vector<unsigned long long> &p
 // Silver Dollar Game (coins on a strip moving left WITHOUT jumping over neighbors):
 // Exact reduction to Staircase Nim on gaps, paired from the rightmost coin.
 inline unsigned long long silver_dollar_grundy(std::vector<unsigned long long> pos) {
-    std::sort(pos.begin(), pos.end());
+    std::ranges::sort(pos);
     int n = static_cast<int>(pos.size());
     unsigned long long ans = 0;
     for (int i = n - 1; i >= 0; i -= 2) {

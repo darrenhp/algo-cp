@@ -4,9 +4,11 @@
 #include <array>
 #include <cassert>
 #include <cstdint>
+#include <functional>
 #include <numeric>
 #include <optional>
 #include <queue>
+#include <ranges>
 #include <tuple>
 #include <utility>
 #include <vector>
@@ -322,21 +324,19 @@ inline bool boring_game_rectangle_xor(const std::vector<std::array<long long, 4>
         raw_events.push_back({x1, i});
         raw_events.push_back({x2 + 1, i});
     }
-    std::sort(ys.begin(), ys.end());
-    ys.erase(std::unique(ys.begin(), ys.end()), ys.end());
+    std::ranges::sort(ys);
+    ys.erase(std::ranges::unique(ys).begin(), ys.end());
     int ny = static_cast<int>(ys.size()) - 1;
     if (ny <= 0) return false;
 
     std::vector<Event> events; events.reserve(rects.size() * 2);
     for (const auto &r : rects) {
-        int l = static_cast<int>(std::lower_bound(ys.begin(), ys.end(), r[2]) - ys.begin());
-        int ri = static_cast<int>(std::lower_bound(ys.begin(), ys.end(), r[3] + 1) - ys.begin());
+        int l = static_cast<int>(std::ranges::lower_bound(ys, r[2]) - ys.begin());
+        int ri = static_cast<int>(std::ranges::lower_bound(ys, r[3] + 1) - ys.begin());
         events.push_back({r[0], l, ri, +1});
         events.push_back({r[1] + 1, l, ri, -1});
     }
-    std::sort(events.begin(), events.end(), [](const Event &a, const Event &b) {
-        return a.x < b.x;
-    });
+    std::ranges::sort(events, {}, &Event::x);
 
     std::vector<uint64_t> leaf_xor(ny, 0);
     for (int i = 0; i < ny; ++i) leaf_xor[i] = pref_lowbit_xor(ys[i + 1] - 1) ^ pref_lowbit_xor(ys[i] - 1);
@@ -347,17 +347,17 @@ inline bool boring_game_rectangle_xor(const std::vector<std::array<long long, 4>
         uint64_t base_xor = 0;
     };
     std::vector<Node> seg(4 * ny);
-    auto build = [&](auto &self, int idx, int l, int r) -> void {
+    auto build = [&](this auto &&self, int idx, int l, int r) -> void {
         if (r - l == 1) {
             seg[idx].base_xor = leaf_xor[l];
             return;
         }
         int mid = (l + r) >> 1;
-        self(self, idx * 2, l, mid);
-        self(self, idx * 2 + 1, mid, r);
+        self(idx * 2, l, mid);
+        self(idx * 2 + 1, mid, r);
         seg[idx].base_xor = seg[idx * 2].base_xor ^ seg[idx * 2 + 1].base_xor;
     };
-    build(build, 1, 0, ny);
+    build(1, 0, ny);
 
     auto pull = [&](int idx, int l, int r) {
         if (seg[idx].cover > 0) {
@@ -368,7 +368,7 @@ inline bool boring_game_rectangle_xor(const std::vector<std::array<long long, 4>
             seg[idx].xsum = seg[idx * 2].xsum ^ seg[idx * 2 + 1].xsum;
         }
     };
-    auto update = [&](auto &self, int idx, int l, int r, int ql, int qr, int d) -> void {
+    auto update = [&](this auto &&self, int idx, int l, int r, int ql, int qr, int d) -> void {
         if (qr <= l || r <= ql) return;
         if (ql <= l && r <= qr) {
             seg[idx].cover += d;
@@ -376,8 +376,8 @@ inline bool boring_game_rectangle_xor(const std::vector<std::array<long long, 4>
             return;
         }
         int mid = (l + r) >> 1;
-        self(self, idx * 2, l, mid, ql, qr, d);
-        self(self, idx * 2 + 1, mid, r, ql, qr, d);
+        self(idx * 2, l, mid, ql, qr, d);
+        self(idx * 2 + 1, mid, r, ql, qr, d);
         pull(idx, l, r);
     };
 
@@ -386,7 +386,7 @@ inline bool boring_game_rectangle_xor(const std::vector<std::array<long long, 4>
     while (i < events.size()) {
         long long x = events[i].x;
         while (i < events.size() && events[i].x == x) {
-            update(update, 1, 0, ny, events[i].y1_idx, events[i].y2_idx, events[i].delta);
+            update(1, 0, ny, events[i].y1_idx, events[i].y2_idx, events[i].delta);
             ++i;
         }
         if (i < events.size() && seg[1].xsum != 0) {
@@ -470,9 +470,8 @@ struct UlamLiarSearcher {
         };
         while (!first_split_ok(q)) ++q;
         if (N <= 40 && max_lies <= 5) {
-            auto sim = [&](auto &self, const std::vector<uint64_t> &cnt, int rem) -> bool {
-                uint64_t alive = 0;
-                for (auto c : cnt) alive += c;
+            auto sim = [&](this auto &&self, const std::vector<uint64_t> &cnt, int rem) -> bool {
+                uint64_t alive = std::ranges::fold_left(cnt, 0ULL, std::plus<>{});
                 if (alive <= 1) return true;
                 if (rem <= 0) return false;
                 auto y = choose_balanced_split(cnt, rem);
@@ -484,10 +483,10 @@ struct UlamLiarSearcher {
                     cn[b] += (cnt[b] - y[b]);
                     if (b > 0) cn[b - 1] += y[b];
                 }
-                return self(self, cy, rem - 1) && self(self, cn, rem - 1);
+                return self(cy, rem - 1) && self(cn, rem - 1);
             };
             std::vector<uint64_t> init(max_lies + 1, 0); init[max_lies] = N;
-            while (!sim(sim, init, q)) ++q;
+            while (!sim(init, q)) ++q;
         }
         return q;
     }

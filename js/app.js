@@ -149,7 +149,7 @@ const CHAPTER_GROUPS = {
   "onag-ww-ferguson-epilogue": "V. 竞赛实战与原著终章",
   "interactive-lab": "交互实验室",
   "problem-index": "真题矩阵索引",
-  "cpp-library": "C++20 模板库"
+  "cpp-library": "C++23 模板库"
 };
 
 let lastReadingId = "sg-algebra";
@@ -274,8 +274,8 @@ function buildInlineOutline(ch) {
         const initialFile = initialPath.split("/").pop();
         const codeHtml = `
           <div class="rail-section">
-            <p class="rail-heading">C++20 源码对照 · ${uniqueCpps.length} 个模板</p>
-            <div class="rail-tabs" role="tablist" aria-label="本章 C++20 模板">
+            <p class="rail-heading">C++23 源码对照 · ${uniqueCpps.length} 个模板</p>
+            <div class="rail-tabs" role="tablist" aria-label="本章 C++23 模板">
               ${uniqueCpps.map((p, idx) => `<button type="button" class="rail-tab" role="tab" aria-selected="${idx === 0}" data-cpp="${escapeHtml(p)}">${escapeHtml(p.split("/").pop())}</button>`).join("")}
             </div>
             <div class="rail-code-actions">

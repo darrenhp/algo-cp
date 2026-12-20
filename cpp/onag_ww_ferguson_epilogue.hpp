@@ -7,9 +7,11 @@
 #include <cassert>
 #include <cmath>
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <numeric>
 #include <queue>
+#include <ranges>
 #include <tuple>
 #include <utility>
 #include <vector>
@@ -134,9 +136,7 @@ inline int make_miny(PartizanArena &arena, int x_id) {
 /// Input pairs: `{Rational x (must be > 0), long long signed_coeff (+ for Tiny, - for Miny)}`.
 /// Returns +1 (Left wins), -1 (Right wins), or 0 (Second wins).
 inline int tiny_miny_sum_outcome(std::vector<std::pair<Rational, long long>> terms) {
-    std::sort(terms.begin(), terms.end(), [](const auto &a, const auto &b) {
-        return a.first < b.first;
-    });
+    std::ranges::sort(terms, {}, &std::pair<Rational, long long>::first);
     for (size_t i = 0; i < terms.size();) {
         assert(Rational(0) < terms[i].first);
         long long sum_c = 0;
@@ -249,10 +249,9 @@ struct FoxAndGeeseSolver {
         // AT MOST 2 * (num_geese * (N - 1)) plies! It is a FINITE DAG!!
         std::vector<int> memo(tot * 2, -1); // -1 unvis, 1 geese win, 0 fox win
         auto occ = [&](const std::array<int, 3> &tp, int x) {
-            for (int i = 0; i < num_geese; ++i) if (tp[i] == x) return true;
-            return false;
+            return std::ranges::contains(tp | std::views::take(num_geese), x);
         };
-        auto dfs = [&](auto &self, int tid, int f, int turn_g) -> int {
+        auto dfs = [&](this auto &&self, int tid, int f, int turn_g) -> int {
             int key = (tid * M + f) * 2 + turn_g;
             if (memo[key] != -1) return memo[key];
             const auto &tp = tuples[tid];
@@ -261,21 +260,21 @@ struct FoxAndGeeseSolver {
                     for (int nxt : goose_adj[tp[i]]) if (nxt != f && !occ(tp, nxt)) {
                         std::array<int, 3> nt = tp;
                         nt[i] = nxt;
-                        std::sort(nt.begin(), nt.begin() + num_geese);
-                        if (self(self, t_id[nt], f, 0) == 1) return memo[key] = 1;
+                        std::ranges::sort(nt | std::views::take(num_geese));
+                        if (self(t_id[nt], f, 0) == 1) return memo[key] = 1;
                     }
                 }
                 return memo[key] = 0;
             } else {
                 for (int nf : fox_adj[f]) if (!occ(tp, nf)) {
-                    if (self(self, tid, nf, 1) == 0) return memo[key] = 0;
+                    if (self(tid, nf, 1) == 0) return memo[key] = 0;
                 }
                 return memo[key] = 1; // Fox trapped (no legal move -> Geese win!)
             }
         };
         std::array<int, 3> init_tp{};
         for (int i = 0; i < num_geese; ++i) init_tp[i] = i; // dark squares on row 0 are indices 0..num_geese-1
-        return dfs(dfs, t_id[init_tp], id_at[fox_r][fox_c], geese_move_first ? 1 : 0) == 1;
+        return dfs(t_id[init_tp], id_at[fox_r][fox_c], geese_move_first ? 1 : 0) == 1;
     }
 };
 
@@ -346,10 +345,10 @@ inline bool lewthwaite_first_wins(int n, int hole_r, int hole_c) {
         }
         std::vector<int> mt(N2, -1), vis(N2, -1);
         int timer = 0, match = 0;
-        auto dfs = [&](auto &self, int u) -> bool {
+        auto dfs = [&](this auto &&self, int u) -> bool {
             if (vis[u] == timer) return false;
             vis[u] = timer;
-            for (int v : adj[u]) if (mt[v] == -1 || self(self, mt[v])) {
+            for (int v : adj[u]) if (mt[v] == -1 || self(mt[v])) {
                 mt[v] = u;
                 return true;
             }
@@ -360,7 +359,7 @@ inline bool lewthwaite_first_wins(int n, int hole_r, int hole_c) {
                 int u = r * n + c;
                 if (u != skip_id && ((r + c) & 1) == 0) {
                     ++timer;
-                    if (dfs(dfs, u)) ++match;
+                    if (dfs(u)) ++match;
                 }
             }
         }
@@ -379,20 +378,20 @@ inline MatrixGameSolution latin_square_zero_sum_solve(const std::vector<std::vec
     int n = static_cast<int>(A.size());
     if (n == 0 || static_cast<int>(A[0].size()) != n) return solve_matrix_game_full(A);
     std::vector<double> base = A[0];
-    std::sort(base.begin(), base.end());
+    std::ranges::sort(base);
     bool is_latin = true;
     for (int i = 0; i < n && is_latin; ++i) {
         std::vector<double> row = A[i], col(n);
         for (int j = 0; j < n; ++j) col[j] = A[j][i];
-        std::sort(row.begin(), row.end());
-        std::sort(col.begin(), col.end());
+        std::ranges::sort(row);
+        std::ranges::sort(col);
         for (int j = 0; j < n; ++j) if (std::abs(row[j] - base[j]) > 1e-9 || std::abs(col[j] - base[j]) > 1e-9) {
             is_latin = false;
             break;
         }
     }
     if (!is_latin) return solve_matrix_game_full(A);
-    double sum = std::accumulate(base.begin(), base.end(), 0.0);
+    double sum = std::ranges::fold_left(base, 0.0, std::plus<>{});
     return {sum / n, std::vector<double>(n, 1.0 / n), std::vector<double>(n, 1.0 / n)};
 }
 
@@ -452,10 +451,10 @@ inline std::tuple<double, double, double> ntu_lambda_transfer_solution(
             pts.push_back({A[i][j], B[i][j]});
 
     // Build closed convex hull CCW via Andrew's monotone chain
-    std::sort(pts.begin(), pts.end());
-    pts.erase(std::unique(pts.begin(), pts.end(), [](auto &x, auto &y) {
+    std::ranges::sort(pts);
+    pts.erase(std::ranges::unique(pts, [](auto &x, auto &y) {
         return std::abs(x.first - y.first) < 1e-11 && std::abs(x.second - y.second) < 1e-11;
-    }), pts.end());
+    }).begin(), pts.end());
     auto cross = [](auto o, auto a, auto b) {
         return (a.first - o.first) * (b.second - o.second) -
                (a.second - o.second) * (b.first - o.first);
@@ -509,7 +508,7 @@ inline std::tuple<double, double, double> ntu_lambda_transfer_solution(
     {
         auto upper = pts;
         // Sort by x ascending, y ascending so at tied x only highest y survives upper hull.
-        std::sort(upper.begin(), upper.end(), [](auto &a, auto &b) {
+        std::ranges::sort(upper, [](auto &a, auto &b) {
             if (std::abs(a.first - b.first) > 1e-11) return a.first < b.first;
             return a.second < b.second;
         });
@@ -520,11 +519,11 @@ inline std::tuple<double, double, double> ntu_lambda_transfer_solution(
         }
         // Keep strictly Pareto upper-right suffix (strictly decreasing y and strictly increasing x)
         double max_y = -1e100;
-        for (size_t i = uh.size(); i-- > 0;) if (uh[i].second > max_y + 1e-11) {
-            pareto.push_back(uh[i]);
-            max_y = uh[i].second;
+        for (const auto &pt : uh | std::views::reverse) if (pt.second > max_y + 1e-11) {
+            pareto.push_back(pt);
+            max_y = pt.second;
         }
-        std::reverse(pareto.begin(), pareto.end());
+        std::ranges::reverse(pareto);
     }
 
     // 1. Test every exact Pareto edge normal slope lambda = (y_k - y_{k+1}) / (x_{k+1} - x_k)

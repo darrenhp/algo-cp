@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <numeric>
 #include <queue>
+#include <ranges>
 #include <string>
 #include <utility>
 #include <vector>
@@ -18,13 +19,13 @@ struct EverySG {
     static std::pair<std::vector<bool>, std::vector<int>> analyze_dag(
         int n, const std::vector<std::vector<int>> &adj) {
         std::vector<int> vis(n, 0), win(n, 0), step(n, 0);
-        auto dfs = [&](auto &self, int u) -> void {
+        auto dfs = [&](this auto &&self, int u) -> void {
             if (vis[u]) return;
             vis[u] = 1;
             bool w = false;
             int max_odd = -1, min_even = 1e9;
             for (int v : adj[u]) {
-                self(self, v);
+                self(v);
                 if (!win[v]) {
                     w = true;
                     max_odd = std::max(max_odd, step[v] + 1);
@@ -35,15 +36,14 @@ struct EverySG {
             win[u] = w;
             step[u] = adj[u].empty() ? 0 : (w ? max_odd : min_even);
         };
-        for (int i = 0; i < n; ++i) dfs(dfs, i);
-        std::vector<bool> bw(n); for (int i = 0; i < n; ++i) bw[i] = (win[i] != 0);
+        for (int i : std::views::iota(0, n)) dfs(i);
+        auto bw = win | std::views::transform([](int v) { return v != 0; })
+                      | std::ranges::to<std::vector>();
         return {bw, step};
     }
 
     static bool compound_first_wins(const std::vector<int> &steps_of_active_games) {
-        int mx = 0;
-        for (int s : steps_of_active_games) mx = std::max(mx, s);
-        return (mx % 2) == 1;
+        return !steps_of_active_games.empty() && (std::ranges::max(steps_of_active_games) % 2) == 1;
     }
 };
 
@@ -57,7 +57,7 @@ struct WinLoseDAGGame {
     static std::vector<State> analyze_dag(int n, const std::vector<std::vector<int>> &adj) {
         std::vector<bool> vis(n, false);
         std::vector<State> st(n);
-        auto dfs = [&](auto &self, int u) -> void {
+        auto dfs = [&](this auto &&self, int u) -> void {
             if (vis[u]) return;
             vis[u] = true;
             if (adj[u].empty()) {
@@ -65,12 +65,12 @@ struct WinLoseDAGGame {
                 return;
             }
             for (int v : adj[u]) {
-                self(self, v);
+                self(v);
                 if (!st[v].can_force_win) st[u].can_force_win = true;
                 if (!st[v].can_force_lose) st[u].can_force_lose = true;
             }
         };
-        for (int i = 0; i < n; ++i) dfs(dfs, i);
+        for (int i : std::views::iota(0, n)) dfs(i);
         return st;
     }
 
@@ -317,13 +317,13 @@ inline bool tree_has_perfect_matching(const std::vector<std::vector<int>> &adj) 
     int n = static_cast<int>(adj.size());
     if (n % 2 == 1) return false;
     bool ok = true;
-    auto dfs = [&](auto &self, int u, int p) -> int {
+    auto dfs = [&](this auto &&self, int u, int p) -> int {
         int unmatched_children = 0;
-        for (int v : adj[u]) if (v != p) unmatched_children += self(self, v, u);
+        for (int v : adj[u]) if (v != p) unmatched_children += self(v, u);
         if (unmatched_children > 1) ok = false;
         return unmatched_children == 0 ? 1 : 0; // Need parent match if 0 children matched with u
     };
-    if (dfs(dfs, 0, -1) != 0) ok = false;
+    if (dfs(0, -1) != 0) ok = false;
     return ok;
 }
 
@@ -336,18 +336,18 @@ inline int mousetrap_min_ops(const std::vector<std::vector<int>> &adj, int trap,
     std::vector<bool> on_spine(n, false);
     for (int i = 0; i < n; ++i) deg[i] = static_cast<int>(adj[i].size());
 
-    auto dfs = [&](auto &self, int u, int p) -> void {
+    auto dfs = [&](this auto &&self, int u, int p) -> void {
         parent[u] = p;
         if (u != trap) up[u] = up[p] + deg[u] - 2 + (u == mouse ? 1 : 0);
         int mx = 0, smx = 0;
         for (int v : adj[u]) if (v != p) {
-            self(self, v, u);
+            self(v, u);
             if (f[v] > mx) { smx = mx; mx = f[v]; }
             else if (f[v] > smx) smx = f[v];
         }
         f[u] = smx + deg[u] - 1;
     };
-    dfs(dfs, trap, -1);
+    dfs(trap, -1);
 
     for (int cur = mouse; cur != -1; cur = parent[cur]) on_spine[cur] = true;
 
@@ -389,7 +389,7 @@ inline int contour_minimax_dp(const std::vector<std::vector<int>> &A,
 
     std::vector<int> memo(1 << len, 0);
     std::vector<bool> vis(1 << len, false);
-    auto dfs = [&](auto &self, int mask, int placed) -> int {
+    auto dfs = [&](this auto &&self, int mask, int placed) -> int {
         if (mask == term) return 0;
         if (vis[mask]) return memo[mask];
         vis[mask] = true;
@@ -404,7 +404,7 @@ inline int contour_minimax_dp(const std::vector<std::vector<int>> &A,
             if (cur == 0 && nxt == 1) {
                 int cell_r = r - 1, cell_c = c;
                 int nmask = mask ^ (1 << i) ^ (1 << (i + 1)); // Swap 01 -> 10
-                int sub = self(self, nmask, placed + 1);
+                int sub = self(nmask, placed + 1);
                 if (is_first) best = std::max(best, A[cell_r][cell_c] + sub);
                 else best = std::min(best, -B[cell_r][cell_c] + sub);
             }
@@ -413,7 +413,7 @@ inline int contour_minimax_dp(const std::vector<std::vector<int>> &A,
         }
         return memo[mask] = best;
     };
-    return dfs(dfs, init, 0);
+    return dfs(init, 0);
 }
 
 // 13. Bitwise Digit DP Counting for k-Nim / Staircase-Nim Configurations (P2490 / P5363 paradigm).
@@ -462,26 +462,26 @@ struct MultiPlayerDAGGame {
     std::vector<double> solve(int root) const {
         std::vector<bool> vis(n_nodes, false);
         std::vector<std::vector<double>> val(n_nodes);
-        auto dfs = [&](auto &self, int u) -> std::vector<double> {
+        auto dfs = [&](this auto &&self, int u) -> std::vector<double> {
             if (vis[u]) return val[u];
             vis[u] = true;
             if (adj[u].empty()) return val[u] = terminal_payoff[u];
             int pl = turn_player[u];
-            std::vector<double> best = self(self, adj[u][0]);
+            std::vector<double> best = self(adj[u][0]);
             for (size_t i = 1; i < adj[u].size(); ++i) {
-                auto cand = self(self, adj[u][i]);
+                auto cand = self(adj[u][i]);
                 if (cand[pl] > best[pl] + 1e-12) best = cand;
             }
             return val[u] = best;
         };
-        return dfs(dfs, root);
+        return dfs(root);
     }
 };
 
 // 15. CF1110G Tree-Tac-Toe: attach 3-leaf claw to initial 'W' vertices and classify White win vs Draw.
 inline bool cf1110g_white_wins(int n, const std::vector<std::pair<int, int>> &edges, const std::string &color) {
     int tot = n;
-    int w_cnt = static_cast<int>(std::count(color.begin(), color.end(), 'W'));
+    int w_cnt = static_cast<int>(std::ranges::count(color, 'W'));
     std::vector<std::vector<int>> g(n + 3 * w_cnt);
     auto ae = [&](int u, int v) { g[u].push_back(v); g[v].push_back(u); };
     for (auto [u, v] : edges) ae(u, v);
@@ -490,12 +490,10 @@ inline bool cf1110g_white_wins(int n, const std::vector<std::pair<int, int>> &ed
         ae(u, x); ae(x, y); ae(x, z);
     }
     std::vector<int> deg3;
-    for (int u = 0; u < tot; ++u) {
+    for (int u : std::views::iota(0, tot)) {
         if (g[u].size() >= 4) return true;
         if (g[u].size() == 3) {
-            int big = 0;
-            for (int v : g[u]) if (g[v].size() >= 2) ++big;
-            if (big >= 2) return true;
+            if (std::ranges::count_if(g[u], [&](int v) { return g[v].size() >= 2; }) >= 2) return true;
             deg3.push_back(u);
         }
     }

@@ -3,6 +3,7 @@
 #include <cassert>
 #include <limits>
 #include <queue>
+#include <ranges>
 #include <vector>
 
 namespace cp {
@@ -65,12 +66,9 @@ struct GraphGame {
                 } else { // outcome[v] == Outcome::Win
                     if (--outdeg[p] == 0) {
                         outcome[p] = Outcome::Lose;
-                        int mx = -1;
-                        for (int to : adj[p]) if (end_turn[to] + 1 > mx) {
-                            mx = end_turn[to] + 1;
-                            best_strategy[p] = to;
-                        }
-                        end_turn[p] = mx;
+                        int best = *std::ranges::max_element(adj[p], {}, [&](int to) { return end_turn[to]; });
+                        best_strategy[p] = best;
+                        end_turn[p] = end_turn[best] + 1;
                         que.push(p);
                     }
                 }

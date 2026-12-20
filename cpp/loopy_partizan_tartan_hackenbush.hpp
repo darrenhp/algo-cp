@@ -9,6 +9,7 @@
 #include <map>
 #include <numeric>
 #include <queue>
+#include <ranges>
 #include <set>
 #include <string>
 #include <utility>
@@ -109,7 +110,7 @@ struct MixedHackenbush {
             return res;
         };
 
-        auto solve = [&](auto &self, uint64_t mask) -> int {
+        auto solve = [&](this auto &&self, uint64_t mask) -> int {
             mask = prune_grounded(mask);
             if (mask == 0) return arena.ZERO;
 
@@ -142,21 +143,21 @@ struct MixedHackenbush {
             }
             if (comps.size() > 1) {
                 int sum = arena.ZERO;
-                for (uint64_t c : comps) sum = arena.add(sum, self(self, c));
+                for (uint64_t c : comps) sum = arena.add(sum, self(c));
                 return sum;
             }
 
             if (auto it = memo.find(mask); it != memo.end()) return it->second;
             std::vector<int> L, R;
             for (int e : active) {
-                int child = self(self, mask & ~(1ULL << e));
+                int child = self(mask & ~(1ULL << e));
                 if (edges[e].color != HackenbushColor::RED) L.push_back(child);
                 if (edges[e].color != HackenbushColor::BLUE) R.push_back(child);
             }
             return memo[mask] = arena.make_canonical(std::move(L), std::move(R));
         };
 
-        return solve(solve, full);
+        return solve(full);
     }
 };
 
@@ -193,7 +194,7 @@ inline Rational berlekamp_lr_string(const std::string &s) {
 /// - For non-integer `G`, returns `{ X + overheat(G^L) | -X + overheat(G^R) }`.
 inline int overheat(PartizanArena &arena, int g, int X, int s) {
     std::map<int, int> memo;
-    auto rec = [&](auto &self, int node) -> int {
+    auto rec = [&](this auto &&self, int node) -> int {
         node = arena.canonicalize(node);
         if (auto it = memo.find(node); it != memo.end()) return it->second;
         if (auto [is_int, n] = arena.as_integer(node); is_int) {
@@ -209,11 +210,11 @@ inline int overheat(PartizanArena &arena, int g, int X, int s) {
             return memo[node] = acc;
         }
         std::vector<int> L, R; L.reserve(arena.nodes[node].L.size()); R.reserve(arena.nodes[node].R.size());
-        for (int gl : arena.nodes[node].L) L.push_back(arena.add(X, self(self, gl)));
-        for (int gr : arena.nodes[node].R) R.push_back(arena.add(arena.neg(X), self(self, gr)));
+        for (int gl : arena.nodes[node].L) L.push_back(arena.add(X, self(gl)));
+        for (int gr : arena.nodes[node].R) R.push_back(arena.add(arena.neg(X), self(gr)));
         return memo[node] = arena.make_canonical(std::move(L), std::move(R));
     };
-    return rec(rec, g);
+    return rec(g);
 }
 
 // -----------------------------------------------------------------------------
@@ -239,7 +240,7 @@ inline int solve_col_or_snort(int n,
     }
 
     std::map<std::pair<uint32_t, uint32_t>, int> memo;
-    auto rec = [&](auto &self, uint32_t can_L, uint32_t can_R) -> int {
+    auto rec = [&](this auto &&self, uint32_t can_L, uint32_t can_R) -> int {
         uint32_t active = can_L | can_R;
         if (active == 0) return arena.ZERO;
 
@@ -263,7 +264,7 @@ inline int solve_col_or_snort(int n,
         }
         if (comps.size() > 1) {
             int sum = arena.ZERO;
-            for (uint32_t c : comps) sum = arena.add(sum, self(self, can_L & c, can_R & c));
+            for (uint32_t c : comps) sum = arena.add(sum, self(can_L & c, can_R & c));
             return sum;
         }
 
@@ -277,7 +278,7 @@ inline int solve_col_or_snort(int n,
             uint32_t nR = can_R & ~(1u << u);
             if (is_snort) nR &= ~adj[u];
             else nL &= ~adj[u];
-            L.push_back(self(self, nL, nR));
+            L.push_back(self(nL, nR));
         }
         for (uint32_t m = can_R; m; m &= m - 1) {
             int u = __builtin_ctz(m);
@@ -285,12 +286,12 @@ inline int solve_col_or_snort(int n,
             uint32_t nR = can_R & ~(1u << u);
             if (is_snort) nL &= ~adj[u];
             else nR &= ~adj[u];
-            R.push_back(self(self, nL, nR));
+            R.push_back(self(nL, nR));
         }
         return memo[key] = arena.make_canonical(std::move(L), std::move(R));
     };
 
-    return rec(rec, init_can_L, init_can_R);
+    return rec(init_can_L, init_can_R);
 }
 
 } // namespace detail_lpth
@@ -519,8 +520,7 @@ struct SylverCoinageSolver {
         assert(g == 1 && "gcd(moves) must be 1 for finite Frobenius gap region");
 
         std::vector<int> sorted = moves;
-        std::sort(sorted.begin(), sorted.end());
-        sorted.erase(std::unique(sorted.begin(), sorted.end()), sorted.end());
+        detail_pt::sort_unique(sorted);
         int m0 = sorted[0];
 
         // Shortest-path (Dijkstra / residue congruence) mod m0 to find exact max unrepresentable
@@ -570,7 +570,7 @@ struct SylverCoinageSolver {
 
         // Also update pairwise interactions dynamically for arbitrary remaining hole sets
         std::map<uint64_t, std::pair<bool, int>> memo;
-        auto dfs = [&](auto &self, uint64_t mask) -> std::pair<bool, int> {
+        auto dfs = [&](this auto &&self, uint64_t mask) -> std::pair<bool, int> {
             if (mask == 0) return {false, 1};
             if (auto it = memo.find(mask); it != memo.end()) return it->second;
 
@@ -607,13 +607,13 @@ struct SylverCoinageSolver {
                     next_mask = mask;
                     for (int j = 0; j < H; ++j) if (reach[holes[j]]) next_mask &= ~(1ULL << j);
                 }
-                if (!self(self, next_mask).first) return memo[mask] = {true, v};
+                if (!self(next_mask).first) return memo[mask] = {true, v};
             }
             return memo[mask] = {false, -1};
         };
 
         uint64_t full_mask = (1ULL << H) - 1ULL;
-        auto [win, best] = dfs(dfs, full_mask);
+        auto [win, best] = dfs(full_mask);
         return {win, best, H};
     }
 };
@@ -675,7 +675,7 @@ inline bool is_welter_abacus(const std::vector<uint64_t> &pos) {
 /// by collapsing duplicate congruence classes first (`(c / 2) % 2` pairs -> `mask`).
 inline uint64_t welter_mod_mask(std::vector<uint64_t> vals, uint64_t mask) {
     for (auto &v : vals) v &= mask;
-    std::sort(vals.begin(), vals.end());
+    std::ranges::sort(vals);
     std::vector<uint64_t> uniq; uniq.reserve(vals.size());
     uint64_t ans = 0;
     for (size_t i = 0; i < vals.size();) {
@@ -695,7 +695,7 @@ inline std::pair<bool, std::pair<uint64_t, uint64_t>>
 welter_find_move_to(const std::vector<uint64_t> &pos, uint64_t target) {
     int k = static_cast<int>(pos.size());
     std::vector<uint64_t> sorted = pos;
-    std::sort(sorted.begin(), sorted.end());
+    std::ranges::sort(sorted);
     std::set<uint64_t> occ(sorted.begin(), sorted.end());
 
     uint64_t global_max = target;
@@ -724,8 +724,7 @@ welter_find_move_to(const std::vector<uint64_t> &pos, uint64_t target) {
                     if (welter_mod_mask(base, mask) == tgt_m) next_cands.push_back(v);
                 }
             }
-            std::sort(next_cands.begin(), next_cands.end());
-            next_cands.erase(std::unique(next_cands.begin(), next_cands.end()), next_cands.end());
+            detail_pt::sort_unique(next_cands);
             cands.swap(next_cands);
         }
         for (uint64_t v : cands) if (v < orig && !occ.count(v)) {
@@ -747,7 +746,7 @@ inline std::pair<bool, std::pair<uint64_t, uint64_t>>
 welter_winning_move(const std::vector<uint64_t> &pos, bool misere = false) {
     int k = static_cast<int>(pos.size());
     std::vector<uint64_t> sorted = pos;
-    std::sort(sorted.begin(), sorted.end());
+    std::ranges::sort(sorted);
     std::set<uint64_t> occ(sorted.begin(), sorted.end());
 
     // Terminal check: can ANY coin decrease?
@@ -928,7 +927,7 @@ struct HareAndHoundsSolver {
     }
 
     int encode(std::array<int, 3> h, int hare, bool hounds_turn) const {
-        std::sort(h.begin(), h.end());
+        std::ranges::sort(h);
         int tid = triple_id[h[0]][h[1]][h[2]];
         assert(tid >= 0);
         return ((tid * N_NODES) + hare) * 2 + (hounds_turn ? 1 : 0);
@@ -937,7 +936,7 @@ struct HareAndHoundsSolver {
     void build_board() {
         adj.assign(N_NODES, {});
         int grid[5][3];
-        for (auto &row : grid) std::fill(std::begin(row), std::end(row), -1);
+        for (auto &row : grid) std::ranges::fill(row, -1);
         for (int u = 0; u < N_NODES; ++u) grid[NODE_X[u]][NODE_Y[u]] = u;
 
         auto add_edge = [&](int u, int v) {
@@ -956,10 +955,7 @@ struct HareAndHoundsSolver {
                 }
             }
         }
-        for (auto &a : adj) {
-            std::sort(a.begin(), a.end());
-            a.erase(std::unique(a.begin(), a.end()), a.end());
-        }
+        for (auto &a : adj) detail_pt::sort_unique(a);
 
         for (auto &m1 : triple_id)
             for (auto &m2 : m1) m2.fill(-1);
@@ -1061,7 +1057,7 @@ struct HareAndHoundsSolver {
     /// fastest trap for Hounds (if won) or non-losing / slowest loss for Hare.
     State best_move(const State &st) const {
         auto h = st.hounds;
-        std::sort(h.begin(), h.end());
+        std::ranges::sort(h);
         State best = st;
         bool has_any = false;
         if (st.hounds_turn) {
@@ -1069,10 +1065,10 @@ struct HareAndHoundsSolver {
             for (int idx = 0; idx < 3; ++idx) {
                 int u = h[idx];
                 for (int v : adj[u]) if (NODE_X[v] >= NODE_X[u]) {
-                    if (v == st.hare || v == h[0] || v == h[1] || v == h[2]) continue;
+                    if (v == st.hare || std::ranges::contains(h, v)) continue;
                     auto nh = h;
                     nh[idx] = v;
-                    std::sort(nh.begin(), nh.end());
+                    std::ranges::sort(nh);
                     int ns = encode(nh, st.hare, false);
                     int score = hounds_win[ns] ? dist_to_trap[ns] : 1000000;
                     if (!has_any || score < best_score) {

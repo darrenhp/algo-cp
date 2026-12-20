@@ -12,6 +12,7 @@
 #include <map>
 #include <numeric>
 #include <queue>
+#include <ranges>
 #include <set>
 #include <string>
 #include <tuple>
@@ -604,7 +605,7 @@ inline BlottoSolution colonel_blotto_solve(int s1, int s2, const std::vector<dou
     auto gen_allocs = [&](int S) {
         std::vector<std::vector<int>> out;
         std::vector<int> cur(B, 0);
-        auto dfs = [&](auto &self, int idx, int rem) -> void {
+        auto dfs = [&](this auto &&self, int idx, int rem) -> void {
             if (idx == B - 1) {
                 cur[idx] = rem;
                 out.push_back(cur);
@@ -612,10 +613,10 @@ inline BlottoSolution colonel_blotto_solve(int s1, int s2, const std::vector<dou
             }
             for (int x = 0; x <= rem; ++x) {
                 cur[idx] = x;
-                self(self, idx + 1, rem - x);
+                self(idx + 1, rem - x);
             }
         };
-        dfs(dfs, 0, S);
+        dfs(0, S);
         return out;
     };
     auto a1 = gen_allocs(s1), a2 = gen_allocs(s2);
@@ -678,7 +679,7 @@ inline CorrelatedEquilibrium solve_correlated_equilibrium(
     CorrelatedEquilibrium ce;
     ce.z.assign(m, std::vector<double>(n, 0.0));
     std::vector<double> sol_v = std::move(res.x);
-    double tot = std::accumulate(sol_v.begin(), sol_v.end(), 0.0);
+    double tot = std::ranges::fold_left(sol_v, 0.0, std::plus<>{});
     if (tot > 1e-12) for (double &v : sol_v) v /= tot;
     for (int i = 0; i < m; ++i) {
         for (int j = 0; j < n; ++j) {
@@ -699,7 +700,7 @@ inline std::pair<double, double> nash_bargaining_solution(
     assert(!pts.empty() && alpha >= 0.0 && alpha <= 1.0);
     // Upper-right Pareto frontier convex hull
     std::vector<std::pair<double, double>> f = pts;
-    std::sort(f.begin(), f.end(), [](auto &a, auto &b) {
+    std::ranges::sort(f, [](auto &a, auto &b) {
         return a.first != b.first ? a.first < b.first : a.second > b.second;
     });
     // Keep convex upper frontier sorted by x ascending, y descending
@@ -829,7 +830,7 @@ struct VotingPowerIndices {
 inline VotingPowerIndices weighted_voting_power_indices(int quota, const std::vector<int> &weights) {
     int n = static_cast<int>(weights.size());
     assert(n > 0 && quota >= 1);
-    int tot_w = std::accumulate(weights.begin(), weights.end(), 0);
+    int tot_w = std::ranges::fold_left(weights, 0, std::plus<>{});
     int max_w = std::min(quota - 1, tot_w);
 
     std::vector<double> fact(n + 1, 1.0); for (int i = 1; i <= n; ++i) fact[i] = fact[i - 1] * i;
@@ -856,7 +857,7 @@ inline VotingPowerIndices weighted_voting_power_indices(int quota, const std::ve
             }
         }
     }
-    double bz_sum = std::accumulate(bz_raw.begin(), bz_raw.end(), 0.0);
+    double bz_sum = std::ranges::fold_left(bz_raw, 0.0, std::plus<>{});
     std::vector<double> bz(n, 0.0);
     if (bz_sum > 0.0) for (int i = 0; i < n; ++i) bz[i] = bz_raw[i] / bz_sum;
     return {std::move(ss), std::move(bz)};
@@ -885,7 +886,7 @@ inline std::vector<int> top_trading_cycles(const std::vector<std::vector<int>> &
                 u = next_agent[u];
             }
             if (state[u] == 1) {
-                auto it = std::find(path.begin(), path.end(), u);
+                auto it = std::ranges::find(path, u);
                 for (auto cur = it; cur != path.end(); ++cur) {
                     int agent = *cur;
                     assign[agent] = next_agent[agent];

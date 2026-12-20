@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <map>
 #include <numeric>
+#include <ranges>
 #include <set>
 #include <sstream>
 #include <string>
@@ -13,6 +14,14 @@
 #include <vector>
 
 namespace cp {
+
+namespace detail_pt {
+template <class Vec>
+inline void sort_unique(Vec &v) {
+    std::ranges::sort(v);
+    v.erase(std::ranges::unique(v).begin(), v.end());
+}
+} // namespace detail_pt
 
 // Exact rational arithmetic for thermographs, cooling, heating, and atomic weights.
 struct Rational {
@@ -108,8 +117,7 @@ struct PLBoundary {
     static PLBoundary pointwise_minmax(const PLBoundary &A, const PLBoundary &B, bool take_max) {
         std::vector<Rational> ts; for (const auto &p : A.seg) ts.push_back(p.t);
         for (const auto &p : B.seg) ts.push_back(p.t);
-        std::sort(ts.begin(), ts.end());
-        ts.erase(std::unique(ts.begin(), ts.end()), ts.end());
+        detail_pt::sort_unique(ts);
 
         auto slope_at = [](const PLBoundary &F, Rational t) {
             int idx = 0;
@@ -135,8 +143,7 @@ struct PLBoundary {
                 }
             }
         }
-        std::sort(events.begin(), events.end());
-        events.erase(std::unique(events.begin(), events.end()), events.end());
+        detail_pt::sort_unique(events);
 
         PLBoundary out;
         for (int k = 0; k < static_cast<int>(events.size()); ++k) {
@@ -207,10 +214,8 @@ public:
     }
 
     int raw_make(std::vector<int> L, std::vector<int> R) {
-        std::sort(L.begin(), L.end());
-        L.erase(std::unique(L.begin(), L.end()), L.end());
-        std::sort(R.begin(), R.end());
-        R.erase(std::unique(R.begin(), R.end()), R.end());
+        detail_pt::sort_unique(L);
+        detail_pt::sort_unique(R);
         Node key{std::move(L), std::move(R)};
         if (auto it = intern.find(key); it != intern.end()) return it->second;
         int id = static_cast<int>(nodes.size());
@@ -345,8 +350,7 @@ public:
             }
             if (!dominated) res.push_back(a);
         }
-        std::sort(res.begin(), res.end());
-        res.erase(std::unique(res.begin(), res.end()), res.end());
+        detail_pt::sort_unique(res);
         return res;
     }
 
@@ -482,8 +486,7 @@ public:
         // Find smallest t >= 0 where L_raw(t) <= R_raw(t)
         std::vector<Rational> ts; for (const auto &p : L_raw.seg) ts.push_back(p.t);
         for (const auto &p : R_raw.seg) ts.push_back(p.t);
-        std::sort(ts.begin(), ts.end());
-        ts.erase(std::unique(ts.begin(), ts.end()), ts.end());
+        detail_pt::sort_unique(ts);
 
         auto slope_at = [](const PLBoundary &F, Rational t) {
             int idx = 0;
@@ -574,8 +577,7 @@ public:
         }
         if (max_t < Rational(0)) return {-1, -1}; // All pure numbers: no active move
 
-        std::sort(cand_ts.begin(), cand_ts.end());
-        cand_ts.erase(std::unique(cand_ts.begin(), cand_ts.end()), cand_ts.end());
+        detail_pt::sort_unique(cand_ts);
 
         Rational best_bound = for_left ? Rational(-1000000000) : Rational(1000000000);
         Rational ambient_t(0);
@@ -628,12 +630,12 @@ public:
 
         // Collect all subpositions to select a safe remote star *M not present in g.
         std::set<int> vis;
-        auto collect = [&](auto &self, int u) -> void {
+        auto collect = [&](this auto &&self, int u) -> void {
             if (!vis.insert(u).second) return;
-            for (int v : nodes[u].L) self(self, v);
-            for (int v : nodes[u].R) self(self, v);
+            for (int v : nodes[u].L) self(v);
+            for (int v : nodes[u].R) self(v);
         };
-        collect(collect, g);
+        collect(g);
 
         int remote_m = 1;
         while (vis.count(nimber(remote_m))) ++remote_m;
@@ -673,7 +675,7 @@ public:
     // Convenience canonical builder for small board games (Domineering, Toads-and-Frogs, Snort, Col).
     int domineering(int h, int w) {
         std::map<uint64_t, int> memo;
-        auto solve = [&](auto &self, uint64_t mask) -> int {
+        auto solve = [&](this auto &&self, uint64_t mask) -> int {
             if (auto it = memo.find(mask); it != memo.end()) return it->second;
             std::vector<int> L, R;
             for (int r = 0; r < h; ++r) {
@@ -684,49 +686,49 @@ public:
                     if (r + 1 < h) {
                         int b1 = (r + 1) * w + c;
                         if (!((mask >> b1) & 1ULL)) {
-                            L.push_back(self(self, mask | (1ULL << b0) | (1ULL << b1)));
+                            L.push_back(self(mask | (1ULL << b0) | (1ULL << b1)));
                         }
                     }
                     // Right places horizontal domino: (r, c) & (r, c+1)
                     if (c + 1 < w) {
                         int b1 = r * w + (c + 1);
                         if (!((mask >> b1) & 1ULL)) {
-                            R.push_back(self(self, mask | (1ULL << b0) | (1ULL << b1)));
+                            R.push_back(self(mask | (1ULL << b0) | (1ULL << b1)));
                         }
                     }
                 }
             }
             return memo[mask] = make_canonical(std::move(L), std::move(R));
         };
-        return solve(solve, 0ULL);
+        return solve(0ULL);
     }
 
     int toads_and_frogs(const std::string &init) {
         std::map<std::string, int> memo;
         int n = static_cast<int>(init.size());
-        auto solve = [&](auto &self, const std::string &s) -> int {
+        auto solve = [&](this auto &&self, const std::string &s) -> int {
             if (auto it = memo.find(s); it != memo.end()) return it->second;
             std::vector<int> L, R;
             for (int i = 0; i < n; ++i) if (s[i] == 'T') {
                 if (i + 1 < n && s[i + 1] == '.') {
                     std::string t = s; std::swap(t[i], t[i + 1]);
-                    L.push_back(self(self, t));
+                    L.push_back(self(t));
                 } else if (i + 2 < n && s[i + 1] == 'F' && s[i + 2] == '.') {
                     std::string t = s; std::swap(t[i], t[i + 2]);
-                    L.push_back(self(self, t));
+                    L.push_back(self(t));
                 }
             } else if (s[i] == 'F') {
                 if (i - 1 >= 0 && s[i - 1] == '.') {
                     std::string t = s; std::swap(t[i], t[i - 1]);
-                    R.push_back(self(self, t));
+                    R.push_back(self(t));
                 } else if (i - 2 >= 0 && s[i - 1] == 'T' && s[i - 2] == '.') {
                     std::string t = s; std::swap(t[i], t[i - 2]);
-                    R.push_back(self(self, t));
+                    R.push_back(self(t));
                 }
             }
             return memo[s] = make_canonical(std::move(L), std::move(R));
         };
-        return solve(solve, init);
+        return solve(init);
     }
 };
 

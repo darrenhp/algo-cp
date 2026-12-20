@@ -139,7 +139,7 @@ inline unsigned long long mock_turtles_sg(unsigned long long n) {
 
 inline AllInEndgameSolution ferguson_all_in_endgame(double pot_A, double bet_B, double win_prob_p);`)}
       <p>
-        <button type="button" class="code-modal-trigger" data-cpp="cpp/onag_ww_ferguson_epilogue.hpp">查看完整 C++20 实现（onag_ww_ferguson_epilogue.hpp · 611 行）</button>
+        <button type="button" class="code-modal-trigger" data-cpp="cpp/onag_ww_ferguson_epilogue.hpp">查看完整 C++23 实现（onag_ww_ferguson_epilogue.hpp）</button>
       </p>
     `
   }

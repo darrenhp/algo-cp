@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <limits>
 #include <random>
+#include <ranges>
 #include <string>
 #include <tuple>
 #include <unordered_map>
@@ -207,12 +208,12 @@ struct CFRPlusSolver {
                 if (s > 1e-15) {
                     for (int a = 0; a < k; ++a) sig[h][a] = reg[h][a] / s;
                 } else {
-                    std::fill(sig[h].begin(), sig[h].end(), 1.0 / k);
+                    std::ranges::fill(sig[h], 1.0 / k);
                 }
             }
         };
 
-        auto cfr_pass = [&](auto &self,
+        auto cfr_pass = [&](this auto &&self,
                             int u,
                             double p1,
                             double p2,
@@ -223,7 +224,7 @@ struct CFRPlusSolver {
             if (nd.type == SequenceFormGame::NodeType::TERMINAL) return nd.payoff;
             if (nd.type == SequenceFormGame::NodeType::CHANCE) {
                 double val = 0.0;
-                for (const auto &e : nd.children) val += e.prob * self(self, e.to, p1, p2, pc * e.prob, target_player, iter_w);
+                for (const auto &e : nd.children) val += e.prob * self(e.to, p1, p2, pc * e.prob, target_player, iter_w);
                 return val;
             }
             bool is_p1 = (nd.type == SequenceFormGame::NodeType::PLAYER1);
@@ -235,7 +236,7 @@ struct CFRPlusSolver {
             for (int a = 0; a < k; ++a) {
                 double np1 = is_p1 ? (p1 * sig[a]) : p1;
                 double np2 = is_p1 ? p2 : (p2 * sig[a]);
-                child_u[a] = self(self, nd.children[a].to, np1, np2, pc, target_player, iter_w);
+                child_u[a] = self(nd.children[a].to, np1, np2, pc, target_player, iter_w);
                 node_u += sig[a] * child_u[a];
             }
             if ((is_p1 && target_player == 1) || (!is_p1 && target_player == 2)) {
@@ -254,9 +255,9 @@ struct CFRPlusSolver {
 
         for (int t = 1; t <= iters; ++t) {
             double w = static_cast<double>(t);
-            cfr_pass(cfr_pass, root, 1.0, 1.0, 1.0, 1, w);
+            cfr_pass(root, 1.0, 1.0, 1.0, 1, w);
             update_sigma(game.p1_choices, reg1, delta1, sig1);
-            cfr_pass(cfr_pass, root, 1.0, 1.0, 1.0, 2, w);
+            cfr_pass(root, 1.0, 1.0, 1.0, 2, w);
             update_sigma(game.p2_choices, reg2, delta2, sig2);
         }
 
@@ -278,21 +279,21 @@ struct CFRPlusSolver {
         sol.behavioral_p1 = normalize_avg(game.p1_choices, sum1);
         sol.behavioral_p2 = normalize_avg(game.p2_choices, sum2);
 
-        auto eval_ev = [&](auto &self, int u) -> double {
+        auto eval_ev = [&](this auto &&self, int u) -> double {
             const auto &nd = game.nodes[u];
             if (nd.type == SequenceFormGame::NodeType::TERMINAL) return nd.payoff;
             if (nd.type == SequenceFormGame::NodeType::CHANCE) {
                 double v = 0.0;
-                for (const auto &e : nd.children) v += e.prob * self(self, e.to);
+                for (const auto &e : nd.children) v += e.prob * self(e.to);
                 return v;
             }
             const auto &beh = (nd.type == SequenceFormGame::NodeType::PLAYER1)
                 ? sol.behavioral_p1[nd.info_set] : sol.behavioral_p2[nd.info_set];
             double v = 0.0;
-            for (size_t a = 0; a < nd.children.size(); ++a) v += beh[a] * self(self, nd.children[a].to);
+            for (size_t a = 0; a < nd.children.size(); ++a) v += beh[a] * self(nd.children[a].to);
             return v;
         };
-        sol.value = eval_ev(eval_ev, root);
+        sol.value = eval_ev(root);
         return sol;
     }
 };
@@ -432,8 +433,8 @@ struct RectSplitSG {
             for (const auto &q : parts) xr ^= eval(q[0], q[1], q[2], q[3], cut_fn);
             children.push_back(xr);
         });
-        std::sort(children.begin(), children.end());
-        children.erase(std::unique(children.begin(), children.end()), children.end());
+        std::ranges::sort(children);
+        children.erase(std::ranges::unique(children).begin(), children.end());
         int mex = 0;
         for (int g : children) if (g == mex) ++mex; else break;
         return dp[id] = mex;

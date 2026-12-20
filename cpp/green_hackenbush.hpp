@@ -1,6 +1,9 @@
 #pragma once
 #include <algorithm>
 #include <cassert>
+#include <functional>
+#include <numeric>
+#include <ranges>
 #include <utility>
 #include <vector>
 
@@ -28,8 +31,7 @@ struct GreenHackenbush {
     //    Apply Colon Principle: sg(u) = (self_loops[u] & 1) ^ XOR_{child v} (sg(v) + 1).
     int grundy(const std::vector<int> &grounds) const {
         if (n == 0 || grounds.empty()) return 0;
-        std::vector<int> remap(n);
-        for (int i = 0; i < n; ++i) remap[i] = i;
+        auto remap = std::views::iota(0, n) | std::ranges::to<std::vector>();
         int root = grounds[0];
         assert(0 <= root && root < n);
         for (int g : grounds) {
@@ -48,14 +50,14 @@ struct GreenHackenbush {
         std::vector<int> tin(n, -1), low(n, -1), comp(n, -1), stk;
         int timer = 0, comp_cnt = 0;
 
-        auto dfs = [&](auto &self, int u, int peid) -> void {
+        auto dfs = [&](this auto &&self, int u, int peid) -> void {
             tin[u] = low[u] = timer++;
             stk.push_back(u);
             for (auto [v, eid] : g[u]) if (eid != peid) {
                 if (tin[v] != -1) {
                     low[u] = std::min(low[u], tin[v]);
                 } else {
-                    self(self, v, eid);
+                    self(v, eid);
                     low[u] = std::min(low[u], low[v]);
                 }
             }
@@ -70,7 +72,7 @@ struct GreenHackenbush {
             }
         };
 
-        dfs(dfs, root, -1);
+        dfs(root, -1);
 
         std::vector<int> loop_parity(comp_cnt, 0);
         std::vector<std::vector<int>> tree(comp_cnt);
@@ -85,13 +87,15 @@ struct GreenHackenbush {
             }
         }
 
-        auto calc = [&](auto &self, int u, int p) -> int {
-            int res = loop_parity[u];
-            for (int v : tree[u]) if (v != p) res ^= (self(self, v, u) + 1);
-            return res;
+        auto calc = [&](this auto &&self, int u, int p) -> int {
+            return std::ranges::fold_left(
+                tree[u] | std::views::filter([p](int v) { return v != p; })
+                        | std::views::transform([&](int v) { return self(v, u) + 1; }),
+                loop_parity[u],
+                std::bit_xor<>{});
         };
 
-        return calc(calc, comp[root], -1);
+        return calc(comp[root], -1);
     }
 
     int grundy(int ground = 0) const {

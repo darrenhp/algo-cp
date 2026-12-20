@@ -36,7 +36,7 @@ export const EXTENDED_CHAPTERS = [
       </p>
       <ul>
         <li><strong>不可越过邻居（Silver Dollar Game）</strong>：相邻两枚硬币间距形成阶梯，右端硬币左移等价向下一级阶梯推石子！因此其 SG 值等于<strong>从最右侧硬币开始两两配对的间距异或和</strong>：$(p_{n-1}-p_{n-2}-1) \\oplus (p_{n-3}-p_{n-4}-1) \\oplus \\dots$。</li>
-        <li><strong>可以越过邻居（Welter's Game）</strong>：因为允许跳跃，直接把两枚硬币按 <strong>Conway 配对定理（Mating Theorem）</strong>配对——优先把最低不同二进制位（$\\operatorname{ctz}(x_i \\oplus x_j)$）最大的一对配对，每对 $[a \\mid b] = (a \\oplus b) - 1$，再全部异或即得全局精确 SG 值！（已在本站 C++20 中通过 5 枚硬币全状态暴力 DP 对拍验证）。</li>
+        <li><strong>可以越过邻居（Welter's Game）</strong>：因为允许跳跃，直接把两枚硬币按 <strong>Conway 配对定理（Mating Theorem）</strong>配对——优先把最低不同二进制位（$\\operatorname{ctz}(x_i \\oplus x_j)$）最大的一对配对，每对 $[a \\mid b] = (a \\oplus b) - 1$，再全部异或即得全局精确 SG 值！（已在本站 C++23 中通过 5 枚硬币全状态暴力 DP 对拍验证）。</li>
       </ul>
 
       ${DIAGRAMS.mooreWelterDots()}

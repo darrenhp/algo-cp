@@ -8,10 +8,12 @@
 #include <chrono>
 #include <cmath>
 #include <cstdint>
+#include <functional>
 #include <limits>
 #include <map>
 #include <numeric>
 #include <optional>
+#include <ranges>
 #include <type_traits>
 #include <utility>
 #include <vector>
@@ -54,7 +56,7 @@ struct DPofGamesCounter {
         int Q = static_cast<int>(states.size());
         std::vector<uint64_t> dp(Q, 0), ndp(Q, 0); dp[start_id] = 1 % mod;
         for (int len = 0; len < N; ++len) {
-            std::fill(ndp.begin(), ndp.end(), 0ULL);
+            std::ranges::fill(ndp, 0ULL);
             for (int u = 0; u < Q; ++u) if (dp[u] != 0) {
                 uint64_t v = dp[u];
                 for (int c = 0; c < sigma; ++c) {
@@ -250,7 +252,7 @@ struct MakerBreakerSolver {
         // Assign one disjoint pair per edge (Backtracking for small F; fast for Tic-Tac-Toe / pairing games)
         int m = static_cast<int>(sets.size());
         std::vector<std::pair<int, int>> chosen(m, {-1, -1});
-        auto bt = [&](auto &self, int idx, uint64_t used) -> bool {
+        auto bt = [&](this auto &&self, int idx, uint64_t used) -> bool {
             if (idx == m) return true;
             uint64_t avail = sets[idx] & ~used;
             if (__builtin_popcountll(avail) < 2) return false;
@@ -259,12 +261,12 @@ struct MakerBreakerSolver {
                 for (size_t j = i + 1; j < vs.size(); ++j) {
                     int u = vs[i], v = vs[j];
                     chosen[idx] = {u, v};
-                    if (self(self, idx + 1, used | (1ULL << u) | (1ULL << v))) return true;
+                    if (self(idx + 1, used | (1ULL << u) | (1ULL << v))) return true;
                 }
             }
             return false;
         };
-        if (m <= 16 && bt(bt, 0, 0ULL)) return {true, std::move(chosen)};
+        if (m <= 16 && bt(0, 0ULL)) return {true, std::move(chosen)};
         return {false, {}};
     }
 
@@ -275,13 +277,9 @@ struct MakerBreakerSolver {
         std::map<std::pair<uint64_t, uint64_t>, uint8_t> memo;
         uint64_t full = (n_verts == 64) ? ~0ULL : ((1ULL << n_verts) - 1ULL);
 
-        auto solve = [&](auto &self, uint64_t m, uint64_t b, bool m_turn) -> bool {
-            for (uint64_t s : sets) {
-                if ((s & m) == s) return true; // Maker completed a winning set!
-            }
-            bool any_alive = false;
-            for (uint64_t s : sets) if ((s & b) == 0) { any_alive = true; break; }
-            if (!any_alive) return false; // Breaker blocked every winning set!
+        auto solve = [&](this auto &&self, uint64_t m, uint64_t b, bool m_turn) -> bool {
+            if (std::ranges::any_of(sets, [m](uint64_t s) { return (s & m) == s; })) return true;
+            if (std::ranges::none_of(sets, [b](uint64_t s) { return (s & b) == 0; })) return false;
             uint64_t free = full & ~(m | b);
             if (free == 0) return false;
 
@@ -293,20 +291,20 @@ struct MakerBreakerSolver {
                 ans = false;
                 for (uint64_t t = free; t; t &= t - 1) {
                     int v = __builtin_ctzll(t);
-                    if (self(self, m | (1ULL << v), b, false)) { ans = true; break; }
+                    if (self(m | (1ULL << v), b, false)) { ans = true; break; }
                 }
             } else {
                 ans = true;
                 for (uint64_t t = free; t; t &= t - 1) {
                     int v = __builtin_ctzll(t);
-                    if (!self(self, m, b | (1ULL << v), true)) { ans = false; break; }
+                    if (!self(m, b | (1ULL << v), true)) { ans = false; break; }
                 }
             }
             memo[key] = ans ? 1 : 0;
             return ans;
         };
 
-        return solve(solve, init_m, init_b, maker_starts);
+        return solve(init_m, init_b, maker_starts);
     }
 };
 
@@ -395,7 +393,7 @@ struct SegTreeNim {
     void range_xor(int l, int r, uint64_t val) {
         assert(0 <= l && l <= r && r <= n);
         if (l == r || val == 0) return;
-        auto rec = [&](auto &self, int k, int nl, int nr) -> void {
+        auto rec = [&](this auto &&self, int k, int nl, int nr) -> void {
             if (r <= nl || nr <= l) return;
             if (l <= nl && nr <= r) {
                 apply_node(k, val);
@@ -403,18 +401,18 @@ struct SegTreeNim {
             }
             push(k);
             int mid = (nl + nr) >> 1;
-            self(self, 2 * k, nl, mid);
-            self(self, 2 * k + 1, mid, nr);
+            self(2 * k, nl, mid);
+            self(2 * k + 1, mid, nr);
             pull(k);
         };
-        rec(rec, 1, 0, size);
+        rec(1, 0, size);
     }
 
     uint64_t range_xor_sum(int l, int r) {
         assert(0 <= l && l <= r && r <= n);
         if (l == r) return 0ULL;
         uint64_t ans = 0;
-        auto rec = [&](auto &self, int k, int nl, int nr) -> void {
+        auto rec = [&](this auto &&self, int k, int nl, int nr) -> void {
             if (r <= nl || nr <= l) return;
             if (l <= nl && nr <= r) {
                 ans ^= tr[k].xor_sum;
@@ -422,10 +420,10 @@ struct SegTreeNim {
             }
             push(k);
             int mid = (nl + nr) >> 1;
-            self(self, 2 * k, nl, mid);
-            self(self, 2 * k + 1, mid, nr);
+            self(2 * k, nl, mid);
+            self(2 * k + 1, mid, nr);
         };
-        rec(rec, 1, 0, size);
+        rec(1, 0, size);
         return ans;
     }
 
@@ -437,16 +435,16 @@ struct SegTreeNim {
         int msb = 63 - __builtin_clzll(X);
         uint64_t bit = 1ULL << msb;
 
-        auto find_idx = [&](auto &self, int k, int nl, int nr) -> int {
+        auto find_idx = [&](this auto &&self, int k, int nl, int nr) -> int {
             if (r <= nl || nr <= l || (tr[k].some_1 & bit) == 0) return -1;
             if (nr - nl == 1) return nl;
             push(k);
             int mid = (nl + nr) >> 1;
-            int res = self(self, 2 * k, nl, mid);
+            int res = self(2 * k, nl, mid);
             if (res != -1) return res;
-            return self(self, 2 * k + 1, mid, nr);
+            return self(2 * k + 1, mid, nr);
         };
-        int idx = find_idx(find_idx, 1, 0, size);
+        int idx = find_idx(1, 0, size);
         assert(idx >= l && idx < r);
         uint64_t cur = point_get(idx);
         assert((cur ^ X) < cur);
@@ -476,12 +474,9 @@ struct PassNimSolver {
     /// Closed-form 2-heap / memoized solver for Shared-Pass Nim (`1` single shared
     /// pass token available iff `pass_available = true`, non-empty board only).
     static bool shared_pass_wins(const std::vector<int> &heaps, bool pass_available) {
-        std::vector<int> nz;
-        int xr = 0;
-        for (int h : heaps) if (h > 0) {
-            nz.push_back(h);
-            xr ^= h;
-        }
+        auto nz = heaps | std::views::filter([](int h) { return h > 0; })
+                        | std::ranges::to<std::vector>();
+        int xr = std::ranges::fold_left(nz, 0, std::bit_xor<>{});
         if (nz.empty()) return false;
         if (!pass_available) return xr != 0;
         if (xr == 0) return true; // Non-empty with XOR=0 wins immediately via Pass!
@@ -492,13 +487,12 @@ struct PassNimSolver {
             return !((a & 1) && b == a + 1);
         }
 
-        std::sort(nz.begin(), nz.end());
+        std::ranges::sort(nz);
         std::map<std::vector<int>, bool> memo;
-        auto rec = [&](auto &self, std::vector<int> v) -> bool {
+        auto rec = [&](this auto &&self, std::vector<int> v) -> bool {
             while (!v.empty() && v[0] == 0) v.erase(v.begin());
             if (v.empty()) return false;
-            int x = 0;
-            for (int a : v) x ^= a;
+            int x = std::ranges::fold_left(v, 0, std::bit_xor<>{});
             if (x == 0) return true; // Pass immediately wins!
             if (v.size() == 1) return true;
             if (v.size() == 2) return !((v[0] & 1) && v[1] == v[0] + 1);
@@ -509,8 +503,8 @@ struct PassNimSolver {
                 for (int nxt = 0; nxt < v[i]; ++nxt) {
                     auto u = v;
                     u[i] = nxt;
-                    std::sort(u.begin(), u.end());
-                    if (!self(self, std::move(u))) {
+                    std::ranges::sort(u);
+                    if (!self(std::move(u))) {
                         win = true;
                         break;
                     }
@@ -518,7 +512,7 @@ struct PassNimSolver {
             }
             return memo[v] = win;
         };
-        return rec(rec, std::move(nz));
+        return rec(std::move(nz));
     }
 };
 

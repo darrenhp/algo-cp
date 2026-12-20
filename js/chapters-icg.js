@@ -12,10 +12,10 @@ export const ICG_CHAPTERS = [
     html: () => `
       <div class="hero">
         <h1 id="main-heading" tabindex="-1">算法竞赛博弈论算法库</h1>
-        <p>面向 OI / ICPC / Codeforces / AtCoder 的中高阶博弈论体系讲解与 ACL / hitonanode 风格 C++20 模板</p>
+        <p>面向 OI / ICPC / Codeforces / AtCoder 的中高阶博弈论体系讲解与 ACL / hitonanode 风格 C++23 模板</p>
         <div class="stats">
           <span>24 篇专题精讲</span>
-          <span>30 个 C++20 模板</span>
+          <span>30 个 C++23 模板</span>
           <span>90 道全解真题</span>
           <span>7 大交互沙盒</span>
         </div>
@@ -34,7 +34,7 @@ export const ICG_CHAPTERS = [
           <h3>实战与代码</h3>
           <a class="aside-link" href="#interactive-lab">交互式实验室 (7)<span>25</span></a>
           <a class="aside-link" href="#problem-index">高阶真题矩阵 (90)<span>26</span></a>
-          <a class="aside-link" href="#cpp-library">C++20 模板库 (30)<span>27</span></a>
+          <a class="aside-link" href="#cpp-library">C++23 模板库 (30)<span>27</span></a>
         </aside>
 
         <div class="catalog-main">
@@ -512,12 +512,12 @@ struct GraphPathGame {
             }
             return level[snk] != -1;
         };
-        auto dinic_dfs = [&](auto &self, int u, int pushed) -> int {
+        auto dinic_dfs = [&](this auto &&self, int u, int pushed) -> int {
             if (pushed == 0 || u == snk) return pushed;
             for (int &cid = ptr[u]; cid < static_cast<int>(flow_g[u].size()); ++cid) {
                 auto &e = flow_g[u][cid];
                 if (level[e.to] != level[u] + 1 || e.cap == 0) continue;
-                int tr = self(self, e.to, std::min(pushed, e.cap));
+                int tr = self(e.to, std::min(pushed, e.cap));
                 if (tr == 0) continue;
                 e.cap -= tr;
                 flow_g[e.to][e.rev].cap += tr;
@@ -526,8 +526,8 @@ struct GraphPathGame {
             return 0;
         };
         while (dinic_bfs()) {
-            std::fill(ptr.begin(), ptr.end(), 0);
-            while (dinic_dfs(dinic_dfs, src, INF) > 0) {}
+            std::ranges::fill(ptr, 0);
+            while (dinic_dfs(src, INF) > 0) {}
         }
 
         std::vector<bool> vis_l(n + 2, false), vis_r(n + 2, false);
@@ -769,13 +769,13 @@ struct GreenHackenbush {
         }
         std::vector<int> tin(n, -1), low(n, -1), comp(n, -1), stk;
         int timer = 0, comp_cnt = 0;
-        auto dfs = [&](auto &self, int u, int peid) -> void {
+        auto dfs = [&](this auto &&self, int u, int peid) -> void {
             tin[u] = low[u] = timer++;
             stk.push_back(u);
             for (auto [v, eid] : g[u]) if (eid != peid) {
                 if (tin[v] != -1) low[u] = std::min(low[u], tin[v]);
                 else {
-                    self(self, v, eid);
+                    self(v, eid);
                     low[u] = std::min(low[u], low[v]);
                 }
             }
@@ -789,7 +789,7 @@ struct GreenHackenbush {
                 ++comp_cnt;
             }
         };
-        dfs(dfs, ground, -1);
+        dfs(ground, -1);
 
         std::vector<int> loop_parity(comp_cnt, 0);
         std::vector<std::vector<int>> tree(comp_cnt);
@@ -802,12 +802,12 @@ struct GreenHackenbush {
                 tree[cv].push_back(cu);
             }
         }
-        auto calc = [&](auto &self, int u, int p) -> int {
+        auto calc = [&](this auto &&self, int u, int p) -> int {
             int res = loop_parity[u];
-            for (int v : tree[u]) if (v != p) res ^= (self(self, v, u) + 1);
+            for (int v : tree[u]) if (v != p) res ^= (self(v, u) + 1);
             return res;
         };
-        return calc(calc, comp[ground], -1);
+        return calc(comp[ground], -1);
     }
 };
 

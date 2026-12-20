@@ -2,6 +2,7 @@
 #include "dyadic_rational.hpp"
 #include <algorithm>
 #include <map>
+#include <ranges>
 #include <string>
 #include <utility>
 #include <vector>
@@ -68,8 +69,8 @@ struct NumberAndStar {
         }
 
         auto mex = [](std::vector<int> &v) {
-            std::sort(v.begin(), v.end());
-            v.erase(std::unique(v.begin(), v.end()), v.end());
+            std::ranges::sort(v);
+            v.erase(std::ranges::unique(v).begin(), v.end());
             int m = 0;
             for (int x : v) {
                 if (x == m) ++m;
@@ -91,13 +92,14 @@ std::map<State, NumberAndStar> solve_partizan_game(
     std::map<State, NumberAndStar> mp;
     bool ok = true;
 
-    auto dfs = [&](auto &self, const State &s) -> NumberAndStar {
+    auto dfs = [&](this auto &&self, const State &s) -> NumberAndStar {
         if (!ok) return {};
         if (auto it = mp.find(s); it != mp.end()) return it->second;
         auto [l_states, r_states] = get_options(s);
-        std::vector<NumberAndStar> l_vals, r_vals; l_vals.reserve(l_states.size()); r_vals.reserve(r_states.size());
-        for (const auto &t : l_states) l_vals.push_back(self(self, t));
-        for (const auto &t : r_states) r_vals.push_back(self(self, t));
+        auto l_vals = l_states | std::views::transform([&](const State &t) { return self(t); })
+                               | std::ranges::to<std::vector>();
+        auto r_vals = r_states | std::views::transform([&](const State &t) { return self(t); })
+                               | std::ranges::to<std::vector>();
         auto [valid, val] = NumberAndStar::from_options(l_vals, r_vals);
         if (!ok || !valid) {
             ok = false;
@@ -106,7 +108,7 @@ std::map<State, NumberAndStar> solve_partizan_game(
         return mp[s] = val;
     };
 
-    for (const auto &s : states) dfs(dfs, s);
+    for (const auto &s : states) dfs(s);
     if (!ok) mp.clear();
     return mp;
 }

@@ -6,6 +6,7 @@
 #include <map>
 #include <numeric>
 #include <queue>
+#include <ranges>
 #include <utility>
 #include <vector>
 
@@ -119,13 +120,13 @@ struct ShannonSwitchingGame {
             std::vector<int> tmp;
             // Try direct insert first
             auto try_direct = [&](int f) {
-                std::vector<int> p(n); std::iota(p.begin(), p.end(), 0);
-                auto find = [&](auto &self, int x) -> int { return p[x] == x ? x : p[x] = self(self, p[x]); };
+                auto p = std::views::iota(0, n) | std::ranges::to<std::vector>();
+                auto find = [&](this auto &&self, int x) -> int { return p[x] == x ? x : p[x] = self(p[x]); };
                 for (int i = 0; i < e; ++i) if (owner[i] == f) {
-                    int a = find(find, E[i].first), b = find(find, E[i].second);
+                    int a = find(E[i].first), b = find(E[i].second);
                     if (a != b) p[a] = b;
                 }
-                return find(find, E[e].first) != find(find, E[e].second);
+                return find(E[e].first) != find(E[e].second);
             };
             if (try_direct(1)) { owner[e] = 1; continue; }
             if (try_direct(2)) { owner[e] = 2; continue; }
@@ -244,7 +245,7 @@ struct PegSolitaireSolver {
             path.push_back(jumps[idx]);
             cur = p;
         }
-        std::reverse(path.begin(), path.end());
+        std::ranges::reverse(path);
         cur = meet;
         while (par_b[cur].second != -1) {
             auto [nxt, idx] = par_b[cur];

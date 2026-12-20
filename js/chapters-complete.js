@@ -321,7 +321,7 @@ std::vector<double> CoalitionalGame::shapley_value() const {
       </div>
       <h1 id="main-heading" tabindex="-1">CF / AtCoder / 洛谷竞赛高阶实战模型全录</h1>
       <p>
-        把教材理论搬到限时评测赛场时，出题人最常把博弈论与<strong>数据结构、树形 DP、区间消去、状压与数位 DP</strong>深度耦合。本专题集中梳理各大 OJ 中高频考察却容易遗漏的 14 种高阶实战模型，并全部配套即插即用 C++20 模板（<button type="button" class="code-modal-trigger" data-cpp="cpp/cp_advanced_games.hpp">cpp/cp_advanced_games.hpp</button>）。
+        把教材理论搬到限时评测赛场时，出题人最常把博弈论与<strong>数据结构、树形 DP、区间消去、状压与数位 DP</strong>深度耦合。本专题集中梳理各大 OJ 中高频考察却容易遗漏的 14 种高阶实战模型，并全部配套即插即用 C++23 模板（<button type="button" class="code-modal-trigger" data-cpp="cpp/cp_advanced_games.hpp">cpp/cp_advanced_games.hpp</button>）。
       </p>
 
       ${DIAGRAMS.cpAdvancedVisuals()}

@@ -105,7 +105,7 @@ namespace cp {
 // 6. solve_uniform_poker_check_bet(beta) / solve_uniform_poker_check_or_bet(beta) / ContinuousPokerDiscretized
 }`)}
       <p>
-        <button type="button" class="code-modal-trigger" data-cpp="cpp/sequence_lemke_recursive.hpp">查看完整 C++20 实现（sequence_lemke_recursive.hpp · 1575 行）</button>
+        <button type="button" class="code-modal-trigger" data-cpp="cpp/sequence_lemke_recursive.hpp">查看完整 C++23 实现（sequence_lemke_recursive.hpp）</button>
       </p>
     `
   },
@@ -213,7 +213,7 @@ namespace cp {
 // 8. epstein_put_take_square, brussels_sprouts_first_wins, HareAndHoundsSolver
 }`)}
       <p>
-        <button type="button" class="code-modal-trigger" data-cpp="cpp/loopy_partizan_tartan_hackenbush.hpp">查看完整 C++20 实现（loopy_partizan_tartan_hackenbush.hpp · 1101 行）</button>
+        <button type="button" class="code-modal-trigger" data-cpp="cpp/loopy_partizan_tartan_hackenbush.hpp">查看完整 C++23 实现（loopy_partizan_tartan_hackenbush.hpp）</button>
       </p>
     `
   },
@@ -270,7 +270,7 @@ namespace cp {
 
       <h2>20.4 通用 Negamax Alpha–Beta + Zobrist 置换表 + 迭代加深框架</h2>
       <p>
-        对于分支大、状态多而难以获得显式代数公式的交互题 / 小棋盘博弈（如井字棋变形、有限步对抗搜索），<code>AlphaBetaSearcher&lt;Game&gt;</code> 通过 C++20 编译期泛型概念接入任意棋类，内置 $2^k$ 槽位 Zobrist TT（区分 <code>EXACT / LOWER / UPPER</code> 三界）、Hash Move 优先排序及毫秒级时间截止的迭代加深（Iterative Deepening），可在几万节点内秒算 $3\\times 3$ 井字棋全盘精确和棋值 $0$ 与强制堵杀着法。
+        对于分支大、状态多而难以获得显式代数公式的交互题 / 小棋盘博弈（如井字棋变形、有限步对抗搜索），<code>AlphaBetaSearcher&lt;Game&gt;</code> 通过编译期泛型约束接入任意棋类，内置 $2^k$ 槽位 Zobrist TT（区分 <code>EXACT / LOWER / UPPER</code> 三界）、Hash Move 优先排序及毫秒级时间截止的迭代加深（Iterative Deepening），可在几万节点内秒算 $3\\times 3$ 井字棋全盘精确和棋值 $0$ 与强制堵杀着法。
       </p>
 
       ${renderCodeBlock("cpp/cp_ultimate_ext.hpp（核心框架：DPofGamesCounter · MakerBreakerSolver · SegTreeNim · AlphaBetaSearcher）", `#pragma once
@@ -285,7 +285,7 @@ namespace cp {
 // 5. AlphaBetaSearcher<Game>: Negamax + Zobrist TT (EXACT/LOWER/UPPER) + PV Ordering + ID
 }`)}
       <p>
-        <button type="button" class="code-modal-trigger" data-cpp="cpp/cp_ultimate_ext.hpp">查看完整 C++20 实现（cp_ultimate_ext.hpp · 706 行）</button>
+        <button type="button" class="code-modal-trigger" data-cpp="cpp/cp_ultimate_ext.hpp">查看完整 C++23 实现（cp_ultimate_ext.hpp）</button>
       </p>
     `
   },
@@ -295,7 +295,7 @@ namespace cp {
     num: "26",
     title: "高阶博弈真题矩阵索引（90 题全景速查）",
     badge: "CF · AtCoder · 洛谷 · 牛客 · HDU · LC",
-    summary: "按平台（Codeforces / AtCoder / 洛谷 / 牛客 / HDU / LeetCode / 经典理论）、核心思想专题与关键词实时过滤 90 道高含金量真题，每题附有站点结论直达、对应 C++20 模板弹窗与原题线索。",
+    summary: "按平台（Codeforces / AtCoder / 洛谷 / 牛客 / HDU / LeetCode / 经典理论）、核心思想专题与关键词实时过滤 90 道高含金量真题，每题附有站点结论直达、对应 C++23 模板弹窗与原题线索。",
     keywords: ["题库", "真题", "Codeforces", "AtCoder", "洛谷", "牛客", "HDU", "LeetCode", "索引", "过滤"],
     html: () => `
       <div class="chapter-meta">
@@ -304,7 +304,7 @@ namespace cp {
       </div>
       <h1 id="main-heading" tabindex="-1">高阶博弈真题矩阵索引（CF · AtCoder · 洛谷 · 牛客 · HDU · LC）</h1>
       <p>
-        这里集中梳理了全站涉及的 90 道核心竞赛真题与经典实验题目。支持按<strong>平台胶囊筛选</strong>、<strong>专题章节下拉联动</strong>以及<strong>题号/算法关键词实时搜索</strong>；点击每一行的章节标签可回到对应理论推导，点击源码按钮即可直接弹出对应 C++20 模板文件。
+        这里集中梳理了全站涉及的 90 道核心竞赛真题与经典实验题目。支持按<strong>平台胶囊筛选</strong>、<strong>专题章节下拉联动</strong>以及<strong>题号/算法关键词实时搜索</strong>；点击每一行的章节标签可回到对应理论推导，点击源码按钮即可直接弹出对应 C++23 模板文件。
       </p>
       ${renderProblemMatrixHtml()}
     `

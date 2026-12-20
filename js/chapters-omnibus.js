@@ -101,7 +101,7 @@ struct OrdinalBracketHackenbush {
     static int solve_sum(const std::vector<std::string> &strings, char l_ch = 'L', char r_ch = 'R');
 };`)}
       <p>
-        <button type="button" class="code-modal-trigger" data-cpp="cpp/surreal_tree_duels_bargaining.hpp">查看完整 C++20 实现（surreal_tree_duels_bargaining.hpp · 1032 行）</button>
+        <button type="button" class="code-modal-trigger" data-cpp="cpp/surreal_tree_duels_bargaining.hpp">查看完整 C++23 实现（surreal_tree_duels_bargaining.hpp）</button>
       </p>
     `
   },
@@ -181,7 +181,7 @@ VotingPowerIndices idx = weighted_voting_power_indices(51, {49, 49, 2});
 double p_b_wins = penney_win_prob("HT", "THH"); // == 0.25
 std::string counter = penney_optimal_counter("HHT"); // -> "THH"`)}
       <p>
-        <button type="button" class="code-modal-trigger" data-cpp="cpp/surreal_tree_duels_bargaining.hpp">查看完整 C++20 实现（surreal_tree_duels_bargaining.hpp · 1032 行）</button>
+        <button type="button" class="code-modal-trigger" data-cpp="cpp/surreal_tree_duels_bargaining.hpp">查看完整 C++23 实现（surreal_tree_duels_bargaining.hpp）</button>
       </p>
     `
   },
@@ -283,13 +283,13 @@ int q_exact = UlamLiarSearcher::min_queries(3, 1); // 返回 5（体积界为 4�
 GeneralCopsAndRobbers cnr(10, 2);
 auto res = cnr.solve();`)}
       <p>
-        <button type="button" class="code-modal-trigger" data-cpp="cpp/cp_omnibus_algebra_search.hpp">查看完整 C++20 实现（cp_omnibus_algebra_search.hpp · 688 行）</button>
+        <button type="button" class="code-modal-trigger" data-cpp="cpp/cp_omnibus_algebra_search.hpp">查看完整 C++23 实现（cp_omnibus_algebra_search.hpp）</button>
       </p>
 
       <section class="card">
         <h2>四、经典高阶竞赛真题精解补遗（CF · AtCoder · 洛谷 6 题实战）</h2>
         <p>
-          下面精选 6 道未在前面章节单列、但极能代表“<strong>博弈归约 + 结构不变量 + 计数 DP</strong>”思想的高频真题，全部映射至站内已通过 <code>clang++ -std=c++20 -Werror</code> 验证的既有头文件：
+          下面精选 6 道未在前面章节单列、但极能代表“<strong>博弈归约 + 结构不变量 + 计数 DP</strong>”思想的高频真题，全部映射至站内已通过 <code>clang++ -std=c++23 -Werror</code> 验证的既有头文件：
         </p>
         <div class="table-wrap">
           <table>
@@ -493,10 +493,10 @@ int cf768e_sg(int s) {
 
 long long cf812e_swaps(int n, const std::vector<int> &a, const std::vector<std::vector<int>> &ch) {
     std::vector<int> par(n, 0);
-    auto dfs = [&](auto &self, int u) -> void {
-        for (int v : ch[u]) { self(self, v); par[u] = par[v] ^ 1; }
+    auto dfs = [&](this auto &&self, int u) -> void {
+        for (int v : ch[u]) { self(v); par[u] = par[v] ^ 1; }
     };
-    dfs(dfs, 0);
+    dfs(0);
     long long xr = 0, cb = 0, cr = 0, ans = 0;
     std::map<int, long long> cnt_r;
     for (int u = 0; u < n; ++u) {

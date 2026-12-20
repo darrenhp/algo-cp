@@ -4,10 +4,12 @@
 #include <cassert>
 #include <cmath>
 #include <cstdint>
+#include <functional>
 #include <limits>
 #include <map>
 #include <numeric>
 #include <queue>
+#include <ranges>
 #include <set>
 #include <string>
 #include <utility>
@@ -29,7 +31,7 @@ inline std::vector<long long> cf794e_choosing_carrot(const std::vector<long long
         best_even[i] = std::max(a[i], a[i + 1]);
         best_odd[i] = std::min(a[i], a[i + 1]);
     }
-    ans[n - 1] = *std::max_element(a.begin(), a.end());
+    ans[n - 1] = std::ranges::max(a);
     long long even_cur = 0, odd_cur = 0;
     for (int m = 2; m <= n; ++m) {
         int k = n - m;
@@ -95,8 +97,8 @@ inline bool cf1451f_nullify_matrix(const std::vector<std::vector<long long>> &g)
 inline bool cf1147c_thanos_nim(const std::vector<long long> &a) {
     int n = static_cast<int>(a.size());
     assert(n >= 2 && n % 2 == 0);
-    long long mn = *std::min_element(a.begin(), a.end());
-    int cnt = static_cast<int>(std::count(a.begin(), a.end(), mn));
+    long long mn = std::ranges::min(a);
+    int cnt = static_cast<int>(std::ranges::count(a, mn));
     return cnt <= n / 2;
 }
 
@@ -132,12 +134,10 @@ inline int cf2006a_tree_game(int n, const std::vector<std::pair<int, int>> &edge
 
 /// CF1383B GameGame: returns +1 (Alice wins), 0 (Draw), -1 (Bob wins).
 inline int cf1383b_gamegame(const std::vector<uint32_t> &a) {
-    uint32_t xr = 0;
-    for (uint32_t v : a) xr ^= v;
+    uint32_t xr = std::ranges::fold_left(a, 0U, std::bit_xor<>{});
     if (xr == 0) return 0;
     int hb = 31 - __builtin_clz(xr);
-    int cnt1 = 0;
-    for (uint32_t v : a) if ((v >> hb) & 1U) ++cnt1;
+    int cnt1 = static_cast<int>(std::ranges::count_if(a, [hb](uint32_t v) { return ((v >> hb) & 1U) != 0; }));
     int cnt0 = static_cast<int>(a.size()) - cnt1;
     if (cnt1 % 4 == 1) return +1;
     return (cnt0 % 2 == 1) ? +1 : -1;
@@ -155,8 +155,7 @@ inline bool agc010d_decrementing(std::vector<long long> a) {
         int odd_cnt = static_cast<int>(a.size()) - even_cnt;
         if (odd_cnt != 1 || odd_gt1_cnt == 0) return false;
         --a[odd_gt1_idx];
-        long long g = 0;
-        for (long long v : a) g = std::gcd(g, v);
+        long long g = std::ranges::fold_left(a, 0LL, [](long long x, long long y) { return std::gcd(x, y); });
         for (long long &v : a) v /= g;
         // Opponent plays on new normalized array -> negate result!
         return !agc010d_decrementing(std::move(a));
@@ -166,7 +165,7 @@ inline bool agc010d_decrementing(std::vector<long long> a) {
 /// AGC029D Grid game (0-indexed H x W grid, start (0,0), obstacles {r, c}):
 /// Returns number of moves Takahashi makes (1-based stopping row).
 inline int agc029d_grid_game(int H, int W, std::vector<std::pair<int, int>> obstacles) {
-    std::sort(obstacles.begin(), obstacles.end());
+    std::ranges::sort(obstacles);
     int cur_y = 0; // max col reachable after previous row (row r=0 -> can shift right at step>=1)
     int idx = 0, m = static_cast<int>(obstacles.size());
     for (int r = 1; r < H; ++r) {
@@ -262,26 +261,24 @@ inline bool arc087e_prefix_free_game(const std::vector<std::string> &strings, ui
         trie[cur].end = true;
     }
     uint64_t xr = 0;
-    auto dfs = [&](auto &self, int u, uint64_t depth) -> void {
+    auto dfs = [&](this auto &&self, int u, uint64_t depth) -> void {
         if (trie[u].end) return;
         for (int b = 0; b < 2; ++b) if (trie[u].ch[b] == -1) {
             uint64_t h = L - depth;
             xr ^= (h & (~h + 1ULL));
         } else {
-            self(self, trie[u].ch[b], depth + 1);
+            self(trie[u].ch[b], depth + 1);
         }
     };
-    dfs(dfs, 0, 0);
+    dfs(0, 0);
     return xr != 0;
 }
 
 /// ARC168B Arbitrary Nim: returns -1 if Alice wins for arbitrarily large k,
 /// 0 if Bob always wins, or maximum finite k letting Alice win.
 inline long long arc168b_arbitrary_nim(std::vector<long long> a) {
-    long long xr = 0;
-    for (long long v : a) xr ^= v;
-    if (xr != 0) return -1;
-    std::sort(a.begin(), a.end());
+    if (std::ranges::fold_left(a, 0LL, std::bit_xor<>{}) != 0) return -1;
+    std::ranges::sort(a);
     long long max_odd = 0;
     for (size_t i = 0; i < a.size();) {
         size_t j = i;
@@ -378,7 +375,7 @@ inline bool luogu_p2575_first_wins(const std::vector<std::vector<int>> &rows_0_i
 /// Luogu P2734 (USACO3.3 A Game): two-ends single element take; returns {p1_score, p2_score}.
 inline std::pair<long long, long long> luogu_p2734_two_ends(const std::vector<long long> &a) {
     int n = static_cast<int>(a.size());
-    long long tot = std::accumulate(a.begin(), a.end(), 0LL);
+    long long tot = std::ranges::fold_left(a, 0LL, std::plus<>{});
     std::vector<std::vector<long long>> dp(n, std::vector<long long>(n, 0));
     for (int i = 0; i < n; ++i) dp[i][i] = a[i];
     for (int len = 2; len <= n; ++len) {
@@ -457,7 +454,7 @@ inline std::pair<int, std::vector<int>> luogu_p4096_tree_game_dp(
             for (int v : ch[u]) crit[v] = 1;
         }
     }
-    std::sort(leaves.begin(), leaves.end());
+    std::ranges::sort(leaves);
     return {dp[0], leaves};
 }
 
@@ -476,25 +473,22 @@ inline long long hdu1729_sg(long long s, long long c) {
 
 /// HDU 1730 Northcott Game: row pairs (white_pos, black_pos) -> XOR of |w - b| - 1.
 inline bool hdu1730_northcott(const std::vector<std::pair<long long, long long>> &rows) {
-    long long xr = 0;
-    for (auto [w, b] : rows) xr ^= (std::abs(w - b) - 1);
-    return xr != 0;
+    return std::ranges::fold_left(
+        rows | std::views::transform([](auto p) { return std::abs(p.first - p.second) - 1; }),
+        0LL,
+        std::bit_xor<>{}) != 0;
 }
 
 /// HDU 2509 Be the Winner: Standard Anti-Nim SJ theorem.
 inline bool hdu2509_misere_nim(const std::vector<long long> &a) {
-    long long xr = 0;
-    bool gt1 = false;
-    for (long long v : a) {
-        xr ^= v;
-        if (v > 1) gt1 = true;
-    }
+    long long xr = std::ranges::fold_left(a, 0LL, std::bit_xor<>{});
+    bool gt1 = std::ranges::any_of(a, [](long long v) { return v > 1; });
     return gt1 ? (xr != 0) : (xr == 0);
 }
 
 /// POJ 1704 Georgia and Bob: tokens move left without overtaking; staircase gaps XOR.
 inline bool poj1704_georgia_bob(std::vector<long long> pos) {
-    std::sort(pos.begin(), pos.end());
+    std::ranges::sort(pos);
     if (pos.size() % 2 == 1) pos.insert(pos.begin(), 0);
     long long xr = 0;
     for (size_t i = 0; i < pos.size(); i += 2) xr ^= (pos[i + 1] - pos[i] - 1);
@@ -505,9 +499,8 @@ inline bool poj1704_georgia_bob(std::vector<long long> pos) {
 inline bool arc105d_second_wins(std::vector<long long> a) {
     int n = static_cast<int>(a.size());
     if (n & 1) return true;
-    std::sort(a.begin(), a.end());
-    for (int i = 0; i < n; i += 2) if (a[i] != a[i + 1]) return false;
-    return true;
+    std::ranges::sort(a);
+    return std::ranges::all_of(std::views::iota(0, n / 2), [&](int k) { return a[2 * k] == a[2 * k + 1]; });
 }
 
 /// CF1363C Game On Leaves: first player wins iff deg(x) <= 1 or n is even.
@@ -516,10 +509,10 @@ inline bool cf1363c_first_wins(int n, int deg_x) { return deg_x <= 1 || n % 2 ==
 /// CF812E Sagheer and Apple Tree: count single-swap pairs making leaf-even-distance XOR zero.
 inline long long cf812e_swaps(int n, const std::vector<int> &a, const std::vector<std::vector<int>> &ch) {
     std::vector<int> par(n, 0);
-    auto dfs = [&](auto &self, int u) -> void {
-        for (int v : ch[u]) { self(self, v); par[u] = par[v] ^ 1; }
+    auto dfs = [&](this auto &&self, int u) -> void {
+        for (int v : ch[u]) { self(v); par[u] = par[v] ^ 1; }
     };
-    dfs(dfs, 0);
+    dfs(0);
     long long xr = 0, cb = 0, cr = 0, ans = 0;
     std::map<int, long long> cnt_r;
     for (int u = 0; u < n; ++u) {

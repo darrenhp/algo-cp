@@ -31,8 +31,11 @@
 
 #include <cassert>
 #include <cmath>
+#include <functional>
 #include <iostream>
+#include <numeric>
 #include <random>
+#include <ranges>
 #include <vector>
 
 using namespace cp;
@@ -363,7 +366,7 @@ int main() {
         auto ne4 = lemke_howson_nash(
             {{2, 2, 0, 1}, {0, 3, 2, 0}, {1, 0, 4, 2}, {3, 1, 0, 3}},
             {{1, 0, 3, 2}, {2, 1, 0, 4}, {0, 3, 1, 1}, {2, 2, 2, 0}});
-        assert(std::abs(std::accumulate(ne4.p.begin(), ne4.p.end(), 0.0) - 1.0) < 1e-7);
+        assert(std::abs(std::ranges::fold_left(ne4.p, 0.0, std::plus<>{}) - 1.0) < 1e-7);
 
         assert(std::abs(solve_diagonal_matrix_game({1.0, 2.0, 3.0, 6.0}).value - 0.5) < 1e-9);
         assert(std::abs(solve_diagonal_matrix_game({-5.0, -2.0, -4.0}).value + 20.0 / 19.0) < 1e-9);
@@ -858,6 +861,21 @@ int main() {
         assert(cf138d_first_wins({"X.", ".."}));
     }
 
-    std::cout << "All 30 C++20 game theory header tests passed!\n";
+    // 31. C++23 ranges, views, fold_left, contains & deducing-this composability check
+    {
+        auto odd_nim_heaps = std::views::iota(1, 6)
+                           | std::views::filter([](int x) { return x % 2 == 1; })
+                           | std::ranges::to<std::vector>();
+        assert(odd_nim_heaps == (std::vector<int>{1, 3, 5}));
+        assert(anti_icg_first_wins(odd_nim_heaps));
+        assert(std::ranges::contains(odd_nim_heaps, 3));
+        auto sum_xor = std::ranges::fold_left(odd_nim_heaps, 0, std::bit_xor<>{});
+        assert(sum_xor == (1 ^ 3 ^ 5));
+        int zip_dot = 0;
+        for (auto [x, y] : std::views::zip(odd_nim_heaps, odd_nim_heaps)) zip_dot += x * y;
+        assert(zip_dot == 35);
+    }
+
+    std::cout << "All 30 C++23 game theory header tests passed!\n";
     return 0;
 }

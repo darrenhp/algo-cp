@@ -1,6 +1,9 @@
 #pragma once
 #include <algorithm>
+#include <functional>
 #include <map>
+#include <numeric>
+#include <ranges>
 #include <utility>
 #include <vector>
 
@@ -12,7 +15,7 @@ template <class TakeRule, class SplitRule>
 std::vector<int> compute_take_break_sg(int max_n, TakeRule take_rule, SplitRule split_rule) {
     std::vector<int> sg(max_n + 1, 0);
     std::vector<int> seen(max_n * 2 + 16, -1);
-    for (int n = 1; n <= max_n; ++n) {
+    for (int n : std::views::iota(1, max_n + 1)) {
         for (int nxt : take_rule(n)) if (sg[nxt] < static_cast<int>(seen.size())) seen[sg[nxt]] = n;
         for (auto [a, b] : split_rule(n)) {
             int x = sg[a] ^ sg[b];
@@ -27,12 +30,8 @@ std::vector<int> compute_take_break_sg(int max_n, TakeRule take_rule, SplitRule 
 
 // SJ Theorem for Anti-ICG (Misere Play on independent subgames with SG values g)
 inline bool anti_icg_first_wins(const std::vector<int> &g) {
-    int xor_sum = 0;
-    bool has_gt1 = false;
-    for (int v : g) {
-        xor_sum ^= v;
-        if (v > 1) has_gt1 = true;
-    }
+    int xor_sum = std::ranges::fold_left(g, 0, std::bit_xor<>{});
+    bool has_gt1 = std::ranges::any_of(g, [](int v) { return v > 1; });
     return has_gt1 ? (xor_sum != 0) : (xor_sum == 0);
 }
 
@@ -56,12 +55,12 @@ inline long long arc091f_sg(long long a, long long k) {
 // ABC255G Constrained Nim: O((N+M) log M) bijection-offset SG with forbidden transitions (X, Y_dest).
 inline bool abc255g_first_wins(const std::vector<long long> &a,
                                std::vector<std::pair<long long, long long>> forb) {
-    std::sort(forb.begin(), forb.end());
+    std::ranges::sort(forb);
     std::vector<long long> dup_x;
     std::map<long long, long long> special, extra;
     auto query = [&](long long x) {
         if (auto it = special.find(x); it != special.end()) return it->second;
-        return x - static_cast<long long>(std::lower_bound(dup_x.begin(), dup_x.end(), x) - dup_x.begin());
+        return x - static_cast<long long>(std::ranges::lower_bound(dup_x, x) - dup_x.begin());
     };
     for (int i = 0; i < static_cast<int>(forb.size());) {
         long long X = forb[i].first, def_v = X - static_cast<long long>(dup_x.size());
@@ -76,8 +75,7 @@ inline bool abc255g_first_wins(const std::vector<long long> &a,
         if (gx < def_v) { ++extra[gx]; dup_x.push_back(X); special[X] = gx; }
         i = j;
     }
-    long long xsum = 0;
-    for (long long v : a) xsum ^= query(v);
+    long long xsum = std::ranges::fold_left(a | std::views::transform(query), 0LL, std::bit_xor<>{});
     return xsum != 0;
 }
 

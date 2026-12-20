@@ -750,25 +750,25 @@ inline double solve_zero_sum_matrix_game(const std::vector<std::vector<double>> 
   {
     id: "cpp-library",
     num: "27",
-    title: "C++20 模板库总览（ACL / hitonanode 风格）",
+    title: "C++23 模板库总览（ACL / hitonanode 风格）",
     badge: "完整可编译库",
-    summary: "本仓库 cpp/ 目录下全部 30 个经 clang++ -std=c++20 -Wall -Wextra -Werror 编译并通过单元测试的博弈论头文件索引。",
-    keywords: ["C++20", "ACL", "hitonanode", "maspypy", "头文件", "模板", "编译验证"],
+    summary: "本仓库 cpp/ 目录下全部 30 个经 clang++ -std=c++23 -Wall -Wextra -Werror 编译并通过单元测试的博弈论头文件索引。",
+    keywords: ["C++23", "ranges", "ACL", "hitonanode", "maspypy", "头文件", "模板", "编译验证"],
     html: () => `
       <div class="chapter-meta">
-        <span class="badge level-adv">已通过 clang++ -std=c++20 -Werror 实测</span>
+        <span class="badge level-adv">已通过 clang++ -std=c++23 -Werror 实测</span>
         <span class="badge">目录：<code>/cpp/</code> · 共 30 头文件 + 测试</span>
       </div>
-      <h1 id="main-heading" tabindex="-1">ACL / hitonanode 风格 C++20 博弈论模板库</h1>
+      <h1 id="main-heading" tabindex="-1">ACL / hitonanode 风格 C++23 博弈论模板库</h1>
       <p>
-        本站所有代码均已整理为独立头文件存放于仓库 <code>cpp/</code> 目录中，遵循 <strong>AtCoder Library (ACL)</strong> 与 <strong>hitonanode/cplib-cpp</strong> 命名规范（无宏污染、标准库容器、<code>constexpr</code> 友好），涵盖 <em>ONAG</em>、<em>Winning Ways</em> 全四卷、<em>Thomas S. Ferguson</em> 四部分及 CF/AtCoder/洛谷全部 90 道高阶竞赛与原著经典题型，并由 <code>cpp/test_all.cpp</code> 全部编译验证通过。点击下方任意文件名即可<strong>弹窗查看完整源码与一键复制</strong>。
+        本站所有代码均已整理为独立头文件存放于仓库 <code>cpp/</code> 目录中，遵循 <strong>AtCoder Library (ACL)</strong> 与 <strong>hitonanode/cplib-cpp</strong> 命名规范（无宏污染、标准库 <code>std::ranges</code> / <code>std::views</code>、deducing <code>this</code> 与 <code>constexpr</code> 友好），涵盖 <em>ONAG</em>、<em>Winning Ways</em> 全四卷、<em>Thomas S. Ferguson</em> 四部分及 CF/AtCoder/洛谷全部 90 道高阶竞赛与原著经典题型，并由 <code>cpp/test_all.cpp</code> 全部编译验证通过。点击下方任意文件名即可<strong>弹窗查看完整源码与一键复制</strong>。
       </p>
       <div class="download-banner">
         <div>
           <strong>完整源码压缩包下载</strong>
-          <p>包含全部 30 个 C++20 头文件与 <code>test_all.cpp</code> 单元测试（<code>cp_game_cpp.zip</code>）</p>
+          <p>包含全部 30 个 C++23 头文件与 <code>test_all.cpp</code> 单元测试（<code>cp_game_cpp.zip</code>）</p>
         </div>
-        <a class="btn primary" href="./assets/cp_game_cpp.zip" download="cp_game_cpp.zip">⬇ 打包下载全部 C++20 代码 (.zip)</a>
+        <a class="btn primary" href="./assets/cp_game_cpp.zip" download="cp_game_cpp.zip">⬇ 打包下载全部 C++23 代码 (.zip)</a>
       </div>
 
       ${[
@@ -846,7 +846,7 @@ inline double solve_zero_sum_matrix_game(const std::vector<std::vector<double>> 
       `).join("")}
 
       <p>
-        本地一键编译验证命令：<code>clang++ -std=c++20 -O2 -Wall -Wextra -Werror cpp/test_all.cpp -o /tmp/test_all &amp;&amp; /tmp/test_all</code>
+        本地一键编译验证命令：<code>clang++ -std=c++23 -O2 -Wall -Wextra -Werror cpp/test_all.cpp -o /tmp/test_all &amp;&amp; /tmp/test_all</code>
       </p>
     `
   }

@@ -3,6 +3,7 @@
 #include <cassert>
 #include <limits>
 #include <queue>
+#include <ranges>
 #include <utility>
 #include <vector>
 
@@ -62,7 +63,7 @@ struct GraphPathGame {
 
         std::vector<int> level(n + 2), ptr(n + 2);
         auto dinic_bfs = [&]() {
-            std::fill(level.begin(), level.end(), -1);
+            std::ranges::fill(level, -1);
             std::queue<int> q;
             level[src] = 0;
             q.push(src);
@@ -76,12 +77,12 @@ struct GraphPathGame {
             }
             return level[snk] != -1;
         };
-        auto dinic_dfs = [&](auto &self, int u, int pushed) -> int {
+        auto dinic_dfs = [&](this auto &&self, int u, int pushed) -> int {
             if (pushed == 0 || u == snk) return pushed;
             for (int &cid = ptr[u]; cid < static_cast<int>(flow_g[u].size()); ++cid) {
                 auto &e = flow_g[u][cid];
                 if (level[e.to] != level[u] + 1 || e.cap == 0) continue;
-                int tr = self(self, e.to, std::min(pushed, e.cap));
+                int tr = self(e.to, std::min(pushed, e.cap));
                 if (tr == 0) continue;
                 e.cap -= tr;
                 flow_g[e.to][e.rev].cap += tr;
@@ -90,8 +91,8 @@ struct GraphPathGame {
             return 0;
         };
         while (dinic_bfs()) {
-            std::fill(ptr.begin(), ptr.end(), 0);
-            while (dinic_dfs(dinic_dfs, src, INF) > 0) {}
+            std::ranges::fill(ptr, 0);
+            while (dinic_dfs(src, INF) > 0) {}
         }
 
         // Residual reachability:
@@ -129,12 +130,11 @@ struct GraphPathGame {
             }
         }
 
-        std::vector<int> ans;
-        for (int v = 0; v < n; ++v) if (cap[v] != 0) {
-            bool losing = (color[v] == 0 ? vis_l[v] : vis_r[v]);
-            if (!losing) ans.push_back(v);
-        }
-        return ans;
+        return std::views::iota(0, n)
+             | std::views::filter([&](int v) {
+                   return cap[v] != 0 && !(color[v] == 0 ? vis_l[v] : vis_r[v]);
+               })
+             | std::ranges::to<std::vector>();
     }
 };
 

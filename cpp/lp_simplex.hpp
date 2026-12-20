@@ -4,6 +4,7 @@
 #include <cmath>
 #include <limits>
 #include <numeric>
+#include <ranges>
 #include <utility>
 #include <vector>
 
@@ -164,7 +165,7 @@ struct TwoPhaseSimplex {
                               int active_cols) {
         int R = static_cast<int>(tab.size()) - 1;
         int rhs_col = static_cast<int>(tab[0].size()) - 1;
-        std::fill(tab[R].begin(), tab[R].end(), 0.0);
+        std::ranges::fill(tab[R], 0.0);
         for (int j = 0; j < active_cols && j < static_cast<int>(cost.size()); ++j) tab[R][j] = cost[j];
         for (int i = 0; i < R; ++i) if (basis[i] >= 0 && basis[i] < active_cols) {
             double cb = tab[R][basis[i]];

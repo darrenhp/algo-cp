@@ -5,8 +5,10 @@
 #include <algorithm>
 #include <cassert>
 #include <cmath>
+#include <functional>
 #include <limits>
 #include <numeric>
+#include <ranges>
 #include <utility>
 #include <vector>
 
@@ -141,14 +143,14 @@ struct SequenceFormGame {
         };
         std::vector<LeafAccum> leaves;
 
-        auto dfs = [&](auto &self, int u, int s1, int s2, double cprob) -> void {
+        auto dfs = [&](this auto &&self, int u, int s1, int s2, double cprob) -> void {
             const auto &nd = nodes[u];
             if (nd.type == NodeType::TERMINAL) {
                 leaves.push_back({s1, s2, cprob * nd.payoff});
                 return;
             }
             if (nd.type == NodeType::CHANCE) {
-                for (const auto &edge : nd.children) self(self, edge.to, s1, s2, cprob * edge.prob);
+                for (const auto &edge : nd.children) self(edge.to, s1, s2, cprob * edge.prob);
                 return;
             }
             if (nd.type == NodeType::PLAYER1) {
@@ -163,7 +165,7 @@ struct SequenceFormGame {
                     assert(static_cast<int>(nd.children.size()) == p1_choices[h]);
                 }
                 for (int a = 0; a < static_cast<int>(nd.children.size()); ++a) {
-                    self(self, nd.children[a].to, sf.p1_seq_base[h] + a, s2, cprob);
+                    self(nd.children[a].to, sf.p1_seq_base[h] + a, s2, cprob);
                 }
             } else {
                 int h = nd.info_set;
@@ -177,12 +179,12 @@ struct SequenceFormGame {
                     assert(static_cast<int>(nd.children.size()) == p2_choices[h]);
                 }
                 for (int b = 0; b < static_cast<int>(nd.children.size()); ++b) {
-                    self(self, nd.children[b].to, s1, sf.p2_seq_base[h] + b, cprob);
+                    self(nd.children[b].to, s1, sf.p2_seq_base[h] + b, cprob);
                 }
             }
         };
 
-        dfs(dfs, root, 0, 0, 1.0);
+        dfs(root, 0, 0, 1.0);
 
         sf.r1 = 1 + static_cast<int>(sf.p1_infoset_order.size());
         sf.r2 = 1 + static_cast<int>(sf.p2_infoset_order.size());
@@ -362,8 +364,8 @@ inline NashEquilibrium lemke_howson_nash(const std::vector<std::vector<double>> 
                 u2 += p[i] * B[i][j] * q[j];
             }
         }
-        double best1 = *std::max_element(Aq.begin(), Aq.end());
-        double best2 = *std::max_element(pB.begin(), pB.end());
+        double best1 = std::ranges::max(Aq);
+        double best2 = std::ranges::max(pB);
         return std::max(best1 - u1, best2 - u2);
     };
 
@@ -529,8 +531,8 @@ inline MatrixGameSolution solve_nonsingular_matrix_game(
         p[i] = std::max(0.0, p[i]);
         q[i] = std::max(0.0, q[i]);
     }
-    double sp = std::accumulate(p.begin(), p.end(), 0.0);
-    double sq = std::accumulate(q.begin(), q.end(), 0.0);
+    double sp = std::ranges::fold_left(p, 0.0, std::plus<>{});
+    double sq = std::ranges::fold_left(q, 0.0, std::plus<>{});
     if (sp <= 1e-12 || sq <= 1e-12) return solve_matrix_game_full(A);
     for (double &v : p) v /= sp;
     for (double &v : q) v /= sq;
@@ -631,7 +633,7 @@ inline MatrixGameSolution solve_triangular_game(const std::vector<std::vector<do
         }
     }
 
-    double sum_x = std::accumulate(x.begin(), x.end(), 0.0);
+    double sum_x = std::ranges::fold_left(x, 0.0, std::plus<>{});
     if (std::abs(sum_x) <= 1e-11) return solve_matrix_game_full(A);
     double V = 1.0 / sum_x;
 
@@ -643,8 +645,8 @@ inline MatrixGameSolution solve_triangular_game(const std::vector<std::vector<do
         p[i] = std::max(0.0, p[i]);
         q[i] = std::max(0.0, q[i]);
     }
-    double sp = std::accumulate(p.begin(), p.end(), 0.0);
-    double sq = std::accumulate(q.begin(), q.end(), 0.0);
+    double sp = std::ranges::fold_left(p, 0.0, std::plus<>{});
+    double sq = std::ranges::fold_left(q, 0.0, std::plus<>{});
     for (double &v : p) v /= sp;
     for (double &v : q) v /= sq;
 
@@ -1404,19 +1406,19 @@ struct ContinuousPokerDiscretized {
         for (size_t h = 0; h < self_choices.size(); ++h) action_ev[h].assign(self_choices[h], 0.0);
 
         // Accumulate expected payoff of every (info_set, action) subtree weighted by opp * chance
-        auto accum = [&](auto &self, int u, double reach) -> double {
+        auto accum = [&](this auto &&self, int u, double reach) -> double {
             const auto &nd = nodes[u];
             if (nd.type == SequenceFormGame::NodeType::TERMINAL) return reach * nd.payoff;
             if (nd.type == SequenceFormGame::NodeType::CHANCE) {
                 double tot = 0.0;
-                for (const auto &e : nd.children) tot += self(self, e.to, reach * e.prob);
+                for (const auto &e : nd.children) tot += self(e.to, reach * e.prob);
                 return tot;
             }
             bool is_self = (nd.type == SequenceFormGame::NodeType::PLAYER1) == p1_best_responding;
             if (!is_self) {
                 double tot = 0.0;
                 for (int a = 0; a < static_cast<int>(nd.children.size()); ++a) {
-                    tot += self(self, nd.children[a].to, reach * opp_behav[nd.info_set][a]);
+                    tot += self(nd.children[a].to, reach * opp_behav[nd.info_set][a]);
                 }
                 return tot;
             }

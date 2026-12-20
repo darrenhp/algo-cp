@@ -6,6 +6,7 @@
 #include <cmath>
 #include <limits>
 #include <numeric>
+#include <ranges>
 #include <utility>
 #include <vector>
 
@@ -23,7 +24,8 @@ inline BimatrixIESDS bimatrix_iesds(const std::vector<std::vector<double>> &A_in
                                     const std::vector<std::vector<double>> &B_in) {
     int m = static_cast<int>(A_in.size());
     int n = static_cast<int>(A_in[0].size());
-    std::vector<int> rows(m), cols(n); std::iota(rows.begin(), rows.end(), 0); std::iota(cols.begin(), cols.end(), 0);
+    auto rows = std::views::iota(0, m) | std::ranges::to<std::vector>();
+    auto cols = std::views::iota(0, n) | std::ranges::to<std::vector>();
     constexpr double EPS = 1e-11;
 
     bool changed = true;
@@ -112,11 +114,13 @@ inline std::vector<NashEquilibrium> bimatrix_mixed_nash(
 
     auto gen_subsets = [](int N, int k) {
         std::vector<std::vector<int>> res;
-        std::vector<int> cur(N, 0); std::fill(cur.end() - k, cur.end(), 1);
+        std::vector<int> cur(N, 0);
+        std::ranges::fill(cur | std::views::drop(N - k), 1);
         do {
-            std::vector<int> s; for (int i = 0; i < N; ++i) if (cur[i]) s.push_back(i);
-            res.push_back(std::move(s));
-        } while (std::next_permutation(cur.begin(), cur.end()));
+            res.push_back(std::views::iota(0, N)
+                        | std::views::filter([&](int i) { return cur[i] != 0; })
+                        | std::ranges::to<std::vector>());
+        } while (std::ranges::next_permutation(cur).found);
         return res;
     };
 
@@ -201,21 +205,21 @@ struct ExtensiveGeneralSumTree {
     }
 
     std::pair<double, double> solve_spe(int root) const {
-        auto dfs = [&](auto &self, int u) -> std::pair<double, double> {
+        auto dfs = [&](this auto &&self, int u) -> std::pair<double, double> {
             const auto &nd = nodes[u];
             if (nd.type == Type::TERMINAL) return {nd.u1, nd.u2};
             if (nd.type == Type::CHANCE) {
                 double s1 = 0.0, s2 = 0.0;
                 for (auto [pr, v] : nd.children) {
-                    auto [a, b] = self(self, v);
+                    auto [a, b] = self(v);
                     s1 += pr * a;
                     s2 += pr * b;
                 }
                 return {s1, s2};
             }
-            std::pair<double, double> best = self(self, nd.children[0].second);
+            std::pair<double, double> best = self(nd.children[0].second);
             for (size_t i = 1; i < nd.children.size(); ++i) {
-                auto cur = self(self, nd.children[i].second);
+                auto cur = self(nd.children[i].second);
                 if (nd.type == Type::P1) {
                     if (cur.first > best.first + 1e-12 ||
                         (std::abs(cur.first - best.first) <= 1e-12 && cur.second > best.second)) {
@@ -228,7 +232,7 @@ struct ExtensiveGeneralSumTree {
             }
             return best;
         };
-        return dfs(dfs, root);
+        return dfs(root);
     }
 };
 

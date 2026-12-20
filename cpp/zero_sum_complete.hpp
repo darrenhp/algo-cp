@@ -4,6 +4,7 @@
 #include <cmath>
 #include <limits>
 #include <numeric>
+#include <ranges>
 #include <utility>
 #include <vector>
 
@@ -25,7 +26,8 @@ struct DominanceResult {
 inline DominanceResult reduce_dominated_zero_sum(const std::vector<std::vector<double>> &A) {
     int m = static_cast<int>(A.size());
     int n = static_cast<int>(A[0].size());
-    std::vector<int> rows(m), cols(n); std::iota(rows.begin(), rows.end(), 0); std::iota(cols.begin(), cols.end(), 0);
+    auto rows = std::views::iota(0, m) | std::ranges::to<std::vector>();
+    auto cols = std::views::iota(0, n) | std::ranges::to<std::vector>();
 
     constexpr double EPS = 1e-11;
     bool changed = true;
@@ -77,7 +79,7 @@ inline MatrixGameSolution solve_matrix_game_full(const std::vector<std::vector<d
 
     // Quick saddle point check on original matrix
     for (int i = 0; i < orig_m; ++i) {
-        double rmin = *std::min_element(A_in[i].begin(), A_in[i].end());
+        double rmin = std::ranges::min(A_in[i]);
         for (int j = 0; j < orig_n; ++j) if (std::abs(A_in[i][j] - rmin) < 1e-11) {
             double cmax = A_in[0][j];
             for (int k = 0; k < orig_m; ++k) cmax = std::max(cmax, A_in[k][j]);
@@ -111,8 +113,8 @@ inline MatrixGameSolution solve_matrix_game_full(const std::vector<std::vector<d
     }
     for (int j = 0; j < n; ++j) tab[m][j] = -1.0;
 
-    std::vector<int> col_var(n), row_var(m); std::iota(col_var.begin(), col_var.end(), 0);
-    std::iota(row_var.begin(), row_var.end(), n);
+    auto col_var = std::views::iota(0, n) | std::ranges::to<std::vector>();
+    auto row_var = std::views::iota(n, n + m) | std::ranges::to<std::vector>();
 
     constexpr double EPS = 1e-10;
     for (int iter = 0; iter < 5000; ++iter) {
@@ -403,22 +405,22 @@ struct ExtensiveZeroSumTree {
         auto S2 = enum_strats(p2_choices);
         int m = static_cast<int>(S1.size()), n = static_cast<int>(S2.size());
 
-        auto eval = [&](auto &self, int u, const std::vector<int> &s1, const std::vector<int> &s2) -> double {
+        auto eval = [&](this auto &&self, int u, const std::vector<int> &s1, const std::vector<int> &s2) -> double {
             const auto &nd = nodes[u];
             if (nd.type == NodeType::TERMINAL) return nd.payoff;
             if (nd.type == NodeType::CHANCE) {
                 double ans = 0.0;
-                for (const auto &e : nd.children) ans += e.prob * self(self, e.to, s1, s2);
+                for (const auto &e : nd.children) ans += e.prob * self(e.to, s1, s2);
                 return ans;
             }
             int a = (nd.type == NodeType::PLAYER1) ? s1[nd.info_set] : s2[nd.info_set];
-            return self(self, nd.children[a].to, s1, s2);
+            return self(nd.children[a].to, s1, s2);
         };
 
         std::vector<std::vector<double>> A(m, std::vector<double>(n));
         for (int i = 0; i < m; ++i)
             for (int j = 0; j < n; ++j)
-                A[i][j] = eval(eval, root, S1[i], S2[j]);
+                A[i][j] = eval(root, S1[i], S2[j]);
         return solve_matrix_game_full(A);
     }
 };
