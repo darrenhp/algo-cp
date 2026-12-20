@@ -88,7 +88,10 @@ int main() {
 
 ## [DP 专题](https://darrenhp.github.io/cp_string/#dp)
 
-每篇给出一个建模任务、初始状态、转移、依赖顺序与边界样例。86 篇文章都提供对应任务的 DP 示例。代码区可切换到基础用法和各个头文件，DP 时间界与基础算法的复杂度分开标注。「复制可运行示例」将依赖和 main 合成一个文件，断言通过时没有输出。
+- [Border 等差分组](https://darrenhp.github.io/cp_string/#dp/86) 与 [回文等差链缓存](https://darrenhp.github.io/cp_string/#dp/90) 讲解周期的对数分组界和跨轮 DP 复用。
+- [固定块倍增](https://darrenhp.github.io/cp_string/#dp/87) 支持 KMP 和 AC。[AC 模式去重](https://darrenhp.github.io/cp_string/#dp/88) 与 [SAM 文档覆盖](https://darrenhp.github.io/cp_string/#dp/89) 共用 LinkTree 虚树。
+
+每篇给出一个建模任务、初始状态、转移、依赖顺序与边界样例。91 篇文章都提供对应任务的 DP 示例。代码区可切换到基础用法和各个头文件，DP 时间界与基础算法的复杂度分开标注。「复制可运行示例」将依赖和 main 合成一个文件，断言通过时没有输出。
 
 | 结构 | 接口 | 遍历方向 |
 | --- | --- | --- |

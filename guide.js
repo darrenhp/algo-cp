@@ -39,15 +39,18 @@ const coreGuide = {
     ["for_each_edge(v, visit) 与 tree_dp", "前者扫描 σ 个槽，只对活跃孩子调用 visit(c, u)。后者按编号逆序合并，时间 O(节点数 × σ)。求子树单词数时用 end 初始化，不能再把已汇总的 pass 加一遍。"],
   ],
   aho_corasick: [
+    ["怎样只处理本次访问过的分支？","搭配 link_tree 模块，在 build 后构造 LinkTree::from_ac(ac)。virtual_tree(keys) 自动加入根，返回先序的 (节点, 虚父) 原编号对，根的虚父为 −1。"],
     ["分块匹配 scan(chunk, visit, state)", "先插完模式再 build。build 会补全转移，之后 go 中的边可能来自失配跳转。首块从 0 开始，每读一个字符调用 visit(v)，把返回状态传给下一块，单块耗时 O(块长)。"],
     ["怎样统计跨块出现次数？", "回调里只做 hits[v]++，所有块读完后统一 fold_up 求和。要统计空模式时，最初给 hits[0] 加 1。多组数据用 clear 重建。"],
   ],
   eertree: [
+    ["partition_dp 能否求最优解个数？","把值设为 (最少段数, 方案数)。merge 在段数相同时合并计数，lift 在全部组归并后统一增加段数。"],
     ["characteristics()", "返回 n+1 项，索引 1 到 n 表示等级至少为该值的回文出现数。第 0 项为占位零。用相邻两项相减可得恰好某一级的次数。"],
     ["后缀链接上的两种传播", "fold_down 从短回文向长回文继承，fold_up 反向汇总，均为 O(节点数)。两者都按 op(父值, 子值) 调用。节点 0 是虚根，1 是空串根，实际回文从 2 开始。"],
     ["整数序列怎样接入划分 DP？", "用 Eertree<K, 0, int> 处理 [0,K) 编号，push、min_parts、count_parts 和 partition_dp 共用这个字母表。每个节点分配 K 个转移槽，适合小字母表。"],
   ],
   sam: [
+    ["怎样在 link 树上按文档去重？","每篇保存一次 insert 的返回值。全部插完构造 LinkTree tree(sam)，调用 tree.path_union_counts(docs)。根统计所有文档，含空文档。"],
     ["shortest_absent()", "固定稠密字母表中最短、同长字典序最小的缺失子串。空文本返回字母表首字符。稀疏整数模式没有预设的有限字母表，因此不提供该入口。"],
     ["能直接插入视图吗？", "可以。sam.insert(s | std::views::reverse) 按反序读取，无需构造反串。char 使用字母表偏移，int 视作已编码的转移编号。insert_range 接受单遍输入，返回前缀状态数组。原生字符数组用 insert 自动排除末尾终止符。"],
     ["只需要 SAM 核心？", "cp::SAM<> sam(s) 直接建表，build(s) 清空后重建。需要保留前缀编号时用空构造再 insert(s)。fold_up、fold_down 直接沿后缀链接传播，for_each_desc 按长度降序访问，for_each_edge 枚举实际转移。"],
@@ -63,6 +66,7 @@ const coreGuide = {
     ["compare(l, r, a, b)", "构造时启用 RMQ 或补调 build_rmq()，花费 O(n log n) 时间和空间。之后 O(1) 比较两个半开子串，返回 −1、0 或 1。允许空串。公共部分覆盖较短者时按长度判断，否则比较两个后缀的排名。"],
   ],
   border_tree: [
+    ["groups(v, include_self=false)","按长度降序给出非空 border 等差组。g.first 是最大长度，g.last() 是最小长度，共 g.count 项，每次减 g.step。不依赖倍增表。"],
     ["frequent_border(k)", "整串的最长非空真 Border 中，要求出现至少 k 次，允许相交。返回长度，无解为 0。每次查询 O(n)，若要多次查询可先缓存 counts()。"],
     ["怎样计算最短印章长度？", "shortest_covers() 一次求出所有前缀的最短覆盖，返回 n+1 项，空前缀为 0。取 back() 是整串答案，允许相交，不允许越界。"],
     ["前缀有权值怎么办？", "令 w[0]=0，执行 fold_down(w,std::plus<>())，得到包含节点自身的祖先权值和。KMP 每走到 u 就加 w[u]，全取单位权值时直接用 depth[u]。"],
@@ -74,6 +78,7 @@ const coreGuide = {
     ["scan 分块处理", "把 scan(chunk, visit, j) 的返回值作为下块的 j，首块从 0 开始。回调接收当前匹配长度。若长度等于模式长度，下一步仍可直接转移。整段扫描均摊线性，单步最坏可能回退整条失配链。"],
   ],
   kmp_dfa: [
+    ["BlockJump<> jump(dfa, block, weight)","weight(v) 在每个字符转移之后调用。jump.apply(k, start) 返回终态和新增权值，start 默认为根。建好后无需保留原 DFA。"],
     ["片段二选一，如何保留最优方案数？", "KmpChoiceDP dp(dfa,reward,mod) 按到达状态累加非负整数权值。每轮调用 dp.push({a,b})，也可传更多选项。best() 返回最高分和方案数。默认模数 998244353，重复选项独立计数。"],
     ["什么时候要把失配链展开？", "同一状态会反复接收不同字符时，预处理 O(mσ) 的 go 表。step(v,ch) 接收原字符，go[v][c] 接收零起编号。接受态 m 也有完整转移，能继续找重叠匹配。"],
     ["layers(text, f, zero, relax, wildcard)", "每层以 zero 清空下一行，再调用 relax(i,v,c,u,from,to)。回调要处理不可达状态。禁串计数跳过 u=m，最大命中数则累加 [u=m]。默认 ? 为通配符，传 −1 关闭。滚动数组占 O(m)，每个通配位置需要 O(mσ) 时间。"],

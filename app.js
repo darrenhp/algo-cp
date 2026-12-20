@@ -103,13 +103,13 @@ function problem(k) {
 }
 const groups = [
   ["基础与构造", [0, 1, 2, 3, 4, 5, 12, 13]],
-  ["前缀、匹配与周期", [6, 69, 7, 15, 48, 82, 80, 81, 16, 52, 20, 75, 30, 36, 39, 77]],
+  ["前缀、匹配与周期", [6, 69, 7, 15, 48, 86, 82, 80, 81, 87, 16, 52, 20, 75, 30, 36, 39, 77]],
   ["哈希与位运算", [8, 26, 56, 27, 35]],
-  ["字典树与 AC 自动机", [9, 49, 18, 24, 72, 55, 28, 58, 59, 34, 38, 78, 50, 53]],
+  ["字典树与 AC 自动机", [9, 49, 18, 24, 72, 55, 28, 88, 58, 59, 34, 38, 78, 50, 53]],
   ["序列与编辑距离", [10, 68, 64, 11, 43]],
-  ["回文与划分", [14, 19, 23, 85, 70, 33, 60, 61]],
+  ["回文与划分", [14, 19, 23, 85, 70, 33, 90, 60, 61]],
   ["后缀数组与后缀树", [21, 54, 65, 66, 31, 37, 41, 67, 73, 74, 76, 45, 84]],
-  ["后缀自动机", [22, 83, 71, 47, 25, 29, 32, 57, 62, 63, 40, 51]],
+  ["后缀自动机", [22, 83, 71, 47, 25, 29, 32, 57, 89, 62, 63, 40, 51]],
   ["组合与压缩", [17, 44, 46, 79, 42]],
 ];
 const favorites = new Set(
@@ -160,7 +160,7 @@ function render() {
           coreGuide[t.file]?.flat().join(" "),
           t.summary,
           dpTypes[t.id],
-          [48, 80, 81, 82].includes(t.id) ? "board 树 boarder树 border树" : "",
+          [48, 80, 81, 82, 86].includes(t.id) ? "board 树 boarder树 border树" : "",
           ...applications[t.id].flatMap(([q, a]) => [q, a]),
           ...t.problems,
           ...Object.values(lessons[t.title]),
@@ -249,7 +249,7 @@ $("#rating").onchange = (e) => {
 const cache = {};
 function source(file) {
   if (!cache[file])
-    cache[file] = fetch(partPath(file) + "?v=19")
+    cache[file] = fetch(partPath(file) + "?v=20")
       .then((r) => {
         if (!r.ok) throw Error();
         return r.text();
@@ -342,7 +342,7 @@ function detail(t, mode) {
     demo = dpExamples[title];
   const extra = dependency(t);
   const paper = id === 76 ? "1601.08051" : id === 70 ? "2210.02292" : [73, 74].includes(id) ? "1311.6235" : "";
-  const ref = {
+  const ref = id === 88 ? "ac-automaton" : {
     suffix_tree: "sa",
     suffix_array: "sa",
     sam: "sam",
@@ -395,7 +395,7 @@ function detail(t, mode) {
  <article class="paper"><div class="crumb"><a href="#${page}">${titles[page]}</a>　/　${siblings[0]}</div>
  <div class="articleTitle"><h2>${title}</h2>${favorite(t)}</div>
  <div class="tags"><span class="rating tier${t.tier}">${tiers[t.tier]}</span><span>基础算法 · ${t.time}</span>${file ? `<button data-tab="source">${file}.hpp ↗</button>` : ""}</div>
- <div class="options"><button class="pill" data-done="${id}">${done.has(title) ? "✓ 已掌握" : "标记为已掌握"}</button><button class="pill" data-jump="method">DP 推导 ↓</button><button class="pill" data-jump="applications">经典应用 ↓</button>${paper ? `<a href="https://arxiv.org/abs/${paper}" target="_blank" rel="noopener">参考论文 ↗</a>` : ""}<button class="pill" data-jump="api">接口速查 ↓</button>${key ? '<button class="pill" data-jump="solution">完整程序 ↓</button>' : ""}${file ? '<button class="pill" data-tab="demo">代码示例 ↓</button>' : ""}${ref ? `<a href="https://oi-wiki.org/string/${ref}/" target="_blank" rel="noopener">OI Wiki ↗</a>` : ""}</div>
+ <div class="options"><button class="pill" data-done="${id}">${done.has(title) ? "✓ 已掌握" : "标记为已掌握"}</button><button class="pill" data-jump="method">DP 推导 ↓</button><button class="pill" data-jump="applications">经典应用 ↓</button>${id === 88 || id === 89 ? '<a href="https://oi-wiki.org/graph/virtual-tree/" target="_blank" rel="noopener">OI Wiki · 虚树 ↗</a>' : ""}${paper ? `<a href="https://arxiv.org/abs/${paper}" target="_blank" rel="noopener">参考论文 ↗</a>` : ""}<button class="pill" data-jump="api">接口速查 ↓</button>${key ? '<button class="pill" data-jump="solution">完整程序 ↓</button>' : ""}${file ? '<button class="pill" data-tab="demo">代码示例 ↓</button>' : ""}${ref ? `<a href="https://oi-wiki.org/string/${ref}/" target="_blank" rel="noopener">OI Wiki ↗</a>` : ""}</div>
  <p class="callout">${esc(t.summary)}</p>${related}${page === "dp" ? dp + intro : intro + dp}
  ${applicationGuide(id)}${apiGuide(file)}${solution}<h3>相关练习与拓展</h3>${t.problems.map(problem).join("")}</article>${side}`;
   if (classicCases[id]) setupClassic(id, $(".classicTrace"));
@@ -555,7 +555,7 @@ document.addEventListener("click", async (e) => {
     try {
       if (d.bundleCopy) code = $("#bundlePreview").textContent;
       else if (d.solution) {
-        const response = await fetch("verify/" + d.solution + ".cpp?v=19");
+        const response = await fetch("verify/" + d.solution + ".cpp?v=20");
         if (!response.ok) throw Error("读取评测程序失败");
         code = await standaloneSolution(await response.text(), source);
       } else if (d.run) code = await program(topics[d.run], source, d.usage === "1");

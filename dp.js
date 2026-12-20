@@ -87,6 +87,11 @@ AC 自动机与线性递推|长度达到 10 的 18 次方时，怎样统计不�
 最短未出现子串|如何同时保证长度最短和同长中字典序最小？|d[v] 表示从状态 v 出发至少再读几个字符才会第一次失配。pick[v] 记录一个最优首字符。每个状态至少还要读一位。|按字符升序试 c。缺边时代价为 1，存在到 u 的边时代价为 1+d[u]。只在严格变小时替换 pick[v]，遇到缺边可立即停止。|每条字符边都严格增加 len，按 len 降序即可。相同长度的答案先比首字符，首字符相同时后继唯一，故逐步选 pick 可以恢复最小答案。空间 O(V)，不需要给每个状态存字符串。|字母表为 a、b 时，abba 包含 a、b、ab、bb、ba，缺少 aa。若字母表扩大到 a 至 z，答案立即变为 c。原题每串长度至多 1000，也可枚举到长度 3，因为三元组有 26³ 种。
 禁用结束位置与子串贡献|为什么可以删去不合法的贡献，却不能直接从文本中删掉禁用字符？|反转文本和标记。原结束位置允许时给对应的反串后缀叶子权重 1，否则为 0。内部节点起初为 0。|后序将子节点权重加到父亲。对每个节点 v，用路径长度 depth[v] 乘以子树权值 sum[v] 更新最大值。合法性只取决于终点，沿压缩边延长时不改变权值。|先做 SA-IS 和 Kasai，再用单调栈建树。全禁时答案为 0。若直接用原串 SAM，另一种写法是只给合法前缀终点打标，再沿 link 累加并取 len[v]×occ[v]。|ababa 标记 00100 时，aba 在下标 2 和 4 结束，只有后者合法。整串结束在 4，贡献 5。若删除中间字符就会凭空造出 bb。全放开时 aba 的两次出现贡献 6。
 回文特征与半长祖先|怎样把按内容计算的等级转成按出现次数统计的答案？|令 level[v] 是回文节点的最高等级，缺失节点的等级为 0。path[h] 记录当前祖先链上长度为 h 的节点；长度零不参与升级。|对非空回文取 h=⌊len[v]/2⌋，则 level[v]=1+level[path[h]]。将 v 的出现次数加入桶 exact[level[v]]。子节点计算完成后清除当前节点的路径记录。|先沿失配边逆序汇总 hits 得到出现次数，再沿树自顶向下算等级。高一级必然也满足所有较低等级，所以最后对 exact 做后缀和。每个节点只入栈和出栈各一次。|abba 的最长真回文后缀是 a，长度 1 小于要求的 2，不能升级。bb 出现一次并且是二级。故答案为 6、1、0、0。直接取最长不超过半长的祖先会多算 abba。
+Border 等差分组|求每个前缀的所有非空真 border 长度之和，如何让查询不依赖链长？|令 series[x] 指向第一位差值不同的祖先，空根为 0。|设 p=parent[x]。若 x−p=p−parent[p]，继承 series[p]，否则跳到 p。组内项数为 (x−series[x])/(x−p)。|预处理从短到长。单次从 parent[v] 开始，每组累加 (首项+末项)×项数/2。若只求全部前缀的和，直接用 F[v]=F[p]+p 在线性时间完成。|ababababa 的真 border 为 (7,5,3) 和 (1)，长度和 16。单字符的分组为空。
+重复串块上的自动机倍增|给非空模式 aba，计算 (ab) 的 K 次重复中有多少次出现，允许重叠。|T[j,v] 为从 v 读 2 的 j 次方个块得到的终态及新增出现数。第 0 层逐字符模拟。|若 T[j,v]=(u,x)，T[j,u]=(w,y)，则 T[j+1,v]=(w,x+y)。读到完整匹配状态就贡献 1，下一字符照常走 DFA。|从低位到高位消费 K 的置位，起点可由上一次查询给出。S 为状态数，B 为块长。缓存最高位之后每次只用 O(log K)。|K=0 时状态不变。K=4 的命中结尾为第 3、5、7 个字符，终态为 2。
+AC 失配树上的虚树|字典 a、aa、ba、a，查询 baaa，命中了几个模式编号？|w[v] 为在 v 结束的模式编号数。按 BFS 序算前缀和 F[v]=w[v]+F[fail[v]]，根只取自身。|虚树根贡献 F[root]；每条虚边 p→v 贡献 F[v]−F[p]。原树各段互斥，累加即路径并权值。|建表一次。每次扫描收集状态，建虚树后按边求和。虚树只有 O(m+1) 个点，无需按字典大小重置数组。|四个编号都出现过，答案 4。若要求不同内容，终点只置 1，答案 3。空文本只访问根。
+广义 SAM 的文档覆盖数|统计长度落在闭区间 [L,R] 且至少在 k 篇文档出现的不同非空子串。|D 篇文档共用状态树，差分数组初值全零。每篇单独建虚树。|虚边 p→v 令 diff[v] 加一，diff[p] 减一，根再加一。沿 link 从长到短累加，得到每个状态的文档数。|遍历非根状态，达标时累加 [len[link[v]]+1,len[v]] 与 [L,R] 的交集大小。同一状态的所有长度共用出现位置集合。|aba、bab、aaa 中至少两篇含有的长度 2 到 3 的串仅 ab 和 ba。aa 出现两次，却只属于一篇。
+回文等差链的缓存证明|同时求最少回文段数及达到该值的划分数，方案数模 998244353。|f[0]=(0,1)，不可达为 (∞,0)。合并取段数较小者，同值累加方案。best[v] 合并当前组全部切点的 f。|设 z=series[v]。最短项贡献 f[i−len[z]−d]。其余长度减 d 后恰好是 i−d 时 u 的一组，切点 (i−d)−(长度−d) 不变。仅当 diff 相等才合并 best[u]。|合并所有组后统一加一段。回文串的 border 也是回文，故每轮组数沿用 Border 分组的对数界。|ababa 在 i=5 时长度 5、3 同组。最短项取 f[2]，缓存来自 i=3 的长度 3，给出 f[0]。abab 则有 a+bab 和 aba+b 两种最优解。
 `
     .trim()
     .split("\n")
@@ -99,6 +104,55 @@ AC 自动机与线性递推|长度达到 10 的 18 次方时，怎样统计不�
 
 // 对应专题的调用示例，由 tests/check.sh 与页面共用。
 const dpExamples = {
+  "Border 等差分组": `cp::BorderTree t("ababababa");
+long long sum = 0;
+for (auto g : t.groups(9))
+  sum += (1LL * g.first + g.last()) * g.count / 2;
+assert(sum == 16);`,
+  "重复串块上的自动机倍增": `cp::KmpDfa<> a("aba");
+cp::BlockJump<> j(a, "ab", [](int v) { return v == 3; });
+auto [v, count] = j.apply(4);
+assert(v == 2 && count == 3);
+assert(j.apply(1000000000000000000LL).second == 999999999999999999LL);`,
+  "AC 失配树上的虚树": `cp::AC<> ac;
+std::vector<int> ids;
+for (auto s : {"a", "aa", "ba", "a"}) ids.push_back(ac.insert(s));
+ac.build();
+auto tree = cp::LinkTree::from_ac(ac);
+std::vector<int> f(ac.size());
+for (int v : ids) ++f[v];
+ac.fold_down(f, std::plus<>());
+auto query = [&](std::string_view s) {
+  std::vector<int> keys;
+  ac.scan(s, [&](int v) { keys.push_back(v); });
+  int ans = 0;
+  for (auto [v, p] : tree.virtual_tree(std::move(keys)))
+    ans += f[v] - (p < 0 ? 0 : f[p]);
+  return ans;
+};
+assert(query("baaa") == 4 && query("") == 0);`,
+  "广义 SAM 的文档覆盖数": `cp::SAM<> sam;
+std::vector<std::vector<int>> docs;
+for (auto s : {"aba", "bab", "aaa"}) docs.push_back(sam.insert(s));
+cp::LinkTree tree(sam);
+auto freq = tree.path_union_counts(docs);
+auto query = [&](int l, int r, int k) {
+  long long ans = 0;
+  for (int v = 1; v < sam.size(); ++v) if (freq[v] >= k) {
+    int lo = std::max(l, sam.len(sam.link(v)) + 1);
+    ans += std::max(0, std::min(r, sam.len(v)) - lo + 1);
+  }
+  return ans;
+};
+assert(query(2, 3, 2) == 2);`,
+  "回文等差链的缓存证明": `using P = std::pair<int, int>;
+auto merge = [](P a, P b) {
+  if (a.first != b.first) return a.first < b.first ? a : b;
+  return P{a.first, (a.second + b.second) % 998244353};
+};
+auto f = cp::Eertree<>::partition_dp("abab", P{0, 1}, P{100, 0}, merge,
+    [](P a, int) { return P{a.first + 1, a.second}; });
+assert(f.back() == P(2, 2));`,
   "首尾与内部的第三次出现": `cp::BorderTree t("aaaa");
 auto occ = t.counts();
 assert(occ[3] == 2 && occ[2] == 3);
@@ -1074,6 +1128,7 @@ const dpTypes = [
   "森林覆盖", "前缀删除", "差分与前缀 DP", "线性递推", "首次命中",
   "最短覆盖", "最优值与方案数",
   "子树计数", "最短失配路径", "叶权汇总", "路径精确查找",
+  "等差链跳转", "带权函数复合", "路径并求和", "文档差分", "最优划分计数",
 ];
 
 // 这里列页面任务的时间界，和索引本身的建表、单次查询分开。
@@ -1148,4 +1203,5 @@ const dpCosts = [
   "O(n)", "O(n log² n)", "给定 runs 后 O(n+G)", "O(σS² + d² log(n+1))", "O(m² log(n+2))",
   "O(n)", "O(σm + mL)",
   "O(n)", "O(σV)", "O(n)", "O(n) 固定字母表",
+  "预处理 O(n)，单次 O(log n)", "O(S(B+log(K+1)))", "单次 O(1+m log(m+V))", "覆盖统计后单次 O(V)", "O(n log n)",
 ];

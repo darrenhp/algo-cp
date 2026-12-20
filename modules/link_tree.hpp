@@ -107,6 +107,46 @@ public:
     return dep[u] < dep[v] ? u : v;
   }
 
+  // 所有关键点须在 root 子树内。返回先序 (原编号, 虚父原编号)，根的虚父为 -1。
+  std::vector<std::pair<int, int>> virtual_tree(std::vector<int> keys, int root = 0) const {
+    keys.push_back(root);
+    auto cmp = [&](int u, int v) { return tin[u] < tin[v]; };
+    std::ranges::sort(keys, cmp);
+    int k = keys.size();
+    for (int i = 1; i < k; ++i) {
+      assert(is_ancestor(root, keys[i - 1]) && is_ancestor(root, keys[i]));
+      keys.push_back(lca(keys[i - 1], keys[i]));
+    }
+    std::ranges::sort(keys, cmp);
+    keys.erase(std::unique(keys.begin(), keys.end()), keys.end());
+    std::vector<int> stack;
+    std::vector<std::pair<int, int>> ans;
+    for (int v : keys) {
+      while (!stack.empty() && !is_ancestor(stack.back(), v)) stack.pop_back();
+      ans.emplace_back(v, stack.empty() ? -1 : stack.back());
+      stack.push_back(v);
+    }
+    return ans;
+  }
+
+  // 每组覆盖 root 到所有关键点的路径并（含 root，即便该组为空）。
+  std::vector<int> path_union_counts(const std::vector<std::vector<int>> &groups,
+                                     int root = 0) const {
+    std::vector<int> diff(par.size());
+    for (const auto &keys : groups) {
+      for (auto [v, p] : virtual_tree(keys, root)) {
+        ++diff[v];
+        if (p >= 0) --diff[p];
+      }
+      if (par[root] >= 0) --diff[par[root]];
+    }
+    for (int i = (int)topo.size() - 1; i >= 0; --i) {
+      int v = topo[i];
+      if (par[v] >= 0) diff[par[v]] += diff[v];
+    }
+    return diff;
+  }
+
   // 同一棵树内的顶点路径 u..v 分解成若干 tin 半开区间 f(l, r)。区间顺序不保证
   // (适用于可交换运算)。
   template <class F> void for_each_path(int u, int v, F f) const {

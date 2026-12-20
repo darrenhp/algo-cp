@@ -10,6 +10,22 @@ namespace cp {
 struct BorderTree {
   int n;
   std::vector<int> parent, depth;
+  std::vector<int> series;
+  struct Group {
+    int first, step, count;
+    int last() const { return first - (count - 1) * step; }
+  };
+  // 每组 first, first-step, ..., last()。排除空串，默认排除自身。
+  std::vector<Group> groups(int v, bool include_self = false) const {
+    check(v);
+    std::vector<Group> ans;
+    if (!include_self) v = parent[v];
+    for (; v; v = series[v]) {
+      int d = v - parent[v];
+      ans.push_back({v, d, (v - series[v]) / d});
+    }
+    return ans;
+  }
   std::vector<std::vector<int>> up;
 
   explicit BorderTree(std::string_view s, bool lifting = false)
@@ -139,9 +155,12 @@ private:
   }
   void check(int i) const { assert(0 <= i && i <= n); }
   void finish(bool lifting) {
+    series.resize(n + 1);
     for (int i = 1; i <= n; ++i) {
       assert(0 <= parent[i] && parent[i] < i);
       depth[i] = depth[parent[i]] + 1;
+      int p = parent[i];
+      series[i] = i - p == p - parent[p] ? series[p] : p;
     }
     if (lifting) build_lifting();
   }

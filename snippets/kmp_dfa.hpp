@@ -2,12 +2,55 @@
 #include <algorithm>
 #include <array>
 #include <cassert>
+#include <cstdint>
 #include <initializer_list>
 #include <string_view>
 #include <utility>
 #include <vector>
 
 namespace cp {
+
+// 固定块的带权倍增。weight 接收读入字符后的状态，累加值须能用 Count 表示。
+template <class Count = long long> class BlockJump {
+  using Row = std::vector<std::pair<int, Count>>;
+  std::vector<Row> powers;
+  void square() {
+    const auto &a = powers.back();
+    Row b;
+    b.reserve(a.size());
+    for (const auto &[u, x] : a) b.emplace_back(a[u].first, x + a[u].second);
+    powers.push_back(std::move(b));
+  }
+
+public:
+  template <class DFA, class Weight>
+  BlockJump(const DFA &dfa, std::string_view block, Weight weight) {
+    Row a(dfa.states());
+    for (int v = 0; v < dfa.states(); ++v) {
+      int u = v;
+      Count sum{};
+      for (char c : block) {
+        u = dfa.step(u, c);
+        sum += weight(u);
+      }
+      a[v] = {u, sum};
+    }
+    powers.push_back(std::move(a));
+  }
+  // 返回 {终态, 新增权值}。按需缓存各层，允许多次从不同状态出发。
+  std::pair<int, Count> apply(std::uint64_t copies, int v = 0) {
+    assert(0 <= v && v < (int)powers.front().size());
+    Count sum{};
+    for (int j = 0; copies; ++j, copies >>= 1) if (copies & 1) {
+      while ((int)powers.size() <= j) square();
+      const auto &[u, x] = powers[j][v];
+      sum += x;
+      v = u;
+    }
+    return {v, sum};
+  }
+};
+
 
 template <int Sigma = 26, int Base = 'a'> struct KmpDfa {
   std::vector<std::array<int, Sigma>> go;
