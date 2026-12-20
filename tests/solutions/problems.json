@@ -35,5 +35,7 @@
   "k_shortest_walk": ["Flight Routes", "https://cses.fi/problemset/task/1196/", "允许反复访问同一城市，等价路线按边序列分别计数。直接输出 work 返回的前 k 个价格。"],
   "planar_dual": ["狼抓兔子", "https://www.luogu.com.cn/problem/P4001", "按横向、纵向、斜向读入容量。左上角与右下角同属外面，沿边界拆面后求对偶最短路。"],
   "distance_histogram": ["Frequency Table of Tree Distance", "https://judge.yosupo.jp/problem/frequency_table_of_tree_distance", "输入顶点从 0 开始，read_tree 的编号基准传 0。按距离 1 到 n−1 输出无序点对数。"],
-  "edge_coloring": ["Bipartite Edge Coloring", "https://judge.yosupo.jp/problem/bipartite_edge_coloring", "左右点号均从 0 开始。colors() 返回原边序的颜色数组，颜色数为最大编号加一。"]
+  "edge_coloring": ["Bipartite Edge Coloring", "https://judge.yosupo.jp/problem/bipartite_edge_coloring", "左右点号均从 0 开始。colors() 返回原边序的颜色数组，颜色数为最大编号加一。"],
+  "kuhn_munkres": ["二分图最大权完美匹配", "https://www.luogu.com.cn/problem/P6577", "保证存在完美匹配。第二行按右点编号输出对应左点，使用 match_r 并转回从 1 开始的编号。"],
+  "weighted_bipartite_matching": ["Dream Team", "https://atcoder.jp/contests/abc247/tasks/abc247_g", "大学和专长分别作为二分图的两侧，选手是带权边。一次 weights() 得到每个人数的最强阵容总分，跳过下标 0。"]
 }

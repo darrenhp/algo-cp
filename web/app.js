@@ -247,7 +247,7 @@ function listing(xs) {
 // Build once. Search metadata first and keep dependency-only matches below it.
 const searchIndex = catalog.map((x) => {
   const text = [
-    x.title, x.name, x.path, x.desc, x.idea, x.tip, x.note, x.example,
+    x.title, x.name, x.name.replaceAll("–", "-"), x.path, x.desc, x.idea, x.tip, x.note, x.example,
     x.api.entry, ...x.api.calls, x.api.inputs, x.api.outputs, x.api.reset,
     x.problem, x.problem.replaceAll("/", ""), x.solution?.title,
     groups[x.category], x.rating,
@@ -319,12 +319,16 @@ function verification(x) {
   const s = x.solution;
   if (!s) return "";
   const matrix = x.id === "quota_matching";
-  const size = matrix || x.id === "planar_dual"
+  const size = x.id === "kuhn_munkres" ? `两侧各 ${s.n} 点`
+    : x.id === "weighted_bipartite_matching" ? `${s.n} 条边`
+    : matrix || x.id === "planar_dual"
     ? `${s.n} × ${s.n} ${matrix ? "费用矩阵" : "网格"}`
     : (s.n >= 10000 ? s.n / 10000 + " 万" : s.n + " ") + "点";
   const [first, second] = {
     maxflow: ["长链", "双层并行路径"],
     vertex_cut: ["长链", "双层并行路径"],
+    kuhn_munkres: ["负权单一方案", "稠密同列等权"],
+    weighted_bipartite_matching: ["平行边", "星形重边"],
     quota_matching: ["对角线低价", "首列低价"],
     cactus: ["串联三角形", "共点三角形"],
     planar_dual: ["单位容量", "源端加倍"],

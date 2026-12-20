@@ -1,6 +1,6 @@
 # CP Graph · cp_graph
 
-面向 Codeforces 2100 → 3000 训练的 GNU C++20 图论模板库。当前有 103 个可独立粘贴的头文件，覆盖 8 个专题。
+面向 Codeforces 2100 → 3000 训练的 GNU C++20 图论模板库。当前有 105 个可独立粘贴的头文件，覆盖 8 个专题。
 
 - **[在线网站](https://darrenhp.github.io/cp_graph/)**　[训练路线](https://darrenhp.github.io/cp_graph/#road) · [下载最新版](https://github.com/darrenhp/cp_graph/releases/latest)
 - **[离线网站](docs/index.html)**　直接在浏览器打开本地文件即可。按 `Ctrl/⌘ K` 或 `/` 搜索，支持 `CF786B`、`cp::HLD::rooted_subtree()` 或 `染色数 2800` 等组合查询。可按 CF 参考分段筛选、复制、下载、收藏和训练打卡。收藏与进度只存在当前浏览器，移动文件后可能需要重新记录。
@@ -95,7 +95,7 @@ python3 tools/audit.py --tsv > graph_templates.tsv
 | 103 个独立文件合计 | 23,262 行 | 22,046 行 |
 | 多测重跑示例 | 91 | 92 |
 
-按需合并上例三个树模板为 654 行，分别粘贴共 955 行。整库合并后为 12,201 行，构建时分别以独立文件、模块头和合并文件运行相同示例。行数包含注释和授权。全库审查覆盖目录、调用示例、重用和依赖，重点算法另做随机对拍。
+按需合并上例三个树模板为 654 行，分别粘贴共 955 行。整库合并后为 12,400 行，构建时分别以独立文件、模块头和合并文件运行相同示例。行数包含注释和授权。全库审查覆盖目录、调用示例、重用和依赖，重点算法另做随机对拍。
 
 **调用与迁移**
 
@@ -240,6 +240,45 @@ int main() {
 - `ColorForest(n,c)` 默认每种颜色最多选一条边。`set_limit(color,k)` 修改上限。先最大化边数，再最小化费用，`ids` 保存输入编号。显式交换图最坏需要 O(m²) 空间，有负权时用 Bellman–Ford，适合小规模建模。
 
 [专项对拍](tests/counting.cpp) 用枚举简单路径、选边子集和欧拉边序列核验结果，另用 20 万点长链检查仙人掌建树。
+
+### 带权二分图匹配
+
+| 目标 | 接口 | 缺边与无解 |
+| --- | --- | --- |
+| 稠密图最大权完美匹配，矩形时覆盖较小侧 | `cp::KM(n, m).work()` | 没加的边禁止选择，无解返回 `nullopt` |
+| 稀疏图最大总权，可不选 | `g.work()` | 允许空匹配，所有边都是负权时答案为 0 |
+| 先让匹配数最大，再让总权最大 | `g.max_cardinality()` | 总权可能为负 |
+| 恰好选 k 条边 | `g.work(k)` | 无解返回 `nullopt` |
+| 一次求出每种匹配数的最大总权 | `g.weights()` | 下标从 0 到最大可行匹配数 |
+| 完整费用矩阵上的最小费用指派 | `cp::assignment::solve(n, m, cost)` | Jonker–Volgenant 算法，覆盖较小侧 |
+
+```cpp
+#include <cp/matching/kuhn_munkres.hpp>
+#include <cp/matching/weighted_bipartite_matching.hpp>
+
+int main() {
+    cp::KM km(2); // 等价于 cp::KuhnMunkres km(2, 2)
+    cp::WeightedBipartiteMatching g(2, 2);
+    auto build = [](auto &t) {
+        t.add(0, 0, 9);
+        t.add(0, 1, 2);
+        t.add(1, 0, 1);
+    };
+    build(km);
+    build(g);
+    auto r = km.work();
+    assert(r && r->weight == 3 && r->match_r[0] == 1);
+    assert(g.work().weight == 9);
+    assert(g.max_cardinality().weight == 3);
+    assert(g.weights() == std::vector<long long>({0, 9, 3}));
+}
+```
+
+[穷举测试](tests/edge_quota.cpp) 的 `--exhaustive` 模式覆盖全部 19,683 种 3 × 3 输入，每个位置可缺边、权值为 −1 或权值为 2。
+
+左右点号分别从 0 开始。两种模板都支持负权、重边、加边后重算和 `reset(n, m)`。结果包含 `weight`、`size()`、原始边号 `ids`、左右配对 `match_l` 和 `match_r`，未配对为 -1。权值和返回的总权用 long long，中间计算用 128 位整数。KM 的 `lx` 和 `ly` 是顶标，可检查每条边满足 `lx[u] + ly[v] >= w`，选中边取等。
+
+[洛谷 P6577](https://www.luogu.com.cn/problem/P6577) 按右侧点号输出匹配，见 [KM 题解](tests/solutions/kuhn_munkres.cpp)。[AtCoder ABC247 G](https://atcoder.jp/contests/abc247/tasks/abc247_g) 要求每个可行人数的答案，见 [稀疏带权匹配题解](tests/solutions/weighted_bipartite_matching.cpp)。
 
 ### 指定流量、配额匹配和边权动态树 · v0.15
 
@@ -727,12 +766,12 @@ int main() {
 | [structure](snippets/structure/) | SCC、2-SAT、割点桥与双连通分量、圆方树、静态仙人掌与独立集、平面图对偶、支配树、欧拉路径与回路、三四元环、函数图、三边连通、树宽二、弦图、补图连通性 |
 | [dynamic](snippets/dynamic/) | 泛型 LCT、边权 LCT、增量 MST、动态最大权独立集 DP、离线动态连通性、增量桥、增量 SCC、部分可持久化并查集 |
 | [flow](snippets/flow/) | Dinic、HLPP、费用流、上下界、b-flow、容量缩放、最大权闭合子图、最小点割、二分图最小权点覆盖、次模图割、Stoer–Wagner、Gomory–Hu |
-| [matching](snippets/matching/) | Hopcroft–Karp、无权与带权带花树、矩形指派、配额匹配、DM 分解、二分图边染色、最小点覆盖、DAG 路径覆盖 |
+| [matching](snippets/matching/) | Hopcroft–Karp、无权与带权带花树、KM、稀疏带权匹配、矩形指派、配额匹配、DM 分解、二分图边染色、最小点覆盖、DAG 路径覆盖 |
 | [optimization](snippets/optimization/) | 重构树、曼哈顿 MST 候选边、最小树形图、矩阵树、斯坦纳树、拟阵交、颜色配额森林、团、独立集、Borůvka、严格次小生成树、MST 边分类与替换、最小生成树计数、色数、BEST、LGV、TSP |
 
 ## 接口和题解验收
 
-构建时对 93 个带重置语句的示例运行两轮，保留原对象并在中间执行网站显示的重置语句。[重复求解与方案验证](tests/reuse.cpp) 覆盖动态增删二分图边、加边后重求带权匹配、逐边枚举上下界与费用、删边删点判桥和割点。还以 20 万点长链验证 Lowlink、容量缩放最大流、带权树直径和 RMQ LCA。
+构建时对 95 个带重置语句的示例运行两轮，保留原对象并在中间执行网站显示的重置语句。[重复求解与方案验证](tests/reuse.cpp) 覆盖动态增删二分图边、加边后重求带权匹配、逐边枚举上下界与费用、删边删点判桥和割点。还以 20 万点长链验证 Lowlink、容量缩放最大流、带权树直径和 RMQ LCA。
 
 [接口测试](tests/interface.cpp) 用 C++20 concepts 检查调用签名，运行时覆盖多测重置、0/1 起点输入、同一张图转多种树结构、换根和边权模式。另有 1000 组随机有向图，用传递闭包核对强连通分量与环，用枚举割核对 Dinic 限流、续流和最小割。
 
@@ -744,7 +783,7 @@ int main() {
 | 点值与路径和 | `TreeSum`、`LazyHLD<RangeAddSum>` 和 `LinkCut` 共用 `set`、`get`、`add_value`、`apply_path`、`prod_path`、`dist`、`jump` |
 | 有向边 | `SCC::arc(u,v)`、`Dinic<>::arc(u,v,cap)`、`CostFlow<>::arc(u,v,cap,cost)` |
 
-[三十七份完整题解](tests/solutions/) 覆盖 Graph、HLD、换根、点分治与点分树、SCC、最大流、费用流、LCT、最短路还原、最短路必经点、删点连通性、MST 强制选边与边分类、分层最短路、最短路统计、Johnson、长链剖分、树上莫队、边分治、增量 MST、按到期时间维护连通性、带修改树上莫队、一般有向图可达性、2-SAT、最小点割、最大权闭合子图、路径最大值、边权动态树、配额匹配、静态仙人掌、支配树、替代路径、k 短游走、平面图同面最小割、树上距离直方图和二分图边染色。详情页切至“实战题解”即可复制含模板的完整程序。验收会原样展开第一行 include，脱离仓库头文件编译，逐份运行 32 组固定种子的小图对拍及两组压力测试。Johnson 按题目上限使用 3000 点，每组计算全部起点。树上莫队每组使用 4 万点和 10 万次询问，带修改树上莫队使用 10 万点和 10 万次操作。可达性每组 5 万点和 10 万个询问，2-SAT 每组 10 万变量和 10 万子句。最小点割用 100 点，最大权闭合子图用 1000 个原始点。配额匹配使用 200 × 200 费用矩阵，分别让对角线、首列报价偏低。仙人掌使用 1 万点串联或共点三角形，支配树使用 10 万点长链或多路汇合图。替代路径使用 1000 点，k 短游走使用 10 万点有向环或等长并行路线。平面图使用 1000 × 1000 三角网格。二分图边染色使用 10 万条独立边或星形边。其余程序使用 20 万点。最大流的宽图改用源汇间 n−2 条两边路径。动态结构的大图只做少量操作，测得的峰值不代表所有更新序列的内存上界。
+[三十九份完整题解](tests/solutions/) 覆盖 Graph、HLD、换根、点分治与点分树、SCC、最大流、费用流、LCT、最短路还原、最短路必经点、删点连通性、MST 强制选边与边分类、分层最短路、最短路统计、Johnson、长链剖分、树上莫队、边分治、增量 MST、按到期时间维护连通性、带修改树上莫队、一般有向图可达性、2-SAT、最小点割、最大权闭合子图、路径最大值、边权动态树、配额匹配、静态仙人掌、支配树、替代路径、k 短游走、平面图同面最小割、树上距离直方图和二分图边染色。详情页切至“实战题解”即可复制含模板的完整程序。验收会原样展开第一行 include，脱离仓库头文件编译，逐份运行 32 组固定种子的小图对拍及两组压力测试。Johnson 按题目上限使用 3000 点，每组计算全部起点。树上莫队每组使用 4 万点和 10 万次询问，带修改树上莫队使用 10 万点和 10 万次操作。可达性每组 5 万点和 10 万个询问，2-SAT 每组 10 万变量和 10 万子句。最小点割用 100 点，最大权闭合子图用 1000 个原始点。配额匹配使用 200 × 200 费用矩阵，分别让对角线、首列报价偏低。仙人掌使用 1 万点串联或共点三角形，支配树使用 10 万点长链或多路汇合图。替代路径使用 1000 点，k 短游走使用 10 万点有向环或等长并行路线。平面图使用 1000 × 1000 三角网格。二分图边染色使用 10 万条独立边或星形边。其余程序使用 20 万点。最大流的宽图改用源汇间 n−2 条两边路径。动态结构的大图只做少量操作，测得的峰值不代表所有更新序列的内存上界。
 
 `python3 tools/quality.py` 在 macOS 或 Linux 上复验，依赖系统 /usr/bin/time，Linux 需要 GNU time。加 `--record` 才会更新本地实测数据，再运行 `python3 tools/build.py` 发布到离线页。源码、题解或验收脚本改变后，构建会隐藏过期记录。数据包含启动与输入输出，未向 OJ 提交。
 
@@ -761,7 +800,7 @@ int main() {
 ```sh
 python3 tools/build.py                      # 生成 docs/index.html
 CXX=g++-16 python3 tools/build.py --test     # 合并全部示例，并执行随机对拍
-CXX=g++-16 python3 tools/build.py --standalone  # 另逐个构建并运行 103 份示例
+CXX=g++-16 python3 tools/build.py --standalone  # 另逐个构建并运行 105 份示例
 ```
 
 修改 `include/cp/` 后运行 `python3 tools/shared.py --sync` 生成单文件，再运行 `python3 tools/build.py` 重建网站。构建和 CI 均检查生成结果。

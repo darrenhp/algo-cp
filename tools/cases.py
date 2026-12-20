@@ -28,6 +28,42 @@ def small(key, seed):
     vertices = range(n)
     edges = [(r.randrange(v), v) for v in range(1, n)]
     tree = lines((u + 1, v + 1) for u, v in edges)
+    if key == "kuhn_munkres":
+        w = {
+            (u, v): r.randint(-20, 20)
+            for u in vertices
+            for v in vertices
+            if u == v or r.randrange(2)
+        }
+        best = max(
+            sum(w[u, v] for u, v in enumerate(p))
+            for p in itertools.permutations(vertices)
+            if all((u, v) in w for u, v in enumerate(p))
+        )
+        return f"{n} {len(w)}\n" + lines(
+            (u + 1, v + 1, x) for (u, v), x in w.items()
+        ), [best]
+    if key == "weighted_bipartite_matching":
+        offers = [
+            (r.randint(1, n), r.randint(1, n), r.randint(1, 100))
+            for _ in range(r.randint(1, 11))
+        ]
+        best = []
+        for k in range(1, n + 1):
+            value = max(
+                (
+                    sum(x for u, v, x in chosen)
+                    for chosen in itertools.combinations(offers, k)
+                    if len({u for u, v, x in chosen})
+                    == len({v for u, v, x in chosen})
+                    == k
+                ),
+                default=0,
+            )
+            if not value:
+                break
+            best.append(value)
+        return f"{len(offers)}\n" + lines(offers), [len(best), *best]
     if key == "edge_coloring":
         m = r.randint(1, 8)
         pairs = [(r.randrange(n), r.randrange(m)) for _ in range(1 + seed)]
@@ -526,6 +562,19 @@ def large(key, star, n):
     def edges():
         return ((1 if star else i, i + 1) for i in range(1, n))
 
+    if key == "kuhn_munkres":
+        if star:
+            return f"{n} {n * n}\n" + lines(
+                (u, v, v) for u in range(1, n + 1) for v in range(1, n + 1)
+            ), [n * (n + 1) // 2]
+        return f"{n} {n}\n" + lines((u + 1, (u + 1) % n + 1, -u) for u in range(n)), [
+            -n * (n - 1) // 2
+        ]
+    if key == "weighted_bipartite_matching":
+        k = 1 if star else 150
+        return f"{n}\n" + lines(
+            (1 if star else u % 150 + 1, u % 150 + 1, 10**9) for u in range(n)
+        ), [k, *[i * 10**9 for i in range(1, k + 1)]]
     if key == "edge_coloring":
         return f"{n} {n} {n}\n" + lines((0 if star else i, i) for i in range(n)), [
             n if star else 1

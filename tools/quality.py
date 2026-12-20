@@ -25,6 +25,8 @@ def stress_size(key):
         "johnson": 3000,
         "vertex_cut": 100,
         "quota_matching": 200,
+        "kuhn_munkres": 500,
+        "weighted_bipartite_matching": 30000,
         "cactus": 10000,
         "edge_coloring": 100000,
         "planar_dual": 1000,
@@ -115,6 +117,17 @@ def check(exe, key, case, measure=False):
         got = [{"YES": 1, "NO": 0}[x] for x in p.stdout.split()]
     else:
         got = list(map(int, p.stdout.split()))
+    if key == "kuhn_munkres":
+        header, *rows = data.splitlines()
+        n, m = map(int, header.split())
+        weight = {}
+        for row in rows:
+            u, v, w = map(int, row.split())
+            weight[u, v] = w
+        value, *match = got
+        assert len(weight) == m and sorted(match) == list(range(1, n + 1))
+        assert sum(weight[u, v] for v, u in enumerate(match, 1)) == value
+        got = [value]
     if key == "edge_coloring":
         header, *rows = data.splitlines()
         l, r, m = map(int, header.split())

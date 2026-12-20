@@ -1,3 +1,6 @@
+#include "snippets/matching/kuhn_munkres.hpp"
+#include "snippets/matching/weighted_bipartite_matching.hpp"
+#include <bit>
 #include "seed.hpp"
 #include "snippets/dynamic/edge_link_cut.hpp"
 #include "snippets/matching/quota_matching.hpp"
@@ -121,7 +124,116 @@ struct Concat {
     static S identity() { return {}; }
     static S merge(const S &a, const S &b) { return a + b; }
 };
-int main() {
+void weighted(int n, int m, const vector<tuple<int, int, long long>> &edges) {
+    cp::KM km(n, m);
+    cp::WeightedBipartiteMatching g(n, m);
+    for (int id = 0; id < int(edges.size()); ++id) {
+        auto [u, v, w] = edges[id];
+        assert(km.add(u, v, w) == id && g.add(u, v, w) == id);
+    }
+    vector<long long> best(1);
+    for (int s = 1; s < (1 << edges.size()); ++s) {
+        int a = 0, b = 0;
+        __int128 sum = 0;
+        bool ok = true;
+        for (int i = 0; i < int(edges.size()); ++i) if (s >> i & 1) {
+            auto [u, v, w] = edges[i];
+            if ((a >> u & 1) || (b >> v & 1)) ok = false;
+            a |= 1 << u;
+            b |= 1 << v;
+            sum += w;
+        }
+        if (!ok) continue;
+        int k = popcount(unsigned(s));
+        if (int(best.size()) <= k) best.resize(k + 1, LLONG_MIN);
+        best[k] = max(best[k], (long long)sum);
+    }
+    auto check = [&](const auto &r) {
+        vector<int> l(n, -1), right(m, -1);
+        __int128 sum = 0;
+        for (int id : r.ids) {
+            auto [u, v, w] = edges.at(id);
+            assert(l[u] == -1 && right[v] == -1);
+            l[u] = v;
+            right[v] = u;
+            sum += w;
+        }
+        assert(l == r.match_l && right == r.match_r);
+        assert(sum == r.weight && best.at(r.size()) == r.weight);
+    };
+    auto x = g.work(), y = g.max_cardinality();
+    check(x);
+    check(y);
+    assert(x.weight == *max_element(best.begin(), best.end()));
+    assert(y.size() == int(best.size()) - 1 && g.weights() == best);
+    for (int k = 0; k <= min(n, m) + 1; ++k) {
+        auto r = g.work(k);
+        assert(bool(r) == (k < int(best.size())));
+        if (r) {
+            check(*r);
+            assert(r->size() == k);
+        }
+    }
+    auto z = km.work();
+    assert(bool(z) == (y.size() == min(n, m)));
+    if (z) {
+        check(*z);
+        assert(z->size() == min(n, m));
+        __int128 dual = 0;
+        for (auto val : z->lx) dual += val;
+        for (auto val : z->ly) dual += val;
+        assert(dual == z->weight);
+        for (auto [u, v, w] : edges) assert(z->lx[u] + z->ly[v] >= w);
+        for (int id : z->ids) {
+            auto [u, v, w] = edges[id];
+            assert(z->lx[u] + z->ly[v] == w);
+        }
+        assert(km.work()->weight == z->weight);
+    }
+    km.reset(1);
+    g.reset(1, 1);
+    assert(!km.work() && g.weights() == vector<long long>{0});
+    km.add(0, 0, -1);
+    g.add(0, 0, -1);
+    assert(km.work()->weight == -1 && g.work().weight == 0);
+}
+int main(int argc, char **argv) {
+    if (argc == 2 && string(argv[1]) == "--exhaustive") {
+        // For each pair choose absent, -1 or +2.
+        for (int mask = 0; mask < 19683; ++mask) {
+            vector<tuple<int, int, long long>> e;
+            int t = mask;
+            for (int i = 0; i < 9; ++i) {
+                if (t % 3) e.emplace_back(i / 3, i % 3, t % 3 == 1 ? -1 : 2);
+                t /= 3;
+            }
+            weighted(3, 3, e);
+        }
+        return 0;
+    }
+    cp::WeightedBipartiteMatching huge(3, 3);
+    huge.add(0, 0, LLONG_MAX);
+    huge.add(1, 1, LLONG_MAX);
+    assert(!huge.work(3));
+    bool overflow = false;
+    try {
+        huge.work(2);
+    } catch (const overflow_error &) {
+        overflow = true;
+    }
+    assert(overflow);
+    weighted(1, 1, {{0, 0, LLONG_MIN}});
+    weighted(2, 2, {{0, 0, LLONG_MAX}, {1, 1, LLONG_MIN}});
+    weighted(2, 2, {{0, 0, 9}, {0, 1, 2}, {1, 0, 1}});
+    for (int it = 0; it < 500; ++it) {
+        int n = pick(6), m = pick(6);
+        vector<tuple<int, int, long long>> e;
+        if (n && m) {
+            int k = pick(12);
+            for (int i = 0; i < k; ++i) e.emplace_back(pick(n), pick(m), pick(17) - 8);
+        }
+        weighted(n, m, e);
+    }
     cp::EdgeLinkCut<Concat> paths(4);
     int first = paths.link(1, 0, "a");
     paths.link(1, 2, "b");

@@ -48,6 +48,9 @@ const { chromium } = require("playwright-core"),
     }
     await p.goto(base + "#library");
     for (const [query, key] of [
+      ["KM", "kuhn_munkres"],
+      ["Kuhn-Munkres", "kuhn_munkres"],
+      ["带权二分图", "weighted_bipartite_matching"],
       ["CF786B", "segment_edge_shortest_path"],
       ["cp::HLD::rooted_subtree()", "hld"],
       ["LazyHLD rooted_subtree", "lazy_hld"],
