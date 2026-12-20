@@ -17,7 +17,7 @@ for file in snippets/*.hpp "$out/monge.hpp"; do
     esac
     "$compiler" -std=c++"$std" -x c++-header -fsyntax-only "$file"
 done
-for file in tests/*.cpp tests/stress/grids.cpp tests/stress/sequences.cpp "$out"/*.cpp; do
+for file in tests/*.cpp tests/stress/allocation.cpp tests/stress/grids.cpp tests/stress/sequences.cpp "$out"/*.cpp; do
     case "$file" in
         tests/ranges.cpp|"$out"/bundle*.cpp|"$out"/examples.cpp) std=23 ;;
         *) std=17 ;;

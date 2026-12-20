@@ -257,12 +257,12 @@ const api = {
     "首列任意，第二列分别要求凸或凹。arg[k] 保存第一列最左最优下标。",
   ],
   convex_convolution: [
-    "convex_minplus(a,b)",
-    "两列均凸才用差分归并，返回长度 n+m−1 的费用表。",
+    "convex_minplus(a,b[, &arg])",
+    "两列均凸才用差分归并，arg[k] 保存最左最优切点，与 minplus 一致。",
   ],
   threshold_allocation: [
-    "allocate_threshold(cap,k,delta)",
-    "delta(i,t) 返回第 t 份的有符号整数边际成本，结果为分配向量，k 可达十亿量级。",
+    "allocate_threshold(cap,k,delta) / allocate_at_least(cap,target,gain)",
+    "固定次数传非降边际成本 delta(i,t)。固定收益目标传累计收益 gain(i,t)，要求边际非负且非增，返回可选的最少投入方案。",
   ],
   allocation: [
     "allocate_convex<T>(cap,k,delta)",

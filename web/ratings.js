@@ -100,6 +100,10 @@ const ratings = {
     "score": 2200,
     "title": "Compatible Numbers"
   },
+  "CF:1661F": {
+    "score": 2600,
+    "title": "Teleporters"
+  },
   "CF:1667B": {
     "score": 2100,
     "title": "Optimal Partition"

@@ -238,6 +238,45 @@ int main() {
     };
   }
   const recipes = {
+    cf1661f: {
+      task: "CF:1661F",
+      title: "CF 1661F · 最少增设传送点",
+      names: ["threshold_allocation"],
+      note: "每段长度 d 最多新增 d−1 个点。把必须节省的能量作为目标，按收益阈值求最少操作。原题保证把所有空位填满一定可行。",
+      input: "2\n4 8\n15",
+      out: "3",
+      main: `#include <iostream>
+#include <numeric>
+
+using ll = long long;
+ll energy(ll d, int parts) {
+    ll q = d / parts, r = d % parts;
+    return (parts-r)*q*q + r*(q+1)*(q+1);
+}
+
+int main() {
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+    int n, prev = 0;
+    std::cin >> n;
+    std::vector<int> cap(n);
+    ll total = 0, m;
+    for (int &c : cap) {
+        int x;
+        std::cin >> x;
+        c = x - prev - 1;
+        total += energy(c+1, 1);
+        prev = x;
+    }
+    std::cin >> m;
+    auto gain = [&](int i, int t) {
+        int d = cap[i]+1;
+        return energy(d,1) - energy(d,t+1);
+    };
+    auto x = cp::allocate_at_least(cap, total-m, gain);
+    std::cout << std::accumulate(x->begin(), x->end(), 0LL) << '\\n';
+}`,
+    },
     cf4d: {
       task: "CF:4D",
       title: "CF 4D · 二维严格偏序链",

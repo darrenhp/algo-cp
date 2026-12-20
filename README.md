@@ -23,7 +23,7 @@ int main() {
 
 ## 模板与例题覆盖
 
-[模板库](https://darrenhp.github.io/cp_dp/#code)可以按专题和接口检索。算法库中的 151 篇笔记按所附代码分成三类。同一份实现可能关联多篇笔记。
+[模板库](https://darrenhp.github.io/cp_dp/#code)可以按专题和接口检索。算法库中的 152 篇笔记按所附代码分成三类。同一份实现可能关联多篇笔记。
 
 | 入口 | 文件与用途 |
 |---|---|
@@ -104,10 +104,11 @@ int main() {
 
 [模板组合器](https://darrenhp.github.io/cp_dp/#code)支持 65 份本地头文件和 47 份外部组件。外部模块按需从 GitHub Raw 读取，版本固定在 [web/shared.js](web/shared.js) 列出的 Git 提交。本地 ZIP 只含 cp_dp 的独立实现。外部代码保留原命名空间和许可说明，其中 cp_game 的取分游戏接口使用 `cpgame`。组合文件与同一批独立片段不要重复引入同一翻译单元。
 
-下面二十七道 CF、CSES 和 AtCoder 题的完整程序由模板和主函数组合生成，按题面格式从标准输入读入。网页选择题号即可查看样例并下载单文件。命令行也可以用 `node tools/combine.js --recipe cf1175g > main.cpp`。
+下面二十八道 CF、CSES 和 AtCoder 题的完整程序由模板和主函数组合生成，按题面格式从标准输入读入。网页选择题号即可查看样例并下载单文件。命令行也可以用 `node tools/combine.js --recipe cf1175g > main.cpp`。
 
 | 可运行示例 | 命令行键 | 组合内容 |
 |---|---|---|
+| [CF 1661F](https://darrenhp.github.io/cp_dp/#code?recipe=cf1661f) | `cf1661f` | 反向预算、整数凸性与阈值分配 |
 | [CF 4D](https://darrenhp.github.io/cp_dp/#code?recipe=cf4d) | `cf4d` | 二维偏序链、成员投影与视图（C++23） |
 | [CF 311B](https://darrenhp.github.io/cp_dp/#code?recipe=cf311b) | `cf311b` | 等待时间与分层凸包 |
 | [CF 660F](https://darrenhp.github.io/cp_dp/#code?recipe=cf660f) | `cf660f` | 加权子段与动态下包络 |
@@ -153,12 +154,12 @@ c++ -std=c++17 -O2 offline.cpp -o offline && ./offline
 
 命令行优先通过 `git show` 读取同级仓库的指定提交，不读取未提交修改。可用 `CP_REPOS` 指定存放各仓库的父目录。本地缺少提交时自动请求 GitHub Raw，设置 `CP_OFFLINE=1` 可关闭网络回退。使用 Node.js 18+。
 
-36 个组合示例中，CF 4D 使用 C++23 的 `std::ranges::iota`，CF 750E、1609E、1252K、718C 使用 C++20，其余使用 C++17。以下六个外部模块使用 C++20 位运算接口，选择后组合器会自动提示编译标准。
+37 个组合示例中，CF 4D 使用 C++23 的 `std::ranges::iota`，CF 750E、1609E、1252K、718C 使用 C++20，其余使用 C++17。以下六个外部模块使用 C++20 位运算接口，选择后组合器会自动提示编译标准。
 
 - `ds/doubling`、`ds/dynamic_bitset`、`ds/fenwick_monoid`、`ds/lazy_segtree`、`ds/segtree`
 - `graph/tree/long_chain`
 
-`tests/run.sh` 只运行本库测试。另运行 `node tests/integration/check.js` 可以编译并执行 36 套组合示例，穷举等长窗口覆盖，核对随机分批运输、加权子段、离线背包、虚树分离与子树凸包结果，并用 C++17、C++20 和 C++23 分别编译对应的组合。
+`tests/run.sh` 只运行本库测试。另运行 `node tests/integration/check.js` 可以编译并执行 37 套组合示例，穷举等长窗口覆盖，核对随机分批运输、加权子段、离线背包、虚树分离与子树凸包结果，并用 C++17、C++20 和 C++23 分别编译对应的组合。
 
 ## 学习入口
 
@@ -177,7 +178,7 @@ c++ -std=c++17 -O2 offline.cpp -o offline && ./offline
 
 ## 阅读布局与浏览器检查
 
-大屏按浏览器的 CSS 视口宽度选择与 [cp_graph](https://darrenhp.github.io/cp_graph/) 一致的缩放档位。宽度至少 1550px 且高度至少 740px 时，本地模板和程序的推导、源码分栏显示，两侧可独立滚动。手机和较窄的桌面窗口使用单栏。
+大屏按浏览器的 CSS 视口宽度选择与 [cp_graph](https://darrenhp.github.io/cp_graph/) 一致的缩放档位。宽度至少 1550px 且高度至少 740px 时，本地模板和程序的推导、源码分栏显示，正文随页面滚动，源码区可独立滚动。手机和较窄的桌面窗口使用单栏。
 
 启动本地静态服务器后，使用安装了 Playwright 和 Chromium 的 Node.js 环境运行 `node tests/browser.cjs http://127.0.0.1:8000/`。覆盖手机、笔记本、4K 和 5K，包含 2560×1440 两倍像素密度。
 
@@ -189,6 +190,8 @@ c++ -std=c++17 -O2 offline.cpp -o offline && ./offline
 clang++ -std=c++17 -O1 -g -Isnippets -fsanitize=address,undefined -fno-sanitize-recover=all tests/stress/differential.cpp -o /tmp/check-dp
 /tmp/check-dp 123 60
 ```
+
+将上面的源文件换成 `tests/stress/allocation.cpp` 可对拍正向与反向预算分配、凸卷积和最左切点。换成 `tests/stress/sequences.cpp` 可以验证 LIS 路径与有序匹配。第一个参数为起始种子，第二个为运行秒数。
 
 ## 盲练与复习
 
