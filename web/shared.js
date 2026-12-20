@@ -231,6 +231,117 @@ int main() {
     };
   }
   const recipes = {
+    cf486e: {
+      task: "CF:486E",
+      title: "CF 486E · LIS 必选位置",
+      names: ["lis_profile"],
+      note: "kind 依次用 0、1、2 表示从未出现、可选和必选。题目要求输出 1、2、3，因此每项加一。",
+      input: "5\n1 3 2 4 1",
+      out: "32231",
+      main: `#include <iostream>
+int main() {
+    int n;
+    std::cin >> n;
+    std::vector<int> a(n);
+    for (auto &v : a) std::cin >> v;
+    auto p = cp::lis_profile(a);
+    for (int type : p.kind) std::cout << type+1;
+    std::cout << '\\n';
+}`,
+    },
+    cf650d: {
+      task: "CF:650D",
+      title: "CF 650D · 独立替换与 LIS",
+      names: ["lis_profile"],
+      note: "每条询问以原数组为准。把输入下标转为 0 起始，批量传入替换位置和值，答案按询问顺序返回。",
+      input: "4 3\n1 3 2 4\n1 6\n2 2\n3 5",
+      out: "2\n3\n3",
+      main: `#include <iostream>
+int main() {
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+    int n,q;
+    std::cin >> n >> q;
+    std::vector<int> a(n);
+    for (auto &v : a) std::cin >> v;
+    std::vector<std::pair<int,int>> queries(q);
+    for (auto &[i,x] : queries) {
+        std::cin >> i >> x;
+        --i;
+    }
+    auto p = cp::lis_profile(a,queries);
+    for (int ans : p.answers) std::cout << ans << '\\n';
+}`,
+    },
+    cf568e: {
+      task: "CF:568E",
+      title: "CF 568E · 填空最大化 LIS",
+      names: ["fill_lis"],
+      note: "每个候选元素至多使用一次。函数原地填满所有 −1，同时返回最优严格上升子序列的下标。原题只输出填好的数组。",
+      input: "5\n1 -1 3 -1 5\n3\n2 4 9",
+      out: "1 2 3 4 5",
+      main: `#include <iostream>
+int main() {
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+    int n,m;
+    std::cin >> n;
+    std::vector<int> a(n);
+    for (int &v : a) std::cin >> v;
+    std::cin >> m;
+    std::vector<int> pool(m);
+    for (int &v : pool) std::cin >> v;
+    cp::fill_lis(a,std::move(pool),-1);
+    for (int i=0; i<n; ++i)
+        std::cout << a[i] << (i+1==n ? '\\n' : ' ');
+}`,
+    },
+    cf10d: {
+      task: "CF:10D",
+      title: "CF 10D · 还原 LCIS",
+      names: ["lcis"],
+      note: "按返回的匹配下标对还原一个最长公共严格递增子序列。两序列允许有重复元素。",
+      input: "5\n3 1 2 2 4\n4\n1 3 2 4",
+      out: "3\n1 2 4",
+      main: `#include <iostream>
+int main() {
+    int n,m;
+    std::cin >> n;
+    std::vector<int> a(n);
+    for (auto &v : a) std::cin >> v;
+    std::cin >> m;
+    std::vector<int> b(m);
+    for (auto &v : b) std::cin >> v;
+    auto path = cp::lcis(a,b);
+    std::cout << path.size() << '\\n';
+    for (int i=0; i<int(path.size()); ++i)
+        std::cout << (i ? " " : "") << a[path[i].first];
+    std::cout << '\\n';
+}`,
+    },
+    cf1525d: {
+      task: "CF:1525D",
+      title: "CF 1525D · 座位匹配",
+      names: ["ordered_matching"],
+      note: "分别记录有人和空座的位置，绝对距离满足不交叉交换性质。需要匹配方案时可在函数末尾传入 &columns。",
+      input: "5\n1 0 0 1 0",
+      out: "2",
+      main: `#include <cstdlib>
+#include <iostream>
+int main() {
+    int n;
+    std::cin >> n;
+    std::vector<int> people, seats;
+    for (int i=0,x; i<n; ++i) {
+        std::cin >> x;
+        (x ? people : seats).push_back(i);
+    }
+    auto ans = cp::ordered_matching<int>(people.size(),seats.size(),
+        [&](int i,int j) { return std::abs(people[i]-seats[j]); });
+    std::cout << *ans << '\\n';
+}`,
+    },
+
     dpu: {
       title: "AtCoder DP U · 集合划分",
       task: "U",

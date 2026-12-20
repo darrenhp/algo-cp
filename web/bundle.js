@@ -45,6 +45,15 @@ function combineHeaders(sources, compact = true) {
   };
 }
 const api = {
+  lis_profile: [
+    "lis_profile(a, queries={}, strict=true)",
+    "left 和 right 含当前位置。kind 的 0、1、2 表示从不出现、可选、必选。answers 按独立询问 (下标, 新值) 的输入顺序给出答案。",
+  ],
+  fill_lis: [
+    "fill_lis(a, pool, hole)",
+    "原地填充 a 中所有等于 hole 的位置。候选数量须足够。返回一条最长严格递增子序列的下标，额外记录最多 kn 位。",
+  ],
+
   sparse_knapsack: [
     "SparseKnapsack<W,T>(capacity, record=false)",
     "once(w,v) 加入单件。best(limit) 查不超过给定重量的最大收益。开启记录后用 chosen(limit) 返回从 0 开始的物品编号。",
@@ -151,8 +160,8 @@ const api = {
     "网格短边至多 14。统计覆盖所有 . 格的无向单回路或指定端点路径。坐标为原网格从 0 开始的 (行, 列)。",
   ],
   ordered_matching: [
-    "ordered_matching<T>(n,m,cost)",
-    "将 n 行依次匹配到严格递增的 m 列子序列，返回最小费用。n>m 时返回 nullopt。",
+    "ordered_matching<T>(n,m,cost[, &columns])",
+    "将 n 行依次匹配到严格递增的 m 列子序列，返回最小费用。可分治还原列下标，要求代价可重复求值。n>m 时返回 nullopt。",
   ],
   palindrome_paths: [
     "palindrome_paths<T>(grid)",

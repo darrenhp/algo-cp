@@ -128,6 +128,10 @@ const ratings = {
     "score": 2000,
     "title": "Little Pony and Harmony Chest"
   },
+  "CF:486E": {
+    "score": 2200,
+    "title": "LIS of Sequence"
+  },
   "CF:559C": {
     "score": 2200,
     "title": "Gerald and Giant Chess"
@@ -135,6 +139,10 @@ const ratings = {
   "CF:55D": {
     "score": 2500,
     "title": "Beautiful numbers"
+  },
+  "CF:568E": {
+    "score": 3000,
+    "title": "Longest Increasing Subsequence"
   },
   "CF:570E": {
     "score": 2300,
@@ -155,6 +163,10 @@ const ratings = {
   "CF:626F": {
     "score": 2400,
     "title": "Group Projects"
+  },
+  "CF:650D": {
+    "score": 2600,
+    "title": "Zip-line"
   },
   "CF:660F": {
     "score": 2500,
