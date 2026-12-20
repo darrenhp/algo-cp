@@ -58,3 +58,15 @@ class HeaderTest(unittest.TestCase):
                 p.write_text(text)
                 with self.assertRaises(ValueError):
                     check_namespace(p)
+
+
+class ExampleTest(unittest.TestCase):
+    def test_roundtrip(self):
+        from example_text import decode_example, encode_example
+
+        code = 'if (a || b) out << "\\n";\nassert((x | y) == z);\n'
+        field = encode_example(code)
+        self.assertNotIn("|", field)
+        self.assertNotIn("\n", field)
+        self.assertEqual(decode_example(field), code)
+        self.assertEqual(decode_example(r"f();\ng();"), "f();\ng();")

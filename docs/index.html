@@ -959,7 +959,7 @@ footer div {
 <h1>图论算法库</h1><p>面向算法竞赛的 C++ 模板与训练题单</p>
 <div class="facts"></div></div>
 <svg id="network" viewBox="0 0 470 184" aria-label="非负权图的最短路径示意图"></svg></section>
-<div id="layout"><aside></aside><section id="results"><div class="sectionhead"><label id="search"><input type="search" placeholder="搜索算法、关键词…" aria-label="搜索算法"><kbd>⌘ K</kbd></label><select id="rating" aria-label="评分"></select><select id="sort" aria-label="排序方式"><option value="default">推荐排序</option><option value="low">评分从低到高</option><option value="high">评分从高到低</option><option value="az">英文名称 A–Z</option></select></div>
+<div id="layout"><aside></aside><section id="results"><div class="sectionhead"><label id="search"><input type="search" placeholder="搜索算法、方法、题号…" aria-label="搜索算法"><kbd>⌘ K</kbd></label><select id="rating" aria-label="评分"></select><select id="sort" aria-label="排序方式"><option value="default">推荐排序</option><option value="low">评分从低到高</option><option value="high">评分从高到低</option><option value="az">英文名称 A–Z</option></select></div>
 <div id="cards"></div></section></div>
 </div><div id="reader" hidden></div><footer>CP Graph · GNU C++20 <div><a href="https://github.com/darrenhp/cp_graph/releases/latest">下载模板包</a><a href="https://github.com/darrenhp/cp_graph">GitHub</a><a href="https://hitonanode.github.io/cplib-cpp/">hitonanode</a><a href="https://maspypy.github.io/library/">maspypy</a><a href="https://oi-wiki.org/graph/">OI Wiki</a></div></footer>
 </main>
@@ -1211,36 +1211,39 @@ function listing(xs) {
     )
     .join("");
 }
+// Build once. Search metadata first and keep dependency-only matches below it.
+const searchIndex = catalog.map((x) => {
+  const text = [
+    x.title, x.name, x.path, x.desc, x.idea, x.tip, x.note, x.example,
+    x.api.entry, ...x.api.calls, x.api.inputs, x.api.outputs, x.api.reset,
+    x.problem, x.problem.replaceAll("/", ""), x.solution?.title,
+    groups[x.category], x.rating,
+  ].join(" ").toLowerCase();
+  const source = x.code.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, "");
+  const symbols = new Set();
+  const names = /\b(?:struct|class|using)\s+(\w+)|\b([A-Za-z_]\w*)\s*[(<]/g;
+  for (const match of source.matchAll(names)) {
+    symbols.add((match[1] || match[2]).toLowerCase());
+  }
+  return { x, text, symbols };
+});
+function matchingTemplates(query) {
+  const terms = query.toLowerCase().split(/\s+|::/).filter(Boolean)
+    .map((word) => word.replace(/\(\)$/, ""))
+    .filter((word) => word && word !== "cp");
+  const direct = [], related = [];
+  for (const { x, text, symbols } of searchIndex) {
+    if (tab === "saved" && !saved.has(x.id)) continue;
+    if (terms.every((q) => text.includes(q))) direct.push(x);
+    else if (terms.every((q) => text.includes(q) || symbols.has(q))) related.push(x);
+  }
+  return direct.concat(related);
+}
 function render() {
   document
     .querySelectorAll("nav a")
     .forEach((a) => a.classList.toggle("active", a.hash === "#" + tab));
-  const terms = input.value.trim().toLowerCase().split(/\s+/);
-  const pool = catalog.filter(
-    (x) =>
-      (tab !== "saved" || saved.has(x.id)) &&
-      terms.every((q) =>
-        [
-          x.title,
-          x.name,
-          x.path,
-          x.desc,
-          x.idea,
-          x.note,
-          x.example,
-          x.api.inputs,
-          x.api.outputs,
-          x.api.reset || "",
-          x.problem,
-          x.problem.replaceAll("/", ""),
-          groups[x.category],
-          x.rating,
-        ]
-          .join(" ")
-          .toLowerCase()
-          .includes(q),
-      ),
-  );
+  const pool = matchingTemplates(input.value);
   const byGroup = (x) => group === "all" || x.category === group,
     byLevel = (x) => !level || band(x) === level;
   $("#rating").value = level;

@@ -47,6 +47,16 @@ const { chromium } = require("playwright-core"),
       }
     }
     await p.goto(base + "#library");
+    for (const [query, key] of [
+      ["CF786B", "segment_edge_shortest_path"],
+      ["cp::HLD::rooted_subtree()", "hld"],
+      ["LazyHLD rooted_subtree", "lazy_hld"],
+      ["染色数 2800", "chromatic_number"],
+    ]) {
+      await p.fill("input[type=search]", query);
+      const matches = await p.locator(".entry code").allTextContents();
+      assert(matches.includes(key + ".hpp"), query);
+    }
     await p.fill("input[type=search]", "LCT");
     assert((await p.locator(".entry").count()) > 0);
     await p.click(".entry a >> nth=0");

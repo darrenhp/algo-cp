@@ -3,7 +3,7 @@
 面向 Codeforces 2100 → 3000 训练的 GNU C++20 图论模板库。当前有 103 个可独立粘贴的头文件，覆盖 8 个专题。
 
 - **[在线网站](https://darrenhp.github.io/cp_graph/)**　[训练路线](https://darrenhp.github.io/cp_graph/#road) · [下载最新版](https://github.com/darrenhp/cp_graph/releases/latest)
-- **[离线网站](docs/index.html)**　直接在浏览器打开本地文件即可。支持搜索、CF 参考分段、复制、下载、收藏和训练打卡。收藏与进度只存在当前浏览器，移动文件后可能需要重新记录。
+- **[离线网站](docs/index.html)**　直接在浏览器打开本地文件即可。按 `Ctrl/⌘ K` 或 `/` 搜索，支持 `CF786B`、`cp::HLD::rooted_subtree()` 或 `染色数 2800` 等组合查询。可按 CF 参考分段筛选、复制、下载、收藏和训练打卡。收藏与进度只存在当前浏览器，移动文件后可能需要重新记录。
 - **[算法清单与训练路线](ROADMAP.md)**　从 800 到 3500 的专题索引。清单也列出尚未实现的方向，实际可用代码见 [snippets](snippets/)。
 - **[测试](tests/random.cpp)**　示例取自网站目录，另有固定种子的随机对拍。
 
@@ -752,7 +752,7 @@ int main() {
 
 ## 精简排版
 
-短判断、简单循环和筛选条件尽量在 100 列内写完。相邻同类型容器可合并声明和初始化，如 `std::vector<int> mate(nr, -1), mate_inv(nc, -1);`。嵌套循环分行，多分支分行，同一个条件下的多个操作用花括号分开写。网站示例用字面量 `\n` 保存换行。使用 clang-format 23 和 `python3 tools/compact.py` 格式化并同步模板，条件取反和变量合并由人工检查。
+短判断、简单循环和筛选条件尽量在 100 列内写完。相邻同类型容器可合并声明和初始化，如 `std::vector<int> mate(nr, -1), mate_inv(nc, -1);`。嵌套循环分行，多分支分行，同一个条件下的多个操作用花括号分开写。网站示例在目录中用 `\n` 保存换行，`\\` 保存反斜杠，`\p` 保存竖线。使用 clang-format 23 和 `python3 tools/compact.py` 格式化并同步模板，条件取反和变量合并由人工检查。
 
 ## 构建与测试
 

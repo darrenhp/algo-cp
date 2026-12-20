@@ -244,36 +244,39 @@ function listing(xs) {
     )
     .join("");
 }
+// Build once. Search metadata first and keep dependency-only matches below it.
+const searchIndex = catalog.map((x) => {
+  const text = [
+    x.title, x.name, x.path, x.desc, x.idea, x.tip, x.note, x.example,
+    x.api.entry, ...x.api.calls, x.api.inputs, x.api.outputs, x.api.reset,
+    x.problem, x.problem.replaceAll("/", ""), x.solution?.title,
+    groups[x.category], x.rating,
+  ].join(" ").toLowerCase();
+  const source = x.code.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, "");
+  const symbols = new Set();
+  const names = /\b(?:struct|class|using)\s+(\w+)|\b([A-Za-z_]\w*)\s*[(<]/g;
+  for (const match of source.matchAll(names)) {
+    symbols.add((match[1] || match[2]).toLowerCase());
+  }
+  return { x, text, symbols };
+});
+function matchingTemplates(query) {
+  const terms = query.toLowerCase().split(/\s+|::/).filter(Boolean)
+    .map((word) => word.replace(/\(\)$/, ""))
+    .filter((word) => word && word !== "cp");
+  const direct = [], related = [];
+  for (const { x, text, symbols } of searchIndex) {
+    if (tab === "saved" && !saved.has(x.id)) continue;
+    if (terms.every((q) => text.includes(q))) direct.push(x);
+    else if (terms.every((q) => text.includes(q) || symbols.has(q))) related.push(x);
+  }
+  return direct.concat(related);
+}
 function render() {
   document
     .querySelectorAll("nav a")
     .forEach((a) => a.classList.toggle("active", a.hash === "#" + tab));
-  const terms = input.value.trim().toLowerCase().split(/\s+/);
-  const pool = catalog.filter(
-    (x) =>
-      (tab !== "saved" || saved.has(x.id)) &&
-      terms.every((q) =>
-        [
-          x.title,
-          x.name,
-          x.path,
-          x.desc,
-          x.idea,
-          x.note,
-          x.example,
-          x.api.inputs,
-          x.api.outputs,
-          x.api.reset || "",
-          x.problem,
-          x.problem.replaceAll("/", ""),
-          groups[x.category],
-          x.rating,
-        ]
-          .join(" ")
-          .toLowerCase()
-          .includes(q),
-      ),
-  );
+  const pool = matchingTemplates(input.value);
   const byGroup = (x) => group === "all" || x.category === group,
     byLevel = (x) => !level || band(x) === level;
   $("#rating").value = level;

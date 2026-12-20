@@ -4,6 +4,7 @@ import os
 import re
 import subprocess
 
+from example_text import decode_example, encode_example
 from shared import ROOT, SOURCE, sync
 
 
@@ -42,7 +43,7 @@ def format_catalog(formatter):
     catalog = ROOT / "web/catalog.txt"
     rows = [line.split("|") for line in catalog.read_text().splitlines()]
     source = "".join(
-        "void example() {\n" + row[7].replace(r"\n", "\n") + "\n}\n" for row in rows
+        "void example() {\n" + decode_example(row[7]) + "\n}\n" for row in rows
     )
     result = subprocess.run(
         [formatter, "--assume-filename=example.cpp", "--style=file"],
@@ -52,12 +53,14 @@ def format_catalog(formatter):
         capture_output=True,
         check=True,
     ).stdout
-    bodies = re.findall(r"^void example\(\) \{\n(.*?)^\}", result, re.MULTILINE | re.DOTALL)
+    bodies = re.findall(
+        r"^void example\(\) \{\n(.*?)^\}", result, re.MULTILINE | re.DOTALL
+    )
     if len(bodies) != len(rows):
         raise ValueError("Cannot separate formatted examples")
     for row, body in zip(rows, bodies):
-        row[7] = r"\n".join(
-            line.removeprefix("    ") for line in compact(body).splitlines()
+        row[7] = encode_example(
+            "\n".join(line.removeprefix("    ") for line in compact(body).splitlines())
         )
     catalog.write_text("".join("|".join(row) + "\n" for row in rows))
 

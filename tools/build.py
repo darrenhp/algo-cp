@@ -9,6 +9,7 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from example_text import decode_example
 from quality import attach
 from shared import SOURCE, bundle, public_headers, sync
 from style import check_style
@@ -45,7 +46,7 @@ def catalog():
     result = []
     for row in (WEB / "catalog.txt").read_text().splitlines():
         key, title, name, rating, cost, desc, note, example, problem = row.split("|")
-        example = example.replace(r"\n", "\n")
+        example = decode_example(example)
         check_style(key, example)
         path = paths.pop(key)
         if "cp::" not in example or any(
@@ -84,7 +85,7 @@ def catalog():
                 cost=cost,
                 desc=desc,
                 note=note,
-                example=example.replace(r"\n", ";\n"),
+                example=example,
                 problem=problem,
                 path=str(path.relative_to(ROOT)),
                 code=code,
