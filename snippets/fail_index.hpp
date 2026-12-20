@@ -1,10 +1,11 @@
 #pragma once
+#include <array>
 #include <cassert>
 #include <utility>
 #include <vector>
 
 namespace cp {
-// 配套 AC 按需建表。两种方向各建一个实例，不共用同一份树状数组。
+// 支持 BorderTree 或 AC，配套 AC 按需建表。两种方向各建一个实例，不共用同一份树状数组。
 template <bool SubtreeUpdate, class T = long long> class FailIndex {
   std::vector<int> in, out;
   std::vector<T> bit;
@@ -17,26 +18,35 @@ template <bool SubtreeUpdate, class T = long long> class FailIndex {
     return x;
   }
 
-public:
-  template <class AC> explicit FailIndex(const AC &ac)
-      : in(ac.size()), out(ac.size(), 1), bit(ac.size() + 1) {
-    int n = ac.size();
-    if constexpr (requires { ac.built(); ac.build(); }) ac.build();
-    assert((int)ac.order.size() == n);
-    // 逆 BFS 求子树大小。正序为每个孩子从父亲的剩余区间中切出一段。
+  // 根为 0，order(i) 按父在前的顺序枚举节点。
+  template <class Order, class Parent> void init(Order order, Parent parent) {
+    int n = in.size();
     for (int i = n - 1; i; --i) {
-      int v = ac.order[i];
-      out[ac.t[v].fail] += out[v];
+      int v = order(i);
+      out[parent(v)] += out[v];
     }
     std::vector<int> cursor(n);
-    for (int v : ac.order) {
+    for (int i = 0; i < n; ++i) {
+      int v = order(i);
       if (v) {
-        int p = ac.t[v].fail;
+        int p = parent(v);
         in[v] = cursor[p];
         cursor[p] += out[v];
       }
       out[v] += in[v];
       cursor[v] = in[v] + 1;
+    }
+  }
+
+public:
+  template <class Tree> explicit FailIndex(const Tree &a)
+      : in(a.size()), out(a.size(), 1), bit(a.size() + 1) {
+    if constexpr (requires { a.parent[0]; a.depth[0]; }) {
+      init([](int i) { return i; }, [&](int v) { return a.parent[v]; });
+    } else {
+      if constexpr (requires { a.built(); a.build(); }) a.build();
+      assert((int)a.order.size() == a.size());
+      init([&](int i) { return a.order[i]; }, [&](int v) { return a.t[v].fail; });
     }
   }
   std::pair<int, int> interval(int v) const {
@@ -56,6 +66,36 @@ public:
 };
 using ActivePatterns = FailIndex<true>;  // add(模式终点,权重增量)，query(扫描状态)
 using PrefixVisits = FailIndex<false>;  // add(扫描状态,次数增量)，query(模式终点)
+
+// 每项 {d,l,r} 统计前缀 [0,d) 在 [l,r) 内的完整出现，允许重叠。
+// 空前缀匹配 r-l+1 个边界。O((n+q) log(n+2)) 时间，O(n+q) 空间。
+template <class Border>
+std::vector<int> prefix_occurrences(const Border &tree, const std::vector<std::array<int, 3>> &queries) {
+  int n = tree.size() - 1, q = queries.size();
+  std::vector<int> head(n + 1, -1), next(2 * q), ans(q);
+  auto schedule = [&](int t, int e) {
+    next[e] = head[t];
+    head[t] = e;
+  };
+  for (int i = 0; i < q; ++i) {
+    auto [d, l, r] = queries[i];
+    assert(0 <= d && d <= n && 0 <= l && l <= r && r <= n);
+    if (!d) ans[i] = r - l + 1;
+    else if (d <= r - l) {
+      schedule(r, 2 * i);
+      schedule(l + d - 1, 2 * i + 1);
+    }
+  }
+  FailIndex<false, int> visits(tree);
+  for (int t = 0; t <= n; ++t) {
+    if (t) visits.add(t, 1);
+    for (int e = head[t]; e >= 0; e = next[e]) {
+      int i = e / 2, cnt = visits.query(queries[i][0]);
+      ans[i] += (e & 1) ? -cnt : cnt;
+    }
+  }
+  return ans;
+}
 
 // 版本 0 为空串。版本 i 在 parent[i] 后追加 label[i]，要求 parent[i] < i。
 // queries 中每项是 {版本, 模式终点}，返回对应出现次数，允许重叠和空模式。

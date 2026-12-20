@@ -22,7 +22,6 @@ const requirements = {
   sam_lct_hook: ["sam_core"],
   document_index: ["sam_core", "link_tree", "merge_segtree"],
   range_successor: ["sam_core", "merge_segtree"],
-  fail_index: ["aho_corasick"],
   online_ac: ["aho_corasick"],
   paired_palindrome: ["eertree"],
   runs: ["suffix_array"],
@@ -41,6 +40,8 @@ function resolveParts(names) {
     visiting.delete(key);
     if (key !== "sam") done.add(key);
   }
+  // 单独选择 fail_index 仍附带 AC，配合 BorderTree 时无需引入 AC。
+  if (names.includes("fail_index") && !names.includes("border_tree")) visit("aho_corasick");
   names.forEach(visit);
   return [...done];
 }

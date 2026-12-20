@@ -21,6 +21,7 @@ const extraHeaders = {
   online_ac: "aho_corasick",
 };
 function dependency(t) {
+  if (t.id === 92 || t.id === 93) return "fail_index";
   if (t.id === 91) return "wavelet_matrix";
   if (t.id === 88) return "aho_corasick";
   if (t.id === 81) return "border_tree";

@@ -218,6 +218,10 @@ const coreGuide = {
 
 // 只记录实现真正支付的代价。每行对应一个接口或一组共享缓存的接口。
 const apiCosts = {
+  border_queries: [
+    ["ActivePatterns · PrefixVisits", "建索引 O(n) 时间和空间。add、query 各 O(log n)。若另用 common_border，则首次需要倍增时额外花费 O(n log n) 时间与空间。"],
+    ["prefix_occurrences", "一次传入全部 q 个窗口，总时间 O((n+q) log(n+2))，空间 O(n+q)。不建倍增表。"]
+  ],
   border_tree: [
     ["lca · jump · common_border · kth_border · is_border · longest_at_most", "首次需要倍增时 O(n log n) 时间与额外空间，后续每次 O(log n)。只建树为 O(n)。可用 with_lifting(s) 预建。"],
     ["period · exponent · border_count", "单次 O(1)。groups 为 O(log n)，borders 与输出项数成正比。"],
@@ -273,4 +277,13 @@ const apiCosts = {
   wavelet_matrix: [["kth · range_freq · kth_occurrence", "含离散化建表 O(n log n)，按值选择或统计 O(log n)。配套 SA 时首次需要 RMQ 另付 O(n)。"]],
   xor_trie: [["push · kth · count_less", "每次追加复制一条 32 位路径及根，共 33 个节点。区间异或排名、计数都走至多 32 层。"]],
   z_function: [["z_function", "计算全串 Z 数组 O(n) 时间和空间。多个位置查询直接复用同一数组，每次 O(1)。"]]
+};
+
+const topicGuide = {
+  ...coreGuide,
+  border_queries: [
+    ["ActivePatterns 与 PrefixVisits 如何选择？","二者均可直接传入 BorderTree。前者修改前缀权值，查询祖先和；后者修改结束位置权值，查询子树和。两者的 add 都表示增量。"],
+    ["prefix_occurrences(bo, queries)","输入 vector<array<int,3>>，每项 {d,L,R} 要求 0 ≤ d ≤ n 且 0 ≤ L ≤ R ≤ n。返回 vector<int>，顺序与输入一致。"],
+    ["已有初值要逐个 add 吗？","可先用 bo.fold_down 把初值折成静态路径和，只把之后的增量交给 ActivePatterns。查询时将两部分相加。"]
+  ],
 };

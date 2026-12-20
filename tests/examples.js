@@ -15,7 +15,7 @@ const files = [
 ];
 const {
   examples,
-  coreGuide,
+  coreGuide, topicGuide, resolveParts,
   apiCosts,
   topics,
   problems,
@@ -31,7 +31,7 @@ const {
   partPath,
 } = Function(
   files.map((f) => readFileSync(f, "utf8")).join("\n") +
-    "\nreturn {examples,coreGuide,apiCosts,topics,problems,lessons,dpExamples,dpTypes,dpCosts,saisSteps,program,standaloneSolution,solutionTopics,solutionFile,applications,chainStates,classicRows,partPath}",
+    "\nreturn {examples,coreGuide,topicGuide,resolveParts,apiCosts,topics,problems,lessons,dpExamples,dpTypes,dpCosts,saisSteps,program,standaloneSolution,solutionTopics,solutionFile,applications,chainStates,classicRows,partPath}",
 )();
 assert.equal(classicRows(82, "aaaa").answer, "aa");
 assert.equal(classicRows(82, "abcdabc").answer, "Just a legend");
@@ -78,7 +78,10 @@ assert.deepStrictEqual(
     .sort(),
 );
 assert.deepStrictEqual(Object.keys(coreGuide).sort(), Object.keys(examples).sort());
-for (const [file, rows] of Object.entries(coreGuide)) {
+assert.deepStrictEqual(resolveParts(["fail_index"]), ["aho_corasick", "fail_index"]);
+assert.deepStrictEqual(resolveParts(["border_tree", "fail_index"]), ["border_tree", "fail_index"]);
+for (const [file, rows] of Object.entries(topicGuide)) {
+  assert(apiCosts[file]?.length, file);
   assert(rows.length >= 2 && rows.every(([q, a]) => q && a), file);
 }
 for (const t of topics) {

@@ -8,6 +8,7 @@ function openBuilder(initial) {
     ["多串 LCS", ["sam_lcs"]],
     ["SAM × AC", ["sam_core", "aho_corasick", "product_dp"]],
     ["公共子序列", ["subsequence_automaton", "product_dp"]],
+    ["Border 树与树状数组", ["border_tree", "fail_index"]],
     ["单文本 SAM", ["sam_index"]],
     ["SAM 区间排名", ["sam_index", "wavelet_matrix"]],
   ];

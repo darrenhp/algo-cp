@@ -6,6 +6,7 @@
 
 ## 多次查询与缓存
 
+- [动态前缀权值](https://darrenhp.github.io/cp_string/#dp/92) 和 [窗口内前缀计数](https://darrenhp.github.io/cp_string/#dp/93) 共用 `border_tree.hpp` 与 `fail_index.hpp`。组合命令为 `node tools/bundle.js border_tree fail_index`。该组合无需附带 AC，单独选择 `fail_index` 时仍保留原来的 AC 依赖。
 - [Border 树](https://darrenhp.github.io/cp_string/#map/48) 默认线性建树。首次需要祖先表时自动花费 O(n log n) 时间与空间，之后每次 O(log n)。可用 `BorderTree::with_lifting(s)` 预建。长度参数不用减一。内存紧张时可用 `LinkTree::from_border(bo)` 另建 O(n) 空间的重链索引，在该索引上查询 LCA。
 - [单文本 SAM 与区间排名](https://darrenhp.github.io/cp_string/#dp/91) 的位置统计、重链索引和字典序 DP 分别按需建立。使用 `sam.hpp`，或在组合器选 `sam_index`。区间排名另选 `wavelet_matrix`。
 - SAM 的 `order_view()` 和回文树的 `counts_view()` 返回只读引用。修改后重新获取。需要独立快照时用 `order()`、`counts()`。回文树每次追加后重新统计全部出现次数仍可能导致平方时间。
@@ -116,7 +117,7 @@ int main() {
 - [Border 等差分组](https://darrenhp.github.io/cp_string/#dp/86) 与 [回文等差链缓存](https://darrenhp.github.io/cp_string/#dp/90) 讲解周期的对数分组界和跨轮 DP 复用。
 - [固定块倍增](https://darrenhp.github.io/cp_string/#dp/87) 支持 KMP 和 AC。[AC 模式去重](https://darrenhp.github.io/cp_string/#dp/88) 与 [SAM 文档覆盖](https://darrenhp.github.io/cp_string/#dp/89) 共用 LinkTree 虚树。
 
-每篇给出一个建模任务、初始状态、转移、依赖顺序与边界样例。92 篇文章都提供对应任务的 DP 示例。代码区可切换到基础用法和各个头文件，DP 时间界与基础算法的复杂度分开标注。「复制可运行示例」将依赖和 main 合成一个文件，断言通过时没有输出。
+每篇给出一个建模任务、初始状态、转移、依赖顺序与边界样例。94 篇文章都提供对应任务的 DP 示例。代码区可切换到基础用法和各个头文件，DP 时间界与基础算法的复杂度分开标注。「复制可运行示例」将依赖和 main 合成一个文件，断言通过时没有输出。
 
 | 结构 | 接口 | 遍历方向 |
 | --- | --- | --- |

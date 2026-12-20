@@ -103,7 +103,7 @@ function problem(k) {
 }
 const groups = [
   ["基础与构造", [0, 1, 2, 3, 4, 5, 12, 13]],
-  ["前缀、匹配与周期", [6, 69, 7, 15, 48, 86, 82, 80, 81, 87, 16, 52, 20, 75, 30, 36, 39, 77]],
+  ["前缀、匹配与周期", [6, 69, 7, 15, 48, 86, 92, 93, 82, 80, 81, 87, 16, 52, 20, 75, 30, 36, 39, 77]],
   ["哈希与位运算", [8, 26, 56, 27, 35]],
   ["字典树与 AC 自动机", [9, 49, 18, 24, 72, 55, 28, 88, 58, 59, 34, 38, 78, 50, 53]],
   ["序列与编辑距离", [10, 68, 64, 11, 43]],
@@ -157,11 +157,11 @@ function render() {
           t.problems.some(k => solutionTopics[k] === t.id) ? "题解 完整程序" : "",
           t.alias,
           t.file,
-          coreGuide[guideKey(t)]?.flat().join(" "),
+          topicGuide[guideKey(t)]?.flat().join(" "),
           apiCosts[guideKey(t)]?.flat().join(" "),
           t.summary,
           dpTypes[t.id],
-          [48, 80, 81, 82, 86].includes(t.id) ? "board 树 boarder树 border树" : "",
+          [48, 80, 81, 82, 86, 92, 93].includes(t.id) ? "board 树 boarder树 border树" : "",
           ...applications[t.id].flatMap(([q, a]) => [q, a]),
           ...t.problems,
           ...Object.values(lessons[t.title]),
@@ -250,7 +250,7 @@ $("#rating").onchange = (e) => {
 const cache = {};
 function source(file) {
   if (!cache[file])
-    cache[file] = fetch(partPath(file) + "?v=21")
+    cache[file] = fetch(partPath(file) + "?v=22")
       .then((r) => {
         if (!r.ok) throw Error();
         return r.text();
@@ -332,6 +332,7 @@ function applicationGuide(id) {
 }
 
 function guideKey(t) {
+  if (t.id === 92 || t.id === 93) return "border_queries";
   return t.id === 88 ? "aho_corasick" : t.file;
 }
 
@@ -341,13 +342,13 @@ function costGuide(key) {
   const body = rows.map(([api, cost]) =>
     `<div><dt>${esc(api)}</dt><dd>${esc(cost)}</dd></div>`).join("");
   const cached = ["border_tree", "suffix_array", "sam", "eertree", "aho_corasick", "sparse_ac", "rollback_sam", "fail_index"].includes(key);
-  const test = cached ? "api_cache.cpp" : "examples.js";
-  const label = cached ? "查看接口回归测试" : "查看示例测试";
+  const test = key === "border_queries" ? "border_queries.cpp" : cached ? "api_cache.cpp" : "examples.js";
+  const label = key === "border_queries" ? "查看穷举对拍" : cached ? "查看接口回归测试" : "查看示例测试";
   return `<section class="apiCosts"><h3>查询成本与使用边界</h3><dl>${body}</dl><small>GNU C++23 示例已在本地编译运行 · <a href="https://github.com/darrenhp/cp_string/blob/main/tests/${test}" target="_blank" rel="noopener">${label} ↗</a></small></section>`;
 }
 
 function apiGuide(file) {
-  const rows = coreGuide[file];
+  const rows = topicGuide[file];
   if (!rows) return "";
   return `<section class="apiGuide" id="api"><h3>接口速查</h3>${rows.map(([q, a]) => `<h4>${esc(q)}</h4><p>${esc(a)}</p>`).join("")}</section>`;
 }
@@ -571,7 +572,7 @@ document.addEventListener("click", async (e) => {
     try {
       if (d.bundleCopy) code = $("#bundlePreview").textContent;
       else if (d.solution) {
-        const response = await fetch("verify/" + d.solution + ".cpp?v=21");
+        const response = await fetch("verify/" + d.solution + ".cpp?v=22");
         if (!response.ok) throw Error("读取评测程序失败");
         code = await standaloneSolution(await response.text(), source);
       } else if (d.run) code = await program(topics[d.run], source, d.usage === "1");
