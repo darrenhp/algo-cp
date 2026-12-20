@@ -100,6 +100,41 @@ const url = process.argv[2] || "http://127.0.0.1:8765/";
           "editorial",
         );
       }
+      if (width === 375 || width === 2560 || width === 5120) {
+        await page.evaluate(() => (location.hash = "code"));
+        await page.fill("#api-search", "CF 650D");
+        assert.equal(
+          await page.innerText("#apis .card:visible h3"),
+          "独立单点替换后的 LIS",
+        );
+        await page.click(".program-card:visible");
+        await page.waitForSelector("#bundleFile:enabled");
+        const preview = await box(".bundle-preview"),
+          choices = await box(".bundle-choices");
+        if (width >= 1550) assert(preview.x >= choices.x + choices.width);
+        assert(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        );
+        await page.fill("#pick-filter", "CF:568E");
+        assert.equal(await page.locator("[data-recipe]:visible").count(), 1);
+        await page.click('[data-recipe="cf568e"]');
+        await page.waitForSelector("#bundleFile:enabled");
+        await page.waitForFunction(() =>
+          document
+            .querySelector("#combined")
+            .textContent.includes("cp::fill_lis("),
+        );
+        const pending = page.waitForEvent("download");
+        await page.click("#bundleFile");
+        assert.equal((await pending).suggestedFilename(), "cf568e.cpp");
+        await page.fill("#pick-filter", "hld");
+        await page.waitForSelector(
+          '.foreign input[value="graph/tree/hld"]:visible',
+        );
+        assert.equal(await page.isChecked('input[value="fill_lis"]'), true);
+      }
       console.log("layout passed", width, height, dpr);
       await page.close();
     }

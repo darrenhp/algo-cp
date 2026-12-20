@@ -316,19 +316,32 @@ function mountBuilder(el, entries) {
     })
     .join("");
   el.innerHTML = `<details class="panel builder"><summary>组合模板 · ${entries.length} 份本地 + ${sharedNames.length} 份跨库</summary>
- <h3>可运行示例</h3><div class="flex">${Object.entries(recipes)
+ <div class="builder-grid">
+ <section class="bundle-choices">
+ <input type="search" id="pick-filter" aria-label="筛选组合器组件" placeholder="在示例和组件中筛选题号、算法、文件名…">
+ <p class="muted" id="pick-total" role="status"></p>
+ <h3 id="recipe-heading">可运行示例</h3><div class="flex recipe-buttons">${Object.entries(
+   recipes,
+ )
    .map(
      ([id, r]) => '<button data-recipe="' + id + '">' + r.title + "</button>",
    )
    .join("")}</div>
- <section id="recipeNote" hidden></section>
+
  <div class="flex"><strong>本地预设</strong>${presets.map(([title], i) => '<button data-preset="' + i + '">' + title + "</button>").join("")}<button data-preset="-1">清空</button></div>
- <div class="picks">${entries.map((e) => pick(e.src, e.src)).join("")}</div>
- <h3>跨库模块</h3><p class="muted">按需从 GitHub Raw 加载固定版本，保留原命名空间、注释和许可。标有 C++20 的模块需要切换编译标准。</p>
+ <div class="picks local-picks">${entries
+   .slice()
+   .sort((a, b) => a.src.localeCompare(b.src))
+   .map((e) => pick(e.src, e.src))
+   .join("")}</div>
+ <h3 id="foreign-heading">跨库模块</h3><p class="muted">按需从 GitHub Raw 加载固定版本，保留原命名空间、注释和许可。标有 C++20 的模块需要切换编译标准。</p>
  <div class="foreign-list">${groups}</div>
+ </section>
+ <section class="bundle-preview">
+ <section id="recipeNote" hidden></section>
  <div id="selected" class="flex"></div>
  <div class="flex"><label><input id="compact" type="checkbox" checked> 精简本地注释</label><button class="primary" id="bundleCopy" disabled>复制组合代码</button><button id="bundleFile" disabled>下载 .hpp</button><button id="retry" hidden>重试</button></div>
- <p id="summary" class="muted" aria-live="polite"></p><pre hidden id="combined"></pre></details>`;
+ <p id="summary" class="muted" aria-live="polite"></p><pre hidden id="combined" tabindex="0" aria-label="组合源码"></pre></section></div></details>`;
   const $ = (selector) => el.querySelector(selector),
     inputs = [...el.querySelectorAll(".picks input")];
   const copy = $("#bundleCopy"),
@@ -337,6 +350,57 @@ function mountBuilder(el, entries) {
     info = $("#summary"),
     retry = $("#retry"),
     note = $("#recipeNote");
+  const filter = $("#pick-filter"),
+    exampleButtons = [...el.querySelectorAll("[data-recipe]")];
+  const searchable = inputs.map((input) => {
+    const name = input.value;
+    return normalizeSearch(
+      [
+        name,
+        entries.find((e) => e.src === name)?.name,
+        ...(api[name] || []),
+      ].join(" "),
+    );
+  });
+  const external = [...el.querySelectorAll(".foreign")];
+  let savedOpen = null;
+  filter.oninput = () => {
+    const q = normalizeSearch(filter.value);
+    const found = new Set();
+    let examples = 0;
+    for (const button of exampleButtons) {
+      const id = button.dataset.recipe,
+        r = recipes[id];
+      button.hidden = !normalizeSearch(
+        [id, r.task, r.title, ...r.names].join(" "),
+      ).includes(q);
+      if (!button.hidden) {
+        ++examples;
+        for (const n of r.names) found.add(n);
+      }
+    }
+    $("#recipe-heading").hidden = !examples;
+    let hits = 0;
+    inputs.forEach((input, i) => {
+      input.parentElement.hidden = !(
+        searchable[i].includes(q) || found.has(input.value)
+      );
+      if (!input.parentElement.hidden) ++hits;
+    });
+    if (q && !savedOpen) savedOpen = external.map((d) => d.open);
+    external.forEach((d, i) => {
+      d.hidden = !d.querySelector("label:not([hidden])");
+      if (q) d.open = !d.hidden;
+      else if (savedOpen) d.open = savedOpen[i];
+    });
+    if (!q) savedOpen = null;
+    const hide = external.every((d) => d.hidden);
+    $("#foreign-heading").hidden = hide;
+    $("#foreign-heading").nextElementSibling.hidden = hide;
+    $("#pick-total").textContent = q
+      ? "匹配 " + examples + " 个示例 · " + hits + " 个组件（含示例依赖）"
+      : "";
+  };
   let version = 0,
     example = null;
   async function update() {
@@ -347,20 +411,23 @@ function mountBuilder(el, entries) {
     copy.textContent = example ? "复制完整程序" : "复制组合代码";
     download.textContent = example ? "下载 .cpp" : "下载 .hpp";
     note.hidden = !example;
+    $(".builder").classList.toggle("has-recipe", !!example);
+    for (const button of el.querySelectorAll("[data-recipe]"))
+      button.setAttribute(
+        "aria-pressed",
+        String(recipes[button.dataset.recipe] === example),
+      );
     if (example) {
       note.innerHTML =
-        "<b>" +
-        example.title +
-        "</b><p>" +
-        example.note +
-        "</p><pre></pre>" +
+        '<b></b><p></p><details><summary>查看主函数</summary><pre></pre></details><div class="io">' +
         (example.input
-          ? "<p>样例输入</p><pre class='sample-input'></pre>"
+          ? '<div>样例输入<pre class="sample-input"></pre></div>'
           : "") +
-        "<p>预期输出</p><pre>" +
-        example.out +
-        "</pre>";
-      note.querySelector("pre").textContent = example.main;
+        '<div>预期输出<pre class="sample-output"></pre></div></div>';
+      note.querySelector("b").textContent = example.title;
+      note.querySelector("p").textContent = example.note;
+      note.querySelector("details pre").textContent = example.main;
+      note.querySelector(".sample-output").textContent = example.out;
       if (example.input)
         note.querySelector(".sample-input").textContent = example.input;
     }
@@ -402,6 +469,7 @@ function mountBuilder(el, entries) {
         (extra.length ? " · 自动加入 " + extra.join("、") : "");
       pre.textContent = code;
       pre.hidden = copy.disabled = download.disabled = false;
+      pre.scrollTop = pre.scrollLeft = 0;
     } catch (err) {
       if (id === version) {
         info.textContent = err.message;
@@ -420,6 +488,7 @@ function mountBuilder(el, entries) {
       history.replaceState(null, "", "#code");
   }
   el.onchange = (e) => {
+    if (e.target === filter) return;
     if (e.target.id !== "compact") custom();
     update();
   };
@@ -469,7 +538,8 @@ function mountBuilder(el, entries) {
     else if (sharedNames.includes(name)) choose([name]);
     else return;
     $(".builder").open = true;
-    $(".builder").scrollIntoView({ block: "start" });
+    const wide = matchMedia("(min-width: 1550px)").matches;
+    $(wide ? ".builder" : ".bundle-preview").scrollIntoView({ block: "start" });
   };
   update();
 }

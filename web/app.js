@@ -581,7 +581,26 @@ async function detail(e) {
     pre.textContent = "未能读取，请点击下载链接。";
   }
 }
+// Preserve every use of a shared header, including secondary problems and topics.
+const normalizeSearch = (s) => s.toLowerCase().replace(/[\s:_./-]/g, "");
 function code() {
+  const aliases = new Map();
+  for (const e of entries) {
+    if (!aliases.has(e.src)) aliases.set(e.src, []);
+    aliases.get(e.src).push(e);
+  }
+  const keyFor = (e) =>
+    normalizeSearch(
+      [
+        e.name,
+        e.task,
+        label(e.task),
+        ratings[e.task]?.title,
+        ratings[e.task]?.score,
+        e.hint,
+      ].join(" "),
+    );
+
   const examples = new Map(
     Object.entries(shared.recipes)
       .filter(([, r]) => r.task)
@@ -645,7 +664,7 @@ function code() {
   );
   let section = -1;
   const apply = () => {
-    const q = $("#api-search").value.toLowerCase().trim();
+    const q = normalizeSearch($("#api-search").value);
     $("#api-groups").innerHTML = ["全部专题", ...groups]
       .map(
         (g, i) =>
@@ -662,11 +681,13 @@ function code() {
     const related =
       q || section >= 0
         ? shared.sharedNames.filter((n) => {
-            const articles = entries.filter((e) => e.src === n);
+            const articles = aliases.get(n) || [];
             if (section >= 0 && !articles.some((e) => e.g === section))
               return false;
-            const title = articles.map((e) => e.name).join(" ");
-            return ("cp_" + n + " " + title).toLowerCase().includes(q);
+            return (
+              normalizeSearch("cp_" + n).includes(q) ||
+              articles.some((e) => keyFor(e).includes(q))
+            );
           })
         : [];
     hits.hidden = !related.length;
@@ -680,22 +701,32 @@ function code() {
           " →</a>",
       )
       .join("");
-    cards.forEach(
-      (card, i) =>
-        (card.hidden =
-          (section >= 0 && templates[i].g !== section) ||
-          ![card.textContent, ...api[templates[i].src], usage[templates[i].src]]
-            .join(" ")
-            .toLowerCase()
-            .includes(q)),
-    );
+    cards.forEach((card, i) => {
+      const src = templates[i].src;
+      const articles = aliases
+        .get(src)
+        .filter((e) => section < 0 || e.g === section);
+      const hit = articles.find((e) => keyFor(e).includes(q));
+      const relevant = hit || articles[0];
+      card.hidden =
+        !relevant ||
+        (!hit &&
+          !normalizeSearch(
+            [src + ".hpp", ...api[src], usage[src]].join(" "),
+          ).includes(q));
+      if (!card.hidden) {
+        card.dataset.id = relevant.id;
+        card.querySelector("h3").textContent = relevant.name;
+        card.querySelector(".badge").outerHTML = badge(relevant);
+      }
+    });
     let count = 0;
     for (const card of document.querySelectorAll(".program-card")) {
       const e = entries.find((x) => x.id === +card.dataset.id);
       if (examples.has(e.task)) card.dataset.example = examples.get(e.task);
       card.hidden =
         (section >= 0 && e.g !== section) ||
-        !(card.textContent + " " + (e.task || "")).toLowerCase().includes(q);
+        !normalizeSearch(card.textContent + " " + keyFor(e)).includes(q);
       if (!card.hidden) count++;
     }
     $("#program-list").hidden = !count;
