@@ -62,6 +62,14 @@ struct BorderTree {
     fold_up(f, std::plus<int>());
     return f;
   }
+  // 整串出现至少 k 次的最长非空真 Border，允许相交，无解返回 0。
+  int frequent_border(int k) const {
+    assert(k > 0);
+    auto occ = counts();
+    for (int b = parent[n]; b; b = parent[b])
+      if (occ[b] >= k) return b;
+    return 0;
+  }
   // 每个前缀的最短覆盖长度。允许重叠，覆盖不能越界。无需倍增。
   std::vector<int> shortest_covers() const {
     std::vector<int> cover(n + 1), last(n + 1);

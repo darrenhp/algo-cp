@@ -4,6 +4,7 @@ const files = [
   "applications.js",
   "examples.js",
   "chain.js",
+  "classics.js",
   "guide.js",
   "topics.js",
   "problems.js",
@@ -25,12 +26,19 @@ const {
   program,
   standaloneSolution,
   solutionTopics, solutionFile, applications,
-  chainStates,
+  chainStates, classicRows,
   partPath,
 } = Function(
   files.map((f) => readFileSync(f, "utf8")).join("\n") +
-    "\nreturn {examples,coreGuide,topics,problems,lessons,dpExamples,dpTypes,dpCosts,saisSteps,program,standaloneSolution,solutionTopics,solutionFile,applications,chainStates,partPath}",
+    "\nreturn {examples,coreGuide,topics,problems,lessons,dpExamples,dpTypes,dpCosts,saisSteps,program,standaloneSolution,solutionTopics,solutionFile,applications,chainStates,classicRows,partPath}",
 )();
+assert.equal(classicRows(82, "aaaa").answer, "aa");
+assert.equal(classicRows(82, "abcdabc").answer, "Just a legend");
+assert.equal(classicRows(83, "abba").answer, "aa");
+assert.equal(classicRows(83, "aabba").answer, "aaa");
+assert.equal(classicRows(84, "ababa", [0,0,1,0,0]).answer, 5);
+assert.equal(classicRows(84, "abcd", [0,1,1,1]).answer, 1);
+assert.equal(classicRows(85, "abacaba").answer, "12 4 1 0 0 0 0");
 for (const name of Object.keys(examples)) {
   const header = readFileSync(partPath(name), "utf8");
   assert.match(header, /^namespace cp \{/m, name);

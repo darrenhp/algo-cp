@@ -43,10 +43,12 @@ const coreGuide = {
     ["怎样统计跨块出现次数？", "回调里只做 hits[v]++，所有块读完后统一 fold_up 求和。要统计空模式时，最初给 hits[0] 加 1。多组数据用 clear 重建。"],
   ],
   eertree: [
+    ["characteristics()", "返回 n+1 项，索引 1 到 n 表示等级至少为该值的回文出现数。第 0 项为占位零。用相邻两项相减可得恰好某一级的次数。"],
     ["后缀链接上的两种传播", "fold_down 从短回文向长回文继承，fold_up 反向汇总，均为 O(节点数)。两者都按 op(父值, 子值) 调用。节点 0 是虚根，1 是空串根，实际回文从 2 开始。"],
     ["整数序列怎样接入划分 DP？", "用 Eertree<K, 0, int> 处理 [0,K) 编号，push、min_parts、count_parts 和 partition_dp 共用这个字母表。每个节点分配 K 个转移槽，适合小字母表。"],
   ],
   sam: [
+    ["shortest_absent()", "固定稠密字母表中最短、同长字典序最小的缺失子串。空文本返回字母表首字符。稀疏整数模式没有预设的有限字母表，因此不提供该入口。"],
     ["能直接插入视图吗？", "可以。sam.insert(s | std::views::reverse) 按反序读取，无需构造反串。char 使用字母表偏移，int 视作已编码的转移编号。insert_range 接受单遍输入，返回前缀状态数组。原生字符数组用 insert 自动排除末尾终止符。"],
     ["只需要 SAM 核心？", "cp::SAM<> sam(s) 直接建表，build(s) 清空后重建。需要保留前缀编号时用空构造再 insert(s)。fold_up、fold_down 直接沿后缀链接传播，for_each_desc 按长度降序访问，for_each_edge 枚举实际转移。"],
     ["如何组合树和自动机？", "cp::LinkTree tree(sam) 提供 jump、subtree、lca 和重链路径分解，也能用 from_ac、from_pam、from_border 构造。cp::product_dp 左侧接受 SAM 或子序列自动机，右侧可用同字母表的 AC、KMP DFA、SAM 或子序列自动机。空间是两边状态数的乘积。"],
@@ -61,6 +63,7 @@ const coreGuide = {
     ["compare(l, r, a, b)", "构造时启用 RMQ 或补调 build_rmq()，花费 O(n log n) 时间和空间。之后 O(1) 比较两个半开子串，返回 −1、0 或 1。允许空串。公共部分覆盖较短者时按长度判断，否则比较两个后缀的排名。"],
   ],
   border_tree: [
+    ["frequent_border(k)", "整串的最长非空真 Border 中，要求出现至少 k 次，允许相交。返回长度，无解为 0。每次查询 O(n)，若要多次查询可先缓存 counts()。"],
     ["怎样计算最短印章长度？", "shortest_covers() 一次求出所有前缀的最短覆盖，返回 n+1 项，空前缀为 0。取 back() 是整串答案，允许相交，不允许越界。"],
     ["前缀有权值怎么办？", "令 w[0]=0，执行 fold_down(w,std::plus<>())，得到包含节点自身的祖先权值和。KMP 每走到 u 就加 w[u]，全取单位权值时直接用 depth[u]。"],
     ["区分原序列和前缀函数", "BorderTree(pi) 接受已算好的零下标前缀函数。整数原序列用 BorderTree::from_sequence(a, true)，末参数开启倍增。"],
@@ -114,6 +117,7 @@ const coreGuide = {
     ["如何给每次出现加权？", "visit_ranges 回调接收若干段有序迭代器，各段之间无序。可以逐段累加或取端点。需要全局有序列表用 occurrences，另花 O(occ log(occ+1)) 排序。索引空间 O(n log n)。"],
   ],
   suffix_tree: [
+    ["max_weighted_product(weight) 与 longest_disjoint()", "前者按原文起点传入 n 个非负权值，计算长度乘以出现权重和的最大值。后者直接求出现两次且互不相交的最长子串长度。两者均在建树后线性计算。"],
     ["从 SA 建树", "SuffixTree(sa,height) 在线性时间构造压缩树，start[v]≥0 的叶子代表原后缀起点。一个后缀是另一个的前缀时允许零长度终止边，统计叶子不能漏掉它。"],
     ["先汇总再下传", "fold_up 与 fold_down 都调用回调 (父编号,子编号,父值,子值)。先从叶子向上统计出现次数，再向下传递满足频次阈值的最大深度。两遍各 O(n)，节点编号本身不保证拓扑序。"],
   ],

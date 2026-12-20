@@ -75,6 +75,38 @@ template <int Sigma = 26, int Base = 'a', class Symbol = char> struct Eertree {
     return f;
   }
 
+  // ans[k] 为回文特征至少 k 的出现数，k=1..n。奇数长度忽略中心。
+  std::vector<long long> characteristics() const {
+    int n = s.size();
+    auto occ = counts();
+    std::vector<long long> ans(n + 1);
+    std::vector<int> head(size()), next(size()), path(n + 1), level(size());
+    for (int v = 2; v < size(); ++v) {
+      int p = t[v].link;
+      next[v] = head[p];
+      head[p] = v;
+    }
+    // 正编号入栈，负编号退出。path 只保留当前失配链上的节点。
+    std::vector<int> stack{1};
+    while (!stack.empty()) {
+      int v = stack.back();
+      stack.pop_back();
+      if (v < 0) {
+        path[t[-v].len] = 0;
+        continue;
+      }
+      if (v > 1) {
+        level[v] = 1 + level[path[t[v].len / 2]];
+        ans[level[v]] += occ[v];
+        path[t[v].len] = v;
+      }
+      stack.push_back(-v);
+      for (int u = head[v]; u; u = next[u]) stack.push_back(u);
+    }
+    for (int k = n; k > 1; --k) ans[k-1] += ans[k];
+    return ans;
+  }
+
   // 半群合并每个等差组的前驱值。lift(x,i) 为所有合法末段统一追加一段。
   // 要求 merge 结合且可交换，zero 为单位元，不能在组内按段长区别计费。
   // lift 可额外接收只读 dp 表，用于合并回文段以外的转移，只能读下标 < i 的项。

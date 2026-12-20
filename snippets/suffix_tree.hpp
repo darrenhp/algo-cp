@@ -58,6 +58,32 @@ struct SuffixTree {
       inherit(p, v, f[p], f[v]);
     }
   }
+  // 起点 i 的权为 weight[i]，最大化非空子串长度乘以其所有出现的权值和。
+  long long max_weighted_product(const std::vector<int> &weight) const {
+    assert((int)weight.size() == n);
+    std::vector<long long> sum(size());
+    for (int v : order) if (start[v] >= 0) {
+      assert(weight[start[v]] >= 0);
+      sum[v] = weight[start[v]];
+    }
+    fold_up(sum, [](int, int, long long &a, long long b) { a += b; });
+    long long ans = 0;
+    for (int v : order) ans = std::max(ans, sum[v] * depth[v]);
+    return ans;
+  }
+  // 两次出现互不相交时的最大长度。答案可能在压缩边内部。
+  int longest_disjoint() const {
+    struct Span { int lo, hi; };
+    std::vector<Span> span(size(), {n, -1});
+    for (int v : order) if (start[v] >= 0) span[v] = {start[v], start[v]};
+    fold_up(span, [](int, int, Span &x, Span y) {
+      x.lo = std::min(x.lo, y.lo);
+      x.hi = std::max(x.hi, y.hi);
+    });
+    int ans = 0;
+    for (int v : order) ans = std::max(ans, std::min(depth[v], span[v].hi - span[v].lo));
+    return ans;
+  }
   int longest_repeated(int k) const {
     assert(k > 0);
     std::vector<int> cnt(order.size());

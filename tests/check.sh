@@ -23,6 +23,15 @@ check_solution() {
   printf '%b' "$2" | "$tmp/solve" > "$tmp/result"
   printf '%b' "$3" | cmp - "$tmp/result"
 }
+check_solution cf126b 'fixprefixsuffix\n' 'fix\n'
+check_solution cf126b 'abcdabc\n' 'Just a legend\n'
+check_solution cf1536b '3\n28\nqaabzwsxedcrfvtgbyhnujmiklop\n13\ncleanairactbd\n10\naannttoonn\n' 'ac\nf\nb\n'
+check_solution cf873f '5\nababa\n00100\n' '5\n'
+check_solution cf873f '5\nababa\n00000\n' '6\n'
+check_solution cf873f '5\nababa\n11111\n' '0\n'
+check_solution cf873f '4\nabcd\n0111\n' '1\n'
+check_solution cf835d 'abba\n' '6 1 0 0\n'
+check_solution cf835d 'abacaba\n' '12 4 1 0 0 0 0\n'
 check_solution cf1037h 'baa\n5\n1 2 ba\n2 3 a\n1 2 b\n2 3 aa\n1 3 b\n' '-1\naa\nba\n-1\nba\n'
 check_solution cf163e '8 2\na\naa\n?aaa\n-2\n-2\n?aaa\n+2\n+2\n?aaa\n?bbb\n' '5\n3\n5\n0\n'
 check_solution cf1207g '3\n1 a\n2 1 a\n2 1 b\n4\n1 a\n2 a\n3 a\n3 aa\n' '1\n2\n1\n0\n'

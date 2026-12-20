@@ -157,6 +157,24 @@ public:
     assert((int)f.size() == size());
     for (int v : order()) if (v) f[v] = op(f[link(v)], f[v]);
   }
+  // 在固定字节字母表内按长度、字典序求最小未出现串。
+  std::string shortest_absent() const requires (SIGMA > 0 && OFFSET >= 0 && OFFSET + SIGMA <= 256) {
+    std::vector<int> dist(size()), pick(size());
+    for_each_desc([&](int v) {
+      dist[v] = size() + 1;
+      for (int c = 0; c < SIGMA; ++c) {
+        int u = next(v, c), d = u < 0 ? 1 : 1 + dist[u];
+        if (d < dist[v]) {
+          dist[v] = d;
+          pick[v] = c;
+        }
+        if (d == 1) break;
+      }
+    });
+    std::string ans;
+    for (int v = 0; v >= 0; v = next(v, pick[v])) ans += char(OFFSET + pick[v]);
+    return ans;
+  }
   long long distinct() const {
     long long ans = 0;
     for (int v = 1; v < size(); ++v) ans += len(v) - len(link(v));

@@ -1,5 +1,5 @@
 // 网站复制与本地独立编译测试共用此依赖表和拼接逻辑。
-const solutionTopics = { NC299150: 80, NC135365F: 81, "1037H": 57, "163E": 58, "1207G": 59, "932G": 60, "906E": 61, "666E": 62, "700E": 63 };
+const solutionTopics = { "126B": 82, "1536B": 83, "873F": 84, "835D": 85, NC299150: 80, NC135365F: 81, "1037H": 57, "163E": 58, "1207G": 59, "932G": 60, "906E": 61, "666E": 62, "700E": 63 };
 function solutionFile(key) {
   return (key.startsWith("NC") ? key : "cf" + key).toLowerCase();
 }
@@ -34,6 +34,7 @@ function exampleParts(t, usage = false) {
   if (t.file === "rollback_sam") return ["rollback_sam"];
   if (t.file !== "sam") return [dependency(t), t.file].filter(Boolean);
   if (usage) return ["link_tree", "substring_order"];
+  if (t.id === 83) return ["sam_core"];
   if (t.id === 51) return ["sam_core", "aho_corasick", "product_dp"];
   if (t.id === 47) return ["substring_order"];
   if (t.id === 29) return ["sam_lcs"];
@@ -55,7 +56,7 @@ async function program(t, load, usage = false) {
 
 // 评测程序若通过专门索引使用 SAM，按该索引的实际依赖展开。
 async function standaloneSolution(driver, load) {
-  const include = /^#include "([a-z_0-9]+)\.hpp"$/gm;
+  const include = /^#include "(?:\.\.\/modules\/)?([a-z_0-9]+)\.hpp"$/gm;
   const names = [...driver.matchAll(include)].map(m => m[1]);
   const deps = names.some(x => x === "range_successor" || x === "document_index")
     ? names.filter(x => x !== "sam") : names;

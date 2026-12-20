@@ -2,7 +2,7 @@
 
 [打开 GitHub Pages](https://darrenhp.github.io/cp_string/) · [C++23 模板目录](snippets/)
 
-按知识分类浏览，也可按六个学习阶段筛选。CF 题单采用 Codeforces problemset.problems 在 2026-12-19 返回的评分。相关练习也包含前置题和拓展题。收藏与进度只保存在本地浏览器。
+按知识分类浏览，也可按六个学习阶段筛选。CF 题单采用 2026-12-19 的 Codeforces API 评分，新增的 CF 1536B 采用题面标注。相关练习也包含前置题和拓展题。收藏与进度只保存在本地浏览器。
 
 ## C++23 与视图
 
@@ -88,7 +88,7 @@ int main() {
 
 ## [DP 专题](https://darrenhp.github.io/cp_string/#dp)
 
-每篇给出一个建模任务、初始状态、转移、依赖顺序与边界样例。82 篇文章都提供对应任务的 DP 示例。代码区可切换到基础用法和各个头文件，DP 时间界与基础算法的复杂度分开标注。「复制可运行示例」将依赖和 main 合成一个文件，断言通过时没有输出。
+每篇给出一个建模任务、初始状态、转移、依赖顺序与边界样例。86 篇文章都提供对应任务的 DP 示例。代码区可切换到基础用法和各个头文件，DP 时间界与基础算法的复杂度分开标注。「复制可运行示例」将依赖和 main 合成一个文件，断言通过时没有输出。
 
 | 结构 | 接口 | 遍历方向 |
 | --- | --- | --- |
@@ -118,6 +118,10 @@ int main() {
 
 | 题目 | 题分 | 推导与实现 | 输入输出 |
 |---|---:|---|---|
+| [CF 1536B](https://codeforces.com/problemset/problem/1536/B) | 1200 | [SAM 最短失配路径](https://darrenhp.github.io/cp_string/#dp/83) | [cf1536b.cpp](verify/cf1536b.cpp) |
+| [CF 126B](https://codeforces.com/problemset/problem/126/B) | 1700 | [第三次出现与 Border 树](https://darrenhp.github.io/cp_string/#dp/82) | [cf126b.cpp](verify/cf126b.cpp) |
+| [CF 835D](https://codeforces.com/problemset/problem/835/D) | 1900 | [回文树半长祖先与出现次数](https://darrenhp.github.io/cp_string/#dp/85) | [cf835d.cpp](verify/cf835d.cpp) |
+| [CF 873F](https://codeforces.com/problemset/problem/873/F) | 2400 | [反串 SA 与压缩后缀树叶权](https://darrenhp.github.io/cp_string/#dp/84) | [cf873f.cpp](verify/cf873f.cpp) |
 | [CF 1207G](https://codeforces.com/problemset/problem/1207/G) | 2700 | [版本树回滚，失配子树求和](https://darrenhp.github.io/cp_string/#dp/59) | [cf1207g.cpp](verify/cf1207g.cpp) |
 | [CF 163E](https://codeforces.com/problemset/problem/163/E) | 2800 | [启停模式，失配子树加](https://darrenhp.github.io/cp_string/#dp/58) | [cf163e.cpp](verify/cf163e.cpp) |
 | [CF 932G](https://codeforces.com/problemset/problem/932/G) | 2900 | [交错串与等差链计数](https://darrenhp.github.io/cp_string/#dp/60) | [cf932g.cpp](verify/cf932g.cpp) |
@@ -125,6 +129,8 @@ int main() {
 | [CF 1037H](https://codeforces.com/problemset/problem/1037/H) | 3200 | [区间字典序后继](https://darrenhp.github.io/cp_string/#dp/57) | [cf1037h.cpp](verify/cf1037h.cpp) |
 | [CF 906E](https://codeforces.com/problemset/problem/906/E) | 3300 | [最少翻转与方案恢复](https://darrenhp.github.io/cp_string/#dp/61) | [cf906e.cpp](verify/cf906e.cpp) |
 | [CF 700E](https://codeforces.com/problemset/problem/700/E) | 3300 | [最长重复包含链](https://darrenhp.github.io/cp_string/#dp/63) | [cf700e.cpp](verify/cf700e.cpp) |
+
+CF 126B、1536B、835D、873F均可输入短串，直接枚举验证每一项贡献。CF 873F 可点击字符切换终点限制。CF 1536B 的小演示用二元字母表，完整程序按原题使用 26 个小写字母。专题分档反映所讲解法的难度。[对拍代码](tests/classics.cpp) 穷举长度至 12 的二元串，另验证两次出现互不相交的最长子串长度。
 
 [多串统计与重复链测试](tests/sam_queries.cpp) 直接按文档枚举出现次数，并用所有子串上的最长路对拍重复包含链。CF 700E 页面可输入短串，点选状态查看能否延长链。CF 666E 的 document_index.hpp 依赖 sam.hpp，使用 Compro Snippet 时先插入 sam.hpp，再插入 document_index.hpp。
 

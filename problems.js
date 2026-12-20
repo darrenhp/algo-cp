@@ -1,4 +1,5 @@
 const problems = {
+  "1536B": ["Prinzessin der Verurteilung", 1200],
   "NC299150": ["字符串拓印", null, "https://ac.nowcoder.com/acm/problem/299150"],
   "NC135365F": ["星纹共鸣：古代遗迹的考察", null, "https://ac.nowcoder.com/acm/contest/135365/F"],
   "1605C": [
