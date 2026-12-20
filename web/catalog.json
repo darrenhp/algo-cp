@@ -65,7 +65,7 @@
     "desc": "静态最值、GCD 与按位运算。",
     "idea": "预处理每个起点长度为二次幂的块。取不超过区间长度的最大块长，从两端各取一块便能覆盖全部位置。",
     "note": "prod(l,r) 左闭右开。op 需结合且幂等，空区间返回 e()。",
-    "tip": "求和会重复计算交叠部分。若运算只有结合律，改看不交稀疏表。",
+    "tip": "求和会重复计算交叠部分。若运算只有结合律，改看猫树。",
     "example": "cp::sparse_table<int, +[](int a, int b) { return a < b ? a : b; },\n                 +[]() {\n                     return 100;\n                 }>\n    s({4, 2, 7});\nassert(s.prod(1, 3) == 2);",
     "problem": "staticrmq",
     "api": {
@@ -77,16 +77,16 @@
   },
   {
     "id": "disjoint_sparse_table",
-    "title": "不交稀疏表",
-    "name": "Disjoint Sparse Table",
+    "title": "猫树",
+    "name": "Disjoint Sparse Table · DST",
     "rating": 2100,
     "cost": "O(1) 查询",
     "category": "range",
     "origin": "hitonanode/cplib-cpp/sparse_table/disjoint_sparse_table.hpp",
-    "desc": "静态区间复合，支持没有逆元的结合运算。",
-    "idea": "在每层块中点两侧预存后缀与前缀。l 和 r−1 的最高不同位唯一确定把两点分开的层，拼接两段即可。",
-    "note": "查询非空 [l,r)，单点直接返回。预处理时间和空间 O(n log n)。 也可使用 cp::DisjointSparseTable<M>，规则见「幺半群与函数复合」。",
-    "tip": "矩阵乘法可以直接使用，注意后缀要把新元素乘在左边。",
+    "desc": "猫树（Disjoint Sparse Table，简称 DST）也叫不交稀疏表。静态区间查询只要求合并运算满足结合律。",
+    "idea": "按二次幂分块，在中点左侧预处理后缀，右侧预处理前缀。查询 [l,r) 时，l 与 r−1 的最高不同位 h 决定块长 2^(h+1)。两端恰好分居中点两侧，按原顺序合并两段即可。",
+    "note": "只查询非空区间，单点直接返回。预处理时间与空间均为 O(n log n)。cp::DisjointSparseTable<M> 只使用 M::S 与 M::op，无需单位元、逆元或交换律。",
+    "tip": "普通 ST 表的两段可能重叠。猫树的两段互不重叠，适合矩阵乘法、函数复合和最大子段和。非交换运算要把左半段的结果放在前面。",
     "example": "cp::disj_sparse_table<int,\n                      +[](int a, int b) {\n                          return a + b;\n                      }>\n    s({3, 5, 2});\nassert(s.prod(0, 3) == 10);",
     "problem": "static_range_sum",
     "api": {
@@ -94,7 +94,15 @@
       "calls": [
         "prod"
       ]
-    }
+    },
+    "aliases": [
+      "不交稀疏表",
+      "不相交稀疏表",
+      "不交 ST 表",
+      "不相交 ST 表",
+      "DST",
+      "Disjoint Sparse Table"
+    ]
   },
   {
     "id": "swag",
@@ -1721,7 +1729,7 @@
     "cost": "O(1) 合并",
     "category": "range",
     "origin": "CP DS",
-    "desc": "用同一个 S、op、e 接口给线段树、不交稀疏表和双栈队列提供合并规则。",
+    "desc": "用同一个 S、op、e 接口给线段树、猫树和双栈队列提供合并规则。",
     "idea": "把一个区间看成一个函数。左段是 f(x)=ax+b，右段是 g(x)=cx+d，先走左段再走右段得到 ca·x+cb+d。单位元为恒等函数。ReverseMonoid 交换参数，ProductMonoid 同时维护两个独立统计量。",
     "note": "AffineMonoid<Mod> 的 S 可直接写 f(x)，系数和输入都应在 [0,Mod)。整数求和要自行选择足够宽的类型。MonoidBIT 要求可交换，不能维护有序函数复合。 GcdMonoid 接受非负整数。MaxSubarrayMonoid::leaf(x) 表示单个元素，best 要求选取非空子段。先用 empty 区分空区间。 MinMaxMonoid 的叶子为 {x,x}，空段最小值大于最大值。XorMonoid 合并的是元素值，与下标异或置换是两种操作。",
     "tip": "要双向维护函数链，可用 ProductMonoid<M,ReverseMonoid<M>>，每个叶子填 {f,f}。用两个不交换的函数检查方向。",
@@ -1965,7 +1973,7 @@
     "desc": "把一次区间聚合拆成左后缀、中间完整块和右前缀，支持非交换运算。",
     "idea": "令当前父块长度为 2^h，每个子块长度为 2^⌊h/2⌋。预处理每个子块的前后缀，以及同一父块内每对完整块端点之间的积。一层总工作量线性。h 逐层减半，层数 O(log log n)。",
     "note": "prod(l,r) 按原顺序合并，空区间返回 M::e()。非空区间看 l 与 r−1 的最高不同位，查表定位首次分到不同子块的层。建表时间和空间 O(n log log n)，假定单次合并为 O(1)。",
-    "tip": "普通 ST 表可以重叠覆盖，要求幂等。这里三段严格不交。只求最小值时普通 ST 更短，函数复合等非幂等场景可比较不交稀疏表与 Sqrt Tree 的内存。",
+    "tip": "普通 ST 表可以重叠覆盖，要求幂等。这里三段严格不交。只求最小值时普通 ST 更短，函数复合等非幂等场景可比较猫树与 Sqrt Tree 的内存。",
     "example": "struct M {\n    using S = int;\n    static S op(S a, S b) { return a + b; }\n    static S e() { return 0; }\n};\ncp::SqrtTree<M> t({2, 3, 4, 5, 6});\nassert(t.prod(1, 5) == 18 && t.prod(2, 2) == 0);",
     "problem": "staticrmq",
     "api": {

@@ -8,7 +8,7 @@
     "body": "int main() {\n    using M = cp::AffineMonoid<>;\n    cp::SegTree<M> t({{2, 1}, {3, 4}});\n    assert(t.prod(0, 2)(5) == 37);\n    t.set(1, {1, 0});\n    assert(t.prod(0, 2)(5) == 11);\n}\n"
   },
   {
-    "title": "函数复合 · 静态查询",
+    "title": "函数复合 · 猫树静态查询",
     "headers": [
       "monoid",
       "disjoint_sparse_table"

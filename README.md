@@ -89,7 +89,7 @@ int main() {
 | 操作 | 写法 | 需要注意 |
 | --- | --- | --- |
 | 单点修改、区间二分 | `cp::SegTree<M>` | `M::op(left,right)` 从左到右 |
-| 静态非空区间查询 | `cp::DisjointSparseTable<M>` | O(n log n) 预处理，O(1) 查询 |
+| [猫树（不交稀疏表，DST）](https://darrenhp.github.io/cp_ds/#disjoint_sparse_table) | `cp::DisjointSparseTable<M>` | O(n log n) 预处理，O(1) 查询 |
 | 静态区间聚合，含空段 | `cp::SqrtTree<M>` | O(n log log n) 预处理，O(1) 查询，注意常数开销 |
 | 历史序列切分与拼接 | `cp::WeightBalancedTree<M>` | 根编号 0 表示空树，历史节点不回收 |
 | 矩形点权在线更新 | `cp::DynamicSegTree2D<M>` | 无需预登记修改坐标，M 必须可交换 |

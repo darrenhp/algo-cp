@@ -281,7 +281,7 @@ const choices = [
   ],
   [
     "静态区间聚合",
-    "幂等运算可以用 ST 表。一般结合运算用不交稀疏表，或用 Sqrt Tree 降低预处理空间的渐进上界。",
+    "幂等运算可以用 ST 表。一般结合运算用猫树，或用 Sqrt Tree 降低预处理空间的渐进上界。",
     "sparse_table",
     "disjoint_sparse_table",
     "sqrt_tree",
@@ -637,12 +637,12 @@ const searchIndex = new Map(
       x.title,
       x.name,
       x.api.entry,
+      ...(x.aliases ?? []),
       ...recipes.filter((v) => recipeFor(v, x)).map((v) => v.title),
       ...(x.solutions || []).map((s) => s.problem),
     ];
     const fields = [
       ...names,
-      ...(x.aliases ?? []),
       x.path,
       x.desc,
       x.idea,
@@ -1145,7 +1145,42 @@ function xorLab() {
   };
   update();
 }
+function catTreeLab() {
+  const a = "ABCDEFGH",
+    left = $("#dst-l"),
+    right = $("#dst-r");
+  function update(event) {
+    if (+left.value >= +right.value) {
+      if (event?.target === left) right.value = +left.value + 1;
+      else left.value = +right.value - 1;
+    }
+    const l = +left.value,
+      r = +right.value;
+    const h = 31 - Math.clz32(l ^ (r - 1));
+    const mid = h < 0 ? r : ((l >> h) + 1) << h;
+    const cells = [...a]
+      .map((letter, i) => {
+        const side = i < l || i >= r ? "" : i < mid ? "chosen" : "dst-right";
+        return `<span class="${side}">${letter}</span>`;
+      })
+      .join("");
+    const detail =
+      h < 0
+        ? "单点区间，直接取值。"
+        : `最高不同位 h = ${h}，分割点 m = ${mid}。<br>左后缀 [${l},${mid}) · ${a.slice(l, mid)}　右前缀 [${mid},${r}) · ${a.slice(mid, r)}`;
+    $("#dst-result").innerHTML =
+      `<strong>[${l},${r}) → ${a.slice(l, r)}</strong><div class="cells">${cells}</div>${detail}`;
+  }
+  left.oninput = right.oninput = update;
+  update();
+}
 function experiment(x) {
+  if (x.id === "disjoint_sparse_table")
+    return `<h2>猫树怎样拆分查询区间</h2><div class="rank-lab">
+    <p>拖动端点，把选中的字母按原顺序拼起来。观察 l 与 r−1 的最高不同位怎样决定分割点。</p>
+    <label>左端 l<input id="dst-l" type="range" min="0" max="7" value="1"></label>
+    <label>右端 r<input id="dst-r" type="range" min="1" max="8" value="7"></label>
+    <div id="dst-result" aria-live="polite"></div></div>`;
   if (x.id === "xor_segtree")
     return `<h2>翻转下标位，观察最大子段和</h2><div class="rank-lab">
     <p>每次切换第 k 位，连续的两组长度 2^k 的元素互换。再次切换同一位即可撤销。</p>
@@ -1234,6 +1269,7 @@ function show(x) {
   <div class="origin">${x.name} · ${origin}</div>
   <div class="row more">${link(section[index - 1], "←")}${link(section[index + 1], "下一篇 ·")}</div></article>
   <section class="panel" id="snippet"></section>`;
+  if ($("#dst-result")) catTreeLab();
   if ($("#xor-result")) xorLab();
   if ($("#matrix-result")) matrixLab();
   if ($("#copy-result")) versionLab(x);

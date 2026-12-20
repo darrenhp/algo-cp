@@ -1,12 +1,13 @@
 #pragma once
 #include <algorithm>
+#include <bit>
 #include <cassert>
 #include <vector>
 
 // CUT begin
 namespace cp {
 
-// 不交稀疏表 · O(1) 查询 · hitonanode/cplib-cpp/sparse_table/disjoint_sparse_table.hpp
+// 猫树（不交稀疏表，Disjoint Sparse Table / DST） · O(1) 查询 · hitonanode/cplib-cpp/sparse_table/disjoint_sparse_table.hpp
 // 查询非空 [l,r)，单点直接返回。预处理时间和空间 O(n log n)。
 // cp::DisjointSparseTable<M> 使用 M::S 和 M::op。
 // cp::disj_sparse_table<int,
@@ -19,33 +20,31 @@ namespace cp {
 // https://discuss.codechef.com/t/tutorial-disjoint-sparse-table/17404
 // https://drken1215.hatenablog.com/entry/2018/09/08/162600
 // Complexity: O(NlogN) for precalculation, O(1) per query
-// - get(l, r): return op(x_l, ..., x_{r - 1})
+// - prod(l, r): return op(x_l, ..., x_{r - 1})
 template <class S, S (*op)(S, S)> struct disj_sparse_table {
-    int N, sz;
+    int N = 0;
+    unsigned sz = 1; // 最外层块长，仅用于分层，不补齐数组。
     std::vector<std::vector<S>> d;
-    static int _msb(int x) noexcept { return x == 0 ? 0 : (__builtin_clz(x) ^ 31); }
     disj_sparse_table() = default;
-    disj_sparse_table(const std::vector<S> &seq) : N(seq.size()) {
-        sz = N <= 1 ? 1 : 1 << (_msb(N - 1) + 1);
-        d.assign(_msb(sz) + 1, std::vector<S>(sz));
-        std::copy(seq.begin(), seq.end(), d[0].begin());
-
-        for (int h = 1, half = 2; half < N; ++h, half <<= 1) {
-            for (int i = half; i < sz; i += half * 2) {
-                d[h][i - 1] = d[0][i - 1];
-                for (int j = i - 2; j >= i - half; --j)
-                    d[h][j] = op(d[0][j], d[h][j + 1]);
-                d[h][i] = d[0][i];
-                for (int j = i + 1; j < i + half; ++j)
-                    d[h][j] = op(d[h][j - 1], d[0][j]);
+    disj_sparse_table(const std::vector<S> &seq) : N(seq.size()), sz(std::bit_ceil(unsigned(N))) {
+        if (!N) return;
+        d.push_back(seq);
+        for (unsigned half = 2; half < sz; half *= 2) {
+            auto &row = d.emplace_back(seq);
+            for (unsigned mid = half; mid < unsigned(N); mid += 2 * half) {
+                // 左半块从右往左积累后缀，右半块从左往右积累前缀。
+                for (unsigned j = mid - 1; j > mid - half; --j)
+                    row[j - 1] = op(seq[j - 1], row[j]);
+                unsigned end = std::min(mid + half, unsigned(N));
+                for (unsigned j = mid + 1; j < end; ++j)
+                    row[j] = op(row[j - 1], seq[j]);
             }
         }
     }
-    // [l, r), 0-indexed
     S prod(int l, int r) const {
-        assert(l >= 0 and r <= N and l < r);
+        assert(0 <= l && l < r && r <= N);
         if (l + 1 == r) return d[0][l];
-        int h = _msb(l ^ (r - 1));
+        int h = std::bit_width(unsigned(l ^ (r - 1))) - 1;
         return op(d[h][l], d[h][r - 1]);
     }
 };

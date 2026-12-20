@@ -174,7 +174,32 @@ void range_inputs() {
     auto empty = cp::make_lazy_segtree<A>(std::views::empty<int>);
     assert(empty.all_prod().len == 0);
 }
+// 没有默认构造函数和单位元，不能用补齐的空值参与合并。
+struct Span {
+    int l, r;
+    Span(int l, int r) : l(l), r(r) {}
+    static Span op(Span a, Span b) {
+        assert(a.r == b.l);
+        return {a.l, b.r};
+    }
+};
+void cat_tree() {
+    using Table = cp::disj_sparse_table<Span, Span::op>;
+    for (int n : {1, 2, 3, 7, 8, 9, 31, 32, 33, 257}) {
+        std::vector<Span> a;
+        for (int i = 0; i < n; ++i)
+            a.emplace_back(i, i + 1);
+        Table t(a);
+        for (int l = 0; l < n; ++l) {
+            for (int r = l + 1; r <= n; ++r) {
+                auto got = t.prod(l, r);
+                assert(got.l == l && got.r == r);
+            }
+        }
+    }
+}
 int main() {
+    cat_tree();
     range_inputs();
     for (int n = 0; n <= 55; n++) {
         composition(n);

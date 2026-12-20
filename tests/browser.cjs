@@ -118,6 +118,34 @@ const { chromium } = require("playwright"),
       (await page.locator(".solution").innerText()).includes("翻转与逆序对"),
     );
     await page.locator(".back").click();
+    for (const query of [
+      "猫树",
+      "不交稀疏表",
+      "不相交 ST 表",
+      "Disjoint Sparse Table",
+      "DST",
+    ]) {
+      await search.fill(query);
+      assert.equal(
+        await page.locator(".entry a").first().getAttribute("href"),
+        "#disjoint_sparse_table",
+      );
+    }
+    await page.locator(".entry a").first().click();
+    await page.waitForSelector("#dst-result");
+    assert(
+      (await page.locator("#dst-result").innerText()).includes("分割点 m = 4"),
+    );
+    await page.locator("#dst-r").fill("4");
+    assert(
+      (await page.locator("#dst-result").innerText()).includes("分割点 m = 2"),
+    );
+    await page.locator("#dst-l").fill("7");
+    assert.equal(
+      await page.locator("#dst-result strong").innerText(),
+      "[7,8) → H",
+    );
+    await page.locator(".back").click();
     await search.fill("cp::PartialUnionFind");
     await page.locator('.entry a[href="#partial_unionfind"]').click();
     await page
