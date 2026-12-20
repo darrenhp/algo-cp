@@ -1,7 +1,7 @@
 #include "tests/seed.hpp"
 #include "snippets/history_beats.hpp"
 #include "snippets/actions.hpp"
-#include "snippets/persistent_dynamic_segtree.hpp"
+#include "snippets/persistent_lazy_segtree.hpp"
 #include "snippets/range_add_gcd.hpp"
 #include "snippets/fractional_cascading.hpp"
 #include <random>

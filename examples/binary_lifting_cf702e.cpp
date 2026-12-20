@@ -1,4 +1,4 @@
-#include "snippets/doubling.hpp"
+#include "snippets/binary_lifting.hpp"
 #include "snippets/monoid.hpp"
 #include <iostream>
 int main() {
@@ -16,7 +16,7 @@ int main() {
         std::cin >> sum;
         low = sum;
     }
-    auto t = cp::make_doubling<M>(to, weight);
+    cp::BinaryLifting<M> t(to, weight);
     for (int v = 0; v < n; v++) {
         auto [sum, low] = t.prod(v, k);
         std::cout << sum << ' ' << low << '\n';

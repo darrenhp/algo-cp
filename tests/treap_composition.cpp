@@ -1,7 +1,7 @@
 #include "tests/seed.hpp"
 #include "snippets/persistent_treap.hpp"
 #include "snippets/lazy_treap.hpp"
-#include "snippets/persistent_sequence.hpp"
+#include "snippets/treap.hpp"
 #include <algorithm>
 #include <climits>
 #include <random>

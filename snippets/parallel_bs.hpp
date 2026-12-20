@@ -16,36 +16,6 @@ namespace cp {
 // cp::range_kth_smallest s(a);
 // s.add_query(0, 3, 1);
 // assert(a[s.solve()[0]] == 2);
-// 0-indexed KthOfflineBIT (binary indexed tree / Fenwick tree) (i : [0, len))
-template <class T> struct KthOfflineBIT {
-    int n;
-    std::vector<T> data;
-    KthOfflineBIT(int len = 0) : n(len), data(len) {}
-    void reset() { std::fill(data.begin(), data.end(), T(0)); }
-    void add(int pos, T v) { // a[pos] += v
-        assert(0 <= pos && pos < n);
-        detail::fenwick_up(pos, n, [&](int i) { data[i] += v; });
-    }
-    T sum(int k) const { // a[0] + ... + a[k - 1]
-        T res = 0;
-        detail::fenwick_down(k, [&](int i) { res += data[i]; });
-        return res;
-    }
-
-    T sum(int l, int r) const { return sum(r) - sum(l); } // a[l] + ... + a[r - 1]
-
-    template <class OStream> friend OStream &operator<<(OStream &os, const KthOfflineBIT &bit) {
-        T prv = 0;
-        os << '[';
-        for (int i = 1; i <= bit.n; i++) {
-            T now = bit.sum(i);
-            os << now - prv << ',';
-            prv = now;
-        }
-        return os << ']';
-    }
-};
-
 // Offline solver to find k-th smallest elements in continuous subsequences
 // - Problem statement: <https://judge.yosupo.jp/problem/range_kth_smallest>
 // - Complexity: O((N + Q) log² N)

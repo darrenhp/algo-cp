@@ -1,4 +1,4 @@
-#include "snippets/persistent_dynamic_segtree.hpp"
+#include "snippets/persistent_lazy_segtree.hpp"
 #include "snippets/monoid.hpp"
 #include <iostream>
 int main() {

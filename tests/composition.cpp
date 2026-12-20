@@ -2,7 +2,7 @@
 #include "snippets/actions.hpp"
 #include "snippets/binary_trie.hpp"
 #include "snippets/disjoint_sparse_table.hpp"
-#include "snippets/fenwick_monoid.hpp"
+#include "snippets/fenwick.hpp"
 #include "snippets/lazy_segtree.hpp"
 #include "snippets/monoid.hpp"
 #include "snippets/range_assign_prod.hpp"

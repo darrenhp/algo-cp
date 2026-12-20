@@ -1,10 +1,23 @@
 # CP DS · 数据结构算法库
 
-[在线网站](https://darrenhp.github.io/cp_ds/) · [训练题单](https://darrenhp.github.io/cp_ds/#road) · [离线网站](docs/index.html) · [95 份 C++23 模板](snippets/) · [下载模板包](https://darrenhp.github.io/cp_ds/cp-ds-snippets.zip) · [分段路线](ROADMAP.md) · [随机对拍](tests/random.cpp)
+[在线网站](https://darrenhp.github.io/cp_ds/) · [训练题单](https://darrenhp.github.io/cp_ds/#road) · [离线网站](docs/index.html) · [91 个 C++23 头文件](snippets/) · [下载模板包](https://darrenhp.github.io/cp_ds/cp-ds-snippets.zip) · [分段路线](ROADMAP.md) · [随机对拍](tests/random.cpp)
 
 下载仓库后用浏览器打开 `docs/index.html`，搜索、筛选、源码和交互示例均可离线使用。整包下载需保留同目录下的 ZIP。收藏、主题、已掌握模板与练习进度保存在当前浏览器。
 
 [模板库](https://darrenhp.github.io/cp_ds/#templates) 支持按文件名和题号搜索，在搜索框按上下键切换源码。勾选多份文件后可预览和下载合并头文件，公共依赖只展开一次。跨分类筛选和刷新会保留已选文件。宽屏算法库右侧可直接预览用法，训练页按分段显示双列题单。
+
+模板库可按 76 个主模板、11 个组合用法和 4 个配套规则筛选。组合用法保留了题目相关的转换与边界处理，例如用差分维护区间加与 GCD。搜索时自动查找所有类型。
+
+### 合并后的头文件
+
+| 原头文件 | 现在包含 | 调用方式 |
+| --- | --- | --- |
+| `doubling.hpp` | `binary_lifting.hpp` | `cp::BinaryLifting<M> t(to, w)` 或 `cp::make_binary_lifting(to, w, op, unit)` |
+| `fenwick_monoid.hpp` | `fenwick.hpp` | 保留 `FenwickMonoid` 和 `MonoidBIT` |
+| `persistent_sequence.hpp` | `treap.hpp` | 保留 `PersistentSequence<A>` |
+| `persistent_dynamic_segtree.hpp` | `persistent_lazy_segtree.hpp` | 保留 `PersistentDynamicSegTree<M>` |
+
+整体二分已统一使用 `Fenwick<T>`，移除了未使用的辅助实现 `KthOfflineBIT`。树状数组的更新位置从 0 开始。前缀参数是长度，`sum(0)` 为空前缀，`sum(1)` 查询首项。
 
 ## 从 2100 到 3000
 
@@ -105,7 +118,7 @@ int main() {
 
 ```cpp
 #include "snippets/actions.hpp"
-#include "snippets/persistent_sequence.hpp"
+#include "snippets/treap.hpp"
 
 int main() {
     using A = cp::FlipInversions;
@@ -163,13 +176,32 @@ int main() {
 | 题面 | 模板 | 关键约定 |
 | --- | --- | --- |
 | 从状态 v 出发，求第 k 步落点 | [BinaryLifting](snippets/binary_lifting.hpp) | 终止状态为 -1，支持 64 位无符号步数 |
-| 同时累加权值或按先后顺序复合 | [Doubling](snippets/doubling.hpp) | 离开状态时计权，终止后不再累计。`make_doubling<M>(to, weight)` 复用线段树的幺半群 |
-| 需要环、入环点和有向距离 | [CP Graph 的 FunctionalGraph](https://darrenhp.github.io/cp_graph/#functional_graph) | 每个点恰有一个后继 |
+| 同时累加权值或按先后顺序复合 | [带权倍增](examples/binary_lifting_cf702e.cpp) | 离开状态时计权，终止后不再累计。`BinaryLifting<M> t(to, weight)` 复用线段树的幺半群 |
+| 判断环内点、查入环点和环长 | [后继倍增](snippets/binary_lifting.hpp) | 首次环查询 O(n)，之后 O(1)，可处理终止链 |
+| 枚举所有环或计算有向距离 | [CP Graph 的 FunctionalGraph](https://darrenhp.github.io/cp_graph/#functional_graph) | 每个点恰有一个后继 |
 | 区间变换与区间聚合 | [通用懒线段树](snippets/lazy_segtree.hpp) | composition(f,g) 先执行 g 再执行 f |
 | 区间变换与单点查询 | [对偶线段树](snippets/dual_segtree.hpp) | 按时间复合标记，无需区间合并 |
 | 从任意历史版本区间加 | [可持久化懒线段树](snippets/persistent_lazy_segtree.hpp) | 初始数组全零，查询不分配新节点 |
 
-在网站搜索 `lazy_segtree` 后可交换覆盖、加法和乘法的顺序，核对区间和与复合标记。搜索 `doubling` 可逐步观察转移块、落点与路径权值。
+在网站搜索 `lazy_segtree` 后可交换覆盖、加法和乘法的顺序，核对区间和与复合标记。打开[倍增实验](https://darrenhp.github.io/cp_ds/#binary_lifting) 可观察转移块、路径权值与入环位置。
+
+```cpp
+#include "snippets/binary_lifting.hpp"
+#include "snippets/monoid.hpp"
+
+int main() {
+    cp::BinaryLifting t({1, 2, 1, -1});
+    assert(!t.in_cycle(0) && t.in_cycle(1));
+    assert(t.cycle_entry(0) == 1 && t.distance_to_cycle(0) == 1);
+    assert(t.cycle_length(0) == 2 && t.cycle_entry(3) == -1);
+
+    cp::BinaryLifting<cp::SumMonoid<long long>> w({1, 2, -1}, {3, 2, 4});
+    assert(w.pow_next(0, 1) == 2 && w.pow_prod(0, 1) == 5);
+    assert(w.prod(0, 100) == 9);
+}
+```
+
+环上的点以自己为入环点，到环距离为 0。终止链的入环点和到环距离均为 −1，环长为 0。查询环信息无需建立倍增表。带权时 `first_true` 检查前缀聚合，`first_vertex` 检查沿途节点。
 
 ## 从单点修改到跨版本复制
 
@@ -214,7 +246,7 @@ int main() {
 
 ## 实战题解
 
-搜索「实战题解」可找到 44 个模板对应的 48 份完整程序。详情页可切换模板用法、源码和题解，查看自测输入输出，或下载已展开依赖的单文件 C++23 程序。也可直接搜索题号或模板名，例如 `CF1100F`、`lazy_segtree`、`LazySegTree`。
+搜索「实战题解」可找到 43 个模板对应的 48 份完整程序。详情页可切换模板用法、源码和题解，查看自测输入输出，或下载已展开依赖的单文件 C++23 程序。也可直接搜索题号或模板名，例如 `CF1100F`、`lazy_segtree`、`LazySegTree`。
 
 | 原题 | 建模与实现 |
 | --- | --- |
@@ -225,10 +257,10 @@ int main() {
 | [Library Checker](https://judge.yosupo.jp/problem/persistent_range_affine_range_sum) | [可持久化仿射与区间复制](examples/persistent_affine.cpp) |
 | [洛谷 P5787](https://www.luogu.com.cn/problem/P5787) | [按时间分治与回滚](examples/time_segment_tree.cpp) |
 | [CF 813F](https://codeforces.com/problemset/problem/813/F) | [从边的开关记录恢复生存期](examples/rollback_parity.cpp) |
-| [CF 702E](https://codeforces.com/problemset/problem/702/E) | [倍增同时累计和与最小值](examples/doubling_cf702e.cpp) |
+| [CF 702E](https://codeforces.com/problemset/problem/702/E) | [倍增同时累计和与最小值](examples/binary_lifting_cf702e.cpp) |
 | [CF 1100F](https://codeforces.com/problemset/problem/1100/F) | [带位置线性基限制区间](examples/range_xor_basis.cpp) |
 | [AtCoder practice2 L](https://atcoder.jp/contests/practice2/tasks/practice2_l) | [懒标记翻转与逆序对](examples/lazy_segtree.cpp) |
-| [ABC241 E](https://atcoder.jp/contests/abc241/tasks/abc241_e) | [余数状态与非取模累计值](examples/doubling.cpp) |
+| [ABC241 E](https://atcoder.jp/contests/abc241/tasks/abc241_e) | [余数状态与非取模累计值](examples/binary_lifting_abc241e.cpp) |
 | [ABC281 E](https://atcoder.jp/contests/abc281/tasks/abc281_e) | [滑窗前 k 小之和](examples/top_k.cpp) |
 | [AtCoder DP Q](https://atcoder.jp/contests/dp/tasks/dp_q) | [前缀最大值优化 DP](examples/fenwick_monoid.cpp) |
 | [CSES 1750](https://cses.fi/problemset/task/1750/) | [跳转与编号转换](examples/binary_lifting.cpp) |

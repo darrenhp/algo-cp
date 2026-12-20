@@ -1236,6 +1236,26 @@ footer div {
   margin: 0 0 10px;
   flex-wrap: wrap;
 }
+.kinds {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+.kinds button {
+  flex: 1;
+  padding: 6px 1px;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.kinds button[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--tint);
+}
+.kinds button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
 .filelist {
   overflow: auto;
   max-height: 38dvh;
@@ -1340,7 +1360,7 @@ footer div {
     max-height: none;
   }
   #browse[data-tab="templates"] .filelist {
-    max-height: calc(100dvh / var(--scale) - 277px);
+    max-height: calc(100dvh / var(--scale) - 322px);
     min-height: 325px;
   }
 }
@@ -1353,7 +1373,7 @@ footer div {
     height: 46px;
   }
   #browse[data-tab="templates"] .filelist {
-    max-height: calc(100dvh / var(--scale) - 224px);
+    max-height: calc(100dvh / var(--scale) - 269px);
   }
 }
 @media (min-width: 1920px) {
@@ -1374,10 +1394,9 @@ footer div {
     grid-template-columns: 220px minmax(0, 1.8fr) minmax(0, 1fr);
   }
   .entry {
-    grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr) minmax(
-        0,
-        0.72fr
-      ) auto auto;
+    grid-template-columns:
+      minmax(0, 1.18fr) minmax(0, 1fr) minmax(0, 0.72fr)
+      auto auto;
     gap: 12px;
     padding: 7px 16px;
     min-height: 54px;

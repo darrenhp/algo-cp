@@ -2,17 +2,17 @@
   {
     "id": "fenwick",
     "title": "树状数组与前缀二分",
-    "name": "Fenwick Tree · BIT",
+    "name": "Fenwick Tree · BIT · FenwickMonoid",
     "rating": 1600,
     "cost": "O(log n)",
     "category": "range",
     "origin": "CP DS",
     "desc": "单点加，区间求和，按累计频数找第 k 小。",
     "idea": "内部位置 i 覆盖以 i 结尾的 lowbit(i) 项。查询时清掉最低位，修改时跳向包含该点的父块。二分从高位到低位尝试跳过一整块，每次只读一个块和。",
-    "note": "下标和 k 从 0 开始，sum(l,r) 查 [l,r)。kth 要求频数非负，越界返回 n。 传入数组可在线性时间建树，reset() 用 O(n) 时间恢复为单位元。",
+    "note": "下标和 k 从 0 开始。add(0,x) 更新首项，sum(0) 为空前缀，sum(0,1) 查询首项。kth 要求频数非负，越界返回 n。 传入数组可在线性时间建树，reset() 用 O(n) 时间恢复为单位元。 需要前缀最值等可交换运算时，使用 FenwickMonoid 或 MonoidBIT<M>。apply 合并单点贡献，prefix(r) 查询 [0,r)。",
     "tip": "频数为 [0,2,0,1] 时，排名 0、1 都落在位置 1。只要有负频数，跳块判断就可能失效。",
-    "example": "cp::Fenwick<long long> f(4);\nf.add(1, 2);\nf.add(3, 1);\nassert(f.sum(1, 3) == 2 && f.kth(2) == 3 && f.kth(3) == 4);",
-    "problem": "point_add_range_sum,cf/1354/D",
+    "example": "cp::Fenwick<long long> f(4);\nf.add(0, 2);\nf.add(3, 1);\nassert(f.sum(0) == 0 && f.sum(0, 1) == 2);\nassert(f.kth(0) == 0 && f.kth(2) == 3 && f.kth(3) == 4);",
+    "problem": "point_add_range_sum,cf/1354/D,luogu/P1020,at/dp/dp_q",
     "api": {
       "entry": "cp::Fenwick",
       "calls": [
@@ -21,9 +21,15 @@
         "kth",
         "size",
         "reset",
-        "max_right"
+        "max_right",
+        "apply",
+        "prefix"
       ]
-    }
+    },
+    "aliases": [
+      "fenwick_monoid",
+      "通用前缀树状数组"
+    ]
   },
   {
     "id": "range_bit",
@@ -45,7 +51,8 @@
         "add",
         "sum"
       ]
-    }
+    },
+    "kind": "组合"
   },
   {
     "id": "sparse_table",
@@ -155,7 +162,8 @@
         "apply",
         "sum"
       ]
-    }
+    },
+    "kind": "组合"
   },
   {
     "id": "beats",
@@ -332,14 +340,14 @@
   {
     "id": "treap",
     "title": "隐式 FHQ Treap",
-    "name": "ImplicitTreap · SequenceTreap · Split and Merge",
+    "name": "ImplicitTreap · SequenceTreap · Split and Merge · PersistentSequence",
     "rating": 2300,
     "cost": "期望 O(log n)",
     "category": "order",
     "origin": "CP DS",
     "desc": "动态序列的插入、删除、剪切移动和翻转。ImplicitTreap 可复用线段树的幺半群与逐元素作用。",
     "idea": "以中序次序表示序列，左子树大小给出根的相对排名。按 r 和 l 切两次就能隔离一段，修改子树根后按原顺序拼回。",
-    "note": "下标从 0 开始。move_range(l,r,k) 先剪下 [l,r)，再插到剩余序列的 k 处。线性建树，普通版复制 O(n)，删除即回收节点。",
+    "note": "下标从 0 开始。move_range(l,r,k) 先剪下 [l,r)，再插到剩余序列的 k 处。线性建树，普通版复制 O(n)，删除即回收节点。 PersistentSequence<A> 共享根，复制 O(1)，每次编辑期望新增 O(log n) 个节点。",
     "tip": "用 ImplicitTreap<M> 替换求和规则，prod 和 prod_reverse 分别按正向与反向聚合。逐元素作用要与翻转相容。若需 O(1) 复制版本，用 PersistentSequence<M>。",
     "example": "cp::SequenceTreap t({1, 2, 3, 4});\nt.move_range(1, 3, 2); // 剩下 1,4，在末尾插入 2,3\nt.reverse(0, 2);\nassert(t.get(0) == 4 && t.sum(1, 4) == 6);\ncp::ImplicitTreap<cp::MaxMonoid<int>> mx({2, 8, 5});\nassert(mx.prod(0, 2) == 8);",
     "problem": "range_reverse_range_sum,dynamic_sequence_range_affine_range_sum",
@@ -356,9 +364,14 @@
         "prod",
         "prod_reverse",
         "all_prod",
-        "size"
+        "size",
+        "apply"
       ]
-    }
+    },
+    "aliases": [
+      "persistent_sequence",
+      "可持久化懒标记序列"
+    ]
   },
   {
     "id": "chairman",
@@ -545,7 +558,8 @@
         "add_query",
         "solve"
       ]
-    }
+    },
+    "kind": "组合"
   },
   {
     "id": "inversions",
@@ -784,7 +798,8 @@
         "best",
         "set"
       ]
-    }
+    },
+    "kind": "组合"
   },
   {
     "id": "history_max",
@@ -1024,49 +1039,35 @@
   },
   {
     "id": "binary_lifting",
-    "title": "后继倍增",
-    "name": "Binary Lifting · FunctionalGraph",
+    "title": "后继倍增与环信息",
+    "name": "Binary Lifting · Doubling · FunctionalGraph",
     "rating": 1800,
-    "cost": "O(log K) 查询",
+    "cost": "跳转 O(log K) · 环查询 O(1)",
     "category": "jump",
     "origin": "CP DS",
-    "desc": "给定每个位置的唯一后继，求第 k 步落点或首次满足条件的步数。",
-    "idea": "第 d 层将状态推进 2 的 d 次方步。下一层先查中间点，再从中间点查相同长度。二分时从大到小尝试仍未达标的块，最后再走一步。",
-    "note": "jump(v,0) 返回 v，-1 表示终止。first_true 包含起点，谓词沿可达轨迹必须先假后真。首次扩层总开销 O(n log K)。",
-    "tip": "把每段区间的右端映到能接上的最远右端，就能倍增求覆盖目标所需的最少段数。一般函数图有环，编号大小通常不单调，不能直接据此二分。",
-    "example": "cp::BinaryLifting t({1, 2, 3, -1});\nassert(t.jump(0, 2) == 2 && t.jump(0, 4) == -1);\nassert(t.first_true(0, 10, [](int v) { return v >= 2; }) == 2);",
-    "problem": "cses/1750,at/abc167/abc167_d",
+    "desc": "查询第 k 步落点、路径聚合、是否在环内、入环点、到环距离与环长。允许后继为 −1。",
+    "idea": "把 k 拆成二次幂，依次拼接跳转块。pow_next(v,d) 和 pow_prod(v,d) 对应 2 的 d 次方步。首次查询环信息时剥去入度为零的点，剩余点各自以自身为入环点，再逆序回填树枝。时间和空间均为 O(n)，之后每次 O(1)。",
+    "note": "in_cycle 仅对环上点为真。cycle_entry 和 distance_to_cycle 对终止链返回 −1，cycle_length 返回 0。BinaryLifting<M> 按离开顺序合并权值，进入 −1 的一步也计权。跳转表与聚合表独立按需扩层，各需 O(n log K) 总时间和空间。",
+    "tip": "first_vertex 对沿途有效点判定，包含起点。first_true 无权时检查落点，带权时检查前缀聚合，均要求先假后真。max_right 要求空前缀通过且先真后假。负权可能破坏单调性，此时可维护最大前缀和。",
+    "example": "cp::BinaryLifting t({1, 2, 1, -1});\nassert(!t.in_cycle(0) && t.in_cycle(1));\nassert(t.cycle_entry(0) == 1 && t.distance_to_cycle(0) == 1);\nassert(t.cycle_length(0) == 2 && t.jump(0, 3) == 1);\nassert(t.cycle_entry(3) == -1 && t.cycle_length(3) == 0);",
+    "problem": "cses/1750,at/abc167/abc167_d,cf/702/E,at/abc241/abc241_e",
     "api": {
       "entry": "cp::BinaryLifting",
       "calls": [
         "jump",
-        "first_true"
-      ]
-    }
-  },
-  {
-    "id": "doubling",
-    "title": "带聚合的倍增",
-    "name": "Doubling · Binary Lifting with Monoid",
-    "rating": 2200,
-    "cost": "O(log K) 查询",
-    "category": "jump",
-    "origin": "CP DS",
-    "desc": "同时得到终点和路径上的累计信息，支持按预算搜索。",
-    "idea": "每块保存终点和从起点依次离开时的贡献。拼接两块时第二块从第一块的终点开始，按行走顺序合并，因此也适用于矩阵和函数复合。",
-    "note": "进入 -1 的最后一步计权，随后停止。max_right 要求单位元通过且谓词先真后假。可传入自定义运算，或用 make_doubling<M>(to, weight) 复用幺半群。权值类型须容纳整个预处理表。",
-    "tip": "权值为 3、2、4 且预算为 5 时可以走两步。若存在负权，超预算后可能重新合法，这时仅比较块总和不够，还需最大前缀和。",
-    "example": "std::vector<int> to{1, 2, -1};\nstd::vector<long long> w{3, 2, 4};\nauto d = cp::make_doubling(to, w, [](auto a, auto b) { return a + b; }, 0LL);\nauto [v, s] = d.jump_prod(0, 2);\nassert(v == 2 && s == 5);\nassert(d.max_right(0, 10, [](auto x) { return x <= 5; }) == 2);\nassert(d.first_true(0, 10, [](auto x) { return x >= 8; }) == 3);",
-    "problem": "cf/702/E,at/abc241/abc241_e",
-    "api": {
-      "entry": "cp::make_doubling",
-      "calls": [
-        "jump_prod",
-        "prod",
-        "jump",
-        "max_right",
+        "pow_next",
+        "in_cycle",
+        "cycle_entry",
+        "distance_to_cycle",
+        "cycle_length",
+        "first_vertex",
         "first_true",
-        "reserve"
+        "reserve",
+        "prod",
+        "pow_prod",
+        "jump_prod",
+        "max_right",
+        "make_binary_lifting"
       ]
     }
   },
@@ -1118,17 +1119,17 @@
   {
     "id": "persistent_lazy_segtree",
     "title": "可持久化懒线段树",
-    "name": "PersistentLazySegTree · Persistent Lazy Segment Tree",
+    "name": "PersistentLazySegTree · Persistent Lazy Segment Tree · PersistentDynamicSegTree",
     "rating": 2600,
     "cost": "O(log n)",
     "category": "version",
     "origin": "CP DS",
     "desc": "从任意版本派生区间修改、单点替换和同坐标区间复制。支持普通数组与稀疏长整数坐标。",
     "idea": "给每条路径带一个祖先标记 after，向下走时合成 composition(after,tag)。复制时同步走两条路径，区间内使用来源，区间外保留目标。完整子树只在需要补上祖先标记时才复制根。",
-    "note": "传入规则 A 后用 PersistentLazySegTree<A>。数组构造接收 A::S 列表，坐标构造 (lo,hi) 要求 A::initial(l,r)。默认 PersistentLazySegTree<> 保留全零数组的 add、sum 和 copy_range。",
+    "note": "传入规则 A 后用 PersistentLazySegTree<A>。数组构造接收 A::S 列表，坐标构造 (lo,hi) 要求 A::initial(l,r)。默认 PersistentLazySegTree<> 保留全零数组的 add、sum 和 copy_range。 只需单点修改时用 PersistentDynamicSegTree<M>，空子树取 M::e()，可从版本 0 复制区间以清空它。",
     "tip": "查询不建点。fork(v) 共用旧根。若 F 支持与 id() 比较，恒等标记可跳过复制。单次操作访问 O(log n) 个节点，稀疏模式将 n 换成坐标跨度，实际时间还需计入规则的合并与映射成本。",
     "example": "cp::PersistentLazySegTree<> t(5);\nint a = t.add(0, 0, 5, 5), b = t.add(a, 1, 4, -2);\nint c = t.copy_range(a, b, 0, 3);\nassert(t.sum(a, 0, 5) == 25 && t.sum(b, 0, 5) == 19);\nassert(t.sum(c, 0, 5) == 21);",
-    "problem": "cses/1737,luogu/P3919",
+    "problem": "cses/1737,luogu/P3919,point_set_range_composite_large_array",
     "api": {
       "entry": "cp::PersistentLazySegTree",
       "calls": [
@@ -1143,7 +1144,11 @@
         "add",
         "sum"
       ]
-    }
+    },
+    "aliases": [
+      "persistent_dynamic_segtree",
+      "动态开点可持久化线段树"
+    ]
   },
   {
     "id": "xor_basis",
@@ -1242,31 +1247,6 @@
     }
   },
   {
-    "id": "fenwick_monoid",
-    "title": "通用前缀树状数组",
-    "name": "Fenwick Monoid · Prefix Max",
-    "rating": 1800,
-    "cost": "O(log n)",
-    "category": "range",
-    "origin": "CP DS",
-    "desc": "对单个元素合并贡献，支持前缀聚合和前缀二分。",
-    "idea": "每个块存其中所有贡献的聚合。修改把贡献合并到包含该位置的块。只需前缀时不必求逆，因此可以维护最大值或按位或。",
-    "note": "op 须结合且可交换，e 为单位元。apply 是合并，prefix(r) 查 [0,r)。max_right 要求谓词先真后假。 也可使用 cp::MonoidBIT<M>（仅可交换），规则见「幺半群与函数复合」。 传入数组可在线性时间建树，reset() 用 O(n) 时间恢复为单位元。",
-    "tip": "求严格上升子序列时，当前值排名为 i 就查 prefix(i) 加一。相等的值不会互相转移。",
-    "example": "cp::FenwickMonoid<int, [](int a, int b) { return (a > b ? a : b); },\n                  []() {\n                      return 0;\n                  }>\n    t(5);\nt.apply(1, 4);\nt.apply(1, 2);\nassert(t.prefix(3) == 4 && t.max_right([](int x) { return x < 4; }) == 1);",
-    "problem": "luogu/P1020,at/dp/dp_q",
-    "api": {
-      "entry": "cp::FenwickMonoid",
-      "calls": [
-        "apply",
-        "prefix",
-        "max_right",
-        "size",
-        "reset"
-      ]
-    }
-  },
-  {
     "id": "ordered_treap",
     "title": "有序多重集 Treap",
     "name": "Ordered Treap · Order Statistics",
@@ -1322,7 +1302,8 @@
         "sum",
         "size"
       ]
-    }
+    },
+    "kind": "组合"
   },
   {
     "id": "interval_set",
@@ -1460,7 +1441,8 @@
     "api": {
       "entry": "cp::range_mex",
       "calls": []
-    }
+    },
+    "kind": "组合"
   },
   {
     "id": "range_distinct",
@@ -1479,7 +1461,8 @@
     "api": {
       "entry": "cp::range_distinct",
       "calls": []
-    }
+    },
+    "kind": "组合"
   },
   {
     "id": "range_mod",
@@ -1502,7 +1485,8 @@
         "sum",
         "set"
       ]
-    }
+    },
+    "kind": "组合"
   },
   {
     "id": "binary_runs",
@@ -1549,7 +1533,8 @@
         "gcd",
         "get"
       ]
-    }
+    },
+    "kind": "组合"
   },
   {
     "id": "persistent_affine",
@@ -1572,7 +1557,8 @@
         "copy",
         "sum"
       ]
-    }
+    },
+    "kind": "组合"
   },
   {
     "id": "persistent_treap",
@@ -1747,7 +1733,8 @@
         "op",
         "e"
       ]
-    }
+    },
+    "kind": "规则"
   },
   {
     "id": "actions",
@@ -1772,7 +1759,8 @@
         "composition",
         "id"
       ]
-    }
+    },
+    "kind": "规则"
   },
   {
     "id": "range_parallel_unionfind",
@@ -1915,7 +1903,8 @@
         "add_query",
         "solve"
       ]
-    }
+    },
+    "kind": "组合"
   },
   {
     "id": "sortable_segtree",
@@ -1962,7 +1951,8 @@
         "e",
         "op"
       ]
-    }
+    },
+    "kind": "规则"
   },
   {
     "id": "sqrt_tree",
@@ -2136,37 +2126,6 @@
     }
   },
   {
-    "id": "persistent_sequence",
-    "title": "可持久化懒标记序列",
-    "name": "Persistent Sequence · Copy-on-Write Implicit Treap",
-    "rating": 2900,
-    "cost": "期望 O(log n)",
-    "category": "version",
-    "origin": "CP DS",
-    "desc": "复制对象即可保留历史版本。每个版本可独立插入、删除、反转、区间变换和查询。",
-    "idea": "隐式 Treap 按左子树大小定位下标。复制序列只共享根，写入前检查节点是否由多个版本共享，共享时复制。每个节点同时保存正向和反向的积。区间翻转时交换子树和两份积，查询只携带尚未下传的变换。",
-    "note": "输入数组中的每一项须为一个叶子的状态。复制对象 O(1)，单调栈构建 O(n)。每次编辑期望新增 O(log n) 个节点，未共享路径可原地修改。引用计数归零后释放。erase(i) 返回原叶子，set(i,x) 接受叶子状态。",
-    "tip": "作用必须能逐元素执行，且与翻转相容。AffineSumAction、ModAffineSumAction 和 FlipInversions 都适合。IndexedAffineAction 绑定旧下标，移动元素后会失效。若只需要在版本间拼接片段，可使用 WeightBalancedTree。",
-    "example": "struct A {\n    using S = int;\n    using F = int;\n    static S e() { return 0; }\n    static S op(S a, S b) { return a + b; }\n    static F id() { return 1; }\n    static F composition(F f, F g) { return f * g; }\n    static S mapping(F f, S x) { return f * x; }\n};\ncp::PersistentSequence<A> a({1, 2, 3});\nauto b = a;\nb.apply(0, 2, 3);\nb.reverse(0, 3);\nassert(a.get(1) == 2 && b.get(1) == 6);",
-    "problem": "dynamic_sequence_range_affine_range_sum,range_reverse_range_sum",
-    "api": {
-      "entry": "cp::PersistentSequence",
-      "calls": [
-        "insert",
-        "erase",
-        "set",
-        "apply",
-        "reverse",
-        "get",
-        "prod",
-        "all_prod",
-        "size",
-        "move_range",
-        "prod_reverse"
-      ]
-    }
-  },
-  {
     "id": "history_beats",
     "title": "历史最大值与区间取 min",
     "name": "HistoryBeats · HistoryBeatsAction",
@@ -2188,33 +2147,6 @@
         "sum",
         "max",
         "history"
-      ]
-    }
-  },
-  {
-    "id": "persistent_dynamic_segtree",
-    "title": "动态开点可持久化线段树",
-    "name": "PersistentDynamicSegTree · Sparse persistent segment tree",
-    "rating": 2500,
-    "cost": "O(log U)",
-    "category": "version",
-    "origin": "CP DS",
-    "desc": "稀疏长整数坐标上，从任意旧版本改点或复制同坐标区间。",
-    "idea": "0 号节点表示整段单位元。单点写入只复制路径。跨版本覆盖时，整段命中就返回源节点，完全不交就保留目标节点，仅在边界处新建祖先。",
-    "note": "构造域为 [lo,hi)，初始版本号是 0。copy_range(dst,src,l,r) 生成新版本，传入源版本 0 可以清空一段。查询不分配节点，节点编号用 int。 底层复用可持久化懒线段树，空标记无需独立存储。",
-    "tip": "区间聚合按从左到右的顺序执行。函数复合可用来检查左右子树顺序，单纯测和无法发现交换错误。",
-    "example": "struct M {\n    using S = int;\n    static int e() { return 0; }\n    static int op(int a, int b) { return a + b; }\n};\ncp::PersistentDynamicSegTree<M> t(-1000000000000LL, 1000000000000LL);\nint a = t.set(0, -5, 3), b = t.set(0, 8, 7);\nint c = t.copy_range(a, b, 0, 10);\nassert(t.prod(c, -5, 9) == 10 && t.get(a, 8) == 0);",
-    "problem": "point_set_range_composite_large_array",
-    "api": {
-      "entry": "cp::PersistentDynamicSegTree",
-      "calls": [
-        "set",
-        "get",
-        "prod",
-        "copy_range",
-        "versions",
-        "node_count",
-        "fork"
       ]
     }
   },
@@ -2262,6 +2194,7 @@
         "eval",
         "rectangle_corners"
       ]
-    }
+    },
+    "kind": "规则"
   }
 ]

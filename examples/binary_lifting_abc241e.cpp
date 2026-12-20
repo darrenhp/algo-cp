@@ -1,4 +1,4 @@
-#include "snippets/doubling.hpp"
+#include "snippets/binary_lifting.hpp"
 #include <functional>
 #include <iostream>
 int main() {
@@ -13,6 +13,6 @@ int main() {
         std::cin >> w[i];
         to[i] = (i + w[i]) % n;
     }
-    auto t = cp::make_doubling(to, w, std::plus<long long>{}, 0LL);
+    auto t = cp::make_binary_lifting(to, w, std::plus<long long>{}, 0LL);
     std::cout << t.prod(0, k) << '\n';
 }

@@ -35,7 +35,7 @@
     "title": "同时维护前缀和与最大值",
     "headers": [
       "monoid",
-      "fenwick_monoid"
+      "fenwick"
     ],
     "body": "int main() {\n    using M = cp::ProductMonoid<cp::SumMonoid<long long>, cp::MaxMonoid<int>>;\n    cp::MonoidBIT<M> t(3);\n    t.apply(0, {2, 2});\n    t.apply(1, {5, 5});\n    auto [sum, mx] = t.prefix(2);\n    assert(sum == 7 && mx == 5);\n}\n"
   },
@@ -148,7 +148,7 @@
     "title": "历史序列 · 翻转与逆序对",
     "headers": [
       "actions",
-      "persistent_sequence"
+      "treap"
     ],
     "body": "int main() {\n    using A = cp::FlipInversions;\n    cp::PersistentSequence<A> a({A::leaf(1), A::leaf(1), A::leaf(0)});\n    auto b = a;\n    b.reverse(0, 3);\n    auto c = b;\n    c.apply(0, 3, true);\n    assert(a.all_prod().inv == 2 && b.all_prod().inv == 0 && c.all_prod().inv == 2);\n}\n"
   },
@@ -197,7 +197,7 @@
   {
     "title": "稀疏坐标跨版本复制",
     "headers": [
-      "persistent_dynamic_segtree",
+      "persistent_lazy_segtree",
       "monoid"
     ],
     "body": "int main() {\n    cp::PersistentDynamicSegTree<cp::SumMonoid<int>> t(-100, 100);\n    int a = t.set(0, -5, 3), b = t.set(0, 8, 7);\n    int c = t.copy_range(a, b, 0, 10);\n    assert(t.prod(c, -5, 9) == 10 && t.get(a, 8) == 0);\n}\n"
@@ -248,10 +248,10 @@
   {
     "title": "带权倍增 · 沿路径按顺序复合仿射变换",
     "headers": [
-      "doubling",
+      "binary_lifting",
       "monoid"
     ],
-    "body": "int main() {\n    using M = cp::AffineMonoid<>;\n    auto t = cp::make_doubling<M>({1, 2, -1}, {{2, 1}, {3, 4}, {1, 5}});\n    auto [v, f] = t.jump_prod(0, 2);\n    assert(v == 2 && f(5) == 37);\n    auto [end, g] = t.jump_prod(0, 100);\n    assert(end == -1 && g(5) == 42);\n}\n"
+    "body": "int main() {\n    using M = cp::AffineMonoid<>;\n    cp::BinaryLifting<M> t({1, 2, -1}, {{2, 1}, {3, 4}, {1, 5}});\n    auto [v, f] = t.jump_prod(0, 2);\n    assert(v == 2 && f(5) == 37);\n    auto [end, g] = t.jump_prod(0, 100);\n    assert(end == -1 && g(5) == 42);\n}\n"
   },
   {
     "title": "C++23 · 过滤记录后直接构建懒线段树",

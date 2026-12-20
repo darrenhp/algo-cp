@@ -1,4 +1,5 @@
 #pragma once
+#include "monoid.hpp"
 #include <cassert>
 #include <deque>
 #include <numeric>
@@ -165,4 +166,7 @@ template <class T> class PersistentLazySegTree {
     int copy_range(int dst, int src, int l, int r) { return t.copy_range(dst, src, l, r); }
     int node_count() const { return t.node_count(); }
 };
+
+// 无区间标记的稀疏版本。空子树表示单位元，空标记不占独立存储。
+template <class M> using PersistentDynamicSegTree = PersistentLazySegTree<detail::PlainAction<M>>;
 } // namespace cp

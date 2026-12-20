@@ -73,8 +73,22 @@ function write(k, v) {
     notify("当前浏览器无法保存偏好");
   }
 }
-const saved = new Set(read("saved", [])),
-  done = new Set(read("done", []));
+// Keep existing bookmarks, selection and progress after consolidating headers.
+const moved = new Map([
+  ["doubling", "binary_lifting"],
+  ["fenwick_monoid", "fenwick"],
+  ["persistent_sequence", "treap"],
+  ["persistent_dynamic_segtree", "persistent_lazy_segtree"],
+  ["solution/doubling", "solution/binary_lifting_abc241e"],
+  ["solution/doubling_cf702e", "solution/binary_lifting_cf702e"],
+]);
+const resolveId = (id) => moved.get(id) ?? id;
+function readIds(key) {
+  const ids = read(key, []);
+  return Array.isArray(ids) ? ids.map(resolveId) : [];
+}
+const saved = new Set(readIds("saved")),
+  done = new Set(readIds("done"));
 let group = "all",
   level = 0,
   tab = "library",
@@ -210,11 +224,11 @@ const choices = [
     "从旧版本继续修改",
     "数组单点修改复制一条路径。跨版本复制区间要处理两边的标记。若还需动态增删键，按排名查询，使用可持久化 Treap。",
     "persistent_segtree",
-    "persistent_dynamic_segtree",
+    "persistent_lazy_segtree",
     "persistent_affine",
     "persistent_treap",
     "weight_balanced_tree",
-    "persistent_sequence",
+    "treap",
   ],
   [
     "更新很难直接合并",
@@ -226,9 +240,8 @@ const choices = [
   ],
   [
     "重复执行同一转移",
-    "只问落点用后继倍增。路径还要合并信息时，使用带聚合的倍增。",
+    "同一张后继表可查落点、入环点和环长。需要累计路径贡献时传入幺半群。",
     "binary_lifting",
-    "doubling",
   ],
   [
     "一段中选若干数异或",
@@ -301,7 +314,7 @@ const choices = [
     "整组按下标位交换，用异或掩码。任意子段反转用隐式 Treap。需要保留历史分支时，复制可持久化序列。",
     "xor_segtree",
     "lazy_treap",
-    "persistent_sequence",
+    "treap",
   ],
   [
     "区间统计难合并",
@@ -453,18 +466,31 @@ $("#rating").innerHTML = bands
   .map((name, i) => `<option value="${i}">${esc(name)}</option>`)
   .join("");
 const wideScreen = matchMedia("(min-width: 1920px)");
-const persistedFiles = read("picked", []);
+
 const picked = new Set(
-  (Array.isArray(persistedFiles) ? persistedFiles : []).filter((id) =>
-    catalog.some((x) => x.id === id),
-  ),
+  readIds("picked").filter((id) => catalog.some((x) => x.id === id)),
 );
+let fileKind = "全部";
 let shown = [],
   previewId = "",
   benchMode = "source",
   exportText = "";
-function fileList(xs) {
+const kindOf = (x) => x.kind ?? "主模板";
+function fileList(all) {
+  const kinds = ["全部", "主模板", "组合", "规则"];
+  const filter = (kind) =>
+    kind === "全部" ? all : all.filter((x) => kindOf(x) === kind);
+  if (!filter(fileKind).length) fileKind = "全部";
+  const xs = filter(fileKind);
+  shown = xs;
+  const buttons = kinds
+    .map((kind) => {
+      const n = filter(kind).length;
+      return `<button data-kind="${kind}" aria-pressed="${fileKind === kind}" ${n ? "" : "disabled"}>${kind} ${n}</button>`;
+    })
+    .join("");
   return `<section class="files"><div class="row"><h2>模板库 <small>${xs.length}</small></h2><span>勾选文件合并导出</span></div>
+  <div class="kinds" role="group" aria-label="文件类型">${buttons}</div>
   <div class="filelist panel">${xs
     .map(
       (x) => `<div class="file-row">
@@ -616,6 +642,7 @@ const searchIndex = new Map(
     ];
     const fields = [
       ...names,
+      ...(x.aliases ?? []),
       x.path,
       x.desc,
       x.idea,
@@ -685,7 +712,7 @@ function render() {
       ? training(xs)
       : listing(xs)
     : `<section class="empty">${tab === "saved" && !saved.size ? "还没有收藏。点击模板右上角的书签即可保存。" : "没有匹配的模板，请调整筛选条件。"}<button data-reset>查看全部模板</button></section>`;
-  if (listTop && previewId && xs.some((x) => x.id === previewId))
+  if (listTop && previewId && shown.some((x) => x.id === previewId))
     $("#cards .filelist").scrollTop = listTop;
   preview();
 }
@@ -925,8 +952,16 @@ function jumpLab() {
       weight = weight.map((x, i) => x + weight[next[i]]);
       next = next.map((i) => next[i]);
     }
+    const start = +$("#jump-start").value;
+    const path = [];
+    let u = start;
+    while (!path.includes(u)) {
+      path.push(u);
+      u = to[u];
+    }
+    const depth = path.indexOf(u);
     $("#jump-result").innerHTML =
-      `<b>从 ${$("#jump-start").value} 出发走 ${k} 步</b><ol>${steps.join("")}</ol>终点 ${v}，累计权值 ${sum}`;
+      `<b>从 ${$("#jump-start").value} 出发走 ${k} 步</b><ol>${steps.join("")}</ol>终点 ${v}，累计权值 ${sum}<p>${depth ? "起点在环外" : "起点在环内"} · 入环点 ${u} · 到环距离 ${depth} · 环长 ${path.length - depth}</p>`;
   }
   $("#jump-start").oninput = $("#jump-steps").oninput = update;
   update();
@@ -1146,7 +1181,7 @@ function experiment(x) {
  <label>起点<input type="range" min="0" max="4" value="0" id="jump-start"></label>
  <label>步数<input type="range" min="0" max="63" value="13" id="jump-steps"></label>
  <div id="jump-result" aria-live="polite"></div></div>
- <p>要分解环、确定入环点或计算有向距离，可用 <a href="https://darrenhp.github.io/cp_graph/#functional_graph">CP Graph · FunctionalGraph ↗</a>。</p>`;
+ <p>要枚举各环或计算两点间的有向距离，可用 <a href="https://darrenhp.github.io/cp_graph/#functional_graph">CP Graph · FunctionalGraph ↗</a>。</p>`;
   if (["wavelet_matrix", "dynamic_wavelet_matrix"].includes(x.id)) {
     const dynamic = x.id === "dynamic_wavelet_matrix",
       n = dynamic ? 9 : 8;
@@ -1215,11 +1250,20 @@ function show(x) {
     toc.scrollTop = Math.max(0, active.offsetTop - toc.clientHeight / 2);
   $(".toc div").scrollLeft = Math.max(0, active.offsetLeft - 80);
 }
+// Numeric bookmarks refer to the original, one-based catalogue order.
+const legacyMap = catalog.map((x) => x.id);
+for (const [i, id] of [
+  [46, "binary_lifting"],
+  [54, "fenwick"],
+  [91, "treap"],
+  [93, "persistent_lazy_segtree"],
+])
+  legacyMap.splice(i - 1, 0, id);
 function route() {
-  const key = location.hash.slice(1) || "library";
+  const key = resolveId(location.hash.slice(1) || "library");
   const example = solutionsByHash.get(key);
   const x = /^map\/\d+$/.test(key)
-    ? catalog[Number(key.slice(4)) - 1]
+    ? byId.get(legacyMap[Number(key.slice(4)) - 1])
     : (example?.x ?? catalog.find((v) => v.id === key));
   if (key === "guide") {
     guide();
@@ -1311,6 +1355,13 @@ document.addEventListener("click", (e) => {
   const btn = e.target.closest("button");
   if (!btn) return;
   const d = btn.dataset;
+  if (d.kind) {
+    fileKind = d.kind;
+    previewId = "";
+    render();
+    $(`[data-kind="${fileKind}"]`).focus({ preventScroll: true });
+    return;
+  }
   if (d.inspect) {
     inspect(d.inspect);
     if (tab === "templates" && matchMedia("(max-width:1199px)").matches)
@@ -1349,6 +1400,7 @@ document.addEventListener("click", (e) => {
   }
   if ("close" in d) return closeDetail();
   if ("reset" in d) {
+    fileKind = "全部";
     group = "all";
     level = 0;
     input.value = "";
@@ -1443,6 +1495,7 @@ document.onchange = (e) => {
   render();
 };
 input.oninput = () => {
+  fileKind = "全部";
   previewId = "";
   render();
 };

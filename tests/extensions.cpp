@@ -1,11 +1,10 @@
 #include "tests/seed.hpp"
 #include "snippets/binary_lifting.hpp"
-#include "snippets/doubling.hpp"
 #include "snippets/monoid.hpp"
 #include "snippets/dual_segtree.hpp"
 #include "snippets/dynamic_bitset.hpp"
 #include "snippets/dynamic_segtree.hpp"
-#include "snippets/fenwick_monoid.hpp"
+#include "snippets/fenwick.hpp"
 #include "snippets/interval_set.hpp"
 #include "snippets/lazy_segtree.hpp"
 #include "snippets/lazy_treap.hpp"
@@ -36,7 +35,7 @@ void jumping() {
     BinaryLifting cycle({1, 2, 0});
     assert(cycle.jump(0, UINT64_MAX) == 0);
     using U = std::uint64_t;
-    auto steps = make_doubling<SumMonoid<U>>({1, 2, 0}, {1, 1, 1});
+    BinaryLifting<SumMonoid<U>> steps({1, 2, 0}, {1, 1, 1});
     assert(steps.jump(-1, UINT64_MAX) == -1);
     assert(steps.prod(-1, UINT64_MAX) == 0);
     for (U k : {U(0), U(1), U(1) << 63, UINT64_MAX - 1, UINT64_MAX}) {
@@ -45,11 +44,11 @@ void jumping() {
         assert(steps.first_true(0, UINT64_MAX, [&](U s) { return s >= k; }) == k);
         assert(steps.max_right(0, UINT64_MAX, [&](U s) { return s <= k; }) == k);
     }
-    auto terminal = make_doubling<SumMonoid<U>>({1, -1}, {1, 1});
+    BinaryLifting<SumMonoid<U>> terminal({1, -1}, {1, 1});
     assert(terminal.first_true(0, UINT64_MAX, [](U s) { return s == 2; }) == 2);
     assert(!terminal.first_true(0, UINT64_MAX, [](U s) { return s > 2; }));
     assert(terminal.max_right(0, UINT64_MAX, [](U) { return true; }) == 2);
-    auto word = make_doubling<string>({1, 2, 0}, {"a", "bc", "D"}, plus<string>{}, "");
+    auto word = make_binary_lifting<string>({1, 2, 0}, {"a", "bc", "D"}, plus<string>{}, "");
     assert(word.prod(0, 5) == "abcDabc");
     for (int n = 1; n <= 35; n++) {
         vector<int> to(n), w(n);
@@ -58,7 +57,7 @@ void jumping() {
             w[i] = pick(9);
         }
         BinaryLifting jump(to);
-        auto d = make_doubling(to, w, plus<int>{}, 0);
+        auto d = make_binary_lifting(to, w, plus<int>{}, 0);
         for (int z = 0; z < 250; z++) {
             int v = pick(n), limit = pick(64), target = pick(n + 3), budget = pick(100);
             int k = min(n - v, limit), s = 0, ok = 0;

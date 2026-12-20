@@ -1,13 +1,42 @@
 #include "tests/seed.hpp"
 #include <array>
 #include "snippets/bit2d.hpp"
+#include "snippets/range_bit.hpp"
 #include "snippets/range_tree.hpp"
 #include "snippets/rectangle_add_sum.hpp"
 #include "snippets/monoid.hpp"
 #include "snippets/parallel_bs.hpp"
 #include <random>
 
+void zero_position() {
+    cp::Fenwick<int> a(1);
+    a.add(0, 7);
+    assert(a.sum(0) == 0 && a.sum(1) == 7 && a.sum(0, 1) == 7);
+    assert(a.kth(0) == 0 && a.kth(6) == 0 && a.kth(7) == 1);
+
+    using Max = cp::MaxMonoid<int>;
+    cp::MonoidBIT<Max> mx(1);
+    mx.apply(0, -7);
+    assert(mx.prefix(0) == Max::e() && mx.prefix(1) == -7);
+
+    cp::RangeBIT<int> b(1);
+    b.add(0, 1, 7);
+    b.add(0, 0, 3);
+    assert(b.sum(0) == 0 && b.sum(0, 1) == 7);
+
+    cp::Fenwick2DRangeSum<int> grid(1, 1);
+    grid.add_rect(0, 0, 1, 1, 7);
+    assert(grid.sum(0, 0, 1, 1) == 7 && grid.sum(0, 0, 0, 1) == 0);
+
+    cp::RangeTree<> sparse;
+    sparse.add_point(0, 0);
+    sparse.build();
+    sparse.add(0, 0, 7);
+    assert(sparse.sum(0, 1, 0, 1) == 7);
+}
+
 int main() {
+    zero_position();
     using M = cp::RectangleMoment<>;
     std::mt19937 rng(test_seed(0x31fa));
     for (int n = 0; n <= 32; n++) {

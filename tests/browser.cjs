@@ -86,6 +86,18 @@ const { chromium } = require("playwright"),
     await page.locator("#jump-steps").fill("0");
     assert(
       (await page.locator("#jump-result").innerText()).includes(
+        "起点在环外 · 入环点 2 · 到环距离 2 · 环长 3",
+      ),
+    );
+    await page.locator("#jump-start").fill("3");
+    assert(
+      (await page.locator("#jump-result").innerText()).includes(
+        "起点在环内 · 入环点 3 · 到环距离 0",
+      ),
+    );
+    await page.locator("#jump-start").fill("0");
+    assert(
+      (await page.locator("#jump-result").innerText()).includes(
         "终点 0，累计权值 0",
       ),
     );
@@ -141,25 +153,25 @@ const { chromium } = require("playwright"),
       ),
     );
     assert.equal(await page.locator(".entry").count(), solutionTopics.size);
-    await page.locator('.entry a[href="#doubling"]').click();
+    await page.locator('.entry a[href="#binary_lifting"]').click();
     await page.locator("[data-reveal]").last().click();
     assert((await page.locator(".solution").innerText()).includes("702E"));
     await page.locator("[data-solution]").click();
     const program = await page.evaluate(() => navigator.clipboard.readText());
     assert(
-      program.includes("class Doubling") &&
+      program.includes("class BinaryLifting") &&
         program.includes("int main()") &&
         !program.includes('#include "snippets/'),
     );
     const cpp = page.waitForEvent("download");
     await page.locator("[data-cpp]").click();
     const file = await cpp;
-    assert.equal(file.suggestedFilename(), "doubling_cf702e.cpp");
+    assert.equal(file.suggestedFilename(), "binary_lifting_cf702e.cpp");
     assert.equal(
       require("node:fs").readFileSync(await file.path(), "utf8"),
       program,
     );
-    await page.locator('#snippet [data-mode="solution-0"]').click();
+    await page.locator('#snippet [data-mode="solution-1"]').click();
     assert((await page.locator(".solution").innerText()).includes("ABC241"));
     assert(
       await page.evaluate(
@@ -399,6 +411,13 @@ const { chromium } = require("playwright"),
       }
     }
     await page.setViewportSize({ width: 2560, height: 1440 });
+    for (const k of ["主模板", "组合", "规则"]) {
+      await page.locator(`[data-kind="${k}"]`).click();
+      assert.equal(
+        await page.locator(".file-row").count(),
+        items.filter((t) => (t.kind ?? "主模板") === k).length,
+      );
+    }
     await search.fill("segtree");
     const fileId = () =>
       page
@@ -474,6 +493,30 @@ const { chromium } = require("playwright"),
       (await rows.nth(0).boundingBox()).y,
       (await rows.nth(1).boundingBox()).y,
     );
+    await page.evaluate(() => {
+      localStorage.setItem(
+        "cpds.picked",
+        JSON.stringify(["doubling", "binary_lifting", "persistent_sequence"]),
+      );
+      localStorage.setItem("cpds.saved", JSON.stringify(["fenwick_monoid"]));
+      localStorage.setItem(
+        "cpds.done",
+        JSON.stringify(["persistent_dynamic_segtree"]),
+      );
+    });
+    await page.reload();
+    assert.deepEqual(await page.evaluate(() => [...picked]), [
+      "binary_lifting",
+      "treap",
+    ]);
+    assert(
+      await page.evaluate(
+        () => saved.has("fenwick") && done.has("persistent_lazy_segtree"),
+      ),
+    );
+    await page.evaluate(() => (location.hash = "solution/doubling_cf702e"));
+    await page.waitForSelector(".solution");
+    assert((await page.locator(".solution").innerText()).includes("702E"));
     assert.deepEqual(errors, []);
     console.log("UI passed");
   } finally {

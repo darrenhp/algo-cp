@@ -1,5 +1,5 @@
 #pragma once
-#include "fenwick_monoid.hpp"
+#include "fenwick.hpp"
 #include <algorithm>
 #include <cassert>
 #include <utility>

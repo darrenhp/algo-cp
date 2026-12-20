@@ -1,5 +1,5 @@
 #include "tests/seed.hpp"
-#include "snippets/persistent_dynamic_segtree.hpp"
+#include "snippets/persistent_lazy_segtree.hpp"
 #include "snippets/persistent_unionfind.hpp"
 #include "snippets/actions.hpp"
 #include "snippets/monoid.hpp"

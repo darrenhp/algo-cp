@@ -1,4 +1,4 @@
-#include "snippets/fenwick_monoid.hpp"
+#include "snippets/fenwick.hpp"
 #include <algorithm>
 #include <iostream>
 long long best(long long a, long long b) {
