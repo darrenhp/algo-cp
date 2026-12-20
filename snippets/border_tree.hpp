@@ -62,6 +62,17 @@ struct BorderTree {
     fold_up(f, std::plus<int>());
     return f;
   }
+  // 每个前缀的最短覆盖长度。允许重叠，覆盖不能越界。无需倍增。
+  std::vector<int> shortest_covers() const {
+    std::vector<int> cover(n + 1), last(n + 1);
+    for (int i = 1; i <= n; ++i) {
+      int k = cover[parent[i]];
+      // 末次覆盖从 i-k 开始，之前必须至少连续覆盖到这个切点。
+      cover[i] = k && last[k] >= i-k ? k : i;
+      last[cover[i]] = i;
+    }
+    return cover;
+  }
   void build_lifting() {
     up = {parent};
     for (long long d = 2; d <= n; d *= 2) {

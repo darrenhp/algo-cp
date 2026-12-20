@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <array>
 #include <cassert>
+#include <initializer_list>
 #include <string_view>
 #include <utility>
 #include <vector>
@@ -62,4 +63,45 @@ template <int Sigma = 26, int Base = 'a'> struct KmpDfa {
   }
 };
 
+// 每轮选一个片段，逐字符累加到达状态的非负权值。相同选项分别计数。
+template <class DFA> class KmpChoiceDP {
+  using Result = std::pair<long long, int>;
+  DFA dfa;
+  std::vector<int> reward;
+  int mod;
+  std::vector<Result> f, g;
+  void relax(Result &best, long long score, int ways) const {
+    if (score > best.first) best = {score, ways};
+    else if (score == best.first) best.second = (best.second + 0LL + ways) % mod;
+  }
+
+public:
+  KmpChoiceDP(DFA a, std::vector<int> weight, int mod = 998244353)
+      : dfa(std::move(a)), reward(std::move(weight)), mod(mod),
+        f(dfa.states(), {-1, 0}), g(f.size()) {
+    assert(mod > 0 && reward.size() == f.size());
+    for (int x : reward) assert(x >= 0);
+    f[0] = {0, 1 % mod};
+  }
+  void push(std::initializer_list<std::string_view> choices) {
+    std::ranges::fill(g, Result{-1, 0});
+    for (int v = 0; v < dfa.states(); ++v) if (f[v].first >= 0) {
+      for (auto text : choices) {
+        auto [score, ways] = f[v];
+        int u = v;
+        for (char c : text) {
+          u = dfa.step(u, c);
+          score += reward[u];
+        }
+        relax(g[u], score, ways);
+      }
+    }
+    f.swap(g);
+  }
+  Result best() const {
+    Result ans{-1, 0};
+    for (auto [score, ways] : f) relax(ans, score, ways);
+    return ans;
+  }
+};
 } // namespace cp

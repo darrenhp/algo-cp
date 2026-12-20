@@ -2,7 +2,7 @@
 
 [打开 GitHub Pages](https://darrenhp.github.io/cp_string/) · [C++23 模板目录](snippets/)
 
-按知识分类浏览，也可按六个学习阶段筛选。题单采用 Codeforces problemset.problems 在 2026-12-19 返回的评分。相关练习也包含前置题和拓展题。收藏与进度只保存在本地浏览器。
+按知识分类浏览，也可按六个学习阶段筛选。CF 题单采用 Codeforces problemset.problems 在 2026-12-19 返回的评分。相关练习也包含前置题和拓展题。收藏与进度只保存在本地浏览器。
 
 ## C++23 与视图
 
@@ -73,9 +73,22 @@ int main() {
 - [AC 与线性递推](https://darrenhp.github.io/cp_string/#dp/78) 适用于多禁词。[自相关多项式](https://darrenhp.github.io/cp_string/#dp/79) 用 Z 数组直接构造单禁词的生成函数，参见 [Guibas 与 Odlyzko 的论文](https://www.sciencedirect.com/science/article/pii/0097316581900054)。两者共用 Bostan–Mori 系数提取，默认朴素卷积。大阶递推可以引入 `hamming_ntt.hpp` 并调用 `cp::LinearRecurrence<>::nth(a,c,n,cp::convolution998)`，单次求项 O(d log(d+1) log(n+2))，不含求递推系数的时间。
 - [交叉验证](tests/advanced_strings.cpp) 穷举长度至 11 的二元串，比较最小后缀、Lyndon 标准切分、平方出现和禁词计数。
 
+## [Border 树与经典应用](https://darrenhp.github.io/cp_string/#map/48)
+
+所有文章提供「经典应用与特殊性质」小节，可搜索题目线索，例如「互不重叠」「最短未出现」「首尾不能重叠」「带权前缀」。[应用索引](applications.js) 按稳定专题编号维护，每条可跳转至相关推导。
+
+| 题目 | 转化与题解 | 完整程序 |
+|---|---|---|
+| [牛客 NC299150 字符串拓印](https://ac.nowcoder.com/acm/problem/299150) | [最长真 Border 的最短覆盖与最远覆盖端点](https://darrenhp.github.io/cp_string/#dp/80) | [nc299150.cpp](verify/nc299150.cpp) |
+| [牛客小白月赛 133 F 星纹共鸣](https://ac.nowcoder.com/acm/contest/135365/F) | [Border 树深度计分与 KMP 分层最优方案计数](https://darrenhp.github.io/cp_string/#dp/81) | [nc135365f.cpp](verify/nc135365f.cpp) |
+
+牛客题只标学习分档，未赋 CF 评分。点击题解的「完整程序」可复制含头文件和输入输出的单文件，或运行 `node tests/examples.js --nc299150` 和 `node tests/examples.js --nc135365f`。[小串验证](tests/border_apps.cpp) 检查所有长度不超过 14 的二元串的每个前缀，并对 1,200 组随机片段逐轮穷举所有选择。验证在本地完成。
+
+经典性质的参考阅读包括 OI Wiki 的[前缀函数与 KMP](https://oi-wiki.org/string/kmp/)、[Z 函数](https://oi-wiki.org/string/z-func/)、[后缀数组](https://oi-wiki.org/string/sa/)、[后缀自动机](https://oi-wiki.org/string/sam/)、[AC 自动机](https://oi-wiki.org/string/ac-automaton/)、[回文树](https://oi-wiki.org/string/pam/)、[Manacher](https://oi-wiki.org/string/manacher/)、[Lyndon 分解](https://oi-wiki.org/string/lyndon/)和[字典树](https://oi-wiki.org/string/trie/)。
+
 ## [DP 专题](https://darrenhp.github.io/cp_string/#dp)
 
-每篇给出一个建模任务、初始状态、转移、依赖顺序与边界样例。80 篇文章都提供对应任务的 DP 示例。代码区可切换到基础用法和各个头文件，DP 时间界与基础算法的复杂度分开标注。「复制可运行示例」将依赖和 main 合成一个文件，断言通过时没有输出。
+每篇给出一个建模任务、初始状态、转移、依赖顺序与边界样例。82 篇文章都提供对应任务的 DP 示例。代码区可切换到基础用法和各个头文件，DP 时间界与基础算法的复杂度分开标注。「复制可运行示例」将依赖和 main 合成一个文件，断言通过时没有输出。
 
 | 结构 | 接口 | 遍历方向 |
 | --- | --- | --- |

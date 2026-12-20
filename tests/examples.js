@@ -1,6 +1,7 @@
 const { readFileSync, writeFileSync, readdirSync } = require("fs");
 const assert = require("assert");
 const files = [
+  "applications.js",
   "examples.js",
   "chain.js",
   "guide.js",
@@ -23,12 +24,12 @@ const {
   saisSteps,
   program,
   standaloneSolution,
-  solutionTopics,
+  solutionTopics, solutionFile, applications,
   chainStates,
   partPath,
 } = Function(
   files.map((f) => readFileSync(f, "utf8")).join("\n") +
-    "\nreturn {examples,coreGuide,topics,problems,lessons,dpExamples,dpTypes,dpCosts,saisSteps,program,standaloneSolution,solutionTopics,chainStates,partPath}",
+    "\nreturn {examples,coreGuide,topics,problems,lessons,dpExamples,dpTypes,dpCosts,saisSteps,program,standaloneSolution,solutionTopics,solutionFile,applications,chainStates,partPath}",
 )();
 for (const name of Object.keys(examples)) {
   const header = readFileSync(partPath(name), "utf8");
@@ -71,6 +72,9 @@ for (const [file, rows] of Object.entries(coreGuide)) {
   assert(rows.length >= 2 && rows.every(([q, a]) => q && a), file);
 }
 for (const t of topics) {
+  assert(applications[t.id]?.length, t.title);
+  for (const [q, text, target] of applications[t.id])
+    assert(q && text && (target == null || (topics[target] && target !== t.id)), t.title);
   const item = lessons[t.title];
   assert(item && Object.values(item).every(Boolean), t.title);
   assert(examples[t.file] && dpExamples[t.title] && dpTypes[t.id], t.title);
@@ -78,12 +82,12 @@ for (const t of topics) {
 }
 for (const [key, id] of Object.entries(solutionTopics)) {
   assert(topics[id].problems.includes(key), key);
-  assert(readFileSync("verify/cf" + key.toLowerCase() + ".cpp", "utf8").includes("int main("));
+  assert(readFileSync("verify/" + solutionFile(key) + ".cpp", "utf8").includes("int main("));
 }
-if (process.argv[2]?.startsWith("--cf")) {
-  const key = process.argv[2].slice(4).toUpperCase();
+if (/^--(cf|nc)/.test(process.argv[2])) {
+  const key = process.argv[2].slice(2).replace(/^cf/, "").toUpperCase();
   assert(Object.hasOwn(solutionTopics, key));
-  standaloneSolution(readFileSync("verify/cf" + key.toLowerCase() + ".cpp", "utf8"),
+  standaloneSolution(readFileSync("verify/" + solutionFile(key) + ".cpp", "utf8"),
     name => readFileSync(partPath(name), "utf8")).then(code => process.stdout.write(code));
 } else if (process.argv[2]) {
   const load = (file) => readFileSync(partPath(file), "utf8");

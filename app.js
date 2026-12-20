@@ -43,9 +43,9 @@ const esc = (s) =>
   s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 const files = Object.keys(examples);
 const ids = Object.keys(problems).sort(
-  (a, b) => problems[a][1] - problems[b][1],
+  (a, b) => (problems[a][1] ?? Infinity) - (problems[b][1] ?? Infinity),
 );
-const tierOf = (k) =>
+const tierOf = (k) => problems[k][1] == null ? 6 :
   [1200, 1600, 2000, 2400, 2800, Infinity].findIndex(
     (x) => problems[k][1] <= x,
   );
@@ -95,14 +95,15 @@ graph(5);
 $("#graph").onclick = (e) =>
   graph(+(e.target.closest("g")?.dataset.node ?? (graphState + 5) % 6));
 function problem(k) {
-  const [name, rating] = problems[k];
+  const [name, rating, external] = problems[k];
+  const url = external ?? "https://codeforces.com/problemset/problem/" + k.replace(/(\d+)([A-Z].*)/, "$1/$2");
   const link = page === "practice" && solutionTopics[k]
     ? `<a class="solutionLink" href="#dp/${solutionTopics[k]}">题解</a>` : "";
-  return `<div class="row"><button data-solve="${k}" aria-label="标记 ${k} 完成" aria-pressed="${solved.has(k)}">${solved.has(k) ? "☑" : "☐"}</button><a target="_blank" rel="noopener" href="https://codeforces.com/problemset/problem/${k.replace(/(\d+)([A-Z].*)/, "$1/$2")}">${k} · ${esc(name)} ↗</a>${link}<b style="color:${colors[tierOf(k)]}">${rating}</b></div>`;
+  return `<div class="row"><button data-solve="${k}" aria-label="标记 ${k} 完成" aria-pressed="${solved.has(k)}">${solved.has(k) ? "☑" : "☐"}</button><a target="_blank" rel="noopener" href="${url}">${k} · ${esc(name)} ↗</a>${link}<b style="color:${colors[tierOf(k)]}">${rating ?? "牛客"}</b></div>`;
 }
 const groups = [
   ["基础与构造", [0, 1, 2, 3, 4, 5, 12, 13]],
-  ["前缀、匹配与周期", [6, 69, 7, 15, 48, 16, 52, 20, 75, 30, 36, 39, 77]],
+  ["前缀、匹配与周期", [6, 69, 7, 15, 48, 80, 81, 16, 52, 20, 75, 30, 36, 39, 77]],
   ["哈希与位运算", [8, 26, 56, 27, 35]],
   ["字典树与 AC 自动机", [9, 49, 18, 24, 72, 55, 28, 58, 59, 34, 38, 78, 50, 53]],
   ["序列与编辑距离", [10, 68, 64, 11, 43]],
@@ -146,7 +147,7 @@ function render() {
       ? [
           solutionTopics[t] ? "题解 完整程序" : "",
           t,
-          ...problems[t],
+          ...problems[t], problems[t][2] ? "牛客" : "",
           ...topics
             .filter((x) => x.problems.includes(t))
             .map((x) => x.title + x.alias),
@@ -159,7 +160,8 @@ function render() {
           coreGuide[t.file]?.flat().join(" "),
           t.summary,
           dpTypes[t.id],
-          t.id === 48 ? "board 树" : "",
+          [48, 80, 81].includes(t.id) ? "board 树 boarder树 border树" : "",
+          ...applications[t.id].flatMap(([q, a]) => [q, a]),
           ...t.problems,
           ...Object.values(lessons[t.title]),
           dpExamples[t.title],
@@ -203,7 +205,7 @@ function render() {
         )
         .join("");
   $("#info").innerHTML = practice
-    ? '按题目实际评分分档，勾选记录保存在当前浏览器。<button class="route-link" data-road>2100 → 3000 训练路线 ↗</button>　<button class="route-link" data-solutions>查看完整题解</button>'
+    ? 'CF 按题目评分分档，牛客题收录在全部分档。进度仅保存在当前浏览器。<button class="route-link" data-road>2100 → 3000 训练路线 ↗</button>　<button class="route-link" data-solutions>查看完整题解</button>'
     : code
       ? 'C++23 · <a href="https://github.com/darrenhp/cp_string/tree/main/snippets">snippets/ ↗</a>　<button class="route-link" data-builder="sam_core">组合模板</button>　<button class="route-link" data-config>配置 Compro Snippet</button>'
       : page === "dp"
@@ -247,7 +249,7 @@ $("#rating").onchange = (e) => {
 const cache = {};
 function source(file) {
   if (!cache[file])
-    cache[file] = fetch(partPath(file) + "?v=17")
+    cache[file] = fetch(partPath(file) + "?v=18")
       .then((r) => {
         if (!r.ok) throw Error();
         return r.text();
@@ -322,6 +324,12 @@ function borderTrace(step) {
  <div class="options"><button class="pill" data-step="${step - 1}" ${step ? "" : "disabled"}>上一步</button><span>${step} / 5</span><button class="primary" data-step="${(step + 1) % 6}">${step === 5 ? "重新演示" : "下一步"}</button></div></div>`;
 }
 
+function applicationGuide(id) {
+  const rows = applications[id].map(([q, text, target]) =>
+    `<h4>${esc(q)}</h4><p>${esc(text)}${target == null ? "" : ` <a href="#dp/${target}">${topics[target].title} →</a>`}</p>`);
+  return `<section class="apiGuide" id="applications"><h3>经典应用与特殊性质</h3>${rows.join("")}</section>`;
+}
+
 function apiGuide(file) {
   const rows = coreGuide[file];
   if (!rows) return "";
@@ -347,15 +355,35 @@ function detail(t, mode) {
     trie: "trie",
     manacher: "manacher",
     rolling_hash: "hash",
+    xor_trie: "trie",
+    lyndon: "lyndon",
+    lyndon_tree: "lyndon",
+    suffix_stats: "sa",
+    substring_index: "sa",
+    wavelet_matrix: "sa",
+    bidirectional_lce: "sa",
+    fail_index: "ac-automaton",
+    sparse_ac: "ac-automaton",
+    online_ac: "ac-automaton",
+    rollback_sam: "sam",
+    document_index: "sam",
+    range_successor: "sam",
+    rollback_kmp: "kmp",
+    deque_eertree: "pam",
+    paired_palindrome: "pam",
   }[file];
   const key = t.problems.find(k => solutionTopics[k] === id);
-  const solution = key ? `<section id="solution"><h3>CF ${key} · ${esc(problems[key][0])}</h3>
+  const label = key && (key.startsWith("NC") ? "牛客 " : "CF ") + key;
+  const related = id === 48
+    ? '<div class="options"><a class="pill" href="#dp/80">牛客 · 字符串拓印 →</a><a class="pill" href="#dp/81">牛客 · 星纹共鸣 →</a></div>'
+    : "";
+  const solution = key ? `<section id="solution"><h3>${label} · ${esc(problems[key][0])}</h3>
     <p>完整程序包含模板和输入输出，可直接用 GNU C++23 编译。已做本地测试，未提交在线评测。</p>
-    <div class="options"><button class="primary" data-solution="cf${key.toLowerCase()}">复制 CF ${key} 完整程序</button>
-    <a class="pill" href="https://github.com/darrenhp/cp_string/blob/main/verify/cf${key.toLowerCase()}.cpp" target="_blank" rel="noopener">查看输入输出代码 ↗</a></div></section>` : "";
+    <div class="options"><button class="primary" data-solution="${solutionFile(key)}">复制 ${label} 完整程序</button>
+    <a class="pill" href="https://github.com/darrenhp/cp_string/blob/main/verify/${solutionFile(key)}.cpp" target="_blank" rel="noopener">查看输入输出代码 ↗</a></div></section>` : "";
   const siblings = groups.find(([, keys]) => keys.includes(id));
   const intro = `<section id="principle"><h3>思路与推导</h3><p>${esc(t.idea)}</p>${id === 54 ? saisGuide() : id === 21 ? '<p><a href="#map/54">继续阅读 SA-IS 线性构造与分步演示 →</a></p>' : ""}<h3>适用条件与边界</h3><p>${esc(t.note)}</p></section>`;
-  const dp = `<section id="method"><h3>如何做 DP · ${dpTypes[id]}</h3><p class="callout">${esc(lesson.question)}</p><h4>01　状态与初始化</h4><p>${esc(lesson.state)}</p><h4>02　转移</h4><div class="formula">${esc(lesson.transition)}</div>${file === "border_tree" ? borderTrace(0) : id === 63 ? chainTrace() : ""}<h4>03　顺序、答案与复杂度</h4><p class="dpCost">本例时间　${esc(dpCosts[id])}</p><p>${esc(lesson.order)}</p><h4>04　手算与易错点</h4><p>${esc(lesson.example)}</p></section>`;
+  const dp = `<section id="method"><h3>如何做 DP · ${dpTypes[id]}</h3><p class="callout">${esc(lesson.question)}</p><h4>01　状态与初始化</h4><p>${esc(lesson.state)}</p><h4>02　转移</h4><div class="formula">${esc(lesson.transition)}</div>${id === 48 ? borderTrace(0) : id === 63 ? chainTrace() : ""}<h4>03　顺序、答案与复杂度</h4><p class="dpCost">本例时间　${esc(dpCosts[id])}</p><p>${esc(lesson.order)}</p><h4>04　手算与易错点</h4><p>${esc(lesson.example)}</p></section>`;
   const tools = `<button class="primary" data-run="${id}">${icon("copy", 16)} 复制可运行示例</button><button class="pill" data-builder="topic">组合模板</button><button class="pill" data-copy="${file}">复制头文件</button><a class="pill" id="download" href="snippets/${file}.hpp" download>下载</a>`;
   const side = `<section class="codePanel"><div class="codeNav"><button data-tab="demo">DP 示例</button><button data-tab="usage">基础用法</button><button data-tab="source" data-file="${file}">${file}.hpp</button>${extra ? `<button data-tab="dep" data-file="${extra}">${extra}.hpp</button>` : ""}</div>
  <pre id="demo">${highlightCpp(demo)}</pre><pre id="usage">${highlightCpp(examples[file])}</pre><pre id="source">加载中…</pre>${extra ? '<pre id="dep">加载中…</pre>' : ""}<div class="options">${tools}</div>
@@ -366,9 +394,9 @@ function detail(t, mode) {
  <article class="paper"><div class="crumb"><a href="#${page}">${titles[page]}</a>　/　${siblings[0]}</div>
  <div class="articleTitle"><h2>${title}</h2>${favorite(t)}</div>
  <div class="tags"><span class="rating tier${t.tier}">${tiers[t.tier]}</span><span>基础算法 · ${t.time}</span>${file ? `<button data-tab="source">${file}.hpp ↗</button>` : ""}</div>
- <div class="options"><button class="pill" data-done="${id}">${done.has(title) ? "✓ 已掌握" : "标记为已掌握"}</button><button class="pill" data-jump="method">DP 推导 ↓</button>${paper ? `<a href="https://arxiv.org/abs/${paper}" target="_blank" rel="noopener">参考论文 ↗</a>` : ""}<button class="pill" data-jump="api">接口速查 ↓</button>${key ? '<button class="pill" data-jump="solution">完整程序 ↓</button>' : ""}${file ? '<button class="pill" data-tab="demo">代码示例 ↓</button>' : ""}${ref ? `<a href="https://oi-wiki.org/string/${ref}/" target="_blank" rel="noopener">OI Wiki ↗</a>` : ""}</div>
- <p class="callout">${esc(t.summary)}</p>${page === "dp" ? dp + intro : intro + dp}
- ${apiGuide(file)}${solution}<h3>相关练习与拓展</h3>${t.problems.map(problem).join("")}</article>${side}`;
+ <div class="options"><button class="pill" data-done="${id}">${done.has(title) ? "✓ 已掌握" : "标记为已掌握"}</button><button class="pill" data-jump="method">DP 推导 ↓</button><button class="pill" data-jump="applications">经典应用 ↓</button>${paper ? `<a href="https://arxiv.org/abs/${paper}" target="_blank" rel="noopener">参考论文 ↗</a>` : ""}<button class="pill" data-jump="api">接口速查 ↓</button>${key ? '<button class="pill" data-jump="solution">完整程序 ↓</button>' : ""}${file ? '<button class="pill" data-tab="demo">代码示例 ↓</button>' : ""}${ref ? `<a href="https://oi-wiki.org/string/${ref}/" target="_blank" rel="noopener">OI Wiki ↗</a>` : ""}</div>
+ <p class="callout">${esc(t.summary)}</p>${related}${page === "dp" ? dp + intro : intro + dp}
+ ${applicationGuide(id)}${apiGuide(file)}${solution}<h3>相关练习与拓展</h3>${t.problems.map(problem).join("")}</article>${side}`;
   if (id === 63) setupChain($(".chainTrace"));
   for (const [key, name] of [
     ["source", file],
@@ -422,7 +450,7 @@ function route() {
     map: "面向算法竞赛的字符串讲解、DP 推导与 C++23 模板",
     dp: "从状态设计到转移实现，按结构学习动态规划。",
     code: "独立头文件、调用示例与可直接复制的竞赛代码。",
-    practice: "从 2100 走向 3000，按实际题分选择下一场练习。",
+    practice: "从 2100 走向 3000，按题型或题号选择下一场练习。",
   }[page];
   document.body.classList.toggle("reading", !!current);
   dialog.close();
@@ -525,7 +553,7 @@ document.addEventListener("click", async (e) => {
     try {
       if (d.bundleCopy) code = $("#bundlePreview").textContent;
       else if (d.solution) {
-        const response = await fetch("verify/" + d.solution + ".cpp?v=17");
+        const response = await fetch("verify/" + d.solution + ".cpp?v=18");
         if (!response.ok) throw Error("读取评测程序失败");
         code = await standaloneSolution(await response.text(), source);
       } else if (d.run) code = await program(topics[d.run], source, d.usage === "1");

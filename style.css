@@ -776,6 +776,7 @@ select {
   font-weight: 550;
 }
 #solution,
+#applications,
 #api,
 #method {
   border-top: 1px solid var(--line);

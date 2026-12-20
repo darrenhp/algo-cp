@@ -1,5 +1,8 @@
 // 网站复制与本地独立编译测试共用此依赖表和拼接逻辑。
-const solutionTopics = { "1037H": 57, "163E": 58, "1207G": 59, "932G": 60, "906E": 61, "666E": 62, "700E": 63 };
+const solutionTopics = { NC299150: 80, NC135365F: 81, "1037H": 57, "163E": 58, "1207G": 59, "932G": 60, "906E": 61, "666E": 62, "700E": 63 };
+function solutionFile(key) {
+  return (key.startsWith("NC") ? key : "cf" + key).toLowerCase();
+}
 const extraHeaders = {
   lyndon_tree: "suffix_array",
   linear_recurrence: "aho_corasick",
@@ -18,6 +21,7 @@ const extraHeaders = {
   online_ac: "aho_corasick",
 };
 function dependency(t) {
+  if (t.id === 81) return "border_tree";
   if (t.id === 79) return "z_function";
   if (t.id === 72) return "kmp_dfa";
   if (t.id === 64) return "product_dp";
