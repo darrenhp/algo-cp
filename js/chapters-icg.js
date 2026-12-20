@@ -15,7 +15,7 @@ export const ICG_CHAPTERS = [
         <p>面向 OI / ICPC / Codeforces / AtCoder 的中高阶博弈论体系讲解与 ACL / hitonanode 风格 C++20 模板</p>
         <div class="stats">
           <span>24 篇专题精讲</span>
-          <span>28 个 C++20 模板</span>
+          <span>30 个 C++20 模板</span>
           <span>90 道全解真题</span>
           <span>7 大交互沙盒</span>
         </div>
@@ -34,7 +34,7 @@ export const ICG_CHAPTERS = [
           <h3>实战与代码</h3>
           <a class="aside-link" href="#interactive-lab">交互式实验室 (7)<span>25</span></a>
           <a class="aside-link" href="#problem-index">高阶真题矩阵 (90)<span>26</span></a>
-          <a class="aside-link" href="#cpp-library">C++20 模板库 (28)<span>27</span></a>
+          <a class="aside-link" href="#cpp-library">C++20 模板库 (30)<span>27</span></a>
         </aside>
 
         <div class="catalog-main">
@@ -333,7 +333,7 @@ export const ICG_CHAPTERS = [
 #include <algorithm>
 #include <vector>
 
-namespace cpgame {
+namespace cp {
 
 // Compute SG values for general 1-pile Take-and-Break games (e.g. Lasker's Nim / Grundy's Game)
 // split_rule(n) returns pairs (a, b) reachable in one split; take_rule(n) returns single heaps.
@@ -365,7 +365,7 @@ inline bool anti_icg_first_wins(const std::vector<int> &g) {
     return has_gt1 ? (xor_sum != 0) : (xor_sum == 0);
 }
 
-} // namespace cpgame
+} // namespace cp
       `)}
     `
   },
@@ -432,7 +432,7 @@ inline bool anti_icg_first_wins(const std::vector<int> &g) {
 #include <cstdint>
 #include <utility>
 
-namespace cpgame {
+namespace cp {
 
 // Precision-safe Wythoff P-state check for 64-bit integers.
 // Checks (min(a,b), max(a,b)) == (floor(k * phi), floor(k * phi^2)) where k = |a - b|.
@@ -485,7 +485,7 @@ inline long long fibonacci_nim_winning_move(long long n) {
     return (last_taken == orig) ? 0 : last_taken;
 }
 
-} // namespace cpgame
+} // namespace cp
       `)}
     `
   },
@@ -552,7 +552,7 @@ inline long long fibonacci_nim_winning_move(long long n) {
 #include <queue>
 #include <vector>
 
-namespace cpgame {
+namespace cp {
 
 // Multi-visit Bipartite Graph Path Game (maspypy/library game/graph_path_game.hpp in ACL style).
 // Vertex v can be visited at most cap[v] times (for classic bipartite game, cap[v] = 1).
@@ -667,7 +667,7 @@ struct GraphPathGame {
     }
 };
 
-} // namespace cpgame
+} // namespace cp
       `)}
     `
   },
@@ -737,7 +737,7 @@ struct GraphPathGame {
 #include <iostream>
 #include <vector>
 
-namespace cpgame {
+namespace cp {
 
 struct Nimber64 {
     using ull = unsigned long long;
@@ -795,7 +795,7 @@ struct Nimber64 {
     // ... (internal precalculation tables; see cpp/nimber.hpp)
 };
 
-} // namespace cpgame
+} // namespace cp
       `)}
     `
   },
@@ -855,7 +855,7 @@ struct Nimber64 {
 #include <utility>
 #include <vector>
 
-namespace cpgame {
+namespace cp {
 
 struct GreenHackenbush {
     int n;
@@ -919,7 +919,7 @@ struct GreenHackenbush {
     }
 };
 
-} // namespace cpgame
+} // namespace cp
       `)}
     `
   }

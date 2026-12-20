@@ -59,43 +59,47 @@
   </header>
 
   <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
-  <aside class="sidebar toc-drawer" id="sidebar" aria-label="全站章节目录" hidden>
-    <div class="drawer-header">
-      <strong>全站专题目录（00–27）</strong>
-      <button type="button" class="drawer-close" id="drawer-close" aria-label="关闭目录">✕</button>
-    </div>
-    <nav id="sidebar-nav" aria-label="章节导航">
-      <div class="sidebar-section">
-        <ul id="toc-list" class="toc-list"></ul>
+  <div id="page-shell" class="page-shell wrap is-catalog">
+    <aside class="sidebar toc-drawer" id="sidebar" aria-label="全站章节目录" hidden>
+      <div class="drawer-header">
+        <strong>全站专题目录（00–27）</strong>
+        <button type="button" class="drawer-close" id="drawer-close" aria-label="关闭目录">✕</button>
       </div>
-      <div class="sidebar-section">
-        <p class="sidebar-heading">参考体系来源</p>
-        <ul class="ref-links">
-          <li><a href="https://oi-wiki.org/math/game-theory/" target="_blank" rel="noopener noreferrer">OI Wiki 博弈论</a></li>
-          <li><a href="https://hitonanode.github.io/cplib-cpp/" target="_blank" rel="noopener noreferrer">hitonanode/cplib-cpp</a></li>
-          <li><a href="https://maspypy.github.io/library/" target="_blank" rel="noopener noreferrer">maspypy/library</a></li>
-          <li><a href="https://codeforces.com/catalog" target="_blank" rel="noopener noreferrer">Codeforces Catalog</a></li>
-          <li><a href="https://www.luogu.com.cn/article" target="_blank" rel="noopener noreferrer">洛谷专栏文章</a></li>
-        </ul>
+      <nav id="sidebar-nav" aria-label="章节导航">
+        <div class="sidebar-section">
+          <ul id="toc-list" class="toc-list"></ul>
+        </div>
+        <div class="sidebar-section">
+          <p class="sidebar-heading">参考体系来源</p>
+          <ul class="ref-links">
+            <li><a href="https://oi-wiki.org/math/game-theory/" target="_blank" rel="noopener noreferrer">OI Wiki 博弈论</a></li>
+            <li><a href="https://hitonanode.github.io/cplib-cpp/" target="_blank" rel="noopener noreferrer">hitonanode/cplib-cpp</a></li>
+            <li><a href="https://maspypy.github.io/library/" target="_blank" rel="noopener noreferrer">maspypy/library</a></li>
+            <li><a href="https://codeforces.com/catalog" target="_blank" rel="noopener noreferrer">Codeforces Catalog</a></li>
+            <li><a href="https://www.luogu.com.cn/article" target="_blank" rel="noopener noreferrer">洛谷专栏文章</a></li>
+          </ul>
+        </div>
+      </nav>
+    </aside>
+
+    <main id="main-content" class="main-content">
+      <div id="content-root" class="content-root">
+        <h1 id="main-heading" tabindex="-1">正在加载博弈论知识图谱...</h1>
       </div>
-    </nav>
-  </aside>
 
-  <main id="main-content" class="wrap main-content">
-    <div id="content-root" class="content-root">
-      <h1 id="main-heading" tabindex="-1">正在加载博弈论知识图谱...</h1>
-    </div>
+      <footer class="site-footer">
+        <p>
+          CP·GameTheory · 面向算法竞赛的博弈论算法库与 C++20 模板（参考
+          <a href="https://oi-wiki.org/math/game-theory/" target="_blank" rel="noopener noreferrer">OI Wiki</a> ·
+          <a href="https://hitonanode.github.io/cplib-cpp/" target="_blank" rel="noopener noreferrer">hitonanode</a> ·
+          <a href="https://maspypy.github.io/library/" target="_blank" rel="noopener noreferrer">maspypy</a> ·
+          <a href="https://github.com/darrenhp/cp_game" target="_blank" rel="noopener noreferrer">GitHub</a>）
+        </p>
+      </footer>
+    </main>
 
-    <footer class="site-footer">
-      <p>
-        CP·GameTheory · 面向算法竞赛的博弈论算法库与 C++20 模板（参考
-        <a href="https://oi-wiki.org/math/game-theory/" target="_blank" rel="noopener noreferrer">OI Wiki</a> ·
-        <a href="https://hitonanode.github.io/cplib-cpp/" target="_blank" rel="noopener noreferrer">hitonanode</a> ·
-        <a href="https://maspypy.github.io/library/" target="_blank" rel="noopener noreferrer">maspypy</a> ·
-        <a href="https://github.com/darrenhp/cp_game" target="_blank" rel="noopener noreferrer">GitHub</a>）
-      </p>
-    </footer>
-  </main>
+    <aside class="reading-rail" id="reading-rail" aria-label="本页目录与关联模板" hidden></aside>
+  </div>
 
   <button type="button" id="back-to-top" class="back-to-top" aria-label="返回顶部" title="返回顶部" hidden>↑</button>
 

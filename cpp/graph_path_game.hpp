@@ -6,7 +6,7 @@
 #include <utility>
 #include <vector>
 
-namespace cpgame {
+namespace cp {
 
 // Multi-visit Bipartite Graph Path Game (maspypy/library game/graph_path_game.hpp in ACL style).
 // Vertex v can be visited at most cap[v] times (for classic bipartite game, cap[v] = 1).
@@ -138,4 +138,4 @@ struct GraphPathGame {
     }
 };
 
-} // namespace cpgame
+} // namespace cp

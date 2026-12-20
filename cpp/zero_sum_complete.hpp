@@ -7,7 +7,7 @@
 #include <utility>
 #include <vector>
 
-namespace cpgame {
+namespace cp {
 
 struct MatrixGameSolution {
     double value = 0.0;
@@ -423,4 +423,4 @@ struct ExtensiveZeroSumTree {
     }
 };
 
-} // namespace cpgame
+} // namespace cp

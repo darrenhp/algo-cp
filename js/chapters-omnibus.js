@@ -101,7 +101,7 @@ struct OrdinalBracketHackenbush {
     static int solve_sum(const std::vector<std::string> &strings, char l_ch = 'L', char r_ch = 'R');
 };`)}
       <p>
-        <button type="button" class="code-modal-trigger" data-cpp="cpp/surreal_tree_duels_bargaining.hpp">查看完整 C++20 实现（surreal_tree_duels_bargaining.hpp · 1112 行）</button>
+        <button type="button" class="code-modal-trigger" data-cpp="cpp/surreal_tree_duels_bargaining.hpp">查看完整 C++20 实现（surreal_tree_duels_bargaining.hpp · 1032 行）</button>
       </p>
     `
   },
@@ -181,7 +181,7 @@ VotingPowerIndices idx = weighted_voting_power_indices(51, {49, 49, 2});
 double p_b_wins = penney_win_prob("HT", "THH"); // == 0.25
 std::string counter = penney_optimal_counter("HHT"); // -> "THH"`)}
       <p>
-        <button type="button" class="code-modal-trigger" data-cpp="cpp/surreal_tree_duels_bargaining.hpp">查看完整 C++20 实现（surreal_tree_duels_bargaining.hpp · 1112 行）</button>
+        <button type="button" class="code-modal-trigger" data-cpp="cpp/surreal_tree_duels_bargaining.hpp">查看完整 C++20 实现（surreal_tree_duels_bargaining.hpp · 1032 行）</button>
       </p>
     `
   },

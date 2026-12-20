@@ -14,7 +14,7 @@
 #include <utility>
 #include <vector>
 
-namespace cpgame {
+namespace cp {
 
 // -----------------------------------------------------------------------------
 // 1. Blue-Red-Green Hackenbush Solver & Berlekamp LR-String Rule
@@ -76,7 +76,8 @@ struct MixedHackenbush {
     /// Evaluates exact canonical game ID in `arena`.
     int to_game(PartizanArena &arena) const {
         int m = static_cast<int>(edges.size());
-        uint64_t full = (m == 64) ? ~0ULL : ((1ULL << m) - 1ULL);
+        assert(m <= 60);
+        uint64_t full = (1ULL << m) - 1ULL;
         std::map<uint64_t, int> memo;
 
         // Keep only edges reachable from at least one ground vertex via mask
@@ -378,47 +379,68 @@ struct LoopyPartizanSolver {
         std::vector<Outcome> right_to_move;
     };
 
-    /// Computes exact minimax finite-step winning states under draw-on-repetition rules.
+    /// Computes exact minimax finite-step winning states under draw-on-repetition rules in O(V + E).
     static DrawGraphResult solve_draw_loopy(int n,
                                             const std::vector<std::vector<int>> &L_adj,
                                             const std::vector<std::vector<int>> &R_adj) {
         assert(static_cast<int>(L_adj.size()) == n && static_cast<int>(R_adj.size()) == n);
-        std::vector<uint8_t> winL_L(n, 0), winL_R(n, 0);
-        std::vector<uint8_t> winR_R(n, 0), winR_L(n, 0);
-
-        bool changed = true;
-        while (changed) {
-            changed = false;
-            for (int u = 0; u < n; ++u) {
-                if (!winL_L[u]) {
-                    for (int v : L_adj[u]) if (winL_R[v]) { winL_L[u] = 1; changed = true; break; }
-                }
-                if (!winL_R[u]) {
-                    bool all_win = true;
-                    for (int v : R_adj[u]) if (!winL_L[v]) { all_win = false; break; }
-                    if (all_win) { winL_R[u] = 1; changed = true; }
-                }
-                if (!winR_R[u]) {
-                    for (int v : R_adj[u]) if (winR_L[v]) { winR_R[u] = 1; changed = true; break; }
-                }
-                if (!winR_L[u]) {
-                    bool all_win = true;
-                    for (int v : L_adj[u]) if (!winR_R[v]) { all_win = false; break; }
-                    if (all_win) { winR_L[u] = 1; changed = true; }
-                }
-            }
+        std::vector<std::vector<int>> radj_L(n), radj_R(n);
+        for (int u = 0; u < n; ++u) {
+            for (int v : L_adj[u]) radj_L[v].push_back(u);
+            for (int v : R_adj[u]) radj_R[v].push_back(u);
         }
 
+        auto run_retro = [&](bool for_left) {
+            // state = (u << 1) | turn, turn 0 = L, turn 1 = R.
+            // When for_left=true, winner moves at turn 0, loser moves at turn 1.
+            std::vector<uint8_t> win(2 * n, 0);
+            std::vector<int> rem(n, 0);
+            std::queue<int> q;
+            int win_turn = for_left ? 0 : 1;
+            int lose_turn = win_turn ^ 1;
+            const auto &lose_adj = for_left ? R_adj : L_adj;
+            const auto &r_win = for_left ? radj_L : radj_R;
+            const auto &r_lose = for_left ? radj_R : radj_L;
+
+            for (int u = 0; u < n; ++u) {
+                rem[u] = static_cast<int>(lose_adj[u].size());
+                if (rem[u] == 0) {
+                    int s = (u << 1) | lose_turn;
+                    win[s] = 1;
+                    q.push(s);
+                }
+            }
+            while (!q.empty()) {
+                int s = q.front();
+                q.pop();
+                int v = s >> 1, t = s & 1;
+                if (t == lose_turn) {
+                    for (int p : r_win[v]) {
+                        int ps = (p << 1) | win_turn;
+                        if (!win[ps]) { win[ps] = 1; q.push(ps); }
+                    }
+                } else {
+                    for (int p : r_lose[v]) {
+                        int ps = (p << 1) | lose_turn;
+                        if (!win[ps] && --rem[p] == 0) { win[ps] = 1; q.push(ps); }
+                    }
+                }
+            }
+            return win;
+        };
+
+        auto winL = run_retro(true);
+        auto winR = run_retro(false);
         DrawGraphResult res;
         res.left_to_move.assign(n, Outcome::DRAW);
         res.right_to_move.assign(n, Outcome::DRAW);
         for (int u = 0; u < n; ++u) {
-            assert(!(winL_L[u] && winR_L[u]));
-            assert(!(winL_R[u] && winR_R[u]));
-            if (winL_L[u]) res.left_to_move[u] = Outcome::WIN_L;
-            else if (winR_L[u]) res.left_to_move[u] = Outcome::WIN_R;
-            if (winL_R[u]) res.right_to_move[u] = Outcome::WIN_L;
-            else if (winR_R[u]) res.right_to_move[u] = Outcome::WIN_R;
+            assert(!(winL[(u << 1) | 0] && winR[(u << 1) | 0]));
+            assert(!(winL[(u << 1) | 1] && winR[(u << 1) | 1]));
+            if (winL[(u << 1) | 0]) res.left_to_move[u] = Outcome::WIN_L;
+            else if (winR[(u << 1) | 0]) res.left_to_move[u] = Outcome::WIN_R;
+            if (winL[(u << 1) | 1]) res.right_to_move[u] = Outcome::WIN_L;
+            else if (winR[(u << 1) | 1]) res.right_to_move[u] = Outcome::WIN_R;
         }
         return res;
     }
@@ -1076,4 +1098,4 @@ struct HareAndHoundsSolver {
     }
 };
 
-} // namespace cpgame
+} // namespace cp

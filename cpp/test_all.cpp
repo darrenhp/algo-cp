@@ -26,6 +26,8 @@
 #include "cp_omnibus_algebra_search.hpp"
 #include "cp_matrix_solutions.hpp"
 #include "onag_ww_ferguson_epilogue.hpp"
+#include "lp_simplex.hpp"
+#include "advanced_search_cfr.hpp"
 
 #include <cassert>
 #include <cmath>
@@ -33,7 +35,7 @@
 #include <random>
 #include <vector>
 
-using namespace cpgame;
+using namespace cp;
 
 int main() {
     // 1. Test Nimber64
@@ -622,6 +624,240 @@ int main() {
         assert(std::abs(aie.ntu_p1_payoff - 65.0 / 6.0) < 1e-6 && std::abs(aie.ntu_p2_payoff - 535.0 / 6.0) < 1e-6);
     }
 
-    std::cout << "All 28 C++20 game theory header tests passed!\n";
+    // 19. Test 11 Omnibus Contest Problems (AGC016F, ARC105D, CF1110G, CF1194D, CF1363C, P1288, ARC091F, ABC255G, CF768E, CF812E, P2599)
+    {
+        // AGC016F vs brute-force on 3-node and 4-node DAGs
+        assert(solve_agc016f(2, 1, {2, 0}) == 1);
+        assert(solve_agc016f(3, 3, {6, 4, 0}) == 6);
+        {
+            std::vector<std::pair<int, int>> es = {{0, 2}, {0, 3}, {1, 2}, {1, 3}, {2, 3}};
+            std::vector<int> out(4, 0);
+            for (auto [u, v] : es) out[u] |= 1 << v;
+            int bf = 0;
+            for (int msk = 0; msk < (1 << es.size()); ++msk) {
+                std::vector<int> sg(4, 0);
+                for (int u = 3; u >= 0; --u) {
+                    int seen = 0;
+                    for (size_t i = 0; i < es.size(); ++i)
+                        if (((msk >> i) & 1) && es[i].first == u) seen |= 1 << sg[es[i].second];
+                    while ((seen >> sg[u]) & 1) ++sg[u];
+                }
+                if (sg[0] != sg[1]) ++bf;
+            }
+            assert(solve_agc016f(4, static_cast<int>(es.size()), out) == bf);
+        }
+
+        // ARC105D
+        assert(arc105d_second_wins({1, 2, 3}));
+        assert(!arc105d_second_wins({1, 2}));
+        assert(arc105d_second_wins({5, 2, 5, 2}));
+
+        // CF1110G
+        assert(cf1110g_white_wins(3, {{0, 1}, {1, 2}}, "WNW"));
+        assert(!cf1110g_white_wins(4, {{0, 1}, {1, 2}, {2, 3}}, "WNNW"));
+        assert(cf1110g_white_wins(5, {{0, 1}, {0, 2}, {0, 3}, {0, 4}}, "NNNNN"));
+        assert(!cf1110g_white_wins(4, {{0, 1}, {1, 2}, {1, 3}}, "NNNN"));
+
+        // CF1194D vs DP
+        for (int k : {3, 4, 6}) {
+            std::vector<int> win(41, 0);
+            for (int n = 1; n <= 40; ++n) {
+                for (int step : {1, 2, k}) if (n >= step && !win[n - step]) win[n] = 1;
+                assert(cf1194d_first_wins(n, k) == (win[n] == 1));
+            }
+        }
+
+        // CF1363C & Luogu P1288
+        assert(!cf1363c_first_wins(3, 2) && cf1363c_first_wins(3, 1) && cf1363c_first_wins(4, 3));
+        assert(p1288_first_wins({2, 0, 3}) && !p1288_first_wins({2, 2, 0, 2, 2}) && p1288_first_wins({2, 2, 0, 1}));
+
+        // ARC091F vs brute-force SG
+        for (int k : {2, 3, 5}) {
+            std::vector<long long> sg(61, 0);
+            for (int a = 1; a <= 60; ++a) {
+                std::vector<int> seen(65, 0);
+                for (int take = 1; take <= a / k; ++take) seen[sg[a - take]] = 1;
+                while (seen[sg[a]]) ++sg[a];
+                assert(arc091f_sg(a, k) == sg[a]);
+            }
+        }
+
+        // ABC255G vs brute-force SG
+        assert(!abc255g_first_wins({2}, {{2, 0}}));
+        assert(!abc255g_first_wins({3}, {{3, 0}, {3, 2}}));
+        assert(!abc255g_first_wins({3}, {{3, 0}}));     // 3 -> {1, 2} => SG(3)=0
+        assert(abc255g_first_wins({3, 2}, {{3, 0}}));   // SG(3)^SG(2) = 0^2 != 0
+        assert(abc255g_first_wins({3, 2}, {{2, 0}, {3, 0}})); // SG(2)=0, SG(3)=2 => win
+        {
+            std::mt19937 rng255(255);
+            for (int tc = 0; tc < 40; ++tc) {
+                std::vector<std::pair<long long, long long>> forb;
+                for (int x = 1; x <= 16; ++x)
+                    for (int y = 0; y < x; ++y)
+                        if (rng255() % 5 == 0) forb.push_back({x, y});
+                std::vector<int> sg(17, 0);
+                for (int x = 1; x <= 16; ++x) {
+                    std::vector<int> seen(20, 0);
+                    for (int y = 0; y < x; ++y) {
+                        bool bad = false;
+                        for (auto [fx, fy] : forb) if (fx == x && fy == y) { bad = true; break; }
+                        if (!bad) seen[sg[y]] = 1;
+                    }
+                    while (seen[sg[x]]) ++sg[x];
+                }
+                for (int x = 0; x <= 16; ++x) {
+                    assert(abc255g_first_wins({x}, forb) == (sg[x] != 0));
+                    for (int y = x; y <= 16; ++y)
+                        assert(abc255g_first_wins({x, y}, forb) == ((sg[x] ^ sg[y]) != 0));
+                }
+            }
+        }
+
+        // CF768E
+        std::vector<int> exp768 = {0, 1, 1, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 4, 5};
+        for (int s = 0; s < static_cast<int>(exp768.size()); ++s) assert(cf768e_sg(s) == exp768[s]);
+
+        // CF812E
+        assert(cf812e_swaps(3, {1, 2, 3}, {{1, 2}, {}, {}}) == 0);
+        assert(cf812e_swaps(3, {2, 2, 2}, {{1, 2}, {}, {}}) == 3);
+        assert(cf812e_swaps(3, {3, 2, 3}, {{1, 2}, {}, {}}) == 1);
+
+        // Luogu P2599
+        assert(!p2599_first_wins({3, 3}) && p2599_first_wins({3, 5}));
+        assert(!p2599_first_wins({1, 2, 1}) && !p2599_first_wins({3, 2, 3}) && p2599_first_wins({1, 2, 3}));
+    }
+
+    // 20. Test Refactored Core Upgrades & Advanced Search / CFR+ / 2D Rect Split SG
+    {
+        // Shared LinearProgram (lp_simplex.hpp)
+        LinearProgram lp(2);
+        lp.add_constraint({1.0, 1.0}, LinearProgram::Sense::LE, 4.0);
+        lp.add_constraint({2.0, 1.0}, LinearProgram::Sense::LE, 6.0);
+        auto lpr = lp.solve({3.0, 2.0}, /*maximize=*/true);
+        assert(lpr.feasible && lpr.bounded && std::abs(lpr.objective - 10.0) < 1e-7);
+        assert(std::abs(lpr.x[0] - 2.0) < 1e-7 && std::abs(lpr.x[1] - 2.0) < 1e-7);
+
+        // Generic DyadicRational<int, uint32_t> & PartizanArena::from_dyadic / fast integer(200)
+        using D32 = DyadicRational<int, uint32_t>;
+        D32 d32 = D32::simplest(D32(0), D32::from_parts(0, D32::denom >> 1));
+        assert(d32.to_string() == "1/4" && d32.left_child().to_string() == "1/8");
+        PartizanArena arena2;
+        int big_int = arena2.integer(200);
+        assert((arena2.as_integer(big_int) == std::pair<bool, long long>{true, 200LL}));
+        auto d64 = DyadicRational<long long>::simplest(0, 1);
+        assert(arena2.equiv(arena2.from_dyadic(d64), arena2.dyadic(1, 1)));
+
+        // High-precision 64-bit k-Wythoff (where 53-bit long double loses precision!)
+        assert(is_k_wythoff_losing(130277563773199464LL, 430277563773199464LL, 3));
+        assert(!is_k_wythoff_losing(130277563773199456LL, 430277563773199456LL, 3));
+        assert(!is_k_wythoff_losing(130277563773199465LL, 430277563773199465LL, 3));
+
+        // GreenHackenbush empty & multi-ground
+        assert(GreenHackenbush(0).grundy() == 0);
+        GreenHackenbush multi_gh(3);
+        multi_gh.add_edge(0, 1);
+        multi_gh.add_edge(1, 2);
+        multi_gh.add_edge(2, 0);
+        assert(multi_gh.grundy({0, 2}) == 1);
+
+        // WeightedGraphGame accessors
+        WeightedGraphGame wg2(2);
+        wg2.add_edge(0, 1, 7);
+        auto wg_dp = wg2.solve();
+        assert(WeightedGraphGame::min_val(wg_dp, 0) == 7 && WeightedGraphGame::max_val(wg_dp, 1) == 0);
+
+        // LoopyPartizanSolver O(V+E) draw-loopy BFS & MisereQuotientSolver congruence closure
+        auto dr = LoopyPartizanSolver::solve_draw_loopy(
+            3, {{1}, {}, {0}}, {{0}, {}, {1}});
+        assert(dr.left_to_move[1] == LoopyPartizanSolver::Outcome::WIN_R);
+        assert(dr.right_to_move[1] == LoopyPartizanSolver::Outcome::WIN_L);
+        assert(dr.left_to_move[0] == LoopyPartizanSolver::Outcome::WIN_L); // 0 -> 1 where R has no move
+
+        MisereQuotientSolver sub12(8, [](int h) {
+            std::vector<std::vector<int>> r;
+            if (h >= 1) r.push_back({h - 1});
+            if (h >= 2) r.push_back({h - 2});
+            return r;
+        });
+        auto qm = sub12.build_quotient_monoid(4, 32, 8);
+        assert(qm.closed);
+        for (int a = 0; a <= 4; ++a) {
+            assert(qm.first_wins_sum({a}) == sub12.first_wins_misere({a}));
+            for (int b = a; b <= 4; ++b) {
+                assert(qm.first_wins_sum({a, b}) == sub12.first_wins_misere({a, b}));
+                for (int c = b; c <= 4; ++c) {
+                    assert(qm.first_wins_sum({a, b, c}) == sub12.first_wins_misere({a, b, c}));
+                }
+            }
+        }
+
+        // AlphaBetaSearcher<Game, long long>
+        struct MiniNim {
+            using State = int;
+            using Move = int;
+            bool is_terminal(int s) const { return s == 0; }
+            long long evaluate(int s) const { return s == 0 ? -1000000000000LL : 0LL; }
+            std::vector<int> legal_moves(int s) const {
+                std::vector<int> m;
+                for (int k = 1; k <= std::min(3, s); ++k) m.push_back(k);
+                return m;
+            }
+            int apply(int s, int k) const { return s - k; }
+            uint64_t hash(int s) const { return static_cast<uint64_t>(s); }
+        } mini_nim;
+        AlphaBetaSearcher<MiniNim, long long> ab64(mini_nim, 10);
+        auto ab_res = ab64.search(5, 8);
+        assert(ab_res.score == 1000000000000LL && ab_res.best_move == 1);
+
+        // ProofNumberSearch (df-pn) on 3x4 Chomp (normal play: eating last safe cell wins; root is guaranteed First win)
+        struct ChompGame {
+            using State = uint32_t; // 3 rows x 4 cols bitmask of remaining cells (excluding poison (0,0))
+            using Move = int;       // cell index r*4 + c eaten (clears all r'>=r, c'>=c)
+            int R = 3, C = 4;
+            bool is_terminal(State s) const { return s == 0; }
+            bool current_player_won(State s) const { (void)s; return false; }
+            std::vector<int> legal_moves(State s) const {
+                std::vector<int> m;
+                for (int i = 0; i < R * C; ++i) if ((s >> i) & 1U) m.push_back(i);
+                return m;
+            }
+            State apply(State s, int mv) const {
+                int r0 = mv / C, c0 = mv % C;
+                for (int r = r0; r < R; ++r)
+                    for (int c = c0; c < C; ++c) s &= ~(1U << (r * C + c));
+                return s;
+            }
+            uint64_t hash(State s) const { return static_cast<uint64_t>(s); }
+        } chomp;
+        uint32_t chomp_root = ((1U << 12) - 1U) ^ 1U; // all except poison (0,0)
+        ProofNumberSearch<ChompGame> dfpn(chomp);
+        auto pns_res = dfpn.solve(chomp_root);
+        assert(pns_res.solved && pns_res.first_player_wins && pns_res.has_winning_move);
+        auto after_mv = dfpn.solve(chomp.apply(chomp_root, pns_res.winning_move));
+        assert(after_mv.solved && !after_mv.first_player_wins);
+
+        // CFRPlusSolver vs exact SequenceFormGame on ContinuousPokerDiscretized (6 buckets)
+        ContinuousPokerDiscretized cpd(6, 2.0, ContinuousPokerDiscretized::Model::LA_RELANCE);
+        int sf_root = -1;
+        SequenceFormGame sfg = cpd.build_tree(sf_root);
+        auto exact_sf = sfg.solve(sf_root);
+        auto cfr_sf = CFRPlusSolver::solve(sfg, sf_root, 3000);
+        assert(std::abs(cfr_sf.value - exact_sf.value) < 1e-3);
+
+        // MCTSSearcher on MiniNim (from pile 5, winning move is 1 since 4 is losing for take 1..3)
+        MCTSSearcher<MiniNim> mcts(mini_nim, 1.4, 1e12, 123ULL);
+        auto [mcts_mv, mcts_ok] = mcts.search(5, 1500);
+        assert(mcts_ok && mcts_mv == 1);
+
+        // RectSplitSG & CF138D World of Darkraft
+        assert(cf138d_first_wins({"L"}));
+        assert(!cf138d_first_wins({"LL"}));
+        assert(!cf138d_first_wins({"XX"}));
+        assert(cf138d_first_wins({"LL", "LL"}));
+        assert(!cf138d_first_wins({"LR", "RL"}));
+        assert(cf138d_first_wins({"X.", ".."}));
+    }
+
+    std::cout << "All 30 C++20 game theory header tests passed!\n";
     return 0;
 }

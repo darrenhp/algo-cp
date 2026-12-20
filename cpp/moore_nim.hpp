@@ -4,7 +4,7 @@
 #include <cstdint>
 #include <vector>
 
-namespace cpgame {
+namespace cp {
 
 // Moore's Nim_k: players may take stones from at most K piles in one turn.
 // Losing iff for every bit position b, (# of piles with bit b set) % (K + 1) == 0.
@@ -60,4 +60,4 @@ inline unsigned long long silver_dollar_grundy(std::vector<unsigned long long> p
     return ans;
 }
 
-} // namespace cpgame
+} // namespace cp

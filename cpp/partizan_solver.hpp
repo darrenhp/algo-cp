@@ -6,7 +6,7 @@
 #include <utility>
 #include <vector>
 
-namespace cpgame {
+namespace cp {
 
 // Partisan game values of the form (a + *b), where a is a DyadicRational and *b is a nimber.
 // Covers all-small / number-plus-star games (e.g., Hackenbush, Push, Cherries).
@@ -111,4 +111,4 @@ std::map<State, NumberAndStar> solve_partizan_game(
     return mp;
 }
 
-} // namespace cpgame
+} // namespace cp

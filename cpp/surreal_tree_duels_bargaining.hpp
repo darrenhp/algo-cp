@@ -1,5 +1,6 @@
 #pragma once
 #include "general_sum_coalitional.hpp"
+#include "lp_simplex.hpp"
 #include "partizan_thermograph.hpp"
 #include "zero_sum_complete.hpp"
 #include <algorithm>
@@ -17,7 +18,7 @@
 #include <utility>
 #include <vector>
 
-namespace cpgame {
+namespace cp {
 
 // -----------------------------------------------------------------------------
 // 1. Cutcake O(1) Formula & Seating Couples (Du 2018 + Winning Ways Ch. 2)
@@ -652,112 +653,31 @@ inline CorrelatedEquilibrium solve_correlated_equilibrium(
     assert(m > 0 && n > 0 && static_cast<int>(B.size()) == m);
     int V = m * n; // z_{i*n + j} >= 0
 
-    // Constraints in standard LP:
-    //  Sum z = 1 (equality)
-    //  For each i != i': sum_j (A[i][j] - A[i'][j]) z_{ij} >= 0  ->  ... - s = 0
-    //  For each j != j': sum_i (B[i][j] - B[i][j']) z_{ij} >= 0  ->  ... - s = 0
-    std::vector<std::vector<double>> rows;
-    std::vector<double> rhs;
-
-    rows.emplace_back(V, 1.0);
-    rhs.push_back(1.0);
-
+    LinearProgram lp(V);
+    lp.add_constraint(std::vector<double>(V, 1.0), LinearProgram::Sense::EQ, 1.0);
     for (int i = 0; i < m; ++i) {
         for (int ip = 0; ip < m; ++ip) if (i != ip) {
-            std::vector<double> r(V, 0.0); for (int j = 0; j < n; ++j) r[i * n + j] = A[i][j] - A[ip][j];
-            rows.push_back(std::move(r));
-            rhs.push_back(0.0);
+            std::vector<double> r(V, 0.0);
+            for (int j = 0; j < n; ++j) r[i * n + j] = A[i][j] - A[ip][j];
+            lp.add_constraint(std::move(r), LinearProgram::Sense::GE, 0.0);
         }
     }
     for (int j = 0; j < n; ++j) {
         for (int jp = 0; jp < n; ++jp) if (j != jp) {
-            std::vector<double> r(V, 0.0); for (int i = 0; i < m; ++i) r[i * n + j] = B[i][j] - B[i][jp];
-            rows.push_back(std::move(r));
-            rhs.push_back(0.0);
+            std::vector<double> r(V, 0.0);
+            for (int i = 0; i < m; ++i) r[i * n + j] = B[i][j] - B[i][jp];
+            lp.add_constraint(std::move(r), LinearProgram::Sense::GE, 0.0);
         }
     }
 
-    int C_total = static_cast<int>(rows.size()); // row 0 is equality, rows 1.. are >= 0
-    int num_slk = C_total - 1;
-    int col_art = V + num_slk;
-    int total_cols = col_art + 1; // +1 artificial for row 0 sum(z)=1 (RHS=0 slacks already basic!)
-    int rhs_col = total_cols;
+    std::vector<double> obj(V, 0.0);
+    for (int i = 0; i < m; ++i)
+        for (int j = 0; j < n; ++j) obj[i * n + j] = w1 * A[i][j] + w2 * B[i][j];
 
-    // Objective row at R = C_total: maximize sum c_k z_k
-    std::vector<std::vector<double>> tab(C_total + 1, std::vector<double>(total_cols + 1, 0.0));
-    std::vector<int> basis(C_total, -1);
-
-    for (int j = 0; j < V; ++j) tab[0][j] = rows[0][j];
-    tab[0][col_art] = 1.0;
-    tab[0][rhs_col] = 1.0;
-    basis[0] = col_art;
-
-    for (int r = 1; r < C_total; ++r) {
-        // Flip sign to -rows[r] + slack = 0 so slack >= 0 starts basic!
-        for (int j = 0; j < V; ++j) tab[r][j] = -rows[r][j];
-        tab[r][V + (r - 1)] = 1.0;
-        tab[r][rhs_col] = 0.0;
-        basis[r] = V + (r - 1);
-    }
-
-    auto pivot = [&](int pr, int pc) {
-        double inv = 1.0 / tab[pr][pc];
-        for (int j = 0; j <= rhs_col; ++j) tab[pr][j] *= inv;
-        for (int r = 0; r <= C_total; ++r) if (r != pr && std::abs(tab[r][pc]) >= 1e-13) {
-            double f = tab[r][pc];
-            for (int j = 0; j <= rhs_col; ++j) tab[r][j] -= f * tab[pr][j];
-        }
-        basis[pr] = pc;
-    };
-
-    auto run_simplex = [&](int nvars) {
-        for (int it = 0; it < 6000; ++it) {
-            int pc = -1;
-            double best = -1e-10;
-            for (int j = 0; j < nvars; ++j) if (tab[C_total][j] < best) {
-                best = tab[C_total][j];
-                pc = j;
-            }
-            if (pc == -1) break;
-            int pr = -1;
-            double min_ratio = 1e100;
-            for (int r = 0; r < C_total; ++r) if (tab[r][pc] > 1e-11) {
-                double ratio = std::max(0.0, tab[r][rhs_col]) / tab[r][pc];
-                if (ratio < min_ratio - 1e-11 ||
-                    (std::abs(ratio - min_ratio) <= 1e-11 && pr != -1 && basis[r] < basis[pr])) {
-                    min_ratio = ratio;
-                    pr = r;
-                }
-            }
-            if (pr == -1) break;
-            pivot(pr, pc);
-        }
-    };
-
-    // Phase I: minimize artificial variable col_art
-    tab[C_total][col_art] = 1.0;
-    for (int j = 0; j <= rhs_col; ++j) tab[C_total][j] -= tab[0][j];
-    run_simplex(total_cols);
-
-    // Phase II: maximize social welfare (minimize -welfare)
-    std::fill(tab[C_total].begin(), tab[C_total].end(), 0.0);
-    for (int i = 0; i < m; ++i) {
-        for (int j = 0; j < n; ++j) tab[C_total][i * n + j] = -(w1 * A[i][j] + w2 * B[i][j]);
-    }
-    for (int r = 0; r < C_total; ++r) {
-        double cb = tab[C_total][basis[r]];
-        if (std::abs(cb) > 1e-13) {
-            for (int j = 0; j <= rhs_col; ++j) tab[C_total][j] -= cb * tab[r][j];
-        }
-    }
-    run_simplex(col_art);
-
+    auto res = lp.solve(obj, /*maximize=*/true);
     CorrelatedEquilibrium ce;
     ce.z.assign(m, std::vector<double>(n, 0.0));
-    std::vector<double> sol_v(V, 0.0);
-    for (int r = 0; r < C_total; ++r) {
-        if (basis[r] >= 0 && basis[r] < V) sol_v[basis[r]] = std::max(0.0, tab[r][rhs_col]);
-    }
+    std::vector<double> sol_v = std::move(res.x);
     double tot = std::accumulate(sol_v.begin(), sol_v.end(), 0.0);
     if (tot > 1e-12) for (double &v : sol_v) v /= tot;
     for (int i = 0; i < m; ++i) {
@@ -1109,4 +1029,4 @@ inline double conway_soldiers_potential(const std::vector<std::pair<int, int>> &
     return tot;
 }
 
-} // namespace cpgame
+} // namespace cp

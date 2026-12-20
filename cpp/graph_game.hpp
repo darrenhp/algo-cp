@@ -5,7 +5,7 @@
 #include <queue>
 #include <vector>
 
-namespace cpgame {
+namespace cp {
 
 // General Directed Graph Two-Player Game (Retrograde Analysis)
 // Reference: maspypy/library game/graph_game.hpp, adapted to AtCoder Library style.
@@ -79,4 +79,12 @@ struct GraphGame {
     }
 };
 
-} // namespace cpgame
+// Luogu P1288: cycle of edge weights w[0..n-1]; win iff contiguous positive run from 0 in CW or CCW is odd.
+inline bool p1288_first_wins(const std::vector<int> &w) {
+    int n = static_cast<int>(w.size()), cw = 0, ccw = 0;
+    while (cw < n && w[cw] > 0) ++cw;
+    while (ccw < n && w[n - 1 - ccw] > 0) ++ccw;
+    return (cw & 1) || (ccw & 1);
+}
+
+} // namespace cp

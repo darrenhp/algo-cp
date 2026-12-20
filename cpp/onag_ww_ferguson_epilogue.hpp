@@ -14,7 +14,7 @@
 #include <utility>
 #include <vector>
 
-namespace cpgame {
+namespace cp {
 
 // -----------------------------------------------------------------------------
 // 1. ONAG Ch. 14: Compound Impartial Sums — Remoteness & Suspense
@@ -608,4 +608,4 @@ inline AllInEndgameSolution ferguson_all_in_endgame(double pot_A, double bet_B, 
     return {{p1_h, p2_h}, x_lim, u1, u2};
 }
 
-} // namespace cpgame
+} // namespace cp

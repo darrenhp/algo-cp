@@ -60,7 +60,7 @@ export const EXTENDED_CHAPTERS = [
 #include <cassert>
 #include <vector>
 
-namespace cpgame {
+namespace cp {
 
 inline bool is_moore_nim_k_losing(const std::vector<unsigned long long> &piles, int k) {
     assert(k >= 1);
@@ -107,7 +107,7 @@ inline unsigned long long silver_dollar_grundy(std::vector<unsigned long long> p
     return ans;
 }
 
-} // namespace cpgame
+} // namespace cp
       `)}
     `
   },
@@ -160,7 +160,7 @@ inline unsigned long long silver_dollar_grundy(std::vector<unsigned long long> p
 #include <utility>
 #include <vector>
 
-namespace cpgame {
+namespace cp {
 
 template <long long MOD = 998244353LL>
 inline void fwt_xor(std::vector<long long> &a, bool invert) {
@@ -202,7 +202,7 @@ inline std::pair<int, int> detect_sg_period(const std::vector<int> &seq) {
     return {n, 0};
 }
 
-} // namespace cpgame
+} // namespace cp
       `)}
     `
   },
@@ -248,7 +248,7 @@ inline std::pair<int, int> detect_sg_period(const std::vector<int> &seq) {
 #include <cmath>
 #include <vector>
 
-namespace cpgame {
+namespace cp {
 
 inline std::vector<double> solve_linear_system(std::vector<std::vector<double>> A,
                                                std::vector<double> b) {
@@ -274,7 +274,7 @@ inline std::vector<double> solve_linear_system(std::vector<std::vector<double>> 
     return b;
 }
 
-} // namespace cpgame
+} // namespace cp
       `)}
     `
   },

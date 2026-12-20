@@ -94,7 +94,7 @@ export const ULTIMATE_CHAPTERS = [
 #include "zero_sum_complete.hpp"
 #include "general_sum_coalitional.hpp"
 
-namespace cpgame {
+namespace cp {
 // 1. SequenceFormGame: add_terminal / add_chance / add_decision -> solve(root)
 // 2. lemke_howson_nash(A, B): complementary pivoting with lex perturbation across 0..m+n-1
 // 3. solve_nonsingular_matrix_game / solve_diagonal_matrix_game / solve_triangular_game
@@ -103,7 +103,7 @@ namespace cpgame {
 // 6. solve_uniform_poker_check_bet(beta) / solve_uniform_poker_check_or_bet(beta) / ContinuousPokerDiscretized
 }`)}
       <p>
-        <button type="button" class="code-modal-trigger" data-cpp="cpp/sequence_lemke_recursive.hpp">查看完整 C++20 实现（sequence_lemke_recursive.hpp · 1697 行）</button>
+        <button type="button" class="code-modal-trigger" data-cpp="cpp/sequence_lemke_recursive.hpp">查看完整 C++20 实现（sequence_lemke_recursive.hpp · 1575 行）</button>
       </p>
     `
   },
@@ -198,7 +198,7 @@ namespace cpgame {
 #include "nimber.hpp"
 #include "partizan_thermograph.hpp"
 
-namespace cpgame {
+namespace cp {
 // 1. MixedHackenbush & berlekamp_lr_string(s)
 // 2. overheat(arena, g, X, s): Conway Overheating maintaining integer linearity
 // 3. build_col_game / build_snort_game via dual (can_L, can_R) bitmasks & component split
@@ -209,7 +209,7 @@ namespace cpgame {
 // 8. epstein_put_take_square, brussels_sprouts_first_wins, HareAndHoundsSolver
 }`)}
       <p>
-        <button type="button" class="code-modal-trigger" data-cpp="cpp/loopy_partizan_tartan_hackenbush.hpp">查看完整 C++20 实现（loopy_partizan_tartan_hackenbush.hpp · 1079 行）</button>
+        <button type="button" class="code-modal-trigger" data-cpp="cpp/loopy_partizan_tartan_hackenbush.hpp">查看完整 C++20 实现（loopy_partizan_tartan_hackenbush.hpp · 1101 行）</button>
       </p>
     `
   },
@@ -273,7 +273,7 @@ namespace cpgame {
 #include "partizan_solver.hpp"
 #include "take_break_sg.hpp"
 
-namespace cpgame {
+namespace cp {
 // 1. DPofGamesCounter::count_linear / count_matrix + dp_of_games_ab_dot(N, mod)
 // 2. MakerBreakerSolver: erdos_selfridge_potential, choose_breaker_move, find_disjoint_pairing, maker_wins_exact
 // 3. SegTreeNim: O(log N) range_xor / range_xor_sum / find_winning_move via (some_1, some_0) masks
@@ -281,7 +281,7 @@ namespace cpgame {
 // 5. AlphaBetaSearcher<Game>: Negamax + Zobrist TT (EXACT/LOWER/UPPER) + PV Ordering + ID
 }`)}
       <p>
-        <button type="button" class="code-modal-trigger" data-cpp="cpp/cp_ultimate_ext.hpp">查看完整 C++20 实现（cp_ultimate_ext.hpp · 672 行）</button>
+        <button type="button" class="code-modal-trigger" data-cpp="cpp/cp_ultimate_ext.hpp">查看完整 C++20 实现（cp_ultimate_ext.hpp · 706 行）</button>
       </p>
     `
   },

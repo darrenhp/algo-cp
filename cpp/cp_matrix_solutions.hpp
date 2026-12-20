@@ -13,10 +13,10 @@
 #include <utility>
 #include <vector>
 
-namespace cpgame {
+namespace cp {
 
 // -----------------------------------------------------------------------------
-// Problem Matrix Companion Library (All 22 Construction / Ad-Hoc / DP Classics)
+// Problem Matrix Companion Library (All 25 Construction / Ad-Hoc / DP Classics)
 // -----------------------------------------------------------------------------
 
 /// CF794E Choosing Carrot: returns optimal final value for k = 0..n-1 pre-removals.
@@ -501,4 +501,34 @@ inline bool poj1704_georgia_bob(std::vector<long long> pos) {
     return xr != 0;
 }
 
-} // namespace cpgame
+/// ARC105D Let's Play Nim: returns true iff Second player wins.
+inline bool arc105d_second_wins(std::vector<long long> a) {
+    int n = static_cast<int>(a.size());
+    if (n & 1) return true;
+    std::sort(a.begin(), a.end());
+    for (int i = 0; i < n; i += 2) if (a[i] != a[i + 1]) return false;
+    return true;
+}
+
+/// CF1363C Game On Leaves: first player wins iff deg(x) <= 1 or n is even.
+inline bool cf1363c_first_wins(int n, int deg_x) { return deg_x <= 1 || n % 2 == 0; }
+
+/// CF812E Sagheer and Apple Tree: count single-swap pairs making leaf-even-distance XOR zero.
+inline long long cf812e_swaps(int n, const std::vector<int> &a, const std::vector<std::vector<int>> &ch) {
+    std::vector<int> par(n, 0);
+    auto dfs = [&](auto &self, int u) -> void {
+        for (int v : ch[u]) { self(self, v); par[u] = par[v] ^ 1; }
+    };
+    dfs(dfs, 0);
+    long long xr = 0, cb = 0, cr = 0, ans = 0;
+    std::map<int, long long> cnt_r;
+    for (int u = 0; u < n; ++u) {
+        if (par[u] == 0) { xr ^= a[u]; ++cb; }
+        else { ++cnt_r[a[u]]; ++cr; }
+    }
+    if (xr == 0) ans += cb * (cb - 1) / 2 + cr * (cr - 1) / 2;
+    for (int u = 0; u < n; ++u) if (par[u] == 0) ans += cnt_r[a[u] ^ xr];
+    return ans;
+}
+
+} // namespace cp

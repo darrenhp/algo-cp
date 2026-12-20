@@ -11,7 +11,7 @@
 #include <utility>
 #include <vector>
 
-namespace cpgame {
+namespace cp {
 
 // -----------------------------------------------------------------------------
 // 1. Nimber Linear Algebra over GF(2^64): Rank, Determinant & Solver (GDOI2022)
@@ -685,4 +685,4 @@ struct GeneralCopsAndRobbers {
     }
 };
 
-} // namespace cpgame
+} // namespace cp

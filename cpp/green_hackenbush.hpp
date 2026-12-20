@@ -4,7 +4,7 @@
 #include <utility>
 #include <vector>
 
-namespace cpgame {
+namespace cp {
 
 // Green Hackenbush on Rooted Trees (Colon Principle) and General Rooted Graphs (Fusion Principle).
 // Ground is vertex 0 (or any set of grounded vertices merged into vertex 0).
@@ -26,12 +26,23 @@ struct GreenHackenbush {
     //    thus odd edge-count in component contributes XOR 1, even contributes 0.
     // 3. The contracted graph is a forest rooted at comp[0] (ground).
     //    Apply Colon Principle: sg(u) = (self_loops[u] & 1) ^ XOR_{child v} (sg(v) + 1).
-    int grundy(int ground = 0) const {
+    int grundy(const std::vector<int> &grounds) const {
+        if (n == 0 || grounds.empty()) return 0;
+        std::vector<int> remap(n);
+        for (int i = 0; i < n; ++i) remap[i] = i;
+        int root = grounds[0];
+        assert(0 <= root && root < n);
+        for (int g : grounds) {
+            assert(0 <= g && g < n);
+            remap[g] = root;
+        }
+
         int m = static_cast<int>(edges.size());
         std::vector<std::vector<std::pair<int, int>>> g(n);
         for (int i = 0; i < m; ++i) {
-            g[edges[i].u].push_back({edges[i].v, i});
-            g[edges[i].v].push_back({edges[i].u, i});
+            int u = remap[edges[i].u], v = remap[edges[i].v];
+            g[u].push_back({v, i});
+            g[v].push_back({u, i});
         }
 
         std::vector<int> tin(n, -1), low(n, -1), comp(n, -1), stk;
@@ -59,12 +70,12 @@ struct GreenHackenbush {
             }
         };
 
-        dfs(dfs, ground, -1);
+        dfs(dfs, root, -1);
 
         std::vector<int> loop_parity(comp_cnt, 0);
         std::vector<std::vector<int>> tree(comp_cnt);
         for (const auto &e : edges) {
-            int cu = comp[e.u], cv = comp[e.v];
+            int cu = comp[remap[e.u]], cv = comp[remap[e.v]];
             if (cu == -1 || cv == -1) continue; // disconnected from ground
             if (cu == cv) {
                 loop_parity[cu] ^= 1;
@@ -80,8 +91,13 @@ struct GreenHackenbush {
             return res;
         };
 
-        return calc(calc, comp[ground], -1);
+        return calc(calc, comp[root], -1);
+    }
+
+    int grundy(int ground = 0) const {
+        if (n == 0) return 0;
+        return grundy(std::vector<int>{ground});
     }
 };
 
-} // namespace cpgame
+} // namespace cp

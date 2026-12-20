@@ -5,7 +5,7 @@
 #include <cstdint>
 #include <unordered_map>
 
-namespace cpgame {
+namespace cp {
 
 // Discrete Logarithm over GF(2^64)^x (Nimber64 multiplicative group)
 // Adapted from maspypy/library nt/nimber/nimber_log.hpp in ACL / hitonanode style.
@@ -195,4 +195,4 @@ struct NimberLog {
     }
 };
 
-} // namespace cpgame
+} // namespace cp

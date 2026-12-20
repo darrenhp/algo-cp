@@ -3,7 +3,7 @@
 #include <cassert>
 #include <vector>
 
-namespace cpgame {
+namespace cp {
 
 // Cat and Mouse Pursuit-Evasion Game on an arbitrary directed/undirected graph.
 // State encoding: id(mouse, cat, turn) where turn in {0 (Mouse), 1 (Cat)}.
@@ -62,4 +62,4 @@ struct CatAndMouseGame {
     }
 };
 
-} // namespace cpgame
+} // namespace cp

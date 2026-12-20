@@ -1,5 +1,6 @@
 #pragma once
 #include "general_sum_coalitional.hpp"
+#include "lp_simplex.hpp"
 #include "zero_sum_complete.hpp"
 #include <algorithm>
 #include <cassert>
@@ -9,35 +10,11 @@
 #include <utility>
 #include <vector>
 
-namespace cpgame {
+namespace cp {
 
 namespace detail_slr {
 
-// Gaussian elimination with partial pivoting for square system M * x = b.
-inline std::pair<bool, std::vector<double>> solve_square_linear(
-    std::vector<std::vector<double>> M, std::vector<double> b, double eps = 1e-11) {
-    int n = static_cast<int>(M.size());
-    if (n == 0) return {true, {}};
-    assert(static_cast<int>(b.size()) == n);
-    for (int col = 0; col < n; ++col) {
-        int piv = col;
-        for (int row = col + 1; row < n; ++row) {
-            if (std::abs(M[row][col]) > std::abs(M[piv][col])) piv = row;
-        }
-        if (std::abs(M[piv][col]) <= eps) return {false, {}};
-        std::swap(M[col], M[piv]);
-        std::swap(b[col], b[piv]);
-        double inv = 1.0 / M[col][col];
-        for (int j = col; j < n; ++j) M[col][j] *= inv;
-        b[col] *= inv;
-        for (int row = 0; row < n; ++row) if (row != col && std::abs(M[row][col]) > 1e-15) {
-            double f = M[row][col];
-            for (int j = col; j < n; ++j) M[row][j] -= f * M[col][j];
-            b[row] -= f * b[col];
-        }
-    }
-    return {true, std::move(b)};
-}
+using cp::solve_square_linear;
 
 // Evaluates exact minimax gap max_i (Aq)_i - min_j (p^T A)_j around value V.
 inline bool verify_zero_sum_solution(const std::vector<std::vector<double>> &A,
@@ -277,154 +254,55 @@ struct SequenceFormGame {
         std::vector<int> basis(R); for (int i = 0; i < R1; ++i) basis[i] = col_art + i;
         for (int i = 0; i < M2; ++i) basis[R1 + i] = col_s + i;
 
-        auto pivot_op = [&](int row, int col) {
-            double inv = 1.0 / tab[row][col];
-            for (int j = 0; j <= rhs_col; ++j) {
-                if (std::abs(tab[row][j]) > 1e-15) tab[row][j] *= inv;
-                else tab[row][j] = 0.0;
-            }
-            tab[row][col] = 1.0;
-            for (int i = 0; i <= R; ++i) if (i != row && std::abs(tab[i][col]) > 1e-15) {
-                double f = tab[i][col];
-                for (int j = 0; j <= rhs_col; ++j) if (std::abs(tab[row][j]) > 1e-15) tab[i][j] -= f * tab[row][j];
-                tab[i][col] = 0.0;
-            }
-        };
-
-        // Hybrid Dantzig + Bland-on-stall Simplex guaranteeing finite termination on degenerate trees.
-        auto run_simplex = [&](int active_cols) {
-            constexpr double EPS = 1e-9;
-            int stall = 0;
-            double last_rhs = tab[R][rhs_col];
-            for (int iter = 0; iter < 200000; ++iter) {
-                bool use_bland = (stall >= 24);
-                int col = -1;
-                if (use_bland) {
-                    for (int j = 0; j < active_cols; ++j) if (tab[R][j] < -EPS) {
-                        col = j;
-                        break;
-                    }
-                } else {
-                    double best_c = -EPS;
-                    for (int j = 0; j < active_cols; ++j) if (tab[R][j] < best_c) {
-                        best_c = tab[R][j];
-                        col = j;
-                    }
-                }
-                if (col == -1) break;
-
-                int row = -1;
-                double best_ratio = std::numeric_limits<double>::infinity();
-                for (double piv_thresh : {1e-10, 1e-12}) {
-                    for (int i = 0; i < R; ++i) if (tab[i][col] > piv_thresh) {
-                        double r = std::max(0.0, tab[i][rhs_col]) / tab[i][col];
-                        if (r < best_ratio - 1e-12 ||
-                            (std::abs(r - best_ratio) <= 1e-12 &&
-                             (row == -1 || basis[i] < basis[row]))) {
-                            best_ratio = r;
-                            row = i;
-                        }
-                    }
-                    if (row != -1) break;
-                }
-                assert(row != -1 && "SequenceFormGame LP unbounded");
-
-                pivot_op(row, col);
-                basis[row] = col;
-
-                if (tab[R][rhs_col] > last_rhs + 1e-11) {
-                    last_rhs = tab[R][rhs_col];
-                    stall = 0;
-                } else {
-                    ++stall;
-                }
-            }
-        };
-
         // Phase I: minimize sum of artificial variables on rows 0..R1-1
         for (int i = 0; i < R1; ++i) tab[R][col_art + i] = 1.0;
         for (int i = 0; i < R1; ++i) {
             for (int j = 0; j <= rhs_col; ++j) tab[R][j] -= tab[i][j];
         }
-        run_simplex(rhs_col);
+        assert(TwoPhaseSimplex::run_simplex(tab, basis, rhs_col) && "SequenceFormGame LP unbounded");
         assert(std::abs(tab[R][rhs_col]) < 1e-5 && "SequenceFormGame Phase I infeasible");
 
-        // Drive any zero-valued artificial variable out of the basis before Phase II
-        for (int i = 0; i < R; ++i) if (basis[i] >= col_art) {
-            int piv_col = -1;
-            double best_abs = 1e-9;
-            for (int j = 0; j < col_art; ++j) if (std::abs(tab[i][j]) > best_abs) {
-                best_abs = std::abs(tab[i][j]);
-                piv_col = j;
-            }
-            if (piv_col != -1) {
-                pivot_op(i, piv_col);
-                basis[i] = piv_col;
-            }
-        }
+        TwoPhaseSimplex::drive_out_artificial(tab, basis, col_art);
 
         // Phase II: minimize -q_0 = -q_0^+ + q_0^- (so tab[R][rhs_col] = max q_0 = V)
-        std::fill(tab[R].begin(), tab[R].end(), 0.0);
-        tab[R][col_qp] = -1.0;
-        tab[R][col_qm] = 1.0;
-        for (int i = 0; i < R; ++i) {
-            double cb = 0.0;
-            if (basis[i] == col_qp) cb = -1.0;
-            else if (basis[i] == col_qm) cb = 1.0;
-            if (cb != 0.0) {
-                for (int j = 0; j < col_art; ++j) tab[R][j] -= cb * tab[i][j];
-                tab[R][rhs_col] -= cb * tab[i][rhs_col];
-            }
-        }
-        run_simplex(col_art);
+        std::vector<double> cost(col_art, 0.0);
+        cost[col_qp] = -1.0;
+        cost[col_qm] = 1.0;
+        TwoPhaseSimplex::set_objective(tab, basis, cost, col_art);
+        assert(TwoPhaseSimplex::run_simplex(tab, basis, col_art) && "SequenceFormGame Phase II unbounded");
 
         std::vector<double> x(M1, 0.0), y(M2, 0.0);
         for (int i = 0; i < R; ++i) if (basis[i] < M1) x[basis[i]] = std::max(0.0, tab[i][rhs_col]);
         for (int k = 0; k < M2; ++k) y[k] = std::max(0.0, tab[R][col_s + k]);
 
-        // Recover behavioral strategies b(h, a) = realization(h, a) / realization(parent(h))
+        auto recover_behavioral = [&](const std::vector<int> &choices,
+                                      const std::vector<int> &seq_base,
+                                      const std::vector<int> &parent_seq,
+                                      const std::vector<double> &real) {
+            std::vector<std::vector<double>> beh(choices.size());
+            for (int h = 0; h < static_cast<int>(choices.size()); ++h) {
+                int k = choices[h];
+                if (k <= 0) continue;
+                beh[h].assign(k, 1.0 / k);
+                if (seq_base[h] != -1) {
+                    double p_mass = real[parent_seq[h]];
+                    if (p_mass > 1e-11) {
+                        double s = 0.0;
+                        for (int a = 0; a < k; ++a) {
+                            beh[h][a] = real[seq_base[h] + a] / p_mass;
+                            s += beh[h][a];
+                        }
+                        if (s > 1e-12) for (double &v : beh[h]) v /= s;
+                    }
+                }
+            }
+            return beh;
+        };
+
         SequenceFormSolution sol;
         sol.value = tab[R][rhs_col];
-        sol.behavioral_p1.resize(p1_choices.size());
-        for (int h = 0; h < static_cast<int>(p1_choices.size()); ++h) {
-            int k = p1_choices[h];
-            if (k <= 0) continue;
-            sol.behavioral_p1[h].assign(k, 1.0 / k);
-            if (sf.p1_seq_base[h] != -1) {
-                double p_mass = x[sf.p1_parent_seq[h]];
-                if (p_mass > 1e-11) {
-                    double s = 0.0;
-                    for (int a = 0; a < k; ++a) {
-                        sol.behavioral_p1[h][a] = x[sf.p1_seq_base[h] + a] / p_mass;
-                        s += sol.behavioral_p1[h][a];
-                    }
-                    if (s > 1e-12) {
-                        for (double &v : sol.behavioral_p1[h]) v /= s;
-                    }
-                }
-            }
-        }
-
-        sol.behavioral_p2.resize(p2_choices.size());
-        for (int h = 0; h < static_cast<int>(p2_choices.size()); ++h) {
-            int k = p2_choices[h];
-            if (k <= 0) continue;
-            sol.behavioral_p2[h].assign(k, 1.0 / k);
-            if (sf.p2_seq_base[h] != -1) {
-                double p_mass = y[sf.p2_parent_seq[h]];
-                if (p_mass > 1e-11) {
-                    double s = 0.0;
-                    for (int b = 0; b < k; ++b) {
-                        sol.behavioral_p2[h][b] = y[sf.p2_seq_base[h] + b] / p_mass;
-                        s += sol.behavioral_p2[h][b];
-                    }
-                    if (s > 1e-12) {
-                        for (double &v : sol.behavioral_p2[h]) v /= s;
-                    }
-                }
-            }
-        }
-
+        sol.behavioral_p1 = recover_behavioral(p1_choices, sf.p1_seq_base, sf.p1_parent_seq, x);
+        sol.behavioral_p2 = recover_behavioral(p2_choices, sf.p2_seq_base, sf.p2_parent_seq, y);
         return sol;
     }
 };
@@ -1694,4 +1572,4 @@ struct ContinuousPokerDiscretized {
     }
 };
 
-} // namespace cpgame
+} // namespace cp

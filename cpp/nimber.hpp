@@ -4,7 +4,7 @@
 #include <iostream>
 #include <vector>
 
-namespace cpgame {
+namespace cp {
 
 // Nimber (GF(2^64)) in AtCoder Library / hitonanode style
 // Addition: bitwise XOR
@@ -153,4 +153,4 @@ struct Nimber64 {
     }
 };
 
-} // namespace cpgame
+} // namespace cp

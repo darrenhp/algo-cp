@@ -9,7 +9,7 @@
 #include <utility>
 #include <vector>
 
-namespace cpgame {
+namespace cp {
 
 // 1. Shannon Switching Game Solver (Lehman 1964 / Edmonds Matroid Partition).
 // On undirected multigraph G = (V, E) with terminals (s, t):
@@ -421,4 +421,4 @@ struct ChompRectSolver {
     }
 };
 
-} // namespace cpgame
+} // namespace cp

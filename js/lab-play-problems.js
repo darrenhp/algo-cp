@@ -128,7 +128,7 @@ function ensureStyles() {
     .pm-table-wrap {
       overflow: auto;
       max-inline-size: 100%;
-      max-block-size: 38rem;
+      max-block-size: min(56rem, 72dvh);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-md);
       background-color: var(--bg-surface);
@@ -166,6 +166,18 @@ function ensureStyles() {
       flex-direction: column;
       align-items: flex-start;
       gap: 0.28rem;
+    }
+    @container lab (min-inline-size: 68rem) {
+      .pm-meta-stack {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 0.28rem 0.35rem;
+      }
+      .pm-actions-cell {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+      }
     }
     .pm-actions-cell {
       display: flex;
@@ -1596,7 +1608,7 @@ const PROBLEM_DB = [
     model: "棋盘按 (i+j) 奇偶旋转 45° 拆分，转化为两个独立二维矩形 Take-and-Break SG",
     chapterId: "sg-algebra",
     chapterLabel: "01. SG 代数进阶",
-    cpp: "cpp/take_break_sg.hpp"
+    cpp: "cpp/advanced_search_cfr.hpp"
   },
   {
     id: "CF603C",

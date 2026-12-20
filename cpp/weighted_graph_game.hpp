@@ -6,13 +6,13 @@
 #include <utility>
 #include <vector>
 
-namespace cpgame {
+namespace cp {
 
 // Weighted Two-Player Graph Game (Min-Max Dijkstra / Retrograde Analysis)
 // Useful for weighted pursuit-evasion / ABC261 Ex (Game on Graph):
 // - Alice (Min player) minimizes total edge weight until a sink (outdeg == 0).
 // - Bob (Max player) maximizes total edge weight, preferring infinite cycles (Draw) if possible.
-// Returns {dp_min, dp_max}: dp_min[v] = cost if Min moves first at v; INF if Max can force cycle.
+// solve() returns `dp` of size 2*n indexed by `(v << 1) | turn` (0=Min, 1=Max); INF if cycle forced.
 struct WeightedGraphGame {
     static constexpr long long INF = std::numeric_limits<long long>::max() / 4;
     struct Edge { int to; long long w; };
@@ -78,6 +78,9 @@ struct WeightedGraphGame {
         }
         return dp;
     }
+
+    static long long min_val(const std::vector<long long> &dp, int v) noexcept { return dp[(v << 1) | 0]; }
+    static long long max_val(const std::vector<long long> &dp, int v) noexcept { return dp[(v << 1) | 1]; }
 };
 
-} // namespace cpgame
+} // namespace cp

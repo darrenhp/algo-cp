@@ -1,10 +1,11 @@
 #pragma once
+#include <bit>
 #include <cassert>
 #include <limits>
 #include <string>
 #include <type_traits>
 
-namespace cpgame {
+namespace cp {
 
 // Dyadic Rational: x = integ + frac / 2^FracLen
 // Adapted in hitonanode / AtCoder Library style with O(1) bit-based simplest surreal number {l | r}
@@ -91,7 +92,7 @@ struct DyadicRational {
             if (integ >= 0) return DyadicRational(integ + 1);
             return from_parts(integ, Uint(1) << (FracLen - 1));
         }
-        int d = __builtin_ctzll(static_cast<unsigned long long>(frac));
+        int d = std::countr_zero(frac);
         return from_parts(integ, frac ^ (Uint(1) << (d - 1)));
     }
 
@@ -100,7 +101,7 @@ struct DyadicRational {
             if (integ <= 0) return DyadicRational(integ - 1);
             return from_parts(integ - 1, Uint(1) << (FracLen - 1));
         }
-        int d = __builtin_ctzll(static_cast<unsigned long long>(frac));
+        int d = std::countr_zero(frac);
         return from_parts(integ, frac ^ (Uint(3) << (d - 1)));
     }
 
@@ -122,10 +123,10 @@ struct DyadicRational {
         Uint fl = l.frac + 1;
         Uint fr = (r.frac == 0 ? denom - 1 : r.frac - 1);
         if (fl == fr) return from_parts(l.integ, fl);
-        int k = 63 - __builtin_clzll(static_cast<unsigned long long>(fl ^ fr));
+        int k = (std::numeric_limits<Uint>::digits - 1) - std::countl_zero(static_cast<Uint>(fl ^ fr));
         fr &= ~((Uint(1) << k) - 1);
         return from_parts(l.integ, fr);
     }
 };
 
-} // namespace cpgame
+} // namespace cp

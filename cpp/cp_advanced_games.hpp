@@ -4,10 +4,11 @@
 #include <cstdint>
 #include <numeric>
 #include <queue>
+#include <string>
 #include <utility>
 #include <vector>
 
-namespace cpgame {
+namespace cp {
 
 // 1. Every-SG Solver (Simultaneous push across all active subgames):
 // Winning subgames try to maximize steps (odd outcome); losing subgames minimize steps (even outcome).
@@ -477,4 +478,61 @@ struct MultiPlayerDAGGame {
     }
 };
 
-} // namespace cpgame
+// 15. CF1110G Tree-Tac-Toe: attach 3-leaf claw to initial 'W' vertices and classify White win vs Draw.
+inline bool cf1110g_white_wins(int n, const std::vector<std::pair<int, int>> &edges, const std::string &color) {
+    int tot = n;
+    int w_cnt = static_cast<int>(std::count(color.begin(), color.end(), 'W'));
+    std::vector<std::vector<int>> g(n + 3 * w_cnt);
+    auto ae = [&](int u, int v) { g[u].push_back(v); g[v].push_back(u); };
+    for (auto [u, v] : edges) ae(u, v);
+    for (int u = 0; u < n; ++u) if (color[u] == 'W') {
+        int x = tot++, y = tot++, z = tot++;
+        ae(u, x); ae(x, y); ae(x, z);
+    }
+    std::vector<int> deg3;
+    for (int u = 0; u < tot; ++u) {
+        if (g[u].size() >= 4) return true;
+        if (g[u].size() == 3) {
+            int big = 0;
+            for (int v : g[u]) if (g[v].size() >= 2) ++big;
+            if (big >= 2) return true;
+            deg3.push_back(u);
+        }
+    }
+    if (deg3.size() != 2) return false;
+    std::vector<int> dist(tot, -1);
+    std::queue<int> q;
+    dist[deg3[0]] = 0;
+    q.push(deg3[0]);
+    while (!q.empty()) {
+        int u = q.front();
+        q.pop();
+        for (int v : g[u]) if (dist[v] == -1) { dist[v] = dist[u] + 1; q.push(v); }
+    }
+    return dist[deg3[1]] % 2 == 0;
+}
+
+// 16. Luogu P2599 [ZJOI2009] Take Stones: O(N^2) unique losing boundary threshold DP.
+inline bool p2599_first_wins(const std::vector<long long> &a) {
+    int n = static_cast<int>(a.size());
+    if (n <= 1) return n == 1 && a[0] > 0;
+    std::vector<std::vector<long long>> L(n, std::vector<long long>(n)), R = L;
+    for (int i = 0; i < n; ++i) L[i][i] = R[i][i] = a[i];
+    auto step = [](long long ll, long long rr, long long x) {
+        if (x == rr) return 0LL;
+        if (x < ll && x < rr) return x;
+        if (ll <= x && x < rr) return x + 1;
+        if (rr < x && x <= ll) return x - 1;
+        return x;
+    };
+    for (int len = 2; len <= n; ++len) {
+        for (int l = 0; l + len - 1 < n; ++l) {
+            int r = l + len - 1;
+            L[l][r] = step(L[l][r - 1], R[l][r - 1], a[r]);
+            R[l][r] = step(R[l + 1][r], L[l + 1][r], a[l]);
+        }
+    }
+    return a[0] != L[1][n - 1];
+}
+
+} // namespace cp

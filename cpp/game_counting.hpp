@@ -5,7 +5,7 @@
 #include <utility>
 #include <vector>
 
-namespace cpgame {
+namespace cp {
 
 // Fast Walsh-Hadamard Transform (XOR Convolution) for Game Counting:
 // Counts number of ways to pick independent subgames achieving each total SG value.
@@ -61,4 +61,4 @@ inline std::pair<int, int> detect_sg_period(const std::vector<int> &seq) {
     return {n, 0};
 }
 
-} // namespace cpgame
+} // namespace cp

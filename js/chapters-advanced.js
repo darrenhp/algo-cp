@@ -113,7 +113,7 @@ export const ADVANCED_CHAPTERS = [
 #include <utility>
 #include <vector>
 
-namespace cpgame {
+namespace cp {
 
 struct NumberAndStar {
     using D = DyadicRational<long long>;
@@ -163,7 +163,7 @@ struct NumberAndStar {
     }
 };
 
-} // namespace cpgame
+} // namespace cp
       `)}
     `
   },
@@ -300,7 +300,7 @@ struct NumberAndStar {
 #include <queue>
 #include <vector>
 
-namespace cpgame {
+namespace cp {
 
 struct GraphGame {
     enum class Outcome : int { Draw = 0, Win = 1, Lose = -1 };
@@ -390,7 +390,7 @@ struct CatAndMouseGame {
     int state_id(int mouse, int cat, int turn) const noexcept { return ((mouse * n + cat) << 1) | turn; }
 };
 
-} // namespace cpgame
+} // namespace cp
       `)}
 
       ${renderCodeBlock("cpp/weighted_graph_game.hpp (Min-Max Dijkstra for ABC261 Ex)", `
@@ -402,7 +402,7 @@ struct CatAndMouseGame {
 #include <utility>
 #include <vector>
 
-namespace cpgame {
+namespace cp {
 
 struct WeightedGraphGame {
     static constexpr long long INF = std::numeric_limits<long long>::max() / 4;
@@ -454,7 +454,7 @@ struct WeightedGraphGame {
     }
 };
 
-} // namespace cpgame
+} // namespace cp
       `)}
     `
   },
@@ -512,7 +512,7 @@ struct WeightedGraphGame {
 #include <limits>
 #include <vector>
 
-namespace cpgame {
+namespace cp {
 
 // Solves 2-player zero-sum matrix game value V using Simplex on the LP reduction:
 // Shift A so min(A) > 0; minimize sum(x) s.t. A^T x >= 1, x >= 0; V = 1/sum(x) - shift.
@@ -556,7 +556,7 @@ inline double solve_zero_sum_matrix_game(const std::vector<std::vector<double>> 
     return 1.0 / max_sum_y - shift;
 }
 
-} // namespace cpgame
+} // namespace cp
       `)}
     `
   },
@@ -748,21 +748,21 @@ inline double solve_zero_sum_matrix_game(const std::vector<std::vector<double>> 
     num: "27",
     title: "C++20 模板库总览（ACL / hitonanode 风格）",
     badge: "完整可编译库",
-    summary: "本仓库 cpp/ 目录下全部 28 个经 clang++ -std=c++20 -Wall -Wextra -Werror 编译并通过单元测试的博弈论头文件索引。",
+    summary: "本仓库 cpp/ 目录下全部 30 个经 clang++ -std=c++20 -Wall -Wextra -Werror 编译并通过单元测试的博弈论头文件索引。",
     keywords: ["C++20", "ACL", "hitonanode", "maspypy", "头文件", "模板", "编译验证"],
     html: () => `
       <div class="chapter-meta">
         <span class="badge level-adv">已通过 clang++ -std=c++20 -Werror 实测</span>
-        <span class="badge">目录：<code>/cpp/</code> · 共 28 头文件 + 测试</span>
+        <span class="badge">目录：<code>/cpp/</code> · 共 30 头文件 + 测试</span>
       </div>
       <h1 id="main-heading" tabindex="-1">ACL / hitonanode 风格 C++20 博弈论模板库</h1>
       <p>
-        本站所有代码均已整理为独立头文件存放于仓库 <code>cpp/</code> 目录中，遵循 <strong>AtCoder Library (ACL)</strong> 与 <strong>hitonanode/cplib-cpp</strong> 命名规范（无宏污染、标准库容器、<code>constexpr</code> 友好），涵盖 <em>ONAG</em>、<em>Winning Ways</em> 全四卷、<em>Thomas S. Ferguson</em> 四部分及 CF/AtCoder/洛谷全部 79 道高阶竞赛与原著经典题型，并由 <code>cpp/test_all.cpp</code> 全部编译验证通过。点击下方任意文件名即可<strong>弹窗查看完整源码与一键复制</strong>。
+        本站所有代码均已整理为独立头文件存放于仓库 <code>cpp/</code> 目录中，遵循 <strong>AtCoder Library (ACL)</strong> 与 <strong>hitonanode/cplib-cpp</strong> 命名规范（无宏污染、标准库容器、<code>constexpr</code> 友好），涵盖 <em>ONAG</em>、<em>Winning Ways</em> 全四卷、<em>Thomas S. Ferguson</em> 四部分及 CF/AtCoder/洛谷全部 90 道高阶竞赛与原著经典题型，并由 <code>cpp/test_all.cpp</code> 全部编译验证通过。点击下方任意文件名即可<strong>弹窗查看完整源码与一键复制</strong>。
       </p>
       <div class="download-banner">
         <div>
           <strong>完整源码压缩包下载</strong>
-          <p>包含全部 28 个 C++20 头文件与 <code>test_all.cpp</code> 单元测试（<code>cp_game_cpp.zip</code>）</p>
+          <p>包含全部 30 个 C++20 头文件与 <code>test_all.cpp</code> 单元测试（<code>cp_game_cpp.zip</code>）</p>
         </div>
         <a class="btn primary" href="./assets/cp_game_cpp.zip" download="cp_game_cpp.zip">⬇ 打包下载全部 C++20 代码 (.zip)</a>
       </div>
@@ -802,7 +802,8 @@ inline double solve_zero_sum_matrix_game(const std::vector<std::vector<double>> 
         {
           heading: "四、零和矩阵 · 一般和 · 合作理论与随机博弈",
           items: [
-            ["cpp/matrix_game_simplex.hpp", "两人零和矩阵博弈（对偶单纯形法求解）", "Simplex"],
+            ["cpp/lp_simplex.hpp", "共享部分主元高斯消元与两阶段 Dantzig+Bland 通用线性规划单纯形引擎", "$O(N^3)$ / Simplex"],
+            ["cpp/matrix_game_simplex.hpp", "两人零和矩阵博弈（调用共享对偶单纯形求值）", "Simplex"],
             ["cpp/stochastic_game.hpp", "有环随机/期望博弈高斯消元线性求解器", "$O(N^3)$"],
             ["cpp/zero_sum_complete.hpp", "原对偶 Simplex、$2\\times n$ 包络、Fictitious Play、Shapley 与 Kuhn 树", "Simplex / DP"],
             ["cpp/general_sum_coalitional.hpp", "IESDS、支撑集混合 Nash、寡头谈判、Core、Shapley 与 Nucleolus", "$O(n2^n)$ / 枚举"],
@@ -813,13 +814,14 @@ inline double solve_zero_sum_matrix_game(const std::vector<std::vector<double>> 
         {
           heading: "五、竞赛高阶专题 · 原著补遗终章与单元测试",
           items: [
-            ["cpp/cp_advanced_games.hpp", "Every-SG、CF455B、XorTrieSG、P3210、AGC048D、P4363、Mousetrap 等 14 合 1", "$O(n\\log n)$ / DP"],
+            ["cpp/cp_advanced_games.hpp", "Every-SG、CF455B、XorTrieSG、P3210、AGC048D、P4363、CF1110G、P2599 等 16 合 1", "$O(n\\log n)$ / DP"],
             ["cpp/cp_ultimate_ext.hpp", "DPofGamesCounter 自动机、Maker–Breaker 势能、SegTreeNim 与 Alpha–Beta", "$O(|Q|^3\\log N)$"],
             ["cpp/surreal_tree_duels_bargaining.hpp", "$10^5$ 蓝红树 Hackenbush、u(v)w 超限串、Cutcake、纸带 Col 与决斗议价", "$O(N\\log^2 N)$ / LP"],
             ["cpp/cp_omnibus_algebra_search.hpp", "Nimber 行列式、补图 DAG $O(N+M)$、CF1149E、Spencer 谎言与 $k$-Cops", "$O(N+M)$ / $O(N^3)$"],
-            ["cpp/cp_matrix_solutions.hpp", "真题矩阵 22 道构造/不变量/DP 经典题完整题解（CF/AtCoder/洛谷）", "$O(N)$ / DP"],
+            ["cpp/cp_matrix_solutions.hpp", "真题矩阵 25 道构造/不变量/DP 经典题完整题解（CF/AtCoder/洛谷）", "$O(N)$ / DP"],
             ["cpp/onag_ww_ferguson_epilogue.hpp", "Remoteness/Suspense、Tiny/Miny、Mock Turtles、Fox&Geese、TU/NTU 与 All-In 终局", "$O(V+E)$ / 二分"],
-            ["cpp/test_all.cpp", "全部 28 个头文件的单元测试套件（已过 -Wall -Wextra -Werror）", "本地实测套件"]
+            ["cpp/advanced_search_cfr.hpp", "df-pn 证明数搜索、SequenceFormGame 上的 CFR+、UCT MCTS 与 2D 矩形分割 SG (CF138D)", "df-pn / CFR+ / $O(H^2W^2)$"],
+            ["cpp/test_all.cpp", "全部 30 个头文件的单元测试套件（已过 -Wall -Wextra -Werror）", "本地实测套件"]
           ]
         }
       ].map((grp) => `

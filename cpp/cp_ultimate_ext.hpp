@@ -3,17 +3,20 @@
 #include "take_break_sg.hpp"
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <cassert>
 #include <chrono>
 #include <cmath>
 #include <cstdint>
+#include <limits>
 #include <map>
 #include <numeric>
 #include <optional>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
-namespace cpgame {
+namespace cp {
 
 // -----------------------------------------------------------------------------
 // 1. DP of Games (Game-State Automaton Compression & Counting mod M)
@@ -530,11 +533,11 @@ struct PassNimSolver {
 /// `Game` type must provide:
 /// - `using State = ...; using Move = ...;`
 /// - `bool is_terminal(const State &) const`
-/// - `int evaluate(const State &) const` (score for current mover)
+/// - `Score evaluate(const State &) const` (score for current mover)
 /// - `std::vector<Move> legal_moves(const State &) const`
 /// - `State apply(const State &, const Move &) const`
 /// - `uint64_t hash(const State &) const`
-template <class Game>
+template <class Game, class Score = int>
 struct AlphaBetaSearcher {
     using State = typename Game::State;
     using Move = typename Game::Move;
@@ -543,7 +546,7 @@ struct AlphaBetaSearcher {
 
     struct TTEntry {
         uint64_t key = 0;
-        int32_t value = 0;
+        Score value{};
         int16_t depth = -1;
         Bound bound = Bound::EXACT;
         bool has_move = false;
@@ -552,7 +555,7 @@ struct AlphaBetaSearcher {
     };
 
     struct SearchResult {
-        int score = 0;
+        Score score{};
         Move best_move{};
         bool has_move = false;
         uint64_t nodes = 0;
@@ -567,7 +570,9 @@ struct AlphaBetaSearcher {
     std::chrono::steady_clock::time_point deadline{};
     bool has_deadline = false;
 
-    static constexpr int INF_SCORE = 1000000000;
+    static constexpr Score INF_SCORE = std::is_integral_v<Score>
+        ? (std::numeric_limits<Score>::max() / 4)
+        : static_cast<Score>(1e15);
 
     explicit AlphaBetaSearcher(const Game &g, int tt_log2 = 20) : game(g) {
         assert(tt_log2 >= 8 && tt_log2 <= 24);
@@ -576,19 +581,19 @@ struct AlphaBetaSearcher {
         tt_mask = sz - 1;
     }
 
-    int negamax(const State &s, int depth, int alpha, int beta, Move *best_out = nullptr) {
+    Score negamax(const State &s, int depth, Score alpha, Score beta, Move *best_out = nullptr) {
         ++nodes_visited;
         if (has_deadline && (nodes_visited & 1023ULL) == 0ULL) {
             if (std::chrono::steady_clock::now() >= deadline) {
                 timed_out = true;
-                return game.evaluate(s);
+                return static_cast<Score>(game.evaluate(s));
             }
         }
-        if (game.is_terminal(s) || depth == 0) return game.evaluate(s);
+        if (game.is_terminal(s) || depth == 0) return static_cast<Score>(game.evaluate(s));
 
         uint64_t key = game.hash(s);
         TTEntry &entry = tt[key & tt_mask];
-        int alpha_orig = alpha;
+        Score alpha_orig = alpha;
         std::optional<Move> tt_move;
 
         if (entry.valid && entry.key == key) {
@@ -598,9 +603,9 @@ struct AlphaBetaSearcher {
                     if (best_out && entry.has_move) *best_out = entry.best_move;
                     return entry.value;
                 } else if (entry.bound == Bound::LOWER) {
-                    alpha = std::max(alpha, static_cast<int>(entry.value));
+                    alpha = std::max(alpha, entry.value);
                 } else {
-                    beta = std::min(beta, static_cast<int>(entry.value));
+                    beta = std::min(beta, entry.value);
                 }
                 if (alpha >= beta) {
                     if (best_out && entry.has_move) *best_out = entry.best_move;
@@ -610,7 +615,7 @@ struct AlphaBetaSearcher {
         }
 
         auto moves = game.legal_moves(s);
-        if (moves.empty()) return game.evaluate(s);
+        if (moves.empty()) return static_cast<Score>(game.evaluate(s));
 
         if (tt_move.has_value()) {
             for (size_t i = 1; i < moves.size(); ++i) if (moves[i] == *tt_move) {
@@ -619,11 +624,11 @@ struct AlphaBetaSearcher {
             }
         }
 
-        int best_val = -INF_SCORE;
+        Score best_val = -INF_SCORE;
         Move best_mv = moves[0];
         for (const Move &mv : moves) {
             State nxt = game.apply(s, mv);
-            int val = -negamax(nxt, depth - 1, -beta, -alpha, nullptr);
+            Score val = -negamax(nxt, depth - 1, -beta, -alpha, nullptr);
             if (timed_out) return best_val;
             if (val > best_val) {
                 best_val = val;
@@ -640,7 +645,7 @@ struct AlphaBetaSearcher {
         else if (best_val >= beta) bnd = Bound::LOWER;
 
         if (!entry.valid || entry.key != key || depth >= entry.depth) {
-            entry = {key, static_cast<int32_t>(best_val), static_cast<int16_t>(depth),
+            entry = {key, best_val, static_cast<int16_t>(depth),
                      bnd, true, best_mv, true};
         }
         return best_val;
@@ -657,7 +662,7 @@ struct AlphaBetaSearcher {
         SearchResult best;
         for (int d = 1; d <= max_depth; ++d) {
             Move cur_mv{};
-            int val = negamax(root, d, -INF_SCORE, INF_SCORE, &cur_mv);
+            Score val = negamax(root, d, -INF_SCORE, INF_SCORE, &cur_mv);
             if (timed_out) break;
             best.score = val;
             best.best_move = cur_mv;
@@ -669,4 +674,33 @@ struct AlphaBetaSearcher {
     }
 };
 
-} // namespace cpgame
+// -----------------------------------------------------------------------------
+// 5. AGC016F Games on DAG (Complement Subset Bitmask DP counting SG(0) != SG(1))
+// -----------------------------------------------------------------------------
+
+/// Counts subgraphs of a DAG (`out[u]` = outgoing edge bitmask) where SG(0) != SG(1).
+inline int solve_agc016f(int n, int m, const std::vector<int> &out, long long mod = 1000000007LL) {
+    assert(n >= 2 && static_cast<int>(out.size()) == n);
+    std::vector<long long> pw2(m + 1, 1 % mod), dp(1 << n, 0);
+    for (int i = 1; i <= m; ++i) pw2[i] = pw2[i - 1] * 2 % mod;
+    dp[0] = 1 % mod;
+    for (int mask = 1; mask < (1 << n); ++mask) if ((mask & 3) == 0 || (mask & 3) == 3) {
+        for (int s = mask; s; s = (s - 1) & mask) {
+            if ((mask & 3) == 3 && ((s & 1) != ((s >> 1) & 1))) continue;
+            int t = mask ^ s;
+            long long ways = dp[t];
+            for (int x = s; x; x &= x - 1) {
+                int u = std::countr_zero(static_cast<unsigned>(x));
+                ways = ways * pw2[std::popcount(static_cast<unsigned>(out[u] & t))] % mod;
+            }
+            for (int x = t; x && ways; x &= x - 1) {
+                int u = std::countr_zero(static_cast<unsigned>(x));
+                ways = ways * ((pw2[std::popcount(static_cast<unsigned>(out[u] & s))] + mod - 1) % mod) % mod;
+            }
+            dp[mask] = (dp[mask] + ways) % mod;
+        }
+    }
+    return static_cast<int>((pw2[m] - dp[(1 << n) - 1] + mod) % mod);
+}
+
+} // namespace cp

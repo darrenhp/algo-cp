@@ -9,7 +9,7 @@
 #include <utility>
 #include <vector>
 
-namespace cpgame {
+namespace cp {
 
 // 1. General Octal / Hexadecimal Take-and-Break Game Solver + Arithmetic Periodicity Detector.
 // Standard Winning Ways notation "d0.d1 d2 ...": digit d_k at index k (>= 1) is a bitmask where
@@ -267,6 +267,164 @@ struct MisereQuotientSolver {
         }
         return cls;
     }
+
+    /// Finite commutative Misere Quotient Monoid `(Q, +, P_set)` built by incremental
+    /// Plambeck-Siegel congruence closure & bipartite context refinement.
+    struct QuotientMonoid {
+        bool closed = false;
+        std::vector<int> phi;                    // heap h in [0..limit] -> monoid element id
+        std::vector<std::vector<int>> mult;      // Cayley table mult[a][b]
+        std::vector<bool> is_p;                  // true iff element is a P-position (first loses)
+
+        bool first_wins_sum(const std::vector<int> &heaps) const {
+            int q = 0;
+            for (int h : heaps) {
+                assert(0 <= h && h < static_cast<int>(phi.size()));
+                q = mult[q][phi[h]];
+            }
+            return !is_p[q];
+        }
+    };
+
+    QuotientMonoid build_quotient_monoid(int limit, int max_monoid = 64, int max_rounds = 10) {
+        assert(limit >= 0 && limit <= max_heap);
+        std::vector<std::vector<int>> ctx{{}};
+        auto signature = [&](const std::vector<int> &pos) {
+            std::vector<bool> sig;
+            sig.reserve(ctx.size());
+            for (const auto &c : ctx) {
+                std::vector<int> comb = pos;
+                comb.insert(comb.end(), c.begin(), c.end());
+                sig.push_back(first_wins_misere(std::move(comb)));
+            }
+            return sig;
+        };
+
+        for (int round = 0; round < max_rounds; ++round) {
+            std::vector<std::vector<int>> reps{{}};
+            std::map<std::vector<bool>, int> sig_to_id;
+            sig_to_id[signature({})] = 0;
+
+            std::vector<int> phi(limit + 1, 0);
+            std::queue<int> bfs;
+            bfs.push(0);
+
+            auto get_or_add = [&](std::vector<int> cand) -> int {
+                std::sort(cand.begin(), cand.end());
+                cand.erase(std::remove(cand.begin(), cand.end(), 0), cand.end());
+                auto s = signature(cand);
+                if (auto it = sig_to_id.find(s); it != sig_to_id.end()) return it->second;
+                if (static_cast<int>(reps.size()) >= max_monoid) return -1;
+                int id = static_cast<int>(reps.size());
+                sig_to_id[s] = id;
+                reps.push_back(std::move(cand));
+                bfs.push(id);
+                return id;
+            };
+
+            bool overflow = false;
+            for (int h = 1; h <= limit; ++h) {
+                int id = get_or_add({h});
+                if (id == -1) { overflow = true; break; }
+                phi[h] = id;
+            }
+            while (!overflow && !bfs.empty()) {
+                int u = bfs.front();
+                bfs.pop();
+                for (int h = 1; h <= limit; ++h) {
+                    std::vector<int> comb = reps[u];
+                    comb.push_back(h);
+                    if (get_or_add(std::move(comb)) == -1) { overflow = true; break; }
+                }
+            }
+            if (overflow) break;
+
+            int Q = static_cast<int>(reps.size());
+            std::vector<std::vector<int>> mult(Q, std::vector<int>(Q, 0));
+            std::vector<int> conflict_ctx;
+            bool has_conflict = false;
+            auto add_ctx_if_missing = [&](std::vector<int> cand) {
+                std::sort(cand.begin(), cand.end());
+                cand.erase(std::remove(cand.begin(), cand.end(), 0), cand.end());
+                for (const auto &existing : ctx) if (existing == cand) return false;
+                conflict_ctx = std::move(cand);
+                has_conflict = true;
+                return true;
+            };
+            auto norm_comb = [](std::vector<int> x, const std::vector<int> &y) {
+                x.insert(x.end(), y.begin(), y.end());
+                std::sort(x.begin(), x.end());
+                x.erase(std::remove(x.begin(), x.end(), 0), x.end());
+                return x;
+            };
+
+            // 1. Build multiplication table & verify closure
+            for (int a = 0; a < Q && !has_conflict; ++a) {
+                for (int b = a; b < Q && !has_conflict; ++b) {
+                    auto comb = norm_comb(reps[a], reps[b]);
+                    auto s = signature(comb);
+                    auto it = sig_to_id.find(s);
+                    if (it == sig_to_id.end()) {
+                        if (!add_ctx_if_missing(reps[b])) {
+                            conflict_ctx = reps[a];
+                            has_conflict = true;
+                        }
+                        break;
+                    }
+                    int ab = it->second;
+                    mult[a][b] = mult[b][a] = ab;
+                }
+            }
+            // 2. Verify generator equivalence: {h} ~ reps[phi[h]] over all c in Q
+            for (int h = 1; h <= limit && !has_conflict; ++h) {
+                const auto &rep_h = reps[phi[h]];
+                for (int c = 0; c < Q; ++c) {
+                    auto l2 = norm_comb({h}, reps[c]);
+                    auto r2 = norm_comb(rep_h, reps[c]);
+                    if (first_wins_misere(std::move(l2)) != first_wins_misere(std::move(r2))) {
+                        add_ctx_if_missing(reps[c]);
+                        break;
+                    }
+                }
+            }
+            // 3. Verify monoid associativity / congruence: reps[a]+{h} ~ reps[mult[a][phi[h]]] over all c in Q
+            for (int a = 0; a < Q && !has_conflict; ++a) {
+                for (int h = 1; h <= limit && !has_conflict; ++h) {
+                    auto lhs = norm_comb(reps[a], {h});
+                    const auto &rhs = reps[mult[a][phi[h]]];
+                    for (int c = 0; c < Q; ++c) {
+                        if (first_wins_misere(norm_comb(lhs, reps[c])) !=
+                            first_wins_misere(norm_comb(rhs, reps[c]))) {
+                            if (!add_ctx_if_missing(norm_comb({h}, reps[c]))) add_ctx_if_missing(reps[c]);
+                            break;
+                        }
+                    }
+                }
+            }
+            // 4. Verify full pair congruence: reps[a]+reps[b] ~ reps[mult[a][b]] over all c in Q
+            for (int a = 0; a < Q && !has_conflict; ++a) {
+                for (int b = a; b < Q && !has_conflict; ++b) {
+                    auto lhs = norm_comb(reps[a], reps[b]);
+                    const auto &rhs = reps[mult[a][b]];
+                    for (int c = 0; c < Q; ++c) {
+                        if (first_wins_misere(norm_comb(lhs, reps[c])) !=
+                            first_wins_misere(norm_comb(rhs, reps[c]))) {
+                            if (!add_ctx_if_missing(norm_comb(reps[b], reps[c]))) add_ctx_if_missing(reps[c]);
+                            break;
+                        }
+                    }
+                }
+            }
+            if (has_conflict) {
+                ctx.push_back(std::move(conflict_ctx));
+                continue;
+            }
+            std::vector<bool> is_p(Q, false);
+            for (int q = 0; q < Q; ++q) is_p[q] = !first_wins_misere(reps[q]);
+            return {true, std::move(phi), std::move(mult), std::move(is_p)};
+        }
+        return {false, {}, {}, {}};
+    }
 };
 
 // 4. Dots-and-Boxes & Nimstring Graph Solver (Winning Ways Vol. 3 Ch. 16).
@@ -384,4 +542,4 @@ struct NimstringSolver {
     }
 };
 
-} // namespace cpgame
+} // namespace cp

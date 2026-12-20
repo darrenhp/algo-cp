@@ -1,4 +1,5 @@
 #pragma once
+#include "lp_simplex.hpp"
 #include "zero_sum_complete.hpp"
 #include <algorithm>
 #include <cassert>
@@ -8,7 +9,7 @@
 #include <utility>
 #include <vector>
 
-namespace cpgame {
+namespace cp {
 
 // General-Sum Bimatrix Games (A for Player 1, B for Player 2) - Ferguson Part III.
 
@@ -105,28 +106,6 @@ inline std::vector<NashEquilibrium> bimatrix_mixed_nash(
     int m = static_cast<int>(A.size()), n = static_cast<int>(A[0].size());
     assert(m <= 12 && n <= 12);
 
-    auto solve_linear = [](std::vector<std::vector<double>> M, std::vector<double> rhs)
-        -> std::pair<bool, std::vector<double>> {
-        int d = static_cast<int>(M.size());
-        for (int col = 0; col < d; ++col) {
-            int piv = col;
-            for (int r = col + 1; r < d; ++r)
-                if (std::abs(M[r][col]) > std::abs(M[piv][col])) piv = r;
-            if (std::abs(M[piv][col]) < 1e-11) return {false, {}};
-            std::swap(M[col], M[piv]);
-            std::swap(rhs[col], rhs[piv]);
-            double inv = 1.0 / M[col][col];
-            for (int j = col; j < d; ++j) M[col][j] *= inv;
-            rhs[col] *= inv;
-            for (int r = 0; r < d; ++r) if (r != col && std::abs(M[r][col]) >= 1e-12) {
-                double f = M[r][col];
-                for (int j = col; j < d; ++j) M[r][j] -= f * M[col][j];
-                rhs[r] -= f * rhs[col];
-            }
-        }
-        return {true, rhs};
-    };
-
     std::vector<NashEquilibrium> out;
     int max_k = std::min(m, n);
     constexpr double EPS = 1e-8;
@@ -164,8 +143,8 @@ inline std::vector<NashEquilibrium> bimatrix_mixed_nash(
                 rA[k] = 1.0;
                 rB[k] = 1.0;
 
-                auto [okq, sol_q] = solve_linear(MA, rA);
-                auto [okp, sol_p] = solve_linear(MB, rB);
+                auto [okq, sol_q] = solve_square_linear(MA, rA);
+                auto [okp, sol_p] = solve_square_linear(MB, rB);
                 if (!okq || !okp) continue;
 
                 double v1 = sol_q[k], v2 = sol_p[k];
@@ -439,4 +418,4 @@ struct CoalitionalGame {
     }
 };
 
-} // namespace cpgame
+} // namespace cp

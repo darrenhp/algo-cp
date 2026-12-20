@@ -24,8 +24,10 @@ const CHAPTERS = [
 ];
 
 const tocList = document.getElementById("toc-list");
+const pageShell = document.getElementById("page-shell");
 const contentRoot = document.getElementById("content-root");
 const sidebar = document.getElementById("sidebar");
+const readingRail = document.getElementById("reading-rail");
 const drawerBackdrop = document.getElementById("drawer-backdrop");
 const drawerClose = document.getElementById("drawer-close");
 const menuToggle = document.getElementById("menu-toggle");
@@ -34,8 +36,12 @@ const searchResults = document.getElementById("search-results");
 const topNavLinks = [...document.querySelectorAll(".top-nav a[data-nav]")];
 const readingProgress = document.getElementById("reading-progress");
 const backToTopBtn = document.getElementById("back-to-top");
+const desktopDockQuery = window.matchMedia("(min-width: 80rem)");
+const wideRailQuery = window.matchMedia("(min-width: 98rem)");
 let sectionObserver = null;
 let currentChapterIdx = 0;
+let currentChapterId = "overview";
+let activeHasRail = false;
 
 const CHAPTER_GROUPS = {
   overview: "算法库总览",
@@ -72,11 +78,44 @@ let lastReadingId = "sg-algebra";
 
 function setDrawerOpen(open) {
   if (!sidebar) return;
+  if (sidebar.classList.contains("is-docked")) {
+    sidebar.hidden = false;
+    if (drawerBackdrop) drawerBackdrop.hidden = true;
+    menuToggle?.setAttribute("aria-expanded", "false");
+    return;
+  }
   sidebar.hidden = !open;
   if (drawerBackdrop) drawerBackdrop.hidden = !open;
   menuToggle?.setAttribute("aria-expanded", String(open));
   if (open) {
     sidebar.querySelector(".toc-link[aria-current='page']")?.focus({ preventScroll: true });
+  }
+}
+
+function syncLayoutMode(closeDrawer = false) {
+  const isReading = currentChapterId !== "overview";
+  const docked = isReading && desktopDockQuery.matches;
+  const showRail = isReading && activeHasRail && wideRailQuery.matches;
+
+  document.body.classList.toggle("view-reading", isReading);
+  document.body.classList.toggle("view-wide", isReading && contentRoot.classList.contains("is-wide-sheet"));
+  pageShell?.classList.toggle("is-catalog", !isReading);
+  pageShell?.classList.toggle("is-reading", isReading);
+  pageShell?.classList.toggle("has-wide-sheet", isReading && contentRoot.classList.contains("is-wide-sheet"));
+  pageShell?.classList.toggle("has-rail", isReading && activeHasRail);
+
+  if (sidebar) {
+    sidebar.classList.toggle("is-docked", docked);
+    if (docked) {
+      sidebar.hidden = false;
+      if (drawerBackdrop) drawerBackdrop.hidden = true;
+      menuToggle?.setAttribute("aria-expanded", "false");
+    } else if (closeDrawer) {
+      setDrawerOpen(false);
+    }
+  }
+  if (readingRail) {
+    readingRail.hidden = !showRail;
   }
 }
 
@@ -94,26 +133,80 @@ function buildToc() {
 }
 
 function buildInlineOutline(ch) {
+  activeHasRail = false;
+  if (readingRail) readingRail.innerHTML = "";
   if (ch.id === "overview") return;
+
   const headings = [...contentRoot.querySelectorAll("h2")];
-  if (headings.length < 2) return;
   const headingItems = headings.map((h, i) => {
     const secId = `sec-${i}`;
     h.id = secId;
-    return `<a class="inline-outline-link" href="#${secId}" data-sec="${secId}">${h.innerHTML}</a>`;
-  }).join("");
+    return { secId, html: h.innerHTML };
+  });
 
-  const details = document.createElement("details");
-  details.className = "inline-outline";
-  details.innerHTML = `
-    <summary>本页小节目录 · ${headings.length} 节</summary>
-    <div class="inline-outline-list">${headingItems}</div>
-  `;
-  const h1 = contentRoot.querySelector("#main-heading");
-  if (h1 && h1.nextSibling) {
-    h1.parentNode.insertBefore(details, h1.nextSibling);
+  let inlineLinks = [];
+  if (headingItems.length >= 2) {
+    const details = document.createElement("details");
+    details.className = "inline-outline";
+    details.innerHTML = `
+      <summary>本页小节目录 · ${headingItems.length} 节</summary>
+      <div class="inline-outline-list">${headingItems.map((it) => `<a class="inline-outline-link" href="#${it.secId}" data-sec="${it.secId}">${it.html}</a>`).join("")}</div>
+    `;
+    const h1 = contentRoot.querySelector("#main-heading");
+    if (h1 && h1.nextSibling) {
+      h1.parentNode.insertBefore(details, h1.nextSibling);
+    }
+    inlineLinks = [...details.querySelectorAll(".inline-outline-link")];
   }
-  details.querySelectorAll(".inline-outline-link").forEach((link) => {
+
+  let railLinks = [];
+  if (readingRail && ch.id !== "problem-index") {
+    const uniqueCpps = [];
+    if (ch.id !== "cpp-library") {
+      const seenCpp = new Set();
+      contentRoot.querySelectorAll(".code-modal-trigger[data-cpp]").forEach((btn) => {
+        const path = btn.dataset.cpp;
+        if (path && !seenCpp.has(path)) {
+          seenCpp.add(path);
+          uniqueCpps.push(path);
+        }
+      });
+    }
+
+    if (headingItems.length > 0 || uniqueCpps.length > 0) {
+      activeHasRail = true;
+      const sectionsHtml = headingItems.length > 0 ? `
+        <div class="rail-section">
+          <p class="rail-heading">本页小节 · ${headingItems.length} 节</p>
+          <div class="rail-outline-list">
+            ${headingItems.map((it) => `<a class="rail-outline-link" href="#${it.secId}" data-sec="${it.secId}">${it.html}</a>`).join("")}
+          </div>
+        </div>
+      ` : "";
+      const cppHtml = uniqueCpps.length > 0 ? `
+        <div class="rail-section">
+          <p class="rail-heading">本章 C++20 模板</p>
+          <div class="rail-cpp-list">
+            ${uniqueCpps.map((p) => `<button type="button" class="code-modal-trigger" data-cpp="${escapeHtml(p)}">${escapeHtml(p.split("/").pop())}</button>`).join("")}
+          </div>
+        </div>
+      ` : "";
+      const kbdHtml = `
+        <div class="rail-section">
+          <p class="rail-heading">快捷导航</p>
+          <div class="rail-kbd">
+            <span><kbd>/</kbd> 全局搜索专题</span>
+            <span><kbd>[</kbd> / <kbd>]</kbd> 切换上下章</span>
+          </div>
+        </div>
+      `;
+      readingRail.innerHTML = sectionsHtml + cppHtml + kbdHtml;
+      railLinks = [...readingRail.querySelectorAll(".rail-outline-link")];
+    }
+  }
+
+  const allLinks = [...inlineLinks, ...railLinks];
+  allLinks.forEach((link) => {
     link.addEventListener("click", (ev) => {
       ev.preventDefault();
       document.getElementById(link.dataset.sec)?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -121,17 +214,16 @@ function buildInlineOutline(ch) {
   });
 
   if (sectionObserver) sectionObserver.disconnect();
-  if ("IntersectionObserver" in window) {
-    const links = [...details.querySelectorAll(".inline-outline-link")];
-    const linkById = new Map(links.map((a) => [a.dataset.sec, a]));
+  if ("IntersectionObserver" in window && headings.length > 0 && allLinks.length > 0) {
     sectionObserver = new IntersectionObserver((entries) => {
       const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
       if (!visible.length) return;
       const activeId = visible[0].target.id;
-      links.forEach((a) => a.classList.toggle("is-active", a.dataset.sec === activeId));
-      linkById.get(activeId)?.setAttribute("aria-current", "location");
-      links.forEach((a) => {
-        if (a.dataset.sec !== activeId) a.removeAttribute("aria-current");
+      allLinks.forEach((a) => {
+        const match = a.dataset.sec === activeId;
+        a.classList.toggle("is-active", match);
+        if (match) a.setAttribute("aria-current", "location");
+        else a.removeAttribute("aria-current");
       });
     }, { rootMargin: "-15% 0px -70% 0px", threshold: 0 });
     headings.forEach((h) => sectionObserver.observe(h));
@@ -140,13 +232,17 @@ function buildInlineOutline(ch) {
 
 function renderMath() {
   if (typeof window.renderMathInElement === "function") {
-    window.renderMathInElement(contentRoot, {
+    const opts = {
       delimiters: [
         { left: "$$", right: "$$", display: true },
         { left: "$", right: "$", display: false }
       ],
       throwOnError: false
-    });
+    };
+    window.renderMathInElement(contentRoot, opts);
+    if (readingRail && !readingRail.hidden) {
+      window.renderMathInElement(readingRail, opts);
+    }
   }
 }
 
@@ -261,10 +357,13 @@ function renderChapter(id) {
   const currentIdx = idx >= 0 ? idx : 0;
   currentChapterIdx = currentIdx;
   const ch = CHAPTERS[currentIdx];
+  currentChapterId = ch.id;
   const isOverview = ch.id === "overview";
+  const isWideSheet = ["interactive-lab", "problem-index", "cpp-library"].includes(ch.id);
 
   contentRoot.classList.toggle("is-catalog", isOverview);
   contentRoot.classList.toggle("reading-sheet", !isOverview);
+  contentRoot.classList.toggle("is-wide-sheet", isWideSheet);
 
   const prev = currentIdx > 0 ? CHAPTERS[currentIdx - 1] : null;
   const next = currentIdx < CHAPTERS.length - 1 ? CHAPTERS[currentIdx + 1] : null;
@@ -298,6 +397,7 @@ function renderChapter(id) {
   contentRoot.querySelector("#crumb-toc-btn")?.addEventListener("click", () => setDrawerOpen(sidebar.hidden));
 
   buildInlineOutline(ch);
+  syncLayoutMode(true);
   bindCopyButtons();
   bindCodeModalTriggers();
   renderMath();
@@ -313,7 +413,9 @@ function renderChapter(id) {
     renderMath();
   }
 
-  setDrawerOpen(false);
+  if (sidebar?.classList.contains("is-docked")) {
+    sidebar.querySelector(".toc-link[aria-current='page']")?.scrollIntoView({ block: "nearest" });
+  }
   window.scrollTo({ top: 0, behavior: "instant" });
   updateReadingChrome();
 }
@@ -362,8 +464,15 @@ window.addEventListener("hashchange", () => {
 menuToggle?.addEventListener("click", () => setDrawerOpen(sidebar.hidden));
 drawerClose?.addEventListener("click", () => setDrawerOpen(false));
 drawerBackdrop?.addEventListener("click", () => setDrawerOpen(false));
+desktopDockQuery.addEventListener("change", () => syncLayoutMode(true));
+wideRailQuery.addEventListener("change", () => {
+  syncLayoutMode(false);
+  renderMath();
+});
 document.addEventListener("keydown", (ev) => {
-  if (ev.key === "Escape" && sidebar && !sidebar.hidden) setDrawerOpen(false);
+  if (ev.key === "Escape" && sidebar && !sidebar.hidden && !sidebar.classList.contains("is-docked")) {
+    setDrawerOpen(false);
+  }
 });
 
 // Theme switcher
@@ -449,7 +558,7 @@ document.addEventListener("keydown", (ev) => {
     searchInput.focus();
     return;
   }
-  if (inForm || codeModal?.open || (sidebar && !sidebar.hidden) || ev.metaKey || ev.ctrlKey) return;
+  if (inForm || codeModal?.open || (sidebar && !sidebar.hidden && !sidebar.classList.contains("is-docked")) || ev.metaKey || ev.ctrlKey) return;
   if (ev.key === "[" || (ev.altKey && ev.key === "ArrowLeft")) {
     if (currentChapterIdx > 0) {
       ev.preventDefault();
@@ -535,8 +644,10 @@ async function openCodeModal(path) {
   }
 }
 
-function bindCodeModalTriggers() {
-  contentRoot.querySelectorAll(".code-modal-trigger").forEach((btn) => {
+function bindCodeModalTriggers(scope = document) {
+  scope.querySelectorAll(".code-modal-trigger").forEach((btn) => {
+    if (btn.dataset.modalBound) return;
+    btn.dataset.modalBound = "1";
     btn.addEventListener("click", () => openCodeModal(btn.dataset.cpp));
   });
 }

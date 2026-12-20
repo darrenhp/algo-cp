@@ -1,5 +1,7 @@
 #pragma once
+#include "dyadic_rational.hpp"
 #include <algorithm>
+#include <bit>
 #include <cassert>
 #include <cstdint>
 #include <map>
@@ -10,7 +12,7 @@
 #include <utility>
 #include <vector>
 
-namespace cpgame {
+namespace cp {
 
 // Exact rational arithmetic for thermographs, cooling, heating, and atomic weights.
 struct Rational {
@@ -219,14 +221,33 @@ public:
 
     int integer(long long n) {
         if (n == 0) return ZERO;
+        int cur = ZERO;
         if (n > 0) {
-            int cur = ZERO;
-            for (long long i = 0; i < n; ++i) cur = make_canonical({cur}, {});
+            for (long long i = 0; i < n; ++i) {
+                cur = raw_make({cur}, {});
+                canon_cache[cur] = cur;
+            }
             return cur;
         }
-        int cur = ZERO;
-        for (long long i = 0; i < -n; ++i) cur = make_canonical({}, {cur});
+        for (long long i = 0; i < -n; ++i) {
+            cur = raw_make({}, {cur});
+            canon_cache[cur] = cur;
+        }
         return cur;
+    }
+
+    static Rational to_rational(const DyadicRational<long long> &d) {
+        if (d.frac == 0) return Rational(d.integ, 1);
+        int tz = std::countr_zero(d.frac);
+        int p = DyadicRational<long long>::FracLen - tz;
+        assert(p < 62);
+        unsigned long long f = d.frac >> tz;
+        long long num = d.integ * (1LL << p) + static_cast<long long>(f);
+        return Rational(num, 1LL << p);
+    }
+
+    int from_dyadic(const DyadicRational<long long> &d) {
+        return from_rational_dyadic(to_rational(d));
     }
 
     // Constructs dyadic rational num / 2^k cleanly.
@@ -709,4 +730,4 @@ public:
     }
 };
 
-} // namespace cpgame
+} // namespace cp
