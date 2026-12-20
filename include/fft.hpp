@@ -1,4 +1,5 @@
 #pragma once
+#include <bit>
 #include <algorithm>
 #include <complex>
 #include <vector>
@@ -10,7 +11,7 @@ template <class Real = double> struct FFT {
     using C = std::complex<Real>;
     static void transform(std::vector<C> &a, bool inverse = false) {
         int n = int(a.size());
-        assert(n > 0 && !(n&(n-1)));
+        assert(std::has_single_bit(a.size()));
         for (int i = 1, j = 0; i < n; ++i) {
             int b = n/2;
             while (j&b) j ^= b, b /= 2;
@@ -35,8 +36,8 @@ template <class Real = double> struct FFT {
         int size = int(a.size()+b.size()-1), n = 1;
         while (n < size) n *= 2;
         std::vector<C> x(n), y(n);
-        std::copy(a.begin(),a.end(),x.begin());
-        std::copy(b.begin(),b.end(),y.begin());
+        std::ranges::copy(a,x.begin());
+        std::ranges::copy(b,y.begin());
         transform(x); transform(y);
         for (int i = 0; i < n; ++i) x[i] *= y[i];
         transform(x,true);

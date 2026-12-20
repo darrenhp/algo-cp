@@ -1,4 +1,5 @@
 #pragma once
+#include <bit>
 #include <stdexcept>
 #include "modint.hpp"
 
@@ -28,8 +29,8 @@ template <class M = mint> struct Probability {
         V sum(1<<n);
         M r = 0;
         for (int s = 1; s < (1<<n); ++s) {
-            sum[s] = sum[s&(s-1)]+p[__builtin_ctz(s)];
-            if(int j = __builtin_popcount(s); j >= d) {
+            sum[s] = sum[s&(s-1)]+p[std::countr_zero(unsigned(s))];
+            if(int j = std::popcount(unsigned(s)); j >= d) {
                 M t = M::C(j-1,d-1)/sum[s];
                 r += (j-d)%2 ? -t : t;
             }

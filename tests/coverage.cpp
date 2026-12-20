@@ -143,6 +143,13 @@ void corridor_checks() {
 
 int main() {
     corridor_checks();
+    rejects([]{ Paths<>::corridor(1,{0,0},{1}); });
+    rejects([]{ Counting<>::ranges(2,{0},{1,2}); });
+    rejects([]{ Counting<>::ranges_auto(2,{0},{1,2}); });
+    rejects([]{ DP<>::ranges(2,{0},{1,2}); });
+    check(Paths<>::avoid({3,2},{{1,1},{1,1},{4,1},{-1,1}})==4);
+    check(mint::batch_inv({}).empty());
+    check(mint::batch_inv({2,3,4})==Poly({mint(2).inv(),mint(3).inv(),mint(4).inv()}));
     using C = Counting<>;
     using E = ModInt<8>;
     rejects([]{ E::reserve(2); });

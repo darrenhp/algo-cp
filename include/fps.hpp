@@ -15,7 +15,7 @@ template <class M = mint> struct FPS : std::vector<M> {
     M at_or_zero(int i) const { return i >= 0 && i < len() ? (*this)[i] : M(0); }
     M eval(M x) const {
         M y = 0;
-        for (auto it = this->rbegin(); it != this->rend(); ++it) y = y*x+*it;
+        for (M c : *this | std::views::reverse) y = y*x+c;
         return y;
     }
     FPS eval(const V &xs) const;

@@ -71,7 +71,7 @@ struct Arithmetic {
     ll totient_sum(ll n) {
         assert(n >= 0 && n <= 3000000000LL);
         if(n < ll(prefix.size())) return prefix[n];
-        if(memo.count(n)) return memo[n];
+        if(auto it = memo.find(n); it != memo.end()) return it->second;
         ll r = n*(n+1)/2;
         for (ll l = 2, h; l <= n; l = h+1) {
             h = n/(n/l);

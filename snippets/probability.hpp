@@ -1,5 +1,6 @@
 #ifndef CP_COMB_PROBABILITY_HPP
 #define CP_COMB_PROBABILITY_HPP
+#include <bit>
 #include <stdexcept>
 #ifndef CP_COMB_MODINT_HPP
 #define CP_COMB_MODINT_HPP
@@ -11,7 +12,8 @@
 #include <stdexcept>
 #include <utility>
 #include <string_view>
-#include <type_traits>
+#include <concepts>
+#include <ranges>
 #include <limits>
 
 namespace cp {
@@ -55,9 +57,16 @@ template <class M> M signed_power(M a, long long k) {
 template <class M> std::vector<M> batch_inverse(const std::vector<M> &a) {
     std::vector<M> r(a.size());
     M p = 1;
-    for (std::size_t i = 0; i < a.size(); ++i) r[i] = p, p *= a[i];
+    auto pairs = std::views::zip(r,a);
+    for (auto &&[out,x] : pairs) {
+        out = p;
+        p *= x;
+    }
     p = p.inv();
-    for (std::size_t i = a.size(); i--;) r[i] *= p, p *= a[i];
+    for (auto &&[out,x] : pairs | std::views::reverse) {
+        out *= p;
+        p *= x;
+    }
     return r;
 }
 } // namespace detail
@@ -73,7 +82,7 @@ public:
     static constexpr int mod() { return P; }
     constexpr ModInt() = default;
     constexpr ModInt(ll x) : v(int(x % P)) { if(v < 0) v += P; }
-    template <class T, std::enable_if_t<std::is_unsigned_v<T> && sizeof(T) >= 8,int> = 0>
+    template <std::unsigned_integral T> requires (sizeof(T) >= 8)
     constexpr ModInt(T x) : v(int(x%P)) {}
     static M decimal(std::string_view s) { return detail::parse_decimal<M>(s); }
     static constexpr bool is_prime() { return detail::prime(P); }
@@ -317,8 +326,8 @@ template <class M = mint> struct Probability {
         V sum(1<<n);
         M r = 0;
         for (int s = 1; s < (1<<n); ++s) {
-            sum[s] = sum[s&(s-1)]+p[__builtin_ctz(s)];
-            if(int j = __builtin_popcount(s); j >= d) {
+            sum[s] = sum[s&(s-1)]+p[std::countr_zero(unsigned(s))];
+            if(int j = std::popcount(unsigned(s)); j >= d) {
                 M t = M::C(j-1,d-1)/sum[s];
                 r += (j-d)%2 ? -t : t;
             }

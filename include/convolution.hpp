@@ -17,7 +17,7 @@ struct Convolution {
             std::vector<mint> f((m.size()-1)*w+m[0].size());
             for (int i = 0; i < int(m.size()); ++i) {
                 assert(m[i].size() == m[0].size());
-                std::copy(m[i].begin(),m[i].end(),f.begin()+i*w);
+                std::ranges::copy(m[i],f.begin()+i*w);
             }
             return f;
         };

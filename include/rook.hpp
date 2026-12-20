@@ -1,4 +1,5 @@
 #pragma once
+#include <bit>
 #include "modint.hpp"
 #include <stdexcept>
 #include <utility>
@@ -19,7 +20,7 @@ public:
             for (int s = size-1; s >= 0; --s) if(f[s])
                 for (unsigned u = row & ~unsigned(s); u; u &= u-1) f[s|(u&-u)] += f[s];
         }
-        for (int s = 0; s < size; ++s) r[__builtin_popcount(s)] += f[s];
+        for (int s = 0; s < size; ++s) r[std::popcount(unsigned(s))] += f[s];
         // B(x) = sum_j r[j] (n-j)! (x-1)^j. Horner needs no inverses.
         exact.resize(n+1);
         M fac = 1;

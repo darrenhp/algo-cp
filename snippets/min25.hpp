@@ -10,7 +10,8 @@
 #include <stdexcept>
 #include <utility>
 #include <string_view>
-#include <type_traits>
+#include <concepts>
+#include <ranges>
 #include <limits>
 
 namespace cp {
@@ -54,9 +55,16 @@ template <class M> M signed_power(M a, long long k) {
 template <class M> std::vector<M> batch_inverse(const std::vector<M> &a) {
     std::vector<M> r(a.size());
     M p = 1;
-    for (std::size_t i = 0; i < a.size(); ++i) r[i] = p, p *= a[i];
+    auto pairs = std::views::zip(r,a);
+    for (auto &&[out,x] : pairs) {
+        out = p;
+        p *= x;
+    }
     p = p.inv();
-    for (std::size_t i = a.size(); i--;) r[i] *= p, p *= a[i];
+    for (auto &&[out,x] : pairs | std::views::reverse) {
+        out *= p;
+        p *= x;
+    }
     return r;
 }
 } // namespace detail
@@ -72,7 +80,7 @@ public:
     static constexpr int mod() { return P; }
     constexpr ModInt() = default;
     constexpr ModInt(ll x) : v(int(x % P)) { if(v < 0) v += P; }
-    template <class T, std::enable_if_t<std::is_unsigned_v<T> && sizeof(T) >= 8,int> = 0>
+    template <std::unsigned_integral T> requires (sizeof(T) >= 8)
     constexpr ModInt(T x) : v(int(x%P)) {}
     static M decimal(std::string_view s) { return detail::parse_decimal<M>(s); }
     static constexpr bool is_prime() { return detail::prime(P); }
@@ -350,8 +358,7 @@ public:
     // power(p,e,q) returns f(q) for q=p^e. Assumes f(1)=1.
     template <class Power> Table extend(Table g, Power power) const {
         assert(int(g.size()) == end);
-        for (auto it = primes.rbegin(); it != primes.rend(); ++it) {
-            ll p = *it;
+        for (ll p : primes | std::views::reverse) {
             M base = g[p];
             int lo = lower_index(p*p);
             // g[x/p^e]-base excludes 1 and every prime <=p.

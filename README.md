@@ -2,12 +2,12 @@
 
 [算法库](https://darrenhp.github.io/cp_comb/) · [建模与转换](https://darrenhp.github.io/cp_comb/#model) · [组合数变形](https://darrenhp.github.io/cp_comb/#transforms) · [专题题单](https://darrenhp.github.io/cp_comb/#practice) · [学习路线](https://darrenhp.github.io/cp_comb/#roadmap) · [使用指南](https://darrenhp.github.io/cp_comb/#guide) · [独立模板](snippets/)
 
-中文竞赛组合数学讲解与 C++17 模板。CF 分段是学习顺序的粗略建议。模板按常用操作组织，同一类的多篇讲解共用一份实现。
+中文竞赛组合数学讲解与 C++23 模板。CF 分段是学习顺序的粗略建议。模板按常用操作组织，同一类的多篇讲解共用一份实现。
 
 ## 从题面开始
 
 - [决策索引](https://darrenhp.github.io/cp_comb/#decide) 有 47 个题面分支。先问条件能否独立选择、对象能否交换、合并状态是否丢信息，再查看朴素做法、提速依据和反例。
-- [建模与转换](https://darrenhp.github.io/cp_comb/#model) 从对象是否有标号、首个违规点、带权选择、等价关系和递推结构等题面特征切入，逐步建立模型，包含 47 个案例。每篇附变式、解答、样例和可复制下载的完整 C++17 程序。
+- [建模与转换](https://darrenhp.github.io/cp_comb/#model) 从对象是否有标号、首个违规点、带权选择、等价关系和递推结构等题面特征切入，逐步建立模型，包含 47 个案例。每篇附变式、解答、样例和可复制下载的完整 C++23 程序。
 - [十二重计数实验](https://darrenhp.github.io/cp_comb/#twelve) 同时比较四种标号方式、三种容量条件，点击单元格查看推导。
 - [按规模估算](https://darrenhp.github.io/cp_comb/#select) 比较单次组合数、多项式乘法和不交子集卷积的时间、内存与模数条件。估算仅作初筛。
 - [易错点与反例](https://darrenhp.github.io/cp_comb/#pitfalls) 按条件、题面和算法检索。
@@ -16,7 +16,7 @@
 - [集合反演实验](https://darrenhp.github.io/cp_comb/#set-lab) 改变成员、目标和并交规则，对照逐位变换与暴力枚举。
 - [组合数变形](https://darrenhp.github.io/cp_comb/#transforms) 按求和式特征查询 34 条公式，包含广义二项式、上下标变换、差分、反演、单位根筛与模数条件。
 - [题单](https://darrenhp.github.io/cp_comb/#practice) 提供 71 道题，支持按平台和专题筛选。28 道题共 641 组已用 [Library Checker 官方数据本地验证](verify/)。
-- 算法库有 11 个专题、217 篇讲解和 39 个可独立使用的 C++17 头文件。
+- 算法库有 11 个专题、217 篇讲解和 39 个可独立使用的 C++23 头文件。
 
 ## 使用模板
 
@@ -28,7 +28,9 @@
 - [带斜步的格路径](https://darrenhp.github.io/cp_comb/#model-45) 对照滚动 DP、按斜步数分类、二元有理式取系数。
 - [单人与配对](https://darrenhp.github.io/cp_comb/#model-46) 对照逐项递推、按配对数量求和、整式递推分块。
 
-所有 C++17 模板统一使用命名空间 `cp`。可以直接写 `cp::mint`、`cp::Poly`，或在自己的代码中写 `using namespace cp;`。更新本地片段时请整目录替换，旧版的命名空间前缀也要同步更新。
+默认编译选项为 `-std=c++23`。标准库需支持 `std::views::zip`（`__cpp_lib_ranges_zip >= 202110L`）。配对遍历用 `views::zip`，倒序读取用 `views::reverse`，原地 DP 保留显式的更新方向。仅支持 C++17 的评测环境可使用[迁移前的独立片段](https://github.com/darrenhp/cp_comb/tree/80b6a73/snippets)。
+
+所有 C++23 模板统一使用命名空间 `cp`。可以直接写 `cp::mint`、`cp::Poly`，或在自己的代码中写 `using namespace cp;`。更新本地片段时请整目录替换，旧版的命名空间前缀也要同步更新。
 
 ### Compro Snippet from File
 
@@ -45,7 +47,7 @@
 
 ### 直接包含
 
-用 GCC 或 Clang 加 `-std=c++17 -Iinclude`，仅包含需要的模块。一个翻译单元内选择 include 或 snippets 其中一套。
+用 GCC 或 Clang 加 `-std=c++23 -Iinclude`，仅包含需要的模块。一个翻译单元内选择 include 或 snippets 其中一套。
 
 ```cpp
 #include "counting.hpp"
@@ -228,7 +230,7 @@ python3 -m http.server 8000 --directory dist
 
 用同一个 benchmarks/series.cpp 对不同版本的 include 目录编译。第一个参数 k 指定 2ᵏ 项，建议从 17 开始。每个操作在独立进程中先预热一次，输出随后五次计时的中位数和结果校验值。校验值用于快速发现差异，正确性另由 tests/series_paths.cpp 的逐项对拍检查。
 
-    c++ -O2 -DNDEBUG -std=c++17 -Iinclude benchmarks/series.cpp -o /tmp/comb-series
+    c++ -O2 -DNDEBUG -std=c++23 -Iinclude benchmarks/series.cpp -o /tmp/comb-series
     for op in mul exp sqrt sparse-exp sparse-sqrt subset set-exp set-log; do
         /tmp/comb-series 17 "$op"
     done
@@ -237,14 +239,14 @@ python3 -m http.server 8000 --directory dist
 
 使用相邻的 Fibonacci 多项式，除法每轮恰好降一次。程序校验首一 GCD 及 Bézout 等式，预热后对三次运行取中位数。传入参数为较大多项式的次数。
 
-    c++ -O2 -DNDEBUG -std=c++17 -Iinclude benchmarks/euclid.cpp -o /tmp/cp-euclid
+    c++ -O2 -DNDEBUG -std=c++23 -Iinclude benchmarks/euclid.cpp -o /tmp/cp-euclid
     /tmp/cp-euclid 16384
 
 ## 复测在线卷积、复合与幂投影
 
 使用同一随机种子，预热后取三次计时的中位数。各操作在独立进程中执行，可用系统计时工具额外记录峰值内存。
 
-    c++ -O2 -DNDEBUG -std=c++17 -Iinclude benchmarks/streams.cpp -o /tmp/cp-streams
+    c++ -O2 -DNDEBUG -std=c++23 -Iinclude benchmarks/streams.cpp -o /tmp/cp-streams
     for op in online compose project; do
         /tmp/cp-streams 15 "$op"
     done
@@ -253,5 +255,5 @@ python3 -m http.server 8000 --directory dist
 
 固定 4096 阶分母，查询约第 10¹² 项。求逆取 131072 项。每组预热一次，输出随后五次的中位耗时与校验值。
 
-    c++ -O2 -DNDEBUG -std=c++17 -Iinclude benchmarks/rational.cpp -o /tmp/cp-rational
+    c++ -O2 -DNDEBUG -std=c++23 -Iinclude benchmarks/rational.cpp -o /tmp/cp-rational
     /tmp/cp-rational

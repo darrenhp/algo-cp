@@ -20,7 +20,7 @@ with tempfile.TemporaryDirectory() as tmp:
         code += ''.join(f'    assert(({expr}));\n' for expr in expressions)
         code += '}\n'
         program = Path(tmp) / 'test'
-        subprocess.run([os.environ.get('CXX','c++'), '-std=c++17', '-Isnippets',
+        subprocess.run([os.environ.get('CXX','c++'), '-std=c++23', '-Isnippets',
                         '-x','c++','-', '-o',program],input=code,text=True,check=True)
         subprocess.run([program], check=True)
 print(sum(map(len,examples.values())), 'examples passed with standalone headers')

@@ -14,7 +14,8 @@
 #include <stdexcept>
 #include <utility>
 #include <string_view>
-#include <type_traits>
+#include <concepts>
+#include <ranges>
 #include <limits>
 
 namespace cp {
@@ -58,9 +59,16 @@ template <class M> M signed_power(M a, long long k) {
 template <class M> std::vector<M> batch_inverse(const std::vector<M> &a) {
     std::vector<M> r(a.size());
     M p = 1;
-    for (std::size_t i = 0; i < a.size(); ++i) r[i] = p, p *= a[i];
+    auto pairs = std::views::zip(r,a);
+    for (auto &&[out,x] : pairs) {
+        out = p;
+        p *= x;
+    }
     p = p.inv();
-    for (std::size_t i = a.size(); i--;) r[i] *= p, p *= a[i];
+    for (auto &&[out,x] : pairs | std::views::reverse) {
+        out *= p;
+        p *= x;
+    }
     return r;
 }
 } // namespace detail
@@ -76,7 +84,7 @@ public:
     static constexpr int mod() { return P; }
     constexpr ModInt() = default;
     constexpr ModInt(ll x) : v(int(x % P)) { if(v < 0) v += P; }
-    template <class T, std::enable_if_t<std::is_unsigned_v<T> && sizeof(T) >= 8,int> = 0>
+    template <std::unsigned_integral T> requires (sizeof(T) >= 8)
     constexpr ModInt(T x) : v(int(x%P)) {}
     static M decimal(std::string_view s) { return detail::parse_decimal<M>(s); }
     static constexpr bool is_prime() { return detail::prime(P); }
@@ -387,7 +395,7 @@ public:
     }
     int C(long long n, long long k) const {
         long long r = 0;
-        for (int i = 0; i < int(tables.size()); ++i) r = (r+1LL*weights[i]*tables[i].C(n,k))%m;
+        for (auto [w,table] : std::views::zip(weights,tables)) r = (r+1LL*w*table.C(n,k))%m;
         return int(r);
     }
 };

@@ -56,7 +56,7 @@ template <class M = mint> struct Holonomic {
         F v(initial.rbegin(),initial.rbegin()+r), w(r);
         M scale = 1;
         for (int t = 0; t < count; ++t) {
-            std::fill(w.begin(),w.end(),M(0));
+            std::ranges::fill(w,M(0));
             for (int i = 0; i < r; ++i)
                 for (int j = 0; j < r; ++j) w[i] += a[i][j][t]*v[j];
             v.swap(w); scale *= den[t];

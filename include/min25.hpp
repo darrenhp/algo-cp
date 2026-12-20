@@ -61,8 +61,7 @@ public:
     // power(p,e,q) returns f(q) for q=p^e. Assumes f(1)=1.
     template <class Power> Table extend(Table g, Power power) const {
         assert(int(g.size()) == end);
-        for (auto it = primes.rbegin(); it != primes.rend(); ++it) {
-            ll p = *it;
+        for (ll p : primes | std::views::reverse) {
             M base = g[p];
             int lo = lower_index(p*p);
             // g[x/p^e]-base excludes 1 and every prime <=p.

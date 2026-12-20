@@ -98,7 +98,7 @@ public:
     }
     int C(long long n, long long k) const {
         long long r = 0;
-        for (int i = 0; i < int(tables.size()); ++i) r = (r+1LL*weights[i]*tables[i].C(n,k))%m;
+        for (auto [w,table] : std::views::zip(weights,tables)) r = (r+1LL*w*table.C(n,k))%m;
         return int(r);
     }
 };

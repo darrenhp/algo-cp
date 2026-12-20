@@ -1,4 +1,5 @@
 #pragma once
+#include <bit>
 #include "trees.hpp"
 #include <random>
 #include <numeric>
@@ -74,7 +75,7 @@ template <class M = mint> struct GraphCount {
         M ans = 0;
         for (int s = 0; s < (1<<n); ++s) {
             int t = rank(s);
-            ans += (x-1).pow(r-t)*(y-1).pow(__builtin_popcount(s)-t);
+            ans += (x-1).pow(r-t)*(y-1).pow(std::popcount(unsigned(s))-t);
         }
         return ans;
     }

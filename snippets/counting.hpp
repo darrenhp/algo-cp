@@ -1,5 +1,6 @@
 #ifndef CP_COMB_COUNTING_HPP
 #define CP_COMB_COUNTING_HPP
+#include <bit>
 #ifndef CP_COMB_DP_HPP
 #define CP_COMB_DP_HPP
 #ifndef CP_COMB_MODINT_HPP
@@ -12,7 +13,8 @@
 #include <stdexcept>
 #include <utility>
 #include <string_view>
-#include <type_traits>
+#include <concepts>
+#include <ranges>
 #include <limits>
 
 namespace cp {
@@ -56,9 +58,16 @@ template <class M> M signed_power(M a, long long k) {
 template <class M> std::vector<M> batch_inverse(const std::vector<M> &a) {
     std::vector<M> r(a.size());
     M p = 1;
-    for (std::size_t i = 0; i < a.size(); ++i) r[i] = p, p *= a[i];
+    auto pairs = std::views::zip(r,a);
+    for (auto &&[out,x] : pairs) {
+        out = p;
+        p *= x;
+    }
     p = p.inv();
-    for (std::size_t i = a.size(); i--;) r[i] *= p, p *= a[i];
+    for (auto &&[out,x] : pairs | std::views::reverse) {
+        out *= p;
+        p *= x;
+    }
     return r;
 }
 } // namespace detail
@@ -74,7 +83,7 @@ public:
     static constexpr int mod() { return P; }
     constexpr ModInt() = default;
     constexpr ModInt(ll x) : v(int(x % P)) { if(v < 0) v += P; }
-    template <class T, std::enable_if_t<std::is_unsigned_v<T> && sizeof(T) >= 8,int> = 0>
+    template <std::unsigned_integral T> requires (sizeof(T) >= 8)
     constexpr ModInt(T x) : v(int(x%P)) {}
     static M decimal(std::string_view s) { return detail::parse_decimal<M>(s); }
     static constexpr bool is_prime() { return detail::prime(P); }
@@ -325,17 +334,18 @@ public:
     static M ranges(long long sum, const std::vector<int> &lo, const std::vector<int> &hi) {
         if(lo.size() != hi.size()) throw std::invalid_argument("ranges: size mismatch");
         long long low = 0, high = 0;
-        for (std::size_t i = 0; i < lo.size(); ++i) {
-            if(lo[i] > hi[i]) return 0;
-            low += lo[i];
-            high += hi[i];
+        auto bounds = std::views::zip(lo,hi);
+        for (auto [l,h] : bounds) {
+            if(l > h) return 0;
+            low += l;
+            high += h;
         }
         if(sum < low || sum > high) return 0;
         long long target = std::min(sum-low, high-sum);
         if(!target) return 1;
         V a(target+1); a[0] = 1;
         std::size_t degree = 0;
-        for (std::size_t i = 0; i < lo.size(); ++i) window(a, static_cast<long long>(hi[i])-lo[i], degree);
+        for (auto [l,h] : bounds) window(a,1LL*h-l,degree);
         return a.back();
     }
     static V inversions(int n, int k) {
@@ -508,18 +518,18 @@ template <class M = mint> struct Counting {
     static M avoid_events(int n, const std::vector<M> &intersection) {
         assert(n >= 0 && n < 31 && int(intersection.size()) == (1<<n));
         M r = 0;
-        for (int s = 0; s < (1<<n); ++s) r += __builtin_parity(s) ? -intersection[s] : intersection[s];
+        for (int s = 0; s < (1<<n); ++s) r += (std::popcount(unsigned(s))&1) ? -intersection[s] : intersection[s];
         return r;
     }
     // Different inclusive bounds per labeled box, O(2^m) after factorials.
     static M ranges(int sum, const std::vector<int> &lo, const std::vector<int> &hi) {
-        assert(lo.size()==hi.size());
+        if(lo.size() != hi.size()) throw std::invalid_argument("ranges: size mismatch");
         int n = int(lo.size());
         long long rem = sum;
-        for (int i = 0; i < n; ++i) {
-            assert(lo[i] >= 0);
-            if(hi[i] < lo[i]) return 0;
-            rem -= lo[i];
+        for (auto [l,h] : std::views::zip(lo,hi)) {
+            assert(l >= 0);
+            if(h < l) return 0;
+            rem -= l;
         }
         if(rem < 0) return 0;
         assert(!n || rem+n-1 < M::mod());
@@ -611,22 +621,22 @@ template <class M = mint> struct Counting {
         if(lo.size() != hi.size()) throw std::invalid_argument("ranges: size mismatch");
         std::vector<long long> caps;
         long long l = 0, h = 0;
-        for (std::size_t i = 0; i < lo.size(); ++i) {
-            if(lo[i] > hi[i]) return 0;
-            l += lo[i];
-            h += hi[i];
-            if(lo[i] != hi[i]) caps.push_back(1LL*hi[i]-lo[i]);
+        for (auto [low,high] : std::views::zip(lo,hi)) {
+            if(low > high) return 0;
+            l += low;
+            h += high;
+            if(low != high) caps.push_back(1LL*high-low);
         }
         if(s < l || s > h) return 0;
         long long d = std::min(s-l,h-s);
         int n = int(caps.size());
         if(d == 0 || n == 1) return 1;
         if(n < M::mod()) {
-            auto mm = std::minmax_element(caps.begin(),caps.end());
-            if(*mm.first >= d) return M::C_large(d+n-1,n-1);
-            if(*mm.first == *mm.second) {
+            auto [small,large] = std::ranges::minmax(caps);
+            if(small >= d) return M::C_large(d+n-1,n-1);
+            if(small == large) {
                 M r = 0;
-                long long w = caps[0]+1;
+                long long w = small+1;
                 for (int j = 0; j <= d/w; ++j) {
                     long long u = d-j*w+n-1;
                     M t = M::C(n,j)*(u < std::min(2000000,M::mod()) ? M::C(int(u),n-1) : M::C_large(u,n-1));

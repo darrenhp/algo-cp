@@ -1,4 +1,5 @@
 #pragma once
+#include <bit>
 #include "modint.hpp"
 #include <stdexcept>
 
@@ -12,7 +13,7 @@ template <class M = mint> struct NTT {
     // Direct transforms need a prime field and an n-th root of unity.
     static bool supports(std::size_t n) {
         static constexpr bool prime = detail::prime(M::mod());
-        return prime && n && !(n & (n-1)) && (M::mod()-1)%n == 0;
+        return prime && std::has_single_bit(n) && (M::mod()-1)%n == 0;
     }
     // Forward DIF emits bit-reversed frequencies. Inverse DIT consumes
     // them in that order, avoiding permutations inside convolutions.
@@ -52,7 +53,7 @@ template <class M = mint> struct NTT {
                 }
             }
         }
-        std::reverse(a.begin()+1,a.end());
+        std::ranges::reverse(a | std::views::drop(1));
         M scale = M(n).inv();
         for (M &x : a) x *= scale;
     }

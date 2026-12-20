@@ -1,5 +1,6 @@
 #ifndef CP_COMB_GRAPH_COUNT_HPP
 #define CP_COMB_GRAPH_COUNT_HPP
+#include <bit>
 #ifndef CP_COMB_TREES_HPP
 #define CP_COMB_TREES_HPP
 #ifndef CP_COMB_MODINT_HPP
@@ -12,7 +13,8 @@
 #include <stdexcept>
 #include <utility>
 #include <string_view>
-#include <type_traits>
+#include <concepts>
+#include <ranges>
 #include <limits>
 
 namespace cp {
@@ -56,9 +58,16 @@ template <class M> M signed_power(M a, long long k) {
 template <class M> std::vector<M> batch_inverse(const std::vector<M> &a) {
     std::vector<M> r(a.size());
     M p = 1;
-    for (std::size_t i = 0; i < a.size(); ++i) r[i] = p, p *= a[i];
+    auto pairs = std::views::zip(r,a);
+    for (auto &&[out,x] : pairs) {
+        out = p;
+        p *= x;
+    }
     p = p.inv();
-    for (std::size_t i = a.size(); i--;) r[i] *= p, p *= a[i];
+    for (auto &&[out,x] : pairs | std::views::reverse) {
+        out *= p;
+        p *= x;
+    }
     return r;
 }
 } // namespace detail
@@ -74,7 +83,7 @@ public:
     static constexpr int mod() { return P; }
     constexpr ModInt() = default;
     constexpr ModInt(ll x) : v(int(x % P)) { if(v < 0) v += P; }
-    template <class T, std::enable_if_t<std::is_unsigned_v<T> && sizeof(T) >= 8,int> = 0>
+    template <std::unsigned_integral T> requires (sizeof(T) >= 8)
     constexpr ModInt(T x) : v(int(x%P)) {}
     static M decimal(std::string_view s) { return detail::parse_decimal<M>(s); }
     static constexpr bool is_prime() { return detail::prime(P); }
@@ -545,7 +554,7 @@ template <class M = mint> struct GraphCount {
         M ans = 0;
         for (int s = 0; s < (1<<n); ++s) {
             int t = rank(s);
-            ans += (x-1).pow(r-t)*(y-1).pow(__builtin_popcount(s)-t);
+            ans += (x-1).pow(r-t)*(y-1).pow(std::popcount(unsigned(s))-t);
         }
         return ans;
     }

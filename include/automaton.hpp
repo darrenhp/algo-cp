@@ -54,7 +54,7 @@ public:
         if(count < 0) throw std::invalid_argument("negative term count");
         F r(count), a(states()), b(states()); a[0] = !bad[0];
         for (M &x : r) {
-            std::fill(b.begin(),b.end(),M(0));
+            std::ranges::fill(b,M(0));
             for (int i = 0; i < states(); ++i) if(a[i]) {
                 x += a[i];
                 for (int j : go[i]) if(!bad[j]) b[j] += a[i];

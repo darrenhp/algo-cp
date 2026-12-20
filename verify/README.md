@@ -38,7 +38,7 @@
 
 ## 复现
 
-从项目根目录执行。官方生成器需要 Python 3、支持 C++17 的 GCC 或 Clang，以及足够存储全部生成数据的空间。
+从项目根目录执行。官方生成器需要 Python 3 和足够存储全部生成数据的空间。本站验证程序使用 C++23，标准库需要提供 `std::views::zip`。
 
 ```sh
 git clone https://github.com/yosupo06/library-checker-problems.git ../library-checker-problems

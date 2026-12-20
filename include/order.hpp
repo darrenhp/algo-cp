@@ -30,7 +30,7 @@ struct Order {
     static int lis(const std::vector<int> &a) {
         std::vector<int> f;
         for (int v : a) {
-            auto it = std::lower_bound(f.begin(),f.end(),v);
+            auto it = std::ranges::lower_bound(f,v);
             if(it == f.end()) f.push_back(v);
             else *it = v;
         }

@@ -26,7 +26,7 @@ public:
                 if(shape[j] > 1 && stride[j] > 1) color[i] = (color[i]+i/stride[j])%k;
     }
     int size() const { return n; }
-    int ranks() const { return std::max(1,int(std::count_if(shape.begin(),shape.end(),[](int d){ return d > 1; }))); }
+    int ranks() const { return std::max(1,int(std::ranges::count_if(shape,[](int d){ return d > 1; }))); }
     int index(const std::vector<int> &exponents) const {
         if(exponents.size() != shape.size()) throw std::invalid_argument("MultiFPS: dimension mismatch");
         int r = 0;
@@ -57,7 +57,7 @@ public:
         for (int i = 0; i < k; ++i) NTT<M>::butterfly(x[i]), NTT<M>::butterfly(y[i]);
         F z(len);
         for (int r = 0; r < k; ++r) {
-            std::fill(z.begin(),z.end(),M(0));
+            std::ranges::fill(z,M(0));
             for (int i = 0; i < k; ++i) {
                 const F &v = y[(r+k-i)%k];
                 for (int j = 0; j < len; ++j) z[j] += x[i][j]*v[j];
@@ -99,7 +99,7 @@ template <class M = mint> struct MultiBostan {
             }
         };
         prune(p); prune(q);
-        if(!q.count(zero)) throw std::invalid_argument("missing denominator constant");
+        if(!q.contains(zero)) throw std::invalid_argument("missing denominator constant");
         auto section = [&](const Terms &a, int axis, int bit) {
             Terms r;
             Power e = zero;

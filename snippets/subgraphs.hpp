@@ -1,7 +1,9 @@
 #ifndef CP_COMB_SUBGRAPHS_HPP
 #define CP_COMB_SUBGRAPHS_HPP
+#include <bit>
 #ifndef CP_COMB_SETS_HPP
 #define CP_COMB_SETS_HPP
+#include <bit>
 #ifndef CP_COMB_MODINT_HPP
 #define CP_COMB_MODINT_HPP
 #include <algorithm>
@@ -12,7 +14,8 @@
 #include <stdexcept>
 #include <utility>
 #include <string_view>
-#include <type_traits>
+#include <concepts>
+#include <ranges>
 #include <limits>
 
 namespace cp {
@@ -56,9 +59,16 @@ template <class M> M signed_power(M a, long long k) {
 template <class M> std::vector<M> batch_inverse(const std::vector<M> &a) {
     std::vector<M> r(a.size());
     M p = 1;
-    for (std::size_t i = 0; i < a.size(); ++i) r[i] = p, p *= a[i];
+    auto pairs = std::views::zip(r,a);
+    for (auto &&[out,x] : pairs) {
+        out = p;
+        p *= x;
+    }
     p = p.inv();
-    for (std::size_t i = a.size(); i--;) r[i] *= p, p *= a[i];
+    for (auto &&[out,x] : pairs | std::views::reverse) {
+        out *= p;
+        p *= x;
+    }
     return r;
 }
 } // namespace detail
@@ -74,7 +84,7 @@ public:
     static constexpr int mod() { return P; }
     constexpr ModInt() = default;
     constexpr ModInt(ll x) : v(int(x % P)) { if(v < 0) v += P; }
-    template <class T, std::enable_if_t<std::is_unsigned_v<T> && sizeof(T) >= 8,int> = 0>
+    template <std::unsigned_integral T> requires (sizeof(T) >= 8)
     constexpr ModInt(T x) : v(int(x%P)) {}
     static M decimal(std::string_view s) { return detail::parse_decimal<M>(s); }
     static constexpr bool is_prime() { return detail::prime(P); }
@@ -302,9 +312,9 @@ template <class M = mint> struct Sets {
     enum Op { OR, AND, XOR };
 
     static int bits(std::size_t n) {
-        if(!n || (n & (n-1)) || n > (1u<<30))
+        if(!std::has_single_bit(n) || n > (1u<<30))
             throw std::invalid_argument("Sets: expected 2^k entries, 0 <= k <= 30");
-        return __builtin_ctz(unsigned(n));
+        return std::countr_zero(n);
     }
     // OR sums over subsets, AND over supersets. Blocks avoid a branch per mask.
     template <class T> static void sums(std::vector<T> &a, bool upper, bool inverse) {
@@ -348,7 +358,7 @@ template <class M = mint> struct Sets {
     static V convolve(V a, V b, Op op) {
         if(a.size() != b.size()) throw std::invalid_argument("Sets: size mismatch");
         transform(a,op); transform(b,op);
-        for (int i = 0; i < int(a.size()); ++i) a[i] *= b[i];
+        for (auto &&[x,y] : std::views::zip(a,b)) x *= y;
         transform(a,op,true);
         return a;
     }
@@ -371,7 +381,7 @@ template <class M = mint> struct Sets {
     static Layers ranked_zeta(const V &a) {
         int k = bits(a.size()), n = int(a.size());
         Layers r(k+1); for (auto &row : r) row.resize(n);
-        for (int i = 0; i < n; ++i) r[__builtin_popcount(i)][i] = a[i];
+        for (int i = 0; i < n; ++i) r[std::popcount(unsigned(i))][i] = a[i];
         for (auto &row : r) subset_zeta(row);
         return r;
     }
@@ -390,7 +400,7 @@ template <class M = mint> struct Sets {
         auto &off = work.off;
         if(int(off.size()) != n+1) {
             off.resize(n+1);
-            for (int s = 0; s < n; ++s) off[s+1] = off[s]+1+__builtin_popcount(s);
+            for (int s = 0; s < n; ++s) off[s+1] = off[s]+1+std::popcount(unsigned(s));
         }
         V &x = work.x, &y = work.y;
         x.assign(off[n],0); y.assign(off[n],0);
@@ -410,7 +420,7 @@ template <class M = mint> struct Sets {
             }
         }
         for (int s = 0; s < n; ++s) {
-            int m = __builtin_popcount(s);
+            int m = std::popcount(unsigned(s));
             M *u = x.data()+off[s], *v = y.data()+off[s];
             // Degree m+i reads only slots >= i, so overwrite in ascending order.
             for (int i = 0; i <= std::min(m,k-m); ++i) {
@@ -422,7 +432,7 @@ template <class M = mint> struct Sets {
         for (int h = 1; h < n; h *= 2) {
             for (int l = 0; l < n; l += 2*h) {
                 for (int s = l; s < l+h; ++s) {
-                    int m = __builtin_popcount(s);
+                    int m = std::popcount(unsigned(s));
                     M *dst = x.data()+off[s+h], *src = x.data()+off[s]+1;
                     for (int i = 0; i < std::min(m,k-m); ++i) dst[i] -= src[i];
                 }
@@ -493,9 +503,9 @@ template <class M = mint> struct Sets {
     static V compose(const V &f, const V &a) {
         int k = bits(a.size());
         V d(k+1);
-        for (auto it = f.rbegin(); it != f.rend(); ++it) {
+        for (M c : f | std::views::reverse) {
             for (int j = k; j; --j) d[j] = a[0]*d[j]+j*d[j-1];
-            d[0] = a[0]*d[0]+*it;
+            d[0] = a[0]*d[0]+c;
         }
         return from_derivatives(a,d);
     }
@@ -608,6 +618,7 @@ public:
 #define CP_COMB_FPS_HPP
 #ifndef CP_COMB_NTT_HPP
 #define CP_COMB_NTT_HPP
+#include <bit>
 #include <stdexcept>
 
 namespace cp {
@@ -620,7 +631,7 @@ template <class M = mint> struct NTT {
     // Direct transforms need a prime field and an n-th root of unity.
     static bool supports(std::size_t n) {
         static constexpr bool prime = detail::prime(M::mod());
-        return prime && n && !(n & (n-1)) && (M::mod()-1)%n == 0;
+        return prime && std::has_single_bit(n) && (M::mod()-1)%n == 0;
     }
     // Forward DIF emits bit-reversed frequencies. Inverse DIT consumes
     // them in that order, avoiding permutations inside convolutions.
@@ -660,7 +671,7 @@ template <class M = mint> struct NTT {
                 }
             }
         }
-        std::reverse(a.begin()+1,a.end());
+        std::ranges::reverse(a | std::views::drop(1));
         M scale = M(n).inv();
         for (M &x : a) x *= scale;
     }
@@ -818,7 +829,7 @@ template <class M = mint> struct FPS : std::vector<M> {
     M at_or_zero(int i) const { return i >= 0 && i < len() ? (*this)[i] : M(0); }
     M eval(M x) const {
         M y = 0;
-        for (auto it = this->rbegin(); it != this->rend(); ++it) y = y*x+*it;
+        for (M c : *this | std::views::reverse) y = y*x+c;
         return y;
     }
     FPS eval(const V &xs) const;
@@ -1260,11 +1271,12 @@ template <class M = mint> class Subgraphs {
     using F = FPS<M>;
     using S = SetFPS<M>;
     int n;
-    std::vector<int> adj;
+    std::vector<unsigned> adj;
     S independent_masks() const {
         S a(n); a[0] = 1;
-        for (int s = 1; s < a.size(); ++s) {
-            int v = __builtin_ctz(s), t = s&(s-1);
+        for (unsigned s = 1; s < (1u<<n); ++s) {
+            int v = std::countr_zero(s);
+            unsigned t = s&(s-1);
             if(!(adj[v]&t)) a[s] = a[t];
         }
         return a;
@@ -1276,21 +1288,24 @@ public:
     }
     void edge(int i, int j) {
         if(i < 0 || i >= n || j < 0 || j >= n || i == j) throw std::invalid_argument("expected simple edge");
-        adj[i] |= 1<<j; adj[j] |= 1<<i;
+        adj[i] |= 1u<<j; adj[j] |= 1u<<i;
     }
     F independence() const {
         auto a = independent_masks();
-        F r(n+1); for (int s = 0; s < a.size(); ++s) r[__builtin_popcount(s)] += a[s];
+        F r(n+1);
+        for (unsigned s = 0; s < (1u<<n); ++s) r[std::popcount(s)] += a[s];
         return r;
     }
     // Matching counts by number of edges, no alternating signs.
     F matchings() const {
         std::vector<M> perfect(1<<n); perfect[0] = 1;
         F r(n/2+1); r[0] = 1;
-        for (int s = 1; s < (1<<n); ++s) if(!__builtin_parity(s)) {
-            int t = s&(s-1);
-            for (int u = adj[__builtin_ctz(s)]&t; u; u &= u-1) perfect[s] += perfect[t^(u&-u)];
-            r[__builtin_popcount(s)/2] += perfect[s];
+        for (unsigned s = 1; s < (1u<<n); ++s) {
+            int size = std::popcount(s);
+            if(size&1) continue;
+            unsigned t = s&(s-1), neighbors = adj[std::countr_zero(s)]&t;
+            for (unsigned u = neighbors; u; u &= u-1) perfect[s] += perfect[t^(u&-u)];
+            r[size/2] += perfect[s];
         }
         return r;
     }
@@ -1314,9 +1329,9 @@ public:
         S all(n); all[0] = 1;
         std::vector<M> powers(n+1,1);
         for (int i = 1; i <= n; ++i) powers[i] = powers[i-1]*2;
-        for (int s = 1; s < all.size(); ++s) {
-            int t = s&(s-1);
-            all[s] = all[t]*powers[__builtin_popcount(adj[__builtin_ctz(s)]&t)];
+        for (unsigned s = 1; s < (1u<<n); ++s) {
+            unsigned t = s&(s-1), neighbors = adj[std::countr_zero(s)]&t;
+            all[s] = all[t]*powers[std::popcount(neighbors)];
         }
         return all.log();
     }

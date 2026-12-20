@@ -20,8 +20,8 @@ public:
         if(rows.empty()) return;
         columns.resize(rows[0]);
         M product = 1;
-        for (auto it = rows.rbegin(); it != rows.rend(); ++it)
-            for (int j = 0; j < *it; ++j) product *= *it-j+columns[j]++;
+        for (int width : rows | std::views::reverse)
+            for (int j = 0; j < width; ++j) product *= width-j+columns[j]++;
         inv_hooks = product.inv();
     }
     int size() const { return cells; }
@@ -48,7 +48,7 @@ public:
             int i = 0;
             for (; i < int(rows.size()); ++i) {
                 auto &r = rows[i];
-                auto it = std::upper_bound(r.begin(),r.end(),x);
+                auto it = std::ranges::upper_bound(r,x);
                 if(it == r.end()) { r.push_back(x); break; }
                 std::swap(*it,x);
             }

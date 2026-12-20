@@ -27,7 +27,7 @@ if sp.check_output(['git','rev-parse','HEAD'], cwd=root, text=True).strip() != R
 sp.run([sys.executable, 'generate.py', '-p', *TASKS], cwd=root, check=True)
 with tempfile.TemporaryDirectory() as tmp:
     binary = Path(tmp) / 'solve'
-    sp.run([os.getenv('CXX','c++'), '-O2', '-std=c++17',
+    sp.run([os.getenv('CXX','c++'), '-O2', '-std=c++23',
             Path(__file__).with_name('solve.cpp'), '-o', binary], check=True)
     for task in TASKS:
         folder, = root.glob('*/' + task)

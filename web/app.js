@@ -57,7 +57,7 @@ function library(){
     main.innerHTML=`<div class="hero">
     <h1>组合数学算法库</h1>
     <p>面向算法竞赛的组合数学讲解与 C++ 模板 · <a class="entry" href="#decide">按题面选算法</a> · <a class="entry" href="#select">按规模估算 →</a></p>
-    <div class="stats"><span>${icons['book-open']}${topics.length} 篇讲解</span><span>${icons['file-code-2']}${Object.keys(files).length} 个模板</span><span>${icons['code-xml']}C++17</span></div>
+    <div class="stats"><span>${icons['book-open']}${topics.length} 篇讲解</span><span>${icons['file-code-2']}${Object.keys(files).length} 个模板</span><span>${icons['code-xml']}C++23</span></div>
     </div>
     <div class="layout"><aside></aside><div class="catalog">
     <div class="filters"><label class="search">${icons.search}<input type="text" aria-label="搜索算法" placeholder="搜索算法、关键词或文件名…" autocomplete="off"><kbd>/</kbd><button id="clear" aria-label="清空搜索">${icons.x}</button></label>
@@ -90,7 +90,7 @@ function dependencyLinks(file){
     return '<p class="note">复制时自动包含 '+names.join('、')+'</p>'
 }
 function templatePanel(file){
-    return `<section class="source-panel" aria-label="C++17 模板">
+    return `<section class="source-panel" aria-label="C++23 模板">
     <div class="heading"><h2>${icons['file-code-2']}${file}.hpp</h2></div>
     <p class="note">展示模块源码。复制或下载包含全部依赖，请在全局作用域插入。</p>
     ${dependencyLinks(file)}<pre tabindex="0"><code>${files[file].src}</code></pre></section>`
@@ -150,6 +150,7 @@ function roadmap(){
 }
 function guide(){
     main.innerHTML=`<article><h1>使用指南</h1><p><a href="#bundle">选择多个模板，合并复制或下载 →</a></p><h2>在比赛中复制</h2>
+    <p>使用 <code>-std=c++23</code> 或 <code>-std=gnu++23</code>，标准库需支持 <code>std::views::zip</code>。若比赛仅提供 C++17，可用<a href="${repo}/tree/80b6a73/snippets">旧版独立模板</a>。</p>
     <p>打开算法，点击「复制完整模板」。粘贴到 main 之前，在调用处使用 cp:: 前缀或引入命名空间。每份模板已包含标准库和本地依赖，重复插入由宏保护。</p>
     <pre><code>using namespace cp;
 int main() {

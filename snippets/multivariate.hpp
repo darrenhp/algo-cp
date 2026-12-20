@@ -4,6 +4,7 @@
 #define CP_COMB_FPS_HPP
 #ifndef CP_COMB_NTT_HPP
 #define CP_COMB_NTT_HPP
+#include <bit>
 #ifndef CP_COMB_MODINT_HPP
 #define CP_COMB_MODINT_HPP
 #include <algorithm>
@@ -14,7 +15,8 @@
 #include <stdexcept>
 #include <utility>
 #include <string_view>
-#include <type_traits>
+#include <concepts>
+#include <ranges>
 #include <limits>
 
 namespace cp {
@@ -58,9 +60,16 @@ template <class M> M signed_power(M a, long long k) {
 template <class M> std::vector<M> batch_inverse(const std::vector<M> &a) {
     std::vector<M> r(a.size());
     M p = 1;
-    for (std::size_t i = 0; i < a.size(); ++i) r[i] = p, p *= a[i];
+    auto pairs = std::views::zip(r,a);
+    for (auto &&[out,x] : pairs) {
+        out = p;
+        p *= x;
+    }
     p = p.inv();
-    for (std::size_t i = a.size(); i--;) r[i] *= p, p *= a[i];
+    for (auto &&[out,x] : pairs | std::views::reverse) {
+        out *= p;
+        p *= x;
+    }
     return r;
 }
 } // namespace detail
@@ -76,7 +85,7 @@ public:
     static constexpr int mod() { return P; }
     constexpr ModInt() = default;
     constexpr ModInt(ll x) : v(int(x % P)) { if(v < 0) v += P; }
-    template <class T, std::enable_if_t<std::is_unsigned_v<T> && sizeof(T) >= 8,int> = 0>
+    template <std::unsigned_integral T> requires (sizeof(T) >= 8)
     constexpr ModInt(T x) : v(int(x%P)) {}
     static M decimal(std::string_view s) { return detail::parse_decimal<M>(s); }
     static constexpr bool is_prime() { return detail::prime(P); }
@@ -305,7 +314,7 @@ template <class M = mint> struct NTT {
     // Direct transforms need a prime field and an n-th root of unity.
     static bool supports(std::size_t n) {
         static constexpr bool prime = detail::prime(M::mod());
-        return prime && n && !(n & (n-1)) && (M::mod()-1)%n == 0;
+        return prime && std::has_single_bit(n) && (M::mod()-1)%n == 0;
     }
     // Forward DIF emits bit-reversed frequencies. Inverse DIT consumes
     // them in that order, avoiding permutations inside convolutions.
@@ -345,7 +354,7 @@ template <class M = mint> struct NTT {
                 }
             }
         }
-        std::reverse(a.begin()+1,a.end());
+        std::ranges::reverse(a | std::views::drop(1));
         M scale = M(n).inv();
         for (M &x : a) x *= scale;
     }
@@ -503,7 +512,7 @@ template <class M = mint> struct FPS : std::vector<M> {
     M at_or_zero(int i) const { return i >= 0 && i < len() ? (*this)[i] : M(0); }
     M eval(M x) const {
         M y = 0;
-        for (auto it = this->rbegin(); it != this->rend(); ++it) y = y*x+*it;
+        for (M c : *this | std::views::reverse) y = y*x+c;
         return y;
     }
     FPS eval(const V &xs) const;
@@ -964,7 +973,7 @@ public:
                 if(shape[j] > 1 && stride[j] > 1) color[i] = (color[i]+i/stride[j])%k;
     }
     int size() const { return n; }
-    int ranks() const { return std::max(1,int(std::count_if(shape.begin(),shape.end(),[](int d){ return d > 1; }))); }
+    int ranks() const { return std::max(1,int(std::ranges::count_if(shape,[](int d){ return d > 1; }))); }
     int index(const std::vector<int> &exponents) const {
         if(exponents.size() != shape.size()) throw std::invalid_argument("MultiFPS: dimension mismatch");
         int r = 0;
@@ -995,7 +1004,7 @@ public:
         for (int i = 0; i < k; ++i) NTT<M>::butterfly(x[i]), NTT<M>::butterfly(y[i]);
         F z(len);
         for (int r = 0; r < k; ++r) {
-            std::fill(z.begin(),z.end(),M(0));
+            std::ranges::fill(z,M(0));
             for (int i = 0; i < k; ++i) {
                 const F &v = y[(r+k-i)%k];
                 for (int j = 0; j < len; ++j) z[j] += x[i][j]*v[j];
@@ -1037,7 +1046,7 @@ template <class M = mint> struct MultiBostan {
             }
         };
         prune(p); prune(q);
-        if(!q.count(zero)) throw std::invalid_argument("missing denominator constant");
+        if(!q.contains(zero)) throw std::invalid_argument("missing denominator constant");
         auto section = [&](const Terms &a, int axis, int bit) {
             Terms r;
             Power e = zero;

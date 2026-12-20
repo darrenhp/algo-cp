@@ -34,17 +34,18 @@ public:
     static M ranges(long long sum, const std::vector<int> &lo, const std::vector<int> &hi) {
         if(lo.size() != hi.size()) throw std::invalid_argument("ranges: size mismatch");
         long long low = 0, high = 0;
-        for (std::size_t i = 0; i < lo.size(); ++i) {
-            if(lo[i] > hi[i]) return 0;
-            low += lo[i];
-            high += hi[i];
+        auto bounds = std::views::zip(lo,hi);
+        for (auto [l,h] : bounds) {
+            if(l > h) return 0;
+            low += l;
+            high += h;
         }
         if(sum < low || sum > high) return 0;
         long long target = std::min(sum-low, high-sum);
         if(!target) return 1;
         V a(target+1); a[0] = 1;
         std::size_t degree = 0;
-        for (std::size_t i = 0; i < lo.size(); ++i) window(a, static_cast<long long>(hi[i])-lo[i], degree);
+        for (auto [l,h] : bounds) window(a,1LL*h-l,degree);
         return a.back();
     }
     static V inversions(int n, int k) {

@@ -21,7 +21,7 @@ for(const ids of [['multivariate','modint','holonomic','fps'],all]){
     assert.equal(new Set(includes).size,includes.length)
     const calls=topics.filter(t=>ids.includes(t.file)).map(t=>'assert(('+t.example+'));')
     const path=process.argv[2]
-    execFileSync(process.env.CXX||'c++',['-std=c++17','-x','c++','-','-o',path],
+    execFileSync(process.env.CXX||'c++',['-std=c++23','-x','c++','-','-o',path],
         {input:s+'\nusing namespace cp;\nint main(){\n'+calls.join('\n')+'\n}',stdio:['pipe','inherit','inherit']})
     execFileSync(path)
 }

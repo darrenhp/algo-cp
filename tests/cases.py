@@ -11,7 +11,7 @@ with tempfile.TemporaryDirectory() as tmp:
         name = case['file']
         program = Path(tmp) / name
         if not program.exists():
-            subprocess.run([os.environ.get('CXX','c++'), '-std=c++17', '-O2',
+            subprocess.run([os.environ.get('CXX','c++'), '-std=c++23', '-O2',
                             f'dist/examples/{name}.cpp', '-o', program], check=True)
         result = subprocess.check_output([program], input=case['input'], text=True, timeout=5)
         if result.strip() != case['output']:
