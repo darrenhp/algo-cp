@@ -140,7 +140,8 @@ public:
         M inv = den.inv();
         for (int i = w; i > 0; --i) row[i] *= inv, inv *= start+i;
         row[0] *= inv;
-        if(start != l) std::reverse(row.begin(),row.begin()+w+1);
+        // Only mirror the valid prefix. Entries beyond n % P stay zero.
+        if(start != l) std::ranges::reverse(row | std::views::take(w+1));
         return row;
     }
     // Tonelli-Shanks. Return the smaller root, if it exists.
