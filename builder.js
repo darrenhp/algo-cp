@@ -8,6 +8,8 @@ function openBuilder(initial) {
     ["多串 LCS", ["sam_lcs"]],
     ["SAM × AC", ["sam_core", "aho_corasick", "product_dp"]],
     ["公共子序列", ["subsequence_automaton", "product_dp"]],
+    ["单文本 SAM", ["sam_index"]],
+    ["SAM 区间排名", ["sam_index", "wavelet_matrix"]],
   ];
   const options = Object.entries(modulesCP).concat(book.map(t =>
     [t.file, t.file === "sam" ? "SAM 全套组件" : t.title]));

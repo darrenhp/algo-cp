@@ -15,7 +15,7 @@ template <int Sigma = 26, int Base = 'a', class Symbol = char> struct Eertree {
   static constexpr int sigma = Sigma, offset = Base;
   int size() const { return t.size(); }
   void reserve(int n) { assert(n >= 0); t.reserve(n + 2); s.reserve(n); }
-  void clear() { t.clear(); t.resize(2); t[0].len = -1; s.clear(); last = 1; }
+  void clear() { occ.clear(); t.clear(); t.resize(2); t[0].len = -1; s.clear(); last = 1; }
 
   struct Node {
     std::array<int, Sigma> next{};
@@ -29,6 +29,7 @@ template <int Sigma = 26, int Base = 'a', class Symbol = char> struct Eertree {
     for (Symbol c : str) push(c);
   }
   int push(Symbol ch) {
+    occ.clear();
     int i = s.size(), c;
     if constexpr (std::is_same_v<Symbol, char>) c = static_cast<unsigned char>(ch) - Base;
     else c = int(ch) - Base;
@@ -68,17 +69,29 @@ template <int Sigma = 26, int Base = 'a', class Symbol = char> struct Eertree {
     assert(f.size() == t.size());
     for (int v = 2; v < size(); ++v) f[v] = op(f[t[v].link], f[v]);
   }
-  std::vector<int> counts() const {
-    std::vector<int> f(size());
-    for (int v = 2; v < size(); ++v) f[v] = t[v].hits;
-    fold_up(f, [](int a, int b) { return a + b; });
-    return f;
+private:
+  mutable std::vector<int> occ;
+
+public:
+  // push / clear 后旧视图失效，包括没有新增节点的追加。
+  const std::vector<int> &counts_view() const {
+    if (occ.empty()) {
+      occ.assign(size(), 0);
+      for (int v = 2; v < size(); ++v) occ[v] = t[v].hits;
+      fold_up(occ, [](int a, int b) { return a + b; });
+    }
+    return occ;
+  }
+  std::vector<int> counts() const { return counts_view(); }
+  int count(int v) const {
+    assert(2 <= v && v < size());
+    return counts_view()[v];
   }
 
   // ans[k] 为回文特征至少 k 的出现数，k=1..n。奇数长度忽略中心。
   std::vector<long long> characteristics() const {
     int n = s.size();
-    auto occ = counts();
+    const auto &occ = counts_view();
     std::vector<long long> ans(n + 1);
     std::vector<int> head(size()), next(size()), path(n + 1), level(size());
     for (int v = 2; v < size(); ++v) {

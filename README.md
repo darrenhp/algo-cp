@@ -4,6 +4,31 @@
 
 按知识分类浏览，也可按六个学习阶段筛选。CF 题单采用 2026-12-19 的 Codeforces API 评分，新增的 CF 1536B 采用题面标注。相关练习也包含前置题和拓展题。收藏与进度只保存在本地浏览器。
 
+## 多次查询与缓存
+
+- [Border 树](https://darrenhp.github.io/cp_string/#map/48) 默认线性建树。首次需要祖先表时自动花费 O(n log n) 时间与空间，之后每次 O(log n)。可用 `BorderTree::with_lifting(s)` 预建。长度参数不用减一。内存紧张时可用 `LinkTree::from_border(bo)` 另建 O(n) 空间的重链索引，在该索引上查询 LCA。
+- [单文本 SAM 与区间排名](https://darrenhp.github.io/cp_string/#dp/91) 的位置统计、重链索引和字典序 DP 分别按需建立。使用 `sam.hpp`，或在组合器选 `sam_index`。区间排名另选 `wavelet_matrix`。
+- SAM 的 `order_view()` 和回文树的 `counts_view()` 返回只读引用。修改后重新获取。需要独立快照时用 `order()`、`counts()`。回文树每次追加后重新统计全部出现次数仍可能导致平方时间。
+- AC 和 SparseAC 首次查询会冻结字典。直接访问 `order` 和 `fail` 前先 `build()`。冻结后插入会抛出 `std::logic_error`。可用 `clear()` 重置，或改用 OnlineAC。
+- 延迟初始化会写入内部缓存。按单线程竞赛场景设计，勿直接改写公开的索引数组。已有本地 snippets 副本需要同步更新。
+
+```cpp
+#include "border_tree.hpp"
+#include "sam.hpp"
+#include "wavelet_matrix.hpp"
+
+int main() {
+  cp::BorderTree bo("ababa");
+  assert(bo.common_border(3, 5) == 1);
+  cp::SAMIndex<> s("banana");
+  assert(s.count("ana") == 2 && s.last_pos("ana") == 3);
+  cp::SAMRange<cp::WaveletMatrix> q(s);
+  assert(q.kth_occurrence(1, 4, 2, 6, 0) == 3);
+}
+```
+
+[缓存与接口回归测试](tests/api_cache.cpp) 覆盖退化长链、重复建表、追加和撤销，以及小串上所有模式与查询窗口。
+
 ## C++23 与视图
 
 编译示例用 `g++ -std=c++23 -O2 -Isnippets main.cpp`。部分模板需要标准库提供 `std::views::chunk_by`、`std::views::zip` 和 `std::ranges::to`。仍需 C++17 时可使用[升级前的快照](https://github.com/darrenhp/cp_string/tree/d3e01c1/snippets)。
@@ -34,7 +59,7 @@ auto c = cp::SuffixArray::sais(std::vector<int>{2,0,1}, 2);
 assert(a.sa == b.sa && b.lcp(1, 3) == 3);
 ```
 
-字符串按无符号字节排序，整数序列取值为 [0, upper]。SA-IS 对有界字母表为线性时间，稀疏大值域需要先离散化。调用 lcp 或 interval 前需建立 RMQ。传入 true 或调用 build_rmq() 使用 O(n log n) 的稀疏表。若希望控制峰值内存，先构造不带表的 SA，再调用 [build_linear_rmq()](https://darrenhp.github.io/cp_string/#dp/65)。两种实现的 lcp 和 compare 均为 O(1)，interval 为 O(log n)。
+字符串按无符号字节排序，整数序列取值为 [0, upper]。SA-IS 对有界字母表为线性时间，稀疏大值域需要先离散化。首次需要比较不同非空后缀时自动建立 O(n) 时间和空间的分块 RMQ。传入 true 或调用 build_rmq() 使用 O(n log n) 的稀疏表。若希望控制峰值内存，先构造不带表的 SA，再调用 [build_linear_rmq()](https://darrenhp.github.io/cp_string/#dp/65)。两种实现的 lcp 和 compare 均为 O(1)，interval 为 O(log n)。
 
 ## 组合用法
 
@@ -91,7 +116,7 @@ int main() {
 - [Border 等差分组](https://darrenhp.github.io/cp_string/#dp/86) 与 [回文等差链缓存](https://darrenhp.github.io/cp_string/#dp/90) 讲解周期的对数分组界和跨轮 DP 复用。
 - [固定块倍增](https://darrenhp.github.io/cp_string/#dp/87) 支持 KMP 和 AC。[AC 模式去重](https://darrenhp.github.io/cp_string/#dp/88) 与 [SAM 文档覆盖](https://darrenhp.github.io/cp_string/#dp/89) 共用 LinkTree 虚树。
 
-每篇给出一个建模任务、初始状态、转移、依赖顺序与边界样例。91 篇文章都提供对应任务的 DP 示例。代码区可切换到基础用法和各个头文件，DP 时间界与基础算法的复杂度分开标注。「复制可运行示例」将依赖和 main 合成一个文件，断言通过时没有输出。
+每篇给出一个建模任务、初始状态、转移、依赖顺序与边界样例。92 篇文章都提供对应任务的 DP 示例。代码区可切换到基础用法和各个头文件，DP 时间界与基础算法的复杂度分开标注。「复制可运行示例」将依赖和 main 合成一个文件，断言通过时没有输出。
 
 | 结构 | 接口 | 遍历方向 |
 | --- | --- | --- |

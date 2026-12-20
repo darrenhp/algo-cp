@@ -61,7 +61,10 @@ assert(p.reachable() && p.dp.back() == 27);`,
 cp::SuffixArray sa("banana");
 cp::SuffixTree tree(sa.sa, sa.height);
 assert(tree.longest_repeated(2) == 3);`,
-  border_tree: `cp::BorderTree t("ababa", true);
+  border_tree: `cp::BorderTree t("ababa");
+assert(t.period(5) == 2 && t.exponent(5) == 1);
+assert(t.border_count(5) == 2 && t.kth_border(5, 1) == 3);
+assert(t.is_border(1, 5) && t.frequent_border(3) == 1);
 assert(t.lca(3, 5) == 3);
 assert(t.common_border(3, 5) == 1);
 assert(t.jump(5, 2) == 1);
@@ -75,7 +78,7 @@ t.fold_up(weight, std::plus<long long>());
 assert(weight[3] == 8); // 结束位置 3、5（从 1 开始）`,
   suffix_array: `using cp::SA;
 SA old("banana");                  // 保留倍增构造
-old.build_linear_rmq();
+// 首次非平凡 LCP 自动建立线性空间 RMQ
 assert(old.lcp(1, 3) == 3);
 auto a = SA::sais("banana", true); // SA-IS + RMQ
 assert(a.sa == old.sa && a.height == old.height);
@@ -89,7 +92,15 @@ assert(z.compare(0, 2, 2, 3) > 0);
 std::vector<int> s{2, 0, 2, 0};
 auto b = SA::sais(s, 2);
 assert(b.sa == std::vector<int>({3, 1, 2, 0}));`,
-  sam: `cp::SAM<> sam;
+  sam: `cp::SAMIndex<> s("ababa");
+assert(s.contains("aba") && s.count("aba") == 2);
+assert(s.first_pos("aba") == 0 && s.last_pos("aba") == 2);
+assert(s.locate(0, 3) == s.core().find("aba"));
+assert(s.distinct_substrings() == 9 && s.kth_substring(2) == "ab");
+assert(s.longest_common_substring("cabb") == 2);
+
+// 需要继续插入或自定义 DP 时使用核心
+cp::SAM<> sam;
 auto ids = sam.insert("ababa");
 cp::LinkTree tree(sam);
 auto count = sam.counts(ids);

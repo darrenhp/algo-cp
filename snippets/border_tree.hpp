@@ -6,7 +6,7 @@
 #include <vector>
 
 namespace cp {
-// 顶点 i 表示前缀 [0,i)，空前缀为根。静态树，默认不建倍增表。
+// 顶点 i 表示前缀 [0,i)，空前缀为根。静态树，首次祖先查询按需建倍增表。
 struct BorderTree {
   int n;
   std::vector<int> parent, depth;
@@ -26,7 +26,27 @@ struct BorderTree {
     }
     return ans;
   }
-  std::vector<std::vector<int>> up;
+  mutable std::vector<std::vector<int>> up;
+  bool has_lifting() const { return !up.empty(); }
+  static BorderTree with_lifting(std::string_view s) { return BorderTree(s, true); }
+
+  // 非空真 border，按长度从大到小编号，k 从 1 开始，无解返回 0。
+  int kth_border(int v, int k) const {
+    assert(k > 0);
+    return jump(v, k);
+  }
+  int border_count(int v) const { check(v); return v ? depth[v] - 1 : 0; }
+  bool is_border(int u, int v) const {
+    check(u); check(v);
+    return 0 < u && u < v && depth[u] < depth[v] && jump(v, depth[v] - depth[u]) == u;
+  }
+  int period(int v) const { check(v); return v - parent[v]; }
+  // 最大整次重复数；不完整重复记为 1，空串记为 0。
+  int exponent(int v) const {
+    int d = period(v);
+    if (!v) return 0;
+    return v % d ? 1 : v / d;
+  }
 
   explicit BorderTree(std::string_view s, bool lifting = false)
       : BorderTree(s, lifting, Raw{}) {}
@@ -39,10 +59,7 @@ struct BorderTree {
     check(v);
     assert(limit >= 0);
     if (v <= limit) return v;
-    if (up.empty()) {
-      while (v > limit) v = parent[v];
-      return v;
-    }
+    build_lifting();
     for (int j = (int)up.size() - 1; j >= 0; --j)
       if (up[j][v] > limit) v = up[j][v];
     return parent[v];
@@ -81,10 +98,16 @@ struct BorderTree {
   // 整串出现至少 k 次的最长非空真 Border，允许相交，无解返回 0。
   int frequent_border(int k) const {
     assert(k > 0);
-    auto occ = counts();
-    for (int b = parent[n]; b; b = parent[b])
-      if (occ[b] >= k) return b;
-    return 0;
+    if (k > n) return 0;
+    if (frequent.empty()) {
+      auto occ = counts();
+      frequent.resize(n + 1);
+      for (int b = parent[n]; b; b = parent[b])
+        frequent[occ[b]] = std::max(frequent[occ[b]], b);
+      for (int i = n; i > 1; --i)
+        frequent[i - 1] = std::max(frequent[i - 1], frequent[i]);
+    }
+    return frequent[k];
   }
   // 每个前缀的最短覆盖长度。允许重叠，覆盖不能越界。无需倍增。
   std::vector<int> shortest_covers() const {
@@ -97,23 +120,22 @@ struct BorderTree {
     }
     return cover;
   }
-  void build_lifting() {
-    up = {parent};
+  void build_lifting() const {
+    if (has_lifting()) return;
+    up.push_back(parent);
     for (long long d = 2; d <= n; d *= 2) {
       std::vector<int> row(n + 1);
       for (int i = 1; i <= n; ++i) row[i] = up.back()[up.back()[i]];
       up.push_back(std::move(row));
     }
   }
-  // 未建倍增表时自动沿父指针回退。越过根时停在 0。
+  // 首次非平凡祖先查询 O(n log n)，后续 O(log n)。越过根时停在 0。
   int jump(int v, int k) const {
     check(v);
     assert(k >= 0);
     if (k >= depth[v]) return 0;
-    if (up.empty()) {
-      while (k--) v = parent[v];
-      return v;
-    }
+    if (!k) return v;
+    build_lifting();
     for (int j = 0; k; k >>= 1, ++j) if (k & 1) v = up[j][v];
     return v;
   }
@@ -123,13 +145,7 @@ struct BorderTree {
     if (depth[a] < depth[b]) std::swap(a, b);
     a = jump(a, depth[a] - depth[b]);
     if (a == b) return a;
-    if (up.empty()) {
-      while (a != b) {
-        a = parent[a];
-        b = parent[b];
-      }
-      return a;
-    }
+    build_lifting();
     for (int j = (int)up.size() - 1; j >= 0; --j) if (up[j][a] != up[j][b]) {
       a = up[j][a];
       b = up[j][b];
@@ -143,6 +159,7 @@ struct BorderTree {
   }
 
 private:
+  mutable std::vector<int> frequent;
   struct Raw {};
   template <class S> BorderTree(const S &s, bool lifting, Raw)
       : n(s.size()), parent(n + 1), depth(n + 1) {

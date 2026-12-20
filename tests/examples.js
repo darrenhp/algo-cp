@@ -16,6 +16,7 @@ const files = [
 const {
   examples,
   coreGuide,
+  apiCosts,
   topics,
   problems,
   lessons,
@@ -30,7 +31,7 @@ const {
   partPath,
 } = Function(
   files.map((f) => readFileSync(f, "utf8")).join("\n") +
-    "\nreturn {examples,coreGuide,topics,problems,lessons,dpExamples,dpTypes,dpCosts,saisSteps,program,standaloneSolution,solutionTopics,solutionFile,applications,chainStates,classicRows,partPath}",
+    "\nreturn {examples,coreGuide,apiCosts,topics,problems,lessons,dpExamples,dpTypes,dpCosts,saisSteps,program,standaloneSolution,solutionTopics,solutionFile,applications,chainStates,classicRows,partPath}",
 )();
 assert.equal(classicRows(82, "aaaa").answer, "aa");
 assert.equal(classicRows(82, "abcdabc").answer, "Just a legend");
@@ -40,6 +41,7 @@ assert.equal(classicRows(84, "ababa", [0,0,1,0,0]).answer, 5);
 assert.equal(classicRows(84, "abcd", [0,1,1,1]).answer, 1);
 assert.equal(classicRows(85, "abacaba").answer, "12 4 1 0 0 0 0");
 for (const name of Object.keys(examples)) {
+  assert(apiCosts[name]?.every(([api, cost]) => api && cost), name);
   const header = readFileSync(partPath(name), "utf8");
   assert.match(header, /^namespace cp \{/m, name);
 }

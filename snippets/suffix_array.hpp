@@ -14,7 +14,7 @@ namespace cp {
 struct SuffixArray {
   int n;
   std::vector<int> sa, rank, height;
-  std::vector<std::vector<int>> st;
+  mutable std::vector<std::vector<int>> st;
   static SuffixArray with_rmq(std::string_view s) { return SuffixArray(s, true); }
   explicit SuffixArray(std::string_view s, bool rmq = false)
       : n(s.size()), sa(n), rank(n), height(n) {
@@ -74,7 +74,7 @@ struct SuffixArray {
   }
   int size() const { return n; }
   bool has_rmq() const { return !st.empty(); }
-  // 比较两个半开子串，允许空串。需先建 RMQ。
+  // 比较两个半开子串，允许空串。
   int compare(int l, int r, int a, int b) const {
     assert(0 <= l && l <= r && r <= n && 0 <= a && a <= b && b <= n);
     int x = r - l, y = b - a;
@@ -162,9 +162,9 @@ private:
     if (rmq) build_rmq();
   }
 
-  int width = 0;
-  std::vector<unsigned> masks;
-  void table(std::vector<int> a) {
+  mutable int width = 0;
+  mutable std::vector<unsigned> masks;
+  void table(std::vector<int> a) const {
     int m = a.size();
     st.clear();
     st.push_back(std::move(a));
@@ -190,13 +190,15 @@ private:
   }
 
 public:
-  void build_rmq() {
+  void build_rmq() const {
+    if (has_rmq() && !width) return;
     width = 0;
     std::vector<unsigned>().swap(masks);
     table(height);
   }
   // 块内掩码记录到当前位置的递增栈，块间仅对各块最小值建 ST。
-  void build_linear_rmq() {
+  void build_linear_rmq() const {
+    if (has_rmq() && width) return;
     width = 32 - __builtin_clz(n | 1);
     masks.resize(n);
     std::vector<int> mins;
@@ -215,11 +217,12 @@ public:
     }
     table(std::move(mins));
   }
-  // 允许空后缀 n。查询前需建立 RMQ。
+  // 允许空后缀 n。首次需要 RMQ 时自动建立线性空间索引。
   int lcp(int i, int j) const {
-    assert(!st.empty() && 0 <= i && i <= n && 0 <= j && j <= n);
+    assert(0 <= i && i <= n && 0 <= j && j <= n);
     if (i == j) return n - i;
     if (i == n || j == n) return 0;
+    if (!has_rmq()) build_linear_rmq();
     int l = rank[i], r = rank[j];
     if (l > r) std::swap(l, r);
     return minimum(l + 1, r);
@@ -228,9 +231,9 @@ public:
     return 1LL * n * (n + 1) / 2 - std::accumulate(height.begin(), height.end(), 0LL);
   }
 
-  // 返回所有以 s[l,r) 为前缀的后缀排名区间。先建 RMQ。
+  // 返回所有以 s[l,r) 为前缀的后缀排名区间。
   std::pair<int, int> interval(int l, int r) const {
-    assert(!st.empty() && 0 <= l && l < r && r <= n);
+    assert(0 <= l && l < r && r <= n);
     int lo = -1, hi = rank[l];
     while (hi - lo > 1) {
       int x = (lo + hi) / 2;

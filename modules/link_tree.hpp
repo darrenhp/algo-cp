@@ -22,6 +22,7 @@ public:
 
   link_tree() = default;
   template <class AC> static link_tree from_ac(const AC &a) {
+    if constexpr (requires { a.built(); a.build(); }) a.build();
     assert((int)a.order.size() == a.size());
     std::vector<int> p(a.size(), -1);
     for (int v = 1; v < a.size(); ++v) p[v] = a.t[v].fail;

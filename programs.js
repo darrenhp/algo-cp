@@ -21,6 +21,7 @@ const extraHeaders = {
   online_ac: "aho_corasick",
 };
 function dependency(t) {
+  if (t.id === 91) return "wavelet_matrix";
   if (t.id === 88) return "aho_corasick";
   if (t.id === 81) return "border_tree";
   if (t.id === 79) return "z_function";
@@ -34,7 +35,8 @@ function dependency(t) {
 function exampleParts(t, usage = false) {
   if (t.file === "rollback_sam") return ["rollback_sam"];
   if (t.file !== "sam") return [dependency(t), t.file].filter(Boolean);
-  if (usage) return ["link_tree", "substring_order"];
+  if (usage) return ["sam_index"];
+  if (t.id === 91) return ["sam_index", "wavelet_matrix"];
   if (t.id === 88) return ["link_tree", "aho_corasick"];
   if (t.id === 83) return ["sam_core"];
   if (t.id === 51) return ["sam_core", "aho_corasick", "product_dp"];

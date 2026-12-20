@@ -14,6 +14,8 @@
 #include <utility>
 #include <vector>
 #include <tuple>
+#include <memory>
+#include <optional>
 
 #ifndef CP_STRING_SAM_CORE_HPP
 #define CP_STRING_SAM_CORE_HPP
@@ -70,6 +72,22 @@ public:
     } else return nxt_[v][c];
   }
   int go(int v, char ch) const { return next(v, code(ch)); }
+  int find(std::string_view pattern) const {
+    int v = 0;
+    for (char ch : pattern) {
+      int c = code(ch);
+      if (c < 0 || (SIGMA && c >= SIGMA)) return -1;
+      v = next(v, c);
+      if (v < 0) break;
+    }
+    return v;
+  }
+  bool contains(std::string_view pattern) const { return find(pattern) >= 0; }
+  int longest_common_substring(std::string_view text) const {
+    int ans = 0;
+    scan(text, [&](int, int l) { ans = std::max(ans, l); });
+    return ans;
+  }
   // 按字符编号升序枚举，回调返回 false 时提前停止。
   template <class Visit> void visit_edges(int v, Visit visit) const {
     if constexpr (SIGMA == 0) {
@@ -133,19 +151,22 @@ public:
   //   * 升序 = 链接树的 "父在前"  (自顶向下 dp)
   //   * 降序 = 链接树的 "子在前"  (自底向上 dp)；同时也是转移 DAG 的逆拓扑序
   //   (后继在前)
-  std::vector<int> order() const {
+  // 只读视图在改变状态集合后失效。需要独立副本时用 order()。
+  const std::vector<int> &order_view() const {
+    if (ord.size() == len_.size()) return ord;
     int n = size(), mx = 0;
     for (int l : len_) mx = std::max(mx, l);
-    std::vector<int> cnt(mx + 1, 0), ord(n);
+    std::vector<int> cnt(mx + 1);
+    ord.resize(n);
     for (int l : len_) cnt[l]++;
     for (int i = 1; i <= mx; i++) cnt[i] += cnt[i - 1];
     for (int v = n - 1; v >= 0; v--) ord[--cnt[len_[v]]] = v;
     return ord;
   }
-  // 长度降序，包含根。重复使用顺序时可直接缓存 order()。
+  std::vector<int> order() const { return order_view(); }
+  // 长度降序，包含根。
   template <class Visit> void for_each_desc(Visit visit) const {
-    auto ord = order();
-    for (int i = size() - 1; i >= 0; --i) visit(ord[i]);
+    for (int v : order_view() | std::views::reverse) visit(v);
   }
   template <class T, class Op> void fold_up(std::vector<T> &f, Op op) const {
     assert((int)f.size() == size());
@@ -155,7 +176,7 @@ public:
   }
   template <class T, class Op> void fold_down(std::vector<T> &f, Op op) const {
     assert((int)f.size() == size());
-    for (int v : order()) if (v) f[v] = op(f[link(v)], f[v]);
+    for (int v : order_view()) if (v) f[v] = op(f[link(v)], f[v]);
   }
   // 在固定字节字母表内按长度、字典序求最小未出现串。
   std::string shortest_absent() const requires (SIGMA > 0 && OFFSET >= 0 && OFFSET + SIGMA <= 256) {
@@ -200,7 +221,8 @@ public:
   }
   template <class Visit> Match scan(std::string_view s, Visit visit, Match state = {}) const {
     for (char ch : s) {
-      state = advance(state, code(ch));
+      int c = code(ch);
+      state = c < 0 || (SIGMA && c >= SIGMA) ? Match{} : advance(state, c);
       visit(state.first, state.second);
     }
     return state;
@@ -225,8 +247,10 @@ private:
   using Row = std::conditional_t<SIGMA == 0, std::map<int, int>, std::array<int, SIGMA>>;
   std::vector<Row> nxt_;
   std::vector<int> len_, link_;
+  mutable std::vector<int> ord;
 
   int new_node(int len) {
+    ord.clear();
     int v = size();
     nxt_.emplace_back();
     if constexpr (SIGMA != 0) nxt_.back().fill(-1);
@@ -319,6 +343,7 @@ public:
 
   link_tree() = default;
   template <class AC> static link_tree from_ac(const AC &a) {
+    if constexpr (requires { a.built(); a.build(); }) a.build();
     assert((int)a.order.size() == a.size());
     std::vector<int> p(a.size(), -1);
     for (int v = 1; v < a.size(); ++v) p[v] = a.t[v].fail;
@@ -771,6 +796,121 @@ private:
 } // namespace cp
 #endif // CP_STRING_SUBSTRING_ORDER_HPP
 
+#ifndef CP_STRING_SAM_INDEX_HPP
+#define CP_STRING_SAM_INDEX_HPP
+
+namespace cp {
+// 单文本静态索引。副本共享只读文本及按需构造的索引，不借用外部字符串。
+template <int Sigma = 26, int Base = 'a'> class SAMIndex {
+  using Core = SAM<Sigma, Base>;
+  struct Stat { int count = 0, first = -1, last = -1; };
+  struct Data {
+    Core sam;
+    std::vector<int> ids;
+    std::vector<Stat> stat;
+    std::optional<LinkTree> tree;
+    std::optional<substring_order<Core>> lex;
+    long long distinct;
+    explicit Data(std::string_view s) : sam((int)s.size()), ids(sam.insert(s)), distinct(sam.distinct()) {}
+  };
+  std::shared_ptr<Data> d;
+
+  // 状态按结束位置聚合。对外返回起点，必须减去实际模式长度而非 len(v)。
+  Stat lookup(std::string_view s) const {
+    if (s.empty()) return {size() + 1, 0, size()};
+    int v = d->sam.find(s);
+    if (v < 0) return {};
+    prepare_positions();
+    auto a = d->stat[v];
+    a.first -= int(s.size()) - 1;
+    a.last -= int(s.size()) - 1;
+    return a;
+  }
+
+public:
+  explicit SAMIndex(std::string_view s) : d(std::make_shared<Data>(s)) {}
+  int size() const { return d->ids.size(); }
+  const Core &core() const { return d->sam; }
+  const std::vector<int> &prefix_states() const { return d->ids; }
+  bool contains(std::string_view s) const { return core().contains(s); }
+  long long distinct_substrings() const { return d->distinct; }
+  int longest_common_substring(std::string_view s) const { return core().longest_common_substring(s); }
+
+  void prepare_positions() const {
+    if (!d->stat.empty()) return;
+    d->stat.resize(core().size());
+    for (int i = 0; i < size(); ++i) d->stat[d->ids[i]] = {1, i, i};
+    core().fold_up(d->stat, [](Stat a, Stat b) {
+      if (!a.count) return b;
+      if (!b.count) return a;
+      return Stat{a.count + b.count, std::min(a.first, b.first), std::max(a.last, b.last)};
+    });
+  }
+  int count(std::string_view s) const { return lookup(s).count; }
+  int first_pos(std::string_view s) const { return lookup(s).first; }
+  int last_pos(std::string_view s) const { return lookup(s).last; }
+
+  const LinkTree &tree() const {
+    if (!d->tree) d->tree.emplace(core());
+    return *d->tree;
+  }
+  int locate(int l, int r) const {
+    assert(0 <= l && l <= r && r <= size());
+    return l == r ? 0 : tree().locate(core(), d->ids[r - 1], r - l);
+  }
+  // 不同非空子串按字典序从 1 编号，越界返回空串。
+  std::string kth_substring(long long k) const {
+    if (!d->lex) d->lex.emplace(core());
+    return d->lex->kth(k);
+  }
+};
+
+// 将真实前缀按 link 树先序排列，子树内的结束位置形成一个连续区间。
+// Matrix 传 cp::WaveletMatrix。区间半开，模式非空，k 从 0 开始。
+template <class Matrix, int Sigma = 26, int Base = 'a'> class SAMRange {
+  SAMIndex<Sigma, Base> index;
+  std::vector<int> pref;
+  Matrix mat;
+  std::vector<int> ends() {
+    const auto &tree = index.tree();
+    std::vector<int> pos(tree.size(), -1), a;
+    a.reserve(index.size());
+    for (int i = 0; i < index.size(); ++i) pos[index.prefix_states()[i]] = i;
+    pref.resize(tree.size() + 1);
+    for (int v : tree.vtx) {
+      if (pos[v] >= 0) a.push_back(pos[v]);
+      pref[tree.tin[v] + 1] = a.size();
+    }
+    return a;
+  }
+  std::pair<int, int> interval(int l, int r, int L, int R) const {
+    assert(0 <= l && l < r && r <= index.size());
+    assert(0 <= L && L <= R && R <= index.size());
+    if (R - L < r - l) return {0, 0};
+    int v = index.locate(l, r);
+    const auto &tree = index.tree();
+    int i = tree.tin[v];
+    return {pref[i], pref[i + tree.sz[v]]};
+  }
+
+public:
+  explicit SAMRange(const SAMIndex<Sigma, Base> &s) : index(s), mat(ends()) {}
+  int count(int l, int r, int L, int R) const {
+    auto [a, b] = interval(l, r, L, R);
+    return a == b ? 0 : mat.range_freq(a, b, L + (r - l) - 1, R);
+  }
+  int kth_occurrence(int l, int r, int L, int R, int k) const {
+    auto [a, b] = interval(l, r, L, R);
+    if (k < 0 || k >= b - a) return -1;
+    int skip = mat.count_less(a, b, L + (r - l) - 1);
+    if (k >= b - a - skip) return -1;
+    int end = mat.kth(a, b, skip + k);
+    return end < R ? end - (r - l) + 1 : -1;
+  }
+};
+} // namespace cp
+#endif
+
 #ifndef CP_STRING_SAM_LCS_HPP
 #define CP_STRING_SAM_LCS_HPP
 
@@ -783,7 +923,8 @@ std::string longest_common_substring(const std::vector<std::string> &words) {
   if (it->empty()) return {};
   if (words.size() == 1) return *it;
   SAM<Sigma, Base> sam((int)it->size());
-  auto ids = sam.insert(*it), ord = sam.order(), best = sam.lens();
+  auto ids = sam.insert(*it), best = sam.lens();
+  const auto &ord = sam.order_view();
   auto desc = ord | std::views::drop(1) | std::views::reverse;
   std::vector<int> cur(sam.size());
   for (auto j = words.begin(); j != words.end(); ++j) if (j != it) {

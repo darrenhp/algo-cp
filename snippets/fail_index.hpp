@@ -4,7 +4,7 @@
 #include <vector>
 
 namespace cp {
-// 在已经 build 的 AC 上构造。两种方向各建一个实例，不共用同一份树状数组。
+// 配套 AC 按需建表。两种方向各建一个实例，不共用同一份树状数组。
 template <bool SubtreeUpdate, class T = long long> class FailIndex {
   std::vector<int> in, out;
   std::vector<T> bit;
@@ -21,6 +21,7 @@ public:
   template <class AC> explicit FailIndex(const AC &ac)
       : in(ac.size()), out(ac.size(), 1), bit(ac.size() + 1) {
     int n = ac.size();
+    if constexpr (requires { ac.built(); ac.build(); }) ac.build();
     assert((int)ac.order.size() == n);
     // 逆 BFS 求子树大小。正序为每个孩子从父亲的剩余区间中切出一段。
     for (int i = n - 1; i; --i) {

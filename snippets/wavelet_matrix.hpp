@@ -132,7 +132,7 @@ struct WaveletMatrix {
   }
 };
 
-// 两个方向的矩阵分别处理排名与起点。sa 需已构建 RMQ。
+// 两个方向的矩阵分别处理排名与起点。SA 按需建立 RMQ。
 struct MinSuffixIndex {
   WaveletMatrix starts, ranks;
   template <class SA> explicit MinSuffixIndex(const SA &sa) : starts(sa.sa), ranks(sa.rank) {}

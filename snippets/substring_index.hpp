@@ -18,7 +18,7 @@ struct SubstringIndex {
       std::ranges::merge(a, b, std::back_inserter(t[i]));
     }
   }
-  // 需使用同一文本构造的 SuffixArray，并启用 RMQ。
+  // 需使用同一文本构造的 SuffixArray，RMQ 由 SA 按需建立。
   // 每次传入一段有序的起点迭代器 [first,last)，不同段间无序。
   template <class SA, class Visit>
   void visit_ranges(const SA &sa, int l, int r, int L, int R, Visit visit) const {

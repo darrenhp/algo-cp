@@ -15,7 +15,8 @@ std::string longest_common_substring(const std::vector<std::string> &words) {
   if (it->empty()) return {};
   if (words.size() == 1) return *it;
   SAM<Sigma, Base> sam((int)it->size());
-  auto ids = sam.insert(*it), ord = sam.order(), best = sam.lens();
+  auto ids = sam.insert(*it), best = sam.lens();
+  const auto &ord = sam.order_view();
   auto desc = ord | std::views::drop(1) | std::views::reverse;
   std::vector<int> cur(sam.size());
   for (auto j = words.begin(); j != words.end(); ++j) if (j != it) {

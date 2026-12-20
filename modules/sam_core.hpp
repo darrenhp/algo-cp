@@ -65,6 +65,22 @@ public:
     } else return nxt_[v][c];
   }
   int go(int v, char ch) const { return next(v, code(ch)); }
+  int find(std::string_view pattern) const {
+    int v = 0;
+    for (char ch : pattern) {
+      int c = code(ch);
+      if (c < 0 || (SIGMA && c >= SIGMA)) return -1;
+      v = next(v, c);
+      if (v < 0) break;
+    }
+    return v;
+  }
+  bool contains(std::string_view pattern) const { return find(pattern) >= 0; }
+  int longest_common_substring(std::string_view text) const {
+    int ans = 0;
+    scan(text, [&](int, int l) { ans = std::max(ans, l); });
+    return ans;
+  }
   // 按字符编号升序枚举，回调返回 false 时提前停止。
   template <class Visit> void visit_edges(int v, Visit visit) const {
     if constexpr (SIGMA == 0) {
@@ -128,19 +144,22 @@ public:
   //   * 升序 = 链接树的 "父在前"  (自顶向下 dp)
   //   * 降序 = 链接树的 "子在前"  (自底向上 dp)；同时也是转移 DAG 的逆拓扑序
   //   (后继在前)
-  std::vector<int> order() const {
+  // 只读视图在改变状态集合后失效。需要独立副本时用 order()。
+  const std::vector<int> &order_view() const {
+    if (ord.size() == len_.size()) return ord;
     int n = size(), mx = 0;
     for (int l : len_) mx = std::max(mx, l);
-    std::vector<int> cnt(mx + 1, 0), ord(n);
+    std::vector<int> cnt(mx + 1);
+    ord.resize(n);
     for (int l : len_) cnt[l]++;
     for (int i = 1; i <= mx; i++) cnt[i] += cnt[i - 1];
     for (int v = n - 1; v >= 0; v--) ord[--cnt[len_[v]]] = v;
     return ord;
   }
-  // 长度降序，包含根。重复使用顺序时可直接缓存 order()。
+  std::vector<int> order() const { return order_view(); }
+  // 长度降序，包含根。
   template <class Visit> void for_each_desc(Visit visit) const {
-    auto ord = order();
-    for (int i = size() - 1; i >= 0; --i) visit(ord[i]);
+    for (int v : order_view() | std::views::reverse) visit(v);
   }
   template <class T, class Op> void fold_up(std::vector<T> &f, Op op) const {
     assert((int)f.size() == size());
@@ -150,7 +169,7 @@ public:
   }
   template <class T, class Op> void fold_down(std::vector<T> &f, Op op) const {
     assert((int)f.size() == size());
-    for (int v : order()) if (v) f[v] = op(f[link(v)], f[v]);
+    for (int v : order_view()) if (v) f[v] = op(f[link(v)], f[v]);
   }
   // 在固定字节字母表内按长度、字典序求最小未出现串。
   std::string shortest_absent() const requires (SIGMA > 0 && OFFSET >= 0 && OFFSET + SIGMA <= 256) {
@@ -195,7 +214,8 @@ public:
   }
   template <class Visit> Match scan(std::string_view s, Visit visit, Match state = {}) const {
     for (char ch : s) {
-      state = advance(state, code(ch));
+      int c = code(ch);
+      state = c < 0 || (SIGMA && c >= SIGMA) ? Match{} : advance(state, c);
       visit(state.first, state.second);
     }
     return state;
@@ -220,8 +240,10 @@ private:
   using Row = std::conditional_t<SIGMA == 0, std::map<int, int>, std::array<int, SIGMA>>;
   std::vector<Row> nxt_;
   std::vector<int> len_, link_;
+  mutable std::vector<int> ord;
 
   int new_node(int len) {
+    ord.clear();
     int v = size();
     nxt_.emplace_back();
     if constexpr (SIGMA != 0) nxt_.back().fill(-1);

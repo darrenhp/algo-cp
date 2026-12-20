@@ -1,6 +1,7 @@
 // 网站和命令行共用这份依赖图。sam 是兼容版聚合入口，不重复读取生成文件。
 const modulesCP = {
   sam_core: "SAM 核心 · 匹配与 DP",
+  sam_index: "单文本 SAM · 位置与排名",
   sam_hooks: "节点数据与组合 Hook",
   link_tree: "链接树 · HLD / LCA",
   binary_lifting: "树上倍增",
@@ -9,11 +10,12 @@ const modulesCP = {
   sam_lcs: "多串最长公共子串",
   product_dp: "自动机乘积 DP",
 };
-const samParts = ["sam_core", "sam_hooks", "link_tree", "binary_lifting", "merge_segtree", "substring_order", "sam_lcs", "product_dp"];
+const samParts = ["sam_core", "sam_hooks", "link_tree", "binary_lifting", "merge_segtree", "substring_order", "sam_index", "sam_lcs", "product_dp"];
 const requirements = {
   lyndon_tree: ["suffix_array"],
   rollback_sam: ["sam_core"],
   sam: samParts,
+  sam_index: ["sam_core", "link_tree", "substring_order"],
   binary_lifting: ["link_tree"],
   sam_lcs: ["sam_core"],
   substring_order: ["sam_core"],

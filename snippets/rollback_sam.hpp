@@ -49,6 +49,7 @@ public:
       a.nxt_[v][c] = old;
     }
     a.nxt_.resize(n);
+    a.ord.clear();
     a.len_.resize(n);
     a.link_.resize(n);
   }

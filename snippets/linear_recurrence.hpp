@@ -83,7 +83,7 @@ template <int Mod = 998244353> struct LinearRecurrence {
     p.resize(d);
     return coefficient(std::move(p), std::move(q), n, mul);
   }
-  // ac 已 build。利用 S 维线性转移的前 2S 项求递推。
+  // 配套 AC 按需建表。利用 S 维线性转移的前 2S 项求递推。
   template <class AC> static Poly avoiding_prefix(const AC &ac, const Poly &terminals) {
     int s = ac.states();
     Poly bad(s), f(s), g(s), a(2*s);

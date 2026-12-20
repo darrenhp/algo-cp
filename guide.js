@@ -22,9 +22,9 @@ const coreGuide = {
   ],
   wavelet_matrix: [
     ["MinSuffixIndex(a) 怎样用？", "构造时同时给 a.sa 和 a.rank 建表。query(a,l,r) 返回最小非空后缀在原串中的起点，空区间返回 r。查询时传入同一份开启 RMQ 的后缀数组。"],
-    ["ipm 和 min_period 的边界", "ipm(a,l,r,L,R) 要求模式非空且 R−L < 2(r−l)，返回 first、step、count。min_period(a,l,r) 对空串返回 0。a 须启用 RMQ，矩阵按 a.sa 构造。"],
+    ["ipm 和 min_period 的边界", "ipm(a,l,r,L,R) 要求模式非空且 R−L < 2(r−l)，返回 first、step、count。min_period(a,l,r) 对空串返回 0。矩阵按 a.sa 构造，RMQ 可自动建立。"],
     ["kth(l,r,k) 与 range_freq(l,r,lo,hi)", "下标和值域都用半开区间。k 从零开始且必须合法。允许带负数、重复值的 int 数组，值域边界可以用 long long。"],
-    ["怎样按文本位置查第 k 次出现？", "用 w(a.sa) 建表，a 开启 RMQ。kth_occurrence(a,l,r,L,R,k) 在窗口 [L,R) 中找完整匹配，允许重叠。k 从零开始，不足时返回 −1。"],
+    ["怎样按文本位置查第 k 次出现？", "用 w(a.sa) 建表，a 自动准备 RMQ。kth_occurrence(a,l,r,L,R,k) 在窗口 [L,R) 中找完整匹配，允许重叠。k 从零开始，不足时返回 −1。"],
   ],
   bitset_lcs: [
     ["同一底串有很多查询怎么办？", "solve(t) 先清空上一行再扫描 t，字符掩码可反复使用。流式处理用 push(c)，新一轮前调用 reset()。"],
@@ -39,17 +39,22 @@ const coreGuide = {
     ["for_each_edge(v, visit) 与 tree_dp", "前者扫描 σ 个槽，只对活跃孩子调用 visit(c, u)。后者按编号逆序合并，时间 O(节点数 × σ)。求子树单词数时用 end 初始化，不能再把已汇总的 pass 加一遍。"],
   ],
   aho_corasick: [
+    ["第一次查询会冻结字典吗？", "会。built() 查看状态，直接访问 t[v].fail 或 order 前调用 build()。冻结后 insert 会抛出 std::logic_error，clear() 后可以重新插入。需要在线增删时选 OnlineAC。"],
     ["怎样只处理本次访问过的分支？","搭配 link_tree 模块，在 build 后构造 LinkTree::from_ac(ac)。virtual_tree(keys) 自动加入根，返回先序的 (节点, 虚父) 原编号对，根的虚父为 −1。"],
     ["分块匹配 scan(chunk, visit, state)", "先插完模式再 build。build 会补全转移，之后 go 中的边可能来自失配跳转。首块从 0 开始，每读一个字符调用 visit(v)，把返回状态传给下一块，单块耗时 O(块长)。"],
     ["怎样统计跨块出现次数？", "回调里只做 hits[v]++，所有块读完后统一 fold_up 求和。要统计空模式时，最初给 hits[0] 加 1。多组数据用 clear 重建。"],
   ],
   eertree: [
+    ["为什么没新增节点也要清缓存？", "向 abc 追加 a 时沿用已有节点，但 a 的出现次数增加。先完成一批 push 再取 const auto &cnt = pam.counts_view()，逐字符追加后全量统计可能达到平方时间。"],
     ["partition_dp 能否求最优解个数？","把值设为 (最少段数, 方案数)。merge 在段数相同时合并计数，lift 在全部组归并后统一增加段数。"],
     ["characteristics()", "返回 n+1 项，索引 1 到 n 表示等级至少为该值的回文出现数。第 0 项为占位零。用相邻两项相减可得恰好某一级的次数。"],
     ["后缀链接上的两种传播", "fold_down 从短回文向长回文继承，fold_up 反向汇总，均为 O(节点数)。两者都按 op(父值, 子值) 调用。节点 0 是虚根，1 是空串根，实际回文从 2 开始。"],
     ["整数序列怎样接入划分 DP？", "用 Eertree<K, 0, int> 处理 [0,K) 编号，push、min_parts、count_parts 和 partition_dp 共用这个字母表。每个节点分配 K 个转移槽，适合小字母表。"],
   ],
   sam: [
+    ["什么时候选 SAMIndex？", "单文本反复查询用 SAMIndex<> s(text)。计数允许重叠，首次和末次位置是零起点，无解为 −1。空串出现 n+1 次。多文档或继续追加时用 SAM<> 核心。"],
+    ["排名从几开始？", "kth_substring(k) 对不同非空子串从 1 排名，越界返回空串。SAMRange 的 kth_occurrence(l,r,L,R,k) 按起点从 0 编号，区间半开，无解返回 −1。"],
+    ["怎样避免大数组复制？", "const auto &ord = sam.order_view() 复用拓扑序。改变状态集合后重新取视图，原先构造的 LinkTree、位置与字典序索引也需同步重建。"],
     ["怎样在 link 树上按文档去重？","每篇保存一次 insert 的返回值。全部插完构造 LinkTree tree(sam)，调用 tree.path_union_counts(docs)。根统计所有文档，含空文档。"],
     ["shortest_absent()", "固定稠密字母表中最短、同长字典序最小的缺失子串。空文本返回字母表首字符。稀疏整数模式没有预设的有限字母表，因此不提供该入口。"],
     ["能直接插入视图吗？", "可以。sam.insert(s | std::views::reverse) 按反序读取，无需构造反串。char 使用字母表偏移，int 视作已编码的转移编号。insert_range 接受单遍输入，返回前缀状态数组。原生字符数组用 insert 自动排除末尾终止符。"],
@@ -63,15 +68,19 @@ const coreGuide = {
   suffix_array: [
     ["怎样把 RMQ 空间降到线性？", "先用 SA::sais(s) 构造，再调用 build_linear_rmq()。lcp、compare 和 interval 接口不变。两种表可以互相替换。"],
     ["整数序列怎样选构造器？", "编号紧凑且在 [0,U] 内用 sais(a,U)，耗时 O(n + U)。含负数或值域很大时用 compressed(a)，保序离散化后再做 SA-IS，总计 O(n log n)。"],
-    ["compare(l, r, a, b)", "构造时启用 RMQ 或补调 build_rmq()，花费 O(n log n) 时间和空间。之后 O(1) 比较两个半开子串，返回 −1、0 或 1。允许空串。公共部分覆盖较短者时按长度判断，否则比较两个后缀的排名。"],
+    ["compare(l, r, a, b)", "首次按需建立 O(n) 分块 RMQ，之后 O(1) 比较两个半开子串，返回 −1、0 或 1。允许空串。公共部分覆盖较短者时按长度判断，否则比较两个后缀的排名。"],
   ],
   border_tree: [
+    ["最长公共真前后缀怎么查？", "bo.common_border(a,b) 等价于 bo.lca(bo.parent[a],bo.parent[b])。a、b 是前缀长度，不减一。普通 lca 允许答案为其中一个前缀。"],
+    ["kth_border(v,k) · is_border(u,v)", "只计算非空真 border。第 1 个最长，越界返回 0。is_border 按先候选长度 u、再目标前缀长度 v 的顺序传参。"],
+    ["period(v) · exponent(v)", "前者允许不完整的末尾重复，后者求最多能拆成多少个相同整块。ababa 得 2 和 1，abab 得 2 和 2。空串都返回 0。"],
+    ["全是 a 的串为什么容易超时？", "旧版未开启倍增时，每次公共祖先查询可能跳 n 次。新版默认按需建表。若内存吃紧，可用 LinkTree::from_border(bo) 构造线性空间重链索引，直接查询 tree.lca(bo.parent[a],bo.parent[b])。"],
     ["groups(v, include_self=false)","按长度降序给出非空 border 等差组。g.first 是最大长度，g.last() 是最小长度，共 g.count 项，每次减 g.step。不依赖倍增表。"],
-    ["frequent_border(k)", "整串的最长非空真 Border 中，要求出现至少 k 次，允许相交。返回长度，无解为 0。每次查询 O(n)，若要多次查询可先缓存 counts()。"],
+    ["frequent_border(k)", "整串的最长非空真 Border 中，要求出现至少 k 次，允许相交。返回长度，无解为 0。第一次自动统计各频次能取到的最大长度，并对频次做后缀最大值。此后直接查表。"],
     ["怎样计算最短印章长度？", "shortest_covers() 一次求出所有前缀的最短覆盖，返回 n+1 项，空前缀为 0。取 back() 是整串答案，允许相交，不允许越界。"],
     ["前缀有权值怎么办？", "令 w[0]=0，执行 fold_down(w,std::plus<>())，得到包含节点自身的祖先权值和。KMP 每走到 u 就加 w[u]，全取单位权值时直接用 depth[u]。"],
     ["区分原序列和前缀函数", "BorderTree(pi) 接受已算好的零下标前缀函数。整数原序列用 BorderTree::from_sequence(a, true)，末参数开启倍增。"],
-    ["首尾不能重叠怎么查？", "longest_at_most(v, limit) 包含 v 自身。找前缀 v 的最长不重叠 border 时令 limit = v / 2。无解返回 0。开启倍增后每次 O(log n)，否则沿父链查找。"],
+    ["首尾不能重叠怎么查？", "longest_at_most(v, limit) 包含 v 自身。找前缀 v 的最长不重叠 border 时令 limit = v / 2。无解返回 0。自动建表后每次 O(log n)。"],
   ],
   kmp: [
     ["find_all 与 counts 的区别", "find_all(text) 返回全部起点。counts(text)[k] 统计模式前 k 个字符在文本中的出现次数，含重叠，k=0 时是文本长度加一。省略文本时统计模式自身。"],
@@ -118,7 +127,7 @@ const coreGuide = {
     ["回文分段的代价能否随区间改变？", "partition_dp(empty,zero,relax) 按右端点枚举回文前驱，回调可读取左右端点，耗时 O(n²)。若每段统一计费，可改用回文树的等差组转移。"],
   ],
   substring_index: [
-    ["只求次数或首次出现", "用同一文本的 SA 建索引并开启 RMQ。count(sa,l,r,L,R) 统计 [l,r) 在 [L,R) 内完整出现的次数，first 返回最早起点或 −1。两者 O(log² n)，要求模式非空。"],
+    ["只求次数或首次出现", "用同一文本的 SA 建索引，RMQ 按需建立。count(sa,l,r,L,R) 统计 [l,r) 在 [L,R) 内完整出现的次数，first 返回最早起点或 −1。两者 O(log² n)，要求模式非空。"],
     ["如何给每次出现加权？", "visit_ranges 回调接收若干段有序迭代器，各段之间无序。可以逐段累加或取端点。需要全局有序列表用 occurrences，另花 O(occ log(occ+1)) 排序。索引空间 O(n log n)。"],
   ],
   suffix_tree: [
@@ -158,7 +167,7 @@ const coreGuide = {
   ],
   runs: [
     ["square_groups(ranges,visit)", "传入 runs 的去重结果。回调 visit(l,r,h) 给出起点半开区间和半长，完整平方长度为 2h。count_squares 返回含重叠出现的总数，使用 long long。"],
-    ["两个 LCP 索引的方向", "runs(s,fwd,rev) 需要原串和反串各自的 LCP 索引，使用 SuffixArray 时两边均启用 RMQ。反向延伸位置 i 映射到 n−i，索引要支持空后缀。"],
+    ["两个 LCP 索引的方向", "runs(s,fwd,rev) 需要原串和反串各自的 LCP 索引，配套 SA 会自动建表。反向延伸位置 i 映射到 n−i，索引要支持空后缀。"],
     ["怎样使用结果？", "按 (l,r,p) 返回去重后的左闭右开区间和最小周期。长度 2p 的平方串可从 l 到 r−2p 开始。若题目按周期优先排序需重新排。常数时间 LCP 下扫描线性，排序去重 O(n log n)。"],
   ],
   sam_lct_hook: [
@@ -178,6 +187,7 @@ const coreGuide = {
     ["用模式前缀切分文本", "prefix_splits(text,p,mod) 用字节范围外的哨兵连接模式和文本。若当前位置最长能取 k 个字符，所有长度 1 到 k 都能取。差分一次加到整个后继区间，总耗时 O(n+m)。"],
   ],
   sparse_ac: [
+    ["何时调用 build？", "step、scan 和失配树传播会自动建表。直接读取 fail 或 order 前手动 build()。建表后 insert 会抛出 std::logic_error，clear() 可重置字典。"],
     ["SparseAC<Symbol> 支持哪些字符？", "按默认小于关系比较的符号均可，例如 long long 编号和字符串词元。insert 返回终点，重复插入返回同一编号。build 后可用 scan、step、counts 和双向传播，clear 后重新建字典。"],
     ["和稠密 AC 如何取舍？", "模式中只有 σ 种不同符号时，按实际出现情况分配 O(V log(σ+2)) 空间。每次 step 需 O(log(σ+2))，符号比较本身另计。child 的键是内部编号，不能当作原符号或字典序排名。"],
   ],
@@ -204,4 +214,63 @@ const coreGuide = {
     ["DocumentIndex 的输入和生命周期", "传入 vector<string> 即可建索引。默认使用小写字母，可传入自定义的 cp::suffix_automaton 类型。scan 会替换源串的匹配记录，原文档索引保持不变。"],
     ["query(l,r,L,R) 与自定义合并", "前两个参数选择源串子串，后两个选择非空文档区间，返回 {id,count}。cp::merge_segtree 的第四个模板参数 combine_leaf 负责同一位置的累加。省略时沿用区间合并函数，已有计数树的调用不变。"],
   ],
+};
+
+// 只记录实现真正支付的代价。每行对应一个接口或一组共享缓存的接口。
+const apiCosts = {
+  border_tree: [
+    ["lca · jump · common_border · kth_border · is_border · longest_at_most", "首次需要倍增时 O(n log n) 时间与额外空间，后续每次 O(log n)。只建树为 O(n)。可用 with_lifting(s) 预建。"],
+    ["period · exponent · border_count", "单次 O(1)。groups 为 O(log n)，borders 与输出项数成正比。"],
+    ["frequent_border(k)", "首次有效查询 O(n) 时间与额外空间，后续 O(1)。counts() 仍返回 O(n) 的独立数组。"]
+  ],
+  suffix_array: [
+    ["lcp · compare · interval", "按需建立分块 RMQ，首次 O(n) 时间和空间。随后 lcp、compare 为 O(1)，interval 为 O(log n)。"],
+    ["build_rmq · build_linear_rmq", "前者使用 O(n log n) 稀疏表，后者使用 O(n) 分块表。重复选择同一版本为 O(1)，切换版本会重建。"]
+  ],
+  sam: [
+    ["SAM · find · contains · order_view", "固定字母表下找模式 O(m)。拓扑序第一次 O(V)，不修改时再次取视图 O(1)。order() 返回独立副本 O(V)。"],
+    ["SAMIndex · count · first_pos · last_pos", "单文本共享一次 O(V) 位置汇总，后续 O(m)。locate 首次另建 O(V) 重链索引，随后 O(log V)。"],
+    ["kth_substring · SAMRange", "字典序 DP 首次 O(σV)，再按输出长度每步最多检查 σ 条边。区间排名需另建小波矩阵 O(n log n)，单次 O(log n)。"]
+  ],
+  eertree: [["count(v) · counts_view()", "第一次 O(V) 时间和空间，随后 O(1)。每次 push 或 clear 都让缓存失效。counts() 会复制全部 V 项。"]],
+  aho_corasick: [["build · step · scan", "首次查询自动建表 O(σV)，后续每个字符 O(1)。counts(text) 每次 O(m+V)。首次 build 或查询后不能继续插入。"]],
+  sparse_ac: [["build · step", "首次查询自动建表，V 个节点、σ 种符号，构造 O(V log(σ+1))，单步 O(log(σ+1))。清空后可重新插入。"]],
+  bidirectional_lce: [["lcp · lcs · extend", "配套 SA-IS 在构造时建正反两份索引，时间和空间 O(n)，单次扩展 O(1)。"]],
+  bitset_lcs: [["push · length · prefix_lengths", "固定长度 n 的第一串，追加或读总长度都需要扫 ⌈n/64⌉ 个字。导出全部前缀长度需要 O(n)。"]],
+  bitset_match: [["set · match", "单点修改遍历 σ 个字符掩码。长度 m 的匹配约需 O(m⌈N/64⌉) 字操作，N 是编译期容量。"]],
+  brackets: [["scan · 合并", "整段扫描 O(n)，两个摘要合并 O(1)。反复查区间时把摘要交给线段树，注意左右顺序。"]],
+  counting_dp: [["subsequence_count · bounded_words", "下标方案 DP 为 O(nm)。长度上限 k 的多重集计数需 O(k²) 的组合数表，σ 种字符至多 O(σk²) 时间。"]],
+  de_bruijn: [["de_bruijn(k,n)", "返回向量有 kⁿ 项，递归深度 O(n)。先检查输出规模，线性展示还需自行补开头 n−1 个符号。"]],
+  deque_eertree: [["distinct · occurrences · longest_prefix", "从两端修改时同步维护汇总值，读取为 O(1)。occurrences 统计出现区间，结果可能超过 32 位。"]],
+  document_index: [["scan · query", "先对查询源串做一次线性匹配。D 篇文档的区间最高频查询 O(log V + log(D+1))，不要逐询问重扫源串。"]],
+  dynamic_hash: [["set · get · lcp", "单点修改和区间哈希 O(log n)，二分 LCP 为 O(log² n)。每次哈希判等均有碰撞风险。"]],
+  fail_index: [["FailIndex · add · query", "AC 建好后，初始化 DFS 区间与树状数组 O(V)，单点或子树更新、查询 O(log V)。换字典要重建索引。"]],
+  hamming_ntt: [["hamming_distances", "设变换长度为 N，模式含 d 种非通配字符。约 O((d+1)N log N) 时间、O(N) 额外空间，大字母表时注意常数。"]],
+  kmp: [["step · scan · counts", "孤立的 step 最坏回退整个模式。连续扫描总计线性；统计全部前缀在文本中的次数另需一次 O(m) 传播。"]],
+  kmp_dfa: [["step · BlockJump::apply", "DFA 先花 O(σS) 换单步 O(1)。块长 B 时建首层 O(SB)，每个新增倍增层耗时和空间 O(S)，已有层查询 O(log(K+1))。"]],
+  linear_recurrence: [["nth · avoiding", "d 阶递推的第 n 项按朴素多项式运算需 O(d² log(n+1))。同一自动机多次求项应复用初值和递推系数。"]],
+  lyndon: [["lyndon · min_rotation", "两者均线性扫描。分解返回各段边界，最小表示只返回下标，无需构造全部循环移位。"]],
+  lyndon_tree: [["LyndonTree · fold", "后缀排名就绪后线性建森林。fold 扫描所有节点，反复查询固定代价时可保存折叠结果。"]],
+  lz_parse: [["LZParse · window", "给定 E 条候选边时 DP 为 O(n+E)。window 在全相同字符上可能枚举 O(wn²) 个候选，适合小数据对拍。"]],
+  manacher: [["is_pal", "一次 O(n) 预处理奇偶半径，之后 O(1) 判断区间。原串修改后半径可能整体改变。"]],
+  online_ac: [["add · query", "Q 次增删形成 O(log(Q+1)) 个桶，文本长度 m 的查询需逐桶扫描。单次进位可能重建大桶，更新按总字符量摊还。"]],
+  paired_palindrome: [["count_mirrored · reversals", "交织长度线性增长，配套回文等差链 DP 为 O(n log n)。恢复翻转方案另存前驱。"]],
+  palindrome_dp: [["PalindromeCounts · count", "建三角表花费 O(n²) 时间和空间，单次查询 O(1)。只判断是否回文可用 Manacher 节省空间。"]],
+  persistent_string: [["reverse · prod", "随机平衡树操作期望访问 O(log n) 个节点。若摘要是 S 状态的自动机转移表，每次合并还需 O(S)。"]],
+  range_successor: [["EndposIndex · count", "保留子树版本的线段树合并约需 O(n log n) 节点，单次区间计数 O(log n)。构造后底层 SAM 必须保持有效且不再修改。"]],
+  rle: [["rle_view · rle", "遍历完整视图 O(n)，不会保存全部分段。多次扫描同一份结果可用 rle 一次生成 O(段数) 数组。"]],
+  rollback_kmp: [["push · pop", "每次追加复制一行 σ 个转移，沿当前路径保存 O(nσ) 表。回退不重扫失配链。"]],
+  rollback_sam: [["push · pop · distinct", "distinct 读当前答案 O(1)。撤销按改写记录逐条恢复；在不同分支重复追加不能套用单串的线性摊还界。"]],
+  rolling_hash: [["get · lcp", "维护前缀表后区间提取 O(1)，LCP 二分 O(log n)。哈希匹配属于概率判等。"]],
+  runs: [["runs · count_squares", "配合 O(1) 双向 LCE，候选线性产生，当前实现排序去重 O(n log n)。统计平方时还要计入枚举半长分组的代价。"]],
+  sam_lct_hook: [["add_to_root · value", "单次路径加或读点权均摊 O(log V)。追加一个字符可能修改多条转移，不能据此保证逐字符最坏对数时间。"]],
+  sequence_dp: [["lcs_length · lcs", "两串长度 n、m，经典 DP 为 O(nm)。恢复一个 LCS 会保留 O(nm) 表，只求长度用滚动行。"]],
+  subsequence_automaton: [["next · distinct_count", "先建 O(nσ) 转移表，单步 O(1)。每次 distinct_count 都重新执行 O(nσ) 的 DAG DP。"]],
+  substring_index: [["count · first", "归并树建表 O(n log n) 时间和空间，单次 O(log² n)。底层 SA 首次需要 RMQ 时另付 O(n)。"]],
+  suffix_stats: [["lcp_sum", "单调栈对 height 扫描一次，时间和额外空间 O(n)。返回所有无序后缀对的总和，注意 64 位范围。"]],
+  suffix_tree: [["longest_repeated · longest_disjoint", "两者每次都对整棵树做 O(n) 统计。多次改变重复次数阈值时，可先按叶数取最大深度，再做后缀最大值。"]],
+  trie: [["count · prefix_count · erase", "沿长度 m 的键走 O(m) 步。插入时已维护 pass 和 end，删除只减计数，历史节点保留到 clear。"]],
+  wavelet_matrix: [["kth · range_freq · kth_occurrence", "含离散化建表 O(n log n)，按值选择或统计 O(log n)。配套 SA 时首次需要 RMQ 另付 O(n)。"]],
+  xor_trie: [["push · kth · count_less", "每次追加复制一条 32 位路径及根，共 33 个节点。区间异或排名、计数都走至多 32 层。"]],
+  z_function: [["z_function", "计算全串 Z 数组 O(n) 时间和空间。多个位置查询直接复用同一数组，每次 O(1)。"]]
 };

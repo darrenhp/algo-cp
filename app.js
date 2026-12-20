@@ -109,7 +109,7 @@ const groups = [
   ["序列与编辑距离", [10, 68, 64, 11, 43]],
   ["回文与划分", [14, 19, 23, 85, 70, 33, 90, 60, 61]],
   ["后缀数组与后缀树", [21, 54, 65, 66, 31, 37, 41, 67, 73, 74, 76, 45, 84]],
-  ["后缀自动机", [22, 83, 71, 47, 25, 29, 32, 57, 89, 62, 63, 40, 51]],
+  ["后缀自动机", [22, 83, 71, 47, 25, 29, 32, 91, 57, 89, 62, 63, 40, 51]],
   ["组合与压缩", [17, 44, 46, 79, 42]],
 ];
 const favorites = new Set(
@@ -157,7 +157,8 @@ function render() {
           t.problems.some(k => solutionTopics[k] === t.id) ? "题解 完整程序" : "",
           t.alias,
           t.file,
-          coreGuide[t.file]?.flat().join(" "),
+          coreGuide[guideKey(t)]?.flat().join(" "),
+          apiCosts[guideKey(t)]?.flat().join(" "),
           t.summary,
           dpTypes[t.id],
           [48, 80, 81, 82, 86].includes(t.id) ? "board 树 boarder树 border树" : "",
@@ -249,7 +250,7 @@ $("#rating").onchange = (e) => {
 const cache = {};
 function source(file) {
   if (!cache[file])
-    cache[file] = fetch(partPath(file) + "?v=20")
+    cache[file] = fetch(partPath(file) + "?v=21")
       .then((r) => {
         if (!r.ok) throw Error();
         return r.text();
@@ -330,6 +331,21 @@ function applicationGuide(id) {
   return `<section class="apiGuide" id="applications"><h3>经典应用与特殊性质</h3>${rows.join("")}</section>`;
 }
 
+function guideKey(t) {
+  return t.id === 88 ? "aho_corasick" : t.file;
+}
+
+function costGuide(key) {
+  const rows = apiCosts[key];
+  if (!rows) return "";
+  const body = rows.map(([api, cost]) =>
+    `<div><dt>${esc(api)}</dt><dd>${esc(cost)}</dd></div>`).join("");
+  const cached = ["border_tree", "suffix_array", "sam", "eertree", "aho_corasick", "sparse_ac", "rollback_sam", "fail_index"].includes(key);
+  const test = cached ? "api_cache.cpp" : "examples.js";
+  const label = cached ? "查看接口回归测试" : "查看示例测试";
+  return `<section class="apiCosts"><h3>查询成本与使用边界</h3><dl>${body}</dl><small>GNU C++23 示例已在本地编译运行 · <a href="https://github.com/darrenhp/cp_string/blob/main/tests/${test}" target="_blank" rel="noopener">${label} ↗</a></small></section>`;
+}
+
 function apiGuide(file) {
   const rows = coreGuide[file];
   if (!rows) return "";
@@ -396,8 +412,8 @@ function detail(t, mode) {
  <div class="articleTitle"><h2>${title}</h2>${favorite(t)}</div>
  <div class="tags"><span class="rating tier${t.tier}">${tiers[t.tier]}</span><span>基础算法 · ${t.time}</span>${file ? `<button data-tab="source">${file}.hpp ↗</button>` : ""}</div>
  <div class="options"><button class="pill" data-done="${id}">${done.has(title) ? "✓ 已掌握" : "标记为已掌握"}</button><button class="pill" data-jump="method">DP 推导 ↓</button><button class="pill" data-jump="applications">经典应用 ↓</button>${id === 88 || id === 89 ? '<a href="https://oi-wiki.org/graph/virtual-tree/" target="_blank" rel="noopener">OI Wiki · 虚树 ↗</a>' : ""}${paper ? `<a href="https://arxiv.org/abs/${paper}" target="_blank" rel="noopener">参考论文 ↗</a>` : ""}<button class="pill" data-jump="api">接口速查 ↓</button>${key ? '<button class="pill" data-jump="solution">完整程序 ↓</button>' : ""}${file ? '<button class="pill" data-tab="demo">代码示例 ↓</button>' : ""}${ref ? `<a href="https://oi-wiki.org/string/${ref}/" target="_blank" rel="noopener">OI Wiki ↗</a>` : ""}</div>
- <p class="callout">${esc(t.summary)}</p>${related}${page === "dp" ? dp + intro : intro + dp}
- ${applicationGuide(id)}${apiGuide(file)}${solution}<h3>相关练习与拓展</h3>${t.problems.map(problem).join("")}</article>${side}`;
+ <p class="callout">${esc(t.summary)}</p>${costGuide(guideKey(t))}${related}${page === "dp" ? dp + intro : intro + dp}
+ ${applicationGuide(id)}${apiGuide(guideKey(t))}${solution}<h3>相关练习与拓展</h3>${t.problems.map(problem).join("")}</article>${side}`;
   if (classicCases[id]) setupClassic(id, $(".classicTrace"));
   if (id === 63) setupChain($(".chainTrace"));
   for (const [key, name] of [
@@ -555,7 +571,7 @@ document.addEventListener("click", async (e) => {
     try {
       if (d.bundleCopy) code = $("#bundlePreview").textContent;
       else if (d.solution) {
-        const response = await fetch("verify/" + d.solution + ".cpp?v=20");
+        const response = await fetch("verify/" + d.solution + ".cpp?v=21");
         if (!response.ok) throw Error("读取评测程序失败");
         code = await standaloneSolution(await response.text(), source);
       } else if (d.run) code = await program(topics[d.run], source, d.usage === "1");

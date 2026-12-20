@@ -11,13 +11,17 @@ namespace cp {
 // 以模板参数传入 SAM 和位置线段树，避免绑定全局对象。
 template <class SAM, class Seg> struct EndposIndex {
   const SAM &sam;
+  decltype(auto) topo() const {
+    if constexpr (requires { sam.order_view(); }) return sam.order_view();
+    else return sam.order();
+  }
   Seg seg;
   std::vector<int> root;
   EndposIndex(const SAM &a, const std::vector<int> &ids, Seg tree)
       : sam(a), seg(std::move(tree)), root(a.size()) {
     assert(seg.size() == (int)ids.size());
     for (int i = 0; i < (int)ids.size(); ++i) seg.set(root[ids[i]], i, 1);
-    auto order = sam.order();
+    const auto &order = topo();
     for (int i = sam.size() - 1; i; --i) {
       int v = order[i], p = sam.link(v);
       root[p] = seg.merge(root[p], root[v]);
@@ -39,7 +43,7 @@ template <class SAM, class Seg> struct EndposIndex {
   std::vector<std::pair<int, int>> repetition_chain() const {
     int n = sam.size(), best = 0;
     std::vector<int> depth(n), tail(n);
-    for (int v : sam.order()) if (v) {
+    for (int v : topo()) if (v) {
       int p = sam.link(v), u = tail[p];
       depth[v] = depth[p]; tail[v] = u;
       // u 已在 v 的末尾出现，只需在去掉末字符的前缀中再找一次。

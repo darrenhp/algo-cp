@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <array>
 #include <cassert>
+#include <stdexcept>
 #include <string_view>
 #include <utility>
 #include <vector>
@@ -19,15 +20,15 @@ template <int Sigma = 26, int Base = 'a'> struct AhoCorasick {
     std::array<int, Sigma> go{};
     int fail = 0;
   };
-  std::vector<Node> t{Node{}};
-  std::vector<int> order;
+  mutable std::vector<Node> t{Node{}};
+  mutable std::vector<int> order;
   static int code(char ch) {
     int c = static_cast<unsigned char>(ch) - Base;
     assert(0 <= c && c < Sigma);
     return c;
   }
   int insert(std::string_view s) {
-    assert(order.empty());
+    if (built()) throw std::logic_error("AC is frozen after build/query; clear before insert");
     int v = 0;
     for (char ch : s) {
       int c = code(ch);
@@ -39,7 +40,9 @@ template <int Sigma = 26, int Base = 'a'> struct AhoCorasick {
     }
     return v;
   }
-  void build() {
+  // 首次查询冻结字典。直接访问 t[v].fail 或 order 前请显式 build。
+  bool built() const { return !order.empty(); }
+  void build() const {
     if (!order.empty()) return;
     order.push_back(0);
     for (int i = 0; i < (int)order.size(); ++i) {
@@ -54,14 +57,16 @@ template <int Sigma = 26, int Base = 'a'> struct AhoCorasick {
     }
   }
   int step_code(int v, int c) const {
-    assert(!order.empty() && 0 <= c && c < Sigma);
+    build();
+    assert(0 <= c && c < Sigma);
     return t[v].go[c];
   }
   int step(int v, char ch) const { return step_code(v, code(ch)); }
   // 每读一个字符回调一次，返回末状态，供下一块继续匹配。
   template <class Visit> int scan(std::string_view s, Visit visit, int v = 0) const {
-    assert(!order.empty() && 0 <= v && v < size());
-    for (char ch : s) visit(v = step(v, ch));
+    build();
+    assert(0 <= v && v < size());
+    for (char ch : s) visit(v = t[v].go[code(ch)]);
     return v;
   }
   std::vector<int> counts(std::string_view s) const {
@@ -71,7 +76,7 @@ template <int Sigma = 26, int Base = 'a'> struct AhoCorasick {
     return f;
   }
   std::vector<std::vector<int>> fail_tree() const {
-    assert(!order.empty());
+    build();
     std::vector<std::vector<int>> g(t.size());
     for (int i = 1; i < (int)t.size(); ++i) g[t[i].fail].push_back(i);
     return g;
@@ -79,20 +84,23 @@ template <int Sigma = 26, int Base = 'a'> struct AhoCorasick {
 
   // 按 fail 树向父节点汇总，或向子节点继承。
   template <class T, class Op> void fold_up(std::vector<T> &f, Op op) const {
-    assert(f.size() == t.size() && order.size() == t.size());
+    build();
+    assert(f.size() == t.size());
     for (int i = (int)t.size() - 1; i; --i) {
       int v = order[i], p = t[v].fail;
       f[p] = op(f[p], f[v]);
     }
   }
   template <class T, class Op> void fold_down(std::vector<T> &f, Op op) const {
-    assert(f.size() == t.size() && order.size() == t.size());
+    build();
+    assert(f.size() == t.size());
     for (int v : order) if (v) f[v] = op(f[t[v].fail], f[v]);
   }
   // f 是第 0 层。relax(i,v,c,u,from,to) 负责合并，c 为字符编号。
   template <class T, class Relax>
   std::vector<T> layers(int n, std::vector<T> f, T zero, Relax relax) const {
-    assert(n >= 0 && f.size() == t.size() && order.size() == t.size());
+    build();
+    assert(n >= 0 && f.size() == t.size());
     std::vector<T> g(f.size());
     for (int i = 0; i < n; ++i) {
       std::ranges::fill(g, zero);
