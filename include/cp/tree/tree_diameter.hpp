@@ -33,7 +33,7 @@ template <typename T = int> struct TreeDiameter : AdjGraph<T> {
             path.push_back(g[u][i]);
             v = u;
         }
-        std::reverse(path.begin(), path.end());
+        std::ranges::reverse(path);
         return length;
     }
 

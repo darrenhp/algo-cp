@@ -9,6 +9,6 @@ jobs:
       - run: python3 tools/build.py
       - run: git diff --exit-code -- docs/index.html
       - run: python3 tools/build.py --standalone
-      - run: g++ -std=c++20 -I. -O2 tests/exhaustive/independent_set.cpp -o /tmp/mis && /tmp/mis
-      - run: g++ -std=c++20 -I. -O2 tests/edge_quota.cpp -o /tmp/pairs && /tmp/pairs --exhaustive
+      - run: g++ -std=c++23 -I. -O2 tests/exhaustive/independent_set.cpp -o /tmp/mis && /tmp/mis
+      - run: g++ -std=c++23 -I. -O2 tests/edge_quota.cpp -o /tmp/pairs && /tmp/pairs --exhaustive
       - run: python3 tools/quality.py

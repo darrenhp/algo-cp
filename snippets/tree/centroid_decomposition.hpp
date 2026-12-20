@@ -105,7 +105,7 @@ struct CentroidDecomposition {
     // Only the centroid recursion remains, with logarithmic depth.
     template <class F> void run(int r, F &&callback) {
         assert(0 <= r && r < V);
-        std::fill(is_alive.begin(), is_alive.end(), 1);
+        std::ranges::fill(is_alive, 1);
         parent.assign(V, -1);
         order.assign(1, r);
         par[r] = -1;

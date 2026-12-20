@@ -1,6 +1,7 @@
 #ifndef CPG_TREE_CONVOLUTION
 #define CPG_TREE_CONVOLUTION
 #include "../detail/distance_split.hpp"
+#include <algorithm>
 namespace cp {
 // ans[u] = sum_v value[v] * kernel[dist(u,v)] modulo 998244353.
 struct TreeConvolution : detail::DistanceSplit {
@@ -31,7 +32,7 @@ struct TreeConvolution : detail::DistanceSplit {
                 // A cyclic convolution of length > 2h wraps solely below h.
                 int m = 1;
                 while (m <= 2 * h) m *= 2;
-                std::reverse(b.begin(), b.end());
+                std::ranges::reverse(b);
                 b.resize(m);
                 std::vector<int> c(m);
                 std::copy_n(k.begin(), std::min(n, 2 * h + 1), c.begin());

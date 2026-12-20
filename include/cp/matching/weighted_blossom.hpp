@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cassert>
 #include <queue>
+#include <ranges>
 #include <utility>
 #include <vector>
 namespace cp {
@@ -44,9 +45,9 @@ class GeneralWeightedMatching {
             for (auto &nxt : flower[v]) set(nxt, rt);
     }
     int findeven(int b, int v) {
-        int pos = std::find(flower[b].begin(), flower[b].end(), v) - flower[b].begin();
+        int pos = std::ranges::find(flower[b], v) - flower[b].begin();
         if (pos & 1) {
-            std::reverse(flower[b].begin() + 1, flower[b].end());
+            std::ranges::reverse(flower[b] | std::views::drop(1));
             pos = flower[b].size() - pos;
         }
         return pos;
@@ -89,7 +90,7 @@ class GeneralWeightedMatching {
             u = root[par[u]];
         }
         flower[id].push_back(lca);
-        std::reverse(flower[id].begin(), flower[id].end());
+        std::ranges::reverse(flower[id]);
         while (v != lca) {
             flower[id].push_back(v);
             v = root[mate[v]];

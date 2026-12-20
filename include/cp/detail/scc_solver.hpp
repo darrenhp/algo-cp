@@ -35,7 +35,7 @@ struct DirectedGraphSCC : detail::SCCIndex {
                 }
                 std::vector<int> cycle{u};
                 while (cycle.back() != v) cycle.push_back(p[cycle.back()]);
-                std::reverse(cycle.begin(), cycle.end());
+                std::ranges::reverse(cycle);
                 return cycle;
             }
         return {};

@@ -72,7 +72,7 @@ struct ReplacementPaths {
             auto [u, v, e] = via[id];
             for (int x = e < 0 ? target : u; x != -1; x = par[x])
                 if (!edges || pe[x] >= 0) a.push_back(edges ? pe[x] : x);
-            std::reverse(a.begin(), a.end());
+            std::ranges::reverse(a);
             if (e >= 0 && edges) a.push_back(e);
             for (int x = v; x != -1; x = next[x])
                 if (!edges || ne[x] >= 0) a.push_back(edges ? ne[x] : x);
@@ -122,7 +122,7 @@ struct ReplacementPaths {
         std::vector<int> route, pos(n, -1);
         std::vector<bool> on(m);
         for (int v = t; v != -1; v = r.par[v]) route.push_back(v);
-        std::reverse(route.begin(), route.end());
+        std::ranges::reverse(route);
         for (int i = 0; i < (int)route.size(); i++) {
             int v = route[i];
             pos[v] = i;

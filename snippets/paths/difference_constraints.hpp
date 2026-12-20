@@ -46,7 +46,7 @@ struct DifferenceConstraints {
             cycle.push_back(prev[u]);
             u = edges[prev[u]].u;
         } while (u != last);
-        std::reverse(cycle.begin(), cycle.end());
+        std::ranges::reverse(cycle);
         return false;
     }
 };

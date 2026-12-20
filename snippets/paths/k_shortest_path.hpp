@@ -104,6 +104,7 @@ void heap_dijkstra(std::vector<W> &d, const std::vector<int> &sources, Scan scan
 #endif
 #include <algorithm>
 #include <limits>
+#include <ranges>
 #include <set>
 namespace cp {
 // Yen. Original interface adapted from ei1333/library (Unlicense). A path is identified
@@ -143,7 +144,7 @@ std::vector<std::pair<T, std::vector<int>>> k_shortest_path(const AdjGraph<T> &g
         if (d[t] >= INF - base) return;
         auto ids = prefix;
         for (int x = t; x != u; x = par[x]) ids.push_back(pe[x]);
-        std::reverse(ids.begin() + prefix.size(), ids.end());
+        std::ranges::reverse(ids | std::views::drop(prefix.size()));
         candidates.emplace(base + d[t], std::move(ids));
     };
     int step = 0;

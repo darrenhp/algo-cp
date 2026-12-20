@@ -1,7 +1,9 @@
 #ifndef CPG_K_BEST_ASSIGNMENT
 #define CPG_K_BEST_ASSIGNMENT
 #include "linear_sum_assignment.hpp"
+#include <algorithm>
 #include <queue>
+#include <ranges>
 
 namespace cp {
 // Murty's algorithm. Enumerate distinct assignments in nondecreasing cost order.
@@ -36,8 +38,8 @@ template <class T> class KBestAssignment {
         if (row == parent.fixed) banned = parent.banned;
         const auto &mate = parent.solution.mate;
         banned[mate[row]] = true;
-        for (int i = 0; i < row; ++i) banned[mate[i]] = true;
-        if (std::all_of(banned.begin(), banned.end(), [](char b) { return b; })) return;
+        for (int j : mate | std::views::take(row)) banned[j] = true;
+        if (!std::ranges::contains(banned, 0)) return;
 
         // All other matches remain tight. Repair the one removed edge.
         State r = parent.solution;
@@ -52,7 +54,7 @@ template <class T> class KBestAssignment {
         };
         search.augment(row, r, cost);
         r.opt = 0;
-        for (int i = 0; i < rows; ++i) r.opt += W(a[i][r.mate[i]]);
+        for (auto &&[costs, j] : std::views::zip(a, r.mate)) r.opt += W(costs[j]);
         queue.push({std::move(r), row, std::move(banned)});
     }
 

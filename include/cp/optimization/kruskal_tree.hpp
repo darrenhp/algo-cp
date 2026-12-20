@@ -18,11 +18,11 @@ struct KruskalTree {
     explicit KruskalTree(int n) : n(n) {}
     void add(int u, int v, W w) { edges.emplace_back(w, u, v); }
     void work() {
-        std::sort(edges.begin(), edges.end());
+        std::ranges::sort(edges);
         weight.assign(n, LLONG_MIN);
         size.assign(n, 1);
         std::vector<int> p(n), par(n);
-        std::iota(p.begin(), p.end(), 0);
+        std::ranges::iota(p, 0);
         par = p;
         auto root = [&](int u) {
             while (u != p[u]) {

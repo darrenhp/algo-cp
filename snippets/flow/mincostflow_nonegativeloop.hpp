@@ -143,8 +143,7 @@ struct MinCostFlow {
         // dual_dist[i] = (dual[i], dist[i])
         std::vector<std::pair<Cost, Cost>> dual_dist(_n);
         // A previous flow() may have enabled negative-cost reverse edges.
-        if (std::any_of(g.elist.begin(), g.elist.end(),
-                        [](const auto &e) { return e.cap > 0 && e.cost < 0; })) {
+        if (std::ranges::any_of(g.elist, [](const auto &e) { return e.cap > 0 && e.cost < 0; })) {
             auto check_dag = [&]() {
                 std::vector<int> deg_in(_n);
                 for (int v = 0; v < _n; v++) {

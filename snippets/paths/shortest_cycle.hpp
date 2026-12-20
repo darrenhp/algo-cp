@@ -122,7 +122,7 @@ template <bool DIRECTED, typename T> struct shortest_cycle {
                 cur = prv.at(cur);
             }
             if (initial) {
-                std::reverse(ret.begin(), ret.end());
+                std::ranges::reverse(ret);
                 initial = false;
             } else {
                 ret.pop_back();

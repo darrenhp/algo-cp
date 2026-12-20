@@ -1,6 +1,7 @@
 #ifndef CPG_GRAPH_DIRECTED_MST_HPP
 #define CPG_GRAPH_DIRECTED_MST_HPP
 // hitonanode/cplib-cpp/graph/directed_mst.hpp
+#include <algorithm>
 #include <cassert>
 #include <numeric>
 #include <tuple>
@@ -21,7 +22,7 @@ template <typename Weight = long long> struct MinimumSpanningArborescence {
         std::vector<int> par;
         void initialize(int N) {
             par.resize(N);
-            std::iota(par.begin(), par.end(), 0);
+            std::ranges::iota(par, 0);
         }
         int find(int x) { return (par[x] == x) ? x : par[x] = find(par[x]); }
         bool unite(int child, int parent) {

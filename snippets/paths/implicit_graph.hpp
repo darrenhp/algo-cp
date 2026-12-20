@@ -58,13 +58,13 @@ template <class W = long long, W Inf = LLONG_MAX / 4> struct PathResult {
         std::vector<int> a;
         if (reachable(v))
             for (; v != -1; v = par[v]) a.push_back(v);
-        if (!to_target) std::reverse(a.begin(), a.end());
+        if (!to_target) std::ranges::reverse(a);
         return a;
     }
     std::vector<int> edge_path(int v) const {
         std::vector<int> a;
         for (; par[v] != -1; v = par[v]) a.push_back(pe[v]);
-        if (!to_target) std::reverse(a.begin(), a.end());
+        if (!to_target) std::ranges::reverse(a);
         return a;
     }
 };

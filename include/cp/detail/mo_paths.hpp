@@ -1,6 +1,7 @@
 #ifndef CPG_MO_PATHS
 #define CPG_MO_PATHS
 #include "heavy_light.hpp"
+#include <algorithm>
 #include <cmath>
 namespace cp::detail {
 template <class Add, class Erase, class Answer, class Change>
@@ -26,7 +27,7 @@ void mo_paths(const HLD &t, const std::vector<std::pair<int, int>> &queries, Add
         int l = w == u ? tin(u) + edges : tout(u);
         order.push_back({l, tin(v) + 1, w == u || edges ? -1 : w, i, time.empty() ? 0 : time[i]});
     }
-    std::sort(order.begin(), order.end(), [&](Query a, Query b) {
+    std::ranges::sort(order, [&](Query a, Query b) {
         int x = a.l / block, y = b.l / block;
         if (x != y) return x < y;
         if (!time.empty()) {

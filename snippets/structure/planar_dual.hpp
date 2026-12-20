@@ -91,7 +91,7 @@ struct PlanarDual {
             };
             auto a = row(u);
             for (int i : a) if (ray(i) == std::pair<W, W>{0, 0}) return false;
-            std::sort(a.begin(), a.end(), less);
+            std::ranges::sort(a, less);
             for (int i = 1; i < (int)a.size(); i++) if (!less(a[i - 1], a[i])) return false;
         }
         return build(row);
@@ -172,7 +172,7 @@ struct PlanarDual {
             if (first < 0 && n > 1) return false;
             if (first >= 0) next[first ^ 1] = prev;
         }
-        if (std::find(next.begin(), next.end(), -1) != next.end()) return false;
+        if (std::ranges::contains(next, -1)) return false;
         std::vector<bool> seen(n);
         std::vector<int> stack;
         if (m) {

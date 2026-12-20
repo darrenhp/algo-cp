@@ -1,5 +1,6 @@
 #ifndef CPG_DOMINATOR
 #define CPG_DOMINATOR
+#include <algorithm>
 #include <cassert>
 #include <numeric>
 #include <vector>
@@ -70,7 +71,7 @@ struct Dominator {
         for (int u : ord)
             for (int v : g[u]) pred[v].push_back(u);
         std::vector<int> anc(n, -1), best(n), semi(n), idom(n, -1);
-        std::iota(best.begin(), best.end(), 0);
+        std::ranges::iota(best, 0);
         semi = best;
         auto less = [&](int u, int v) { return dfn[semi[u]] < dfn[semi[v]]; };
         auto eval = [&](int v) {

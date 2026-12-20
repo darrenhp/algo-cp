@@ -58,8 +58,8 @@ struct UnionFind {
 namespace cp::detail {
 template <class E> std::vector<int> weight_order(const std::vector<E> &edges) {
     std::vector<int> ids(edges.size());
-    std::iota(ids.begin(), ids.end(), 0);
-    std::sort(ids.begin(), ids.end(), [&](int i, int j) {
+    std::ranges::iota(ids, 0);
+    std::ranges::sort(ids, [&](int i, int j) {
         return edges[i].w != edges[j].w ? edges[i].w < edges[j].w : i < j;
     });
     return ids;

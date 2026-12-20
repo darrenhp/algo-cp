@@ -43,7 +43,7 @@ inline int hopcroft_karp(const std::vector<std::vector<int>> &g, std::vector<int
             }
         }
         if (last == n) return size;
-        std::fill(next.begin(), next.end(), 0);
+        std::ranges::fill(next, 0);
         for (int s : roots) if (left[s] < 0) {
             path = {s};
             while (!path.empty()) {

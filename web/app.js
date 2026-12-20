@@ -88,7 +88,7 @@ $("#setup").onclick = () => (location.hash = "guide");
 $("#search").insertAdjacentHTML("afterbegin", icon("search", 17));
 if (!navigator.platform.includes("Mac")) $("kbd").textContent = "Ctrl K";
 $(".facts").innerHTML =
-  `<span>${icon("code", 17)} ${catalog.length} 个模板</span><span>${icon("all", 15)} ${Object.keys(groups).length - 1} 个专题</span><span>${icon("core", 16)} GNU C++20</span>`;
+  `<span>${icon("code", 17)} ${catalog.length} 个模板</span><span>${icon("all", 15)} ${Object.keys(groups).length - 1} 个专题</span><span>${icon("core", 16)} GNU C++23</span>`;
 
 // Source, target and the highlighted shortest path use the same edge list.
 function network() {
@@ -311,7 +311,7 @@ function highlight(code) {
 }
 function guide() {
   $("#detail").innerHTML =
-    `<div class="heading"><h2>使用指南</h2><button data-close title="关闭">×</button></div><div class="content"><h3>复制与提交</h3><p>将完整模板粘贴在 main 前，再把调用示例放进 main。使用 GNU C++20。模板已包含 <code>namespace cp</code>，直接使用 <code>cp::Graph</code> 等入口，无需再包一层命名空间。顶点默认从 0 开始，区间左闭右开。每份模板都含依赖，同一份公共依赖会自动去重。第三方代码保留来源和授权说明。</p><h3>多测复用</h3><p>详情页的多测一栏使用示例中的变量名和规模。reset 清除旧数据，记得换成下一组的规模再读入。普通最大流的 clear_flow 只清空流量，保留原图。</p><h3>Compro Snippet from File</h3><p>把 VS Code 扩展的 snippetDirectory 设为仓库中 snippets 的绝对路径，snippetExtensions 设为 ["hpp"]。重新打开编辑器后运行 Insert snippet。</p><h3>训练与搜索</h3><p>CF 评分为建议学习难度，并非官方题目评分。训练路线按阶段分组，勾选已掌握的算法。进度、主题和收藏只保存在当前浏览器。按 / 或 Ctrl / ⌘ + K 搜索，Esc 关闭详情。</p></div>`;
+    `<div class="heading"><h2>使用指南</h2><button data-close title="关闭">×</button></div><div class="content"><h3>复制与提交</h3><p>将完整模板粘贴在 main 前，再把调用示例放进 main。使用 GNU C++23。模板已包含 <code>namespace cp</code>，直接使用 <code>cp::Graph</code> 等入口，无需再包一层命名空间。顶点默认从 0 开始，区间左闭右开。每份模板都含依赖，同一份公共依赖会自动去重。第三方代码保留来源和授权说明。</p><h3>多测复用</h3><p>详情页的多测一栏使用示例中的变量名和规模。reset 清除旧数据，记得换成下一组的规模再读入。普通最大流的 clear_flow 只清空流量，保留原图。</p><h3>Compro Snippet from File</h3><p>把 VS Code 扩展的 snippetDirectory 设为仓库中 snippets 的绝对路径，snippetExtensions 设为 ["hpp"]。重新打开编辑器后运行 Insert snippet。</p><h3>训练与搜索</h3><p>CF 评分为建议学习难度，并非官方题目评分。训练路线按阶段分组，勾选已掌握的算法。进度、主题和收藏只保存在当前浏览器。按 / 或 Ctrl / ⌘ + K 搜索，Esc 关闭详情。</p></div>`;
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
 }
@@ -346,7 +346,7 @@ function verification(x) {
     <p>接口检查通过 · ${s.trials} 组小图对拍 · ${size}压力测试</p>
     ${stat(first, s.chain)}${stat(second, s.star)}
     <details><summary>测试环境与范围</summary>
-    <p>${esc(s.machine)} · C++20 -O2</p>
+    <p>${esc(s.machine)} · C++23 -O2</p>
     <p>单次本地运行，耗时含进程启动和输入输出，内存为峰值 RSS。只验证所示题解与输入形状，未提交在线评测。</p>
     <a href="https://github.com/darrenhp/cp_graph/blob/main/tools/cases.py" target="_blank" rel="noopener">查看数据生成与判定方法 ↗</a></details></div>`;
 }
@@ -370,7 +370,7 @@ function codePanel(x, mode) {
         ? `<div class="actions"><button class="primary" data-solution="${x.id}">${icon("copy", 16)}复制完整题解</button><a href="${x.solution.url}" target="_blank" rel="noopener">${esc(x.solution.title)} ↗</a></div><small>仅展示调用代码，复制时自动在开头加入完整模板。</small>`
         : `
   <div class="actions"><button class="primary" data-copy="${x.id}">${icon("copy", 16)}复制完整模板</button><button data-run="${x.id}">复制可运行示例</button><button data-example="${x.id}">复制示例</button><button data-download="${x.id}">下载</button></div>
-  <small>可运行示例包含全部依赖及 main，使用 C++20。断言通过时无输出。</small>`
+  <small>可运行示例包含全部依赖及 main，使用 C++23。断言通过时无输出。</small>`
     }`;
 }
 function mastery(x) {

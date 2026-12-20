@@ -163,7 +163,7 @@ struct BipartiteEdgeColoring {
         if (A.empty()) return {};
         g = build_k_regular_graph();
         std::vector<int> ord(g.A.size());
-        std::iota(ord.begin(), ord.end(), 0);
+        std::ranges::iota(ord, 0);
         rec(ord, g.k);
         std::vector<std::vector<int>> res;
         for (int i = 0; i < (int)ans.size(); i++) {

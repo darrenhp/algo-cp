@@ -25,7 +25,7 @@ struct GlobalCut {
         assert(n >= 2);
         auto b = a;
         std::vector<int> vs(n), side;
-        std::iota(vs.begin(), vs.end(), 0);
+        std::ranges::iota(vs, 0);
         std::vector<std::vector<int>> group(n);
         for (int u : vs) group[u] = {u};
         W ans = LLONG_MAX;
@@ -43,7 +43,7 @@ struct GlobalCut {
                     for (int v : vs)
                         if (v != u && v != last) b[last][v] = b[v][last] = b[last][v] + b[u][v];
                     group[last].insert(group[last].end(), group[u].begin(), group[u].end());
-                    vs.erase(std::find(vs.begin(), vs.end(), u));
+                    vs.erase(std::ranges::find(vs, u));
                     break;
                 }
                 d[u] = -1;

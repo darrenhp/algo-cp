@@ -161,7 +161,7 @@ template <class Cap> struct mf_graph : cp::detail::ResidualOps<Cap, mf_graph<Cap
     simple_queue_int que;
 
     void _bfs(int s, int t) {
-        std::fill(level.begin(), level.end(), -1);
+        std::ranges::fill(level, -1);
         level[s] = 0;
         que.clear();
         que.push(s);
@@ -190,7 +190,7 @@ template <class Cap> struct mf_graph : cp::detail::ResidualOps<Cap, mf_graph<Cap
         while (flow < flow_limit) {
             _bfs(s, t);
             if (level[t] == -1) break;
-            std::fill(iter.begin(), iter.end(), 0);
+            std::ranges::fill(iter, 0);
             Cap f = cp::detail::blocking_flow(g, level, iter, s, t, flow_limit - flow, Cap(1));
             if (!f) break;
             flow += f;

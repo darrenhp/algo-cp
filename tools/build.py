@@ -104,7 +104,7 @@ def catalog():
 
 
 def test(items, standalone=False):
-    cc = [os.environ.get("CXX", "g++"), "-std=c++20", "-I", str(ROOT)]
+    cc = [os.environ.get("CXX", "g++"), "-std=c++23", "-I", str(ROOT)]
     with tempfile.TemporaryDirectory() as tmp:
         if standalone:
 

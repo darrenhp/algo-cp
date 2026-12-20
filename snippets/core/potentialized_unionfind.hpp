@@ -1,6 +1,7 @@
 #ifndef CPG_UNIONFIND_POTENTIALIZED_UNIONFIND_HPP
 #define CPG_UNIONFIND_POTENTIALIZED_UNIONFIND_HPP
 // hitonanode/cplib-cpp/unionfind/potentialized_unionfind.hpp
+#include <algorithm>
 #include <cassert>
 #include <numeric>
 #include <utility>
@@ -12,9 +13,7 @@ template <class S> struct PotentializedUnionFind {
     std::vector<int> par, sz;
     std::vector<S> pot;
     void reset(int vertices) { *this = PotentializedUnionFind(vertices); }
-    PotentializedUnionFind(int N = 0) : par(N), sz(N, 1), pot(N) {
-        std::iota(par.begin(), par.end(), 0);
-    }
+    PotentializedUnionFind(int N = 0) : par(N), sz(N, 1), pot(N) { std::ranges::iota(par, 0); }
     int find(int x) {
         if (par[x] != x) {
             int r = find(par[x]);

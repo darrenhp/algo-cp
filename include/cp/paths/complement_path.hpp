@@ -20,10 +20,7 @@ template <typename T> struct ComplementShortestPath : AdjGraph<T> {
 
     auto work() { return build(); }
     void build() {
-        for (auto &es : g) {
-            std::sort(std::begin(es), std::end(es),
-                      [&](const Edge<T> &a, const Edge<T> &b) { return a.to < b.to; });
-        }
+        for (auto &es : g) std::ranges::sort(es, {}, &Edge<T>::to);
         const int N = (int)g.size();
         dists.resize(N);
         for (int i = 0; i < N; i++) {

@@ -127,8 +127,8 @@ template <typename T> bool tree_isomorphism(const AdjGraph<T> &a, const AdjGraph
     };
 
     auto solve = [&](const pvi &latte, const pvi &malta) {
-        int d = *std::max_element(std::begin(latte.first), std::end(latte.first));
-        if (d != *std::max_element(std::begin(malta.first), std::end(malta.first))) return false;
+        int d = std::ranges::max(latte.first);
+        if (d != std::ranges::max(malta.first)) return false;
 
         std::vector<std::vector<int>> latte_d(d + 1), malta_d(d + 1), latte_key(N), malta_key(N);
 
@@ -138,11 +138,11 @@ template <typename T> bool tree_isomorphism(const AdjGraph<T> &a, const AdjGraph
         for (int i = d; i >= 0; i--) {
             std::map<std::vector<int>, int> ord;
             for (auto &idx : latte_d[i]) {
-                std::sort(std::begin(latte_key[idx]), std::end(latte_key[idx]));
+                std::ranges::sort(latte_key[idx]);
                 ord[latte_key[idx]]++;
             }
             for (auto &idx : malta_d[i]) {
-                std::sort(std::begin(malta_key[idx]), std::end(malta_key[idx]));
+                std::ranges::sort(malta_key[idx]);
                 if (--ord[malta_key[idx]] < 0) return false;
             }
             if (i == 0) return ord.size() == 1;

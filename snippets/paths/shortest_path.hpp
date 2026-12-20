@@ -361,7 +361,7 @@ struct shortest_path {
             goal = prev[goal];
             ret.push_back(goal);
         }
-        std::reverse(ret.begin(), ret.end());
+        std::ranges::reverse(ret);
         return ret;
     }
 

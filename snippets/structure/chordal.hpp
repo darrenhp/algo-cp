@@ -64,7 +64,7 @@ struct Chordal {
                     }
                 }
         }
-        std::reverse(peo.begin(), peo.end());
+        std::ranges::reverse(peo);
         return true;
     }
 };

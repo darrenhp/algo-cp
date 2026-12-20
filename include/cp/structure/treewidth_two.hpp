@@ -107,7 +107,7 @@ struct TreeDecompositionWidth2 {
 
 inline void to_nice(std::vector<DecompNode> &g, int root = 0) {
     for (auto &p : g) {
-        std::sort(p.bag.begin(), p.bag.end());
+        std::ranges::sort(p.bag);
     }
 
     std::stack<int> st;
@@ -156,7 +156,7 @@ inline void to_nice(std::vector<DecompNode> &g, int root = 0) {
                 r.child = {ch};
                 r.bag = g[idx].bag;
                 if (!latte.empty()) {
-                    r.bag.erase(std::find(r.bag.begin(), r.bag.end(), latte.back()));
+                    r.bag.erase(std::ranges::find(r.bag, latte.back()));
                 } else {
                     r.bag.emplace_back(malta.back());
                 }

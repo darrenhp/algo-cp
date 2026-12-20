@@ -69,8 +69,8 @@ template <bool Directed = false> struct EulerPath {
             }
         }
         if (a.ids.size() != edges.size()) return std::nullopt;
-        std::reverse(a.vertices.begin(), a.vertices.end());
-        std::reverse(a.ids.begin(), a.ids.end());
+        std::ranges::reverse(a.vertices);
+        std::ranges::reverse(a.ids);
         return a;
     }
 };

@@ -39,7 +39,7 @@ struct enumerate_cliques {
 
     // Build `to`
     void precalc() {
-        std::sort(edges.begin(), edges.end());
+        std::ranges::sort(edges);
         edges.erase(std::unique(edges.begin(), edges.end()), edges.end());
 
         for (auto &vec : to) vec.clear();
@@ -47,7 +47,7 @@ struct enumerate_cliques {
             to.at(u).push_back(v);
             to.at(v).push_back(u);
         }
-        for (auto &vec : to) std::sort(vec.begin(), vec.end());
+        for (auto &vec : to) std::ranges::sort(vec);
     }
 
     template <class F>

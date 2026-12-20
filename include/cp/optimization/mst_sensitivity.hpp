@@ -1,6 +1,7 @@
 #ifndef CPG_MST_SENSITIVITY
 #define CPG_MST_SENSITIVITY
 #include "../detail/mst_exchange.hpp"
+#include <algorithm>
 namespace cp {
 struct MSTSensitivity : detail::MSTInput {
     using MSTInput::MSTInput;
@@ -22,7 +23,7 @@ struct MSTSensitivity : detail::MSTInput {
         // Process non-tree edges cheapest first. Contract each tree edge as soon
         // as its cheapest replacement is found, even across subsequent paths.
         std::vector<int> skip(n);
-        std::iota(skip.begin(), skip.end(), 0);
+        std::ranges::iota(skip, 0);
         auto find = [&](int u) {
             while (skip[u] != u) u = skip[u] = skip[skip[u]];
             return u;

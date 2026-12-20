@@ -78,7 +78,7 @@ template <int P = 998244353> struct EulerCount {
     // One representative per cyclic rotation, or all choices of first edge at root.
     W work(int root, bool fixed_first = true) const {
         if (in != out) return 0;
-        if (!out[root]) return std::all_of(out.begin(), out.end(), [](int d) { return d == 0; });
+        if (!out[root]) return std::ranges::all_of(out, [](int d) { return d == 0; });
         W ans = arrangements(root);
         return fixed_first ? ans : ans * out[root] % P;
     }

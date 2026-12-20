@@ -50,12 +50,12 @@ struct BipartiteFlow {
 
     /* http://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=3198 */
     bool erase_edge(int a, int b) {
-        auto it = std::find(g[a].begin(), g[a].end(), b);
+        auto it = std::ranges::find(g[a], b);
         if (it == g[a].end()) return false;
         matched = false;
         if (match_l[a] == b) match_l[a] = match_r[b] = -1;
         g[a].erase(it);
-        rg[b].erase(std::find(rg[b].begin(), rg[b].end(), a));
+        rg[b].erase(std::ranges::find(rg[b], a));
         return true;
     }
 
@@ -206,7 +206,7 @@ struct BipartiteFlow {
     std::vector<std::pair<int, int>> lex_left_perfect_matching() {
         auto es = max_matching();
         assert(es.size() == n);
-        for (auto &vs : g) std::sort(std::begin(vs), std::end(vs));
+        for (auto &vs : g) std::ranges::sort(vs);
         std::vector<int> seen(n, -1), next(n), path;
         for (int i = 0; i < (int)n; i++) {
             match_r[match_l[i]] = -1;

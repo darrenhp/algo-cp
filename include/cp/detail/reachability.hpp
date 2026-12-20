@@ -39,7 +39,7 @@ std::vector<int> dag_batch(const Adj &g, const std::vector<int> &order,
     std::vector<std::uint64_t> bits(n);
     for (int l = 0; l < k; l += 64) {
         int r = std::min(l + 64, k);
-        std::fill(bits.begin(), bits.end(), 0);
+        std::ranges::fill(bits, 0);
         for (int j = l; j < r; j++) {
             auto [u, v] = queries[head[j]];
             bits[rev ? v : u] = std::uint64_t(1) << (j - l);

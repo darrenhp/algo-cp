@@ -57,7 +57,7 @@ struct Hamilton {
                 }
         }
         path.push_back(s);
-        std::reverse(path.begin(), path.end());
+        std::ranges::reverse(path);
         return {ans, path};
     }
 };

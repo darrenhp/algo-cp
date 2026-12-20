@@ -1,5 +1,6 @@
 #ifndef CPG_BLOSSOM
 #define CPG_BLOSSOM
+#include <algorithm>
 #include <cassert>
 #include <numeric>
 #include <utility>
@@ -29,7 +30,7 @@ struct Blossom {
         return base[v];
     }
     bool augment(int s) {
-        std::iota(base.begin(), base.end(), 0);
+        std::ranges::iota(base, 0);
         p.assign(n, -1);
         std::vector<bool> outer(n);
         outer[s] = true;

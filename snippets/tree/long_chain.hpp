@@ -103,7 +103,7 @@ struct LongChain : detail::ChainLayout {
             for (int i = 0; i < height[h] && x != -1; i++, x = par[x]) ladder[in[h] + i] = x;
         }
         jump_table.push_back(par);
-        int depth = *std::max_element(dep.begin(), dep.end());
+        int depth = std::ranges::max(dep);
         for (int j = 1; (1LL << j) <= depth; j++) {
             jump_table.emplace_back(n, -1);
             auto &prev = jump_table[j - 1];

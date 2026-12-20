@@ -65,7 +65,7 @@ std::vector<int> dag_batch(const Adj &g, const std::vector<int> &order,
     std::vector<std::uint64_t> bits(n);
     for (int l = 0; l < k; l += 64) {
         int r = std::min(l + 64, k);
-        std::fill(bits.begin(), bits.end(), 0);
+        std::ranges::fill(bits, 0);
         for (int j = l; j < r; j++) {
             auto [u, v] = queries[head[j]];
             bits[rev ? v : u] = std::uint64_t(1) << (j - l);
@@ -238,7 +238,7 @@ struct Condensation {
             v = id[v];
         }
         std::vector<int> order(count());
-        std::iota(order.begin(), order.end(), 0);
+        std::ranges::iota(order, 0);
         return detail::dag_batch(out, order, qs);
     }
     template <class Adj> static Condensation solve(const Adj &adj) {
@@ -303,7 +303,7 @@ struct DirectedGraphSCC : detail::SCCIndex {
                 }
                 std::vector<int> cycle{u};
                 while (cycle.back() != v) cycle.push_back(p[cycle.back()]);
-                std::reverse(cycle.begin(), cycle.end());
+                std::ranges::reverse(cycle);
                 return cycle;
             }
         return {};

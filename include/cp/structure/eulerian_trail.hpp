@@ -83,7 +83,7 @@ template <bool directed> struct EulerianTrail {
             }
         }
         ord.pop_back();
-        std::reverse(ord.begin(), ord.end());
+        std::ranges::reverse(ord);
         return ord;
     }
 };

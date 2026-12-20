@@ -24,7 +24,7 @@ struct SubtreeTypes {
             int u = a[i];
             std::vector<int> children;
             for (int v : g[u]) if (v != par[u]) children.push_back(id[v]);
-            std::sort(children.begin(), children.end());
+            std::ranges::sort(children);
             id[u] = types.try_emplace(children, (int)types.size()).first->second;
         }
         return id;

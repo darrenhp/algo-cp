@@ -112,7 +112,7 @@ MinimumSteinerTreeDP(int n, const std::vector<std::tuple<int, int, T>> &edges,
     };
     rec(rec, f(argmin, (1 << k) - 1));
 
-    std::sort(used_edges.begin(), used_edges.end());
+    std::ranges::sort(used_edges);
 
     return {ans, used_edges};
 }
@@ -139,7 +139,7 @@ MinimumSteinerTreeDense(int n, const std::vector<std::tuple<int, int, T>> &edges
         std::vector<int> par, cou;
         void reset() {
             par.resize(n);
-            std::iota(par.begin(), par.end(), 0);
+            std::ranges::iota(par, 0);
             cou.assign(n, 1);
         }
         int find(int x) { return (par[x] == x) ? x : (par[x] = find(par[x])); }
@@ -155,8 +155,7 @@ MinimumSteinerTreeDense(int n, const std::vector<std::tuple<int, int, T>> &edges
     } dsu{n};
 
     auto sorted_edges = edges;
-    std::sort(sorted_edges.begin(), sorted_edges.end(),
-              [&](const auto &l, const auto &r) { return std::get<2>(l) < std::get<2>(r); });
+    std::ranges::sort(sorted_edges, {}, [](const auto &e) { return std::get<2>(e); });
 
     std::vector<int> is_edge_used(sorted_edges.size(), -1), is_banned(n, -1);
 

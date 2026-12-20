@@ -2,6 +2,7 @@
 #define CPG_CONDENSATION
 #include "reachability.hpp"
 #include "scc_index.hpp"
+#include <algorithm>
 #include <numeric>
 namespace cp {
 // Owns the partition and a simple DAG, independent of later input mutations.
@@ -39,7 +40,7 @@ struct Condensation {
             v = id[v];
         }
         std::vector<int> order(count());
-        std::iota(order.begin(), order.end(), 0);
+        std::ranges::iota(order, 0);
         return detail::dag_batch(out, order, qs);
     }
     template <class Adj> static Condensation solve(const Adj &adj) {

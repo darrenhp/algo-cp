@@ -1,6 +1,7 @@
 #ifndef CPG_HLD
 #define CPG_HLD
 #include "chain_layout.hpp"
+#include <algorithm>
 namespace cp {
 struct HLD : detail::ChainLayout {
     using ChainLayout::ChainLayout;
@@ -67,11 +68,11 @@ struct HLD : detail::ChainLayout {
     }
     // Returns (parent, child) on virtual tree, in DFS order. Root has parent -1.
     std::vector<std::pair<int, int>> virtual_tree(std::vector<int> a) const {
-        auto cmp = [&](int x, int y) { return in[x] < in[y]; };
-        std::sort(a.begin(), a.end(), cmp);
+        auto order = [&](int u) { return in[u]; };
+        std::ranges::sort(a, {}, order);
         for (int i = (int)a.size() - 1; i > 0; --i) a.push_back(lca(a[i], a[i - 1]));
-        std::sort(a.begin(), a.end(), cmp);
-        a.erase(std::unique(a.begin(), a.end()), a.end());
+        std::ranges::sort(a, {}, order);
+        a.erase(std::ranges::unique(a).begin(), a.end());
         std::vector<std::pair<int, int>> res;
         std::vector<int> st;
         for (int u : a) {

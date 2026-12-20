@@ -265,7 +265,7 @@ template <class VarName = int, class Cost = long long> class SubmodularOptimizat
             const int idx = RegisterOrGetIndex(x);
             internal_vars.emplace_back(idx, tf);
         }
-        std::sort(internal_vars.begin(), internal_vars.end());
+        std::ranges::sort(internal_vars);
         internal_vars.erase(std::unique(internal_vars.begin(), internal_vars.end()),
                             internal_vars.end());
         satisfy_all[internal_vars] += penalty;

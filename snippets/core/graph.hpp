@@ -58,7 +58,7 @@ std::vector<int> dag_batch(const Adj &g, const std::vector<int> &order,
     std::vector<std::uint64_t> bits(n);
     for (int l = 0; l < k; l += 64) {
         int r = std::min(l + 64, k);
-        std::fill(bits.begin(), bits.end(), 0);
+        std::ranges::fill(bits, 0);
         for (int j = l; j < r; j++) {
             auto [u, v] = queries[head[j]];
             bits[rev ? v : u] = std::uint64_t(1) << (j - l);
@@ -231,7 +231,7 @@ struct Condensation {
             v = id[v];
         }
         std::vector<int> order(count());
-        std::iota(order.begin(), order.end(), 0);
+        std::ranges::iota(order, 0);
         return detail::dag_batch(out, order, qs);
     }
     template <class Adj> static Condensation solve(const Adj &adj) {
@@ -317,8 +317,8 @@ struct UnionFind {
 namespace cp::detail {
 template <class E> std::vector<int> weight_order(const std::vector<E> &edges) {
     std::vector<int> ids(edges.size());
-    std::iota(ids.begin(), ids.end(), 0);
-    std::sort(ids.begin(), ids.end(), [&](int i, int j) {
+    std::ranges::iota(ids, 0);
+    std::ranges::sort(ids, [&](int i, int j) {
         return edges[i].w != edges[j].w ? edges[i].w < edges[j].w : i < j;
     });
     return ids;
@@ -416,13 +416,13 @@ template <class W = long long, W Inf = LLONG_MAX / 4> struct PathResult {
         std::vector<int> a;
         if (reachable(v))
             for (; v != -1; v = par[v]) a.push_back(v);
-        if (!to_target) std::reverse(a.begin(), a.end());
+        if (!to_target) std::ranges::reverse(a);
         return a;
     }
     std::vector<int> edge_path(int v) const {
         std::vector<int> a;
         for (; par[v] != -1; v = par[v]) a.push_back(pe[v]);
-        if (!to_target) std::reverse(a.begin(), a.end());
+        if (!to_target) std::ranges::reverse(a);
         return a;
     }
 };

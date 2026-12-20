@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cassert>
 #include <limits>
+#include <ranges>
 #include <stdexcept>
 #include <type_traits>
 #include <utility>
@@ -34,18 +35,17 @@ template <class T> struct Search {
     std::vector<char> used;
     explicit Search(int m) : m(m), owner(m, -1), from(m), dist(m), used(m) {}
 
+    // Among unvisited columns at equal distance prefer an unmatched one.
     int closest() const {
-        int v = -1;
-        for (int j = 0; j < m; ++j) if (!used[j]) {
-            if (v < 0 || dist[j] < dist[v] || (dist[j] == dist[v] && owner[j] < 0)) v = j;
-        }
-        return v;
+        auto columns = std::views::iota(0, m) | std::views::filter([&](int j) { return !used[j]; });
+        auto key = [&](int j) { return std::pair{dist[j], owner[j] >= 0}; };
+        return std::ranges::min(columns, {}, key);
     }
 
     template <class Cost> void augment(int root, Result<T> &r, Cost cost) {
         auto &[opt, mate, f, g] = r;
-        std::fill(used.begin(), used.end(), false);
-        std::fill(from.begin(), from.end(), root);
+        std::ranges::fill(used, false);
+        std::ranges::fill(from, root);
         for (int j = 0; j < m; ++j) dist[j] = cost(root, j) - g[j];
 
         // Dijkstra on columns. Follow a matched edge back to its row at zero cost.
@@ -86,8 +86,8 @@ template <class T, class Cost> Result<T> minimize(int n, int m, Cost cost) {
     if (n == m) {
         // Column reduction is valid only when every column must be used.
         for (int j = 0; j < m; ++j) {
-            int u = 0;
-            for (int i = 1; i < n; ++i) if (cost(i, j) < cost(u, j)) u = i;
+            auto column = [&](int i) { return cost(i, j); };
+            int u = std::ranges::min(std::views::iota(0, n), {}, column);
             r.g[j] = cost(u, j);
             if (r.mate[u] >= 0) continue;
             r.mate[u] = j;

@@ -215,7 +215,7 @@ def run(record):
     with tempfile.TemporaryDirectory() as tmp:
         exe = Path(tmp) / "test"
         src = Path(tmp) / "solution.cpp"
-        flags = [cc, "-std=c++20", "-O2", "-o", str(exe)]
+        flags = [cc, "-std=c++23", "-O2", "-o", str(exe)]
         subprocess.run(
             [*flags, "-I", str(ROOT), str(ROOT / "tests/interface.cpp")], check=True
         )
