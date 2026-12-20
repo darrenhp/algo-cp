@@ -29,7 +29,7 @@ global_cut|GlobalCut|add work|无向容量边|全局最小割值和一侧点集|
 submodular_optimization_via_graph_cut|GraphCut|impose penalize_different work|变量取值与代价|先检查 solved 再取最小代价与赋值|g.reset()
 b-flow|BFlow|add_supply add_demand arc work|供需量、上下界和单位费用|可行标志和最小总费用|g.reset(2)
 bipartite_matching|BipartiteMatching|add work pairs min_vertex_cover|两侧统一编号的无向图|最大匹配数，非二分图返回 −1|g.reset(4)
-linear_sum_assignment|assignment::solve|-|矩形费用矩阵|费用、行匹配和两组对偶变量|-
+linear_sum_assignment|assignment::solve|solve maximize|完整矩形费用或收益矩阵|最优值、行匹配和两组对偶变量|-
 dulmage_mendelsohn_decomposition|dulmage_mendelsohn|-|左右顶点数和两侧独立编号的边表|DM 分块|-
 manhattan_mst|manhattan_mst|-|平面点横纵坐标数组|候选边，每项按权重、两端点排列|-
 directed_mst|MinimumSpanningArborescence|-|有向带权边表和根|先检查 feasible 再取树形图权重|-
@@ -103,3 +103,4 @@ planar_dual|PlanarDual|add embed faces min_cut|容量、环绕边序或合法平
 tree_convolution|TreeConvolution|add work|无权树、点权和距离系数数组|每个顶点的加权和取模|t.reset(3)
 kuhn_munkres|KM|add work|带权二分图，方阵或矩形|可行时返回最大权、双向匹配、边号和两侧顶标|g.reset(2)
 weighted_bipartite_matching|WeightedBipartiteMatching|add work max_cardinality work weights|稀疏带权二分图，允许重边和负权|最大权与配对方案，或各匹配规模的最优值|g.reset(2,2)
+k_best_assignment|KBestAssignment|finished yield|完整矩形费用矩阵|按费用非降序返回不同指派，含原行到列的匹配|-

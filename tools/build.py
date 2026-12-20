@@ -163,6 +163,7 @@ def test(items, standalone=False):
             ROOT / "tests/condensation.cpp",
             ROOT / "tests/models.cpp",
             ROOT / "tests/edge_quota.cpp",
+            ROOT / "tests/assignment.cpp",
             ROOT / "tests/counting.cpp",
             ROOT / "tests/path_enumeration.cpp",
             ROOT / "tests/dual_tree.cpp",

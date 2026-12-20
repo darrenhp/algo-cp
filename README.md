@@ -1,6 +1,6 @@
 # CP Graph · cp_graph
 
-面向 Codeforces 2100 → 3000 训练的 GNU C++20 图论模板库。当前有 105 个可独立粘贴的头文件，覆盖 8 个专题。
+面向 Codeforces 2100 → 3000 训练的 GNU C++20 图论模板库。当前有 106 个可独立粘贴的头文件，覆盖 8 个专题。
 
 - **[在线网站](https://darrenhp.github.io/cp_graph/)**　[训练路线](https://darrenhp.github.io/cp_graph/#road) · [下载最新版](https://github.com/darrenhp/cp_graph/releases/latest)
 - **[离线网站](docs/index.html)**　直接在浏览器打开本地文件即可。按 `Ctrl/⌘ K` 或 `/` 搜索，支持 `CF786B`、`cp::HLD::rooted_subtree()` 或 `染色数 2800` 等组合查询。可按 CF 参考分段筛选、复制、下载、收藏和训练打卡。收藏与进度只存在当前浏览器，移动文件后可能需要重新记录。
@@ -95,7 +95,7 @@ python3 tools/audit.py --tsv > graph_templates.tsv
 | 103 个独立文件合计 | 23,262 行 | 22,046 行 |
 | 多测重跑示例 | 91 | 92 |
 
-按需合并上例三个树模板为 654 行，分别粘贴共 955 行。整库合并后为 12,400 行，构建时分别以独立文件、模块头和合并文件运行相同示例。行数包含注释和授权。全库审查覆盖目录、调用示例、重用和依赖，重点算法另做随机对拍。
+按需合并上例三个树模板为 654 行，分别粘贴共 955 行。整库合并后为 12,275 行，构建时分别以独立文件、模块头和合并文件运行相同示例。行数包含注释和授权。全库审查覆盖目录、调用示例、重用和依赖，重点算法另做随机对拍。
 
 **调用与迁移**
 
@@ -240,6 +240,31 @@ int main() {
 - `ColorForest(n,c)` 默认每种颜色最多选一条边。`set_limit(color,k)` 修改上限。先最大化边数，再最小化费用，`ids` 保存输入编号。显式交换图最坏需要 O(m²) 空间，有负权时用 Bellman–Ford，适合小规模建模。
 
 [专项对拍](tests/counting.cpp) 用枚举简单路径、选边子集和欧拉边序列核验结果，另用 20 万点长链检查仙人掌建树。
+
+### 线性指派与前 k 优枚举
+
+单次求解只需 [linear_sum_assignment.hpp](snippets/matching/linear_sum_assignment.hpp)。最小费用和最大收益均接受完整矩形矩阵，覆盖较小侧。返回的 `mate[i]` 始终按原行号索引，值为匹配的列号或 -1。两组对偶变量分别按原行、原列排列。
+
+```cpp
+std::vector<std::vector<long long>> a = {{1, 2, 3}, {2, 3, 1}};
+auto [cost, mate, f, g] = cp::assignment::solve(a);
+auto best = cp::assignment::maximize(a);
+assert(cost == 2 && best.opt == 6);
+```
+
+两个入口都支持显式传入 `(n, m, a)`，适用于行数为零但仍需指定列数的情形。时间 O(nm min(n,m))，额外空间 O(n+m)。最小化时每条边满足 `f[i] + g[j] <= a[i][j]`，最大化时不等号反向。整数中间量拓宽到 128 位，答案和对偶变量仍需在输入类型范围内。
+
+需要取多个方案时改用 [k_best_assignment.hpp](snippets/matching/k_best_assignment.hpp)。它已包含单次指派。旧的 `cp::best_assignments<T>(n, m, a, inf)` 也移到这个头文件。矩阵默认完整，旧参数 `inf` 仅为保留构造方式，传入的矩阵元素均作为真实费用。
+
+```cpp
+cp::KBestAssignment q(a);
+while (!q.finished()) {
+    auto r = q.yield();
+    // r.opt 按非降序输出，同费用的不同方案分别返回
+}
+```
+
+较小侧有 r 个点，较大侧有 c 个点。每次出堆后按首个变化的行分支，每个分支只修复一条匹配。一次 `yield()` 最坏 O(r c² + r log Q)，Q 为候选队列长度。后续方案的对偶变量属于各自的约束子问题。方案总数可能达到阶乘级，实战中取够 k 个就停止。[枚举对拍](tests/assignment.cpp) 同时检查横向、纵向、空矩阵和多解。
 
 ### 带权二分图匹配
 
@@ -766,7 +791,7 @@ int main() {
 | [structure](snippets/structure/) | SCC、2-SAT、割点桥与双连通分量、圆方树、静态仙人掌与独立集、平面图对偶、支配树、欧拉路径与回路、三四元环、函数图、三边连通、树宽二、弦图、补图连通性 |
 | [dynamic](snippets/dynamic/) | 泛型 LCT、边权 LCT、增量 MST、动态最大权独立集 DP、离线动态连通性、增量桥、增量 SCC、部分可持久化并查集 |
 | [flow](snippets/flow/) | Dinic、HLPP、费用流、上下界、b-flow、容量缩放、最大权闭合子图、最小点割、二分图最小权点覆盖、次模图割、Stoer–Wagner、Gomory–Hu |
-| [matching](snippets/matching/) | Hopcroft–Karp、无权与带权带花树、KM、稀疏带权匹配、矩形指派、配额匹配、DM 分解、二分图边染色、最小点覆盖、DAG 路径覆盖 |
+| [matching](snippets/matching/) | Hopcroft–Karp、无权与带权带花树、KM、稀疏带权匹配、矩形指派、前 k 优指派、配额匹配、DM 分解、二分图边染色、最小点覆盖、DAG 路径覆盖 |
 | [optimization](snippets/optimization/) | 重构树、曼哈顿 MST 候选边、最小树形图、矩阵树、斯坦纳树、拟阵交、颜色配额森林、团、独立集、Borůvka、严格次小生成树、MST 边分类与替换、最小生成树计数、色数、BEST、LGV、TSP |
 
 ## 接口和题解验收
@@ -800,7 +825,7 @@ int main() {
 ```sh
 python3 tools/build.py                      # 生成 docs/index.html
 CXX=g++-16 python3 tools/build.py --test     # 合并全部示例，并执行随机对拍
-CXX=g++-16 python3 tools/build.py --standalone  # 另逐个构建并运行 105 份示例
+CXX=g++-16 python3 tools/build.py --standalone  # 另逐个构建并运行 106 份示例
 ```
 
 修改 `include/cp/` 后运行 `python3 tools/shared.py --sync` 生成单文件，再运行 `python3 tools/build.py` 重建网站。构建和 CI 均检查生成结果。
