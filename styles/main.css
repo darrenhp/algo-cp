@@ -941,11 +941,6 @@
     max-inline-size: none;
   }
 
-  .catalog-ref-sheet {
-    max-inline-size: none;
-    margin-block-start: 2.25rem;
-  }
-
   .reading-rail {
     background-color: var(--bg-surface);
     border: 1px solid var(--border-subtle);
@@ -1208,12 +1203,6 @@
     font-weight: 650;
   }
 
-  .catalog-ref-sheet h2:first-child {
-    margin-block-start: 0;
-    padding-block-start: 0;
-    border-block-start: 0;
-  }
-
   .reading-sheet > .card,
   .reading-sheet > section.card {
     margin-block: 1.65rem;
@@ -1308,24 +1297,6 @@
     background-color: var(--accent-soft);
     color: var(--accent-ink);
     font-weight: 600;
-  }
-
-  .ref-sources-details {
-    margin-block: 1.25rem;
-    padding: 0.85rem 1.15rem;
-    background-color: var(--bg-hero);
-    border-radius: 10px;
-  }
-
-  .ref-sources-details summary {
-    cursor: pointer;
-    font-weight: 600;
-    font-size: 0.92rem;
-    color: var(--accent-ink);
-  }
-
-  .ref-sources-details ul {
-    margin-block: 0.75rem 0;
   }
 
   /* Overview Hero & Category Catalog matching cp_comb/#library */
