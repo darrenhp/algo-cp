@@ -62,6 +62,11 @@ int main() {
                 check(n, m, a);
             }
         }
+    // Banned edges must stay forbidden even when costs exceed max()/4.
+    cp::KBestAssignment floating(std::vector<std::vector<double>>{{0, 1e308}});
+    assert(floating.yield().opt == 0);
+    assert(floating.yield().opt == 1e308);
+    assert(floating.finished());
     const Matrix extreme{{numeric_limits<long long>::min()}};
     assert(cp::assignment::maximize(extreme).opt == extreme[0][0]);
     cp::KBestAssignment k(extreme);

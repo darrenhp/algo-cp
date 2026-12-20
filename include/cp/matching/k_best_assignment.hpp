@@ -46,11 +46,9 @@ template <class T> class KBestAssignment {
         assignment::detail::Search<W> search(cols);
         for (int i = 0; i < cols; ++i) if (i != row) search.owner[mate[i]] = i;
         r.mate[row] = -1;
-        auto cost = [&](int i, int j) -> W {
-            if (i >= rows) return 0;
-            if ((i == row && banned[j]) || (i < row && j != mate[i]))
-                return std::numeric_limits<W>::max() / 4;
-            return a[i][j];
+        auto cost = [&](int i, int j) -> std::optional<W> {
+            if (i < row || (i == row && banned[j])) return std::nullopt;
+            return i < rows ? W(a[i][j]) : W(0);
         };
         search.augment(row, r, cost);
         r.opt = 0;

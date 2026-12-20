@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cassert>
 #include <limits>
+#include <optional>
 #include <ranges>
 #include <stdexcept>
 #include <type_traits>
@@ -39,7 +40,8 @@ template <class T> struct Search {
 
     // Among unvisited columns at equal distance prefer an unmatched one.
     int closest() const {
-        auto columns = std::views::iota(0, m) | std::views::filter([&](int j) { return !used[j]; });
+        auto available = [&](int j) { return !used[j] && from[j] >= 0; };
+        auto columns = std::views::iota(0, m) | std::views::filter(available);
         auto key = [&](int j) { return std::pair{dist[j], owner[j] >= 0}; };
         return std::ranges::min(columns, {}, key);
     }
@@ -47,21 +49,26 @@ template <class T> struct Search {
     template <class Cost> void augment(int root, Result<T> &r, Cost cost) {
         auto &[opt, mate, f, g] = r;
         std::ranges::fill(used, false);
-        std::ranges::fill(from, root);
-        for (int j = 0; j < m; ++j) dist[j] = cost(root, j) - g[j];
+        std::ranges::fill(from, -1);
+        f[root] = 0;
 
-        // Dijkstra on columns. Follow a matched edge back to its row at zero cost.
-        int v = closest();
-        while (owner[v] >= 0) {
-            int u = owner[v];
-            used[v] = true;
+        // Dijkstra on columns. An absent cost forbids that edge.
+        int u = root, v;
+        T base = 0;
+        while (true) {
             for (int j = 0; j < m; ++j) if (!used[j]) {
-                T next = dist[v] + cost(u, j) - f[u] - g[j];
-                if (next >= dist[j]) continue;
+                std::optional<T> edge = cost(u, j);
+                if (!edge) continue;
+                T next = base + *edge - f[u] - g[j];
+                if (from[j] >= 0 && next >= dist[j]) continue;
                 dist[j] = next;
                 from[j] = u;
             }
             v = closest();
+            u = owner[v];
+            if (u < 0) break;
+            used[v] = true;
+            base = dist[v];
         }
 
         // Make the shortest path tight, then reverse its matching edges.
@@ -72,7 +79,7 @@ template <class T> struct Search {
             g[j] -= delta;
         }
         while (v >= 0) {
-            int u = from[v];
+            u = from[v];
             int previous = mate[u];
             owner[v] = u;
             mate[u] = v;
@@ -208,11 +215,9 @@ template <class T> class KBestAssignment {
         assignment::detail::Search<W> search(cols);
         for (int i = 0; i < cols; ++i) if (i != row) search.owner[mate[i]] = i;
         r.mate[row] = -1;
-        auto cost = [&](int i, int j) -> W {
-            if (i >= rows) return 0;
-            if ((i == row && banned[j]) || (i < row && j != mate[i]))
-                return std::numeric_limits<W>::max() / 4;
-            return a[i][j];
+        auto cost = [&](int i, int j) -> std::optional<W> {
+            if (i < row || (i == row && banned[j])) return std::nullopt;
+            return i < rows ? W(a[i][j]) : W(0);
         };
         search.augment(row, r, cost);
         r.opt = 0;
