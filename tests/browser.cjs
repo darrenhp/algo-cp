@@ -162,6 +162,13 @@ const url = process.argv[2] || "http://127.0.0.1:8765/";
             () => document.documentElement.scrollWidth <= innerWidth,
           ),
         );
+        await page.click('[data-recipe="cf4d"]');
+        await page.waitForFunction(() =>
+          document
+            .querySelector("#combined")
+            .textContent.startsWith("// C++23"),
+        );
+        assert.match(await page.innerText("#summary"), /C\+\+23/);
         await page.fill("#pick-filter", "CF:568E");
         assert.equal(await page.locator("[data-recipe]:visible").count(), 1);
         await page.click('[data-recipe="cf568e"]');
@@ -171,6 +178,7 @@ const url = process.argv[2] || "http://127.0.0.1:8765/";
             .querySelector("#combined")
             .textContent.includes("cp::fill_lis("),
         );
+        assert.match(await page.innerText("#summary"), /C\+\+17/);
         const pending = page.waitForEvent("download");
         await page.click("#bundleFile");
         assert.equal((await pending).suggestedFilename(), "cf568e.cpp");

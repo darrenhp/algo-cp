@@ -6,7 +6,7 @@
 
 [讲解页示例 · CF 1175G](https://darrenhp.github.io/cp_dp/#library/86) 支持直接分享和新标签页阅读。左侧目录切换同专题算法，手机上横滑切换，宽屏并排查看推导和源码。返回列表可保留当前筛选和滚动位置。盲练时先显示分步提示，打开完整讲解后再显示专题目录。
 
-每个 `snippets/*.hpp` 可独立复制，或以 C++17 和 -Isnippets 编译。命名空间 cp，整数运算包括差值、罚金乘积和哨兵须在类型范围内。Compro Snippet from File 可直接选择 snippets 目录。
+每个 `snippets/*.hpp` 可独立复制，用 -Isnippets 添加头文件目录。strict_chain_2d 使用 C++23，其余本地头文件兼容 C++17。命名空间 cp，整数运算包括差值、罚金乘积和哨兵须在类型范围内。Compro Snippet from File 可直接选择 snippets 目录。
 
 ```cpp
 #include "knapsack.hpp"
@@ -23,11 +23,11 @@ int main() {
 
 ## 模板与例题覆盖
 
-[模板库](https://darrenhp.github.io/cp_dp/#code)可以按专题和接口检索。算法库中的 150 篇笔记按所附代码分成三类。同一份实现可能关联多篇笔记。
+[模板库](https://darrenhp.github.io/cp_dp/#code)可以按专题和接口检索。算法库中的 151 篇笔记按所附代码分成三类。同一份实现可能关联多篇笔记。
 
 | 入口 | 文件与用途 |
 |---|---|
-| [本地模板](snippets/) | 64 份独立头文件，适合直接包含或复制。[下载模板 ZIP](https://darrenhp.github.io/cp_dp/cp-dp-snippets.zip) |
+| [本地模板](snippets/) | 65 份独立头文件，适合直接包含或复制。[下载模板 ZIP](https://darrenhp.github.io/cp_dp/cp-dp-snippets.zip) |
 | [跨库组件](web/shared.js) | 47 份固定版本的组件。部分提供转移所需的数据结构，具体建模仍需按题意完成 |
 | [完整程序](examples/) | 18 份单独编译的 C++17 程序，示例输入与预期输出见 [programs.js](web/programs.js)。[下载例题 ZIP](https://darrenhp.github.io/cp_dp/cp-dp-examples.zip) |
 
@@ -102,12 +102,13 @@ int main() {
 
 ## 跨库组合
 
-[模板组合器](https://darrenhp.github.io/cp_dp/#code)支持 64 份本地头文件和 47 份外部组件。外部模块按需从 GitHub Raw 读取，版本固定在 [web/shared.js](web/shared.js) 列出的 Git 提交。本地 ZIP 只含 cp_dp 的独立实现。外部代码保留原命名空间和许可说明，其中 cp_game 的取分游戏接口使用 `cpgame`。组合文件与同一批独立片段不要重复引入同一翻译单元。
+[模板组合器](https://darrenhp.github.io/cp_dp/#code)支持 65 份本地头文件和 47 份外部组件。外部模块按需从 GitHub Raw 读取，版本固定在 [web/shared.js](web/shared.js) 列出的 Git 提交。本地 ZIP 只含 cp_dp 的独立实现。外部代码保留原命名空间和许可说明，其中 cp_game 的取分游戏接口使用 `cpgame`。组合文件与同一批独立片段不要重复引入同一翻译单元。
 
-下面二十六道 CF、CSES 和 AtCoder 题的完整程序由模板和主函数组合生成，按题面格式从标准输入读入。网页选择题号即可查看样例并下载单文件。命令行也可以用 `node tools/combine.js --recipe cf1175g > main.cpp`。
+下面二十七道 CF、CSES 和 AtCoder 题的完整程序由模板和主函数组合生成，按题面格式从标准输入读入。网页选择题号即可查看样例并下载单文件。命令行也可以用 `node tools/combine.js --recipe cf1175g > main.cpp`。
 
 | 可运行示例 | 命令行键 | 组合内容 |
 |---|---|---|
+| [CF 4D](https://darrenhp.github.io/cp_dp/#code?recipe=cf4d) | `cf4d` | 二维偏序链、成员投影与视图（C++23） |
 | [CF 311B](https://darrenhp.github.io/cp_dp/#code?recipe=cf311b) | `cf311b` | 等待时间与分层凸包 |
 | [CF 660F](https://darrenhp.github.io/cp_dp/#code?recipe=cf660f) | `cf660f` | 加权子段与动态下包络 |
 | [CF 1279F](https://darrenhp.github.io/cp_dp/#code?recipe=cf1279f) | `cf1279f` | 等长窗口与 WQS |
@@ -152,12 +153,12 @@ c++ -std=c++17 -O2 offline.cpp -o offline && ./offline
 
 命令行优先通过 `git show` 读取同级仓库的指定提交，不读取未提交修改。可用 `CP_REPOS` 指定存放各仓库的父目录。本地缺少提交时自动请求 GitHub Raw，设置 `CP_OFFLINE=1` 可关闭网络回退。使用 Node.js 18+。
 
-本地模板使用 C++17。35 个组合示例中，CF 750E、1609E、1252K、718C 使用 C++20，其余使用 C++17。以下六个外部模块使用 C++20 位运算接口，选择后组合器会自动提示编译标准。
+36 个组合示例中，CF 4D 使用 C++23 的 `std::ranges::iota`，CF 750E、1609E、1252K、718C 使用 C++20，其余使用 C++17。以下六个外部模块使用 C++20 位运算接口，选择后组合器会自动提示编译标准。
 
 - `ds/doubling`、`ds/dynamic_bitset`、`ds/fenwick_monoid`、`ds/lazy_segtree`、`ds/segtree`
 - `graph/tree/long_chain`
 
-`tests/run.sh` 只运行本库测试。另运行 `node tests/integration/check.js` 可以编译并执行 35 套组合示例，穷举等长窗口覆盖，核对随机分批运输、加权子段、离线背包、虚树分离与子树凸包结果，并用 C++17 和 C++20 分别编译对应的组合。
+`tests/run.sh` 只运行本库测试。另运行 `node tests/integration/check.js` 可以编译并执行 36 套组合示例，穷举等长窗口覆盖，核对随机分批运输、加权子段、离线背包、虚树分离与子树凸包结果，并用 C++17、C++20 和 C++23 分别编译对应的组合。
 
 ## 学习入口
 

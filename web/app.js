@@ -595,6 +595,8 @@ async function detail(e) {
   sourcePane.innerHTML =
     '<div class="flex"><b>' +
     file.split("/").pop() +
+    " · C++" +
+    shared.standardFor([e.src]) +
     '</b><button class="primary" disabled id="copy">复制' +
     (e.program ? "程序" : "模板") +
     '</button><a download href="' +
@@ -641,7 +643,7 @@ function code() {
   );
   main.innerHTML =
     hero(
-      "C++17 / 20 • HEADER ONLY",
+      "C++17 / 20 / 23 • HEADER ONLY",
       "动态规划模板库",
       templates.length +
         " 份独立模板 · " +
@@ -684,7 +686,7 @@ function code() {
           ".cpp</code></a>",
       )
       .join("") +
-    '</div></section><div class="panel"><b>搭配使用</b><p>添加编译选项 -std=c++17 -Isnippets，按需包含头文件。也可将 snippets 目录设为 Compro Snippet from File 的片段目录。已有专题的实现保留在各自仓库。</p><div class="flex">' +
+    '</div></section><div class="panel"><b>搭配使用</b><p>按组合器提示选择编译标准，例如 -std=c++23 -Isnippets。也可将 snippets 目录设为 Compro Snippet from File 的片段目录。已有专题的实现保留在各自仓库。</p><div class="flex">' +
     ["graph", "comb", "ds", "game", "string"]
       .map((r) => link("https://github.com/darrenhp/cp_" + r, "cp_" + r))
       .join("") +

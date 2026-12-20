@@ -140,6 +140,10 @@ const ratings = {
     "score": 2200,
     "title": "LIS of Sequence"
   },
+  "CF:4D": {
+    "score": 1700,
+    "title": "Mysterious Present"
+  },
   "CF:559C": {
     "score": 2200,
     "title": "Gerald and Giant Chess"

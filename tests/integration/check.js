@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const os = require("node:os");
 const assert = require("node:assert/strict");
-const { sharedNames, recipes, cpp20 } = require("../../web/shared.js");
+const { sharedNames, recipes, standardFor } = require("../../web/shared.js");
 const { api } = require("../../web/bundle.js");
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "dp-shared-"));
 const cxx = process.env.CXX || "c++";
@@ -30,7 +30,7 @@ try {
   for (const [key, r] of Object.entries(recipes)) {
     const file = path.join(dir, key + ".cpp");
     fs.writeFileSync(file, pack("--recipe", key));
-    const standard = r.names.some((n) => cpp20.has(n)) ? 20 : 17;
+    const standard = standardFor(r.names);
     assert.equal(run(file, r.input, standard), r.out);
     if (key === "abc032d") {
       const check = (item, cap, expected) => {
@@ -72,13 +72,11 @@ try {
   const dynamic = pack(...recipes.cf1609e.names, ...recipes.cf1252k.names);
   fs.writeFileSync(path.join(dir, "dynamic.hpp"), dynamic);
   console.log(run(path.join(__dirname, "dynamic.cpp"), "", 20));
-  for (const standard of [17, 20]) {
-    const deps = sharedNames.filter((n) => standard === 20 || !cpp20.has(n));
-    const merged = pack(
-      ...Object.keys(api),
-      ...deps,
-      ...deps.slice().reverse(),
-    );
+  for (const standard of [17, 20, 23]) {
+    const available = (n) => standardFor([n]) <= standard;
+    const deps = sharedNames.filter(available);
+    const local = Object.keys(api).filter(available);
+    const merged = pack(...local, ...deps, ...deps.slice().reverse());
     assert(merged.includes("// C++" + standard));
     assert.equal(merged.match(/^#define CP_COMB_MODINT_HPP/gm).length, 1);
     assert.equal(merged.match(/^#define CPG_TREE_INPUT/gm).length, 1);
@@ -94,7 +92,9 @@ try {
     console.log(
       "C++" + standard,
       deps.length,
-      "external modules + all local modules passed",
+      "external modules +",
+      local.length,
+      "local modules passed",
     );
   }
 } finally {

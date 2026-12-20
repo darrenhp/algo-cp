@@ -63,6 +63,10 @@ const shared = (() => {
     "ds/segtree",
     "graph/tree/long_chain",
   ]);
+  function standardFor(names) {
+    if (names.includes("strict_chain_2d")) return 23;
+    return names.some((n) => cpp20.has(n)) ? 20 : 17;
+  }
   const license = `/*
 MIT License
 
@@ -201,7 +205,7 @@ SOFTWARE.
       result.code += render(external, sources);
       result.names.push(...external);
     }
-    result.standard = external.some((x) => cpp20.has(x)) ? 20 : 17;
+    result.standard = standardFor(result.names);
     return result;
   }
   function partitionExample(task, title, metric, out) {
@@ -234,6 +238,33 @@ int main() {
     };
   }
   const recipes = {
+    cf4d: {
+      task: "CF:4D",
+      title: "CF 4D · 二维严格偏序链",
+      names: ["strict_chain_2d"],
+      note: "用成员指针指定两维坐标。过滤后保留输入编号，输出时通过 transform 视图映射回去。",
+      input: "5 2 2\n2 8\n4 5\n3 3\n4 4\n6 6",
+      out: "3\n3 4 5",
+      main: `#include <iostream>
+
+struct Envelope { int w, h, id; };
+
+int main() {
+    int n, w, h;
+    std::cin >> n >> w >> h;
+    std::vector<Envelope> a;
+    for (int id : std::views::iota(1, n+1)) {
+        int x, y;
+        std::cin >> x >> y;
+        if (w < x && h < y) a.push_back({x, y, id});
+    }
+    auto chain = cp::strict_chain_2d(a, &Envelope::w, &Envelope::h);
+    std::cout << chain.size() << '\\n';
+    auto ids = chain | std::views::transform([&](int i) { return a[i].id; });
+    for (int id : ids) std::cout << id << ' ';
+    if (!chain.empty()) std::cout << '\\n';
+}`,
+    },
     cf311b: {
       title: "CF 311B · 分批运输",
       task: "CF:311B",
@@ -1016,6 +1047,6 @@ int main() {
       out: "3 4 3",
     },
   };
-  return { sharedNames, locate, cpp20, recipes, build, online };
+  return { sharedNames, locate, cpp20, standardFor, recipes, build, online };
 })();
 if (typeof module !== "undefined") module.exports = shared;

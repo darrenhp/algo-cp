@@ -216,7 +216,14 @@ const api = {
     "Knapsack<T>(W[, neg_inf])",
     "至多或恰好容量，支持 once、unlimited、bounded、group 和 reachable。",
   ],
-  lis: ["lis_indices(a, strict=true)", "返回原数组下标。非降序列传 false。"],
+  lis: [
+    "lis_indices(a, strict=true) / lis_indices_by(n, key, strict=true)",
+    "返回原下标。非降序列传 false，key(i) 可按需取值。",
+  ],
+  strict_chain_2d: [
+    "strict_chain_2d(points, x, y)",
+    "C++23。输入支持随机访问和取长度。x、y 接受成员指针或投影函数。返回相对于输入范围的下标。",
+  ],
   partition: [
     "partition_min(cost[, &blocks]) / partition_max(cost[, &blocks])",
     "返回所有子集的最优值。blocks 可选输出全集的最优划分，每个非空掩码代表一组。",
@@ -314,10 +321,14 @@ const presets = [
   ["数位与重排", ["digit_dp", "digit_permutations"]],
 ];
 function mountBuilder(el, entries) {
-  const { recipes, sharedNames, cpp20 } = shared;
+  const { recipes, sharedNames, standardFor } = shared;
+  function standardBadge(names) {
+    const version = standardFor(names);
+    return version === 17 ? "" : ` <small>C++${version}</small>`;
+  }
   const title = (name) => name.split("/").pop();
   const pick = (name, label) =>
-    `<label title="${name}"><input type="checkbox" value="${name}">${label}${cpp20.has(name) ? "<small>C++20</small>" : ""}</label>`;
+    `<label title="${name}"><input type="checkbox" value="${name}">${label}${standardBadge([name])}</label>`;
   const groups = ["ds", "graph", "comb", "string", "game"]
     .map((repo) => {
       const list = sharedNames.filter((n) => n.startsWith(repo + "/"));
@@ -338,7 +349,7 @@ function mountBuilder(el, entries) {
        id +
        '">' +
        r.title +
-       (r.names.some((n) => cpp20.has(n)) ? " <small>C++20</small>" : "") +
+       standardBadge(r.names) +
        "</button>",
    )
    .join("")}</div>
@@ -349,7 +360,7 @@ function mountBuilder(el, entries) {
    .sort((a, b) => a.src.localeCompare(b.src))
    .map((e) => pick(e.src, e.src))
    .join("")}</div>
- <h3 id="foreign-heading">跨库模块</h3><p class="muted">按需从 GitHub Raw 加载固定版本，保留原命名空间、注释和许可。标有 C++20 的模块需要切换编译标准。</p>
+ <h3 id="foreign-heading">跨库模块</h3><p class="muted">按需从 GitHub Raw 加载固定版本，保留原命名空间、注释和许可。合并结果标明所需的最高编译标准。</p>
  <div class="foreign-list">${groups}</div>
  </section>
  <section class="bundle-preview">

@@ -11,10 +11,18 @@ node tests/programs.js "$out"
 node tests/catalog.js "$out" > "$out/examples.cpp"
 node tools/combine.js monge_check monge_k_edges monge_partition > "$out/monge.hpp"
 for file in snippets/*.hpp "$out/monge.hpp"; do
-    "$compiler" -std=c++17 -x c++-header -fsyntax-only "$file"
+    case "$file" in
+        */strict_chain_2d.hpp) std=23 ;;
+        *) std=17 ;;
+    esac
+    "$compiler" -std=c++"$std" -x c++-header -fsyntax-only "$file"
 done
 for file in tests/*.cpp tests/stress/grids.cpp tests/stress/sequences.cpp "$out"/*.cpp; do
-    "$compiler" -std=c++17 -O2 -Isnippets "$file" -o "$out/check"
+    case "$file" in
+        tests/ranges.cpp|"$out"/bundle*.cpp|"$out"/examples.cpp) std=23 ;;
+        *) std=17 ;;
+    esac
+    "$compiler" -std=c++"$std" -O2 -Isnippets "$file" -o "$out/check"
     "$out/check"
 done
 python3 -m zipfile -e cp-dp-snippets.zip "$out"
