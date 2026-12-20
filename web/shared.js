@@ -274,7 +274,8 @@ int main() {
       note: "使用 C++20。每次更新改变一个叶子。若读入字符会前进，可以花 1 把它改成不会前进的字符。最终匹配进度只能为 0、1 或 2。",
       input: "4 3\nabbc\n2 c\n3 a\n2 b",
       out: "1\n0\n1",
-      main: `#include <iostream>
+      main: `#include <algorithm>
+#include <iostream>
 #include <string>
 int main() {
     std::ios::sync_with_stdio(false);
