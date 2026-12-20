@@ -4,6 +4,8 @@
 
 按 CF 训练难度组织中文笔记，分档代表学习建议，不代表题目官方评分。已有图论、组合、字符串、博弈、数据结构实现直接链接原库。算法选题参考 [maspypy](https://maspypy.github.io/library/)，接口风格参考 [hitonanode](https://hitonanode.github.io/cplib-cpp/)。本站头文件独立编写。
 
+[讲解页示例 · CF 1175G](https://darrenhp.github.io/cp_dp/#library/86) 支持直接分享和新标签页阅读。左侧目录切换同专题算法，手机上横滑切换，宽屏并排查看推导和源码。返回列表可保留当前筛选和滚动位置。盲练时先显示分步提示，打开完整讲解后再显示专题目录。
+
 每个 `snippets/*.hpp` 可独立复制，或以 C++17 和 -Isnippets 编译。命名空间 cp，整数运算包括差值、罚金乘积和哨兵须在类型范围内。Compro Snippet from File 可直接选择 snippets 目录。
 
 ```cpp

@@ -1,6 +1,10 @@
 const $ = (q) => document.querySelector(q);
-const main = $("main"),
-  modal = $("dialog");
+const main = $("#catalog"),
+  reader = $("#reader"),
+  siteTitle = document.title;
+history.scrollRestoration = "manual";
+let listOffset = 0,
+  opener;
 const entries = (basic + "\n" + advanced + "\n" + training)
   .split("\n")
   .map((line, id) => {
@@ -52,7 +56,7 @@ function practiceRow(e, i) {
  <div><strong>${link(problem(e.task), caption)}</strong>
  ${blind ? "" : "<p>" + e.name + "</p>"}</div>
  ${actual ? '<span class="badge b' + scoreBand(e) + '">CF ' + cf.score + "</span>" : badge(e)}
- <button data-id="${e.id}">提示</button><select aria-label="${label(e.task)} 训练状态" data-task="${e.task}" class="${progress.status(e.task)}">${Object.entries(
+ <a data-id="${e.id}" href="#practice/${e.id}">提示</a><select aria-label="${label(e.task)} 训练状态" data-task="${e.task}" class="${progress.status(e.task)}">${Object.entries(
    progress.labels,
  )
    .map(
@@ -120,6 +124,40 @@ function mountPractice() {
     row?.focus({ preventScroll: true });
   };
 }
+function openReader(e, hints = false) {
+  const a = $("article");
+  const title = hints ? label(e.task) : e.name;
+  document.title = title + " · CP DP";
+  const parent = { practice: "训练题单", library: "算法库", code: "模板库" }[
+    page
+  ];
+  const section = entries.filter(
+    (x) => x.g === e.g && (page !== "practice" || x.task),
+  );
+  const toc = $(".toc");
+  toc.innerHTML =
+    `<a id="back" href="#${page}">← 返回${parent}</a>` +
+    (hints
+      ? ""
+      : `<h3>${groups[e.g]}</h3><div>${section
+          .map(
+            (x) =>
+              `<a href="#${page}/${x.id}" ${x === e ? 'aria-current="page"' : ""}>${x.name}</a>`,
+          )
+          .join("")}</div>`);
+  reader.classList.toggle(
+    "with-source",
+    !hints && Boolean(e.local || e.program),
+  );
+  a.replaceChildren();
+  a.className = reader.classList.contains("with-source") ? "" : "panel";
+  a.focus({ preventScroll: true });
+  const current = toc.querySelector("[aria-current]");
+  if (current) current.scrollIntoView({ block: "center", inline: "center" });
+  scrollTo(0, 0);
+  return a;
+}
+
 function stepHint(e, step) {
   const steps = [
     ["识别状态", e.hint],
@@ -127,8 +165,7 @@ function stepHint(e, step) {
     ["推导与转移", e.idea],
     ["边界与反例", e.pit],
   ];
-  const a = $("article");
-  modal.classList.remove("with-source");
+  const a = step === 1 ? openReader(e, true) : $("article");
   a.innerHTML =
     '<span class="tag">' +
     label(e.task) +
@@ -144,8 +181,6 @@ function stepHint(e, step) {
         "</button>"
       : "") +
     '<button id="full-hint">查看完整讲解</button></div>';
-  if (!modal.open) modal.showModal();
-  if (step === 1) modal.scrollTop = 0;
   if ($("#next-hint")) $("#next-hint").onclick = () => stepHint(e, step + 1);
   $("#full-hint").onclick = () => detail(e);
   ($("#next-hint") || $("#full-hint")).focus();
@@ -395,9 +430,7 @@ function results() {
           problem(e.task),
           label(e.task) + " · " + (ratings[e.task]?.title || "打开题面"),
         ) +
-        '<button data-id="' +
-        e.id +
-        '">提示</button><button id="locate-task">定位记录</button></div>';
+        `<a data-id="${e.id}" href="#practice/${e.id}">提示</a><button id="locate-task">定位记录</button></div>`;
       $("#locate-task").onclick = () =>
         document.querySelector('[data-task="' + e.task + '"]').focus();
     };
@@ -417,9 +450,7 @@ function results() {
       .map((e, i) =>
         practice
           ? practiceRow(e, i)
-          : '<button class="row" data-id="' +
-            e.id +
-            '"><span class="num">' +
+          : `<a class="row" data-id="${e.id}" href="#library/${e.id}"><span class="num">` +
             String(i + 1).padStart(2, "0") +
             "</span><div><strong>" +
             (done.has(e.name) ? "✓ " : "") +
@@ -432,7 +463,7 @@ function results() {
             complexity(e) +
             "</span>" +
             badge(e) +
-            '<span class="arr">›</span></button>',
+            '<span class="arr">›</span></a>',
       )
       .join("") ||
       '<div class="panel">没有匹配的条目。<button data-reset>清空筛选</button></div>') +
@@ -448,8 +479,7 @@ const label = (t) =>
 const complexity = (e) =>
   /依|一次|最小割/.test(e.time) ? e.time : "O(" + e.time.trim() + ")";
 async function detail(e) {
-  const a = $("article");
-  modal.classList.toggle("with-source", Boolean(e.local || e.program));
+  const a = openReader(e);
   a.innerHTML =
     badge(e) +
     coverageTag(e) +
@@ -527,8 +557,6 @@ async function detail(e) {
     $("#mark").textContent = done.has(e.name) ? "✓ 已掌握" : "标为已掌握";
     if ($("#results")) results();
   };
-  if (!modal.open) modal.showModal();
-  modal.scrollTop = 0;
   if (!e.local && !e.program) return;
   const file = e.program
     ? "examples/" + e.program.file + ".cpp"
@@ -552,13 +580,18 @@ async function detail(e) {
     $("#example").textContent = usage[e.src];
   }
   const guide = document.createElement("section");
-  guide.className = "guide";
+  guide.className = "guide panel";
   guide.setAttribute("aria-label", "推导与用法");
   guide.append(...a.childNodes);
   const sourcePane = document.createElement("section");
-  sourcePane.className = "source-pane";
+  sourcePane.className = "source-pane panel";
   sourcePane.setAttribute("aria-label", "C++ 源码");
   a.append(guide, sourcePane);
+  $("#mark").insertAdjacentHTML(
+    "afterend",
+    '<button id="to-source">源码 ↓</button>',
+  );
+  $("#to-source").onclick = () => sourcePane.scrollIntoView();
   sourcePane.innerHTML =
     '<div class="flex"><b>' +
     file.split("/").pop() +
@@ -626,7 +659,7 @@ function code() {
     templates
       .map(
         (e) =>
-          '<button class="card" data-id="' +
+          '<a class="card" data-id="' +
           e.id +
           '">' +
           badge(e) +
@@ -634,7 +667,7 @@ function code() {
           e.name +
           "</h3><p>" +
           e.src +
-          ".hpp</p><code></code></button>",
+          ".hpp</p><code></code></a>",
       )
       .join("") +
     '</div><section id="program-list"><h2>完整程序</h2><p class="muted">按题面读写输入输出，含测试样例。标有「组合」的程序可在组合器中下载。</p><div class="grid">' +
@@ -642,13 +675,13 @@ function code() {
       .filter((e) => e.program || examples.has(e.task))
       .map(
         (e) =>
-          '<button class="program-card" data-id="' +
+          '<a class="program-card" data-id="' +
           e.id +
           '"><strong>' +
           e.name +
           "</strong><br><code>" +
           (e.program ? e.program.file : "组合 · " + examples.get(e.task)) +
-          ".cpp</code></button>",
+          ".cpp</code></a>",
       )
       .join("") +
     '</div></section><div class="panel"><b>搭配使用</b><p>添加编译选项 -std=c++17 -Isnippets，按需包含头文件。也可将 snippets 目录设为 Compro Snippet from File 的片段目录。已有专题的实现保留在各自仓库。</p><div class="flex">' +
@@ -716,6 +749,7 @@ function code() {
           ).includes(q));
       if (!card.hidden) {
         card.dataset.id = relevant.id;
+        card.href = "#code/" + relevant.id;
         card.querySelector("h3").textContent = relevant.name;
         card.querySelector(".badge").outerHTML = badge(relevant);
       }
@@ -723,7 +757,9 @@ function code() {
     let count = 0;
     for (const card of document.querySelectorAll(".program-card")) {
       const e = entries.find((x) => x.id === +card.dataset.id);
-      if (examples.has(e.task)) card.dataset.example = examples.get(e.task);
+      card.href = examples.has(e.task)
+        ? "#code?recipe=" + examples.get(e.task)
+        : "#code/" + e.id;
       card.hidden =
         (section >= 0 && e.g !== section) ||
         !normalizeSearch(card.textContent + " " + keyFor(e)).includes(q);
@@ -895,6 +931,26 @@ function render() {
   const next = ["practice", "road", "code", "lab", "wqs", "fit"].includes(route)
     ? route
     : "library";
+  const e =
+    ["library", "code", "practice"].includes(next) && /^\d+$/.test(id)
+      ? entries.find((x) => x.id === Number(id))
+      : null;
+  const returning = !reader.hidden && page === next && !e;
+  if (page !== next) {
+    listOffset = 0;
+    opener = null;
+  } else if (e && reader.hidden) {
+    listOffset = scrollY;
+    opener = document.activeElement.closest("[data-id]");
+  }
+  reader.hidden = !e;
+  main.hidden = !!e;
+  document.body.classList.toggle("reading", !!e);
+  if (!e) {
+    document.title = siteTitle;
+    $("article").replaceChildren();
+    $(".toc").replaceChildren();
+  }
   if (page !== next) {
     reset();
     page = next;
@@ -919,10 +975,12 @@ function render() {
   }
   if (page === "code" && !id && queryString)
     $("#builder").openSelection(new URLSearchParams(queryString));
-  const e = entries.find((x) => x.id === Number(id));
+  if (returning && !queryString) {
+    opener?.focus({ preventScroll: true });
+    scrollTo(0, listOffset);
+  }
   if (e && page === "practice" && blind && e.task) stepHint(e, 1);
   else if (e) detail(e);
-  else modal.close();
 }
 main.onclick = (ev) => {
   const b = ev.target.closest("button");
@@ -932,14 +990,6 @@ main.onclick = (ev) => {
     actual = d.type === "rated";
     reset();
     library();
-    return;
-  }
-  if ("example" in d) {
-    location.hash = "code?recipe=" + d.example;
-    return;
-  }
-  if ("id" in d) {
-    location.hash = page + "/" + d.id;
     return;
   }
   if ("stage" in d) {
@@ -962,19 +1012,6 @@ main.onclick = (ev) => {
     group = +d.group;
     results();
   }
-};
-function closeDetail() {
-  if (/^#\w+\/\d+$/.test(location.hash))
-    history.replaceState(null, "", "#" + page);
-  modal.close();
-}
-$("#close").onclick = closeDetail;
-modal.onclick = (e) => {
-  if (e.target === modal) closeDetail();
-};
-modal.oncancel = (e) => {
-  e.preventDefault();
-  closeDetail();
 };
 window.onhashchange = render;
 render();

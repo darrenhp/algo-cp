@@ -27,13 +27,28 @@ const url = process.argv[2] || "http://127.0.0.1:8765/";
       const id = await page.evaluate(
         () => entries.find((e) => e.task === "CF:1175G").id,
       );
-      await page.locator('button[data-id="' + id + '"]').click();
+      await page.locator('a[data-id="' + id + '"]').click();
       await page.waitForSelector("#copy:enabled");
       const box = async (s) => page.locator(s).boundingBox();
-      const [main, dialog, guide, src] = await Promise.all(
-        ["main", "dialog", ".guide", "#src"].map(box),
+      const [main, header, guide, src] = await Promise.all(
+        ["main", "header", ".guide", "#src"].map(box),
       );
-      assert(dialog.y >= 0 && dialog.y + dialog.height <= height, width);
+      assert.equal(header.y, 0);
+      assert.equal(await page.locator("dialog, #catalog:visible").count(), 0);
+      assert.equal(
+        await page.locator(".toc [aria-current]").getAttribute("href"),
+        "#library/" + id,
+      );
+      assert(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        width,
+      );
+      assert(
+        (await page.title()) ===
+          (await page.innerText("article h2")) + " · CP DP",
+      );
       if (width >= 1550) {
         assert(main.width >= width * 0.74, width);
         assert(
@@ -47,7 +62,27 @@ const url = process.argv[2] || "http://127.0.0.1:8765/";
           0,
         );
       } else assert(src.y >= guide.y + guide.height, width);
-      await page.click("#close");
+      await page.click("#back");
+      await page.waitForSelector("#catalog:visible");
+      assert(await page.evaluate(() => scrollY > 0), width);
+      if (width === 375 || width === 5120) {
+        const offset = await page.evaluate(() => scrollY);
+        await page.locator('a[data-id="' + id + '"]').click();
+        await page.click(".toc div a:not([aria-current])");
+        await page.waitForFunction(
+          (id) => !location.hash.endsWith("/" + id),
+          id,
+        );
+        await page.goBack();
+        await page.waitForSelector("#copy:enabled");
+        await page.goBack();
+        await page.waitForSelector("#catalog:visible");
+        assert.equal(await page.evaluate(() => scrollY), offset);
+        await page.goto(url + "#library/" + id);
+        await page.reload();
+        await page.waitForSelector("#copy:enabled");
+        await page.click("#back");
+      }
       for (const route of [
         "library",
         "road",
@@ -83,7 +118,8 @@ const url = process.argv[2] || "http://127.0.0.1:8765/";
         assert.equal(await page.locator("article h3").count(), 2);
         await page.click("#full-hint");
         await page.waitForSelector("#mark");
-        await page.click("#close");
+        await page.click("#back");
+        await page.waitForSelector("#catalog:visible");
         await page.selectOption('[data-task="CF:1175G"]', "editorial");
         await page.reload();
         await page.selectOption(".tools select", "review");
@@ -107,6 +143,15 @@ const url = process.argv[2] || "http://127.0.0.1:8765/";
           await page.innerText("#apis .card:visible h3"),
           "独立单点替换后的 LIS",
         );
+        await page.click("#apis .card:visible");
+        await page.waitForSelector("#copy:enabled");
+        assert.equal(
+          await page.innerText("article h2"),
+          "独立单点替换后的 LIS",
+        );
+        await page.click("#back");
+        await page.waitForSelector("#api-search:visible");
+        assert.equal(await page.inputValue("#api-search"), "CF 650D");
         await page.click(".program-card:visible");
         await page.waitForSelector("#bundleFile:enabled");
         const preview = await box(".bundle-preview"),

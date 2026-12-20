@@ -19,11 +19,13 @@
       <a class="git" href="https://github.com/darrenhp/cp_dp">GitHub ↗</a>
     </div>
   </header>
-  <main class="wrap"></main>
-  <dialog>
-    <button id="close" aria-label="关闭">×</button>
-    <article></article>
-  </dialog>
+  <main class="wrap">
+    <div id="catalog"></div>
+    <div id="reader" hidden>
+      <div class="toc panel" role="navigation" aria-label="阅读目录"></div>
+      <article tabindex="-1"></article>
+    </div>
+  </main>
   <script src="web/data.js"></script>
   <script src="web/training.js"></script>
   <script src="web/ratings.js"></script>
