@@ -22,12 +22,14 @@ const shared = (() => {
     "ds/dynamic_bitset",
     "ds/fenwick_monoid",
     "ds/lazy_segtree",
+    "ds/segtree",
     "ds/li_chao",
     "ds/line_container",
     "ds/max_subarray",
     "ds/monotone_cht",
     "ds/slope_trick",
     "ds/time_segment_tree",
+    "ds/tropical_matrix",
     "ds/window_min",
     "game/take_break_sg",
     "graph/dynamic/dynamic_mwis",
@@ -58,6 +60,7 @@ const shared = (() => {
     "ds/dynamic_bitset",
     "ds/fenwick_monoid",
     "ds/lazy_segtree",
+    "ds/segtree",
     "graph/tree/long_chain",
   ]);
   const license = `/*
@@ -231,6 +234,142 @@ int main() {
     };
   }
   const recipes = {
+    cf750e: {
+      title: "CF 750E · 子序列与删除代价",
+      task: "CF:750E",
+      names: ["deletion_step", "ds/tropical_matrix", "ds/segtree"],
+      note: "使用 C++20。以已匹配 2017 的最长前缀为状态。匹配到 201 后不能再保留 6。区间乘积从状态 0 到 4 的费用就是答案。",
+      input: "8 4\n20166766\n1 8\n1 6\n2 8\n1 4",
+      out: "4\n2\n-1\n-1",
+      main: `#include <iostream>
+#include <string>
+int main() {
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+    using M = cp::MinPlus<5,int>;
+    int n,q;
+    std::string s;
+    std::cin >> n >> q >> s;
+    std::vector<M::S> a;
+    a.reserve(n);
+    for (char c : s) {
+        a.push_back(cp::deletion_step<5>([&](int i) {
+            if (i>=3 && c=='6') return -1;
+            return i+(i<4 && c=="2017"[i]);
+        }));
+    }
+    cp::SegTree<M> tree(a);
+    while (q--) {
+        int l,r;
+        std::cin >> l >> r;
+        int ans = tree.prod(l-1,r)[0][4];
+        std::cout << (ans==M::unreachable ? -1 : ans) << '\\n';
+    }
+}`,
+    },
+    cf1609e: {
+      title: "CF 1609E · 动态禁用 abc",
+      task: "CF:1609E",
+      names: ["deletion_step", "ds/tropical_matrix", "ds/segtree"],
+      note: "使用 C++20。每次更新改变一个叶子。若读入字符会前进，可以花 1 把它改成不会前进的字符。最终匹配进度只能为 0、1 或 2。",
+      input: "4 3\nabbc\n2 c\n3 a\n2 b",
+      out: "1\n0\n1",
+      main: `#include <iostream>
+#include <string>
+int main() {
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+    using M = cp::MinPlus<3,int>;
+    int n,q;
+    std::string s;
+    std::cin >> n >> q >> s;
+    auto leaf = [](char c) {
+        return cp::deletion_step<3>([&](int i) {
+            int j = i+(c=="abc"[i]);
+            return j==3 ? -1 : j;
+        });
+    };
+    std::vector<M::S> a;
+    for (char c : s) a.push_back(leaf(c));
+    cp::SegTree<M> tree(a);
+    while (q--) {
+        int i;
+        char c;
+        std::cin >> i >> c;
+        tree.set(i-1,leaf(c));
+        auto row = tree.all_prod()[0];
+        std::cout << *std::min_element(row.begin(),row.end()) << '\\n';
+    }
+}`,
+    },
+    cf1252k: {
+      title: "CF 1252K · 区间翻转与变换复合",
+      task: "CF:1252K",
+      names: ["linear2", "ds/lazy_segtree", "comb/modint"],
+      note: "使用 C++20。两种字母对应两种线性变换，翻转字母等于同时交换输入和输出坐标。合并时右段矩阵左乘左段矩阵。",
+      input: "3 3\nABA\n2 1 3 1 2\n1 1 2\n2 1 3 1 2",
+      out: "8 5\n7 3",
+      main: `#include <iostream>
+#include <string>
+int main() {
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+    using M = cp::ModInt<1000000007>;
+    using A = cp::FlipProduct2<M>;
+    int n,q;
+    std::string s;
+    std::cin >> n >> q >> s;
+    std::vector<A::S> a;
+    for (char c : s) a.push_back(A::S{1,c=='A',c=='B',1});
+    cp::LazySegTree<A> tree(a);
+    while (q--) {
+        int op,l,r;
+        std::cin >> op >> l >> r;
+        if (op==1) tree.apply(l-1,r,true);
+        else {
+            int x,y;
+            std::cin >> x >> y;
+            auto [u,v] = tree.prod(l-1,r)({x,y});
+            std::cout << u << ' ' << v << '\\n';
+        }
+    }
+}`,
+    },
+    cf718c: {
+      title: "CF 718C · 斐波那契区间平移",
+      task: "CF:718C",
+      names: ["linear2", "ds/lazy_segtree", "comb/modint"],
+      note: "使用 C++20。把下标 a 变为列向量 (F(a),F(a+1))。区间下标加 x 等价于统一左乘递推矩阵的 x 次幂。",
+      input: "3 3\n1 2 3\n2 1 3\n1 1 2 2\n2 1 3",
+      out: "4\n7",
+      main: `#include <iostream>
+int main() {
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+    using M = cp::ModInt<1000000007>;
+    using A = cp::LinearSum2<M>;
+    A::F step{0,1,1,1};
+    int n,q;
+    std::cin >> n >> q;
+    std::vector<A::S> a(n);
+    for (auto &p : a) {
+        int i;
+        std::cin >> i;
+        p = step.pow(i)({0,1});
+    }
+    cp::LazySegTree<A> tree(a);
+    while (q--) {
+        int op,l,r;
+        std::cin >> op >> l >> r;
+        if (op==1) {
+            int x;
+            std::cin >> x;
+            tree.apply(l-1,r,step.pow(x));
+        } else std::cout << tree.prod(l-1,r).first << '\\n';
+    }
+}`,
+    },
+
     cf486e: {
       task: "CF:486E",
       title: "CF 486E · LIS 必选位置",

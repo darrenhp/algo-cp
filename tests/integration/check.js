@@ -14,16 +14,24 @@ const pack = (...args) =>
     [path.join(__dirname, "../../tools/combine.js"), ...args],
     { encoding: "utf8" },
   );
-const run = (file, input = "") => {
+const run = (file, input = "", standard = 17) => {
   const exe = path.join(dir, "check");
-  execFileSync(cxx, ["-std=c++17", "-I" + dir, "-O2", file, "-o", exe]);
+  execFileSync(cxx, [
+    "-std=c++" + standard,
+    "-I" + dir,
+    "-O2",
+    file,
+    "-o",
+    exe,
+  ]);
   return execFileSync(exe, { input, encoding: "utf8" }).trim();
 };
 try {
   for (const [key, r] of Object.entries(recipes)) {
     const file = path.join(dir, key + ".cpp");
     fs.writeFileSync(file, pack("--recipe", key));
-    assert.equal(run(file, r.input), r.out);
+    const standard = r.names.some((n) => cpp20.has(n)) ? 20 : 17;
+    assert.equal(run(file, r.input, standard), r.out);
     if (key === "abc032d") {
       const check = (item, cap, expected) => {
         const input = "31 " + cap + "\n" + (item + "\n").repeat(31);
@@ -50,6 +58,9 @@ try {
   assert(!trees.includes("#define CPG_TREE_RANGES"));
   fs.writeFileSync(path.join(dir, "trees.hpp"), trees);
   console.log(run(path.join(__dirname, "trees.cpp")));
+  const dynamic = pack(...recipes.cf1609e.names, ...recipes.cf1252k.names);
+  fs.writeFileSync(path.join(dir, "dynamic.hpp"), dynamic);
+  console.log(run(path.join(__dirname, "dynamic.cpp"), "", 20));
   for (const standard of [17, 20]) {
     const deps = sharedNames.filter((n) => standard === 20 || !cpp20.has(n));
     const merged = pack(

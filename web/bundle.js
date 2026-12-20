@@ -45,6 +45,15 @@ function combineHeaders(sources, compact = true) {
   };
 }
 const api = {
+  linear2: [
+    "Linear2<T> / LinearSum2<T> / FlipProduct2<T>",
+    "列向量，f*g 表示先 g 后 f。两个配套接口可传给 cp_ds 的 LazySegTree，分别维护区间向量和与可翻转的复合变换。",
+  ],
+  deletion_step: [
+    "deletion_step<N,T=int>(next, price=1)",
+    "构造单个字符的最小费用矩阵。next(i) 返回保留后状态，−1 表示禁止。删除费用非负。与 cp_ds 的 MinPlus<N,T> 配合使用。",
+  ],
+
   lis_profile: [
     "lis_profile(a, queries={}, strict=true)",
     "left 和 right 含当前位置。kind 的 0、1、2 表示从不出现、可选、必选。answers 按独立询问 (下标, 新值) 的输入顺序给出答案。",
@@ -324,7 +333,13 @@ function mountBuilder(el, entries) {
    recipes,
  )
    .map(
-     ([id, r]) => '<button data-recipe="' + id + '">' + r.title + "</button>",
+     ([id, r]) =>
+       '<button data-recipe="' +
+       id +
+       '">' +
+       r.title +
+       (r.names.some((n) => cpp20.has(n)) ? " <small>C++20</small>" : "") +
+       "</button>",
    )
    .join("")}</div>
 

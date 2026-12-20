@@ -44,6 +44,10 @@ const ratings = {
     "score": 2200,
     "title": "Keyboard Purchase"
   },
+  "CF:1252K": {
+    "score": 2100,
+    "title": "Addition Robot"
+  },
   "CF:1279F": {
     "score": 2800,
     "title": "New Year and Handle Change"
@@ -87,6 +91,10 @@ const ratings = {
   "CF:1542D": {
     "score": 2200,
     "title": "Priority Queue"
+  },
+  "CF:1609E": {
+    "score": 2400,
+    "title": "William The Oblivious "
   },
   "CF:165E": {
     "score": 2200,
@@ -176,9 +184,17 @@ const ratings = {
     "score": 2300,
     "title": "Sonya and Problem Wihtout a Legend"
   },
+  "CF:718C": {
+    "score": 2300,
+    "title": "Sasha and Array"
+  },
   "CF:739E": {
     "score": 3000,
     "title": "Gosha is hunting"
+  },
+  "CF:750E": {
+    "score": 2600,
+    "title": "New Year and Old Subsequence"
   },
   "CF:815C": {
     "score": 2400,
