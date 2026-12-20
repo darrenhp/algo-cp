@@ -223,5 +223,9 @@ const ratings = {
   "CF:932F": {
     "score": 2700,
     "title": "Escape Through Leaf"
+  },
+  "CF:960F": {
+    "score": 2100,
+    "title": "Pathwalks"
   }
 };

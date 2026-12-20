@@ -63,9 +63,12 @@ const shared = (() => {
     "ds/segtree",
     "graph/tree/long_chain",
   ]);
-  function standardFor(names) {
+  function standardFor(names, example) {
     if (names.includes("strict_chain_2d")) return 23;
-    return names.some((n) => cpp20.has(n)) ? 20 : 17;
+    return Math.max(
+      example?.standard ?? 17,
+      names.some((n) => cpp20.has(n)) ? 20 : 17,
+    );
   }
   const license = `/*
 MIT License
@@ -184,7 +187,7 @@ SOFTWARE.
     }
     return cache.get(name);
   }
-  async function build(names, compact, readLocal, readOther, combine) {
+  async function build(names, compact, readLocal, readOther, combine, example) {
     const chosen = [...new Set(names)];
     const local = chosen.filter((n) => !n.includes("/")),
       external = chosen.filter((n) => n.includes("/"));
@@ -205,7 +208,7 @@ SOFTWARE.
       result.code += render(external, sources);
       result.names.push(...external);
     }
-    result.standard = standardFor(result.names);
+    result.standard = standardFor(result.names, example);
     return result;
   }
   function partitionExample(task, title, metric, out) {
@@ -238,6 +241,87 @@ int main() {
     };
   }
   const recipes = {
+    dpq: {
+      task: "Q",
+      title: "AtCoder DP Q · Flowers",
+      names: ["ds/fenwick_monoid"],
+      standard: 23,
+      note: "高度在 1 到 n 之间，直接作为秩。zip 将高度和美丽度按位置成对遍历，不分配中间数组。",
+      input: "5\n3 1 4 2 5\n9 4 3 6 1",
+      out: "13",
+      main: `#include <algorithm>
+#include <iostream>
+#include <ranges>
+
+long long flowers(const std::vector<int> &h, const std::vector<int> &a) {
+    constexpr auto best = [](long long x, long long y) { return std::max(x,y); };
+    cp::FenwickMonoid<long long, best, [] { return 0LL; }> bit(h.size());
+    for (auto [height, value] : std::views::zip(h,a)) {
+        int i = height - 1;
+        bit.apply(i, bit.prefix(i) + value);
+    }
+    return bit.prefix(h.size());
+}
+
+int main() {
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+    int n;
+    std::cin >> n;
+    std::vector<int> h(n), a(n);
+    for (int &x : h) std::cin >> x;
+    for (int &x : a) std::cin >> x;
+    std::cout << flowers(h,a) << '\\n';
+}`,
+    },
+    cf960f: {
+      task: "CF:960F",
+      title: "CF 960F · 按输入顺序的递增路径",
+      names: ["ds/fenwick_monoid"],
+      note: "每个顶点只维护所有入边的权值。先读入建坐标表，再按原顺序逐条松弛。自环也必须先查询再写入。",
+      input: "3 5\n1 2 1\n2 2 1\n2 2 2\n2 3 3\n3 1 0",
+      out: "3",
+      main: `#include <algorithm>
+#include <iostream>
+
+struct Edge { int u, v, w; };
+
+int pathwalks(int n, const std::vector<Edge> &edges) {
+    std::vector<std::vector<int>> keys(n);
+    for (auto [u,v,w] : edges) keys[v].push_back(w);
+    constexpr auto best = [](int x, int y) { return std::max(x,y); };
+    using PrefixMax = cp::FenwickMonoid<int, best, [] { return 0; }>;
+    std::vector<PrefixMax> dp;
+    dp.reserve(n);
+    for (auto &xs : keys) {
+        std::ranges::sort(xs);
+        dp.emplace_back(xs.size());
+    }
+    auto rank = [&](int v, int w) {
+        return int(std::ranges::lower_bound(keys[v],w) - keys[v].begin());
+    };
+    int ans = 0;
+    for (auto [u,v,w] : edges) {
+        int len = dp[u].prefix(rank(u,w)) + 1;
+        dp[v].apply(rank(v,w),len);
+        ans = std::max(ans,len);
+    }
+    return ans;
+}
+
+int main() {
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+    int n, m;
+    std::cin >> n >> m;
+    std::vector<Edge> edges(m);
+    for (auto &[u,v,w] : edges) {
+        std::cin >> u >> v >> w;
+        --u; --v;
+    }
+    std::cout << pathwalks(n,edges) << '\\n';
+}`,
+    },
     cf1661f: {
       task: "CF:1661F",
       title: "CF 1661F · 最少增设传送点",

@@ -30,7 +30,8 @@ try {
   for (const [key, r] of Object.entries(recipes)) {
     const file = path.join(dir, key + ".cpp");
     fs.writeFileSync(file, pack("--recipe", key));
-    const standard = standardFor(r.names);
+    const standard = standardFor(r.names, r);
+    assert(fs.readFileSync(file, "utf8").startsWith("// C++" + standard));
     assert.equal(run(file, r.input, standard), r.out);
     if (key === "abc032d") {
       const check = (item, cap, expected) => {
@@ -53,17 +54,25 @@ try {
     pack(...recipes.offline.names),
   );
   console.log(run(path.join(__dirname, "offline.cpp")));
-  const models = [recipes.cf311b, recipes.cf660f, recipes.cf1279f];
-  const solvers = models.map(({ main }) => {
-    const i = main.indexOf("int main()");
-    assert(i > 0);
-    return main.slice(0, i);
-  });
-  fs.writeFileSync(
-    path.join(dir, "envelopes.hpp"),
-    [pack(...models.flatMap((r) => r.names)), ...solvers].join("\n"),
-  );
+  function modelsHeader(name, models) {
+    const solvers = models.map(({ main }) => {
+      const i = main.indexOf("int main()");
+      assert(i > 0);
+      return main.slice(0, i);
+    });
+    fs.writeFileSync(
+      path.join(dir, name),
+      [pack(...models.flatMap((r) => r.names)), ...solvers].join("\n"),
+    );
+  }
+  modelsHeader("envelopes.hpp", [
+    recipes.cf311b,
+    recipes.cf660f,
+    recipes.cf1279f,
+  ]);
   console.log(run(path.join(__dirname, "envelopes.cpp")));
+  modelsHeader("prefix.hpp", [recipes.dpq, recipes.cf960f]);
+  console.log(run(path.join(__dirname, "prefix.cpp"), "", 23));
   const trees = pack(...recipes.cf932f.names, ...recipes.cf613d.names);
   assert(trees.includes("#define CPG_HLD"));
   assert(!trees.includes("#define CPG_TREE_RANGES"));

@@ -65,6 +65,7 @@ async function main(args) {
       readFileSync(join(__dirname, "..", "snippets", name + ".hpp"), "utf8"),
     readOther,
     combineHeaders,
+    example,
   );
   process.stdout.write(
     (example ? "" : "#pragma once\n") +

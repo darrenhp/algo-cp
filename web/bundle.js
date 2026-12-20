@@ -322,8 +322,8 @@ const presets = [
 ];
 function mountBuilder(el, entries) {
   const { recipes, sharedNames, standardFor } = shared;
-  function standardBadge(names) {
-    const version = standardFor(names);
+  function standardBadge(names, example) {
+    const version = standardFor(names, example);
     return version === 17 ? "" : ` <small>C++${version}</small>`;
   }
   const title = (name) => name.split("/").pop();
@@ -349,7 +349,7 @@ function mountBuilder(el, entries) {
        id +
        '">' +
        r.title +
-       standardBadge(r.names) +
+       standardBadge(r.names, r) +
        "</button>",
    )
    .join("")}</div>
@@ -475,6 +475,7 @@ function mountBuilder(el, entries) {
         },
         shared.online,
         combineHeaders,
+        example,
       );
       if (id !== version) return;
       const extra = result.names.filter((n) => !picked.includes(n));
