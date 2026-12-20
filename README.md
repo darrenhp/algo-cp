@@ -104,10 +104,13 @@ int main() {
 
 [模板组合器](https://darrenhp.github.io/cp_dp/#code)支持 64 份本地头文件和 47 份外部组件。外部模块按需从 GitHub Raw 读取，版本固定在 [web/shared.js](web/shared.js) 列出的 Git 提交。本地 ZIP 只含 cp_dp 的独立实现。外部代码保留原命名空间和许可说明，其中 cp_game 的取分游戏接口使用 `cpgame`。组合文件与同一批独立片段不要重复引入同一翻译单元。
 
-下面二十三道 CF、CSES 和 AtCoder 题的完整程序由模板和主函数组合生成，按题面格式从标准输入读入。网页选择题号即可查看样例并下载单文件。命令行也可以用 `node tools/combine.js --recipe cf1175g > main.cpp`。
+下面二十六道 CF、CSES 和 AtCoder 题的完整程序由模板和主函数组合生成，按题面格式从标准输入读入。网页选择题号即可查看样例并下载单文件。命令行也可以用 `node tools/combine.js --recipe cf1175g > main.cpp`。
 
 | 可运行示例 | 命令行键 | 组合内容 |
 |---|---|---|
+| [CF 311B](https://darrenhp.github.io/cp_dp/#code?recipe=cf311b) | `cf311b` | 等待时间与分层凸包 |
+| [CF 660F](https://darrenhp.github.io/cp_dp/#code?recipe=cf660f) | `cf660f` | 加权子段与动态下包络 |
+| [CF 1279F](https://darrenhp.github.io/cp_dp/#code?recipe=cf1279f) | `cf1279f` | 等长窗口与 WQS |
 | [CF 750E](https://darrenhp.github.io/cp_dp/#code?recipe=cf750e) | `cf750e` | 进度自动机与区间删除（C++20） |
 | [CF 1609E](https://darrenhp.github.io/cp_dp/#code?recipe=cf1609e) | `cf1609e` | 禁用子序列与单点修改（C++20） |
 | [CF 1252K](https://darrenhp.github.io/cp_dp/#code?recipe=cf1252k) | `cf1252k` | 双变量线性操作与区间翻转（C++20） |
@@ -149,12 +152,12 @@ c++ -std=c++17 -O2 offline.cpp -o offline && ./offline
 
 命令行优先通过 `git show` 读取同级仓库的指定提交，不读取未提交修改。可用 `CP_REPOS` 指定存放各仓库的父目录。本地缺少提交时自动请求 GitHub Raw，设置 `CP_OFFLINE=1` 可关闭网络回退。使用 Node.js 18+。
 
-本地模板使用 C++17。32 个组合示例中，CF 750E、1609E、1252K、718C 使用 C++20，其余使用 C++17。以下六个外部模块使用 C++20 位运算接口，选择后组合器会自动提示编译标准。
+本地模板使用 C++17。35 个组合示例中，CF 750E、1609E、1252K、718C 使用 C++20，其余使用 C++17。以下六个外部模块使用 C++20 位运算接口，选择后组合器会自动提示编译标准。
 
 - `ds/doubling`、`ds/dynamic_bitset`、`ds/fenwick_monoid`、`ds/lazy_segtree`、`ds/segtree`
 - `graph/tree/long_chain`
 
-`tests/run.sh` 只运行本库测试。另运行 `node tests/integration/check.js` 可以编译并执行 32 套组合示例，核对随机离线背包、虚树分离与子树凸包结果，并用 C++17 和 C++20 分别编译对应的组合。
+`tests/run.sh` 只运行本库测试。另运行 `node tests/integration/check.js` 可以编译并执行 35 套组合示例，穷举等长窗口覆盖，核对随机分批运输、加权子段、离线背包、虚树分离与子树凸包结果，并用 C++17 和 C++20 分别编译对应的组合。
 
 ## 学习入口
 

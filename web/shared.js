@@ -234,6 +234,127 @@ int main() {
     };
   }
   const recipes = {
+    cf311b: {
+      title: "CF 311B · 分批运输",
+      task: "CF:311B",
+      names: ["ds/monotone_cht"],
+      note: "允许空批。每轮先插入空前缀，随后每次查询完才插入对应的上一层状态。",
+      input: "3 4 2\n3 2\n3 3\n1 0\n2 10\n3 14",
+      out: "4",
+      main: `#include <algorithm>
+#include <iostream>
+#include <vector>
+
+using ll = long long;
+
+ll transport(std::vector<ll> t, int p) {
+    int m = t.size();
+    std::sort(t.begin(), t.end());
+    std::vector<ll> dp(m+1, 1LL<<60);
+    dp[0] = 0;
+    while (p--) {
+        cp::MonotoneCHT h;
+        h.add_line(0, 0);
+        ll sum = 0;
+        for (int i = 1; i <= m; ++i) {
+            sum += t[i-1];
+            ll old = dp[i];
+            dp[i] = i*t[i-1] - sum + h.pop_min(t[i-1]);
+            if (old != (1LL<<60)) h.add_line(-i, old + sum);
+        }
+    }
+    return dp[m];
+}
+
+int main() {
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+    int n, m, p;
+    std::cin >> n >> m >> p;
+    std::vector<ll> d(n+1), t(m);
+    for (int i = 2; i <= n; ++i) {
+        std::cin >> d[i];
+        d[i] += d[i-1];
+    }
+    for (ll &v : t) {
+        int h;
+        std::cin >> h >> v;
+        v -= d[h];
+    }
+    std::cout << transport(t, p) << '\\n';
+}`,
+    },
+    cf660f: {
+      title: "CF 660F · 可清空的加权子段",
+      task: "CF:660F",
+      names: ["ds/line_container"],
+      note: "动态凸包求最小值，将候选贡献整体取负。原题允许全部取消，初值为零。",
+      input: "5\n-10 1 -2 4 -10",
+      out: "9",
+      main: `#include <algorithm>
+#include <iostream>
+#include <vector>
+
+long long bowling(const std::vector<int> &a) {
+    cp::LineContainer h;
+    h.add_line(0, 0);
+    long long s = 0, t = 0, ans = 0;
+    for (int i = 1; i <= int(a.size()); ++i) {
+        s += a[i-1];
+        t += 1LL*i*a[i-1];
+        ans = std::max(ans, t - (long long)h.get(s));
+        h.add_line(i, t - i*s);
+    }
+    return ans;
+}
+
+int main() {
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+    int n;
+    std::cin >> n;
+    std::vector<int> a(n);
+    for (int &x : a) std::cin >> x;
+    std::cout << bowling(a) << '\\n';
+}`,
+    },
+    cf1279f: {
+      title: "CF 1279F · 等长窗口与 WQS",
+      task: "CF:1279F",
+      names: ["aliens"],
+      note: "按字典序比较费用和窗口数。同费用优先少选，用非负罚金求至多 k 次的最优值。",
+      input: "8 1 3\naAaAaAaA",
+      out: "2",
+      main: `#include <algorithm>
+#include <iostream>
+#include <string>
+#include <vector>
+
+int change_case(const std::string &s, int k, int len, bool upper) {
+    int n = s.size();
+    std::vector<std::pair<int,int>> dp(n+1);
+    auto solve = [&](int price) {
+        for (int i = 1; i <= n; ++i) {
+            auto keep = dp[i-1], cover = dp[std::max(0,i-len)];
+            keep.first += (s[i-1] <= 'Z') != upper;
+            cover.first += price;
+            ++cover.second;
+            dp[i] = std::min(keep, cover);
+        }
+        return dp[n];
+    };
+    return cp::aliens(k, 0, len, solve);
+}
+
+int main() {
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+    int n, k, len;
+    std::string s;
+    std::cin >> n >> k >> len >> s;
+    std::cout << std::min(change_case(s,k,len,true), change_case(s,k,len,false)) << '\\n';
+}`,
+    },
     cf750e: {
       title: "CF 750E · 子序列与删除代价",
       task: "CF:750E",

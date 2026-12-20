@@ -53,6 +53,17 @@ try {
     pack(...recipes.offline.names),
   );
   console.log(run(path.join(__dirname, "offline.cpp")));
+  const models = [recipes.cf311b, recipes.cf660f, recipes.cf1279f];
+  const solvers = models.map(({ main }) => {
+    const i = main.indexOf("int main()");
+    assert(i > 0);
+    return main.slice(0, i);
+  });
+  fs.writeFileSync(
+    path.join(dir, "envelopes.hpp"),
+    [pack(...models.flatMap((r) => r.names)), ...solvers].join("\n"),
+  );
+  console.log(run(path.join(__dirname, "envelopes.cpp")));
   const trees = pack(...recipes.cf932f.names, ...recipes.cf613d.names);
   assert(trees.includes("#define CPG_HLD"));
   assert(!trees.includes("#define CPG_TREE_RANGES"));
