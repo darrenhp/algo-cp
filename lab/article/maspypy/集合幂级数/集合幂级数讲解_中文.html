@@ -1,7 +1,13 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script>
+        if (window.top === window && !new URLSearchParams(location.search).has('extended')) {
+          const aliases={};
+          const dest=aliases[location.hash] || (!location.hash ? "#/article/%E9%9B%86%E5%90%88%E5%B9%82%E7%BA%A7%E6%95%B0%E8%AE%B2%E8%A7%A3_%E4%B8%AD%E6%96%87.html" : '');
+          if(dest) location.replace('../../../../'+dest);
+        }
+        </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>集合幂级数讲解（maspy 博客中文翻译）</title>
 <style>
@@ -644,12 +650,11 @@ $g(x)$ 的计算即 $f(x+c)$，变成 Polynomial Taylor Shift 的计算；但只
 })();
 
 </script>
-<script src="../../../../site-index.js"></script><script src="../../../../navigation.js"></script><style>
-                @media(max-width:860px){
-                  .layout>.content,.layout>.sidebar{min-width:0;overflow-x:auto}
-                  .layout{grid-template-columns:minmax(0,1fr)}
-                  a,code{overflow-wrap:anywhere}
-                  .header-right{flex-wrap:wrap}
-                }
-                @media(min-width:901px){body:has(#sidebar) algo-navigation{margin-left:300px}}
-                </style></body></html>
+</body>
+</html>
+<style>@media(max-width:860px){.layout>.content,.layout>.sidebar{min-width:0;overflow-x:auto}.layout{grid-template-columns:minmax(0,1fr)}a,code{overflow-wrap:anywhere}.header-right{flex-wrap:wrap}}</style><script>if(window.top===window){
+          const back=document.createElement('a');
+          back.href='../../../../#/article/%E9%9B%86%E5%90%88%E5%B9%82%E7%BA%A7%E6%95%B0%E8%AE%B2%E8%A7%A3_%E4%B8%AD%E6%96%87.html';back.textContent='← Algo CP';
+          back.style.cssText='position:fixed;left:12px;bottom:12px;z-index:1999;color:white;background:#124c40;padding:7px 12px;border-radius:20px;font:14px system-ui';
+          document.body.append(back);
+        }</script>

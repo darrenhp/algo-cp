@@ -1,6 +1,12 @@
 <!doctype html>
 <html lang="zh-CN">
-<meta charset="utf-8">
+<meta charset="utf-8"><script>
+        if (window.top === window && !new URLSearchParams(location.search).has('extended')) {
+          const aliases={"#map/1": "#/graph/hld", "#map/2": "#/graph/maxflow", "#map/3": "#/graph/offline_connectivity", "#map/4": "#/graph/reroot", "#map/5": "#/graph/segment_edge_shortest_path", "#map/6": "#/graph/extended_block_cut_trees", "#map/7": "#/graph/nearest_marked", "#map/8": "#/graph/link_cut", "#map/9": "#/graph/mincostflow_nonegativeloop", "#map/10": "#/graph/blossom", "#map/11": "#/graph/dominator", "#map/12": "#/graph/kruskal_tree", "#map/13": "#/graph/graph", "#map/14": "#/graph/potentialized_unionfind", "#map/15": "#/graph/shortest_path", "#map/16": "#/graph/shortest_cycle", "#map/17": "#/graph/strongly_connected_components", "#map/18": "#/graph/lowlink", "#map/19": "#/graph/eulerian_trail", "#map/20": "#/graph/triangles", "#map/21": "#/graph/cartesian_tree", "#map/22": "#/graph/centroid_decomposition", "#map/23": "#/graph/auxiliary_tree", "#map/24": "#/graph/incremental_bridge_connectivity", "#map/25": "#/graph/incremental_scc", "#map/26": "#/graph/maxflow_lowerbound", "#map/27": "#/graph/maxflow_pushrelabel", "#map/28": "#/graph/global_cut", "#map/29": "#/graph/submodular_optimization_via_graph_cut", "#map/30": "#/graph/b-flow", "#map/31": "#/graph/bipartite_matching", "#map/32": "#/graph/linear_sum_assignment", "#map/33": "#/graph/dulmage_mendelsohn_decomposition", "#map/34": "#/graph/manhattan_mst", "#map/35": "#/graph/directed_mst", "#map/36": "#/graph/matrix_tree", "#map/37": "#/graph/minimum_steiner_tree", "#map/38": "#/graph/maximum_independent_set", "#map/39": "#/graph/enumerate_cliques", "#map/40": "#/graph/matroid_intersection", "#map/41": "#/graph/dynamic_mwis", "#map/42": "#/graph/gomory_hu", "#map/43": "#/graph/k_shortest_walk", "#map/44": "#/graph/functional_graph", "#map/45": "#/graph/difference_constraints", "#map/46": "#/graph/dsu_on_tree", "#map/47": "#/graph/weighted_blossom", "#map/48": "#/graph/edge_coloring", "#map/49": "#/graph/bipartite_cover", "#map/50": "#/graph/three_edge_connected", "#map/51": "#/graph/treewidth_two", "#map/52": "#/graph/static_top_tree", "#map/53": "#/graph/tree_diameter", "#map/54": "#/graph/tree_isomorphism", "#map/55": "#/graph/offline_lca", "#map/56": "#/graph/lca_rmq", "#map/57": "#/graph/k_shortest_path", "#map/58": "#/graph/complement_path", "#map/59": "#/graph/dag_reachability", "#map/60": "#/graph/scaling_dinic", "#map/61": "#/graph/boruvka", "#map/62": "#/graph/chromatic_number", "#map/63": "#/graph/tree_difference", "#map/64": "#/graph/max_closure", "#map/65": "#/graph/dag_path_cover", "#map/66": "#/graph/prufer", "#map/67": "#/graph/connected_knapsack", "#map/68": "#/graph/four_cycles", "#map/69": "#/graph/chordal", "#map/70": "#/graph/second_mst", "#map/71": "#/graph/euler_count", "#map/72": "#/graph/hamilton", "#map/73": "#/graph/lazy_hld", "#map/74": "#/graph/distance_histogram", "#map/75": "#/graph/euler_path", "#map/76": "#/graph/complement_components", "#map/77": "#/graph/subtree_types", "#map/78": "#/graph/persistent_dsu", "#map/79": "#/graph/lgv", "#map/80": "#/graph/shortest_dag", "#map/81": "#/graph/failure_connectivity", "#map/82": "#/graph/mst_classification", "#map/83": "#/graph/mst_sensitivity", "#map/84": "#/graph/mst_count", "#map/85": "#/graph/implicit_graph", "#map/86": "#/graph/johnson", "#map/87": "#/graph/shortest_stats", "#map/88": "#/graph/long_chain", "#map/89": "#/graph/tree_mo", "#map/90": "#/graph/edge_decomposition", "#map/91": "#/graph/incremental_mst", "#map/92": "#/graph/expiry_connectivity", "#map/93": "#/graph/tree_mo_updates", "#map/94": "#/graph/two_sat", "#map/95": "#/graph/vertex_cut", "#map/96": "#/graph/weighted_bipartite_cover", "#map/97": "#/graph/edge_link_cut", "#map/98": "#/graph/quota_matching", "#map/99": "#/graph/cactus", "#map/100": "#/graph/color_forest", "#map/101": "#/graph/replacement_paths", "#map/102": "#/graph/planar_dual", "#map/103": "#/graph/tree_convolution", "#map/104": "#/graph/kuhn_munkres", "#map/105": "#/graph/weighted_bipartite_matching", "#map/106": "#/graph/k_best_assignment"};
+          const dest=aliases[location.hash] || (!location.hash ? "#/graph" : '');
+          if(dest) location.replace('../'+dest);
+        }
+        </script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CP Graph · 图论算法库</title>
 <style>* {
@@ -1595,4 +1601,10 @@ document.onkeydown = (e) => {
 render();
 route();
 </script>
-<script src="../site-index.js"></script><script src="../navigation.js"></script></body></html>
+</html>
+<script>if(window.top===window){
+          const back=document.createElement('a');
+          back.href='../#/graph';back.textContent='← Algo CP';
+          back.style.cssText='position:fixed;left:12px;bottom:12px;z-index:1999;color:white;background:#124c40;padding:7px 12px;border-radius:20px;font:14px system-ui';
+          document.body.append(back);
+        }</script>

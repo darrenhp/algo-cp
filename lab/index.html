@@ -1,7 +1,13 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="UTF-8" /><script>
+        if (window.top === window && !new URLSearchParams(location.search).has('extended')) {
+          const aliases={"#rooted-tree": "#/lab/rooted-tree", "#array": "#/lab/array", "#geometry2d": "#/lab/geometry2d", "#geometry3d": "#/lab/geometry3d", "#number-theory": "#/lab/number-theory", "#string": "#/lab/string", "#calculator": "#/lab/calculator"};
+          const dest=aliases[location.hash] || (!location.hash ? "#/lab" : '');
+          if(dest) location.replace('../'+dest);
+        }
+        </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
@@ -941,4 +947,11 @@
   <script src="js/models/solver-helpers.js?v=44"></script>
   <script src="js/tabs/calculator.js?v=44"></script>
   <script src="js/app.js?v=44"></script>
-<script src="../site-index.js"></script><script src="../navigation.js"></script></body></html>
+</body>
+</html>
+<script>if(window.top===window){
+          const back=document.createElement('a');
+          back.href='../#/lab';back.textContent='← Algo CP';
+          back.style.cssText='position:fixed;left:12px;bottom:12px;z-index:1999;color:white;background:#124c40;padding:7px 12px;border-radius:20px;font:14px system-ui';
+          document.body.append(back);
+        }</script>

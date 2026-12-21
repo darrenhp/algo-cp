@@ -1,7 +1,13 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="UTF-8"><script>
+        if (window.top === window && !new URLSearchParams(location.search).has('extended')) {
+          const aliases={"#surreal-partizan": "#/game/surreal-partizan", "#cat-and-mouse": "#/game/cat-and-mouse", "#zero-sum-lp": "#/game/zero-sum-lp", "#interactive-lab": "#/game/interactive-lab", "#cpp-library": "#/game/cpp-library", "#thermography-canonical": "#/game/thermography-canonical", "#smith-octal-nimstring": "#/game/smith-octal-nimstring", "#ferguson-zero-sum-complete": "#/game/ferguson-zero-sum-complete", "#nash-coalitional-solitaire": "#/game/nash-coalitional-solitaire", "#cp-contest-advanced": "#/game/cp-contest-advanced", "#onag-ww-ferguson-epilogue": "#/game/onag-ww-ferguson-epilogue", "#moore-welter-misere": "#/game/moore-welter-misere", "#algebraic-counting": "#/game/algebraic-counting", "#stochastic-nonzerosum": "#/game/stochastic-nonzerosum", "#constructive-modeling": "#/game/constructive-modeling", "#overview": "#/game/overview", "#sg-algebra": "#/game/sg-algebra", "#classic-models": "#/game/classic-models", "#bipartite-path": "#/game/bipartite-path", "#nimber-field": "#/game/nimber-field", "#green-hackenbush": "#/game/green-hackenbush", "#du-surreal-trees-cutcake": "#/game/du-surreal-trees-cutcake", "#ferguson-duels-bargaining-penney": "#/game/ferguson-duels-bargaining-penney", "#cp-omnibus-complement-ulam": "#/game/cp-omnibus-complement-ulam", "#sequence-lemke-everett": "#/game/sequence-lemke-everett", "#mixed-hackenbush-tartan-loopy": "#/game/mixed-hackenbush-tartan-loopy", "#cp-ultimate-dp-positional": "#/game/cp-ultimate-dp-positional", "#problem-index": "#/game/problem-index"};
+          const dest=aliases[location.hash] || (!location.hash ? "#/game" : '');
+          if(dest) location.replace('../'+dest);
+        }
+        </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="面向算法竞赛的中高阶博弈论专题站点：涵盖 Sprague-Grundy 进阶、Nimber 域 F_{2^64}、Green Hackenbush 缩环、超现实数与不平等博弈、二分图路径博弈及猫鼠追逐专题，附 ACL/hitonanode 风格 C++23 模板与交互式模拟器。">
@@ -129,4 +135,11 @@
   <script src="./vendor/katex/katex.min.js"></script>
   <script src="./vendor/katex/auto-render.min.js"></script>
   <script type="module" src="./js/app.js?v=20261220e"></script>
-<script src="../site-index.js"></script><script src="../navigation.js"></script></body></html>
+</body>
+</html>
+<script>if(window.top===window){
+          const back=document.createElement('a');
+          back.href='../#/game';back.textContent='← Algo CP';
+          back.style.cssText='position:fixed;left:12px;bottom:12px;z-index:1999;color:white;background:#124c40;padding:7px 12px;border-radius:20px;font:14px system-ui';
+          document.body.append(back);
+        }</script>

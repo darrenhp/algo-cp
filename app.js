@@ -22,7 +22,7 @@ function drawRoute(index){
     const tag=document.createElement('span');
     tag.textContent=topics[key.split('/')[0]]?.[0]||'专题文章';
     const title=document.createElement('b');
-    title.textContent=item.title.replace('convex_hull.hpp','Andrew 凸包').split('（')[0];
+    title.textContent=item.title.split('（')[0];
     const note=document.createElement('em');note.textContent=labels[i];
     a.append(tag,title,note,'↗');li.append(a);$('.route ol').append(li);
   });
@@ -35,7 +35,7 @@ drawRoute(0);
 const select=$('select'), input=$('input');
 for(const [key,[name]] of Object.entries(topics))select.add(new Option(name,key));
 for(const [key,name] of Object.entries({'rooted-tree':'图与树',array:'一维数组',geometry2d:'二维几何',geometry3d:'三维几何','number-theory':'数论',string:'字符串',calculator:'计算器'})){
-  const a=document.createElement('a');a.href='lab/#'+key;a.textContent=name+' ↗';$('#links .tools').append(a);
+  const a=document.createElement('a');a.href='#/lab/'+key;a.textContent=name+' ↗';$('#links .tools').append(a);
 }
 select.value=new URLSearchParams(location.search).get('topic')||'';
 function normalize(s){return s.toLowerCase().replace(/[\s_-]/g,'')}
@@ -46,7 +46,7 @@ function render(){
   for(const [key,[name,sub,path]] of Object.entries(topics)){
     const count=hits.filter(x=>x[0]===key).length;
     if(!count)continue;
-    const card=document.createElement('a');card.className='card';card.href=key+'/';
+    const card=document.createElement('a');card.className='card';card.href='#/'+key;
     card.innerHTML='<span>'+count+' HPP ↗</span><svg viewBox="0 0 52 36" stroke="#08745b" stroke-width="2.4" stroke-linejoin="round" fill="none"><path d="'+path+'"/></svg><b>'+name+'</b><p>'+sub+'</p>';
     $('#cards').append(card);
   }
@@ -71,12 +71,12 @@ function render(){
   $('#templates h2').textContent='模板索引 · '+hits.length;
   for(const [key,file,desc,,dir] of hits){
     const row=document.createElement('div');row.className='row';
-    const a=document.createElement('a');a.href=key==='geometry'?'geometry/#'+file:key+'/'+dir+'/'+file;a.textContent=file;
+    const a=document.createElement('a');a.href='#/code/'+key+'/'+file.split('/').pop().slice(0,-4);a.textContent=file;
     const span=document.createElement('span');span.textContent=topics[key][0]+'　'+desc.slice(0,72);
     row.append(a,span);$('#list').append(row);
   }
   if(!hits.length)$('#list').textContent='没有匹配项，请清除筛选或换一个关键词。';
 }
 input.oninput=select.onchange=render;
-document.addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement!==input){e.preventDefault();input.focus()}});
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!$('#home').hidden&&document.activeElement!==input){e.preventDefault();input.focus()}});
 render();

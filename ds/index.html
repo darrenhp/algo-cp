@@ -1,6 +1,12 @@
 <!doctype html>
 <html lang="zh-CN">
-<meta charset="utf-8">
+<meta charset="utf-8"><script>
+        if (window.top === window && !new URLSearchParams(location.search).has('extended')) {
+          const aliases={"#fenwick": "#/ds/fenwick", "#range_bit": "#/ds/range_bit", "#sparse_table": "#/ds/sparse_table", "#disjoint_sparse_table": "#/ds/disjoint_sparse_table", "#swag": "#/ds/swag", "#segtree": "#/ds/segtree", "#affine_sum": "#/ds/affine_sum", "#beats": "#/ds/beats", "#merge_sort_tree": "#/ds/merge_sort_tree", "#merge_seg": "#/ds/merge_seg", "#binary_trie": "#/ds/binary_trie", "#fast_set": "#/ds/fast_set", "#wavelet_matrix": "#/ds/wavelet_matrix", "#meldable_heap": "#/ds/meldable_heap", "#treap": "#/ds/treap", "#chairman": "#/ds/chairman", "#persistent_segtree": "#/ds/persistent_segtree", "#persistent_queue": "#/ds/persistent_queue", "#unionfind": "#/ds/unionfind", "#undo_unionfind": "#/ds/undo_unionfind", "#mo": "#/ds/mo", "#mo_updates": "#/ds/mo_updates", "#parallel_bs": "#/ds/parallel_bs", "#inversions": "#/ds/inversions", "#cdq": "#/ds/cdq", "#bit2d": "#/ds/bit2d", "#range_tree": "#/ds/range_tree", "#rectangle_union": "#/ds/rectangle_union", "#kd_tree": "#/ds/kd_tree", "#li_chao": "#/ds/li_chao", "#slope_trick": "#/ds/slope_trick", "#compress": "#/ds/compress", "#window_min": "#/ds/window_min", "#max_subarray": "#/ds/max_subarray", "#history_max": "#/ds/history_max", "#odt": "#/ds/odt", "#blocks": "#/ds/blocks", "#kinetic": "#/ds/kinetic", "#persistent_trie": "#/ds/persistent_trie", "#rollback_mo": "#/ds/rollback_mo", "#top_k": "#/ds/top_k", "#weighted_dsu": "#/ds/weighted_dsu", "#dynamic_kth": "#/ds/dynamic_kth", "#lazy_segtree": "#/ds/lazy_segtree", "#binary_lifting": "#/ds/binary_lifting", "#dual_segtree": "#/ds/dual_segtree", "#dynamic_segtree": "#/ds/dynamic_segtree", "#persistent_lazy_segtree": "#/ds/persistent_lazy_segtree", "#xor_basis": "#/ds/xor_basis", "#range_xor_basis": "#/ds/range_xor_basis", "#rollback_xor_basis": "#/ds/rollback_xor_basis", "#dynamic_bitset": "#/ds/dynamic_bitset", "#ordered_treap": "#/ds/ordered_treap", "#lazy_treap": "#/ds/lazy_treap", "#interval_set": "#/ds/interval_set", "#rollback_array": "#/ds/rollback_array", "#persistent_array": "#/ds/persistent_array", "#monotone_cht": "#/ds/monotone_cht", "#line_container": "#/ds/line_container", "#range_mex": "#/ds/range_mex", "#range_distinct": "#/ds/range_distinct", "#range_mod": "#/ds/range_mod", "#binary_runs": "#/ds/binary_runs", "#range_add_gcd": "#/ds/range_add_gcd", "#persistent_affine": "#/ds/persistent_affine", "#persistent_treap": "#/ds/persistent_treap", "#time_segment_tree": "#/ds/time_segment_tree", "#rollback_parity": "#/ds/rollback_parity", "#persistent_unionfind": "#/ds/persistent_unionfind", "#partial_unionfind": "#/ds/partial_unionfind", "#parallel_first_true": "#/ds/parallel_first_true", "#monoid": "#/ds/monoid", "#actions": "#/ds/actions", "#range_parallel_unionfind": "#/ds/range_parallel_unionfind", "#range_assign_prod": "#/ds/range_assign_prod", "#rollback_lazy_segtree": "#/ds/rollback_lazy_segtree", "#dynamic_lazy_segtree": "#/ds/dynamic_lazy_segtree", "#rollback_weighted_dsu": "#/ds/rollback_weighted_dsu", "#rectangle_add_sum": "#/ds/rectangle_add_sum", "#sortable_segtree": "#/ds/sortable_segtree", "#tropical_matrix": "#/ds/tropical_matrix", "#sqrt_tree": "#/ds/sqrt_tree", "#dynamic_segtree_2d": "#/ds/dynamic_segtree_2d", "#weight_balanced_tree": "#/ds/weight_balanced_tree", "#dynamic_wavelet_matrix": "#/ds/dynamic_wavelet_matrix", "#range_mode": "#/ds/range_mode", "#rollback_li_chao": "#/ds/rollback_li_chao", "#xor_segtree": "#/ds/xor_segtree", "#history_beats": "#/ds/history_beats", "#fractional_cascading": "#/ds/fractional_cascading", "#rectangle_moment": "#/ds/rectangle_moment"};
+          const dest=aliases[location.hash] || (!location.hash ? "#/ds" : '');
+          if(dest) location.replace('../'+dest);
+        }
+        </script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CP DS · 数据结构算法库</title>
 <style>* {
@@ -3086,4 +3092,10 @@ document.onkeydown = (e) => {
 render();
 route();
 </script>
-<script src="../site-index.js"></script><script src="../navigation.js"></script></body></html>
+</html>
+<script>if(window.top===window){
+          const back=document.createElement('a');
+          back.href='../#/ds';back.textContent='← Algo CP';
+          back.style.cssText='position:fixed;left:12px;bottom:12px;z-index:1999;color:white;background:#124c40;padding:7px 12px;border-radius:20px;font:14px system-ui';
+          document.body.append(back);
+        }</script>

@@ -1,7 +1,13 @@
 <!doctype html>
 <html lang="zh-CN">
   <head>
-    <meta charset="utf-8" />
+    <meta charset="utf-8" /><script>
+        if (window.top === window && !new URLSearchParams(location.search).has('extended')) {
+          const aliases={"#map/0": "#/string/0", "#map/1": "#/string/1", "#map/2": "#/string/2", "#map/3": "#/string/3", "#map/4": "#/string/4", "#map/5": "#/string/5", "#map/6": "#/string/6", "#map/7": "#/string/7", "#map/8": "#/string/8", "#map/9": "#/string/9", "#map/10": "#/string/10", "#map/11": "#/string/11", "#map/12": "#/string/12", "#map/13": "#/string/13", "#map/14": "#/string/14", "#map/15": "#/string/15", "#map/16": "#/string/16", "#map/17": "#/string/17", "#map/18": "#/string/18", "#map/19": "#/string/19", "#map/20": "#/string/20", "#map/21": "#/string/21", "#map/22": "#/string/22", "#map/23": "#/string/23", "#map/24": "#/string/24", "#map/25": "#/string/25", "#map/26": "#/string/26", "#map/27": "#/string/27", "#map/28": "#/string/28", "#map/29": "#/string/29", "#map/30": "#/string/30", "#map/31": "#/string/31", "#map/32": "#/string/32", "#map/33": "#/string/33", "#map/34": "#/string/34", "#map/35": "#/string/35", "#map/36": "#/string/36", "#map/37": "#/string/37", "#map/38": "#/string/38", "#map/39": "#/string/39", "#map/40": "#/string/40", "#map/41": "#/string/41", "#map/42": "#/string/42", "#map/43": "#/string/43", "#map/44": "#/string/44", "#map/45": "#/string/45", "#map/46": "#/string/46", "#map/47": "#/string/47", "#map/48": "#/string/48", "#map/49": "#/string/49", "#map/50": "#/string/50", "#map/51": "#/string/51", "#map/52": "#/string/52", "#map/53": "#/string/53", "#map/54": "#/string/54", "#map/55": "#/string/55", "#map/56": "#/string/56", "#map/57": "#/string/57", "#map/58": "#/string/58", "#map/59": "#/string/59", "#map/60": "#/string/60", "#map/61": "#/string/61", "#map/62": "#/string/62", "#map/63": "#/string/63", "#map/64": "#/string/64", "#map/65": "#/string/65", "#map/66": "#/string/66", "#map/67": "#/string/67", "#map/68": "#/string/68", "#map/69": "#/string/69", "#map/70": "#/string/70", "#map/71": "#/string/71", "#map/72": "#/string/72", "#map/73": "#/string/73", "#map/74": "#/string/74", "#map/75": "#/string/75", "#map/76": "#/string/76", "#map/77": "#/string/77", "#map/78": "#/string/78", "#map/79": "#/string/79", "#map/80": "#/string/80", "#map/81": "#/string/81", "#map/82": "#/string/82", "#map/83": "#/string/83", "#map/84": "#/string/84", "#map/85": "#/string/85", "#map/86": "#/string/86", "#map/87": "#/string/87", "#map/88": "#/string/88", "#map/89": "#/string/89", "#map/90": "#/string/90", "#map/91": "#/string/91", "#map/92": "#/string/92", "#map/93": "#/string/93"};
+          const dest=aliases[location.hash] || (!location.hash ? "#/string" : '');
+          if(dest) location.replace('../'+dest);
+        }
+        </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
@@ -117,4 +123,11 @@
       <article></article>
     </dialog>
     <div id="notice" role="status"></div>
-  <script src="../site-index.js"></script><script src="../navigation.js"></script></body></html>
+  </body>
+</html>
+<script>if(window.top===window){
+          const back=document.createElement('a');
+          back.href='../#/string';back.textContent='← Algo CP';
+          back.style.cssText='position:fixed;left:12px;bottom:12px;z-index:1999;color:white;background:#124c40;padding:7px 12px;border-radius:20px;font:14px system-ui';
+          document.body.append(back);
+        }</script>

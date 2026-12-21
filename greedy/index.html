@@ -1,7 +1,13 @@
 <!doctype html>
 <html lang="zh-CN">
   <head>
-    <meta charset="utf-8" />
+    <meta charset="utf-8" /><script>
+        if (window.top === window && !new URLSearchParams(location.search).has('extended')) {
+          const aliases={"#read/boats": "#/greedy/boats", "#read/coins": "#/greedy/coins", "#read/fractional": "#/greedy/fractional", "#read/missingSum": "#/greedy/missingSum", "#read/smallest": "#/greedy/smallest", "#read/consecutive": "#/greedy/consecutive", "#read/stab": "#/greedy/stab", "#read/cover": "#/greedy/cover", "#read/rooms": "#/greedy/rooms", "#read/allocate": "#/greedy/allocate", "#read/smith": "#/greedy/smith", "#read/johnson": "#/greedy/johnson", "#read/capital": "#/greedy/capital", "#read/invest": "#/greedy/invest", "#read/splitLoad": "#/greedy/splitLoad", "#read/maxAnd": "#/greedy/maxAnd", "#read/huffman": "#/greedy/huffman", "#read/repair": "#/greedy/repair", "#read/unitProfit": "#/greedy/unitProfit", "#read/potions": "#/greedy/potions", "#read/refuel": "#/greedy/refuel", "#read/fuelCostLookahead": "#/greedy/fuelCostLookahead", "#read/trading": "#/greedy/trading", "#read/team": "#/greedy/team", "#read/marginal": "#/greedy/marginal", "#read/belady": "#/greedy/belady", "#read/groups": "#/greedy/groups", "#read/coupons": "#/greedy/coupons", "#read/minMNonAdjacentSum": "#/greedy/minMNonAdjacentSum", "#read/plantLine": "#/greedy/plantLine", "#read/plantCycle": "#/greedy/plantCycle", "#read/garsiaWachs": "#/greedy/garsiaWachs", "#read/chains": "#/greedy/chains", "#read/overlap": "#/greedy/overlap", "#read/snowLine": "#/greedy/snowLine", "#read/snowRing": "#/greedy/snowRing", "#read/snowLimited": "#/greedy/snowLimited", "#read/snowJump": "#/greedy/snowJump", "#read/horseRace": "#/greedy/horseRace", "#read/kingOrder": "#/greedy/kingOrder", "#read/balancedHeaps": "#/greedy/balancedHeaps", "#read/Duel": "#/greedy/Duel", "#read/fuelCost": "#/greedy/fuelCost", "#read/roadFuel": "#/greedy/roadFuel", "#read/fuelStops": "#/greedy/fuelStops", "#read/inventoryCost": "#/greedy/inventoryCost", "#read/trimOverlap": "#/greedy/trimOverlap", "#read/voting": "#/greedy/voting", "#read/maxLateness": "#/greedy/maxLateness", "#read/destroyPairs": "#/greedy/destroyPairs", "#read/closestXor": "#/greedy/closestXor", "#read/andByFlips": "#/greedy/andByFlips", "#read/andByIncrements": "#/greedy/andByIncrements", "#read/xorDistance": "#/greedy/xorDistance", "#read/xorMex": "#/greedy/xorMex", "#read/concentrateBits": "#/greedy/concentrateBits", "#read/pairedAnd": "#/greedy/pairedAnd", "#read/xorSegments": "#/greedy/xorSegments", "#read/checkMatroid": "#/greedy/checkMatroid", "#read/matroidBasis": "#/greedy/matroidBasis", "#read/matroidGreedy": "#/greedy/matroidGreedy", "#read/PartitionMatroid": "#/greedy/PartitionMatroid", "#read/LaminarMatroid": "#/greedy/LaminarMatroid", "#read/BinaryMatroid": "#/greedy/BinaryMatroid", "#read/fundamentalCircuit": "#/greedy/fundamentalCircuit", "#read/dualMatroid": "#/greedy/dualMatroid", "#read/polymatroidGreedy": "#/greedy/polymatroidGreedy", "#read/CoverageRank": "#/greedy/CoverageRank", "#read/exchangeGraph": "#/greedy/exchangeGraph", "#read/matroidIntersection": "#/greedy/matroidIntersection", "#read/weightedIntersection": "#/greedy/weightedIntersection", "#read/matroidUnion": "#/greedy/matroidUnion"};
+          const dest=aliases[location.hash] || (!location.hash ? "#/greedy" : '');
+          if(dest) location.replace('../'+dest);
+        }
+        </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>CP Greedy · 贪心算法库</title>
     <link rel="stylesheet" href="web/style.css" />
@@ -40,4 +46,11 @@
     <script src="web/lab.js"></script>
     <script src="web/theory.js"></script>
     <script src="web/app.js"></script>
-  <script src="../site-index.js"></script><script src="../navigation.js"></script></body></html>
+  </body>
+</html>
+<script>if(window.top===window){
+          const back=document.createElement('a');
+          back.href='../#/greedy';back.textContent='← Algo CP';
+          back.style.cssText='position:fixed;left:12px;bottom:12px;z-index:1999;color:white;background:#124c40;padding:7px 12px;border-radius:20px;font:14px system-ui';
+          document.body.append(back);
+        }</script>

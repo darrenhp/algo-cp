@@ -1,4 +1,10 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><script>
+        if (window.top === window && !new URLSearchParams(location.search).has('extended')) {
+          const aliases={"#arrangement.hpp": "#/geometry/arrangement", "#calipers.hpp": "#/geometry/calipers", "#circle.hpp": "#/geometry/circle", "#circle_geometry.hpp": "#/geometry/circle_geometry", "#circle_union.hpp": "#/geometry/circle_union", "#closest_pair.hpp": "#/geometry/closest_pair", "#convex_hull.hpp": "#/geometry/convex_hull", "#convex_polygon.hpp": "#/geometry/convex_polygon", "#delaunay.hpp": "#/geometry/delaunay", "#dynamic_hull.hpp": "#/geometry/dynamic_hull", "#exact.hpp": "#/geometry/exact", "#geometry.hpp": "#/geometry/geometry", "#halfplane.hpp": "#/geometry/halfplane", "#inscribed_polygon.hpp": "#/geometry/inscribed_polygon", "#kd_tree.hpp": "#/geometry/kd_tree", "#line.hpp": "#/geometry/line", "#line_section.hpp": "#/geometry/line_section", "#linear.hpp": "#/geometry/linear", "#manhattan.hpp": "#/geometry/manhattan", "#minimum_enclosing_circle.hpp": "#/geometry/minimum_enclosing_circle", "#minkowski_sum.hpp": "#/geometry/minkowski_sum", "#optimization.hpp": "#/geometry/optimization", "#point2d.hpp": "#/geometry/point2d", "#point3d.hpp": "#/geometry/point3d", "#polygon.hpp": "#/geometry/polygon", "#polygon_union.hpp": "#/geometry/polygon_union", "#polyhedron.hpp": "#/geometry/polyhedron", "#rectangle_union.hpp": "#/geometry/rectangle_union", "#rotating_calipers.hpp": "#/geometry/rotating_calipers", "#simple_polygon.hpp": "#/geometry/simple_polygon", "#space.hpp": "#/geometry/space", "#support_lines.hpp": "#/geometry/support_lines", "#sweep.hpp": "#/geometry/sweep", "#triangle.hpp": "#/geometry/triangle", "#triangle_centers.hpp": "#/geometry/triangle_centers"};
+          const dest=aliases[location.hash] || (!location.hash ? "#/geometry" : '');
+          if(dest) location.replace('../'+dest);
+        }
+        </script><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>计算几何 · Algo CP</title><link rel="stylesheet" href="../style.css">
 <main><div class="geo-links"><a href="#modules">模块速查</a><a href="#examples">例题</a><a href="../lab/#geometry2d">几何实验室 ↗</a></div>
 <section class="hero"><div><small>GEOMETRY　 /　 C++17</small><h1>计算几何</h1>
@@ -14,4 +20,10 @@
 <label>⌕ <input type="search" placeholder="搜索模块、题型或函数名" aria-label="搜索模块"></label>
 <div id="detail" class="panel"></div><div id="list"></div></section>
 <section id="examples"><h2>组合示例与真题</h2><p>点击标题查看已展开依赖的完整程序。题号链接可打开原题。</p><div class="panel" id="problems"></div></section>
-</main><script src="../catalog.js"></script><script src="notes.js"></script><script src="geo.js"></script><script src="../site-index.js"></script><script src="../navigation.js"></script></body></html>
+</main><script src="../catalog.js"></script><script src="notes.js"></script><script src="../hull.js"></script><script src="geo.js"></script></html>
+<script>if(window.top===window){
+          const back=document.createElement('a');
+          back.href='../#/geometry';back.textContent='← Algo CP';
+          back.style.cssText='position:fixed;left:12px;bottom:12px;z-index:1999;color:white;background:#124c40;padding:7px 12px;border-radius:20px;font:14px system-ui';
+          document.body.append(back);
+        }</script>

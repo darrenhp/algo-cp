@@ -1,7 +1,13 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
+<meta charset="UTF-8"><script>
+        if (window.top === window && !new URLSearchParams(location.search).has('extended')) {
+          const aliases={};
+          const dest=aliases[location.hash] || (!location.hash ? "#/article/%E5%86%B3%E7%AD%96%E5%8D%95%E8%B0%83%E6%80%A7%E7%AE%97%E6%B3%95%E5%AF%BC%E8%A7%88.html" : '');
+          if(dest) location.replace('../../../'+dest);
+        }
+        </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>决策单调性与 DP 优化算法导览</title>
 <meta name="description" content="SMAWK、Monotone Minima、LARSCH、Knuth-Yao、WQS 二分、Slope Trick、Li Chao 等算法竞赛 DP 优化技术的对照表、原理、代码骨架与资料索引。">
@@ -1934,12 +1940,11 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 </script>
-<script src="../../../site-index.js"></script><script src="../../../navigation.js"></script><style>
-                @media(max-width:860px){
-                  .layout>.content,.layout>.sidebar{min-width:0;overflow-x:auto}
-                  .layout{grid-template-columns:minmax(0,1fr)}
-                  a,code{overflow-wrap:anywhere}
-                  .header-right{flex-wrap:wrap}
-                }
-                @media(min-width:901px){body:has(#sidebar) algo-navigation{margin-left:300px}}
-                </style></body></html>
+</body>
+</html>
+<style>@media(max-width:860px){.layout>.content,.layout>.sidebar{min-width:0;overflow-x:auto}.layout{grid-template-columns:minmax(0,1fr)}a,code{overflow-wrap:anywhere}.header-right{flex-wrap:wrap}}</style><script>if(window.top===window){
+          const back=document.createElement('a');
+          back.href='../../../#/article/%E5%86%B3%E7%AD%96%E5%8D%95%E8%B0%83%E6%80%A7%E7%AE%97%E6%B3%95%E5%AF%BC%E8%A7%88.html';back.textContent='← Algo CP';
+          back.style.cssText='position:fixed;left:12px;bottom:12px;z-index:1999;color:white;background:#124c40;padding:7px 12px;border-radius:20px;font:14px system-ui';
+          document.body.append(back);
+        }</script>
