@@ -106,9 +106,7 @@ SOFTWARE.
       path,
       ref,
       url:
-        "https://raw.githubusercontent.com/darrenhp/cp_" +
-        repo +
-        "/" +
+        "https://raw.githubusercontent.com/darrenhp/algo-cp/" +
         ref +
         "/" +
         path,
