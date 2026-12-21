@@ -1,10 +1,12 @@
 """Generate one searchable lesson index and mount the shared site navigation."""
 import json
 import re
-from urllib.parse import unquote
+from urllib.parse import unquote, quote
 from html import unescape
+from library import build_library
 
-def build_navigation(out, topics, lessons, catalog):
+def build_navigation(out, topics, dp_rows, catalog, notes):
+    lessons = [(row[1],row[6],row[7]) for row in dp_rows]
     items = {}
     def add(key, title, url, keywords=''):
         items[key] = dict(title=title, url=url, keywords=keywords, related=[])
@@ -27,9 +29,10 @@ def build_navigation(out, topics, lessons, catalog):
     for file in sorted((topics/'game/js').glob('chapters-*.js')):
         for key,title in re.findall(r'id:\s*"([^"]+)",\s*num:\s*"[^"]+",\s*title:\s*"([^"]+)"',file.read_text()):
             add('game/'+key,title,'game/#'+key,key)
+    geometry_names=dict(line.split('|') for line in (topics/'geometry/titles.txt').read_text().splitlines())
     for group,file,desc,_,_ in catalog:
         if group=='geometry':
-            add('geometry/'+file[:-4],file,'geometry/#'+file,desc)
+            add('geometry/'+file[:-4],geometry_names[file[:-4]],'geometry/#'+file,desc)
     for i,(title,source,task) in enumerate(lessons):
         add('dp/'+title,title,f'dp/#library/{i}',(source or '')+' '+(task or ''))
     pages = [out/'index.html',out/'lab/index.html',out/'lab/article/index.html']
@@ -80,25 +83,45 @@ def build_navigation(out, topics, lessons, catalog):
             connect(key,'lab/geometry3d' if key.split('/')[1] in ['space','point3d','polyhedron'] else 'lab/geometry2d')
         if key.startswith('string/'):
             connect(key,'lab/string')
+    build_library(out, topics, items, catalog, notes, dp_rows)
+    redirects = {}
+    for key,item in items.items():
+        group,slug = key.split('/',1)
+        item['legacy'] = item['url']
+        item['url'] = '#/'+group+'/'+quote(slug, safe='')
+        redirects[item['legacy']] = item['url']
+    assert len(redirects)==len(items), 'Duplicate legacy route'
+    assert len({item['url'] for item in items.values()})==len(items), 'Duplicate application route'
+    for key,item in items.items():
+        assert all(peer in items for peer in item['related']), key
+        if 'source' in item:
+            assert (out/'library'/(item['source']+'.hpp')).is_file(), key
     bundle=json.dumps(dict(items=items,routes=routes),ensure_ascii=False,separators=(',',':'))
     (out/'site-index.js').write_text('window.algoCP='+bundle+';')
-    for path in pages:
-        prefix='../'*(len(path.relative_to(out).parts)-1)
-        scripts=f'<script src="{prefix}site-index.js"></script><script src="{prefix}navigation.js"></script>'
+    for path in pages[1:]:
+        relative=path.relative_to(out)
+        prefix='../'*(len(relative.parts)-1)
+        route=relative.as_posix().removesuffix('index.html')
+        paths = {k[len(route):]:v for k,v in redirects.items() if k.startswith(route+'#')}
+        default = redirects.get(route,'#/'+('article' if route=='lab/article/' else route.rstrip('/')))
+        # Redirect old bookmarks before loading any original scripts. Special
+        # interactive views can still run independently inside the app.
+        redirect=f"""<script>
+        if (window.top === window && !new URLSearchParams(location.search).has('extended')) {{
+          const aliases={json.dumps(paths)};
+          const dest=aliases[location.hash] || (!location.hash ? {json.dumps(default)} : '');
+          if(dest) location.replace('{prefix}'+dest);
+        }}
+        </script>"""
         html=path.read_text()
-        if path==pages[0]:
-            html=html.replace('<script src="catalog.js">',scripts+'<script src="catalog.js">')
-        else:
-            if 'lab/article/' in path.as_posix():
-                scripts += '''<style>
-                @media(max-width:860px){
-                  .layout>.content,.layout>.sidebar{min-width:0;overflow-x:auto}
-                  .layout{grid-template-columns:minmax(0,1fr)}
-                  a,code{overflow-wrap:anywhere}
-                  .header-right{flex-wrap:wrap}
-                }
-                @media(min-width:901px){body:has(#sidebar) algo-navigation{margin-left:300px}}
-                </style>'''
-            html=re.sub(r'(?:</(?:body|html)>\s*)+$', '',html.strip(),flags=re.I)+scripts+'</body></html>'
+        html=re.sub(r'<meta[^>]*charset[^>]*>',lambda m:m[0]+redirect,html,count=1,flags=re.I)
+        if 'lab/article/' in path.as_posix():
+            html+='<style>@media(max-width:860px){.layout>.content,.layout>.sidebar{min-width:0;overflow-x:auto}.layout{grid-template-columns:minmax(0,1fr)}a,code{overflow-wrap:anywhere}.header-right{flex-wrap:wrap}}</style>'
+        html+=f"""<script>if(window.top===window){{
+          const back=document.createElement('a');
+          back.href='{prefix}{default}';back.textContent='← Algo CP';
+          back.style.cssText='position:fixed;left:12px;bottom:12px;z-index:1999;color:white;background:#124c40;padding:7px 12px;border-radius:20px;font:14px system-ui';
+          document.body.append(back);
+        }}</script>"""
         path.write_text(html)
     print(len(items),'navigation entries,',len(pages),'pages')

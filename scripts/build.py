@@ -102,8 +102,8 @@ dp = out/'dp/web'
 data = '\n'.join((dp/file).read_text() for file in ['data.js','training.js'])
 lessons = subprocess.check_output(['node','-'],input=data+"""
 console.log(JSON.stringify([basic,advanced,training].join('\\n').split('\\n').map(line=>{
-  const [,title,,,,,source,task]=line.split('|');
-  return [title,source,task];
+  const [key,title,cost,lead,idea,note,source='',task='']=line.split('|');
+  return [key,title,cost,lead,idea,note,source,task,usage[source]||''];
 })));
 """,text=True)
 for key, name, _, _, folder in catalog:
@@ -113,4 +113,4 @@ for key, name, _, _, folder in catalog:
 for key in ['dp','string']:
     (out/key/'snippets/index.html').write_text(f'<meta charset="utf-8"><meta http-equiv="refresh" content="0;url=../../?topic={key}#templates">')
 
-build_navigation(out, topics, json.loads(lessons), catalog)
+build_navigation(out, topics, json.loads(lessons), catalog, notes)

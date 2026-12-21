@@ -1,0 +1,35 @@
+arrangement|平面线段排列
+calipers|对踵点与旋转卡壳
+circle|圆与交点
+circle_geometry|圆的切线与面积
+circle_union|圆面积并
+closest_pair|平面最近点对
+convex_hull|Andrew 凸包
+convex_polygon|凸多边形查询
+delaunay|Delaunay 三角剖分与 Voronoi 图
+dynamic_hull|动态凸包
+exact|精确谓词与有理数交点
+geometry|几何库总入口
+halfplane|半平面交
+inscribed_polygon|凸多边形内接问题
+kd_tree|KD 树与最近邻
+line|直线与线段
+line_section|直线与多边形的截长
+linear|射线与线性对象
+manhattan|曼哈顿距离与最小生成树
+minimum_enclosing_circle|最小覆盖圆
+minkowski_sum|闵可夫斯基和
+optimization|几何最优化
+point2d|二维点与向量
+point3d|三维点与向量
+polygon|多边形面积与点定位
+polygon_union|多边形面积并
+polyhedron|三维凸包与多面体
+rectangle_union|矩形面积并
+rotating_calipers|旋转卡壳进阶
+simple_polygon|简单多边形
+space|空间直线、平面与球
+support_lines|支撑线与公切线
+sweep|平面扫描线
+triangle|三角形
+triangle_centers|三角形的心

@@ -1,11 +1,9 @@
 // Isolate the shared controls from each reader's styles and keyboard shortcuts.
 (()=>{
-  const base=new URL('.',document.currentScript.src);
   const {items,routes}=window.algoCP;
   const names={ds:'数据结构',graph:'图论',dp:'动态规划',geometry:'计算几何',string:'字符串',comb:'组合数学',greedy:'贪心',game:'博弈论',article:'专题文章',lab:'实验室'};
-  const page=decodeURI(location.pathname.slice(base.pathname.length)).replace(/index\.html$/,'');
-  const section=page.startsWith('lab/article/')?'article':page.split('/')[0];
-  const url=path=>new URL(path,base).href;
+  const section=()=>location.hash.split('/')[1];
+  const url=path=>path;
   const host=document.createElement('algo-navigation');
   const root=host.attachShadow({mode:'open'});
   const $=s=>root.querySelector(s);
@@ -40,11 +38,12 @@
   @media(max-width:570px){.bar{gap:10px;min-height:50px;font-size:13px}.brand b,.mid{display:none}.cross,.find{padding:5px 7px}.brand{font-size:16px}.topics a{padding:4px 6px}}
   </style>
   <nav aria-label="Algo CP 全站导航"><div class="bar">
-    <a class="brand" href="${base}"><b>⌘</b> Algo CP</a>
-    <button class="topic">${names[section]||'全部专题'} ▾</button>
+    <a class="brand" href="#/"><b>⌘</b> Algo CP</a>
+    <button class="topic">${names[section()]||'全部专题'} ▾</button>
     <a class="wide" href="${url('#templates')}">模板库</a>
-    <a class="mid" href="${url('lab/article/')}">专题文章</a>
-    <a class="mid" href="${url('lab/')}">实验室</a>
+    <a class="mid" href="${url('#/article')}">专题文章</a>
+    <a class="mid" href="${url('#/lab')}">实验室</a>
+    <a class="mid" href="#/saved">我的学习</a>
     <button class="find">全站搜索 <kbd>Alt K</kbd></button>
     <button class="cross" hidden></button>
   </div></nav>
@@ -55,16 +54,16 @@
   </dialog>`;
   document.body.prepend(host);
   const dialog=$('dialog'), input=$('input'), results=$('#results');
-  for(const [key,title] of Object.entries({...names,templates:'模板库'})){
+  for(const [key,title] of Object.entries({...names,templates:'模板库',saved:'我的学习'})){
     const a=document.createElement('a');
-    a.href=url(({article:'lab/article/',templates:'#templates'})[key]||key+'/');
+    a.href=key==='templates'?'#templates':'#/'+key;
     a.textContent=title;$('.topics').append(a);
   }
   function current(){
-    const path=page+decodeURI(location.hash);
-    return Object.values(items).find(item=>item.url===path || (section==='article'&&item.url===page));
+    return Object.values(items).find(item=>item.url===location.hash);
   }
   function update(){
+    $('.topic').textContent=(names[section()]||'全部专题')+' ▾';
     const n=current()?.related.length||0;
     $('.cross').hidden=!n;
     $('.cross').textContent='关联 '+n+' ↗';
@@ -112,12 +111,16 @@
   });
   dialog.addEventListener('keydown',e=>{
     e.stopPropagation();
-    if(e.key==='Enter'&&e.target===input&&!e.isComposing)results.querySelector('a')?.click();
+    if(e.key==='Enter'&&e.target===input&&!e.isComposing){
+      e.preventDefault();
+      const first=results.querySelector('a');
+      if(first){dialog.close();location.hash=first.hash}
+    }
   });
   window.addEventListener('keydown',e=>{
     if(e.altKey&&e.code==='KeyK'){e.preventDefault();open()}
   });
-  window.addEventListener('hashchange',update);
+  window.addEventListener('hashchange',()=>{dialog.close();update()});
   new IntersectionObserver(([entry])=>{$('.float').hidden=entry.isIntersecting}).observe($('nav'));
   update();
 })();

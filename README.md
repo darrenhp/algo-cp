@@ -2,7 +2,7 @@
 
 竞赛算法库、中文讲解与交互式调试工具。
 
-[在线首页](https://darrenhp.github.io/algo-cp/) · [计算几何](https://darrenhp.github.io/algo-cp/geometry/) · [模板包](https://darrenhp.github.io/algo-cp/templates.zip)
+[在线首页](https://darrenhp.github.io/algo-cp/) · [计算几何](https://darrenhp.github.io/algo-cp/#/geometry) · [模板包](https://darrenhp.github.io/algo-cp/templates.zip)
 
 `topics/` 下的 ds、graph、dp、geometry、string、comb、greedy、game 保留各自的源码、文档、验证程序和提交历史。`playground/` 包含调试工具和专题文章。旧仓库的工作流随源码保留在各自目录，主仓库不会自动执行它们。
 
@@ -16,6 +16,13 @@ python3 -m http.server 8000 --directory dist
 ```
 
 打开 http://localhost:8000/ 。首次构建会安装组合数学站的锁定依赖。构建脚本重建根目录下的 `dist/`，可将该目录单独发布到任意静态站子路径。部分实验室依赖 CDN。
+
+### 应用架构
+
+- `web/index.html` 是统一入口。首页、专题列表、讲解、模板和「我的学习」共享同一文档。可直接分享 [重链剖分](https://darrenhp.github.io/algo-cp/#/graph/hld) 和 [凸包](https://darrenhp.github.io/algo-cp/#/geometry/convex_hull) 等链接。
+- `scripts/library.py` 将专题源数据转换为按专题加载的 JSON，并按需展开本地 C++ 依赖。`scripts/navigation.py` 生成全站索引、关联关系以及旧版讲解链接的跳转规则。
+- `web/reader.js` 负责路由、目录、阅读器和代码面板。收藏与掌握状态保存在当前浏览器的 `algo-cp.v1.saved` 和 `algo-cp.v1.done`。首次使用时尝试读取能匹配的旧记录，不修改旧字段。旧版练习题状态仍由专用训练界面管理。
+- 实验室、独立长文、博弈工具和各专题的扩展界面在主应用内嵌入，保留原有脚本与样式。它们与统一阅读器分别维护。
 
 ### 维护说明
 

@@ -1,0 +1,115 @@
+"""Convert the eight source formats to a single reader record per lesson."""
+import json
+import re
+import subprocess
+from pathlib import Path
+
+
+def write_json(path, value):
+    path.write_text(json.dumps(value, ensure_ascii=False, separators=(',', ':')))
+
+
+def expand(path, seen):
+    path = path.resolve()
+    if path in seen:
+        return ''
+    seen.add(path)
+    def include(match):
+        return expand(path.parent / match[1], seen)
+    return re.sub(r'^[ \t]*#include\s*"([^"]+)".*$', include, path.read_text(), flags=re.M).replace('#pragma once', '')
+
+
+def build_library(out, topics, items, catalog, notes, dp_rows):
+    data = out/'library'
+    data.mkdir()
+    paths = {}
+    for group, file, _, _, folder in catalog:
+        key = group+'/'+Path(file).stem
+        assert key not in paths, key
+        target = data/(key+'.hpp')
+        target.parent.mkdir(exist_ok=True)
+        target.write_text(expand(out/group/folder/file, set()))
+        assert not re.search(r'^\s*#include\s*"', target.read_text(), re.M)
+        paths[key] = file
+
+    records = {}
+    def put(key, source='', **fields):
+        item = items[key]
+        source = {'ds/fenwick_monoid':'ds/fenwick','ds/doubling':'ds/binary_lifting'}.get(source, source)
+        if source in paths:
+            item['source'] = source
+        elif source and not source.startswith('@'):
+            print('No local template:',key,source)
+        item['keywords'] += ' '+str(fields.get('tasks',''))+' '+source
+        records[key] = {k:v for k,v in fields.items() if v}
+
+    def rows(relative):
+        return [line.split('|') for line in (topics/relative).read_text().splitlines() if line.strip()]
+
+    for row in json.loads((topics/'ds/web/catalog.json').read_text()):
+        key = 'ds/'+row['id']
+        put(key,key,lead=row['desc'],idea=row['idea'],tip=row['tip'],note=row['note'],
+            cost=row['cost'],example=row['example'],tasks=row['problem'])
+
+    ideas = {key:(idea,tip) for key,idea,tip in rows('graph/web/ideas.txt')}
+    for slug,_,_,_,cost,lead,note,example,tasks in rows('graph/web/catalog.txt'):
+        key = 'graph/'+slug
+        idea,tip = ideas[slug]
+        example = re.sub(r'\\([\\np])',lambda m:{'n':'\n','\\':'\\','p':'|'}[m[1]],example)
+        put(key,key,lead=lead,idea=idea,tip=tip,note=note,cost=cost,example=example,tasks=tasks)
+
+    for _,title,cost,lead,idea,note,source,task,sample in dp_rows:
+        if source and not source.startswith('@'):
+            source = (source.split('/')[0] if '/' in source else 'dp')+'/'+source.split('/')[-1]
+        put('dp/'+title,source,cost=cost,lead=lead,idea=idea,note=note,tasks=task,example=sample)
+
+    for slug,_,_,_,file,cost,lead,hint,proof,sample,note,task in rows('greedy/web/lessons.txt'):
+        put('greedy/'+slug,'greedy/'+file,cost=cost,lead=lead,idea=hint,proof=proof,tip=sample,note=note,tasks=task)
+
+    strings = (topics/'string/topics.js').read_text().split('`')[1].strip().splitlines()
+    for i,line in enumerate(strings):
+        _,_,_,cost,file,tasks,lead,idea,note = line.split('|')
+        put('string/'+str(i),'string/'+file if file else '',cost=cost,lead=lead,idea=idea,note=note,tasks=tasks)
+
+    comb = json.loads((out/'comb/data.js').read_text().removeprefix('const data='))
+    modules = {}
+    for row in comb['topics']:
+        file,slug = row['file'],row['id']
+        if file not in modules:
+            modules[file] = json.loads((out/'comb/modules'/(file+'.json')).read_text())['articles']
+        article = modules[file][slug]
+        put('comb/'+slug,'comb/'+file,lead=row['problem'],idea=article['idea'],formula=article['formula'],
+            proof=article['proof'],note=article['limit'],example=row['example'],tip=article.get('result'),
+            mathCost=comb['times'][row['time']])
+        for other in row.get('next',[])[:3]:
+            if 'comb/'+other in items:
+                items['comb/'+slug]['related'].append('comb/'+other)
+
+    for key in paths:
+        if key.startswith('geometry/'):
+            slug = key.split('/')[1]
+            put(key,key,lead=items[key]['keywords'],details=notes.get(slug,[]),
+                note='使用 geo 命名空间，点和下标从 0 开始。二维角度用弧度表示，逆时针为正。')
+    chapters = subprocess.check_output(['node','--input-type=module','-'],cwd=topics/'game/js',text=True,input="""
+import fs from 'node:fs';
+const chapters=[];
+for(const file of fs.readdirSync('.').filter(f=>f.startsWith('chapters-'))){
+  for(const group of Object.values(await import('./'+file))){
+    for(const c of group)chapters.push({id:c.id,summary:c.summary,html:c.html(),num:Number(c.num)});
+  }
+}
+console.log(JSON.stringify(chapters));
+""")
+    for row in json.loads(chapters):
+        key='game/'+row['id']
+        files=re.findall(r'cpp/(\w+)\.hpp',row['html'])
+        source=next(('game/'+s for s in files if 'game/'+s in paths),'')
+        html=re.sub(r'<h1\b.*?</h1>','',row['html'],flags=re.S)
+        put(key,source,lead=row['summary'],html=html if 0<row['num']<25 else '',order=row['num'])
+
+    for group in sorted({k.split('/')[0] for k in paths}):
+        lesson_set = {k:v for k,v in records.items() if k.startswith(group+'/')}
+        expected = {k for k in items if k.startswith(group+'/')}
+        assert set(lesson_set)==expected,expected-set(lesson_set)
+        write_json(data/(group+'.json'),lesson_set)
+    print(len(records),'reader records,',len(paths),'expanded headers')
