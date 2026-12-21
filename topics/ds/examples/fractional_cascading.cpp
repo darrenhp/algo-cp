@@ -1,4 +1,4 @@
-#include "snippets/fractional_cascading.hpp"
+#include "ds/fractional_cascading.hpp"
 #include <iostream>
 int main() {
     std::ios::sync_with_stdio(false);

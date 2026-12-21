@@ -1,6 +1,6 @@
 # CP Comb · 组合数学算法库
 
-[算法库](https://darrenhp.github.io/algo-cp/comb/) · [建模与转换](https://darrenhp.github.io/algo-cp/comb/#model) · [组合数变形](https://darrenhp.github.io/algo-cp/comb/#transforms) · [专题题单](https://darrenhp.github.io/algo-cp/comb/#practice) · [学习路线](https://darrenhp.github.io/algo-cp/comb/#roadmap) · [使用指南](https://darrenhp.github.io/algo-cp/comb/#guide) · [独立模板](snippets/)
+[算法库](https://darrenhp.github.io/algo-cp/comb/) · [建模与转换](https://darrenhp.github.io/algo-cp/comb/#model) · [组合数变形](https://darrenhp.github.io/algo-cp/comb/#transforms) · [专题题单](https://darrenhp.github.io/algo-cp/comb/#practice) · [学习路线](https://darrenhp.github.io/algo-cp/comb/#roadmap) · [使用指南](https://darrenhp.github.io/algo-cp/comb/#guide) · [独立模板](../../include/comb/)
 
 中文竞赛组合数学讲解与 C++23 模板。CF 分段是学习顺序的粗略建议。模板按常用操作组织，同一类的多篇讲解共用一份实现。
 
@@ -34,7 +34,7 @@
 
 ### Compro Snippet from File
 
-[下载独立模板 ZIP](https://darrenhp.github.io/algo-cp/comb/cp-comb-snippets.zip) 并解压，将 [snippets](snippets/) 整个目录复制到现有片段库，或在 VS Code 的 settings.json 中合并以下设置，把路径换成实际绝对路径。
+[下载独立模板 ZIP](https://darrenhp.github.io/algo-cp/comb/cp-comb-snippets.zip) 并解压，将 [snippets](../../include/comb/) 整个目录复制到现有片段库，或在 VS Code 的 settings.json 中合并以下设置，把路径换成实际绝对路径。
 
 ```json
 {
@@ -64,45 +64,45 @@ int main() {
 
 | 头文件 | 入口与用途 |
 | --- | --- |
-| [multivariate](include/multivariate.hpp) | MultiFPS，多维截断乘法、求逆与除法。MultiBostan，稀疏多元有理式取系数 |
-| [holonomic](include/holonomic.hpp) | Holonomic，连续多项式矩阵积、低阶整式递推分块远项 |
-| [twelvefold](include/twelvefold.hpp) | Twelvefold，返回物品与盒子分配的十二种计数 |
-| [subgraphs](include/subgraphs.hpp) | Subgraphs，独立集、匹配、染色多项式、连通生成子图与分量分布 |
-| [automaton](include/automaton.hpp) | AvoidWords，禁串自动机、前缀计数与线性递推 |
-| [gosper](include/gosper.hpp) | Gosper，在指定次数和平移范围搜索超几何求和证书，搜索失败不能证明无解 |
-| [sieve](include/sieve.hpp) | Sieve，线性筛、积性函数表和整除分块 |
-| [modint](include/modint.hpp) | ModInt&lt;P&gt;、mint，四则运算、超长十进制读入、负指数、try_inv、模平方根、原根、阶乘缓存、排列组合、自动选法、多项式系数 Lucas、批量求逆和连续组合数 |
-| [runtime_mod](include/runtime_mod.hpp) | RuntimeMod，按 Id 隔离的运行时模数、批量求逆，换模前清空旧值 |
-| [rook](include/rook.hpp) | RookBoard，禁格车多项式和命中数分布，支持合数模 |
-| [structures](include/structures.hpp) | Structures，车多项式、记录值、相邻捆绑、禁串簇、无标号树、括号与树的双射 |
-| [coefficients](include/coefficients.hpp) | Coefficients，SEQ、SET、CYC、上升段、Riordan 阵、对角线、MacMahon、交叉依赖的二元反演与多维有界分配 |
-| [counting](include/counting.hpp) | Counting，反射法、Narayana、错排、不动点、有界分配自动选法、二项式反演、Raney 数 |
-| [paths](include/paths.hpp) | Paths，障碍格路径、边界走廊与 LGV |
-| [sequences](include/sequences.hpp) | Sequences，两类斯特林数、Bell 数、整数拆分、上下三角二项式变换 |
-| [sets](include/sets.hpp) | Sets、SetFPS，子集与超集反演、位运算卷积、不交子集卷积、集合幂级数求逆、指数、对数、复合与幂投影 |
-| [ntt](include/ntt.hpp) | NTT，原地变换、频谱倍增、固定核复用、卷积、中间积与三模重构 |
-| [fps](include/fps.hpp) | FPS、Poly、ProductTree，原地运算、稀疏乘除、连乘、模多项式幂、单点与多点求值、固定点集插值、微积分、逆、对数、指数、幂、开方、除法、Half-GCD、扩展欧几里得、Padé 逼近、模逆和平移 |
-| [lagrange](include/lagrange.hpp) | Lagrange，隐式树方程系数提取 |
-| [recurrence](include/recurrence.hpp) | Recurrence、LinearRecurrence，BM 推断、Kitamasa、Bostan–Mori 多次查询、区间和与等距采样 |
-| [interpolation](include/interpolation.hpp) | Interpolation，连续整数点插值和幂和 |
-| [trees](include/trees.hpp) | Trees、RootedForests，指定边、一般子式、指定根集与有根森林分布、Prüfer、Cayley、有向与无向加权矩阵树、LGV 用行列式、一次矩阵行列式与度数分布 |
-| [burnside](include/burnside.hpp) | Burnside，项链、手链与多色库存 |
-| [prime_power](include/prime_power.hpp) | PrimePower&lt;P,Q&gt;，模小素数幂 Q 的组合数，BinomialMod 支持运行时合数模、素数幂表与短乘积混用 |
-| [mobius](include/mobius.hpp) | Mobius，线性筛、矩形 gcd 计数 |
-| [arithmetic](include/arithmetic.hpp) | Arithmetic，Dirichlet 卷积、杜教筛、素数计数。DivisorTransform，约数和倍数反演、GCD 与 LCM 卷积、子集 GCD 分布 |
-| [min25](include/min25.hpp) | Min25，完全积性权值的素数前缀表、通用积性函数前缀和、欧拉函数与约数计数 |
-| [young](include/young.hpp) | YoungDiagram，RSK 形状、转置、单格钩长、标准杨表与 Schur 特化 |
-| [classic](include/classic.hpp) | Classic，经典数列、q-二项式、杨表和 RSK 形状 |
-| [composition](include/composition.hpp) | Composition，幂投影、快速复合与复合逆 |
-| [convolution](include/convolution.hpp) | Convolution，三模 NTT 重构和二元卷积 |
-| [dp](include/dp.hpp) | DP，背包、区间滑窗、逆序、升降排列、数位、矩阵、树上连通集合 |
-| [evaluation](include/evaluation.hpp) | Evaluation，多点求值、插值、几何点列与下降幂转换 |
-| [fft](include/fft.hpp) | FFT，实系数卷积 |
-| [graph_count](include/graph_count.hpp) | GraphCount，有向矩阵树、BEST、指定起终点的欧拉路径、Tutte、偶度子图 |
-| [online](include/online.hpp) | Online，在线卷积、固定核半在线卷积、CDQ |
-| [order](include/order.hpp) | Order，匹配、偏序、康托展开 |
-| [probability](include/probability.hpp) | Probability，概率分布、收集期望、随机游走、方差与吸收时间高阶矩 |
-| [series](include/series.hpp) | Series，隐函数、微分方程、伯努利数、图类 EGF、点双连通图 |
+| [multivariate](../../include/comb/multivariate.hpp) | MultiFPS，多维截断乘法、求逆与除法。MultiBostan，稀疏多元有理式取系数 |
+| [holonomic](../../include/comb/holonomic.hpp) | Holonomic，连续多项式矩阵积、低阶整式递推分块远项 |
+| [twelvefold](../../include/comb/twelvefold.hpp) | Twelvefold，返回物品与盒子分配的十二种计数 |
+| [subgraphs](../../include/comb/subgraphs.hpp) | Subgraphs，独立集、匹配、染色多项式、连通生成子图与分量分布 |
+| [automaton](../../include/comb/automaton.hpp) | AvoidWords，禁串自动机、前缀计数与线性递推 |
+| [gosper](../../include/comb/gosper.hpp) | Gosper，在指定次数和平移范围搜索超几何求和证书，搜索失败不能证明无解 |
+| [sieve](../../include/comb/sieve.hpp) | Sieve，线性筛、积性函数表和整除分块 |
+| [modint](../../include/comb/modint.hpp) | ModInt&lt;P&gt;、mint，四则运算、超长十进制读入、负指数、try_inv、模平方根、原根、阶乘缓存、排列组合、自动选法、多项式系数 Lucas、批量求逆和连续组合数 |
+| [runtime_mod](../../include/comb/runtime_mod.hpp) | RuntimeMod，按 Id 隔离的运行时模数、批量求逆，换模前清空旧值 |
+| [rook](../../include/comb/rook.hpp) | RookBoard，禁格车多项式和命中数分布，支持合数模 |
+| [structures](../../include/comb/structures.hpp) | Structures，车多项式、记录值、相邻捆绑、禁串簇、无标号树、括号与树的双射 |
+| [coefficients](../../include/comb/coefficients.hpp) | Coefficients，SEQ、SET、CYC、上升段、Riordan 阵、对角线、MacMahon、交叉依赖的二元反演与多维有界分配 |
+| [counting](../../include/comb/counting.hpp) | Counting，反射法、Narayana、错排、不动点、有界分配自动选法、二项式反演、Raney 数 |
+| [paths](../../include/comb/paths.hpp) | Paths，障碍格路径、边界走廊与 LGV |
+| [sequences](../../include/comb/sequences.hpp) | Sequences，两类斯特林数、Bell 数、整数拆分、上下三角二项式变换 |
+| [sets](../../include/comb/sets.hpp) | Sets、SetFPS，子集与超集反演、位运算卷积、不交子集卷积、集合幂级数求逆、指数、对数、复合与幂投影 |
+| [ntt](../../include/comb/ntt.hpp) | NTT，原地变换、频谱倍增、固定核复用、卷积、中间积与三模重构 |
+| [fps](../../include/comb/fps.hpp) | FPS、Poly、ProductTree，原地运算、稀疏乘除、连乘、模多项式幂、单点与多点求值、固定点集插值、微积分、逆、对数、指数、幂、开方、除法、Half-GCD、扩展欧几里得、Padé 逼近、模逆和平移 |
+| [lagrange](../../include/comb/lagrange.hpp) | Lagrange，隐式树方程系数提取 |
+| [recurrence](../../include/comb/recurrence.hpp) | Recurrence、LinearRecurrence，BM 推断、Kitamasa、Bostan–Mori 多次查询、区间和与等距采样 |
+| [interpolation](../../include/comb/interpolation.hpp) | Interpolation，连续整数点插值和幂和 |
+| [trees](../../include/comb/trees.hpp) | Trees、RootedForests，指定边、一般子式、指定根集与有根森林分布、Prüfer、Cayley、有向与无向加权矩阵树、LGV 用行列式、一次矩阵行列式与度数分布 |
+| [burnside](../../include/comb/burnside.hpp) | Burnside，项链、手链与多色库存 |
+| [prime_power](../../include/comb/prime_power.hpp) | PrimePower&lt;P,Q&gt;，模小素数幂 Q 的组合数，BinomialMod 支持运行时合数模、素数幂表与短乘积混用 |
+| [mobius](../../include/comb/mobius.hpp) | Mobius，线性筛、矩形 gcd 计数 |
+| [arithmetic](../../include/comb/arithmetic.hpp) | Arithmetic，Dirichlet 卷积、杜教筛、素数计数。DivisorTransform，约数和倍数反演、GCD 与 LCM 卷积、子集 GCD 分布 |
+| [min25](../../include/comb/min25.hpp) | Min25，完全积性权值的素数前缀表、通用积性函数前缀和、欧拉函数与约数计数 |
+| [young](../../include/comb/young.hpp) | YoungDiagram，RSK 形状、转置、单格钩长、标准杨表与 Schur 特化 |
+| [classic](../../include/comb/classic.hpp) | Classic，经典数列、q-二项式、杨表和 RSK 形状 |
+| [composition](../../include/comb/composition.hpp) | Composition，幂投影、快速复合与复合逆 |
+| [convolution](../../include/comb/convolution.hpp) | Convolution，三模 NTT 重构和二元卷积 |
+| [dp](../../include/comb/dp.hpp) | DP，背包、区间滑窗、逆序、升降排列、数位、矩阵、树上连通集合 |
+| [evaluation](../../include/comb/evaluation.hpp) | Evaluation，多点求值、插值、几何点列与下降幂转换 |
+| [fft](../../include/comb/fft.hpp) | FFT，实系数卷积 |
+| [graph_count](../../include/comb/graph_count.hpp) | GraphCount，有向矩阵树、BEST、指定起终点的欧拉路径、Tutte、偶度子图 |
+| [online](../../include/comb/online.hpp) | Online，在线卷积、固定核半在线卷积、CDQ |
+| [order](../../include/comb/order.hpp) | Order，匹配、偏序、康托展开 |
+| [probability](../../include/comb/probability.hpp) | Probability，概率分布、收集期望、随机游走、方差与吸收时间高阶矩 |
+| [series](../../include/comb/series.hpp) | Series，隐函数、微分方程、伯努利数、图类 EGF、点双连通图 |
 
 默认 mint 为 ModInt&lt;998244353&gt;。阶乘表要求下标小于素数模数，Lucas 适合小素数，超大 n 和小 k 用 C_large。多项式按升幂存储，精度 n 截断到 xⁿ 之前。
 
@@ -212,7 +212,7 @@ python3 -m http.server 8000 --directory dist
 ```
 
 - C++ 模板和案例使用紧凑写法，单个短判断、单层短循环可写在一行。嵌套循环每层独占一行，互斥分支分行写，涉及多步状态更新时展开循环体。vector、map 等容器的声明和简短初始化也放在同一行。循环开头只做筛选时可写成 `for (...) if(条件) { ... }`。若跳过前还有状态更新，保留原有执行顺序。
-- 修改 [include](include/) 和 [基础文章](web/topics.txt)、[扩展文章](web/extended.txt)，运行构建同步 snippets、tests/examples.cpp 和 dist。提交前检查生成文件。
+- 修改 [include](../../include/comb/) 和 [基础文章](web/topics.txt)、[扩展文章](web/extended.txt)，运行构建同步 snippets、tests/examples.cpp 和 dist。提交前检查生成文件。
 - 建模案例、组合数变形和题单分别维护在 web/models.txt、web/identities.txt、web/problems.txt，关联算法时使用文章锚点。变式见 web/thinking.txt，程序与输入输出见 examples/cases.json 和对应 .cpp，使用从零开始的案例编号。构建会校验引用与案例完整性。
 - web/api.txt 记录各模块的核心参数与返回值。web/paths.txt 每行按建议学习顺序列出文章锚点。构建时将正文和源码拆到 dist/modules，需通过 HTTP 预览。
 - web/decisions.txt 每行依次为题面类别、识别信号、朴素方案、选型理由、反例、相关锚点和案例编号。构建检查每篇教程均有可达分支。

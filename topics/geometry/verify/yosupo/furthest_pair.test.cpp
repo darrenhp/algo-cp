@@ -1,6 +1,6 @@
 #define PROBLEM "https://judge.yosupo.jp/problem/furthest_pair"
 // 凸包配合旋转卡壳求最远点对，输出原始点集中的下标。
-#include "../../geometry/calipers.hpp"
+#include "../../../../include/geometry/calipers.hpp"
 int main() {
     int t;
     std::cin >> t;

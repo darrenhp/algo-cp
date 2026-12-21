@@ -1,7 +1,7 @@
 #define PROBLEM "https://onlinejudge.u-aizu.ac.jp/problems/CGL_1_A"
 // 固定一条直线，依次输出查询点在直线上的垂足。
 #define ERROR 1e-8
-#include "../../geometry/line.hpp"
+#include "../../../../include/geometry/line.hpp"
 #include <iomanip>
 int main() {
     geo::Line<geo::Real> l;

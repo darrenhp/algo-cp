@@ -1,4 +1,4 @@
-#include "../modules/sam_core.hpp"
+#include "modules/sam_core.hpp"
 #include <iostream>
 
 int main() {

@@ -1,5 +1,5 @@
 // 三个祭坛的重心为 q 等价于 3q 落在三个城市的闵可夫斯基和内，边界也有效。
-#include "../../geometry/minkowski_sum.hpp"
+#include "../../../../include/geometry/minkowski_sum.hpp"
 int main() {
     std::ios::sync_with_stdio(false);
     std::cin.tie(nullptr);

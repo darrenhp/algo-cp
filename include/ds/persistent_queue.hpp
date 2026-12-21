@@ -1,0 +1,73 @@
+#pragma once
+#include <array>
+#include <cassert>
+#include <utility>
+#include <vector>
+
+namespace cp {
+
+// 可持久化队列 · O(D)
+// 参考并致谢 hitonanode/cplib-cpp/data_structure/persistent_queue.hpp
+// 版本 0 为空。D 是倍增最高位，只限制单个版本长度 ≤ 2^(D+1)。
+// cp::PersistentQueue<int> q;
+// int a = q.push(0, 3);
+// int b = q.push(a, 7);
+// auto [c, x] = q.pop(b);
+// assert(x == 3 && q.front(c) == 7 && q.front(a) == 3);
+template <typename T, int D = 20> struct PersistentQueue {
+    static_assert(0 <= D && D <= 30);
+    int now = 0;
+    std::vector<T> data;
+    std::vector<std::array<int, D + 1>> par;
+    std::vector<int> back_id, size;
+
+    PersistentQueue() : data(1), par(1), back_id(1, 0), size(1, 0) {}
+
+    bool empty(int t) const {
+        assert(0 <= t && t <= now);
+        return size[t] == 0;
+    }
+    T get(int t, int i) const {
+        assert(0 <= t && t <= now && 0 <= i && i < size[t]);
+        int v = back_id[t];
+        int steps = size[t] - 1 - i;
+        for (int d = 0; steps; ++d) {
+            if (steps & 1) v = par[v][d];
+            steps >>= 1;
+        }
+        return data[v];
+    }
+    T front(int t) const { return get(t, 0); }
+    T back(int t) const {
+        assert(!empty(t));
+        return data[back_id[t]];
+    }
+    int fork(int t) {
+        assert(0 <= t && t <= now);
+        return version(back_id[t], size[t]);
+    }
+    std::pair<int, T> pop(int t) {
+        T x = front(t);
+        int id = version(back_id[t], size[t] - 1);
+        return {id, x};
+    }
+    int push(int t, const T &x) {
+        assert(0 <= t && t <= now && size[t] < (1LL << (D + 1)));
+        int v = int(data.size());
+        data.push_back(x);
+        par.push_back({});
+        par[v][0] = back_id[t];
+        for (int d = 1; d <= D; ++d)
+            par[v][d] = par[par[v][d - 1]][d - 1];
+        return version(v, size[t] + 1);
+    }
+
+  private:
+    int version(int tail, int len) {
+        back_id.push_back(len ? tail : 0);
+        size.push_back(len);
+        return ++now;
+    }
+};
+
+}

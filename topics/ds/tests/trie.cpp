@@ -1,6 +1,6 @@
 #include "tests/seed.hpp"
-#include "snippets/binary_trie.hpp"
-#include "snippets/persistent_trie.hpp"
+#include "ds/binary_trie.hpp"
+#include "ds/persistent_trie.hpp"
 #include <algorithm>
 #include <cstdint>
 #include <limits>

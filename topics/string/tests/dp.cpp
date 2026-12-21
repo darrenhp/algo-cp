@@ -62,10 +62,10 @@ int main() {
             x += s[i];
         seq.insert(x);
       }
-      cp::subsequence_automaton<2> a(s);
+      cp::SubsequenceAutomaton<2> a(s);
       assert(a.distinct_count() == (int)seq.size() - 1);
       assert(a.distinct_count(7, true) == int(seq.size() % 7));
-      cp::suffix_automaton<2> sam;
+      cp::SuffixAutomaton<2> sam;
       sam.insert(s);
       vector<long long> ways(sam.size(), 1);
       sam.dag_dp(ways,

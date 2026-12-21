@@ -1,4 +1,4 @@
-#include "snippets/tree/distance_histogram.hpp"
+#include "graph/tree/distance_histogram.hpp"
 using namespace std;
 int main() {
     ios::sync_with_stdio(false);

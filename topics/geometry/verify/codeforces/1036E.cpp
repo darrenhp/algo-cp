@@ -1,7 +1,7 @@
 // 逐条加入线段。题目排除共线，只需扣掉已经出现过的整数交点。
 // 同一个格点可能有多条旧线段经过，在当前线段内只扣一次。
-#include "../../geometry/exact.hpp"
-#include "../../geometry/simple_polygon.hpp"
+#include "../../../../include/geometry/exact.hpp"
+#include "../../../../include/geometry/simple_polygon.hpp"
 #include <set>
 int main() {
     int n;

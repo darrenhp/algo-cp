@@ -66,10 +66,10 @@
     "idea": "预处理每个起点长度为二次幂的块。取不超过区间长度的最大块长，从两端各取一块便能覆盖全部位置。",
     "note": "prod(l,r) 左闭右开。op 需结合且幂等，空区间返回 e()。",
     "tip": "求和会重复计算交叠部分。若运算只有结合律，改看猫树。",
-    "example": "cp::sparse_table<int, +[](int a, int b) { return a < b ? a : b; },\n                 +[]() {\n                     return 100;\n                 }>\n    s({4, 2, 7});\nassert(s.prod(1, 3) == 2);",
+    "example": "cp::SparseTable<int, +[](int a, int b) { return a < b ? a : b; },\n                 +[]() {\n                     return 100;\n                 }>\n    s({4, 2, 7});\nassert(s.prod(1, 3) == 2);",
     "problem": "staticrmq",
     "api": {
-      "entry": "cp::sparse_table",
+      "entry": "cp::SparseTable",
       "calls": [
         "prod"
       ]
@@ -87,10 +87,10 @@
     "idea": "按二次幂分块，在中点左侧预处理后缀，右侧预处理前缀。查询 [l,r) 时，l 与 r−1 的最高不同位 h 决定块长 2^(h+1)。两端恰好分居中点两侧，按原顺序合并两段即可。",
     "note": "只查询非空区间，单点直接返回。预处理时间与空间均为 O(n log n)。cp::DisjointSparseTable<M> 只使用 M::S 与 M::op，无需单位元、逆元或交换律。",
     "tip": "普通 ST 表的两段可能重叠。猫树的两段互不重叠，适合矩阵乘法、函数复合和最大子段和。非交换运算要把左半段的结果放在前面。",
-    "example": "cp::disj_sparse_table<int,\n                      +[](int a, int b) {\n                          return a + b;\n                      }>\n    s({3, 5, 2});\nassert(s.prod(0, 3) == 10);",
+    "example": "cp::DisjointSparseTableBase<int,\n                      +[](int a, int b) {\n                          return a + b;\n                      }>\n    s({3, 5, 2});\nassert(s.prod(0, 3) == 10);",
     "problem": "static_range_sum",
     "api": {
-      "entry": "cp::disj_sparse_table",
+      "entry": "cp::DisjointSparseTableBase",
       "calls": [
         "prod"
       ]
@@ -116,10 +116,10 @@
     "idea": "前栈聚合从栈顶到栈底，后栈反过来。前栈空时把后栈全部倒入，每项最多转移一次，因此总工作量线性。",
     "note": "pop 前队列非空。构造时传单位元，运算须结合。 也可使用 cp::Swag<M>，规则见「幺半群与函数复合」。",
     "tip": "窗口里存仿射函数时，按出队次序复合。用交换律成立的求和测试容易漏掉顺序错误。",
-    "example": "cp::swag_queue<int, int, +[](int x) { return x; },\n               +[](int a, int b) {\n                   return a + b;\n               }>\n    q(0);\nq.push(3);\nq.push(5);\nq.pop();\nassert(q.fold_all() == 5);",
+    "example": "cp::SwagQueue<int, int, +[](int x) { return x; },\n               +[](int a, int b) {\n                   return a + b;\n               }>\n    q(0);\nq.push(3);\nq.push(5);\nq.pop();\nassert(q.fold_all() == 5);",
     "problem": "queue_operate_all_composite",
     "api": {
-      "entry": "cp::swag_queue",
+      "entry": "cp::SwagQueue",
       "calls": [
         "push",
         "pop",
@@ -137,12 +137,12 @@
     "origin": "hitonanode/cplib-cpp/segmenttree/acl_segtree.hpp",
     "desc": "单点赋值，区间聚合与首个失败位置。",
     "idea": "迭代查询维护左右两个累积量，右侧新块总是前插。二分先跳过满足条件的整块，再在第一个失败的块中向下走。",
-    "note": "prod 查 [l,r)。谓词在单位元上为真，扩展区间时只能从真变假。 cp::make_segtree<M>(a) 构造 cp::SegTree<M>，按顺序调用 M::leaf，可传第二个参数指定转换。支持数组、views::filter 和单遍输入流。",
+    "note": "prod 查 [l,r)。谓词在单位元上为真，扩展区间时只能从真变假。 有 vector<M::S> 时直接写 cp::SegTree<M> t(a)。引入 monoid.hpp 后，可用 auto t = cp::make_segtree<cp::MinMaxMonoid<int>>(a) 把整数变成 {x,x}。单参数形式调用 M::leaf，也可以传入第二个参数指定转换。支持数组、views::filter 和单遍输入流。",
     "tip": "寻找首个大于 x 的数时维护最大值，谓词取最大值不超过 x。若返回 n，整个后缀均合法。",
-    "example": "cp::segtree<int, [](int a, int b) { return (a > b ? a : b); },\n            []() {\n                return -1;\n            }>\n    s(std::vector<int>{2, 7, 3});\ns.set(0, 1);\nassert(s.max_right(0, [](int v) { return v <= 3; }) == 1);",
+    "example": "cp::SegTreeBase<int, [](int a, int b) { return (a > b ? a : b); },\n            []() {\n                return -1;\n            }>\n    s(std::vector<int>{2, 7, 3});\ns.set(0, 1);\nassert(s.max_right(0, [](int v) { return v <= 3; }) == 1);",
     "problem": "point_add_range_sum,cses/1143",
     "api": {
-      "entry": "cp::segtree",
+      "entry": "cp::SegTreeBase",
       "calls": [
         "set",
         "max_right",
@@ -185,7 +185,7 @@
     "idea": "设最大值 M 出现 c 次，严格次大值为 S。若 S 小于上限 x 且 x 小于 M，只有最大值组变化，和减少 (M−x)c。信息不足时标记失败并递归下传。",
     "note": "使用 [l,r)，INF 要超过所有实际极值且为偏移预留空间。时间界为均摊。 cp::make_beats<A>(a) 从原值建树。自定义作用要保证叶子永不失败，整段失败时先下传旧标记，再对子段重试。",
     "tip": "在 [9,9,6,1] 上压到 7 可直接减 4。压到 6 时两组会合并，只知道最大值次数无法更新下一层极值。",
-    "example": "using B = cp::RangeChminChmaxAddRangeSum<long long, (1LL << 60)>;\nB::segtree s(std::vector<B::S>{B::Gen(9), B::Gen(6), B::Gen(1)});\ns.apply(0, 3, B::Chmin(6));\ns.apply(0, 2, B::Add(1));\nassert(s.prod(0, 3).sum == 15);",
+    "example": "using B = cp::RangeChminChmaxAddRangeSum<long long, (1LL << 60)>;\nB::SegTreeBase s(std::vector<B::S>{B::Gen(9), B::Gen(6), B::Gen(1)});\ns.apply(0, 3, B::Chmin(6));\ns.apply(0, 2, B::Add(1));\nassert(s.prod(0, 3).sum == 15);",
     "problem": "range_chmin_chmax_add_range_sum,cf/438/D",
     "api": {
       "entry": "cp::RangeChminChmaxAddRangeSum",
@@ -210,10 +210,10 @@
     "idea": "每个节点存区间排序结果，父节点由两个有序表归并得到。查询拆成对数个节点，各自二分阈值。",
     "note": "从 0 开始，区间 [l,r)。cntLess 严格小于，cntLesseq 包含相等项。",
     "tip": "值域 [a,b) 的频次等于两个严格前缀之差，避免计算 a−1 时下溢。",
-    "example": "cp::merge_sort_tree<int> s({3, 1, 3, 2});\nassert(s.cntLess(0, 4, 3) == 2 && s.cntLesseq(0, 3, 3) == 3);",
+    "example": "cp::MergeSortTree<int> s({3, 1, 3, 2});\nassert(s.cntLess(0, 4, 3) == 2 && s.cntLesseq(0, 3, 3) == 3);",
     "problem": "static_range_frequency",
     "api": {
-      "entry": "cp::merge_sort_tree",
+      "entry": "cp::MergeSortTree",
       "calls": [
         "cntLess",
         "cntLesseq"
@@ -288,10 +288,10 @@
     "idea": "底层每个字保存 64 个键。上层每位表示下层对应字是否非空。当前字没有候选就向上跳，找到非空兄弟后沿最低或最高置位下降。",
     "note": "键属于 [0,n)。next 和 prev 均包含自身，默认无解值分别为 n 和 −1。",
     "tip": "重复插入会去重。多重集合另存频数，仅在频数跨过 0 时修改位图。",
-    "example": "cp::fast_set s(130);\ns.insert(65);\ns.insert(129);\nassert(s.next(1) == 65 && s.prev(128) == 65);",
+    "example": "cp::FastSet s(130);\ns.insert(65);\ns.insert(129);\nassert(s.next(1) == 65 && s.prev(128) == 65);",
     "problem": "predecessor_problem",
     "api": {
-      "entry": "cp::fast_set",
+      "entry": "cp::FastSet",
       "calls": [
         "insert",
         "next",
@@ -311,10 +311,10 @@
     "idea": "每层按当前位稳定划分，位向量前缀计数把原区间投影到两个新连续区间。左支数量不超过 k 时跳到右支并扣除左支大小。",
     "note": "k 从 0 开始，kth_smallest(l,r,k) 返回 optional。range_freq(l,r,y) 统计 [l,r) 中严格小于 y 的项。",
     "tip": "用两次频数相减求值域计数。只需静态查询时，逐层位向量通常比每前缀复制树节点省空间。",
-    "example": "cp::wavelet_matrix<int> w(std::vector<int>{5, 1, 5, 2});\nassert(w.kth_smallest(1, 4, 1) == 2 && w.range_freq(0, 4, 5) == 2);",
+    "example": "cp::WaveletMatrix<int> w(std::vector<int>{5, 1, 5, 2});\nassert(w.kth_smallest(1, 4, 1) == 2 && w.range_freq(0, 4, 5) == 2);",
     "problem": "range_kth_smallest,static_range_frequency",
     "api": {
-      "entry": "cp::wavelet_matrix",
+      "entry": "cp::WaveletMatrix",
       "calls": [
         "kth_smallest",
         "range_freq"
@@ -333,10 +333,10 @@
     "idea": "把到空节点距离较小的孩子放在右边。右脊长度为 d 至少需要指数级节点，合并只沿两条右脊递归。",
     "note": "根编号 0 为空，默认大根堆。第二模板参数为 true 时保留旧版本，否则合并消耗输入。",
     "tip": "每次递归返回后同时更新距离和大小。切换到小根堆时传 std::greater，不必给最小负数取反。",
-    "example": "cp::Meldable_Heap<int, true> h;\nint a = h.push(0, 3);\nint b = h.push(0, 8);\nint c = h.meld(a, b);\nassert(h.top(c) == 8 && h.size(a) == 1);",
+    "example": "cp::MeldableHeap<int, true> h;\nint a = h.push(0, 3);\nint b = h.push(0, 8);\nint c = h.meld(a, b);\nassert(h.top(c) == 8 && h.size(a) == 1);",
     "problem": "luogu/P3377",
     "api": {
-      "entry": "cp::Meldable_Heap",
+      "entry": "cp::MeldableHeap",
       "calls": [
         "push",
         "meld",
@@ -415,10 +415,10 @@
     "idea": "一次修改只影响叶子到根的链。复制链上节点，兄弟子树引用旧节点，故每个新版本只增加对数个节点。",
     "note": "get_root() 取初始根。set 返回新根，prod 在指定根上查询 [l,r)。根不能跨对象使用。",
     "tip": "保留根数组即可在任意时刻分叉。区别于主席树，查询单一版本无需聚合运算可逆。",
-    "example": "cp::persistent_segtree<int, [](int a, int b) { return a + b; },\n                       []() {\n                           return 0;\n                       }>\n    s(3);\nauto a = s.get_root();\nauto b = s.set(a, 1, 7);\nassert(s.prod(a, 0, 3) == 0 && s.prod(b, 0, 3) == 7);",
+    "example": "cp::PersistentSegTree<int, [](int a, int b) { return a + b; },\n                       []() {\n                           return 0;\n                       }>\n    s(3);\nauto a = s.get_root();\nauto b = s.set(a, 1, 7);\nassert(s.prod(a, 0, 3) == 0 && s.prod(b, 0, 3) == 7);",
     "problem": "cses/1737,luogu/P3919",
     "api": {
-      "entry": "cp::persistent_segtree",
+      "entry": "cp::PersistentSegTree",
       "calls": [
         "get_root",
         "set",
@@ -438,10 +438,10 @@
     "idea": "把入队元素挂到旧队尾之下，版本只记尾节点和长度。队首就是从队尾上跳长度减一步的位置，出队只缩短长度。",
     "note": "初始版本为 0。D 是倍增最高位，默认 20。只需最大队长减一能用 D+1 位表示，版本总数不受倍增层数限制。空队不能 pop、front 或 back。",
     "tip": "get(t,i) 的 i 从队首按 0 起算，向上跳 size[t]−1−i 步。fork(t) 和 back(t) 为 O(1)。pop(t) 返回新版本号和原队首。",
-    "example": "cp::persistent_queue<int> q;\nint a = q.push(0, 3);\nint b = q.push(a, 7);\nauto [c, x] = q.pop(b);\nassert(x == 3 && q.front(c) == 7);\nassert(q.front(a) == 3 && q.get(b, 1) == 7);",
+    "example": "cp::PersistentQueue<int> q;\nint a = q.push(0, 3);\nint b = q.push(a, 7);\nauto [c, x] = q.pop(b);\nassert(x == 3 && q.front(c) == 7);\nassert(q.front(a) == 3 && q.get(b, 1) == 7);",
     "problem": "persistent_queue",
     "api": {
-      "entry": "cp::persistent_queue",
+      "entry": "cp::PersistentQueue",
       "calls": [
         "push",
         "pop",
@@ -558,10 +558,10 @@
     "idea": "按值排序下标，依次激活到 Fenwick 中。对每个询问用 parallel_first_true 找区间计数首次大于 k 的前缀长度 t，答案下标就是 idx[t−1]。",
     "note": "k 从 0 开始，区间 [l,r)。solve 返回原数组下标，需再取值。",
     "tip": "每轮都要重置树状数组。重复值的下标可以不同，校验时应比较最终元素值。",
-    "example": "std::vector<int> a{4, 1, 2};\ncp::range_kth_smallest s(a);\ns.add_query(0, 3, 1);\nassert(a[s.solve()[0]] == 2);",
+    "example": "std::vector<int> a{4, 1, 2};\ncp::RangeKthSmallest s(a);\ns.add_query(0, 3, 1);\nassert(a[s.solve()[0]] == 2);",
     "problem": "range_kth_smallest",
     "api": {
-      "entry": "cp::range_kth_smallest",
+      "entry": "cp::RangeKthSmallest",
       "calls": [
         "add_query",
         "solve"
@@ -690,10 +690,10 @@
     "idea": "递归划分点集，保存每个子树的包围盒。查询框完全包含时直接输出，完全分离时剪枝，只有相交边界才递归。",
     "note": "get_rect(xmin,xmax,ymin,ymax) 用闭区间，传非空点集。输出顺序不保证有序。",
     "tip": "若只要计数，报告全部点可能太慢。可改存子树大小，完整覆盖时直接累加。",
-    "example": "cp::kd_tree<int> t({{0, 1}, {3, 2}, {5, 4}});\nassert(t.get_rect(2, 3, 1, 2).size() == 1);",
+    "example": "cp::KdTree<int> t({{0, 1}, {3, 2}, {5, 4}});\nassert(t.get_rect(2, 3, 1, 2).size() == 1);",
     "problem": "aoj/DSL_2_C",
     "api": {
-      "entry": "cp::kd_tree",
+      "entry": "cp::KdTree",
       "calls": [
         "get_rect",
         "size"
@@ -712,10 +712,10 @@
     "idea": "两直线最多交一次。节点保留中点更优的线，另一条线只可能在某一半翻盘。查询沿根到叶比较所有候选即可。",
     "note": "init 登记所有查询横坐标，get 结果先看 is_valid。add_segment 作用于 [xl,xr)，耗时 O(log² n)。",
     "tip": "转移 (x−a)²+b 展开后剥离 x²，插入斜率 −2a、截距 a²+b 的直线。乘法比较可用 __int128。",
-    "example": "cp::li_chao_tree<long long, __int128> t;\nt.init({0, 1, 2});\nt.add_line(2, 1);\nt.add_line(-1, 5);\nassert(t.get(2).minval == 3);",
+    "example": "cp::LiChaoTree<long long, __int128> t;\nt.init({0, 1, 2});\nt.add_line(2, 1);\nt.add_line(-1, 5);\nassert(t.get(2).minval == 3);",
     "problem": "line_add_get_min,segment_add_get_min",
     "api": {
-      "entry": "cp::li_chao_tree",
+      "entry": "cp::LiChaoTree",
       "calls": [
         "init",
         "add_line",
@@ -735,10 +735,10 @@
     "idea": "把斜率每次增加 1 的位置视作折点。左右堆分别保存最优区间两侧折点，加入绝对值相当于同时加入两个方向的折线。",
     "note": "初始函数恒为零。get_min 返回 min、lo、hi。位移和累计代价须留出足够数值范围。",
     "tip": "两个观测值 2 和 7 的绝对误差和在整段 [2,7] 上都是 5。单调约束可通过前缀最小截平右侧。",
-    "example": "cp::slope_trick<long long> s;\ns.add_abs(2);\ns.add_abs(7);\nauto q = s.get_min();\nassert(q.min == 5 && q.lo == 2 && q.hi == 7);",
+    "example": "cp::SlopeTrick<long long> s;\ns.add_abs(2);\ns.add_abs(7);\nauto q = s.get_min();\nassert(q.min == 5 && q.lo == 2 && q.hi == 7);",
     "problem": "cf/713/C,at/abc217/abc217_h",
     "api": {
-      "entry": "cp::slope_trick",
+      "entry": "cp::SlopeTrick",
       "calls": [
         "add_abs",
         "get_min"
@@ -1042,10 +1042,10 @@
     "idea": "op 合并相邻段，e 返回空段。mapping(f,s) 把修改作用到整段摘要上，必须与合并相容。若只存和，区间加法无法得知要加多少次，所以示例把长度一起存入 S。",
     "note": "prod 和 apply 用 [l,r)。composition(f,g) 先执行 g 再执行 f，id 返回恒等标记。二分谓词对 e() 成立且随扩展单调。 cp::make_lazy_segtree<A>(a) 构造 cp::LazySegTree<A>，按顺序调用 A::leaf，也可指定转换函数。用 views::filter 过滤后，下标按保留元素从 0 重新编号。",
     "tip": "用覆盖和加法测试顺序。先覆盖为 3 再加 2 得到 5，反过来得到 3。构造 n 个零值叶子时要传 n 个 {0,1}，直接传 n 会初始化为空段。",
-    "example": "struct S {\n    long long sum, len;\n};\nusing Tree = cp::lazy_segtree<S, [](S a, S b) { return S{a.sum + b.sum, a.len + b.len}; },\n                              []() { return S{0, 0}; }, long long,\n                              [](long long d, S x) { return S{x.sum + d * x.len, x.len}; },\n                              [](long long f, long long g) { return f + g; },\n                              []() {\n                                  return 0LL;\n                              }>;\nTree t(std::vector<S>(4, {0, 1}));\nt.apply(1, 4, 3);\nassert(t.prod(0, 3).sum == 6);\nassert(t.max_right(0, [](S x) { return x.sum <= 4; }) == 2);\nassert(t.min_left(4, [](S x) { return x.sum <= 4; }) == 3);",
+    "example": "struct S {\n    long long sum, len;\n};\nusing Tree = cp::LazySegTreeBase<S, [](S a, S b) { return S{a.sum + b.sum, a.len + b.len}; },\n                              []() { return S{0, 0}; }, long long,\n                              [](long long d, S x) { return S{x.sum + d * x.len, x.len}; },\n                              [](long long f, long long g) { return f + g; },\n                              []() {\n                                  return 0LL;\n                              }>;\nTree t(std::vector<S>(4, {0, 1}));\nt.apply(1, 4, 3);\nassert(t.prod(0, 3).sum == 6);\nassert(t.max_right(0, [](S x) { return x.sum <= 4; }) == 2);\nassert(t.min_left(4, [](S x) { return x.sum <= 4; }) == 3);",
     "problem": "luogu/P3372,range_affine_range_sum,at/practice2/practice2_l",
     "api": {
-      "entry": "cp::lazy_segtree",
+      "entry": "cp::LazySegTreeBase",
       "calls": [
         "apply",
         "prod",

@@ -1,5 +1,5 @@
 // 用立方体和随机点云检查三维凸包与覆盖球，另验平面图、动态凸包、剖分及扫描线。
-#include "../geometry/geometry.hpp"
+#include "../../../include/geometry/geometry.hpp"
 using namespace geo;
 using F = Polygon<Real>;
 void check(Real x, Real y) { assert(std::abs(x - y) < 1e-7); }

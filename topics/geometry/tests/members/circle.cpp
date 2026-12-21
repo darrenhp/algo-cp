@@ -1,5 +1,5 @@
 // 圆与线段求交无需额外引入反演和公切线模块。
-#include "../../geometry/circle.hpp"
+#include "../../../../include/geometry/circle.hpp"
 void circle_methods() {
     using namespace geo;
     const Circle c{{}, 2}, other{{4, 0}, 2};

@@ -10,7 +10,9 @@ CONTROL = {"if_statement", "for_statement", "for_range_loop", "while_statement",
 
 
 def sources():
-    for pattern in ("snippets/*.hpp", "examples/*.cpp", "tests/*.cpp", "tests/*.hpp"):
+    for path in sorted(ROOT.parents[1].glob("include/ds/*.hpp")):
+        yield path, path.read_bytes()
+    for pattern in ("examples/*.cpp", "tests/*.cpp", "tests/*.hpp"):
         for path in sorted(ROOT.glob(pattern)):
             yield path.relative_to(ROOT), path.read_bytes()
     for filename, key in (("catalog.json", "example"), ("recipes.json", "body")):

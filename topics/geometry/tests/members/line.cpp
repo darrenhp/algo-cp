@@ -1,5 +1,5 @@
 // 仅包含 line.hpp，检查原有聚合初始化、结构化绑定和成员重载。
-#include "../../geometry/line.hpp"
+#include "../../../../include/geometry/line.hpp"
 void line_methods() {
     using namespace geo;
     const IPoint p{2, 1};

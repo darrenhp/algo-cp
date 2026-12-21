@@ -1,4 +1,4 @@
-#include "../snippets/overlap.hpp"
+#include "../../../include/greedy/overlap.hpp"
 #include <iostream>
 #include <vector>
 using namespace std;

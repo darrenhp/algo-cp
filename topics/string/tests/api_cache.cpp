@@ -95,7 +95,7 @@ int main() {
     const auto sa = cp::SA::sais(s);
     CHECK(!sa.has_rmq());
     cp::SAMIndex<> a(s);
-    cp::SAMRange<cp::WaveletMatrix> range(a);
+    cp::SAMRange<cp::StringWaveletMatrix> range(a);
     set<string> subs;
     CHECK(a.count("") == n+1 && a.last_pos("") == n && a.locate(n,n) == 0);
     CHECK(!a.contains("z") && !a.count("z") && a.first_pos("z") == -1);

@@ -1,13 +1,13 @@
-#include "../include/evaluation.hpp"
-#include "../include/trees.hpp"
-#include "../include/sequences.hpp"
-#include "../include/sets.hpp"
-#include "../include/min25.hpp"
-#include "../include/arithmetic.hpp"
-#include "../include/dp.hpp"
-#include "../include/series.hpp"
-#include "../include/composition.hpp"
-#include "../include/prime_power.hpp"
+#include "../../../include/comb/evaluation.hpp"
+#include "../../../include/comb/trees.hpp"
+#include "../../../include/comb/sequences.hpp"
+#include "../../../include/comb/sets.hpp"
+#include "../../../include/comb/min25.hpp"
+#include "../../../include/comb/arithmetic.hpp"
+#include "../../../include/comb/dp.hpp"
+#include "../../../include/comb/series.hpp"
+#include "../../../include/comb/composition.hpp"
+#include "../../../include/comb/prime_power.hpp"
 #include <string>
 
 using namespace cp;

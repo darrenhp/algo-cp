@@ -1,5 +1,5 @@
 // 用原浮点逐段判定法核对整数扫描法。两种算法分别处理闭边界。
-#include "../geometry/geometry.hpp"
+#include "../../../include/geometry/geometry.hpp"
 #include <random>
 
 int main() {

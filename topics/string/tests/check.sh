@@ -10,11 +10,11 @@ for h in "$tmp"/bundles/*.hpp; do
   echo "#include \"$h\""
 done > "$tmp/all.cpp"
 "${CXX:-g++}" -std=c++23 -fsyntax-only "$tmp/all.cpp"
-for h in snippets/*.hpp modules/*.hpp; do
+for h in ../../include/string/*.hpp ../../include/string/modules/*.hpp; do
   echo "#include \"$h\"" | "${CXX:-g++}" -std=c++23 -x c++ -fsyntax-only -
 done
 for source in tests/*.cpp; do
-  "${CXX:-g++}" -std=c++23 -O2 -Isnippets "$source" -o "$tmp/test"
+  "${CXX:-g++}" -std=c++23 -O2 -I../../include/string "$source" -o "$tmp/test"
   "$tmp/test"
 done
 check_solution() {
@@ -43,7 +43,7 @@ check_solution nc299150 'ababbababbabababbabababbababbaba\n' '8\n'
 check_solution nc135365f '3\n2\nabc\na x\nbc a\n1\na\na a\n3\naba\na ab\nba a\na ba\n' '3 1\n1 2\n7 2\n'
 echo "Standalone CF and Nowcoder solutions OK"
 node tests/examples.js > "$tmp/examples.cpp"
-"${CXX:-g++}" -std=c++23 -Isnippets "$tmp/examples.cpp" -o "$tmp/examples"
+"${CXX:-g++}" -std=c++23 -I../../include/string "$tmp/examples.cpp" -o "$tmp/examples"
 "$tmp/examples"
 if [ "${1:-}" = "--standalone" ]; then
   mkdir "$tmp/programs"

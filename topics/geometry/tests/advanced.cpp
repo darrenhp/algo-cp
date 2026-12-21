@@ -1,5 +1,5 @@
 // 随机比较凸包查询、卡壳、半平面交与暴力算法，并用稠密 Prim 核对曼哈顿最小生成树。
-#include "../geometry/geometry.hpp"
+#include "../../../include/geometry/geometry.hpp"
 #include <random>
 using namespace geo;
 using V = Polygon<long long>;

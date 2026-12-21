@@ -1,4 +1,4 @@
-#include "../snippets/snow.hpp"
+#include "../../../include/greedy/snow.hpp"
 #include <iostream>
 #include <vector>
 using namespace std;

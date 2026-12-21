@@ -1,4 +1,4 @@
-import {markup,css,libraries} from './lab/controls.js?v=number1';
+import {markup,css,libraries} from './lab/controls.js?v=include2';
 
 const api=window.AlgoCPTools;
 const tools={
@@ -168,6 +168,22 @@ function setup(el,id){
     while(result.nextSibling)second.append(result.nextSibling);
     card.after(second);
   }
+  if(id==='string'){
+    const input=el.querySelector('.str-input');
+    input.prepend(el.querySelector('.str-text-top'));
+    el.querySelector('.str-main').replaceWith(el.querySelector('.str-viz'));
+  }
+  if(id==='array'){
+    const input=el.querySelector('.arr-input');
+    input.append(el.querySelector('.arr-model-tabs'));
+  }
+  if(id==='number-theory'){
+    const tip=el.querySelector('.nt-tip');
+    const details=document.createElement('details');
+    details.innerHTML='<summary>使用说明与函数含义</summary>';
+    tip.replaceWith(details);
+    details.append(tip);
+  }
   if(id!=='rooted-tree')return;
   const picker=el.querySelector('#rt-renderer');
   picker.prepend(new Option('即时预览','preview',true,true));
@@ -178,6 +194,7 @@ function setup(el,id){
   details.innerHTML='<summary>编辑节点和边的属性</summary>';
   fields.replaceWith(details);
   details.append(fields);
+  el.querySelector(".rt-input").append(details);
   const input=el.querySelector('#rt-node-attrs-text');
   fields.prepend(input.previousElementSibling,input);
   el.querySelector('.rt-viz h2').textContent='图形预览';
@@ -198,7 +215,7 @@ export function mount(workspace,id,items){
   const root=host.attachShadow({mode:'open'});
   workspace.replaceChildren(host);
   root.innerHTML='<style>'+css+'</style><link rel="stylesheet" href="game/vendor/katex/katex.min.css">'+
-    '<aside><h1>实验室</h1><nav>'+Object.entries(tools).map(([key,[,name]])=>
+    '<aside><h1>实验室</h1><nav aria-label="实验工具">'+Object.entries(tools).map(([key,[,name]])=>
       '<a href="#/lab/'+key+'" '+(key===id?'aria-current="page"':'')+'>'+name+'</a>').join('')+
     '</nav><select aria-label="切换实验工具">'+Object.entries(tools).map(([key,[,name]])=>
       '<option value="'+key+'" '+(key===id?'selected':'')+'>'+name+'</option>').join('')+'</select></aside>'+
@@ -210,7 +227,40 @@ export function mount(workspace,id,items){
     root.querySelector('.lessons').append(a);
   }
   const status=root.querySelector('[role=status]');
-  let active=true,timer;
+  let active=true,timer,restore,observer;
+  function fit(el,tab){
+    const wide=matchMedia('(min-width:1800px) and (min-aspect-ratio: 2/1)');
+    const panel=el.querySelector('.rt-input,.arr-input,.str-input,.geom-input,.nt-input');
+    const options=el.querySelector('.fields,.arr-model-tabs,.str-model-tabs,.geom-results-section,.nt-cols-section');
+    if(panel && options){
+      const mark=document.createComment('settings');
+      options.before(mark);
+      const side=document.createElement('section');
+      side.className='settings';
+      const label=document.createElement('h2');
+      label.textContent=({array:'显示模式',string:'算法选择','rooted-tree':'节点与边','number-theory':'显示选项'})[id]||'几何数据';
+      side.append(label);
+      let wasOpen=options.open;
+      const sync=()=>{
+        if(wide.matches){
+          panel.after(side);
+          side.append(options);
+          if(options.tagName==='DETAILS'){wasOpen=options.open;options.open=true}
+        }else{
+          if(options.tagName==='DETAILS')options.open=wasOpen;
+          mark.after(options);
+          side.remove();
+        }
+      };
+      sync();
+      wide.addEventListener('change',sync);
+      restore=()=>{wide.removeEventListener('change',sync);mark.replaceWith(options);side.remove()};
+    }
+    if(id==='geometry3d'){
+      observer=new ResizeObserver(()=>tab.resize());
+      observer.observe(tab.graphOutput);
+    }
+  }
   async function start(){
     try{
       if(!drafts.has(id))await dependencies(id);
@@ -218,6 +268,7 @@ export function mount(workspace,id,items){
       if(drafts.has(id)){
         const {el,tab}=drafts.get(id);
         status.replaceWith(el);
+        fit(el,tab);
         if(id==='geometry3d')tab.render();
         return;
       }
@@ -233,6 +284,7 @@ export function mount(workspace,id,items){
         clearTimeout(timer);
         if(tab.autoRenderChk.checked)timer=setTimeout(()=>{timer=undefined;tab.parse()},250);
       };
+      fit(el,tab);
       drafts.set(id,{el,tab});
       status.remove();
     }catch(e){
@@ -247,6 +299,8 @@ export function mount(workspace,id,items){
   start();
   return ()=>{
     active=false;
+    observer?.disconnect();
+    restore?.();
     if(timer){
       clearTimeout(timer);
       timer=undefined;

@@ -1,4 +1,4 @@
-#include "snippets/paths/shortest_dag.hpp"
+#include "graph/paths/shortest_dag.hpp"
 #include <iostream>
 using namespace std;
 int main() {

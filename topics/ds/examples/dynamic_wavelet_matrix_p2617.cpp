@@ -1,4 +1,4 @@
-#include "snippets/dynamic_wavelet_matrix.hpp"
+#include "ds/dynamic_wavelet_matrix.hpp"
 #include <iostream>
 int main() {
     std::ios::sync_with_stdio(false);

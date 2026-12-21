@@ -1,8 +1,8 @@
 # CP DS · 数据结构算法库
 
-[在线网站](https://darrenhp.github.io/algo-cp/ds/) · [训练题单](https://darrenhp.github.io/algo-cp/ds/#road) · [离线网站](docs/index.html) · [91 个 C++23 头文件](snippets/) · [下载模板包](https://darrenhp.github.io/algo-cp/ds/cp-ds-snippets.zip) · [分段路线](ROADMAP.md) · [随机对拍](tests/random.cpp)
+[在线网站](https://darrenhp.github.io/algo-cp/ds/) · [训练题单](https://darrenhp.github.io/algo-cp/ds/#road) · [专题工具](https://darrenhp.github.io/algo-cp/#/extra/ds) · [91 个 C++23 头文件](../../include/ds/) · [下载模板包](https://darrenhp.github.io/algo-cp/ds/cp-ds-snippets.zip) · [分段路线](ROADMAP.md) · [随机对拍](tests/random.cpp)
 
-下载仓库后用浏览器打开 `docs/index.html`，搜索、筛选、源码和交互示例均可离线使用。整包下载需保留同目录下的 ZIP。收藏、主题、已掌握模板与练习进度保存在当前浏览器。
+在根目录运行 `python3 scripts/build.py` 构建站点。收藏、主题、已掌握模板与练习进度保存在当前浏览器。
 
 [模板库](https://darrenhp.github.io/algo-cp/ds/#templates) 支持按文件名和题号搜索，在搜索框按上下键切换源码。勾选多份文件后可预览和下载合并头文件，公共依赖只展开一次。跨分类筛选和刷新会保留已选文件。宽屏算法库右侧可直接预览用法，训练页按分段显示双列题单。
 
@@ -12,7 +12,7 @@
 
 | 原头文件 | 现在包含 | 调用方式 |
 | --- | --- | --- |
-| `window_min.hpp` | [monotone_queue.hpp](snippets/monotone_queue.hpp) | 改用 `cp::MonotoneQueue<T>`。依次调用 `push(i, a[i])`、`expire_before(i-k+1)`，窗口形成后取 `best().index`。 |
+| `window_min.hpp` | [monotone_queue.hpp](../../include/ds/monotone_queue.hpp) | 改用 `cp::MonotoneQueue<T>`。依次调用 `push(i, a[i])`、`expire_before(i-k+1)`，窗口形成后取 `best().index`。 |
 | `doubling.hpp` | `binary_lifting.hpp` | `cp::BinaryLifting<M> t(to, w)` 或 `cp::make_binary_lifting(to, w, op, unit)` |
 | `fenwick_monoid.hpp` | `fenwick.hpp` | 保留 `FenwickMonoid` 和 `MonoidBIT` |
 | `persistent_sequence.hpp` | `treap.hpp` | 保留 `PersistentSequence<A>` |
@@ -44,7 +44,7 @@
 打开[动态小波矩阵实验](https://darrenhp.github.io/algo-cp/ds/#dynamic_wavelet_matrix)，拖动插入位置和值，观察描边元素每一层的去向。实验用三位非负数展示稳定分组。C++ 模板处理完整整数位宽，有符号整数先翻转符号位。P2617 的排名从 1 开始，传给库时减 1。
 
 ```cpp
-#include "snippets/dynamic_wavelet_matrix.hpp"
+#include "ds/dynamic_wavelet_matrix.hpp"
 
 int main() {
     cp::DynamicWaveletMatrix<int> w({3, -1, 3});
@@ -60,8 +60,8 @@ int main() {
 `make_segtree` 和 `make_lazy_segtree` 接受输入范围，包括数组、过滤视图和只能读取一次的输入流。每个元素按顺序转换一次，建树完成后可以释放输入。筛选后的下标按保留元素重新编号。
 
 ```cpp
-#include "snippets/lazy_segtree.hpp"
-#include "snippets/actions.hpp"
+#include "ds/lazy_segtree.hpp"
+#include "ds/actions.hpp"
 
 int main() {
     using A = cp::AffineSumAction<>;
@@ -77,8 +77,8 @@ int main() {
 把按下标依次执行的函数存进 [AffineMonoid](https://darrenhp.github.io/algo-cp/ds/#monoid)。例如先执行 2x+1，再执行 3x+4，输入 5 得到 37。把合并顺序写反会得到 39。
 
 ```cpp
-#include "snippets/monoid.hpp"
-#include "snippets/segtree.hpp"
+#include "ds/monoid.hpp"
+#include "ds/segtree.hpp"
 
 int main() {
     using M = cp::AffineMonoid<>;
@@ -112,14 +112,14 @@ int main() {
 | --- | --- | --- |
 | 不改数组，在线查询出现次数最多的值 | [RangeMode](examples/range_mode.cpp) | O(n√n) 预处理，O(n) 空间，O(√n) 查询 |
 | 成组交换相邻的等长片段 | [XorSegTree](examples/xor_segtree.cpp) | 长度是二次幂。每次翻转一个下标位，用掩码累计 |
-| 修改、翻转、剪切和移动 | [ImplicitTreap](snippets/treap.hpp) 或 [LazyTreap](examples/lazy_treap.cpp) | 前者接收幺半群或逐元素作用，后者直接处理模意义下的仿射与求和 |
+| 修改、翻转、剪切和移动 | [ImplicitTreap](../../include/ds/treap.hpp) 或 [LazyTreap](examples/lazy_treap.cpp) | 前者接收幺半群或逐元素作用，后者直接处理模意义下的仿射与求和 |
 | 只在历史版本上入队、出队和按下标读取 | [persistent_queue](examples/persistent_queue.cpp) | 记录队尾和长度。倍增最高位 D 按最大队长选择，分叉 O(1)，入队和出队 O(D+1) |
-| 跨版本切分和拼接 | [WeightBalancedTree](snippets/weight_balanced_tree.hpp) | 保留根编号，允许跨版本共享子树 |
+| 跨版本切分和拼接 | [WeightBalancedTree](../../include/ds/weight_balanced_tree.hpp) | 保留根编号，允许跨版本共享子树 |
 | 保留旧版并独立反转、更新一段 | [PersistentSequence](examples/persistent_sequence.cpp) | 复制对象共享根，编辑时只复制共享路径，期望 O(log n) |
 
 ```cpp
-#include "snippets/actions.hpp"
-#include "snippets/treap.hpp"
+#include "ds/actions.hpp"
+#include "ds/treap.hpp"
 
 int main() {
     using A = cp::FlipInversions;
@@ -157,8 +157,8 @@ int main() {
 在 [CF 750E 交互实验](https://darrenhp.github.io/algo-cp/ds/#tropical_matrix) 里，先尝试把 `201676` 从 `201` 后面切开，再把分割点移到末尾。两个 6 都必须删除。用 `20162017` 试试，删除前面的某个匹配字符也能让第一个 6 失去作用。
 
 ```cpp
-#include "snippets/actions.hpp"
-#include "snippets/dynamic_lazy_segtree.hpp"
+#include "ds/actions.hpp"
+#include "ds/dynamic_lazy_segtree.hpp"
 
 int main() {
     using A = cp::AffineSumAction<>;
@@ -176,19 +176,19 @@ int main() {
 
 | 题面 | 模板 | 关键约定 |
 | --- | --- | --- |
-| 从状态 v 出发，求第 k 步落点 | [BinaryLifting](snippets/binary_lifting.hpp) | 终止状态为 -1，支持 64 位无符号步数 |
+| 从状态 v 出发，求第 k 步落点 | [BinaryLifting](../../include/ds/binary_lifting.hpp) | 终止状态为 -1，支持 64 位无符号步数 |
 | 同时累加权值或按先后顺序复合 | [带权倍增](examples/binary_lifting_cf702e.cpp) | 离开状态时计权，终止后不再累计。`BinaryLifting<M> t(to, weight)` 复用线段树的幺半群 |
-| 判断环内点、查入环点和环长 | [后继倍增](snippets/binary_lifting.hpp) | 首次环查询 O(n)，之后 O(1)，可处理终止链 |
+| 判断环内点、查入环点和环长 | [后继倍增](../../include/ds/binary_lifting.hpp) | 首次环查询 O(n)，之后 O(1)，可处理终止链 |
 | 枚举所有环或计算有向距离 | [CP Graph 的 FunctionalGraph](https://darrenhp.github.io/algo-cp/graph/#functional_graph) | 每个点恰有一个后继 |
-| 区间变换与区间聚合 | [通用懒线段树](snippets/lazy_segtree.hpp) | composition(f,g) 先执行 g 再执行 f |
-| 区间变换与单点查询 | [对偶线段树](snippets/dual_segtree.hpp) | 按时间复合标记，无需区间合并 |
-| 从任意历史版本区间加 | [可持久化懒线段树](snippets/persistent_lazy_segtree.hpp) | 初始数组全零，查询不分配新节点 |
+| 区间变换与区间聚合 | [通用懒线段树](../../include/ds/lazy_segtree.hpp) | composition(f,g) 先执行 g 再执行 f |
+| 区间变换与单点查询 | [对偶线段树](../../include/ds/dual_segtree.hpp) | 按时间复合标记，无需区间合并 |
+| 从任意历史版本区间加 | [可持久化懒线段树](../../include/ds/persistent_lazy_segtree.hpp) | 初始数组全零，查询不分配新节点 |
 
 在网站搜索 `lazy_segtree` 后可交换覆盖、加法和乘法的顺序，核对区间和与复合标记。打开[倍增实验](https://darrenhp.github.io/algo-cp/ds/#binary_lifting) 可观察转移块、路径权值与入环位置。
 
 ```cpp
-#include "snippets/binary_lifting.hpp"
-#include "snippets/monoid.hpp"
+#include "ds/binary_lifting.hpp"
+#include "ds/monoid.hpp"
 
 int main() {
     cp::BinaryLifting t({1, 2, 1, -1});
@@ -210,11 +210,11 @@ int main() {
 2. 在 [区间复制实验](https://darrenhp.github.io/algo-cp/ds/#persistent_affine) 里，先从同一数组派生加法和乘法两个版本。拖动左右端点，观察新数组如何从两棵树中选择整段。
 3. 用 [Library Checker 的持久化仿射题](https://darrenhp.github.io/algo-cp/ds/#solution/persistent_affine) 检验标记复合和版本编号。部分复制时，目标与来源都可能有未下传的祖先标记。
 
-[通用可持久化懒线段树](snippets/persistent_lazy_segtree.hpp) 与 `LazySegTree<A>` 共用作用规则。传入叶子数组时无需 `initial`。若要在大坐标域上按需开点，则由 `A::initial(l,r)` 给出未写入区间的值。旧的 `PersistentLazySegTree<>` 仍可直接区间加与求和。
+[通用可持久化懒线段树](../../include/ds/persistent_lazy_segtree.hpp) 与 `LazySegTree<A>` 共用作用规则。传入叶子数组时无需 `initial`。若要在大坐标域上按需开点，则由 `A::initial(l,r)` 给出未写入区间的值。旧的 `PersistentLazySegTree<>` 仍可直接区间加与求和。
 
 ```cpp
-#include "snippets/persistent_lazy_segtree.hpp"
-#include "snippets/actions.hpp"
+#include "ds/persistent_lazy_segtree.hpp"
+#include "ds/actions.hpp"
 
 int main() {
     using A = cp::ModAffineSumAction<>;
@@ -226,11 +226,11 @@ int main() {
 }
 ```
 
-[可持久化数组](snippets/persistent_array.hpp) 用 `set_pair` 一次写两项，共享路径只复制一次。[可持久化并查集](snippets/persistent_unionfind.hpp) 用它同步写父节点和分量大小，重复合并仅派生版本。[专项测试](tests/persistent_composition.cpp) 检查节点数、旧版本、负坐标、标记顺序与非交换聚合。
+[可持久化数组](../../include/ds/persistent_array.hpp) 用 `set_pair` 一次写两项，共享路径只复制一次。[可持久化并查集](../../include/ds/persistent_unionfind.hpp) 用它同步写父节点和分量大小，重复合并仅派生版本。[专项测试](tests/persistent_composition.cpp) 检查节点数、旧版本、负坐标、标记顺序与非交换聚合。
 
 ## 从离线删除到动态约束
 
-[时间线段树](snippets/time_segment_tree.hpp) 负责事件的生存期，[可撤销奇偶并查集](snippets/rollback_parity.hpp) 负责检查冲突。先在[交互实验](https://darrenhp.github.io/algo-cp/ds/#time_segment_tree)中观察时刻 2、3 和 6 的区别，再对照两种输入方式。
+[时间线段树](../../include/ds/time_segment_tree.hpp) 负责事件的生存期，[可撤销奇偶并查集](../../include/ds/rollback_parity.hpp) 负责检查冲突。先在[交互实验](https://darrenhp.github.io/algo-cp/ds/#time_segment_tree)中观察时刻 2、3 和 6 的区别，再对照两种输入方式。
 
 - 洛谷 P5787 直接给出每条边的有效区间。
 - CF 813F 每次切换边的状态，需要自行配对插入和删除，最后补全仍然有效的边。
@@ -271,12 +271,12 @@ int main() {
 
 ## 比赛使用
 
-所有模板统一使用 `namespace cp`。旧代码迁移时，为原来的全局接口添加 `cp::` 前缀，将 `atcoder::segtree` 和 `atcoder::lazy_segtree` 分别换成 `cp::segtree` 和 `cp::lazy_segtree`。
+所有模板统一使用 `namespace cp`。旧代码迁移时，为原来的全局接口添加 `cp::` 前缀，将 `atcoder::segtree` 和 `atcoder::lazy_segtree` 分别换成 `cp::SegTreeBase` 和 `cp::LazySegTreeBase`。
 
-所有头文件平铺在 [snippets/](snippets/)，专题模板可引用同目录的通用容器与规则。网站源码页默认展示本文件，点击「展开依赖」可查看完整代码。网页复制、单独下载以及 ZIP 中的每个头文件均自动展开依赖。下载的头文件保留 `#pragma once`，网站复制的版本去掉这一行，便于直接贴到 main 前。点击「复制可运行示例」可以一起复制带断言的 main。
+所有头文件平铺在 [snippets/](../../include/ds/)，专题模板可引用同目录的通用容器与规则。网站源码页默认展示本文件，点击「展开依赖」可查看完整代码。网页复制、单独下载以及 ZIP 中的每个头文件均自动展开依赖。下载的头文件保留 `#pragma once`，网站复制的版本去掉这一行，便于直接贴到 main 前。点击「复制可运行示例」可以一起复制带断言的 main。
 
 ```cpp
-#include "snippets/chairman.hpp"
+#include "ds/chairman.hpp"
 
 int main() {
     cp::Chairman<int> t({4, 1, 4, 2});
@@ -305,29 +305,29 @@ VS Code 的 Compro Snippet from File 可直接指向模板包解压后的目录�
 
 ## 复用线段树
 
-[区间加与 GCD](snippets/range_add_gcd.hpp) 把差分映射成一对值，交给 `SegTree<ProductMonoid<SumMonoid<long long>, GcdMonoid<long long>>>`。前缀和还原首项，后续差分的 GCD 与首项再取一次 GCD。区间加只需改两个边界。使用 `get(i)` 可直接还原单点。
+[区间加与 GCD](../../include/ds/range_add_gcd.hpp) 把差分映射成一对值，交给 `SegTree<ProductMonoid<SumMonoid<long long>, GcdMonoid<long long>>>`。前缀和还原首项，后续差分的 GCD 与首项再取一次 GCD。区间加只需改两个边界。使用 `get(i)` 可直接还原单点。
 
-[区间取模](snippets/range_mod.hpp) 和 [静态 MEX](snippets/range_mex.hpp) 都用 `max_right`。前者找首个需要取模的数，后者在值域上找首个最近出现位置早于左端点的数。
+[区间取模](../../include/ds/range_mod.hpp) 和 [静态 MEX](../../include/ds/range_mex.hpp) 都用 `max_right`。前者找首个需要取模的数，后者在值域上找首个最近出现位置早于左端点的数。
 
-[历史最大值与截断](snippets/history_beats.hpp) 通过 `Beats<HistoryBeatsAction>` 共用懒线段树。上界等于严格次大值时必须下探，避免两组合并后沿用旧标记。[专项对拍](tests/beats_versions.cpp) 同时覆盖按位与或、分数级联和稀疏坐标上的跨版本复制。
+[历史最大值与截断](../../include/ds/history_beats.hpp) 通过 `Beats<HistoryBeatsAction>` 共用懒线段树。上界等于严格次大值时必须下探，避免两组合并后沿用旧标记。[专项对拍](tests/beats_versions.cpp) 同时覆盖按位与或、分数级联和稀疏坐标上的跨版本复制。
 
 ## 树状数组与矩形查询
 
-`Fenwick<T>` 复用 `FenwickMonoid` 的建树、前缀聚合与二分。两者都可从数组线性建树，`reset()` 恢复单位元。[静态第 k 小](examples/parallel_bs.cpp) 把按值激活下标的顺序交给 `parallel_first_true`。带修改时需要额外保持事件时间顺序，见 [DynamicKth](snippets/dynamic_kth.hpp)。
+`Fenwick<T>` 复用 `FenwickMonoid` 的建树、前缀聚合与二分。两者都可从数组线性建树，`reset()` 恢复单位元。[静态第 k 小](examples/parallel_bs.cpp) 把按值激活下标的顺序交给 `parallel_first_true`。带修改时需要额外保持事件时间顺序，见 [DynamicKth](../../include/ds/dynamic_kth.hpp)。
 
 | 题面条件 | 推荐组合 |
 | --- | --- |
-| 稠密初始矩阵，矩形加与矩形和 | [Fenwick2DRangeSum](snippets/bit2d.hpp)，线性建树 |
+| 稠密初始矩阵，矩形加与矩形和 | [Fenwick2DRangeSum](../../include/ds/bit2d.hpp)，线性建树 |
 | 已知修改坐标，点加与矩形和 | [RangeTree](examples/range_tree.cpp)，重复建树清空权值 |
 | 点坐标在线给出 | [DynamicSegTree2D](examples/dynamic_segtree_2d.cpp) |
 | 矩形修改与查询交错，已知修改角点 | [RangeTree 与 RectangleMoment](https://darrenhp.github.io/algo-cp/ds/#rectangle_moment)，只登记修改角点 |
-| 所有查询都看见全部修改 | [RectangleAddSum](snippets/rectangle_add_sum.hpp)，扫描线加一维树状数组 |
+| 所有查询都看见全部修改 | [RectangleAddSum](../../include/ds/rectangle_add_sum.hpp)，扫描线加一维树状数组 |
 
 [组合对拍](tests/fenwick_composition.cpp) 检查负坐标、重复登记、空矩形、重复建树与三种矩形求和方法的一致性。
 
 ## 构建与校验
 
-Python 3.9+，构建无需安装前端依赖。新增模板时在 `snippets/` 放置头文件，依赖请在文件顶部使用同目录的 `#include "segtree.hpp"` 写法，在 `web/catalog.json` 登记同名 id、讲解、题号和调用示例。同步更新头文件中的用法注释。构建时检查目录与清单一一对应。
+Python 3.9+，构建无需安装前端依赖。新增模板时在 `include/ds/` 放置头文件，依赖请在文件顶部使用同目录的 `#include "segtree.hpp"` 写法，在 `web/catalog.json` 登记同名 id、讲解、题号和调用示例。同步更新头文件中的用法注释。构建时检查目录与清单一一对应。
 
 ```sh
 python3 tools/build.py
@@ -358,9 +358,9 @@ CXX=clang++ python3 tools/stress.py --sanitize --seed 1000 --rounds 20 treap_com
 
 [序列与空间查询对拍](tests/sequence.cpp) 用朴素数组核对动态插入、删除、改值与排名，用历史数组核对拼接后的函数顺序，并用点集直接扫描核对在线矩形最大值。Library Checker 的 range_kth_smallest 仅测试小波矩阵的静态查询。
 
-[01 字典树对拍](tests/trie.cpp) 比较可增删的 [BinaryTrie](examples/binary_trie.cpp) 和前缀版本 [PersistentTrie](snippets/persistent_trie.hpp)。两者均可按异或结果取最值、选第 k 小和统计严格小于阈值的个数。k 从 0 开始，重复值分别占位。无符号键可使用完整 64 位。
+[01 字典树对拍](tests/trie.cpp) 比较可增删的 [BinaryTrie](examples/binary_trie.cpp) 和前缀版本 [PersistentTrie](../../include/ds/persistent_trie.hpp)。两者均可按异或结果取最值、选第 k 小和统计严格小于阈值的个数。k 从 0 开始，重复值分别占位。无符号键可使用完整 64 位。
 
-[Treap 对拍](tests/treap_composition.cpp) 用有序数组检查重复值、反序比较器与历史排名，用二进制数组检查区间移动、取反和正反向逆序对。普通序列和可持久化序列共用 [ImplicitTreap](snippets/treap.hpp)，前者复制 O(n)，后者复制 O(1)。`move_range(l,r,k)` 的 k 按剪下后的序列计算。例如从 1234 剪下 [1,3)，剩下 14，插到 k=2 后得到 1423。
+[Treap 对拍](tests/treap_composition.cpp) 用有序数组检查重复值、反序比较器与历史排名，用二进制数组检查区间移动、取反和正反向逆序对。普通序列和可持久化序列共用 [ImplicitTreap](../../include/ds/treap.hpp)，前者复制 O(n)，后者复制 O(1)。`move_range(l,r,k)` 的 k 按剪下后的序列计算。例如从 1234 剪下 [1,3)，剩下 14，插到 k=2 后得到 1423。
 
 [分支与回滚对拍](tests/branches.cpp) 核对历史版本隔离、翻转与标记复合、所有合法块长的异或置换、区间众数和直线回滚。实战程序还通过 [CF 1716E 的直接交换校验](tests/cf1716e.py) 与 [CF 678F 的有效直线扫描](tests/cf678f.py)。动态序列的官方题只操作一个版本，历史分支由本库测试覆盖。
 
@@ -388,6 +388,6 @@ done < "$checker/problems.txt"
 ## 来源
 
 - 页面与离线构建方式改编自 [darrenhp/cp_graph](https://github.com/darrenhp/algo-cp/tree/9024ff78d339cac41d58acf0baa33e72885e81ea)。
-- 部分实现改编自 [hitonanode/cplib-cpp](https://github.com/hitonanode/cplib-cpp/tree/d6b5225cd27427b4c99ac6d3579df42f0d4dd9f6)，头文件注明上游路径并保留 [MIT 许可](LICENSE.hitonanode)。其中 ACL 系列源自 [AtCoder Library](https://github.com/atcoder/ac-library)。
+- 部分实现改编自 [hitonanode/cplib-cpp](https://github.com/hitonanode/cplib-cpp/tree/d6b5225cd27427b4c99ac6d3579df42f0d4dd9f6)，头文件注明上游路径并保留 [MIT 许可](../../THIRD_PARTY_NOTICES.md)。其中 ACL 系列源自 [AtCoder Library](https://github.com/atcoder/ac-library)。
 - 二维树状数组、可并堆和带修莫队改编自本地 darrenhp-ex。动态锦标赛树参考同目录的接口和 [CF 82094](https://codeforces.com/blog/entry/82094)。主席树、线段树合并、分块和隐式 Treap 等结合个人笔记重新实现。
 - 幺半群与作用规则参考本地 darrenhp-ex/atcoder-monoid 的接口约定，分组统计参考 Slide_Split_Sum。区间覆盖、可回滚懒线段树及区间并行并查集参考 [maspypy/library 的专题和接口](https://github.com/maspypy/library/tree/e8c67dbbd25a7391d253e332b8c3c5da06b08431/ds)，在本库独立实现。

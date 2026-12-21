@@ -1,5 +1,5 @@
 // 用小凸包穷举验证卡壳和动态规划，额外检查平行边、重复最优解、退化输入。
-#include "../geometry/geometry.hpp"
+#include "../../../include/geometry/geometry.hpp"
 using namespace geo;
 using V = Polygon<long long>;
 void verify(const V &h) {

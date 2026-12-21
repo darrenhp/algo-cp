@@ -1,4 +1,4 @@
-#include "snippets/range_parallel_unionfind.hpp"
+#include "ds/range_parallel_unionfind.hpp"
 #include <iostream>
 int main() {
     std::ios::sync_with_stdio(false);

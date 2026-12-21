@@ -1,8 +1,8 @@
 // 固定最近蓝点 b，最优半径等于圆心到 b 的距离。圆内有红点 r 等价于
 // 圆心在垂直平分线的 r 侧（含边界）。裁剪后距离是凸函数，最大值在顶点取得。
-#include "../../geometry/convex_hull.hpp"
-#include "../../geometry/halfplane.hpp"
-#include "../../geometry/linear.hpp"
+#include "../../../../include/geometry/convex_hull.hpp"
+#include "../../../../include/geometry/halfplane.hpp"
+#include "../../../../include/geometry/linear.hpp"
 #include <iomanip>
 
 int main() {

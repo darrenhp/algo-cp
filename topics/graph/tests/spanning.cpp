@@ -1,10 +1,10 @@
 #include "seed.hpp"
-#include "snippets/core/graph.hpp"
-#include "snippets/optimization/mst_classification.hpp"
-#include "snippets/optimization/mst_count.hpp"
-#include "snippets/optimization/mst_sensitivity.hpp"
-#include "snippets/optimization/second_mst.hpp"
-#include "snippets/tree/hld.hpp"
+#include "graph/core/graph.hpp"
+#include "graph/optimization/mst_classification.hpp"
+#include "graph/optimization/mst_count.hpp"
+#include "graph/optimization/mst_sensitivity.hpp"
+#include "graph/optimization/second_mst.hpp"
+#include "graph/tree/hld.hpp"
 #include <map>
 #include <random>
 #include <sstream>

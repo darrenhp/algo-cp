@@ -1,5 +1,5 @@
-#include "../include/holonomic.hpp"
-#include "../include/multivariate.hpp"
+#include "../../../include/comb/holonomic.hpp"
+#include "../../../include/comb/multivariate.hpp"
 #include <random>
 using namespace cp;
 #define check(x) do { if(!(x)) throw std::logic_error(std::to_string(__LINE__)); } while(false)

@@ -3,8 +3,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-compiler=("${CXX:-c++}" -std=c++23 -Wall -Wextra -O2 -Isnippets)
-for header in snippets/*.hpp; do
+compiler=("${CXX:-c++}" -std=c++23 -Wall -Wextra -O2 -I../../include/greedy)
+for header in ../../include/greedy/*.hpp; do
   echo "#include \"$(basename "$header")\"" | "${compiler[@]}" -x c++ -fsyntax-only -
 done
 for src in tests/*.cpp; do

@@ -1,4 +1,4 @@
-#include "snippets/structure/failure_connectivity.hpp"
+#include "graph/structure/failure_connectivity.hpp"
 #include <iostream>
 using namespace std;
 int main() {

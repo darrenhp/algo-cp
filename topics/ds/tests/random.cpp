@@ -1,28 +1,28 @@
 #include "tests/seed.hpp"
-#include "snippets/affine_sum.hpp"
-#include "snippets/beats.hpp"
-#include "snippets/bit2d.hpp"
-#include "snippets/blocks.hpp"
-#include "snippets/cdq.hpp"
-#include "snippets/chairman.hpp"
-#include "snippets/dynamic_kth.hpp"
-#include "snippets/fast_set.hpp"
-#include "snippets/fenwick.hpp"
-#include "snippets/history_max.hpp"
-#include "snippets/inversions.hpp"
-#include "snippets/kinetic.hpp"
-#include "snippets/max_subarray.hpp"
-#include "snippets/meldable_heap.hpp"
-#include "snippets/merge_seg.hpp"
-#include "snippets/odt.hpp"
-#include "snippets/parallel_bs.hpp"
-#include "snippets/persistent_trie.hpp"
-#include "snippets/range_bit.hpp"
-#include "snippets/rollback_mo.hpp"
-#include "snippets/top_k.hpp"
-#include "snippets/treap.hpp"
-#include "snippets/wavelet_matrix.hpp"
-#include "snippets/weighted_dsu.hpp"
+#include "ds/affine_sum.hpp"
+#include "ds/beats.hpp"
+#include "ds/bit2d.hpp"
+#include "ds/blocks.hpp"
+#include "ds/cdq.hpp"
+#include "ds/chairman.hpp"
+#include "ds/dynamic_kth.hpp"
+#include "ds/fast_set.hpp"
+#include "ds/fenwick.hpp"
+#include "ds/history_max.hpp"
+#include "ds/inversions.hpp"
+#include "ds/kinetic.hpp"
+#include "ds/max_subarray.hpp"
+#include "ds/meldable_heap.hpp"
+#include "ds/merge_seg.hpp"
+#include "ds/odt.hpp"
+#include "ds/parallel_bs.hpp"
+#include "ds/persistent_trie.hpp"
+#include "ds/range_bit.hpp"
+#include "ds/rollback_mo.hpp"
+#include "ds/top_k.hpp"
+#include "ds/treap.hpp"
+#include "ds/wavelet_matrix.hpp"
+#include "ds/weighted_dsu.hpp"
 #include <numeric>
 #include <random>
 #include <set>
@@ -42,9 +42,9 @@ void versions(int n) {
     for (auto &x : a)
         x = pick(11) - 5;
     Chairman<int> p(a);
-    wavelet_matrix<int> w(a);
+    WaveletMatrix<int> w(a);
     StaticRangeInversion<int> inv(a);
-    range_kth_smallest offline(a);
+    RangeKthSmallest offline(a);
     vector<int> want;
     for (int j = 0; j < 100; j++) {
         auto [l, r] = interval(n);
@@ -72,7 +72,7 @@ void tags(int n) {
     HistoryMax t(a);
     AffineSum<> f(a);
     using B = RangeChminChmaxAddRangeSum<ll, (1LL << 60)>;
-    B::segtree beats(vector<B::S>(n, B::Gen(0)));
+    B::SegTreeBase beats(vector<B::S>(n, B::Gen(0)));
     RangeBIT<ll> bit(n);
     SortedBlocks<ll> blocks(a);
     IntervalMap<ll> runs(n, 0);
@@ -183,7 +183,7 @@ void counts(int n) {
     assert(f.kth(100) == n && f.kth(-1) == n);
 }
 void heap_test() {
-    Meldable_Heap<int, true> h;
+    MeldableHeap<int, true> h;
     int p = 0;
     for (int i = 0; i < 300; ++i) {
         int old = p;
@@ -336,7 +336,7 @@ int main() {
     }
     heap_test();
     grid();
-    fast_set fs(8193);
+    FastSet fs(8193);
     set<int> s;
     for (int j = 0; j < 10000; j++) {
         int i = pick(8193);

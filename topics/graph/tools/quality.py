@@ -44,7 +44,7 @@ def sources():
         (SOL / "problems.json").read_text()
     ).items():
         inc, body = (SOL / f"{key}.cpp").read_text().split("\n", 1)
-        path = re.fullmatch(r'#include "(snippets/.+\.hpp)"', inc)[1]
+        path = re.fullmatch(r'#include "(graph/.+\.hpp)"', inc)[1]
         assert Path(path).stem == key
         yield key, dict(title=title, url=url, tip=tip, body=body, path=path)
 
@@ -58,11 +58,11 @@ def fingerprint():
             ROOT / "tests/interface.cpp",
             ROOT / "tests/seed.hpp",
             *SOL.glob("*.*"),
-            *ROOT.glob("snippets/*/*.hpp"),
+            *ROOT.parents[1].glob("include/graph/*/*.hpp"),
         ]
     ):
         h.update(
-            str(file.relative_to(ROOT)).encode() + b"\0" + file.read_bytes() + b"\0"
+            str(file.relative_to(ROOT.parents[1])).encode() + b"\0" + file.read_bytes() + b"\0"
         )
     return h.hexdigest()
 
@@ -217,11 +217,12 @@ def run(record):
         src = Path(tmp) / "solution.cpp"
         flags = [cc, "-std=c++23", "-O2", "-o", str(exe)]
         subprocess.run(
-            [*flags, "-I", str(ROOT), str(ROOT / "tests/interface.cpp")], check=True
+            [*flags, "-I", str(ROOT), "-I", str(ROOT.parents[1]/"include"), str(ROOT / "tests/interface.cpp")], check=True
         )
         subprocess.run([str(exe)], check=True, timeout=10)
         for key, sol in sources():
-            src.write_text((ROOT / sol["path"]).read_text() + "\n" + sol["body"])
+            from shared import SOURCE, render
+            src.write_text(render(SOURCE / Path(sol["path"]).relative_to("graph")) + "\n" + sol["body"])
             subprocess.run([*flags, str(src)], check=True)
             for seed in range(TRIALS):
                 check(exe, key, small(key, seed))

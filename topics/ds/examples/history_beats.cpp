@@ -1,4 +1,4 @@
-#include "snippets/history_beats.hpp"
+#include "ds/history_beats.hpp"
 #include <iostream>
 int main() {
     std::ios::sync_with_stdio(false);

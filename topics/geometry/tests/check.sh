@@ -8,7 +8,7 @@ compile() {
     "${CXX:-c++}" -std=c++17 -O2 -Wall -Wextra -Werror "$@"
 }
 # 每个头文件独立编译，检查是否漏写依赖。
-for header in geometry/*.hpp; do
+for header in ../../include/geometry/*.hpp; do
     printf '#include "%s"\n' "$header" | compile -x c++ -fsyntax-only -
 done
 # 成员方法必须能单头文件实例化，并能跨编译单元链接。

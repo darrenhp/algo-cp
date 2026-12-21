@@ -1,7 +1,7 @@
-#include "../include/composition.hpp"
-#include "../include/evaluation.hpp"
-#include "../include/online.hpp"
-#include "../include/series.hpp"
+#include "../../../include/comb/composition.hpp"
+#include "../../../include/comb/evaluation.hpp"
+#include "../../../include/comb/online.hpp"
+#include "../../../include/comb/series.hpp"
 #include <random>
 
 using namespace cp;

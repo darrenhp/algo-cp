@@ -82,7 +82,7 @@ i64 tradeOracle(const V &a, int i = 0, int stock = 0) {
 
 void stress(int n) {
   V a(n), b(n);
-  vector<Job> jobs;
+  vector<ScheduleJob> jobs;
   for (int i = 0; i < n; i++) {
     a[i] = rnd(12);
     b[i] = rnd(12);
@@ -146,7 +146,7 @@ void stress(int n) {
 }
 
 void schedule(int n) {
-  vector<Job> a;
+  vector<ScheduleJob> a;
   vector<int> p;
   for (int i = 0; i < n; i++) {
     a.emplace_back(1 + rnd(8), rnd(10));

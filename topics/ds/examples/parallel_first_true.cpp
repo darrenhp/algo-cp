@@ -1,5 +1,5 @@
-#include "snippets/parallel_first_true.hpp"
-#include "snippets/unionfind.hpp"
+#include "ds/parallel_first_true.hpp"
+#include "ds/unionfind.hpp"
 #include <iostream>
 int main() {
     std::ios::sync_with_stdio(false);

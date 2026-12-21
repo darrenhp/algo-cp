@@ -1,4 +1,4 @@
-#include "snippets/tree/lazy_hld.hpp"
+#include "graph/tree/lazy_hld.hpp"
 using namespace std;
 int main() {
     ios::sync_with_stdio(false);

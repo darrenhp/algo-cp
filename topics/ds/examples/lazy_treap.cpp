@@ -1,4 +1,4 @@
-#include "snippets/lazy_treap.hpp"
+#include "ds/lazy_treap.hpp"
 #include <iostream>
 int main() {
     std::ios::sync_with_stdio(false);

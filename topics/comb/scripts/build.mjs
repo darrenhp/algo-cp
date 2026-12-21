@@ -10,12 +10,11 @@ const write = writeFileSync
 const math = tex => katex.renderToString(tex,{output:'htmlAndMathml'})
 const highlight = code => hljs.highlight(code,{language:'cpp'}).value
 const files = {}
-mkdirSync('snippets',{recursive:true})
 rmSync('dist',{recursive:true,force:true})
 mkdirSync('dist')
 const headers=new Map()
-for(const name of readdirSync('include').filter(n=>n.endsWith('.hpp')).sort())
-    headers.set(name.slice(0,-4),read('include/'+name).replace('#pragma once\n',''))
+for(const name of readdirSync('../../include/comb').filter(n=>n.endsWith('.hpp')).sort())
+    headers.set(name.slice(0,-4),read('../../include/comb/'+name).replace('#pragma once\n',''))
 for(const [id,src] of headers){
     const emitted=new Set(), visiting=new Set()
     function expand(dep){
@@ -34,10 +33,9 @@ for(const [id,src] of headers){
     const names=[...new Set(src.match(/[A-Za-z_]\w*/g))]
     const types=Array.from(src.matchAll(/\b(?:class|struct|using)\s+(\w+)\s*[{=:]/g),m=>m[1].toLowerCase())
     files[id]={code,src:highlight(src),deps,names,types}
-    write('snippets/'+id+'.hpp',code)
 }
 const groups = [], topics = []
-let checks = Object.keys(files).map(id=>'#include "../snippets/'+id+'.hpp"').join('\n')+'\nusing namespace cp;\nint main(){\n'
+let checks = Object.keys(files).map(id=>'#include "../../../include/comb/'+id+'.hpp"').join('\n')+'\nusing namespace cp;\nint main(){\n'
 let group
 for(const line of [read('web/topics.txt'),read('web/extended.txt')].map(s=>s.trim()).join('\n').split('\n')){
     if(line.startsWith('# ')){const name=line.slice(2);if(!groups.includes(name)) groups.push(name);group=groups.indexOf(name);continue}
@@ -124,7 +122,7 @@ write('dist/index.html',read('web/index.html').replace(/"(style.css|data.js|refe
 cpSync('node_modules/katex/dist/katex.min.css','dist/katex.min.css')
 cpSync('node_modules/katex/dist/fonts','dist/fonts',{recursive:true})
 mkdirSync('dist/snippets')
-for(const id of Object.keys(files)) cpSync('snippets/'+id+'.hpp','dist/snippets/'+id+'.hpp')
+for(const id of Object.keys(files)) cpSync('../../include/comb/'+id+'.hpp','dist/snippets/'+id+'.hpp')
 execFileSync('python3',['-m','zipfile','-c','cp-comb-snippets.zip','snippets'],{cwd:'dist'})
 for(const pkg of ['katex','highlight.js','lucide-static']){
     const base='node_modules/'+pkg+'/'

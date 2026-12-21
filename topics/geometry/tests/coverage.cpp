@@ -1,5 +1,5 @@
 // 用单位方格枚举矩形覆盖次数和边界长度，并检查各层圆覆盖面积之和等于各圆面积之和。
-#include "../geometry/geometry.hpp"
+#include "../../../include/geometry/geometry.hpp"
 #include <random>
 using namespace geo;
 int main() {

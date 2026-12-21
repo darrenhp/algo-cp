@@ -40,7 +40,7 @@ def catalog():
         if key in notes:
             raise ValueError(f"Duplicate idea: {key}")
         notes[key] = (idea, tip)
-    paths = {p.stem: p for p in (ROOT / "snippets").glob("*/*.hpp")}
+    paths = {p.stem: p for p in public_headers()}
     if len(paths) != len(public_headers()):
         raise ValueError("Template file stems must be unique")
     result = []
@@ -87,7 +87,7 @@ def catalog():
                 note=note,
                 example=example,
                 problem=problem,
-                path=str(path.relative_to(ROOT)),
+                path=str(path.relative_to(SOURCE.parent)),
                 code=code,
                 dependencies=dependencies,
                 lines=len(code.splitlines()),
@@ -104,14 +104,14 @@ def catalog():
 
 
 def test(items, standalone=False):
-    cc = [os.environ.get("CXX", "g++"), "-std=c++23", "-I", str(ROOT)]
+    cc = [os.environ.get("CXX", "g++"), "-std=c++23", "-I", str(ROOT), "-I", str(SOURCE.parent)]
     with tempfile.TemporaryDirectory() as tmp:
         if standalone:
 
             def check(it):
                 file = Path(tmp) / (it["id"] + ".cpp")
                 binary = file.with_suffix("")
-                header = ROOT / "include/cp" / it["category"] / (it["id"] + ".hpp")
+                header = SOURCE / it["category"] / (it["id"] + ".hpp")
                 main = "\nint main(){\n" + it["example"] + "\n}\n"
                 file.write_text(f'#include "{header}"' + main)
                 subprocess.run(cc + ["-fsyntax-only", str(file)], check=True)
@@ -141,13 +141,8 @@ def test(items, standalone=False):
         src.write_text(includes + main)
         merged = Path(tmp) / "bundle.cpp"
         merged.write_text(bundle(public_headers())[0] + main)
-        modular = Path(tmp) / "modular.cpp"
-        modular.write_text(
-            src.read_text().replace('#include "snippets/', '#include "include/cp/')
-        )
         for file in [
             src,
-            modular,
             merged,
             ROOT / "tests/random.cpp",
             ROOT / "tests/review.cpp",

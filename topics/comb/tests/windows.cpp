@@ -1,5 +1,5 @@
-#include "../include/dp.hpp"
-#include "../include/counting.hpp"
+#include "../../../include/comb/dp.hpp"
+#include "../../../include/comb/counting.hpp"
 #include <random>
 #include <numeric>
 #include <climits>

@@ -1,9 +1,9 @@
-#include "snippets/matching/kuhn_munkres.hpp"
-#include "snippets/matching/weighted_bipartite_matching.hpp"
+#include "graph/matching/kuhn_munkres.hpp"
+#include "graph/matching/weighted_bipartite_matching.hpp"
 #include <bit>
 #include "seed.hpp"
-#include "snippets/dynamic/edge_link_cut.hpp"
-#include "snippets/matching/quota_matching.hpp"
+#include "graph/dynamic/edge_link_cut.hpp"
+#include "graph/matching/quota_matching.hpp"
 #include <numeric>
 #include <random>
 #include <string>

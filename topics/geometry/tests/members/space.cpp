@@ -1,5 +1,5 @@
 // 三维接口与二维接口分开编译，再链接到同一测试程序。
-#include "../../geometry/space.hpp"
+#include "../../../../include/geometry/space.hpp"
 void space_methods() {
     using namespace geo;
     const Vec3 o{}, x{1, 0, 0}, y{0, 1, 0}, z{0, 0, 1};

@@ -5,7 +5,7 @@ trap 'rm -rf "$tmp"' EXIT
 node tests/bundle.cjs "$tmp/bundle"
 python3 tests/standalone.py
 python3 tests/cases.py
-for header in include/*.hpp; do
+for header in ../../include/comb/*.hpp; do
     echo "#include \"$header\"" | "${CXX:-c++}" -std=c++23 -I. -x c++ -fsyntax-only -
 done
 for source in tests/*.cpp; do

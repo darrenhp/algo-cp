@@ -1,10 +1,10 @@
 # CP Graph · cp_graph
 
-面向 Codeforces 2100 → 3000 训练的 GNU C++23 图论模板库。当前有 106 个可独立粘贴的头文件，覆盖 8 个专题。
+面向 Codeforces 2100 → 3000 训练的 GNU C++23 图论模板库。当前有 106 个公开模板，覆盖 8 个专题。
 
 - **[在线网站](https://darrenhp.github.io/algo-cp/graph/)**　[训练路线](https://darrenhp.github.io/algo-cp/graph/#road) · [下载最新版](https://darrenhp.github.io/algo-cp/templates.zip)
-- **[离线网站](docs/index.html)**　直接在浏览器打开本地文件即可。按 `Ctrl/⌘ K` 或 `/` 搜索，支持 `CF786B`、`cp::HLD::rooted_subtree()` 或 `染色数 2800` 等组合查询。可按 CF 参考分段筛选、复制、下载、收藏和训练打卡。收藏与进度只存在当前浏览器，移动文件后可能需要重新记录。
-- **[算法清单与训练路线](ROADMAP.md)**　从 800 到 3500 的专题索引。清单也列出尚未实现的方向，实际可用代码见 [snippets](snippets/)。
+- **[专题工具](https://darrenhp.github.io/algo-cp/#/extra/graph)**　按 `Ctrl/⌘ K` 或 `/` 搜索，支持 `CF786B`、`cp::HLD::rooted_subtree()` 或 `染色数 2800` 等组合查询。可按 CF 参考分段筛选、复制、下载、收藏和训练打卡。收藏与进度只存在当前浏览器，移动文件后可能需要重新记录。
+- **[算法清单与训练路线](ROADMAP.md)**　从 800 到 3500 的专题索引。清单也列出尚未实现的方向，实际可用代码见 [snippets](../../include/graph/)。
 - **[测试](tests/random.cpp)**　示例取自网站目录，另有固定种子的随机对拍。
 
 ## 网站阅读方式
@@ -20,8 +20,8 @@
 将需要的头文件完整粘贴到 main 前，或从仓库根目录包含对应文件。使用 `-std=gnu++23` 或 `-std=c++23` 编译。部分模板使用 `std::ranges::iota`、`std::ranges::contains` 和 `std::views::zip`，需要标准库也支持这些接口。如果评测环境只提供 C++20，可以使用 [v0.22.0](https://github.com/darrenhp/algo-cp/tree/b74f97cfe93794327ae026b68cd3a6bf0115693e)。
 
 ```cpp
-#include "snippets/core/graph.hpp"
-#include "snippets/tree/hld.hpp"
+#include "graph/core/graph.hpp"
+#include "graph/tree/hld.hpp"
 int main() {
     cp::Graph g(4);
     g.add(0, 1, 3);       // 无向边
@@ -46,18 +46,18 @@ int main() {
 
 ## 一份源码，两种用法
 
-- 平时开发改 [include/cp](include/cp/)，编译加 `-Iinclude` 后使用 `#include <cp/tree/hld.hpp>`。普通相对 include 表示依赖关系，[detail](include/cp/detail/) 存放共享实现。
-- 比赛时直接从 [snippets](snippets/) 或网站复制。每个文件都能独立使用，生成器会展开本地依赖，保留头文件保护和授权。直接修改生成文件会被下次生成覆盖。
+- 平时修改 [图论源码](../../include/graph/)，在项目根目录用 `-Iinclude` 编译。共享实现位于 [detail](../../include/graph/detail/)。
+- 比赛时从网页复制或使用 Compro，按相对路径引入依赖。
 - 网站每页的“调用示例”列出一条经过编译的使用路径。入口和方法顺序来自 [api.txt](web/api.txt)，示例源码来自 [catalog.txt](web/catalog.txt)。箭头表示这段示例中的调用顺序，按题意选取需要的操作即可。
 
 ### 一次建图，分别求解
 
 ```cpp
-#include <cp/core/graph.hpp>
-#include <cp/structure/strongly_connected_components.hpp>
-#include <cp/flow/maxflow.hpp>
-#include <cp/flow/maxflow_pushrelabel.hpp>
-#include <cp/flow/scaling_dinic.hpp>
+#include <graph/core/graph.hpp>
+#include <graph/structure/strongly_connected_components.hpp>
+#include <graph/flow/maxflow.hpp>
+#include <graph/flow/maxflow_pushrelabel.hpp>
+#include <graph/flow/scaling_dinic.hpp>
 
 int main() {
     cp::Graph g(3);
@@ -77,7 +77,7 @@ int main() {
 
 ### 模板审查与按需合并 · v0.19
 
-在 Compro 中仍可分别插入 `snippets/` 下的文件。若几份模板经常一起使用，可以按文件名生成一个独立头文件。每个本地依赖只展开一次，保留头文件保护与第三方授权。
+在 Compro 中仍可分别插入 `include/graph/` 下的文件。若几份模板经常一起使用，可以按文件名生成一个独立头文件。组合器对依赖去重。第三方许可集中记录在根目录。
 
 ```sh
 python3 tools/shared.py --bundle hld lazy_hld link_cut > tree_pack.hpp
@@ -95,7 +95,7 @@ python3 tools/audit.py --tsv > graph_templates.tsv
 | 103 个独立文件合计 | 23,262 行 | 22,046 行 |
 | 多测重跑示例 | 91 | 92 |
 
-按需合并上例三个树模板为 654 行，分别粘贴共 955 行。整库合并后为 12,312 行，构建时分别以独立文件、模块头和合并文件运行相同示例。行数包含注释和授权。全库审查覆盖目录、调用示例、重用和依赖，重点算法另做随机对拍。
+用上述命令按需合并多个模板。示例、随机测试和压力测试均使用根目录下的源码。
 
 **调用与迁移**
 
@@ -110,9 +110,9 @@ python3 tools/audit.py --tsv > graph_templates.tsv
 ### 平面图对偶、仙人掌独立集与树上卷积 · v0.18
 
 ```cpp
-#include <cp/structure/planar_dual.hpp>
-#include <cp/structure/cactus.hpp>
-#include <cp/tree/tree_convolution.hpp>
+#include <graph/structure/planar_dual.hpp>
+#include <graph/structure/cactus.hpp>
+#include <graph/tree/tree_convolution.hpp>
 
 int main() {
     cp::PlanarDual g(3);
@@ -147,7 +147,7 @@ int main() {
 
 **仙人掌独立集**用点权数组，允许负数和空集。建图时的边权只影响距离。一次 `work()` 后可更换点权重复调用 `independent_set`，每次 O(n+m)。方案按原顶点编号返回，总权值须在 long long 范围内。
 
-**树上距离卷积**用 `value[v]` 乘 `kernel[dist(u,v)]`，对所有 v 求和，按顶点 u 返回模 998244353 的结果。上例中点 0 的结果为 1×0 + 2×1 + 4×3 = 14。核缺失的项视为零，核为空时返回全零。非空无权树至多 2²² 个点，时间 O(n log² n)，额外空间 O(n)。与精确计数的 `DistanceHistogram` 共享[重心分组和 NTT](include/cp/detail/distance_split.hpp)。
+**树上距离卷积**用 `value[v]` 乘 `kernel[dist(u,v)]`，对所有 v 求和，按顶点 u 返回模 998244353 的结果。上例中点 0 的结果为 1×0 + 2×1 + 4×3 = 14。核缺失的项视为零，核为空时返回全零。非空无权树至多 2²² 个点，时间 O(n log² n)，额外空间 O(n)。与精确计数的 `DistanceHistogram` 共享[重心分组和 NTT](../../include/graph/detail/distance_split.hpp)。
 
 [专项测试](tests/dual_tree.cpp) 对照所有源汇划分、独立集枚举和逐点 BFS，另检查删边后是否断开、平行边的嵌入顺序和长链栈安全。
 
@@ -162,9 +162,9 @@ int main() {
 三者均要求非负边权。两个 K 短路模板用 `work(s,t,k)` 获取长度数组，用 `index(s,t,k)` 获取独立快照。按边号序列区分路线，等长时不保证字典序。排名从 0 开始，先检查 `dist.size()`，不足 k 条时只返回实际存在的路线。起终点相同且 k 为正时，空路径排在第一位。
 
 ```cpp
-#include <cp/paths/k_shortest_path.hpp>
-#include <cp/paths/k_shortest_walk.hpp>
-#include <cp/paths/replacement_paths.hpp>
+#include <graph/paths/k_shortest_path.hpp>
+#include <graph/paths/k_shortest_walk.hpp>
+#include <graph/paths/replacement_paths.hpp>
 
 int main() {
     cp::KShortestWalk w(3);
@@ -198,10 +198,10 @@ int main() {
 ### 结构查询、森林与路径计数 · v0.16
 
 ```cpp
-#include <cp/structure/cactus.hpp>
-#include <cp/structure/dominator.hpp>
-#include <cp/optimization/color_forest.hpp>
-#include <cp/optimization/matrix_tree.hpp>
+#include <graph/structure/cactus.hpp>
+#include <graph/structure/dominator.hpp>
+#include <graph/optimization/color_forest.hpp>
+#include <graph/optimization/matrix_tree.hpp>
 
 int main() {
     cp::Cactus g(4);
@@ -236,14 +236,14 @@ int main() {
 - `Cactus` 要求非负边权，拒绝自环、不连通和一边多环。两条平行边可构成二元环。建树 O(n+m)，查询 O(log n)。经过 k 个环时有 2 的 k 次幂条按边区分的简单路径，其中最短的可能只有一条。
 - `Dominator::work(root)` 仍返回直接支配点。需要反复查询时用 `index(root)` 建快照，O(1) 判断支配，按从根到终点的顺序列举必经点，包含两端。修改原图后重新建索引。
 - `MatrixTree` 的 `add` 表示无向边，`arc` 表示有向边，沿弧走向根。每棵树的贡献为边权之积。`forest(roots)` 指定互异的根，每个分量恰有一个根。
-- `EulerCount::trail(s,t)` 按有向边的编号序列计数。闭合时首边自由，固定首边用 `work(s)`。`LGV::matrix(from,to)` 返回路径数矩阵，`work` 返回带符号的行列式。三个计数模板共用[素数模行列式](include/cp/detail/determinant.hpp)。
+- `EulerCount::trail(s,t)` 按有向边的编号序列计数。闭合时首边自由，固定首边用 `work(s)`。`LGV::matrix(from,to)` 返回路径数矩阵，`work` 返回带符号的行列式。三个计数模板共用[素数模行列式](../../include/graph/detail/determinant.hpp)。
 - `ColorForest(n,c)` 默认每种颜色最多选一条边。`set_limit(color,k)` 修改上限。先最大化边数，再最小化费用，`ids` 保存输入编号。显式交换图最坏需要 O(m²) 空间，有负权时用 Bellman–Ford，适合小规模建模。
 
 [专项对拍](tests/counting.cpp) 用枚举简单路径、选边子集和欧拉边序列核验结果，另用 20 万点长链检查仙人掌建树。
 
 ### 线性指派与前 k 优枚举
 
-单次求解只需 [linear_sum_assignment.hpp](snippets/matching/linear_sum_assignment.hpp)。最小费用和最大收益均接受完整矩形矩阵，覆盖较小侧。返回的 `mate[i]` 始终按原行号索引，值为匹配的列号或 -1。两组对偶变量分别按原行、原列排列。
+单次求解只需 [linear_sum_assignment.hpp](../../include/graph/matching/linear_sum_assignment.hpp)。最小费用和最大收益均接受完整矩形矩阵，覆盖较小侧。返回的 `mate[i]` 始终按原行号索引，值为匹配的列号或 -1。两组对偶变量分别按原行、原列排列。
 
 ```cpp
 std::vector<std::vector<long long>> a = {{1, 2, 3}, {2, 3, 1}};
@@ -254,7 +254,7 @@ assert(cost == 2 && best.opt == 6);
 
 两个入口都支持显式传入 `(n, m, a)`，适用于行数为零但仍需指定列数的情形。时间 O(nm min(n,m))，额外空间 O(n+m)。最小化时每条边满足 `f[i] + g[j] <= a[i][j]`，最大化时不等号反向。整数中间量拓宽到 128 位，答案和对偶变量仍需在输入类型范围内。
 
-需要取多个方案时改用 [k_best_assignment.hpp](snippets/matching/k_best_assignment.hpp)。它已包含单次指派。旧的 `cp::best_assignments<T>(n, m, a, inf)` 也移到这个头文件。矩阵默认完整，旧参数 `inf` 仅为保留构造方式，传入的矩阵元素均作为真实费用。
+需要取多个方案时改用 [k_best_assignment.hpp](../../include/graph/matching/k_best_assignment.hpp)。它已包含单次指派。旧的 `cp::best_assignments<T>(n, m, a, inf)` 也移到这个头文件。矩阵默认完整，旧参数 `inf` 仅为保留构造方式，传入的矩阵元素均作为真实费用。
 
 ```cpp
 cp::KBestAssignment q(a);
@@ -279,7 +279,7 @@ while (!q.finished()) {
 | 求每个匹配数的最大总权 | — | `g.weights()` | 下标从 0 到最大可行匹配数 |
 
 ```cpp
-#include <cp/matching/kuhn_munkres.hpp>
+#include <graph/matching/kuhn_munkres.hpp>
 
 int main() {
     cp::KM km(2); // 等价于 cp::KuhnMunkres km(2, 2)
@@ -318,8 +318,8 @@ KM 始终保留每对点之间权值最大的真实边，同权取最早加入�
 每次重新求解都会覆盖上一次的方案。需要同时保留多个方案时，先复制 `edges()` 或 `f`。上下界流的容量类型应为有符号整数，累计下界收支和总需求也需在类型范围内。
 
 ```cpp
-#include <cp/matching/quota_matching.hpp>
-#include <cp/dynamic/edge_link_cut.hpp>
+#include <graph/matching/quota_matching.hpp>
+#include <graph/dynamic/edge_link_cut.hpp>
 
 int main() {
     cp::QuotaMatching g(1, 2);
@@ -348,8 +348,8 @@ int main() {
 ### 直接求割集与项目收益 · v0.14
 
 ```cpp
-#include <cp/flow/vertex_cut.hpp>
-#include <cp/flow/weighted_bipartite_cover.hpp>
+#include <graph/flow/vertex_cut.hpp>
+#include <graph/flow/weighted_bipartite_cover.hpp>
 
 int main() {
     cp::VertexCut g(4);
@@ -383,8 +383,8 @@ int main() {
 ### 从原图直接做缩点、可达性和布尔约束 · v0.13
 
 ```cpp
-#include <cp/core/graph.hpp>
-#include <cp/structure/two_sat.hpp>
+#include <graph/core/graph.hpp>
+#include <graph/structure/two_sat.hpp>
 
 int main() {
     cp::Graph g(4);
@@ -431,11 +431,11 @@ int main() {
 | 最小生成树数量模素数 P | `MSTCount<P>` | 0 |
 
 ```cpp
-#include <cp/core/graph.hpp>
-#include <cp/optimization/mst_sensitivity.hpp>
-#include <cp/optimization/mst_classification.hpp>
-#include <cp/optimization/mst_count.hpp>
-#include <cp/tree/hld.hpp>
+#include <graph/core/graph.hpp>
+#include <graph/optimization/mst_sensitivity.hpp>
+#include <graph/optimization/mst_classification.hpp>
+#include <graph/optimization/mst_count.hpp>
+#include <graph/tree/hld.hpp>
 
 int main() {
     cp::Graph g(3);
@@ -459,11 +459,11 @@ int main() {
 
 ### 树上操作共用一份实现
 
-[TreeRanges](include/cp/detail/tree_ranges.hpp) 负责定根、路径方向、边模式排除 LCA、子树边界和点编号映射。[TreeSum](include/cp/tree/hld.hpp) 用双树状数组，[LazyHLD](include/cp/tree/lazy_hld.hpp) 用双向聚合的懒标记线段树。下面的调用可在两种实现间切换。
+[TreeRanges](../../include/graph/detail/tree_ranges.hpp) 负责定根、路径方向、边模式排除 LCA、子树边界和点编号映射。[TreeSum](../../include/graph/tree/hld.hpp) 用双树状数组，[LazyHLD](../../include/graph/tree/lazy_hld.hpp) 用双向聚合的懒标记线段树。下面的调用可在两种实现间切换。
 
 ```cpp
-#include <cp/tree/hld.hpp>
-#include <cp/tree/lazy_hld.hpp>
+#include <graph/tree/hld.hpp>
+#include <graph/tree/lazy_hld.hpp>
 
 int main() {
     using Tree = cp::TreeSum; // 也可用 cp::LazyHLD<cp::RangeAddSum>
@@ -501,9 +501,9 @@ int main() {
 ### 同一棵树切换静态和动态实现
 
 ```cpp
-#include <cp/core/graph.hpp>
-#include <cp/tree/hld.hpp>
-#include <cp/dynamic/link_cut.hpp>
+#include <graph/core/graph.hpp>
+#include <graph/tree/hld.hpp>
+#include <graph/dynamic/link_cut.hpp>
 
 int main() {
     cp::Graph g(3);
@@ -535,9 +535,9 @@ int main() {
 | 静态树上穿插改值和路径询问 | `TreeMoUpdates<T>` 记录 `set` 和 `query`，最后 `run` | 离线处理。修改点值或边值，不能改变树形 |
 
 ```cpp
-#include <cp/dynamic/incremental_mst.hpp>
-#include <cp/dynamic/expiry_connectivity.hpp>
-#include <cp/tree/tree_mo_updates.hpp>
+#include <graph/dynamic/incremental_mst.hpp>
+#include <graph/dynamic/expiry_connectivity.hpp>
+#include <graph/tree/tree_mo_updates.hpp>
 
 int main() {
     cp::IncrementalMST f(3);
@@ -580,10 +580,10 @@ int main() {
 | 统计满足条件的无序点对 | `t.for_each_split(visit)` | 遍历 O(n log n)，另计回调开销 |
 
 ```cpp
-#include <cp/core/graph.hpp>
-#include <cp/tree/long_chain.hpp>
-#include <cp/tree/tree_mo.hpp>
-#include <cp/tree/edge_decomposition.hpp>
+#include <graph/core/graph.hpp>
+#include <graph/tree/long_chain.hpp>
+#include <graph/tree/tree_mo.hpp>
+#include <graph/tree/edge_decomposition.hpp>
 
 int main() {
     cp::Graph g(4);
@@ -629,9 +629,9 @@ int main() {
 | 含负权有向图，多次查不同起点 | `auto j = g.directed<cp::Johnson>();` | 先检查 `j.work()`，加边后重新预处理 |
 
 ```cpp
-#include <cp/core/graph.hpp>
-#include <cp/paths/shortest_stats.hpp>
-#include <cp/paths/johnson.hpp>
+#include <graph/core/graph.hpp>
+#include <graph/paths/shortest_stats.hpp>
+#include <graph/paths/johnson.hpp>
 
 int main() {
     cp::Graph g(3);
@@ -685,7 +685,7 @@ int main() {
 三种普通最大流实现可以直接使用下面的调用流程。令 `limit` 为 2，先预留一次小流量，再求剩余流量，最后从原始容量重新计算。
 
 ```cpp
-#include <cp/flow/maxflow.hpp>
+#include <graph/flow/maxflow.hpp>
 int main() {
     cp::Dinic<> g(3);
     int id = g.arc(0, 1, 8);
@@ -705,7 +705,7 @@ int main() {
 左右两侧各从 0 编号时用 `BipartiteFlow`。仅求大小用 `matching_size()`，输出匹配用 `work()`。两者都能在加边或删边后沿用剩余匹配。以下图中左点 0 和 1 都只能去右点 0。
 
 ```cpp
-#include <cp/matching/bipartite_cover.hpp>
+#include <graph/matching/bipartite_cover.hpp>
 
 int main() {
     cp::BipartiteFlow g(3, 2);
@@ -724,8 +724,8 @@ int main() {
 对静态图做一次 DFS 后，可以把结果用于多个查询。包含 `cp/structure/extended_block_cut_trees.hpp` 和 `cp/structure/failure_connectivity.hpp` 后即可运行下例。
 
 ```cpp
-#include <cp/structure/extended_block_cut_trees.hpp>
-#include <cp/structure/failure_connectivity.hpp>
+#include <graph/structure/extended_block_cut_trees.hpp>
+#include <graph/structure/failure_connectivity.hpp>
 
 int main() {
     cp::Lowlink g(3);
@@ -785,14 +785,14 @@ int main() {
 
 | 专题 | 主要内容 |
 | --- | --- |
-| [core](snippets/core/) | Graph、带权并查集 |
-| [paths](snippets/paths/) | 多策略最短路、过定点最小环、区间建图、k 短游走与简单路径、逐边删除后的替代路径、差分约束、最短路必经点边、补图距离、Johnson、隐式图、最短路统计、有向图批量可达性 |
-| [tree](snippets/tree/) | 长链剖分、重链剖分、边分治、树上莫队与带修改莫队、静态与动态虚树、换根、树上距离和、点分治、最近标记点、笛卡尔树、启发式合并、静态 Top Tree、懒标记 HLD、树上差分、同构、树上背包、直径、Prüfer、LCA、距离直方图、树上距离卷积 |
-| [structure](snippets/structure/) | SCC、2-SAT、割点桥与双连通分量、圆方树、静态仙人掌与独立集、平面图对偶、支配树、欧拉路径与回路、三四元环、函数图、三边连通、树宽二、弦图、补图连通性 |
-| [dynamic](snippets/dynamic/) | 泛型 LCT、边权 LCT、增量 MST、动态最大权独立集 DP、离线动态连通性、增量桥、增量 SCC、部分可持久化并查集 |
-| [flow](snippets/flow/) | Dinic、HLPP、费用流、上下界、b-flow、容量缩放、最大权闭合子图、最小点割、二分图最小权点覆盖、次模图割、Stoer–Wagner、Gomory–Hu |
-| [matching](snippets/matching/) | Hopcroft–Karp、无权与带权带花树、KM、稀疏带权匹配、矩形指派、前 k 优指派、配额匹配、DM 分解、二分图边染色、最小点覆盖、DAG 路径覆盖 |
-| [optimization](snippets/optimization/) | 重构树、曼哈顿 MST 候选边、最小树形图、矩阵树、斯坦纳树、拟阵交、颜色配额森林、团、独立集、Borůvka、严格次小生成树、MST 边分类与替换、最小生成树计数、色数、BEST、LGV、TSP |
+| [core](../../include/graph/core/) | Graph、带权并查集 |
+| [paths](../../include/graph/paths/) | 多策略最短路、过定点最小环、区间建图、k 短游走与简单路径、逐边删除后的替代路径、差分约束、最短路必经点边、补图距离、Johnson、隐式图、最短路统计、有向图批量可达性 |
+| [tree](../../include/graph/tree/) | 长链剖分、重链剖分、边分治、树上莫队与带修改莫队、静态与动态虚树、换根、树上距离和、点分治、最近标记点、笛卡尔树、启发式合并、静态 Top Tree、懒标记 HLD、树上差分、同构、树上背包、直径、Prüfer、LCA、距离直方图、树上距离卷积 |
+| [structure](../../include/graph/structure/) | SCC、2-SAT、割点桥与双连通分量、圆方树、静态仙人掌与独立集、平面图对偶、支配树、欧拉路径与回路、三四元环、函数图、三边连通、树宽二、弦图、补图连通性 |
+| [dynamic](../../include/graph/dynamic/) | 泛型 LCT、边权 LCT、增量 MST、动态最大权独立集 DP、离线动态连通性、增量桥、增量 SCC、部分可持久化并查集 |
+| [flow](../../include/graph/flow/) | Dinic、HLPP、费用流、上下界、b-flow、容量缩放、最大权闭合子图、最小点割、二分图最小权点覆盖、次模图割、Stoer–Wagner、Gomory–Hu |
+| [matching](../../include/graph/matching/) | Hopcroft–Karp、无权与带权带花树、KM、稀疏带权匹配、矩形指派、前 k 优指派、配额匹配、DM 分解、二分图边染色、最小点覆盖、DAG 路径覆盖 |
+| [optimization](../../include/graph/optimization/) | 重构树、曼哈顿 MST 候选边、最小树形图、矩阵树、斯坦纳树、拟阵交、颜色配额森林、团、独立集、Borůvka、严格次小生成树、MST 边分类与替换、最小生成树计数、色数、BEST、LGV、TSP |
 
 ## 接口和题解验收
 
@@ -828,7 +828,7 @@ CXX=g++-16 python3 tools/build.py --test     # 合并全部示例，并执行随
 CXX=g++-16 python3 tools/build.py --standalone  # 另逐个构建并运行 106 份示例
 ```
 
-修改 `include/cp/` 后运行 `python3 tools/shared.py --sync` 生成单文件，再运行 `python3 tools/build.py` 重建网站。构建和 CI 均检查生成结果。
+修改根目录 `include/graph/` 后，从项目根目录运行 `python3 scripts/build.py`。
 
 新增算法时在 `web/api.txt` 登记文件名、cp 入口、示例调用顺序、输入、结果和多测重置语句。没有重置语句时最后一栏写作 `-`。无成员调用时顺序写作 `-`。在 `web/ideas.txt` 添加“文件名、思路与推导、建模与实现”三个字段，使用竖线分隔。为保留编号链接，目录新条目追加在末尾。在 `web/catalog.txt` 添加一行，字段依次为文件名（不含扩展名）、中文名、英文名、建议分数、复杂度或算法说明、描述、注意事项、可运行的 main 函数体、练习题标识。字段用竖线分隔，示例内的逻辑或可写作 `or`。练习题标识可留空，多道题用英文逗号分隔。支持 Library Checker 问题名、`cf/786/B`、`luogu/P4719`、`at/abc220/abc220_f`、`cses/1160`、`aoj/GRL_2_B` 与 `yuki/1615`。参考分数是训练建议。
 
@@ -860,7 +860,7 @@ auto chosen = g.vertices();  // {0, 2}
 
 基础接口参考 [hitonanode/cplib-cpp](https://hitonanode.github.io/cplib-cpp/)、[maspypy/library](https://maspypy.github.io/library/) 和本地 reroot、tree_dist、hld_with_seg 的使用习惯。拓展阅读见 [OI Wiki 图论](https://oi-wiki.org/graph/)。
 
-带有 `hitonanode/cplib-cpp/` 注释的片段使用 [30eca5d](https://github.com/hitonanode/cplib-cpp/tree/30eca5de7eb8e520cd13d5d7fd23d9edaeebe60e) 的 MIT 授权代码。每份相关文件附带[许可证](LICENSE.hitonanode)。调整包括展开依赖、头文件保护、图割改用内嵌最大流、最小树形图增加可行标志，以及费用流在有负边的非 DAG 上使用 Bellman–Ford 初始化。上游注释中的验证链接对应上游版本。本仓库测试在本地运行，未逐题向在线评测提交。
+带有 `hitonanode/cplib-cpp/` 注释的片段使用 [30eca5d](https://github.com/hitonanode/cplib-cpp/tree/30eca5de7eb8e520cd13d5d7fd23d9edaeebe60e) 的 MIT 授权代码。根目录集中保留[许可证](../../THIRD_PARTY_NOTICES.md)。调整包括展开依赖、头文件保护、图割改用内嵌最大流、最小树形图增加可行标志，以及费用流在有负边的非 DAG 上使用 Bellman–Ford 初始化。上游注释中的验证链接对应上游版本。本仓库测试在本地运行，未逐题向在线评测提交。
 
 
 新增算法还改编自 [ei1333/library](https://github.com/ei1333/library/tree/5b877b0)（Unlicense）与 [tko919/library](https://github.com/tko919/library/tree/718014e)（CC0 1.0，带权一般图匹配）。相关文件保留来源注释，调整包括命名空间、消除本地宏依赖、空输入及重复构建处理。

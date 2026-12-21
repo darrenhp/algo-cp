@@ -1,49 +1,3 @@
-// Each independent snippet contains one guarded block per dependency, in order.
-function combineHeaders(sources, compact = true) {
-  const blocks = new Map(),
-    includes = new Set();
-  for (const raw of sources) {
-    const source = raw.replace(/\r\n/g, "\n");
-    const re = /^#ifndef (CP_DP_\w+_HPP)\n#define \1\n([\s\S]*?)^#endif\n/gm;
-    if (source.replace(re, "").trim() || !source.trim())
-      throw Error("无法识别头文件");
-    for (const [, key, text] of source.matchAll(re)) {
-      if (blocks.has(key) && blocks.get(key) !== text)
-        throw Error("依赖版本冲突，请刷新页面");
-      blocks.set(key, text);
-    }
-  }
-  const bodies = [];
-  for (const text of blocks.values()) {
-    const body = text
-      .replace(/^#include <[^>]+>$/gm, (line) => {
-        includes.add(line);
-        return "";
-      })
-      .trim()
-      .replace(/^namespace cp \{\n/, "")
-      .replace(/\n\} \/\/ namespace cp$/, "");
-    bodies.push(
-      compact
-        ? body
-            .replace(/\/\/[^\n]*/g, "")
-            .split("\n")
-            .map((x) => x.trimEnd())
-            .filter(Boolean)
-            .join("\n")
-        : body,
-    );
-  }
-  const code =
-    [...includes].sort().join("\n") +
-    "\n\nnamespace cp {\n" +
-    bodies.join("\n\n") +
-    "\n} // namespace cp\n";
-  return {
-    code,
-    names: [...blocks.keys()].map((k) => k.slice(6, -4).toLowerCase()),
-  };
-}
 const api = {
   linear2: [
     "Linear2<T> / LinearSum2<T> / FlipProduct2<T>",
@@ -474,7 +428,6 @@ function mountBuilder(el, entries) {
           return res.text();
         },
         shared.online,
-        combineHeaders,
         example,
       );
       if (id !== version) return;
@@ -581,4 +534,4 @@ async function copySource(button, pre) {
 }
 
 if (typeof module !== "undefined")
-  module.exports = { combineHeaders, api, presets };
+  module.exports = { api, presets };

@@ -10,7 +10,7 @@ node tests/fit.js
 node tests/programs.js "$out"
 node tests/catalog.js "$out" > "$out/examples.cpp"
 node tools/combine.js monge_check monge_k_edges monge_partition > "$out/monge.hpp"
-for file in snippets/*.hpp "$out/monge.hpp"; do
+for file in ../../include/dp/*.hpp "$out/monge.hpp"; do
     case "$file" in
         */strict_chain_2d.hpp) std=23 ;;
         *) std=17 ;;
@@ -22,10 +22,10 @@ for file in tests/*.cpp tests/stress/allocation.cpp tests/stress/grids.cpp tests
         tests/ranges.cpp|"$out"/bundle*.cpp|"$out"/examples.cpp) std=23 ;;
         *) std=17 ;;
     esac
-    "$compiler" -std=c++"$std" -O2 -Isnippets "$file" -o "$out/check"
+    "$compiler" -std=c++"$std" -O2 -I../../include/dp "$file" -o "$out/check"
     "$out/check"
 done
 python3 -m zipfile -e cp-dp-snippets.zip "$out"
-diff -r snippets "$out/snippets"
+diff -r ../../include/dp "$out/snippets"
 python3 -m zipfile -e cp-dp-examples.zip "$out"
 diff -r examples "$out/examples"

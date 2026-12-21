@@ -1,4 +1,4 @@
-#include "snippets/range_add_gcd.hpp"
+#include "ds/range_add_gcd.hpp"
 #include <iostream>
 int main() {
     std::ios::sync_with_stdio(false);

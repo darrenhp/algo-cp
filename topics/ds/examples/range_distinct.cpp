@@ -1,4 +1,4 @@
-#include "snippets/range_distinct.hpp"
+#include "ds/range_distinct.hpp"
 #include <iostream>
 int main() {
     std::ios::sync_with_stdio(false);

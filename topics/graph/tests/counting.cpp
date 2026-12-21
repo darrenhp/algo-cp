@@ -1,11 +1,11 @@
-#include "snippets/optimization/chromatic_number.hpp"
+#include "graph/optimization/chromatic_number.hpp"
 #include "seed.hpp"
-#include "snippets/optimization/color_forest.hpp"
-#include "snippets/optimization/euler_count.hpp"
-#include "snippets/optimization/lgv.hpp"
-#include "snippets/optimization/matrix_tree.hpp"
-#include "snippets/structure/cactus.hpp"
-#include "snippets/structure/dominator.hpp"
+#include "graph/optimization/color_forest.hpp"
+#include "graph/optimization/euler_count.hpp"
+#include "graph/optimization/lgv.hpp"
+#include "graph/optimization/matrix_tree.hpp"
+#include "graph/structure/cactus.hpp"
+#include "graph/structure/dominator.hpp"
 #include <random>
 using namespace std;
 mt19937 rng(test_seed(16002100));

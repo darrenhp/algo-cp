@@ -1,4 +1,4 @@
-#include "snippets/binary_lifting.hpp"
+#include "ds/binary_lifting.hpp"
 #include <functional>
 #include <iostream>
 int main() {

@@ -1,4 +1,4 @@
-#include "snippets/structure/planar_dual.hpp"
+#include "graph/structure/planar_dual.hpp"
 #include <iostream>
 using namespace std;
 int main() {

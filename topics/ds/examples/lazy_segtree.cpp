@@ -1,5 +1,5 @@
-#include "snippets/lazy_segtree.hpp"
-#include "snippets/actions.hpp"
+#include "ds/lazy_segtree.hpp"
+#include "ds/actions.hpp"
 #include <iostream>
 int main() {
     std::ios::sync_with_stdio(false);

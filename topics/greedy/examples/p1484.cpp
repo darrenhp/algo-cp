@@ -1,4 +1,4 @@
-#include "../snippets/non_adjacent.hpp"
+#include "../../../include/greedy/non_adjacent.hpp"
 #include <iostream>
 #include <vector>
 using namespace std;

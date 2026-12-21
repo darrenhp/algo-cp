@@ -1,6 +1,6 @@
 #define PROBLEM "https://judge.yosupo.jp/problem/manhattanmst"
 // 生成八个方向的候选边并求最小生成树，先输出总权重再逐条输出端点。
-#include "../../geometry/manhattan.hpp"
+#include "../../../../include/geometry/manhattan.hpp"
 int main() {
     int n;
     std::cin >> n;

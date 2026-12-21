@@ -1,4 +1,4 @@
-#include "snippets/dynamic/link_cut.hpp"
+#include "graph/dynamic/link_cut.hpp"
 #include <iostream>
 using namespace std;
 int main() {

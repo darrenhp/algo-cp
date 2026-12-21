@@ -1,4 +1,4 @@
-#include "snippets/matching/weighted_bipartite_matching.hpp"
+#include "graph/matching/weighted_bipartite_matching.hpp"
 #include <iostream>
 using namespace std;
 int main() {

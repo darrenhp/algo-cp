@@ -1,0 +1,25 @@
+name: Algo CP
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    env:
+      CXX: g++-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: python3 scripts/build.py
+      - run: python3 scripts/test_lessons.py
+      - run: python3 scripts/test_package.py
+      - run: |
+          "$CXX" -std=c++23 -O0 -D_GLIBCXX_ASSERTIONS -Iinclude/game topics/game/tests/test_all.cpp -o "$RUNNER_TEMP/game"
+          "$RUNNER_TEMP/game"
+          "$CXX" -std=c++23 -O2 -Iinclude -Itopics/graph topics/graph/tests/design.cpp -o "$RUNNER_TEMP/design"
+          "$RUNNER_TEMP/design"

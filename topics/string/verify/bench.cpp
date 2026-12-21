@@ -29,11 +29,11 @@ int main(int argc, char **argv) {
   run("doubling", [&] { return cp::SuffixArray(s).distinct(); });
   run("SA-IS", [&] { return cp::SuffixArray::sais(s).distinct(); });
   run("SAM-array", [&] {
-    cp::suffix_automaton<> a(n); a.insert(s);
+    cp::SuffixAutomaton<> a(n); a.insert(s);
     return a.distinct();
   });
   run("SAM-map", [&] {
-    cp::sparse_suffix_automaton a(n); a.insert(s);
+    cp::SparseSuffixAutomaton a(n); a.insert(s);
     return a.distinct();
   });
 }

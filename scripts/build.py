@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 from navigation import build_navigation
-from library import competition_code
+from dependencies import package
 from lab import build_lab
 from zipfile import ZipFile, ZIP_DEFLATED
 
@@ -17,6 +17,8 @@ comb = topics / 'comb'
 if not (comb / 'node_modules').exists():
     subprocess.run(['npm', 'ci'], cwd=comb, check=True)
 subprocess.run(['npm', 'run', 'build'], cwd=comb, check=True)
+for group in ('ds','graph','greedy','dp'):
+    subprocess.run([sys.executable, 'tools/build.py'], cwd=topics/group, check=True)
 if out.exists():
     shutil.rmtree(out)
 shutil.copytree(ROOT / 'web', out)
@@ -56,31 +58,40 @@ for line in (geo/'MODULES.md').read_text().splitlines():
 catalog = []
 with ZipFile(out/'templates.zip','w',ZIP_DEFLATED) as archive:
     archive.write(ROOT/'snippets/main.cpp','main.cpp')
-    for key in 'ds graph dp string number comb greedy game geometry'.split():
+    source = ROOT/'include'
+    notices = ROOT/'THIRD_PARTY_NOTICES.md'
+    copy(notices,out/notices.name)
+    archive.write(notices,notices.name)
+    for key in sorted(p.name for p in source.iterdir() if p.is_dir()):
         root = topics/key
         target = out/key
         target.mkdir(exist_ok=True)
         if key in ['ds','graph','comb']:
             copy(root/('dist' if key=='comb' else 'docs'),target)
-        elif key!='geometry':
+        elif (root/'index.html').exists() and key!='geometry':
             for item in root.iterdir():
-                if item.name in ['web','vendor','styles','assets','js','cpp','modules','examples','snippets'] or item.suffix in ['.js','.css','.html','.zip']:
+                if item.name in ['web','vendor','styles','assets','js','examples'] or item.suffix in ['.js','.css','.html','.zip']:
                     copy(item,target/item.name)
-        for sub in ['tests','verify','include','tools','examples']:
-            if key in ['graph','ds','string'] and (root/sub).is_dir():
-                copy(root/sub,target/sub)
         folder = {'game':'cpp','geometry':'geometry'}.get(key,'snippets')
-        base = root/folder
+        base = source/key
         copy(base,target/folder)
-        for license in root.glob('LICENSE*'):
-            copy(license,target/license.name)
-            archive.write(license,key+'/'+license.name)
+        if key=='string':
+            copy(base/'modules',target/'modules')
+            copy(root/'verify',target/'verify')
+        if key=='game':
+            copy(root/'tests/test_all.cpp',target/'cpp/test_all.cpp')
+        if key=='graph':
+            copy(base,target/'include/cp')
+        if key in ('graph','ds'):
+            for part in ('tests','tools','examples'):
+                if (root/part).exists():
+                    copy(root/part,target/part)
         for src in sorted(base.rglob('*.hpp')):
             name = src.relative_to(base).as_posix()
+            if name.startswith(('modules/','detail/')):
+                continue
             text = src.read_text()
-            snippet = (root/'include'/name).read_text() if key=='comb' else text
-            archive.writestr(key+'/'+name,competition_code(snippet))
-            description = next((s.strip()[2:].strip() for s in text.splitlines()[:30] if s.strip().startswith('//') and re.search('[一-龥]',s)), '')
+            description = next((s.strip()[2:].strip() for s in text.splitlines()[:30] if s.strip().startswith('//') and '致谢' not in s and re.search('[一-龥]',s)), '')
             symbols = re.findall(r'\b(?:struct|class|using)\s+([A-Za-z_]\w{2,})',text)
             catalog.append([key,name,description,' '.join(sorted(set(symbols))),folder])
         if key=='geometry':
@@ -88,6 +99,13 @@ with ZipFile(out/'templates.zip','w',ZIP_DEFLATED) as archive:
                 code = subprocess.check_output([sys.executable,root/'tools/expand.py',path],text=True)
                 (target/path.name).write_text(code)
             copy(root/'MODULES.md',target/'MODULES.md')
+
+    manifest = package(out,source,catalog,archive)
+
+# 扩展页面共用主站的模板下载，避免发布多份过时的副本。
+for path in out.glob('*/cp-*-snippets.zip'):
+    path.unlink()
+
 
 # Keep the published site independent of the old Pages URLs.
 for path in out.rglob('*'):
@@ -100,6 +118,9 @@ for path in out.rglob('*'):
     if path==out/'dp/web/app.js':
         text = text.replace('https://github.com/darrenhp/cp_', '../').replace('"/blob/main/"','"/"')
     text = text.replace('https://github.com/darrenhp/cp_graph/releases/latest','../templates.zip')
+    if path==out/'greedy/web/data.js':
+        text=text.replace('../../../include/greedy/', '../snippets/')
+    text = re.sub(r'cp-[a-z]+-snippets\.zip', '../templates.zip', text)
     if path==out/'dp/web/data.js':
         text=text.replace('ds/doubling|','ds/binary_lifting|').replace('ds/fenwick_monoid|','ds/fenwick|')
     if original!=text:
@@ -125,4 +146,4 @@ for key in ['dp','string']:
     (out/key/'snippets/index.html').write_text(f'<meta charset="utf-8"><meta http-equiv="refresh" content="0;url=../../?topic={key}#templates">')
 
 (out/'number/index.html').write_text('<meta charset="utf-8"><meta http-equiv="refresh" content="0;url=../#/number">')
-build_navigation(out, topics, json.loads(lessons), catalog, notes)
+build_navigation(out, topics, json.loads(lessons), catalog, notes, manifest)

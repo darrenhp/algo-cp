@@ -1,5 +1,5 @@
 #include "seed.hpp"
-#include "snippets/matching/k_best_assignment.hpp"
+#include "graph/matching/k_best_assignment.hpp"
 #include <numeric>
 #include <random>
 #include <set>

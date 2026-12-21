@@ -9,13 +9,13 @@
 
 | 题型 | 推荐入口 |
 | --- | --- |
-| 直线、射线、三角形、精确交点 | [linear](geometry/linear.hpp)、[triangle_centers](geometry/triangle_centers.hpp)、[exact](geometry/exact.hpp) |
-| 凸包、旋转卡壳、半平面交 | [calipers](geometry/calipers.hpp)、[convex_polygon](geometry/convex_polygon.hpp)、[halfplane](geometry/halfplane.hpp) |
-| 圆、多边形、面积并 | [circle_union](geometry/circle_union.hpp)、[simple_polygon](geometry/simple_polygon.hpp)、[polygon_union](geometry/polygon_union.hpp) |
-| 扫描线、矩形、平面图 | [sweep](geometry/sweep.hpp)、[rectangle_union](geometry/rectangle_union.hpp)、[arrangement](geometry/arrangement.hpp) |
-| 动态凸包、最近邻、曼哈顿 MST | [dynamic_hull](geometry/dynamic_hull.hpp)、[kd_tree](geometry/kd_tree.hpp)、[manhattan](geometry/manhattan.hpp) |
-| Delaunay、Voronoi、几何优化 | [delaunay](geometry/delaunay.hpp)、[optimization](geometry/optimization.hpp) |
-| 空间直线、球、三维凸包 | [space](geometry/space.hpp)、[polyhedron](geometry/polyhedron.hpp) |
+| 直线、射线、三角形、精确交点 | [linear](../../include/geometry/linear.hpp)、[triangle_centers](../../include/geometry/triangle_centers.hpp)、[exact](../../include/geometry/exact.hpp) |
+| 凸包、旋转卡壳、半平面交 | [calipers](../../include/geometry/calipers.hpp)、[convex_polygon](../../include/geometry/convex_polygon.hpp)、[halfplane](../../include/geometry/halfplane.hpp) |
+| 圆、多边形、面积并 | [circle_union](../../include/geometry/circle_union.hpp)、[simple_polygon](../../include/geometry/simple_polygon.hpp)、[polygon_union](../../include/geometry/polygon_union.hpp) |
+| 扫描线、矩形、平面图 | [sweep](../../include/geometry/sweep.hpp)、[rectangle_union](../../include/geometry/rectangle_union.hpp)、[arrangement](../../include/geometry/arrangement.hpp) |
+| 动态凸包、最近邻、曼哈顿 MST | [dynamic_hull](../../include/geometry/dynamic_hull.hpp)、[kd_tree](../../include/geometry/kd_tree.hpp)、[manhattan](../../include/geometry/manhattan.hpp) |
+| Delaunay、Voronoi、几何优化 | [delaunay](../../include/geometry/delaunay.hpp)、[optimization](../../include/geometry/optimization.hpp) |
+| 空间直线、球、三维凸包 | [space](../../include/geometry/space.hpp)、[polyhedron](../../include/geometry/polyhedron.hpp) |
 
 ## 开发计划
 
@@ -44,9 +44,9 @@ int main() {
 
 [可运行示例](examples/calipers.cpp) 演示从散点生成凸包，求对踵点对、最小外接平行四边形和最大面积内接四边形，再把答案还原为输入编号。
 
-- [通用卡壳](geometry/rotating_calipers.hpp) 支持逐边回调、多个方向的支撑点和对踵点对枚举。
-- [内接多边形](geometry/inscribed_polygon.hpp) 支持最大面积三角形、四边形和指定顶点数的内接多边形。
-- [支撑线](geometry/support_lines.hpp) 支持严格分离的两凸包公切线和最小面积外接平行四边形。
+- [通用卡壳](../../include/geometry/rotating_calipers.hpp) 支持逐边回调、多个方向的支撑点和对踵点对枚举。
+- [内接多边形](../../include/geometry/inscribed_polygon.hpp) 支持最大面积三角形、四边形和指定顶点数的内接多边形。
+- [支撑线](../../include/geometry/support_lines.hpp) 支持严格分离的两凸包公切线和最小面积外接平行四边形。
 
 ## 从点集到覆盖圆
 
@@ -72,7 +72,7 @@ int main() {
 
 ## 二维基础模块
 
-以下路径均相对于 [geometry/](geometry/)。n、m 为输入点数。未标复杂度的单次基础运算为 O(1)。
+以下路径均相对于 [geometry/](../../include/geometry/)。n、m 为输入点数。未标复杂度的单次基础运算为 O(1)。
 
 | 头文件 | 主要接口 | 复杂度 |
 | --- | --- | --- |

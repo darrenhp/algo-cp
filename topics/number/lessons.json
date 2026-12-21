@@ -300,5 +300,82 @@
       "number/continued_fraction"
     ],
     "alias": ""
+  },
+  {
+    "id": "power_mod",
+    "title": "模快速幂与费马小定理",
+    "source": "number/modular",
+    "category": "整除与同余",
+    "wiki": "fermat",
+    "cost": "O(log n)",
+    "lead": "计算 a 的 n 次幂对正整数 m 的余数。",
+    "idea": "按指数的二进制位累乘。若 p 为素数且 p 不整除 a，乘以 a 只会重排非零剩余类，消去它们的乘积得到 a^(p−1) ≡ 1。",
+    "note": "负底数先规范化。只有与模数互素时才能直接用欧拉函数对指数取模。",
+    "example": "assert(cp::power_mod(-2,3,7)==6);\nassert(cp::power_mod(5,0,1)==0);",
+    "related": [
+      "number/phi",
+      "number/inverse"
+    ]
+  },
+  {
+    "id": "factorial_order",
+    "title": "勒让德公式与阶乘末尾零",
+    "source": "number/modular",
+    "category": "素因子指数与阶乘",
+    "wiki": "factorial",
+    "cost": "O(logₚ n)",
+    "lead": "求素因子 p 在 n! 中出现的次数。",
+    "idea": "每个 p 的倍数贡献一次，p² 的倍数再贡献一次。逐次将 n 整除以 p 并累加，避免显式计算 p 的幂。",
+    "note": "十进制末尾零的个数取决于 2 和 5 的指数中较小者。",
+    "example": "assert(cp::factorial_order(10,2)==8);\nassert(cp::factorial_order(10,5)==2);",
+    "related": [
+      "number/binomial_mod"
+    ]
+  },
+  {
+    "id": "unit_factorial",
+    "title": "去除素因子的阶乘",
+    "source": "number/modular",
+    "category": "素因子指数与阶乘",
+    "wiki": "factorial",
+    "cost": "O(p logₚ n)",
+    "lead": "去掉 n! 中所有 p 因子后，对素数 p 取模。",
+    "idea": "每 p 项中非零余数的乘积为 −1。先处理完整块的符号和尾块，再把 p 的倍数都除以 p，递归处理剩余阶乘。",
+    "note": "适合小素数。结果是去除因子后的单位部分，模素数幂需要另行处理。",
+    "example": "assert(cp::unit_factorial(6,3)==2);",
+    "related": [
+      "number/factorial_order",
+      "number/binomial_mod"
+    ]
+  },
+  {
+    "id": "lte",
+    "title": "提升指数引理",
+    "source": "number/modular",
+    "category": "素因子指数与阶乘",
+    "wiki": "lift-the-exponent",
+    "cost": "O(logₚ n + logₚ abs(a−b))",
+    "lead": "不计算巨大幂，求 p 在 aⁿ−bⁿ 中的指数。",
+    "idea": "在奇素数 p 整除 a−b 且不整除 a 时，把指数中的 p 逐个提取。每次提高一层 p 次幂，差的 p 因子指数恰好增加一。",
+    "note": "要求 a 与 b 不同且 n 为正数。二进制情形需要额外条件。",
+    "example": "assert(cp::lift_exponent(4,1,9,3)==3);",
+    "related": [
+      "number/power_mod"
+    ]
+  },
+  {
+    "id": "pell",
+    "title": "佩尔方程与最小正解",
+    "source": "number/pell",
+    "category": "有理数与逼近",
+    "wiki": "pell-equation",
+    "cost": "按渐近分数逐项检查",
+    "lead": "求 x²−Dy²=1 的最小正整数解。",
+    "idea": "对正非平方数 D 展开根号 D 的连分数，用相邻两项递推渐近分数。按分母递增顺序检查分子和分母，首次满足等式即为基本解。",
+    "note": "D 必须为正。完全平方数或最小解超出 long long 时返回空。",
+    "example": "auto p=cp::pell(2);\nassert(p && p->first==3 && p->second==2);\nassert(!cp::pell(4));",
+    "related": [
+      "number/continued_fraction"
+    ]
   }
 ]

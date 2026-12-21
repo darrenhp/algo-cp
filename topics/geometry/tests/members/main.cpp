@@ -1,7 +1,7 @@
 // 混合多个模块，检查与单头文件编译单元链接时无重复定义。
-#include "../../geometry/linear.hpp"
-#include "../../geometry/triangle_centers.hpp"
-#include "../../geometry/convex_polygon.hpp"
+#include "../../../../include/geometry/linear.hpp"
+#include "../../../../include/geometry/triangle_centers.hpp"
+#include "../../../../include/geometry/convex_polygon.hpp"
 void point_methods();
 void line_methods();
 void circle_methods();

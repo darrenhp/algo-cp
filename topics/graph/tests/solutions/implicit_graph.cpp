@@ -1,4 +1,4 @@
-#include "snippets/paths/implicit_graph.hpp"
+#include "graph/paths/implicit_graph.hpp"
 #include <iostream>
 using namespace std;
 int main() {

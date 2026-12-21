@@ -11,36 +11,10 @@ def write_json(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, separators=(',', ':')))
 
 
-def competition_code(text):
-    # Leave local dependencies as hints for manual insertion in Compro Snippets.
-    text = re.sub(r'^[ \t]*#include\s*"([^"]+)".*$', r'// 依赖 \1', text, flags=re.M)
-    text = re.sub(r'^[ \t]*#\s*include\s*<(?!ext/pb_ds/)[^>]+>[^\n]*\n?', '', text, flags=re.M)
-    text = re.sub(r'^[ \t]*(?:#pragma once|// CUT begin)[ \t]*$', '', text, flags=re.M)
-    return re.sub(r'\n{3,}', '\n\n', text).strip()+'\n'
-
-
-def expand(path, seen):
-    path = path.resolve()
-    if path in seen:
-        return ''
-    seen.add(path)
-    def include(match):
-        return expand(path.parent / match[1], seen)
-    return re.sub(r'^[ \t]*#include\s*"([^"]+)".*$', include, path.read_text(), flags=re.M).replace('#pragma once', '')
-
-
 def build_library(out, topics, items, catalog, notes, dp_rows):
     data = out/'library'
-    data.mkdir()
-    paths = {}
-    for group, file, _, _, folder in catalog:
-        key = group+'/'+Path(file).stem
-        assert key not in paths, key
-        target = data/(key+'.hpp')
-        target.parent.mkdir(exist_ok=True)
-        target.write_text(competition_code(expand(out/group/folder/file, set())))
-        assert not re.search(r'^\s*#include\s*"', target.read_text(), re.M)
-        paths[key] = file
+    paths = {group+'/'+Path(file).stem:file for group,file,*_ in catalog}
+    assert len(paths) == len(catalog), 'Duplicate template key'
 
     records = {}
     def put(key, source='', **fields):
@@ -126,10 +100,10 @@ console.log(JSON.stringify(chapters));
         assert source in paths, source
         put(key,source,**{k:row[k] for k in ('lead','idea','note','example','cost','wiki') if k in row})
 
-    for group in sorted({k.split('/')[0] for k in paths}):
+    for group in sorted({k.split('/')[0] for k in records}):
         lesson_set = {k:v for k,v in records.items() if k.startswith(group+'/')}
         expected = {k for k in items if k.startswith(group+'/')}
         assert set(lesson_set)==expected,expected-set(lesson_set)
         write_json(data/(group+'.json'),lesson_set)
-    print(len(records),'reader records,',len(paths),'expanded headers')
+    print(len(records),'reader records,',len(paths),'public templates')
     return categorize(topics, items, dp_rows, comb, next(c['html'] for c in chapters if c['id']=='overview'))

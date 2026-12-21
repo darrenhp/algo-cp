@@ -7,3 +7,8 @@
 __pycache__/
 *.pyc
 .DS_Store
+
+# 专题工具的构建产物
+/topics/*/docs/
+/topics/*/*.zip
+/topics/greedy/web/data.js

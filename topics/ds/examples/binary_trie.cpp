@@ -1,4 +1,4 @@
-#include "snippets/binary_trie.hpp"
+#include "ds/binary_trie.hpp"
 #include <iostream>
 
 int main() {

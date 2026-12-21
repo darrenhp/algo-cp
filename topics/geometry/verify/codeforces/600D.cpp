@@ -1,5 +1,5 @@
 // 两圆交面积。包含、外切和内切都交给库处理。
-#include "../../geometry/circle.hpp"
+#include "../../../../include/geometry/circle.hpp"
 #include <iomanip>
 int main() {
     geo::Circle a, b;

@@ -1,4 +1,4 @@
-#include "../include/recurrence.hpp"
+#include "../../../include/comb/recurrence.hpp"
 #include <random>
 using namespace cp;
 void check(bool ok) { if(!ok) throw std::logic_error("Half-GCD regression"); }

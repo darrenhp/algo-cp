@@ -1,11 +1,11 @@
-#include "../include/sequences.hpp"
-#include "../include/recurrence.hpp"
-#include "../include/sets.hpp"
-#include "../include/prime_power.hpp"
-#include "../include/trees.hpp"
-#include "../include/paths.hpp"
-#include "../include/mobius.hpp"
-#include "../include/counting.hpp"
+#include "../../../include/comb/sequences.hpp"
+#include "../../../include/comb/recurrence.hpp"
+#include "../../../include/comb/sets.hpp"
+#include "../../../include/comb/prime_power.hpp"
+#include "../../../include/comb/trees.hpp"
+#include "../../../include/comb/paths.hpp"
+#include "../../../include/comb/mobius.hpp"
+#include "../../../include/comb/counting.hpp"
 #include <numeric>
 #include <random>
 

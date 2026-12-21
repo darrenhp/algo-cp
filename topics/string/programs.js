@@ -61,7 +61,7 @@ async function program(t, load, usage = false) {
 
 // 评测程序若通过专门索引使用 SAM，按该索引的实际依赖展开。
 async function standaloneSolution(driver, load) {
-  const include = /^#include "(?:\.\.\/modules\/)?([a-z_0-9]+)\.hpp"$/gm;
+  const include = /^#include "(?:modules\/)?([a-z_0-9]+)\.hpp"$/gm;
   const names = [...driver.matchAll(include)].map(m => m[1]);
   const deps = names.some(x => x === "range_successor" || x === "document_index")
     ? names.filter(x => x !== "sam") : names;

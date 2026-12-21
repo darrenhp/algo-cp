@@ -1,4 +1,4 @@
-#include "../snippets/fuel.hpp"
+#include "../../../include/greedy/fuel.hpp"
 #include <cmath>
 #include <iomanip>
 #include <iostream>

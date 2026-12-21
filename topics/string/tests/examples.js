@@ -1,5 +1,6 @@
 const { readFileSync, writeFileSync, readdirSync } = require("fs");
 const assert = require("assert");
+const headerPath = key => "../../include/string/" + partPath(key).replace(/^snippets\//, "");
 const files = [
   "applications.js",
   "examples.js",
@@ -42,8 +43,9 @@ assert.equal(classicRows(84, "abcd", [0,1,1,1]).answer, 1);
 assert.equal(classicRows(85, "abacaba").answer, "12 4 1 0 0 0 0");
 for (const name of Object.keys(examples)) {
   assert(apiCosts[name]?.every(([api, cost]) => api && cost), name);
-  const header = readFileSync(partPath(name), "utf8");
-  assert.match(header, /^namespace cp \{/m, name);
+  const header = readFileSync(headerPath(name), "utf8");
+  if (name === "sam") assert.match(header, /^#include "modules\/sam_core.hpp"/m);
+  else assert.match(header, /^namespace cp \{/m, name);
 }
 for (const [s, length] of [["abc", 1], ["aaaaa", 5], ["ababa", 3], ["abracadabra", 3]]) {
   const rows = chainStates(s);
@@ -70,7 +72,7 @@ assert.equal(topics.length, Object.keys(dpExamples).length);
 assert.equal(topics.length, dpTypes.length);
 assert.equal(topics.length, dpCosts.length);
 assert.deepStrictEqual(
-  readdirSync("snippets")
+  readdirSync("../../include/string")
     .filter((f) => f.endsWith(".hpp"))
     .sort(),
   Object.keys(examples)
@@ -101,9 +103,9 @@ if (/^--(cf|nc)/.test(process.argv[2])) {
   const key = process.argv[2].slice(2).replace(/^cf/, "").toUpperCase();
   assert(Object.hasOwn(solutionTopics, key));
   standaloneSolution(readFileSync("verify/" + solutionFile(key) + ".cpp", "utf8"),
-    name => readFileSync(partPath(name), "utf8")).then(code => process.stdout.write(code));
+    name => readFileSync(headerPath(name), "utf8")).then(code => process.stdout.write(code));
 } else if (process.argv[2]) {
-  const load = (file) => readFileSync(partPath(file), "utf8");
+  const load = (file) => readFileSync(headerPath(file), "utf8");
   Promise.all(
     topics
       .concat(

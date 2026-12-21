@@ -1,46 +1,66 @@
 # Algo CP
 
-竞赛算法库、中文讲解与交互式调试工具。
+[算法库](https://darrenhp.github.io/algo-cp/) · [实验室](https://darrenhp.github.io/algo-cp/#/lab) · [第三方来源与许可](THIRD_PARTY_NOTICES.md)
 
-[在线首页](https://darrenhp.github.io/algo-cp/) · [计算几何](https://darrenhp.github.io/algo-cp/#/geometry) · [模板包](https://darrenhp.github.io/algo-cp/templates.zip)
+面向 GNU C++23 的竞赛模板库。网站按知识点组织讲解，一个模板可以供多个专题复用。数学菜单包含数论、组合数学、多项式与生成函数、线性代数、概率论与期望。搜索算法和离线算法收在「其他」，计算几何位于导航末尾。
 
-`topics/` 下的 ds、graph、dp、geometry、string、comb、greedy、game 保留各自的源码、文档、验证程序和提交历史。`playground/` 包含调试工具和专题文章。旧仓库的工作流随源码保留在各自目录，主仓库不会自动执行它们。
+## 使用模板
 
-### 本地构建
+所有算法源码都在 [include/](include/)。从仓库根目录编译时用 `g++ -std=c++23 -Iinclude main.cpp`。类型采用 PascalCase，常见缩写如 HLD、FFT 保留大写。多数接口位于 `cp`，几何使用 `geo`。
 
-需要 Python 3.9+、Node.js 24 和 npm。在仓库根目录执行
+```cpp
+#include <bits/stdc++.h>
+#include "ds/monoid.hpp"
+#include "ds/segtree.hpp"
+using namespace std;
+
+int main() {
+    vector<int> a{5, 2, 9, 1};
+    cp::SegTree<cp::SumMonoid<int>> sums(a);
+    auto bounds = cp::make_segtree<cp::MinMaxMonoid<int>>(a);
+    auto [mn, mx] = bounds.prod(1, 3);
+    cout << sums.prod(1, 3) << ' ' << mn << ' ' << mx << '\n'; // 11 2 9
+}
+```
+
+若数组元素已经是节点类型，用构造函数即可。`make_segtree<M>(a)` 会逐项调用 `M::leaf`。也可以传入自己的转换函数，如 `cp::make_segtree<cp::SumMonoid<long long>>(a, [](int x) { return 1LL*x*x; })`。
+
+使用 Compro Snippets 时，可以把构建产物 `dist/library` 设为片段目录，扩展名选 `hpp`。网页复制和片段目录都省略了标准库头，保留 PBDS 头和项目内的相对 `#include`。标准库和断言由自己的起始模板提供。手工拼接时按依赖顺序插入代码，去掉已经插入的本地引用。按文件使用时保持相对路径。代码面板列出直接依赖、全部依赖数和最长引用链，入口自身为第 0 层。
+
+## 工程结构
+
+| 目录 | 内容 |
+| --- | --- |
+| [include/](include/) | 唯一的算法头文件源码。内部辅助文件在 `graph/detail` 和 `string/modules` |
+| [snippets/](snippets/) | 个人起始模板 `main.cpp` |
+| [topics/](topics/) | 讲解、示例、专题测试、交互练习及其数据转换工具 |
+| [web/](web/) | 统一的导航、二级分类、阅读器、代码面板和实验室界面 |
+| [playground/](playground/) | 实验室计算模块与专题文章 |
+| [scripts/](scripts/) | 构建、依赖检查、验证与发布 |
+| [合集验证](.github/workflows/check.yml) | 主分支及拉取请求的构建和测试 |
+
+## 构建与验证
+
+需要 Python 3.9 及以上版本、Node.js 24、npm 和支持 C++23 的 GCC。首次构建时按锁文件安装依赖。
 
 ```sh
 python3 scripts/build.py
 python3 -m http.server 8000 --directory dist
 ```
 
-打开 http://localhost:8000/ 。首次构建会安装组合数学站的锁定依赖。构建脚本重建根目录下的 `dist/`，可将该目录单独发布到任意静态站子路径。部分实验室依赖 CDN。
+打开 <http://localhost:8000/>。构建时 `scripts/dependencies.py` 检查缺失依赖和循环引用，`scripts/library.py` 转换讲解数据，`scripts/categories.py` 和 `scripts/subjects.py` 生成二级分类，`scripts/navigation.py` 校验导航。实验室部分绘图引擎和计算器依赖 CDN。
 
-### 应用架构
+```sh
+export CXX=g++
+python3 scripts/test_lessons.py
+python3 scripts/test_package.py
+node topics/dp/tests/integration/check.js
+```
 
-- `web/index.html` 是统一入口。首页、专题列表、讲解、模板和「我的学习」共享同一文档。可直接分享 [重链剖分](https://darrenhp.github.io/algo-cp/#/graph/hld) 和 [凸包](https://darrenhp.github.io/algo-cp/#/geometry/convex_hull) 等链接。
-- `scripts/library.py` 将专题源数据转换为按专题加载的 JSON，并按需展开本地 C++ 依赖。`scripts/navigation.py` 生成全站索引、关联关系以及旧版讲解链接的跳转规则。
-- `web/reader.js` 负责路由、目录、阅读器和代码面板。收藏与掌握状态保存在当前浏览器的 `algo-cp.v1.saved` 和 `algo-cp.v1.done`。首次使用时尝试读取能匹配的旧记录，不修改旧字段。旧版练习题状态仍由专用训练界面管理。
-- [实验室](https://darrenhp.github.io/algo-cp/#/lab) 在统一路由中按需加载。七个工具复用 playground 的解析和计算模块。图与树的即时预览、三维几何均可本地运行，Mermaid、Graphviz 和部分计算器功能依赖 CDN。
+第一项执行讲解示例及随机对拍。第二项检查网页与模板包一致性、类名和头文件，并分别执行独立编译与正逆序全量组合编译。第三项运行跨专题例题。
 
-### 专题与分类
+运行 `sh scripts/publish.sh` 将主站构建产物发布到该仓库的 `gh-pages` 分支。生成的网页、压缩包和缓存无需提交到主分支。
 
-顶部横幅可直接切换九个专题。专题页可按知识分类、学习进度及原有难度分档筛选。手机上点击「展开」可查看全部分类。阅读页的上一篇和下一篇按同一分类内的顺序排列。
+## 参考与致谢
 
-构建时 `scripts/categories.py` 从各专题的原始目录与数据中提取分类。新增讲解时请同步更新对应目录。构建会检查每个条目是否恰好归入一个二级分类。
-
-[数论](https://darrenhp.github.io/algo-cp/#/number) 按问题分类，复用组合数学中已有的筛法、数论函数和组合数接口。每篇末尾链接相应的 OI Wiki 延伸阅读。数论、组合数学和数据结构的新增条目在各自的 `lessons.json` 中维护。构建后用 `CXX=g++-16 python3 scripts/test_lessons.py` 运行这些示例和对拍。
-
-### 维护说明
-
-- 首页及计算几何界面位于 `web/`，几何页根据 `topics/geometry/MODULES.md` 和头文件生成，下载和复制时已展开本地依赖。
-- 模板包按专题存放，适合 Compro Snippets。网页和模板包中的算法片段省略标准库头，默认由个人模板提供 bits/stdc++.h 和断言支持。模板包以依赖注释提示手工引入其他片段。`snippets/main.cpp` 是起始模板，与各专题源码分开维护。
-- 运行 `CXX=g++-16 sh topics/geometry/tests/check.sh` 验证几何库。其余专题的测试方法见各目录 README。
-- 正式站点由本仓库的 GitHub Pages 发布，部署不依赖旧仓库。
-
-### 全站导航与发布
-
-首页可切换四条跨专题学习路线。各专题用顶部「全站搜索」或 Alt + K 打开导航，带有关联的讲解可以直接跳到相关算法。索引由 `scripts/navigation.py` 在构建时生成。
-
-运行 `sh scripts/publish.sh` 将构建结果推送到本仓库的 `gh-pages` 分支。GitHub Pages 的来源应设为该分支的根目录。发布脚本不会更改仓库可见性。
+感谢各上游作者。引用路径标在对应模板内，适用范围、版权声明、许可原文及待核实的来源见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。分发第三方代码时一并保留适用声明。

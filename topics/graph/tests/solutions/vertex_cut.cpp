@@ -1,4 +1,4 @@
-#include "snippets/flow/vertex_cut.hpp"
+#include "graph/flow/vertex_cut.hpp"
 #include <iostream>
 using namespace std;
 int main() {

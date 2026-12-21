@@ -23,8 +23,8 @@ string rnd_str(int len, int sigma) {
 
 int seg_op(int a, int b) { return a + b; }
 int seg_e() { return 0; }
-using Seg = merge_segtree<int, seg_op, seg_e>;
-using TestSAM = suffix_automaton<3, 'a'>;
+using Seg = MergeSegTree<int, seg_op, seg_e>;
+using TestSAM = SuffixAutomaton<3, 'a'>;
 
 template <class A>
 int walk(const A& sam, const string& w) {
@@ -43,7 +43,7 @@ int occ_overlap(const string& s, const string& w) {
 }
 
 // ---------------------------------------------------------------------------
-// A. 广义 SAM 核心 + link_tree + locate + 倍增 + 出现次数 dp + 路径分解
+// A. 广义 SAM 核心 + LinkTree + locate + 倍增 + 出现次数 dp + 路径分解
 void test_core_and_tree() {
   for (int it = 0; it < 3000; it++) {
     int sigma = rnd(1, 3), k = rnd(1, 4);
@@ -72,8 +72,8 @@ void test_core_and_tree() {
     CHECK((int)ord.size() == sa.size() && ord[0] == 0);
     for (size_t i = 1; i < ord.size(); i++) CHECK(sa.len(ord[i - 1]) <= sa.len(ord[i]));
 
-    link_tree T(sa);
-    binary_lifting BL(T);
+    LinkTree T(sa);
+    LinkTreeLifting BL(T);
 
     // 出现次数 = 打标记 + fold_up
     vector<int> cnt(sa.size(), 0);
@@ -154,7 +154,7 @@ void test_core_and_tree() {
       CHECK(seq == au);
     }
   }
-  puts("A  core / link_tree / locate / lifting / dp ........ ok");
+  puts("A  core / LinkTree / locate / lifting / dp ........ ok");
 }
 
 // ---------------------------------------------------------------------------
@@ -186,7 +186,7 @@ void test_segtree() {
     int n = s.size();
     TestSAM sa;
     auto ids = sa.insert(s);
-    link_tree T(sa);
+    LinkTree T(sa);
     Seg segP(n), segD(n);
     vector<int> rp(sa.size(), 0), rd(sa.size(), 0);
     for (int i = 0; i < n; i++) {
@@ -243,14 +243,14 @@ void test_segtree() {
       CHECK(segP.all_prod(rp[v]) == c);
     }
   }
-  puts("C  merge_segtree (persistent / destructive / max_right) ok");
+  puts("C  MergeSegTree (persistent / destructive / max_right) ok");
 }
 
 // ---------------------------------------------------------------------------
-// D. Hook: sam_node_array (clone 复制 first_pos) + sam_hooks 组合 + LCT 在线计数
+// D. Hook: SamNodeArray (clone 复制 first_pos) + SamHooks 组合 + LCT 在线计数
 void test_hooks() {
-  using H = sam_hooks<sam_node_array<int>, sam_lct_hook>;
-  using SAMH = suffix_automaton<3, 'a', H>;
+  using H = SamHooks<SamNodeArray<int>, SamLctHook>;
+  using SAMH = SuffixAutomaton<3, 'a', H>;
   for (int it = 0; it < 1500; it++) {
     int sigma = rnd(1, 3), k = rnd(1, 3);
     SAMH sa;
@@ -282,7 +282,7 @@ void test_hooks() {
       ids.push_back(id);
     }
     // 终态: LCT 的值 == 离线 fold_up 的值
-    link_tree T(sa);
+    LinkTree T(sa);
     vector<int> cnt(sa.size(), 0);
     for (auto& id : ids)
       for (int v : id) cnt[v]++;
@@ -296,7 +296,7 @@ void test_hooks() {
       for (int v = 1; v < sa.size(); v++) CHECK(sa.hook.get<0>()[v] == mn[v]);
     }
   }
-  puts("D  hooks: node_array / sam_hooks / LCT online ....... ok");
+  puts("D  hooks: node_array / SamHooks / LCT online ....... ok");
 }
 
 // ---------------------------------------------------------------------------

@@ -41,7 +41,7 @@ assert.deepEqual([...headers].sort(), Object.keys(usage).sort());
 assert.deepEqual(
   [...headers].map((s) => s + ".hpp").sort(),
   fs
-    .readdirSync("snippets")
+    .readdirSync("../../include/dp")
     .filter((s) => s.endsWith(".hpp"))
     .sort(),
 );
@@ -60,7 +60,7 @@ for (const example of Object.values(usage))
 console.log("}");
 
 // Exercise the exact browser bundler. Run the public examples with both modes.
-const { combineHeaders, api, presets } = require("../web/bundle.js");
+const { api, presets } = require("../web/bundle.js");
 assert.deepEqual(Object.keys(api).sort(), [...headers].sort());
 for (const recipe of Object.values(recipes)) {
   if (recipe.task) {
@@ -70,17 +70,15 @@ for (const recipe of Object.values(recipes)) {
   for (const name of recipe.names)
     assert(headers.has(name) || sharedNames.includes(name), name);
 }
-const load = (name) => fs.readFileSync("snippets/" + name + ".hpp", "utf8");
+const load = (name) => fs.readFileSync("../../include/dp/" + name + ".hpp", "utf8");
 for (const [, names] of presets) for (const n of names) assert(headers.has(n));
 const pairs = [...presets, ["all", [...headers]]];
-if (process.argv[2])
+async function checkBundles(){
+  if (process.argv[2])
   for (const [i, [label, names]] of pairs.entries()) {
     for (const compact of [false, true]) {
-      const sources = names.map(load);
-      const pack = combineHeaders(
-        [...sources, ...sources.slice().reverse()],
-        compact,
-      );
+      const pack = await require("../web/shared.js").build(
+        [...names, ...names.slice().reverse()], compact, load);
       assert.equal(pack.names.length, new Set(pack.names).size);
       assert(pack.names.every((n) => headers.has(n)));
       let src = pack.code + "\nint main(){\n";
@@ -92,3 +90,6 @@ if (process.argv[2])
       );
     }
   }
+
+}
+checkBundles().catch(e=>{console.error(e);process.exitCode=1});

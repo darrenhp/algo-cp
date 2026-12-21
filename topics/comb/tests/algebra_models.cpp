@@ -1,6 +1,6 @@
-#include "../include/fps.hpp"
-#include "../include/trees.hpp"
-#include "../include/prime_power.hpp"
+#include "../../../include/comb/fps.hpp"
+#include "../../../include/comb/trees.hpp"
+#include "../../../include/comb/prime_power.hpp"
 #include <random>
 #include <climits>
 

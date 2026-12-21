@@ -285,8 +285,9 @@ ShapleyStochasticGame::solve(double tol, int max_iter) const {
 std::vector<double> CoalitionalGame::shapley_value() const {
     std::vector<double> fact(n + 1, 1.0), phi(n, 0.0); for (int i = 1; i <= n; ++i) fact[i] = fact[i - 1] * i;
     int full = (1 << n) - 1;
-    for (int mask = 0; mask <= full; ++mask) {
-        int sz = __builtin_popcount(static_cast<unsigned>(mask));
+    // 全体联盟没有可加入的玩家，跳过它以免访问负数阶乘。
+    for (int mask = 0; mask < full; ++mask) {
+        int sz = std::popcount(static_cast<unsigned>(mask));
         double w = fact[sz] * fact[n - 1 - sz] / fact[n];
         for (int i = 0; i < n; ++i)
             if (!((mask >> i) & 1)) phi[i] += w * (v[mask | (1 << i)] - v[mask]);

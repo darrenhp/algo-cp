@@ -1,18 +1,18 @@
 #include "tests/seed.hpp"
-#include "snippets/actions.hpp"
-#include "snippets/binary_trie.hpp"
-#include "snippets/disjoint_sparse_table.hpp"
-#include "snippets/fenwick.hpp"
-#include "snippets/lazy_segtree.hpp"
-#include "snippets/monoid.hpp"
-#include "snippets/range_assign_prod.hpp"
-#include "snippets/range_parallel_unionfind.hpp"
-#include "snippets/rollback_lazy_segtree.hpp"
-#include "snippets/segtree.hpp"
-#include "snippets/swag.hpp"
-#include "snippets/time_segment_tree.hpp"
-#include "snippets/top_k.hpp"
-#include "snippets/undo_unionfind.hpp"
+#include "ds/actions.hpp"
+#include "ds/binary_trie.hpp"
+#include "ds/disjoint_sparse_table.hpp"
+#include "ds/fenwick.hpp"
+#include "ds/lazy_segtree.hpp"
+#include "ds/monoid.hpp"
+#include "ds/range_assign_prod.hpp"
+#include "ds/range_parallel_unionfind.hpp"
+#include "ds/rollback_lazy_segtree.hpp"
+#include "ds/segtree.hpp"
+#include "ds/swag.hpp"
+#include "ds/time_segment_tree.hpp"
+#include "ds/top_k.hpp"
+#include "ds/undo_unionfind.hpp"
 #include <algorithm>
 #include <numeric>
 #include <random>
@@ -184,7 +184,7 @@ struct Span {
     }
 };
 void cat_tree() {
-    using Table = cp::disj_sparse_table<Span, Span::op>;
+    using Table = cp::DisjointSparseTableBase<Span, Span::op>;
     for (int n : {1, 2, 3, 7, 8, 9, 31, 32, 33, 257}) {
         std::vector<Span> a;
         for (int i = 0; i < n; ++i)

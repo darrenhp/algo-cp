@@ -7,9 +7,9 @@
 #include <random>
 #include <vector>
 using namespace std;
-using Job = pair<long long, long long>;
+using ScheduleJob = pair<long long, long long>;
 
-long long brute(vector<vector<Job>> &a, long long time = 0) {
+long long brute(vector<vector<ScheduleJob>> &a, long long time = 0) {
   long long ans = LLONG_MAX;
   for (auto &q : a)
     if (!q.empty()) {
@@ -24,7 +24,7 @@ long long brute(vector<vector<Job>> &a, long long time = 0) {
 int main() {
   mt19937 g(117);
   for (int r = 0; r < 1000; r++) {
-    vector<vector<Job>> a(3);
+    vector<vector<ScheduleJob>> a(3);
     for (int j = 0; j < 8; j++)
       a[g() % 3].emplace_back(1 + g() % 5, g() % 9);
     auto x = cp::chains(a);

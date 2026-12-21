@@ -1,4 +1,4 @@
-#include "snippets/range_tree.hpp"
+#include "ds/range_tree.hpp"
 #include <iostream>
 int main() {
     std::ios::sync_with_stdio(false);

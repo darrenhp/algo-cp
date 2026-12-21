@@ -1,4 +1,4 @@
-#include "snippets/tree/edge_decomposition.hpp"
+#include "graph/tree/edge_decomposition.hpp"
 using namespace std;
 int main() {
     ios::sync_with_stdio(false);

@@ -1,9 +1,9 @@
 // These checks must run even when assertions are compiled out.
-#include "../include/fps.hpp"
-#include "../include/sets.hpp"
-#include "../include/counting.hpp"
-#include "../include/burnside.hpp"
-#include "../include/probability.hpp"
+#include "../../../include/comb/fps.hpp"
+#include "../../../include/comb/sets.hpp"
+#include "../../../include/comb/counting.hpp"
+#include "../../../include/comb/burnside.hpp"
+#include "../../../include/comb/probability.hpp"
 #include <random>
 #include <stdexcept>
 using namespace cp;

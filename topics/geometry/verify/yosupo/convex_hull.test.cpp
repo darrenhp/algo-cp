@@ -1,6 +1,6 @@
 #define PROBLEM "https://judge.yosupo.jp/problem/static_convex_hull"
 // 多组散点求凸包。重复点只保留一次，支持点集为空或全部共线。
-#include "../../geometry/convex_hull.hpp"
+#include "../../../../include/geometry/convex_hull.hpp"
 int main() {
     std::ios::sync_with_stdio(false);
     std::cin.tie(nullptr);

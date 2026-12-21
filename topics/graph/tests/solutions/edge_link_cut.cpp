@@ -1,4 +1,4 @@
-#include "snippets/dynamic/edge_link_cut.hpp"
+#include "graph/dynamic/edge_link_cut.hpp"
 using namespace std;
 int main() {
     ios::sync_with_stdio(false);

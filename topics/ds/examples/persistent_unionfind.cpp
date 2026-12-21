@@ -1,4 +1,4 @@
-#include "snippets/persistent_unionfind.hpp"
+#include "ds/persistent_unionfind.hpp"
 #include <iostream>
 int main() {
     std::ios::sync_with_stdio(false);

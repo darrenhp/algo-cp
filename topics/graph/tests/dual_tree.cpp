@@ -1,8 +1,8 @@
 #include "seed.hpp"
-#include "snippets/structure/cactus.hpp"
-#include "snippets/structure/planar_dual.hpp"
-#include "snippets/tree/distance_histogram.hpp"
-#include "snippets/tree/tree_convolution.hpp"
+#include "graph/structure/cactus.hpp"
+#include "graph/structure/planar_dual.hpp"
+#include "graph/tree/distance_histogram.hpp"
+#include "graph/tree/tree_convolution.hpp"
 #include <random>
 using namespace std;
 mt19937 gen(test_seed(18002100));

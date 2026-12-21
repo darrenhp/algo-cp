@@ -4,9 +4,13 @@ const topics = {
   dp:['动态规划','状态设计 · 转移 · 最优化','M3 32H47V4H33V13H18V23H3ZM18 23H47M33 13H47M18 23V32M33 13V32'],
   string:['字符串','后缀结构 · 自动机 · 匹配','M4 6H46M4 18H32M17 30H46M12 3V9M24 15V21M38 27V33'],
   number:['数论','同余方程 · 筛法 · 数论函数','M10 4L4 32M24 4L18 32M3 13H30M1 23H28M34 11H47L36 31'],
-  comb:['组合数学','计数模型 · 生成函数 · 变换','M25 3L4 32H46ZM18 13H32M11 23H39M18 13L32 32M32 13L18 32'],
+  comb:['组合数学','计数模型 · 容斥 · 群作用','M25 3L4 32H46ZM18 13H32M11 23H39M18 13L32 32M32 13L18 32'],
+  poly:['多项式与生成函数','卷积 · 形式幂级数 · 递推','M3 29Q15 -11 26 18T49 7M4 33H48M9 3V33'],
+  linear:['线性代数','矩阵 · 消元 · 线性规划','M12 3H5V32H12M38 3H45V32H38M14 12H19M30 12H35M14 23H19M30 23H35'],
+  probability:['概率论与期望','分布 · 期望 · 随机游走','M3 30C17 30 16 4 25 4S33 30 47 30M3 33H47M25 6V30'],
   greedy:['贪心','交换论证 · 反悔 · 收缩','M4 32V23H15V15H26V8H40M34 3L41 8L35 14'],
   game:['博弈论','SG 函数 · 策略 · 交互沙盒','M5 6H45V30H5ZM18 6V30M32 6V30M5 18H45M5 6L18 18M32 18L45 30'],
+  misc:['其他','搜索 · 随机化 · 离线算法','M5 6H17V18H5ZM31 6H43V18H31ZM5 24H17V34H5ZM31 24H43V34H31Z'],
   geometry:['计算几何','凸包 · 半平面交 · 三维几何','M4 25L13 6L32 3L48 18L34 33ZM13 6L34 33L32 3L4 25']
 };
 const $=s=>document.querySelector(s);
@@ -40,13 +44,26 @@ for(const [key,name] of Object.entries({'rooted-tree':'图与树',array:'一维�
 }
 select.value=new URLSearchParams(location.search).get('topic')||'';
 function normalize(s){return s.toLowerCase().replace(/[\s_-]/g,'')}
+// Include shared headers in every subject which actually teaches them.
+const subjectsByFile=new Map();
+for(const [group,buckets] of Object.entries(window.algoCP.sections)){
+  for(const key of Object.values(buckets).flat()){
+    const source=items[key].source;
+    if(!source)continue;
+    if(!subjectsByFile.has(source))subjectsByFile.set(source,new Set());
+    subjectsByFile.get(source).add(group);
+  }
+}
+function covers(group,key,file){
+  return key===group||subjectsByFile.get(key+'/'+file.split('/').pop().slice(0,-4))?.has(group);
+}
 function render(){
   const q=normalize(input.value);
-  const hits=catalog.filter(([key,file,desc,api])=>(!select.value||key===select.value)&&normalize([key,...topics[key].slice(0,2),file,desc,api].join(' ')).includes(q));
+  const hits=catalog.filter(([key,file,desc,api])=>(!select.value||covers(select.value,key,file))&&normalize([key,...topics[key].slice(0,2),file,desc,api].join(' ')).includes(q));
   $('#cards').replaceChildren();$('#list').replaceChildren();
   for(const [key,[name,sub,path]] of Object.entries(topics)){
-    const count=hits.filter(x=>x[0]===key).length;
-    if(!count)continue;
+    const count=hits.filter(x=>covers(key,x[0],x[1])).length;
+    if(!count||(select.value&&select.value!==key))continue;
     const card=document.createElement('a');card.className='card';card.href='#/'+key;
     card.innerHTML='<span>'+count+' HPP ↗</span><svg viewBox="0 0 52 36" stroke="#08745b" stroke-width="2.4" stroke-linejoin="round" fill="none"><path d="'+path+'"/></svg><b>'+name+'</b><p>'+sub+'</p>';
     $('#cards').append(card);
@@ -62,7 +79,7 @@ function render(){
   if(q){
     const term=q.replaceAll(':','');
     for(const [key,item] of Object.entries(items)){
-      const group=key.split('/')[0];
+      const group=item.subject||key.split('/')[0];
       if(select.value&&group!==select.value)continue;
       if(normalize(item.title+' '+item.keywords).replaceAll(':','').includes(term))
         add((topics[group]?.[0]||'拓展')+' · '+item.title,item.url);

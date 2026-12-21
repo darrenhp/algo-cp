@@ -12,7 +12,7 @@
 using namespace std;
 
 void check_tree(const cp::LinkTree &t) {
-  cp::BinaryLifting lift(t);
+  cp::LinkTreeLifting lift(t);
   for (int v = 0; v < t.size(); ++v) {
     auto [l, r] = t.subtree(v);
     int x = v;

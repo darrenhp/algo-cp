@@ -1,12 +1,12 @@
 # CP DP · 动态规划与最优化
 
-[在线学习](https://darrenhp.github.io/algo-cp/dp/) · [独立模板](snippets/) · [对拍](tests/)
+[在线学习](https://darrenhp.github.io/algo-cp/dp/) · [独立模板](../../include/dp/) · [对拍](tests/)
 
 按 CF 训练难度组织中文笔记，分档代表学习建议，不代表题目官方评分。已有图论、组合、字符串、博弈、数据结构实现直接链接原库。算法选题参考 [maspypy](https://maspypy.github.io/library/)，接口风格参考 [hitonanode](https://hitonanode.github.io/cplib-cpp/)。本站头文件独立编写。
 
 [讲解页示例 · CF 1175G](https://darrenhp.github.io/algo-cp/dp/#library/86) 支持直接分享和新标签页阅读。左侧目录切换同专题算法，手机上横滑切换，宽屏并排查看推导和源码。返回列表可保留当前筛选和滚动位置。盲练时先显示分步提示，打开完整讲解后再显示专题目录。
 
-每个 `snippets/*.hpp` 可独立复制，用 -Isnippets 添加头文件目录。strict_chain_2d 使用 C++23，其余本地头文件兼容 C++17。命名空间 cp，整数运算包括差值、罚金乘积和哨兵须在类型范围内。Compro Snippet from File 可直接选择 snippets 目录。
+源码位于 `include/dp/`，请同时引入所需的本地依赖，用 -I../../include/dp 添加头文件目录。strict_chain_2d 使用 C++23，其余本地头文件兼容 C++17。命名空间 cp，整数运算包括差值、罚金乘积和哨兵须在类型范围内。Compro Snippet from File 可直接选择 snippets 目录。
 
 ```cpp
 #include "knapsack.hpp"
@@ -27,7 +27,7 @@ int main() {
 
 | 入口 | 文件与用途 |
 |---|---|
-| [本地模板](snippets/) | 65 份独立头文件，适合直接包含或复制。[下载模板 ZIP](https://darrenhp.github.io/algo-cp/dp/cp-dp-snippets.zip) |
+| [本地模板](../../include/dp/) | 65 份独立头文件，适合直接包含或复制。[下载模板 ZIP](https://darrenhp.github.io/algo-cp/dp/cp-dp-snippets.zip) |
 | [跨库组件](web/shared.js) | 47 份固定版本的组件。部分提供转移所需的数据结构，具体建模仍需按题意完成 |
 | [完整程序](examples/) | 18 份单独编译的 C++17 程序，示例输入与预期输出见 [programs.js](web/programs.js)。[下载例题 ZIP](https://darrenhp.github.io/algo-cp/dp/cp-dp-examples.zip) |
 
@@ -102,7 +102,7 @@ int main() {
 
 ## 跨库组合
 
-[模板组合器](https://darrenhp.github.io/algo-cp/dp/#code)支持 65 份本地头文件和 47 份外部组件。外部模块按需从 GitHub Raw 读取，版本固定在 [web/shared.js](web/shared.js) 列出的 Git 提交。本地 ZIP 只含 cp_dp 的独立实现。外部代码保留原命名空间和许可说明，其中 cp_game 的取分游戏接口使用 `cpgame`。组合文件与同一批独立片段不要重复引入同一翻译单元。
+[模板组合器](https://darrenhp.github.io/algo-cp/dp/#code)支持 65 份本地头文件和 47 份外部组件。跨专题依赖从同一项目读取。本地 ZIP 只含 cp_dp 的独立实现。外部代码保留原命名空间和许可说明，其中 cp_game 的取分游戏接口使用 `cpgame`。组合文件与同一批独立片段不要重复引入同一翻译单元。
 
 下面三十道 CF、CSES 和 AtCoder 题的完整程序由模板和主函数组合生成，按题面格式从标准输入读入。网页选择题号即可查看样例并下载单文件。命令行也可以用 `node tools/combine.js --recipe cf1175g > main.cpp`。
 
@@ -176,7 +176,7 @@ c++ -std=c++17 -O2 offline.cpp -o offline && ./offline
 
 讲解与例子维护在 web/data.js 和 web/training.js，追加条目可保留原有数字链接。运行 `python3 tools/ratings.py` 从 Codeforces API 更新 web/ratings.js 中的评分快照。
 
-基础模板维护在 `snippets/`，带依赖的模板源码维护在 `modules/`。修改后运行 `python3 tools/build.py` 展开依赖并重建模板与例题两个 ZIP。生成的独立头文件保留模块级保护宏，可交叉包含。发布使用 gh-pages 分支根目录，通过测试后运行 `git push origin main main:gh-pages` 同步两个分支。
+基础模板维护在 `include/dp/`，带依赖的模板源码维护在 `modules/`。修改后运行 `python3 tools/build.py` 展开依赖并重建模板与例题两个 ZIP。生成的独立头文件保留模块级保护宏，可交叉包含。发布使用 gh-pages 分支根目录，通过测试后运行 `git push origin main main:gh-pages` 同步两个分支。
 
 ## 阅读布局与浏览器检查
 
@@ -186,10 +186,10 @@ c++ -std=c++17 -O2 offline.cpp -o offline && ./offline
 
 ## 持续验证
 
-[原 Verify CP DP 配置](.github/workflows/verify.yml) 包含以下检查项目，涉及 GCC、Clang、跨库组合与浏览器布局。扩展对拍比较 WQS 路径、SMAWK、分治、段长乘最大值、不交子段和与相邻合并。下面从种子 123 开始跑 60 秒，第二个参数省略时只复现单个种子。
+[原 Verify CP DP 配置](../../.github/workflows/check.yml) 包含以下检查项目，涉及 GCC、Clang、跨库组合与浏览器布局。扩展对拍比较 WQS 路径、SMAWK、分治、段长乘最大值、不交子段和与相邻合并。下面从种子 123 开始跑 60 秒，第二个参数省略时只复现单个种子。
 
 ```sh
-clang++ -std=c++17 -O1 -g -Isnippets -fsanitize=address,undefined -fno-sanitize-recover=all tests/stress/differential.cpp -o /tmp/check-dp
+clang++ -std=c++17 -O1 -g -I../../include/dp -fsanitize=address,undefined -fno-sanitize-recover=all tests/stress/differential.cpp -o /tmp/check-dp
 /tmp/check-dp 123 60
 ```
 
@@ -201,4 +201,4 @@ clang++ -std=c++17 -O1 -g -Isnippets -fsanitize=address,undefined -fno-sanitize-
 
 「待复习」包含看提示完成、看题解完成和待重做。「已做」保留旧版二值记录，不计入独立完成。进度保存在当前浏览器。导出 JSON 包含题目状态和已掌握的笔记，导入仅补充本机缺少的记录，冲突时保留本机状态。
 
-插头 DP 的快速检查可使用 `clang++ -std=c++17 -O2 -Isnippets tests/stress/grids.cpp -o /tmp/check-grid`。不传参数时检查到 3×4 的所有障碍布局和端点组合。传入起始种子与秒数可延长检查，种子 0 至 1048575 对应 4×5 全部布局，之后比较随机网格路径、骨牌覆盖、单回路与矩阵积和式。
+插头 DP 的快速检查可使用 `clang++ -std=c++17 -O2 -I../../include/dp tests/stress/grids.cpp -o /tmp/check-grid`。不传参数时检查到 3×4 的所有障碍布局和端点组合。传入起始种子与秒数可延长检查，种子 0 至 1048575 对应 4×5 全部布局，之后比较随机网格路径、骨牌覆盖、单回路与矩阵积和式。

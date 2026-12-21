@@ -388,7 +388,7 @@ function apiPanel(x) {
         ].includes(x.id)
       ? "换图时用新输入构造对象"
       : "用新输入再次调用";
-  const source = x.path.replace("snippets/", "include/cp/");
+  const source = x.path.replace("graph/", "include/cp/");
   const deps = x.dependencies;
   const footprint = deps.length
     ? `<details class="deps"><summary>${x.lines} 行 · 已内联 ${deps.length} 个模块</summary>

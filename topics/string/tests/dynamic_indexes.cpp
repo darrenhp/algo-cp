@@ -49,7 +49,7 @@ void check_periods(const string &s) {
   int n = s.size();
   auto a = cp::SA::sais(s);
   a.build_linear_rmq();
-  cp::WaveletMatrix w(a.sa);
+  cp::StringWaveletMatrix w(a.sa);
   for (int l = 0; l <= n; ++l)
     for (int r = l; r <= n; ++r) {
       int p = l == r ? 0 : 1;
@@ -97,7 +97,7 @@ int main() {
     }
   }
   check_sam<cp::SAM<3>>(rng);
-  check_sam<cp::sparse_suffix_automaton>(rng);
+  check_sam<cp::SparseSuffixAutomaton>(rng);
   for (int mask = 1; mask < 4096; ++mask) {
     string s;
     for (int x = mask; x > 1; x >>= 1) s += char('a'+x%2);

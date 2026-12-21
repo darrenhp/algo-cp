@@ -1,6 +1,6 @@
 # CP Greedy · 贪心算法库
 
-[在线学习](https://darrenhp.github.io/algo-cp/greedy/) · [独立模板](snippets/) · [模板 ZIP](cp-greedy-snippets.zip) · [例题与依赖 ZIP](cp-greedy-examples.zip) · [测试](tests/)
+[在线学习](https://darrenhp.github.io/algo-cp/greedy/) · [独立模板](../../include/greedy/) · [模板 ZIP](cp-greedy-snippets.zip) · [例题与依赖 ZIP](cp-greedy-examples.zip) · [测试](tests/)
 
 中文竞赛贪心讲义与 C++23 模板。共 72 篇讲解、44 道关联题、24 份独立头文件、12 个例题程序。按解题的核心步骤归类，重点讲局部选择、交换、反悔和收缩。图论、动态规划、字符串和通用数据结构各自的核心算法留在对应工程。
 
@@ -44,7 +44,7 @@
 
 ## C++23
 
-头文件可单独复制或用 `-Isnippets` 直接包含，仅使用单层命名空间 `cp`。排序和投影使用标准库 ranges，部分顺序遍历使用 views。支持 GCC 和 Clang，部分运算使用 `__int128`。默认下标从零开始，调用者应确保中间计算和返回值不超出相应整数范围。
+头文件可单独复制或用 `-I../../include/greedy` 直接包含，仅使用单层命名空间 `cp`。排序和投影使用标准库 ranges，部分顺序遍历使用 views。支持 GCC 和 Clang，部分运算使用 `__int128`。默认下标从零开始，调用者应确保中间计算和返回值不超出相应整数范围。
 
 ```cpp
 #include "non_adjacent.hpp"
@@ -59,9 +59,9 @@ int main() {
 }
 ```
 
-- [非相邻选取](snippets/non_adjacent.hpp) 用栈收缩谷底，边界不参与加减。恰选接口对不可行的 M 抛出 `std::invalid_argument`，用 `nth_element` 求前 M 项，平均线性。至多版本允许空集。
-- [Garsia–Wachs](snippets/garsia_wachs.hpp) 用隐式 Treap 求非负相邻合并最小费用，期望 O(n log n)，不恢复合并方案。
-- [铲雪](snippets/snow.hpp) 提供链、环、限长单次询问和步长为 1 或 2 的操作。限长接口没有处理 P8182 大量询问所需的加速。
+- [非相邻选取](../../include/greedy/non_adjacent.hpp) 用栈收缩谷底，边界不参与加减。恰选接口对不可行的 M 抛出 `std::invalid_argument`，用 `nth_element` 求前 M 项，平均线性。至多版本允许空集。
+- [Garsia–Wachs](../../include/greedy/garsia_wachs.hpp) 用隐式 Treap 求非负相邻合并最小费用，期望 O(n log n)，不恢复合并方案。
+- [铲雪](../../include/greedy/snow.hpp) 提供链、环、限长单次询问和步长为 1 或 2 的操作。限长接口没有处理 P8182 大量询问所需的加速。
 - [例题](examples/) 提供 P1484、P1792、P3045、P3620、P5470、P6631、P1016、P2209、CF865D、CF1903D1、AtCoder DP N 和自定义彩色线性基。下载例题 ZIP 后保留相对目录。例如运行以下命令。
 
 ```sh

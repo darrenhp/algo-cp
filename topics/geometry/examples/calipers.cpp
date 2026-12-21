@@ -1,9 +1,9 @@
 // 演示从无序整数点集求凸包、找对踵点、选最大面积四边形，并映射回输入编号。
 // 输入 n 和 n 对坐标。首行输出对踵点对数量与最小外接平行四边形面积。
 // 次行输出最大面积内接四边形的四个原始下标（从 0 开始），凸包不足四点输出 NONE。
-#include "../geometry/calipers.hpp"
-#include "../geometry/inscribed_polygon.hpp"
-#include "../geometry/support_lines.hpp"
+#include "../../../include/geometry/calipers.hpp"
+#include "../../../include/geometry/inscribed_polygon.hpp"
+#include "../../../include/geometry/support_lines.hpp"
 #include <iomanip>
 
 int main() {

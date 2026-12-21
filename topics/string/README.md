@@ -1,6 +1,6 @@
 # CP String · 字符串算法库
 
-[打开 GitHub Pages](https://darrenhp.github.io/algo-cp/string/) · [C++23 模板目录](snippets/)
+[打开 GitHub Pages](https://darrenhp.github.io/algo-cp/string/) · [C++23 模板目录](../../include/string/)
 
 按知识分类浏览，也可按六个学习阶段筛选。CF 题单采用 2026-12-19 的 Codeforces API 评分，新增的 CF 1536B 采用题面标注。相关练习也包含前置题和拓展题。收藏与进度只保存在本地浏览器。
 
@@ -23,7 +23,7 @@ int main() {
   assert(bo.common_border(3, 5) == 1);
   cp::SAMIndex<> s("banana");
   assert(s.count("ana") == 2 && s.last_pos("ana") == 3);
-  cp::SAMRange<cp::WaveletMatrix> q(s);
+  cp::SAMRange<cp::StringWaveletMatrix> q(s);
   assert(q.kth_occurrence(1, 4, 2, 6, 0) == 3);
 }
 ```
@@ -32,7 +32,7 @@ int main() {
 
 ## C++23 与视图
 
-编译示例用 `g++ -std=c++23 -O2 -Isnippets main.cpp`。部分模板需要标准库提供 `std::views::chunk_by`、`std::views::zip` 和 `std::ranges::to`。仍需 C++17 时可使用[升级前的快照](https://github.com/darrenhp/algo-cp/tree/d3e01c1/snippets)。
+编译示例用 `g++ -std=c++23 -O2 -I../../include/string main.cpp`。部分模板需要标准库提供 `std::views::chunk_by`、`std::views::zip` 和 `std::ranges::to`。仍需 C++17 时可使用[升级前的快照](https://github.com/darrenhp/algo-cp/tree/d3e01c1/snippets)。
 
 ```cpp
 #include "sam.hpp"
@@ -73,7 +73,7 @@ assert(a.sa == b.sa && b.lcp(1, 3) == 3);
 int main() {
   cp::BidirectionalLCE<cp::SA> d("zababax");
   auto [L, R] = d.extend(2, 4); // [1,6)
-  cp::WaveletMatrix w(d.fwd.sa);
+  cp::StringWaveletMatrix w(d.fwd.sa);
   assert(w.kth_occurrence(d.fwd, 1, 4, L, R, 1) == 3);
 }
 ```
@@ -87,8 +87,8 @@ int main() {
 | [DequeEertree](https://darrenhp.github.io/algo-cp/string/#dp/70) | 任一端增删，统计不同回文和总次数 | 按历史插入保留节点，适合小字符集 |
 | [RollbackSAM](https://darrenhp.github.io/algo-cp/string/#dp/71) | 末尾增删，版本树回退，读取当前 SAM | 只支持默认无钩子核心，分支间不保证线性摊还 |
 | [indexed_string](https://darrenhp.github.io/algo-cp/string/#dp/72) | 固定 KMP 或 AC，文本可持久化编辑、翻转和区间计分 | 每个树节点存两张状态表 |
-| [WaveletMatrix.ipm](https://darrenhp.github.io/algo-cp/string/#dp/73) | 用等差数列返回全部出现 | 窗口严格短于模式长度的两倍 |
-| [WaveletMatrix.min_period](https://darrenhp.github.io/algo-cp/string/#dp/74) | 查询任意静态子串的最小周期 | O(log² n)，允许不完整的末段 |
+| [StringWaveletMatrix.ipm](https://darrenhp.github.io/algo-cp/string/#dp/73) | 用等差数列返回全部出现 | 窗口严格短于模式长度的两倍 |
+| [StringWaveletMatrix.min_period](https://darrenhp.github.io/algo-cp/string/#dp/74) | 查询任意静态子串的最小周期 | O(log² n)，允许不完整的末段 |
 
 [动态结构对拍](tests/dynamic_indexes.cpp) 覆盖双端编辑、稠密和稀疏 SAM 回退、历史版本计分及短串穷举。双端回文树参考 [Wang、Yang、Zhu 的 surface 方法](https://arxiv.org/abs/2210.02292)，短窗口模型参考 [Internal Pattern Matching Queries in a Text and Applications](https://arxiv.org/abs/1311.6235)。这里使用稠密字符表和现有 Wavelet Matrix，复杂度按本库实现标注。
 
@@ -96,7 +96,7 @@ int main() {
 
 - [Lyndon 树](https://darrenhp.github.io/algo-cp/string/#dp/75) 从 SA 的 rank 构造标准分解森林，支持自定义 fold。[区间最小后缀](https://darrenhp.github.io/algo-cp/string/#dp/76) 用双向 Wavelet Matrix 和短窗口 IPM，单次 O(log² n)。[研究背景](https://arxiv.org/abs/1601.08051)给出了更强的理论界。
 - [平方串压缩枚举](https://darrenhp.github.io/algo-cp/string/#dp/77) 接受去重后的 runs，按半长和连续起点分组。回调参数 l、r 是起点范围，平方长度为 2h。
-- [AC 与线性递推](https://darrenhp.github.io/algo-cp/string/#dp/78) 适用于多禁词。[自相关多项式](https://darrenhp.github.io/algo-cp/string/#dp/79) 用 Z 数组直接构造单禁词的生成函数，参见 [Guibas 与 Odlyzko 的论文](https://www.sciencedirect.com/science/article/pii/0097316581900054)。两者共用 Bostan–Mori 系数提取，默认朴素卷积。大阶递推可以引入 `hamming_ntt.hpp` 并调用 `cp::LinearRecurrence<>::nth(a,c,n,cp::convolution998)`，单次求项 O(d log(d+1) log(n+2))，不含求递推系数的时间。
+- [AC 与线性递推](https://darrenhp.github.io/algo-cp/string/#dp/78) 适用于多禁词。[自相关多项式](https://darrenhp.github.io/algo-cp/string/#dp/79) 用 Z 数组直接构造单禁词的生成函数，参见 [Guibas 与 Odlyzko 的论文](https://www.sciencedirect.com/science/article/pii/0097316581900054)。两者共用 Bostan–Mori 系数提取，默认朴素卷积。大阶递推可以引入 `hamming_ntt.hpp` 并调用 `cp::StringRecurrence<>::nth(a,c,n,cp::convolution998)`，单次求项 O(d log(d+1) log(n+2))，不含求递推系数的时间。
 - [交叉验证](tests/advanced_strings.cpp) 穷举长度至 11 的二元串，比较最小后缀、Lyndon 标准切分、平方出现和禁词计数。
 
 ## [Border 树与经典应用](https://darrenhp.github.io/algo-cp/string/#map/48)
@@ -135,7 +135,7 @@ int main() {
 |---|---|---|
 | [大字符集 AC](https://darrenhp.github.io/algo-cp/string/#dp/55) | `cp::SparseAC<long long>` | 整数或可排序词元，静态字典，未知符号回根 |
 | [可持久化字符串](https://darrenhp.github.io/algo-cp/string/#dp/56) | `cp::PersistentString tree(id, lift, join)` | 可从任意版本增删、替换和翻转，区间摘要合并须满足结合律 |
-| [区间字典序后继](https://darrenhp.github.io/algo-cp/string/#dp/57) | `cp::RangeSuccessor idx(sam, ids, cp::endpos_tree(n))` | 单个静态小写文本，配合 sam.hpp 使用 |
+| [区间字典序后继](https://darrenhp.github.io/algo-cp/string/#dp/57) | `cp::RangeSuccessor idx(sam, ids, cp::EndposTree(n))` | 单个静态小写文本，配合 sam.hpp 使用 |
 
 [CF 1037H](https://codeforces.com/problemset/problem/1037/H) 的[完整输入输出代码](verify/cf1037h.cpp)可在文章末尾复制为单文件，也可执行 `node tests/examples.js --cf1037h > /tmp/security.cpp`。本地验证包含题面示例及随机区间暴力对拍，未提交在线评测。
 
@@ -191,7 +191,7 @@ node tools/bundle.js document_index > /tmp/docs.hpp
 node tools/bundle.js --compact --dir ./bundles
 ```
 
-`snippets/` 保留原有文件路径和长名称。`modules/` 是维护 SAM 及可复用组件的源码。修改后运行 `node tools/bundle.js --write-sam` 更新兼容版 `snippets/sam.hpp`，测试会检查两者是否一致。命令行批量导出要求目标目录为空，以免覆盖用户文件。
+`include/string/` 保留原有文件路径和长名称。`modules/` 是维护 SAM 及可复用组件的源码。修改后运行 `node tools/bundle.js --write-sam` 更新兼容版 `snippets/sam.hpp`，测试会检查两者是否一致。命令行批量导出要求目标目录为空，以免覆盖用户文件。
 
 | 场景 | 接口与说明 |
 |---|---|
@@ -215,7 +215,7 @@ node tools/bundle.js --compact --dir ./bundles
 }
 ```
 
-命令面板运行 Compro Snippet from File 的 Insert snippet。请在全局作用域插入。每个头文件可独立编译。runs、substring_index 和 suffix_tree 的示例另用 suffix_array，online_ac 另用 aho_corasick，sam_lct_hook 另用 sam。模板使用 0 下标和左闭右开区间，默认字母表为小写英文。所有公开接口统一放在 `namespace cp`。旧代码请将 SAM 类型改为 `cp::suffix_automaton<>` 等，子序列自动机改为 `cp::subsequence_automaton<>`。随机哈希可能碰撞。哈希使用 128 位整数扩展，测试使用 GNU C++23。
+命令面板运行 Compro Snippet from File 的 Insert snippet。请在全局作用域插入。每个头文件可独立编译。runs、substring_index 和 suffix_tree 的示例另用 suffix_array，online_ac 另用 aho_corasick，sam_lct_hook 另用 sam。模板使用 0 下标和左闭右开区间，默认字母表为小写英文。所有公开接口统一放在 `namespace cp`。旧代码请将 SAM 类型改为 `cp::SuffixAutomaton<>` 等，子序列自动机改为 `cp::SubsequenceAutomaton<>`。随机哈希可能碰撞。哈希使用 128 位整数扩展，测试使用 GNU C++23。
 
 ## 开发与验证
 
@@ -256,7 +256,7 @@ LC_DIR=/path/to/library-checker-problems
 CXX=g++ sh verify/check.sh "$LC_DIR"
 
 # 对同一串构造并统计不同子串数，取五次中位数。参数是串长、字母表大小（1 至 26）
-g++ -std=c++23 -O2 -Isnippets verify/bench.cpp -o /tmp/cp_string_bench
+g++ -std=c++23 -O2 -I../../include/string verify/bench.cpp -o /tmp/cp_string_bench
 /tmp/cp_string_bench 200000 26
 /tmp/cp_string_bench 200000 1
 ```

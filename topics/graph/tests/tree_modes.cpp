@@ -1,10 +1,10 @@
-#include "snippets/tree/hld.hpp"
-#include "snippets/tree/lazy_hld.hpp"
+#include "graph/tree/hld.hpp"
+#include "graph/tree/lazy_hld.hpp"
 #include "seed.hpp"
-#include "snippets/core/graph.hpp"
-#include "snippets/tree/edge_decomposition.hpp"
-#include "snippets/tree/long_chain.hpp"
-#include "snippets/tree/tree_mo.hpp"
+#include "graph/core/graph.hpp"
+#include "graph/tree/edge_decomposition.hpp"
+#include "graph/tree/long_chain.hpp"
+#include "graph/tree/tree_mo.hpp"
 #include <random>
 #include <sstream>
 using namespace std;

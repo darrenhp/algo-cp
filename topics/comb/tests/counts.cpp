@@ -1,12 +1,12 @@
-#include "../include/arithmetic.hpp"
-#include "../include/classic.hpp"
-#include "../include/counting.hpp"
-#include "../include/convolution.hpp"
-#include "../include/evaluation.hpp"
-#include "../include/graph_count.hpp"
-#include "../include/prime_power.hpp"
-#include "../include/sets.hpp"
-#include "../include/dp.hpp"
+#include "../../../include/comb/arithmetic.hpp"
+#include "../../../include/comb/classic.hpp"
+#include "../../../include/comb/counting.hpp"
+#include "../../../include/comb/convolution.hpp"
+#include "../../../include/comb/evaluation.hpp"
+#include "../../../include/comb/graph_count.hpp"
+#include "../../../include/comb/prime_power.hpp"
+#include "../../../include/comb/sets.hpp"
+#include "../../../include/comb/dp.hpp"
 #include <random>
 
 using namespace cp;

@@ -1,10 +1,10 @@
 #include "seed.hpp"
-#include "snippets/core/graph.hpp"
-#include "snippets/dynamic/incremental_scc.hpp"
-#include "snippets/matching/dulmage_mendelsohn_decomposition.hpp"
-#include "snippets/paths/dag_reachability.hpp"
-#include "snippets/structure/strongly_connected_components.hpp"
-#include "snippets/structure/two_sat.hpp"
+#include "graph/core/graph.hpp"
+#include "graph/dynamic/incremental_scc.hpp"
+#include "graph/matching/dulmage_mendelsohn_decomposition.hpp"
+#include "graph/paths/dag_reachability.hpp"
+#include "graph/structure/strongly_connected_components.hpp"
+#include "graph/structure/two_sat.hpp"
 #include <random>
 #include <set>
 using namespace cp;

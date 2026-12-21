@@ -1,4 +1,4 @@
-// Explicit integration suite. Reads pinned files from sibling Git repos or GitHub.
+// 验证使用同一套头文件生成的跨专题组合。
 const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -14,7 +14,7 @@ const pack = (...args) =>
     [path.join(__dirname, "../../tools/combine.js"), ...args],
     { encoding: "utf8" },
   );
-const run = (file, input = "", standard = 17) => {
+const run = (file, input = "", standard = 23) => {
   const exe = path.join(dir, "check");
   execFileSync(cxx, [
     "-std=c++" + standard,
@@ -75,19 +75,19 @@ try {
   console.log(run(path.join(__dirname, "prefix.cpp"), "", 23));
   const trees = pack(...recipes.cf932f.names, ...recipes.cf613d.names);
   assert(trees.includes("#define CPG_HLD"));
-  assert(!trees.includes("#define CPG_TREE_RANGES"));
+  assert(trees.includes("#define CPG_TREE_RANGES"));
   fs.writeFileSync(path.join(dir, "trees.hpp"), trees);
   console.log(run(path.join(__dirname, "trees.cpp")));
   const dynamic = pack(...recipes.cf1609e.names, ...recipes.cf1252k.names);
   fs.writeFileSync(path.join(dir, "dynamic.hpp"), dynamic);
-  console.log(run(path.join(__dirname, "dynamic.cpp"), "", 20));
-  for (const standard of [17, 20, 23]) {
+  console.log(run(path.join(__dirname, "dynamic.cpp"), "", 23));
+  for (const standard of [23]) {
     const available = (n) => standardFor([n]) <= standard;
     const deps = sharedNames.filter(available);
     const local = Object.keys(api).filter(available);
     const merged = pack(...local, ...deps, ...deps.slice().reverse());
     assert(merged.includes("// C++" + standard));
-    assert.equal(merged.match(/^#define CP_COMB_MODINT_HPP/gm).length, 1);
+    assert.equal(merged.match(/class ModInt \{/gm).length, 1);
     assert.equal(merged.match(/^#define CPG_TREE_INPUT/gm).length, 1);
     const header = path.join(dir, "all.hpp");
     fs.writeFileSync(header, merged);

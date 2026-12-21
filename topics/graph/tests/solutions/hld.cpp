@@ -1,4 +1,4 @@
-#include "snippets/tree/hld.hpp"
+#include "graph/tree/hld.hpp"
 #include <iostream>
 using namespace std;
 int main() {

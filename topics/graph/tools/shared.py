@@ -1,4 +1,4 @@
-"""Generate self-contained Compro files from ordinary modular C++ headers."""
+"""检查图论头文件，按需生成单文件测试代码。"""
 
 from pathlib import Path
 import re
@@ -6,10 +6,8 @@ import argparse
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "include/cp"
-OUTPUT = ROOT / "snippets"
+SOURCE = ROOT.parents[1] / "include/graph"
 LOCAL = re.compile(r'^#include "([^"]+)"[ \t]*$', re.M)
-LICENSE = re.compile(r"/\*\nMIT License\n.*?\*/", re.S)
 
 
 SYSTEM = re.compile(r"^#include <[^>]+>[ \t]*\n", re.M)
@@ -40,7 +38,7 @@ def bundle(paths):
         seen.add(match[0])
         return match[0]
 
-    code = SYSTEM.sub(once, LICENSE.sub(once, code))
+    code = SYSTEM.sub(once, code)
     return code.rstrip() + "\n", list(ordered)
 
 
@@ -82,23 +80,6 @@ def sync(write=False):
         if guard in guards:
             raise ValueError(f"{guard} is shared by {guards[guard]} and {path}")
         guards[guard] = path
-    expected = set()
-    for src in public_headers():
-        dest = OUTPUT / src.relative_to(SOURCE)
-        expected.add(dest)
-        code = render(src)
-        if dest.exists() and code == dest.read_text():
-            continue
-        if not write:
-            raise ValueError(
-                f"{dest} is stale. Edit {src}, then run python3 tools/shared.py --sync"
-            )
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_text(code)
-    extra = set(OUTPUT.glob("*/*.hpp")) - expected
-    if extra:
-        raise ValueError(f"Orphan snippets: {extra}")
-
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()

@@ -12,9 +12,9 @@ int occurrences(const string &s, const string &x) {
 
 // 直接按子串长度做 DAG 最长路，不限制前一项必须是后缀。
 void check_chain(const string &s) {
-  cp::suffix_automaton<3> sam;
+  cp::SuffixAutomaton<3> sam;
   auto ids = sam.insert(s);
-  cp::EndposIndex index(sam, ids, cp::endpos_tree(s.size()));
+  cp::EndposIndex index(sam, ids, cp::EndposTree(s.size()));
   auto path = index.repetition_chain();
   string last;
   for (auto [l, r] : path) {
@@ -39,7 +39,7 @@ void check_chain(const string &s) {
 int maximum(int a, int b) { return max(a, b); }
 
 int main() {
-  cp::merge_segtree<int, maximum, cp::count_zero, cp::count_sum> seg(4);
+  cp::MergeSegTree<int, maximum, cp::count_zero, cp::count_sum> seg(4);
   int x = 0, y = 0;
   seg.add(x, 1, 1); seg.add(x, 1, 2); seg.add(x, 2, 4);
   seg.add(y, 1, 2);
@@ -64,7 +64,7 @@ int main() {
     vector<string> docs(m);
     for (auto &s : docs) s = word(rng() % 11);
     if (it % 3 == 0) docs.back() = docs[0];
-    cp::DocumentIndex<cp::suffix_automaton<3>> index(docs);
+    cp::DocumentIndex<cp::SuffixAutomaton<3>> index(docs);
     for (int t = 0; t < 2; ++t) {
       string s = word(15);
       index.scan(s);

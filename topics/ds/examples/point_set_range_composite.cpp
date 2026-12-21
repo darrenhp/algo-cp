@@ -1,5 +1,5 @@
-#include "snippets/monoid.hpp"
-#include "snippets/segtree.hpp"
+#include "ds/monoid.hpp"
+#include "ds/segtree.hpp"
 #include <iostream>
 int main() {
     std::ios::sync_with_stdio(false);

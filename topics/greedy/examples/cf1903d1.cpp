@@ -1,4 +1,4 @@
-#include "../snippets/bit_greedy.hpp"
+#include "../../../include/greedy/bit_greedy.hpp"
 #include <iostream>
 
 int main() {

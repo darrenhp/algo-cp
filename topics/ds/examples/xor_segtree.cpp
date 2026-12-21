@@ -1,5 +1,5 @@
-#include "snippets/xor_segtree.hpp"
-#include "snippets/monoid.hpp"
+#include "ds/xor_segtree.hpp"
+#include "ds/monoid.hpp"
 #include <iostream>
 int main() {
     std::ios::sync_with_stdio(false);

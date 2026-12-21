@@ -1,5 +1,5 @@
-#include "snippets/treap.hpp"
-#include "snippets/actions.hpp"
+#include "ds/treap.hpp"
+#include "ds/actions.hpp"
 #include <iostream>
 int main() {
     std::ios::sync_with_stdio(false);

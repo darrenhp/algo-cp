@@ -3,7 +3,7 @@ const examples = {
 cp::LyndonTree t(a.rank);
 assert(t.length(1) == 2 && t.roots.size() == 4);
 assert(t.t[t.longest[1]].r == 3);`,
-  linear_recurrence: `using R = cp::LinearRecurrence<>;
+  linear_recurrence: `using R = cp::StringRecurrence<>;
 std::vector<int> a{0, 1, 1, 2, 3, 5};
 auto c = R::berlekamp_massey(a);
 assert(R::nth(a, c, 10) == 55);`,
@@ -23,7 +23,7 @@ assert(d.index().distinct() == 3);`,
 assert(d.lcp(1, 3) == 3 && d.lcs(3, 5) == 2);
 assert(d.extend(2, 4) == std::make_pair(1, 6));`,
   wavelet_matrix: `auto a = cp::SA::with_rmq("banana");
-cp::WaveletMatrix w(a.sa);
+cp::StringWaveletMatrix w(a.sa);
 assert(w.count(a, 1, 4, 0, 6) == 2);
 assert(w.kth_occurrence(a, 1, 4, 0, 6, 1) == 3);
 assert(w.first(a, 1, 4, 2, 5) == -1);`,
@@ -106,16 +106,16 @@ cp::LinkTree tree(sam);
 auto count = sam.counts(ids);
 int v = tree.locate(sam, ids[2], 3); // [0,3)
 assert(count[v] == 2);
-cp::substring_order unique_words(sam);
-cp::substring_order by_occurrence(sam, ids);
+cp::SubstringOrder unique_words(sam);
+cp::SubstringOrder by_occurrence(sam, ids);
 assert(unique_words.kth(2) == "ab");
 assert(by_occurrence.kth(2) == "a");
-cp::sparse_suffix_automaton sparse;
+cp::SparseSuffixAutomaton sparse;
 sparse.insert(std::vector<int>{7, 1000000000, 7});
-cp::substring_order seq(sparse);
+cp::SubstringOrder seq(sparse);
 assert(seq.kth_codes(2) == std::vector<int>({7, 1000000000}));`,
   sam_lct_hook: `// 同时引入 sam.hpp
-cp::suffix_automaton<26, 'a', cp::sam_lct_hook> sam;
+cp::SuffixAutomaton<26, 'a', cp::SamLctHook> sam;
 int v = 0;
 for (char c : std::string("aba")) {
   v = sam.extend(v, c - 'a');
@@ -230,9 +230,9 @@ int w = t.replace(v, 1, 2, "aa");
 int u = t.erase(w, 1, 3);
 assert(t.str(v) == "aba" && t.str(u) == "aa");
 assert(t.prod(w, 0, 4) == 4);`,
-  range_successor: `cp::suffix_automaton<> sam;
+  range_successor: `cp::SuffixAutomaton<> sam;
 auto ids = sam.insert("banana");
-cp::RangeSuccessor idx(sam, ids, cp::endpos_tree(6));
+cp::RangeSuccessor idx(sam, ids, cp::EndposTree(6));
 assert(idx.next(0, 6, "ana") == "anan");
 assert(idx.next(0, 3, "ba") == "ban");
 assert(idx.next(0, 6, "z").empty());`,

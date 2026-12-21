@@ -1,18 +1,18 @@
 #include "tests/seed.hpp"
-#include "snippets/compress.hpp"
-#include "snippets/kd_tree.hpp"
-#include "snippets/li_chao.hpp"
-#include "snippets/merge_sort_tree.hpp"
-#include "snippets/mo.hpp"
-#include "snippets/mo_updates.hpp"
-#include "snippets/persistent_queue.hpp"
-#include "snippets/persistent_segtree.hpp"
-#include "snippets/range_tree.hpp"
-#include "snippets/rectangle_union.hpp"
-#include "snippets/slope_trick.hpp"
-#include "snippets/sparse_table.hpp"
-#include "snippets/unionfind.hpp"
-#include "snippets/monotone_queue.hpp"
+#include "ds/compress.hpp"
+#include "ds/kd_tree.hpp"
+#include "ds/li_chao.hpp"
+#include "ds/merge_sort_tree.hpp"
+#include "ds/mo.hpp"
+#include "ds/mo_updates.hpp"
+#include "ds/persistent_queue.hpp"
+#include "ds/persistent_segtree.hpp"
+#include "ds/range_tree.hpp"
+#include "ds/rectangle_union.hpp"
+#include "ds/slope_trick.hpp"
+#include "ds/sparse_table.hpp"
+#include "ds/unionfind.hpp"
+#include "ds/monotone_queue.hpp"
 #include <random>
 #include <set>
 
@@ -22,7 +22,7 @@ int pick(int n) {
 }
 void ranges(int n) {
     std::vector<int> a(n);
-    cp::slope_trick<long long> f;
+    cp::SlopeTrick<long long> f;
     for (auto &x : a) {
         x = pick(17) - 8;
         f.add_abs(x);
@@ -37,12 +37,12 @@ void ranges(int n) {
         cost += std::abs(x - sorted[n / 2]);
     }
     assert(q.min == cost && q.lo == sorted[(n - 1) / 2] && q.hi == sorted[n / 2]);
-    cp::sparse_table<int, +[](int a, int b) { return std::min(a, b); },
+    cp::SparseTable<int, +[](int a, int b) { return std::min(a, b); },
                      +[]() {
                          return 100;
                      }>
         st(a);
-    cp::merge_sort_tree<int> tree(a);
+    cp::MergeSortTree<int> tree(a);
     cp::MosAlgorithm mo;
     auto live = a, expected = a;
     cp::MosAlgorithmWithUpdate<int> timed(live);
@@ -100,8 +100,8 @@ void ranges(int n) {
     }
 }
 void history(int n) {
-    cp::persistent_queue<int, 10> queue;
-    cp::persistent_segtree<int, [](int x, int y) { return x + y; },
+    cp::PersistentQueue<int, 10> queue;
+    cp::PersistentSegTree<int, [](int x, int y) { return x + y; },
                            []() {
                                return 0;
                            }>
@@ -137,7 +137,7 @@ void history(int n) {
 }
 void plane(int n) {
     cp::AreaOfUnionOfRectangles<long long> area;
-    cp::rangetree_bit<int, +[](int &a, int b) { a += b; }, +[](int &a, int b) { a -= b; },
+    cp::RangeTreeBit<int, +[](int &a, int b) { a += b; }, +[](int &a, int b) { a -= b; },
                       +[]() { return 0; }, int>
         t;
     std::vector<std::pair<int, int>> points;
@@ -154,7 +154,7 @@ void plane(int n) {
         }
     }
     assert(area.solve() == (int)covered.size());
-    cp::kd_tree<int> kd(points);
+    cp::KdTree<int> kd(points);
     t.build();
     for (auto [x, y] : points)
         t.add(x, y, 1);
@@ -172,7 +172,7 @@ void plane(int n) {
     }
 }
 void lines(int n) {
-    cp::li_chao_tree<long long, __int128> t;
+    cp::LiChaoTree<long long, __int128> t;
     std::vector<long long> xs(n), best(n, 100000);
     for (int i = 0; i < n; i++)
         xs[i] = 3 * i - n;
@@ -195,7 +195,7 @@ void lines(int n) {
     }
 }
 template <int D> void queue_history(unsigned seed) {
-    cp::persistent_queue<int, D> q;
+    cp::PersistentQueue<int, D> q;
     std::mt19937 rng(seed);
     std::vector<std::vector<int>> versions(1);
     for (int step = 1; step <= 500; ++step) {

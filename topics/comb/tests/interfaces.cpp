@@ -1,9 +1,9 @@
-#include "../include/classic.hpp"
-#include "../include/evaluation.hpp"
-#include "../include/sets.hpp"
-#include "../include/structures.hpp"
-#include "../include/recurrence.hpp"
-#include "../include/runtime_mod.hpp"
+#include "../../../include/comb/classic.hpp"
+#include "../../../include/comb/evaluation.hpp"
+#include "../../../include/comb/sets.hpp"
+#include "../../../include/comb/structures.hpp"
+#include "../../../include/comb/recurrence.hpp"
+#include "../../../include/comb/runtime_mod.hpp"
 #include <climits>
 #include <random>
 #include <stdexcept>

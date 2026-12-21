@@ -1,0 +1,64 @@
+[
+  {
+    "id": "bernoulli",
+    "title": "独立试验的成功次数",
+    "source": "comb/probability",
+    "category": "期望与分布",
+    "wiki": "math/probability/conditional-probability",
+    "cost": "时间 O(n²)，空间 O(n)",
+    "lead": "每次成功率不同，求恰好成功 k 次的概率。",
+    "idea": "新一轮恰好 k 次来自上一轮 k 次后失败，或 k−1 次后成功。倒序更新可复用一维数组。",
+    "note": "试验必须独立。概率可用 double，或用模意义下的分数。",
+    "example": "auto p = cp::Probability<double>::successes({0.5,0.5});\nassert(p[1] == 0.5);",
+    "related": [
+      "comb/pgf",
+      "dp/独立试验的概率分布"
+    ]
+  },
+  {
+    "id": "variance",
+    "title": "方差与二阶矩",
+    "source": "comb/probability",
+    "category": "期望与分布",
+    "wiki": "math/probability/exp-var",
+    "cost": "O(n)",
+    "lead": "已知整数值随机变量的概率分布，如何衡量波动？",
+    "idea": "把偏差平方展开并取期望，得到 Var(X)=E(X²)−E(X)²。相互独立的变量相加时方差可以直接相加。",
+    "note": "下标表示取值。浮点数大而方差很小时注意相减带来的精度损失。",
+    "example": "using P = cp::Probability<double>;\nassert(P::variance({0.25,0.5,0.25}) == 0.5);",
+    "related": [
+      "comb/linearity"
+    ]
+  },
+  {
+    "id": "absorption",
+    "title": "吸收链的期望步数",
+    "source": "comb/probability",
+    "category": "随机游走与吸收时间",
+    "wiki": "graph/graph-random-walk",
+    "cost": "一阶矩 O(n³)",
+    "lead": "从每个暂态出发，平均多久会离开暂态集合？",
+    "idea": "按第一步去向分解，E=1+QE。将暂态间转移矩阵 Q 移到左边，得到 (I−Q)E=1。例中每轮有一半机会离开，期望为两步。",
+    "note": "只传暂态之间的概率。必须最终吸收且模意义下矩阵可逆。",
+    "example": "auto e = cp::Probability<>::exit_moments({{cp::mint(1)/2}},1);\nassert(e[1][0] == 2);",
+    "related": [
+      "comb/exit-moments",
+      "linear/gauss"
+    ]
+  },
+  {
+    "id": "chebyshev",
+    "title": "切比雪夫不等式",
+    "source": "comb/probability",
+    "category": "概率界",
+    "wiki": "math/probability/concentration-inequality",
+    "cost": "已知方差时 O(1)",
+    "lead": "只知道均值和方差，如何估计偏离均值至少 t 的概率上界？",
+    "idea": "偏差平方至少为 t² 的事件，对二阶中心矩贡献至少为 t² 乘该事件概率。两边除以 t² 得到上界。",
+    "note": "t 必须为正。概率上界与 1 取较小值，不能对模整数比较大小。",
+    "example": "double v = cp::Probability<double>::variance({0.5,0,0.5});\nassert(std::min(1.0,v/4) == 0.25);",
+    "related": [
+      "probability/variance"
+    ]
+  }
+]

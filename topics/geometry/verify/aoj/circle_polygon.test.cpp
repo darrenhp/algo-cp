@@ -1,7 +1,7 @@
 #define PROBLEM "https://onlinejudge.u-aizu.ac.jp/problems/CGL_7_H"
 // 以原点为圆心，按多边形边界顺序累加圆盘交面积。
 #define ERROR 1e-7
-#include "../../geometry/circle_union.hpp"
+#include "../../../../include/geometry/circle_union.hpp"
 #include <iomanip>
 int main() {
     int n;

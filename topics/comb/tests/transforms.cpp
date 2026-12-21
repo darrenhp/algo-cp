@@ -1,8 +1,8 @@
-#include "../include/min25.hpp"
-#include "../include/dp.hpp"
-#include "../include/prime_power.hpp"
-#include "../include/sequences.hpp"
-#include "../include/arithmetic.hpp"
+#include "../../../include/comb/min25.hpp"
+#include "../../../include/comb/dp.hpp"
+#include "../../../include/comb/prime_power.hpp"
+#include "../../../include/comb/sequences.hpp"
+#include "../../../include/comb/arithmetic.hpp"
 #include <numeric>
 #include <random>
 #include <set>

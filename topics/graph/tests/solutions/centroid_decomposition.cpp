@@ -1,4 +1,4 @@
-#include "snippets/tree/centroid_decomposition.hpp"
+#include "graph/tree/centroid_decomposition.hpp"
 #include <iostream>
 #include <tuple>
 using namespace std;

@@ -27,7 +27,7 @@ def categorize(topics, items, dp_rows, comb, overview):
         bands=js_array(web/'app.js','bands')[1:]
         sections[group]={name:[] for slug,name in names.items() if slug!='all'}
         if group=='graph':
-            folders={p.stem:p.parent.name for p in (topics/group/'snippets').glob('*/*.hpp')}
+            folders={p.stem:p.parent.name for p in (topics.parent/'include'/group).glob('*/*.hpp')}
             records=[(r[0],folders[r[0]],int(r[3])) for r in
                      (line.split('|') for line in (web/'catalog.txt').read_text().splitlines())]
         else:

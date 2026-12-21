@@ -1,5 +1,5 @@
 // 逐项检查返回值约定，覆盖退化输入、方向与符号、下标以及精确计算的溢出异常。
-#include "../geometry/geometry.hpp"
+#include "../../../include/geometry/geometry.hpp"
 using namespace geo;
 int main() {
     using P = Polygon<Real>;

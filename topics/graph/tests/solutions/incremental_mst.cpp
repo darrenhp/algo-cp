@@ -1,4 +1,4 @@
-#include "snippets/dynamic/incremental_mst.hpp"
+#include "graph/dynamic/incremental_mst.hpp"
 using namespace std;
 int main() {
     ios::sync_with_stdio(false);

@@ -1,4 +1,4 @@
-#include "snippets/persistent_segtree.hpp"
+#include "ds/persistent_segtree.hpp"
 #include <iostream>
 long long combine(long long a, long long b) {
     return a + b;
@@ -14,7 +14,7 @@ int main() {
     std::vector<long long> a(n);
     for (auto &x : a)
         std::cin >> x;
-    using Tree = cp::persistent_segtree<long long, combine, zero>;
+    using Tree = cp::PersistentSegTree<long long, combine, zero>;
     Tree t(a);
     std::vector<Tree::Root> roots = {t.get_root()};
     while (q--) {

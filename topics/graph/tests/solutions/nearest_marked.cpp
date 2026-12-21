@@ -1,4 +1,4 @@
-#include "snippets/tree/nearest_marked.hpp"
+#include "graph/tree/nearest_marked.hpp"
 #include <iostream>
 using namespace std;
 int main() {

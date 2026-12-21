@@ -1,10 +1,11 @@
-#include "snippets/optimization/maximum_independent_set.hpp"
+#include "graph/paths/segment_edge_shortest_path.hpp"
+#include "graph/optimization/maximum_independent_set.hpp"
 #include <bit>
 #include "seed.hpp"
-#include "snippets/flow/submodular_optimization_via_graph_cut.hpp"
-#include "snippets/optimization/matroid_intersection.hpp"
-#include "snippets/tree/auxiliary_tree.hpp"
-#include "snippets/tree/hld.hpp"
+#include "graph/flow/submodular_optimization_via_graph_cut.hpp"
+#include "graph/optimization/matroid_intersection.hpp"
+#include "graph/tree/auxiliary_tree.hpp"
+#include "graph/tree/hld.hpp"
 #include <climits>
 #include <random>
 using namespace std;
@@ -93,7 +94,7 @@ void independent_sets() {
             for (int j = i + 1; j < n && j / 3 == i / 3; ++j) g.add(i, j);
         assert(g.work() == (n + 2) / 3);
         if (n <= 64) {
-            cp::maximum_independent_set_int_based legacy{vector<vector<int>>(n)};
+            cp::SmallIndependentSet legacy{vector<vector<int>>(n)};
             assert(legacy.nret == n && popcount(legacy.ret) == n);
         }
     }
@@ -126,7 +127,40 @@ void independent_sets() {
         assert(popcount(selected) == best && valid(selected));
     }
 }
+void range_edges() {
+    using T = long long;
+    constexpr T inf = numeric_limits<T>::max()/2;
+    cp::SegmentEdgeShortestPath<T> graph;
+    for (int trial = 0; trial < 400; ++trial) {
+        int n = pick(15)+1;
+        graph.reset(n);
+        vector d(n, vector<T>(n, inf));
+        for (int i = 0; i < n; ++i) d[i][i] = 0;
+        for (int i = pick(32); i--; ) {
+            int l = pick(n+1), r = pick(n+1), a = pick(n+1), b = pick(n+1);
+            if (l > r) swap(l, r);
+            if (a > b) swap(a, b);
+            T w = trial%2 ? pick(2) : pick(90);
+            graph.arc(l,r,a,b,w);
+            for (int u = l; u < r; ++u)
+                for (int v = a; v < b; ++v) d[u][v] = min(d[u][v],w);
+        }
+        for (int k = 0; k < n; ++k)
+            for (int i = 0; i < n; ++i)
+                for (int j = 0; j < n; ++j) d[i][j] = min(d[i][j],d[i][k]+d[k][j]);
+        for (int i = 0; i < n; ++i) {
+            graph.work(i);
+            assert(d[i] == graph.dist);
+            if (trial%2) {
+                graph.solve01dfs(i);
+                assert(d[i] == graph.dist);
+            }
+        }
+    }
+}
+
 int main() {
+    range_edges();
     independent_sets();
     for (int i = 0; i < 200; i++) {
         virtual_tree();

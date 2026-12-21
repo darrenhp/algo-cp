@@ -1,4 +1,4 @@
-#include "snippets/flow/mincostflow_nonegativeloop.hpp"
+#include "graph/flow/mincostflow_nonegativeloop.hpp"
 #include <iostream>
 using namespace std;
 int main() {

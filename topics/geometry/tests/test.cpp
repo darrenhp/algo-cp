@@ -1,5 +1,5 @@
 // 基础几何边界用例与随机对拍。用枚举点对、点集两两求和及枚举边界圆验证优化算法。
-#include "../geometry/geometry.hpp"
+#include "../../../include/geometry/geometry.hpp"
 using namespace geo;
 using S = Segment<long long>;
 using V = Polygon<long long>;

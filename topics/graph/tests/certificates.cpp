@@ -1,10 +1,10 @@
 #include "seed.hpp"
-#include "snippets/core/graph.hpp"
-#include "snippets/matching/bipartite_cover.hpp"
-#include "snippets/matching/bipartite_matching.hpp"
-#include "snippets/matching/dag_path_cover.hpp"
-#include "snippets/structure/extended_block_cut_trees.hpp"
-#include "snippets/structure/failure_connectivity.hpp"
+#include "graph/core/graph.hpp"
+#include "graph/matching/bipartite_cover.hpp"
+#include "graph/matching/bipartite_matching.hpp"
+#include "graph/matching/dag_path_cover.hpp"
+#include "graph/structure/extended_block_cut_trees.hpp"
+#include "graph/structure/failure_connectivity.hpp"
 #include <random>
 #include <set>
 using namespace std;

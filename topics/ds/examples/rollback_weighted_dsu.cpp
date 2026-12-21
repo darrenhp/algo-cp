@@ -1,4 +1,4 @@
-#include "snippets/rollback_weighted_dsu.hpp"
+#include "ds/rollback_weighted_dsu.hpp"
 #include <iostream>
 struct Mint {
     static constexpr int mod = 998244353;

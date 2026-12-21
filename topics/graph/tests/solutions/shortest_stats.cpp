@@ -1,4 +1,4 @@
-#include "snippets/paths/shortest_stats.hpp"
+#include "graph/paths/shortest_stats.hpp"
 using namespace std;
 int main() {
     ios::sync_with_stdio(false);

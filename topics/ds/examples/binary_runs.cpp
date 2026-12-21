@@ -1,4 +1,4 @@
-#include "snippets/binary_runs.hpp"
+#include "ds/binary_runs.hpp"
 #include <iostream>
 int main() {
     std::ios::sync_with_stdio(false);

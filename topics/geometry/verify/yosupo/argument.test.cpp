@@ -1,6 +1,6 @@
 #define PROBLEM "https://judge.yosupo.jp/problem/sort_points_by_argument"
 // 按极角从小到大输出向量，负 x 轴排在最后。
-#include "../../geometry/point2d.hpp"
+#include "../../../../include/geometry/point2d.hpp"
 int main() {
     int n;
     std::cin >> n;

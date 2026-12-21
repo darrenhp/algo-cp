@@ -1,4 +1,15 @@
-// Runs after all published examples in test_lessons.py.
+{
+    vector<int> a{5, 2, 9, 1};
+    cp::SegTree<cp::SumMonoid<int>> sum(a);
+    assert(sum.prod(1, 3) == 11);
+    auto tree = cp::make_segtree<cp::MinMaxMonoid<int>>(a);
+    auto [mn, mx] = tree.prod(1, 3);
+    assert(mn == 2 && mx == 9);
+    auto squares = cp::make_segtree<cp::SumMonoid<long long>>(a, [](int x) { return 1LL*x*x; });
+    assert(squares.prod(1, 3) == 85);
+}
+// 同时验证模整数与浮点数的方差计算。
+assert(cp::Probability<>::variance({cp::mint(1)/2,0,cp::mint(1)/2}) == 1);
 for (int n = 0; n <= 9; ++n) {
     for (int k = 0; k <= n; ++k) {
         cp::CombinationOrder subsets(n, k);

@@ -1,4 +1,4 @@
-#include "snippets/structure/strongly_connected_components.hpp"
+#include "graph/structure/strongly_connected_components.hpp"
 #include <iostream>
 using namespace std;
 int main() {

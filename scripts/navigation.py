@@ -1,12 +1,13 @@
 """Generate one searchable lesson index and mount the shared site navigation."""
 import json
 from supplements import supplements
+from subjects import regroup
 import re
 from urllib.parse import unquote, quote
 from html import unescape
 from library import build_library
 
-def build_navigation(out, topics, dp_rows, catalog, notes):
+def build_navigation(out, topics, dp_rows, catalog, notes, manifest):
     lessons = [(row[1],row[6],row[7]) for row in dp_rows]
     items = {}
     def add(key, title, url, keywords=''):
@@ -107,20 +108,24 @@ def build_navigation(out, topics, dp_rows, catalog, notes):
         if key.startswith('string/'):
             connect(key,'lab/string')
     sections = build_library(out, topics, items, catalog, notes, dp_rows)
+    aliases = regroup(items, sections)
     redirects = {}
     for key,item in items.items():
         group,slug = key.split('/',1)
         item['legacy'] = item['url']
-        item['url'] = '#/'+group+'/'+quote(slug, safe='')
+        old = '#/'+group+'/'+quote(slug, safe='')
+        item['url'] = '#/'+item.get('subject',group)+'/'+quote(slug, safe='')
+        if old != item['url']:
+            aliases[old] = item['url']
         redirects[item['legacy']] = item['url']
     assert len(redirects)==len(items), 'Duplicate legacy route'
     assert len({item['url'] for item in items.values()})==len(items), 'Duplicate application route'
     for key,item in items.items():
         assert all(peer in items for peer in item['related']), key
         if 'source' in item:
-            assert (out/'library'/(item['source']+'.hpp')).is_file(), key
+            assert (out/'library'/manifest['entries'][item['source']]).is_file(), key
     redirects['ds/#window_min'] = items['ds/monotone_queue']['url']
-    bundle=json.dumps(dict(items=items,routes=routes,sections=sections),ensure_ascii=False,separators=(',',':'))
+    bundle=json.dumps(dict(items=items,routes=routes,sections=sections,aliases=aliases,**manifest),ensure_ascii=False,separators=(',',':'))
     (out/'site-index.js').write_text('window.algoCP='+bundle+';')
     for path in pages[1:]:
         relative=path.relative_to(out)

@@ -18,10 +18,10 @@ RECIPES = json.loads((WEB / "recipes.json").read_text())
 
 def catalog():
     items = json.loads((WEB / "catalog.json").read_text())
-    paths = {p.stem: p for p in (ROOT / "snippets").glob("*.hpp")}
+    paths = {p.stem: p for p in (ROOT.parents[1] / "include/ds").glob("*.hpp")}
     for x in items:
         path = paths.pop(x["id"])
-        x["path"] = path.relative_to(ROOT).as_posix()
+        x["path"] = path.relative_to(ROOT.parents[1]/"include").as_posix()
         x["code"] = path.read_text().removeprefix("#pragma once\n")
         entry = x["api"]["entry"]
         if not entry.startswith("cp::") or entry not in x["example"]:
@@ -40,7 +40,7 @@ def catalog():
         body = path.read_text()
         # First include owns the article. Keep additional snippets in source order.
         dependencies = []
-        while body.startswith('#include "snippets/'):
+        while body.startswith('#include "ds/'):
             first, body = body.split("\n", 1)
             dependencies.append(headers[first.removeprefix('#include "').removesuffix('"')])
         if not dependencies or '#include "' in body:
@@ -110,7 +110,7 @@ def test(items, chunks):
             src = Path(tmp) / (name + ".cpp")
             src.write_text(code)
             exe = src.with_suffix("")
-            subprocess.run([os.getenv("CXX", "c++"), "-std=c++23", "-I", str(ROOT),
+            subprocess.run([os.getenv("CXX", "c++"), "-std=c++23", "-I", str(ROOT), "-I", str(ROOT.parents[1]/"include"),
                             str(src), "-o", str(exe)], check=True)
             if cases is None:
                 subprocess.run([str(exe)], check=True, timeout=20)
@@ -145,14 +145,14 @@ def test(items, chunks):
 #define ATCODER_SEGTREE_HPP 1
 struct UnionFind {};
 namespace atcoder { struct segtree {}; struct lazy_segtree {}; }
-#include "snippets/unionfind.hpp"
-#include "snippets/segtree.hpp"
-#include "snippets/lazy_segtree.hpp"
+#include "ds/unionfind.hpp"
+#include "ds/segtree.hpp"
+#include "ds/lazy_segtree.hpp"
 int main() {
     cp::UnionFind d(2);
     d.unite(0, 1);
     assert(d.same(0, 1));
-    cp::segtree<int, [](int a, int b){return a+b;}, [](){return 0;}> t(2);
+    cp::SegTreeBase<int, [](int a, int b){return a+b;}, [](){return 0;}> t(2);
     t.set(1, 3);
     assert(t.all_prod()==3);
 }

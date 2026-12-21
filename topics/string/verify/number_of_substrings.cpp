@@ -4,7 +4,7 @@
 int main() {
   std::ios::sync_with_stdio(false);
   std::string s; std::cin >> s;
-  cp::suffix_automaton<> a(s.size());
+  cp::SuffixAutomaton<> a(s.size());
   a.insert(s);
   std::cout << a.distinct() << '\n';
 }

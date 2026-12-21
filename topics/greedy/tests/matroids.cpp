@@ -75,7 +75,7 @@ int main() {
   for (int trial = 0; trial < 750; trial++) {
     int n = rng() % 10;
     BinaryMatroid a, b;
-    PartitionMatroid p{{}, {1, 1, 2, 1}};
+    GreedyPartitionMatroid p{{}, {1, 1, 2, 1}};
     LaminarMatroid l{{}, {2, 2, -1}, {1, 2, 2}};
     vector<long long> w;
     for (int i = 0; i < n; i++) {

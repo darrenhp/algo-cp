@@ -1,5 +1,5 @@
-#include "snippets/time_segment_tree.hpp"
-#include "snippets/rollback_parity.hpp"
+#include "ds/time_segment_tree.hpp"
+#include "ds/rollback_parity.hpp"
 #include <iostream>
 
 int main() {

@@ -1,4 +1,4 @@
-#include "snippets/paths/k_shortest_walk.hpp"
+#include "graph/paths/k_shortest_walk.hpp"
 using namespace std;
 int main() {
     ios::sync_with_stdio(false);

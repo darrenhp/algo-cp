@@ -24,7 +24,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="report differences without editing")
     args = parser.parse_args()
-    paths = sorted(ROOT.glob("snippets/*.hpp")) + sorted(ROOT.glob("examples/*.cpp"))
+    paths = sorted(ROOT.parents[1].glob("include/ds/*.hpp")) + sorted(ROOT.glob("examples/*.cpp"))
     paths += sorted(ROOT.glob("tests/*.cpp")) + sorted(ROOT.glob("tests/*.hpp"))
     mode = ["--dry-run", "--Werror"] if args.check else ["-i"]
     failed = subprocess.run(["clang-format", "--style=file", *mode, *paths]).returncode != 0

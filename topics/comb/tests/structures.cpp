@@ -1,11 +1,11 @@
-#include "../include/structures.hpp"
-#include "../include/coefficients.hpp"
-#include "../include/sequences.hpp"
-#include "../include/trees.hpp"
-#include "../include/probability.hpp"
-#include "../include/counting.hpp"
-#include "../include/sets.hpp"
-#include "../include/runtime_mod.hpp"
+#include "../../../include/comb/structures.hpp"
+#include "../../../include/comb/coefficients.hpp"
+#include "../../../include/comb/sequences.hpp"
+#include "../../../include/comb/trees.hpp"
+#include "../../../include/comb/probability.hpp"
+#include "../../../include/comb/counting.hpp"
+#include "../../../include/comb/sets.hpp"
+#include "../../../include/comb/runtime_mod.hpp"
 #include <random>
 #include <numeric>
 using namespace cp;

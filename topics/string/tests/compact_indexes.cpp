@@ -16,9 +16,9 @@ int main() {
       vector<int> v(n);
       for (int i = 0; i < n; ++i) s[i] = rng() % sigma, v[i] = int(rng() % sigma) - 8;
       if (n && sigma == 256) v[0] = INT_MIN, v.back() = INT_MAX;
-      cp::WaveletMatrix w(v);
+      cp::StringWaveletMatrix w(v);
       cp::BidirectionalLCE<cp::SA> d(s);
-      cp::WaveletMatrix index(d.fwd.sa);
+      cp::StringWaveletMatrix index(d.fwd.sa);
       cp::SA ref(s, true);
       for (int i = 0; i <= n; ++i)
         for (int j = i; j <= n; ++j) {

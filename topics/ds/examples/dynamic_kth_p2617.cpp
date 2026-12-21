@@ -1,4 +1,4 @@
-#include "snippets/dynamic_kth.hpp"
+#include "ds/dynamic_kth.hpp"
 #include <iostream>
 int main() {
     std::ios::sync_with_stdio(false);

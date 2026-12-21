@@ -1,7 +1,7 @@
 // 先对整数点集求凸包，再保留有向直线的左侧。
 // 裁剪后用浮点顶点求最小覆盖圆，输出剩余面积、圆心和半径，空集输出 EMPTY。
-#include "../geometry/convex_hull.hpp"
-#include "../geometry/minimum_enclosing_circle.hpp"
+#include "../../../include/geometry/convex_hull.hpp"
+#include "../../../include/geometry/minimum_enclosing_circle.hpp"
 #include <iomanip>
 int main() {
     int n;

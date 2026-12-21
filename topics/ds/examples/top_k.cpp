@@ -1,4 +1,4 @@
-#include "snippets/top_k.hpp"
+#include "ds/top_k.hpp"
 #include <iostream>
 #include <vector>
 int main() {

@@ -3,6 +3,9 @@ import json
 
 
 def supplements(topics):
-    for group in ('number', 'comb', 'ds'):
-        for row in json.loads((topics/group/'lessons.json').read_text()):
+    for group in ('number', 'comb', 'ds', 'linear', 'misc', 'probability', 'graph', 'geometry', 'string', 'dp', 'greedy'):
+        file = topics/group/'lessons.json'
+        if not file.exists():
+            continue
+        for row in json.loads(file.read_text()):
             yield group+'/'+row['id'], row

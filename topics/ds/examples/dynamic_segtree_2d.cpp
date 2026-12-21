@@ -1,5 +1,5 @@
-#include "snippets/dynamic_segtree_2d.hpp"
-#include "snippets/monoid.hpp"
+#include "ds/dynamic_segtree_2d.hpp"
+#include "ds/monoid.hpp"
 #include <iostream>
 int main() {
     std::ios::sync_with_stdio(false);

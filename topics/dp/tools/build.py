@@ -1,47 +1,23 @@
-"""Build independent snippets for compound modules. No local includes in the ZIP."""
+"""校验动态规划模板的直接依赖，单独构建时保留相对路径。"""
 import argparse
 from pathlib import Path
 import re
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 root = Path(__file__).resolve().parents[1]
-snippets = root / 'snippets'
-modules = root / 'modules'
 parser = argparse.ArgumentParser()
 parser.add_argument('--check', action='store_true')
 check = parser.parse_args().check
-local = re.compile(r'^#include "(\w+)\.hpp"$', re.M)
-
-
-def expand(name, seen, stack=()):
-    if name in stack:
-        raise ValueError(f'cyclic include: {stack + (name,)}')
-    if name in seen:
-        return ''
-    seen.add(name)
-    path = modules / (name + '.hpp')
-    if not path.exists():
-        return (snippets / path.name).read_text()
-    src = path.read_text().removeprefix('#pragma once\n')
-    deps = ''.join(expand(dep, seen, stack+(name,)) for dep in local.findall(src))
-    body = local.sub('', src).strip()
-    guard = f'CP_DP_{name.upper()}_HPP'
-    return deps + f'#ifndef {guard}\n#define {guard}\n{body}\n#endif\n'
-
-
-for path in sorted(modules.glob('*.hpp')):
-    target = snippets / path.name
-    text = expand(path.stem, set())
-    if check:
-        if target.read_text() != text:
-            raise SystemExit(f'outdated: {target}')
-    else:
-        target.write_text(text)
-
-if not check:
-    for folder, suffix in [('snippets', '*.hpp'), ('examples', '*.cpp')]:
-        with ZipFile(root / f'cp-dp-{folder}.zip', 'w') as archive:
-            for path in sorted((root / folder).glob(suffix)):
-                info = ZipInfo(folder + '/' + path.name)
+for folder, pattern in [('snippets', '*.hpp'), ('examples', '*.cpp')]:
+    source = root.parents[1]/'include/dp' if folder == 'snippets' else root/folder
+    files = sorted(source.glob(pattern))
+    if folder == 'snippets':
+        for path in files:
+            for dep in re.findall(r'^#include "([^"]+)"',path.read_text(),re.M):
+                assert (source/dep).is_file(), (path,dep)
+    if not check:
+        with ZipFile(root/f'cp-dp-{folder}.zip','w') as archive:
+            for path in files:
+                info = ZipInfo(folder+'/'+path.name)
                 info.external_attr = 0o100644 << 16
-                archive.writestr(info, path.read_bytes(), compress_type=ZIP_DEFLATED)
+                archive.writestr(info,path.read_bytes(),compress_type=ZIP_DEFLATED)

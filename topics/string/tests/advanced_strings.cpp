@@ -57,7 +57,7 @@ void check(const string &s) {
 
 int main() {
   mt19937 rng(15);
-  using R = cp::LinearRecurrence<>;
+  using R = cp::StringRecurrence<>;
   for (int mask = 1; mask < 4096; ++mask) {
     string s;
     for (int i = mask; i > 1; i >>= 1) s += char('a'+i%2);
@@ -85,7 +85,7 @@ int main() {
     ac.build();
     int n = rng()%400;
     assert(R::avoiding(ac,ends,n) == ac.count_avoiding(n,ends,998244353));
-    using M = cp::LinearRecurrence<7>;
+    using M = cp::StringRecurrence<7>;
     assert(M::avoiding(ac,ends,n) == ac.count_avoiding(n,ends,7));
   }
   for (int d : {1, 2, 3, 31, 32, 63, 64, 129, 513}) {

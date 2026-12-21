@@ -1,0 +1,124 @@
+[
+  {
+    "id": "matrix_power",
+    "title": "矩阵乘法与快速幂",
+    "source": "linear/matrix",
+    "category": "矩阵与线性映射",
+    "wiki": "math/linear-algebra/matrix",
+    "cost": "方阵幂 O(n³ log k)",
+    "lead": "把固定一次转移写成矩阵，计算 k 步后的状态。",
+    "idea": "矩阵乘法满足结合律。按指数的二进制位从低到高枚举，遇到 1 就把当前幂乘入答案。零次幂是单位阵。",
+    "note": "A 的列数应等于 B 的行数。只有方阵支持 pow，整数类型需自行保证乘积与累加不溢出。",
+    "example": "cp::Matrix<long long> a{{1,1},{1,0}};\nassert(a.pow(9)[0][0] == 55);",
+    "related": [
+      "comb/matrix"
+    ]
+  },
+  {
+    "id": "gauss",
+    "title": "高斯消元与自由变量",
+    "source": "linear/matrix",
+    "category": "线性方程组",
+    "wiki": "math/numerical/gauss",
+    "cost": "O(nm·min(n,m))",
+    "lead": "解 n 个方程、m 个未知数的线性方程组。",
+    "idea": "在当前列选绝对值最大的主元，归一化后消去其他行。剩下的零行若右端非零就无解。给自由变量赋零即可读出一组特解。",
+    "note": "solve 返回空表示无解。free_variables 记录自由变量数。浮点判零默认阈值为 1e−10，尺度差异大时先归一化。",
+    "example": "cp::Matrix<double> a{{1,1},{2,2}};\nauto s = a.solve({4,8});\nassert(s && s->free_variables == 1);\nassert(!a.solve({4,7}));",
+    "related": [
+      "linear/inverse",
+      "dp/有环期望与高斯消元"
+    ]
+  },
+  {
+    "id": "modular",
+    "title": "素数模下的线性方程组",
+    "source": "linear/matrix",
+    "category": "线性方程组",
+    "wiki": "math/numerical/gauss",
+    "cost": "O(n³) 次域运算",
+    "lead": "在有限域上求解计数转移方程，避免浮点误差。",
+    "idea": "交换非零主元到当前行，乘主元逆元再消去同列。每次操作可逆，因此解集不变。",
+    "note": "需同时引入 comb/modint.hpp。不能直接用 int 做除法，合数模下非零元素可能不可逆。",
+    "example": "cp::Matrix<cp::mint> a{{2,1},{1,1}};\nauto s = a.solve({5,3});\nassert(s && s->x[0] == 2 && s->x[1] == 1);",
+    "related": [
+      "comb/modint",
+      "linear/gauss"
+    ]
+  },
+  {
+    "id": "xor",
+    "title": "异或方程组与解的个数",
+    "source": "linear/xor_system",
+    "category": "线性方程组",
+    "wiki": "math/numerical/gauss",
+    "cost": "按位并行消元",
+    "lead": "给出多组开关奇偶限制，判断是否可行。",
+    "idea": "在二元域中，整行相加就是异或。每个主元固定一个未知量。若一致且有 d 个自由变量，解数就是 2 的 d 次方。",
+    "note": "位 i 表示第 i 个变量，右端单独传入。solve 保留输入，可追加限制重算。",
+    "example": "cp::XorSystem<3> s;\ns.add(3, true); s.add(6, false);\nassert(s.solve()->free_variables == 1);\ns.add(3, false); assert(!s.solve());",
+    "related": [
+      "linear/basis"
+    ]
+  },
+  {
+    "id": "determinant",
+    "title": "行列式与秩",
+    "source": "linear/matrix",
+    "category": "行列式与特征多项式",
+    "wiki": "math/linear-algebra/determinant",
+    "cost": "O(n³)",
+    "lead": "判断一个方阵是否可逆，计算由列向量张成的体积缩放因子。",
+    "idea": "换行令符号翻转，行倍加保持行列式不变。记录每次归一化前的主元，最终将它们相乘。主元数即秩。",
+    "note": "非方阵只调用 rank。浮点结果需容许误差。",
+    "example": "cp::Matrix<double> a{{0,2},{3,4}};\nassert(a.rank() == 2 && std::abs(a.determinant()+6) < 1e-9);",
+    "related": [
+      "comb/pencil"
+    ]
+  },
+  {
+    "id": "inverse",
+    "title": "增广矩阵求逆",
+    "source": "linear/matrix",
+    "category": "行列式与特征多项式",
+    "wiki": "math/linear-algebra/elementary-operations",
+    "cost": "O(n³)",
+    "lead": "同一组系数对应多个右端时，可以预先求逆。",
+    "idea": "在矩阵右侧拼接单位阵。将左半部分化为单位阵时，所有初等行变换的乘积就保存在右半部分。",
+    "note": "降秩时 inverse 返回空。只有一组右端时可直接调用 solve。",
+    "example": "cp::Matrix<double> a{{1,2},{3,5}};\nauto inv = a.inverse();\nassert(inv && std::abs((a * *inv)[0][0]-1) < 1e-9);",
+    "related": [
+      "linear/determinant"
+    ]
+  },
+  {
+    "id": "basis",
+    "title": "异或线性基与张成空间",
+    "source": "ds/xor_basis",
+    "category": "线性空间",
+    "wiki": "math/linear-algebra/basis",
+    "cost": "插入 O(B)",
+    "lead": "判断一个数能否由已有数异或得到。",
+    "idea": "按最高有效位为每个基向量选择唯一主元。将查询向量按同样顺序消去，余量为零就属于张成空间。",
+    "note": "复用数据结构的线性基。秩只统计独立向量。",
+    "example": "cp::XorBasis<8> b;\nb.insert(3); b.insert(5);\nassert(b.contains(6) && b.rank() == 2);",
+    "related": [
+      "ds/xor_basis"
+    ]
+  },
+  {
+    "id": "simplex",
+    "title": "两阶段单纯形法",
+    "source": "game/lp_simplex",
+    "category": "线性规划",
+    "wiki": "math/simplex",
+    "cost": "单次换基 O(nm)，最坏指数级",
+    "lead": "在非负变量与线性约束下求目标函数最大值。",
+    "idea": "第一阶段用人工变量寻找可行基，第二阶段恢复原目标，沿改进方向换基。若没有可限制步长的约束，目标无界。",
+    "note": "先判断 feasible 和 bounded。solve 的第二个参数为 true 时最大化。",
+    "example": "cp::LinearProgram p(2);\np.add_constraint({1,1},cp::LinearProgram::Sense::LE,4);\nauto r = p.solve({2,1},true);\nassert(r.feasible && r.bounded && std::abs(r.objective-8)<1e-8);",
+    "related": [
+      "game/zero-sum-lp"
+    ]
+  }
+]

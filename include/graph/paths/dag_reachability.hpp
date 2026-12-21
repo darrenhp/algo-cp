@@ -1,0 +1,56 @@
+#ifndef CPG_EI_GRAPH_OTHERS_TOPOLOGICAL_SORT_HPP
+#define CPG_EI_GRAPH_OTHERS_TOPOLOGICAL_SORT_HPP
+#include "../detail/adj_graph.hpp"
+#include "../detail/condensation.hpp"
+#include <cassert>
+// 参考并致谢 ei1333/library/graph/others/topological-sort.hpp
+#include <stack>
+#include <vector>
+// 有向图批量可达性 · O(n+m+q+(k+e)⌈d/64⌉)
+// 自动缩点并合并重复端点，按原询问顺序返回答案。
+namespace cp {
+
+template <typename T> std::vector<int> topological_sort(const AdjGraph<T> &g) {
+    const int N = (int)g.size();
+    std::vector<int> deg(N);
+    for (int i = 0; i < N; i++) {
+        for (auto &to : g[i]) ++deg[to];
+    }
+    std::stack<int> st;
+    for (int i = 0; i < N; i++) {
+        if (deg[i] == 0) st.emplace(i);
+    }
+    std::vector<int> ord;
+    while (!st.empty()) {
+        auto p = st.top();
+        st.pop();
+        ord.emplace_back(p);
+        for (auto &to : g[p]) {
+            if (--deg[to] == 0) st.emplace(to);
+        }
+    }
+    return ord;
+}
+}
+#endif
+#ifndef CPG_EI_GRAPH_OTHERS_OFFLINE_DAG_REACHABILITY_HPP
+#define CPG_EI_GRAPH_OTHERS_OFFLINE_DAG_REACHABILITY_HPP
+// 参考并致谢 ei1333/library/graph/others/offline-dag-reachability.hpp
+#include <algorithm>
+#include <cstdint>
+#include <utility>
+#include <vector>
+namespace cp {
+
+template <class T>
+std::vector<int> offline_dag_reachability(const AdjGraph<T> &g, const detail::ReachQueries &qs) {
+    auto order = topological_sort(g);
+    assert(order.size() == g.size());
+    return detail::dag_batch(g, order, qs);
+}
+template <class T>
+std::vector<int> offline_reachability(const AdjGraph<T> &g, detail::ReachQueries qs) {
+    return Condensation::solve(g).reachable(std::move(qs));
+}
+}
+#endif

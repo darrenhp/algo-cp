@@ -1,7 +1,7 @@
-#include "../include/arithmetic.hpp"
-#include "../include/mobius.hpp"
-#include "../include/graph_count.hpp"
-#include "../include/fps.hpp"
+#include "../../../include/comb/arithmetic.hpp"
+#include "../../../include/comb/mobius.hpp"
+#include "../../../include/comb/graph_count.hpp"
+#include "../../../include/comb/fps.hpp"
 #include <cstdlib>
 #include <numeric>
 using namespace cp;

@@ -1,5 +1,5 @@
-#include "snippets/binary_lifting.hpp"
-#include "snippets/monoid.hpp"
+#include "ds/binary_lifting.hpp"
+#include "ds/monoid.hpp"
 #include <iostream>
 int main() {
     std::ios::sync_with_stdio(false);
