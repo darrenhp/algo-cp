@@ -32,5 +32,63 @@
       "ds/string_hash_monoid",
       "string/26"
     ]
+  },
+  {
+    "id": "incremental_matching",
+    "title": "增量 AC 自动机",
+    "source": "string/incremental_matching",
+    "category": "字典树与 AC 自动机",
+    "cost": "增量维护失配指针",
+    "lead": "模式串持续增加时，分批维护自动机并查询文本。",
+    "idea": "插入新模式时沿反向失配边查找需要修正的旧状态，再沿失配树累计出现次数。",
+    "note": "字符编码从 0 开始且小于字母表大小，状态 0 是根。插入后重新统计。",
+    "example": "cp::IncrementalMatching<cp::TrieNodeFL, cp::c2i_0aA> ac(62);\nint i = ac.add(\"aba\");\nac.build();\nassert(ac.match(\"ababa\")[i] == 2);",
+    "related": [
+      "string/24"
+    ],
+    "alias": "incremental_matching"
+  },
+  {
+    "id": "expression",
+    "title": "LL(1) 表达式与语法树",
+    "source": "string/expression",
+    "category": "语法分析",
+    "cost": "O(n)",
+    "lead": "把表达式解析成树，再按运算符优先级求值。",
+    "idea": "节点按子表达式先于父表达式的顺序保存。",
+    "note": "节点从 0 开始，支持括号、一元正负号和四则运算。语法错误或除零抛出异常，调用者需保证中间结果可表示。",
+    "example": "cp::ExpressionTree<> t(\"-(2+3)*4+6/2\");\nassert(t.eval() == -17 && t.nodes[t.root].op == '+');",
+    "related": [],
+    "alias": "ll1parser parsetree"
+  },
+  {
+    "id": "doubling_sa",
+    "title": "倍增构造后缀数组",
+    "source": "string/doubling_sa",
+    "category": "后缀数组与后缀树",
+    "cost": "O(n log n)",
+    "lead": "按字典序排列所有后缀，得到每个后缀的相对位置。",
+    "idea": "每轮按后半段已有顺序排列起点，再按前半段排名稳定计数排序，给相邻二元组重新编号。",
+    "note": "起点从 0 开始，空后缀不参与排序。按无符号字节比较。",
+    "example": "assert((cp::doubling_sa(\"banana\") == std::vector<int>{5, 3, 1, 0, 4, 2}));",
+    "related": [
+      "string/21"
+    ],
+    "alias": "suffix_array_doubling"
+  },
+  {
+    "id": "multi_hash",
+    "title": "可组合的多模滚动哈希",
+    "source": "string/multi_hash",
+    "category": "哈希与位运算",
+    "cost": "建表 O(kn)，查询 O(k)",
+    "lead": "让同一段字符串同时在多个模数下计算指纹。",
+    "idea": "每个模数独立选底数并维护前缀哈希，多个模数的结果放在定长数组中。",
+    "note": "下标从 0 开始，区间 [l,r)。比较前核对长度，哈希仍有碰撞概率。",
+    "example": "cp::DoubleHash h(\"ababc\");\nassert(h.get(0, 2) == h.get(2, 4) && h.lcp(0, h, 2) == 2);",
+    "related": [
+      "string/8"
+    ],
+    "alias": "rolling_hash_1d"
   }
 ]

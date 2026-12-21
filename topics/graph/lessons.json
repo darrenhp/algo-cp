@@ -1,0 +1,107 @@
+[
+  {
+    "id": "bitset_scc",
+    "title": "位集加速的强连通分量",
+    "source": "graph/bitset_scc",
+    "category": "连通性与结构",
+    "cost": "稠密图位运算加速",
+    "lead": "邻接矩阵已经用位集保存时，可直接求强连通分量。",
+    "idea": "邻接矩阵与未访问集合按位与，寻找下一条可用边，再对反图做第二遍遍历。",
+    "note": "点从 0 开始，输入原图和转置图，模板参数是顶点上限。",
+    "example": "std::vector<std::bitset<8>> a{2, 1};\ncp::BitsetSCC<8> s(a, a);\nassert(s.scc_num == 1);",
+    "related": [
+      "graph/strongly_connected_components"
+    ],
+    "alias": "strongly_connected_components_bitset"
+  },
+  {
+    "id": "shortest_cycle_01",
+    "title": "零一边权过指定点最短环",
+    "source": "graph/shortest_cycle_01",
+    "category": "路径与建图",
+    "cost": "O(n+m)",
+    "lead": "在边权只有 0 和 1 的图中，找经过给定顶点的最短环。",
+    "idea": "从指定点出发记录第一条边，以不同分支的最短连接构造环。",
+    "note": "无向图顶点从 0 开始，只允许边权 0 或 1，无环时距离为 INF。",
+    "example": "cp::ShortestCycle01 g(3);\ng.add_edge(0, 1, 1);\ng.add_edge(1, 2, 0);\ng.add_edge(2, 0, 1);\nassert(g.solve(0).first == 2);",
+    "related": [
+      "graph/shortest_cycle"
+    ],
+    "alias": "shortest_cycle01"
+  },
+  {
+    "id": "nonzero_path",
+    "title": "群标号图的非零最短路",
+    "source": "graph/nonzero_path",
+    "category": "路径与建图",
+    "cost": "优先队列与缩点",
+    "lead": "求从源点出发、沿途标号合成后不等于单位元的最短路径。",
+    "idea": "借助不一致边更新标号非零的候选路径。",
+    "note": "无向图点从 0 开始，边长非负。反向边使用群逆元，G() 表示单位元。",
+    "example": "cp::ShortestNonzeroPath<int, 1000000, int> g(2);\ng.add_bi_edge(0, 1, 4, 1);\ng.solve(0);\nassert(g.dist[1] == 4);",
+    "related": [
+      "graph/shortest_cycle_01"
+    ],
+    "alias": "nonzero_path_of_group_labeled_graph"
+  },
+  {
+    "id": "weighted_independent_set",
+    "title": "一般图最大权独立集",
+    "source": "graph/weighted_independent_set",
+    "category": "优化与计数",
+    "cost": "指数时间",
+    "lead": "从图中选出互不相邻的顶点，使总权值最大。",
+    "idea": "选择一个点会同时删除邻点，分支搜索时维护当前最优权值。",
+    "note": "顶点从 0 开始，最多 63 个，允许空集。solution_set 是答案掩码。",
+    "example": "cp::WeightedIndependentSet<int> g(std::vector<int>{4, 7, 2});\ng.add_edge(0, 1);\nassert(g.solve() == 9);",
+    "related": [
+      "graph/maximum_independent_set"
+    ],
+    "alias": "max_weight_independent_set"
+  },
+  {
+    "id": "grid_graph",
+    "title": "网格图与网格并查集",
+    "source": "graph/grid_graph",
+    "category": "图与并查集",
+    "cost": "邻居枚举 O(1)",
+    "lead": "把网格坐标转换成图顶点，遍历邻居或维护相邻格的连通性。",
+    "idea": "用行优先编号把网格点映射到一维，按需生成四邻域或八邻域，直接复用并查集。",
+    "note": "行列、顶点从 0 开始。障碍的判断放在回调内。",
+    "example": "cp::GridUnionFind g(2, 3);\ng.unite(0, 0, 0, 1);\nassert(g.same(0, 0, 0, 1));\nint n = 0;\ng.neighbors(0, [&](int) { ++n; });\nassert(n == 2);",
+    "related": [
+      "misc/grid"
+    ],
+    "alias": "grid_graph_template grid_unionfind"
+  },
+  {
+    "id": "tree_walk",
+    "title": "树的先序、欧拉游走与二边路径分解",
+    "source": "graph/tree_walk",
+    "category": "树上算法",
+    "cost": "O(n+m)",
+    "lead": "按题目需要生成树的访问序列，或把图的边两两配成短路径。",
+    "idea": "无向简单图沿生成树自底向上配对边，奇数条时借用父边。",
+    "note": "顶点从 0 开始。先序子树范围 [in[v],out[v])，每个奇边连通块留下一个未配对边号。",
+    "example": "cp::TreeWalk t({{1}, {0, 2}, {1}});\nassert(t.tour.size() == 5 && t.out[1] - t.in[1] == 2);\ncp::TwoEdgePaths p(3, {{0, 1}, {1, 2}});\nassert(p.paths.size() == 1 && p.unused.empty());",
+    "related": [
+      "graph/hld"
+    ],
+    "alias": "paths_of_length_two_decomposition euler_tour preorder_tree_dfs"
+  },
+  {
+    "id": "network_simplex",
+    "title": "网络单纯形与有上下界的费用流",
+    "source": "graph/network_simplex",
+    "category": "网络流与割",
+    "cost": "每次换基 O(n+m)，最坏指数次换基",
+    "lead": "给定每条边的容量上下界和各点供需，寻找总费用最低的可行流。",
+    "idea": "找负约化费用方向，沿基本环调整流量并替换饱和边。先最小化人工流量，再优化实际费用。",
+    "note": "顶点、边从 0 开始。balance 正数为供应，负数为需求，先设置净供应再加边。容量和与流量用 long long，费用累计用 128 位。",
+    "example": "cp::NetworkSimplex g(2);\ng.balance = {3, -3};\ng.add_edge(0, 1, 5, 2, 1);\nauto r = g.solve();\nassert(r.feasible &&r.flow[0] == 3 && r.cost == 6);",
+    "related": [
+      "graph/b-flow"
+    ],
+    "alias": "networksimplex"
+  }
+]

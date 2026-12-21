@@ -50,5 +50,216 @@
       "ds/binary_runs"
     ],
     "alias": "acted_01_flip"
+  },
+  {
+    "id": "sparse_table_2d",
+    "title": "二维 ST 表",
+    "source": "ds/sparse_table_2d",
+    "category": "二维查询与扫描线",
+    "cost": "预处理 O(nm log n log m)，查询 O(1)",
+    "lead": "静态矩阵上反复查询子矩形的最值。",
+    "idea": "查询只取四角的块，允许重复覆盖。",
+    "note": "需要交换、结合且幂等的运算。行 [xl,xr)，列 [yl,yr)，空矩形返回单位元。注意空间开销。",
+    "example": "cp::MinSparseTable2D<int> t({{5, 2, 3}, {7, 1, 0}});\nassert(t.prod(0, 2, 0, 2) == 1);",
+    "related": [
+      "ds/sparse_table"
+    ],
+    "alias": "sparse_table_2d"
+  },
+  {
+    "id": "undo_monoid_unionfind",
+    "title": "可回滚并查集与连通块聚合",
+    "source": "ds/undo_monoid_unionfind",
+    "category": "版本与并查集",
+    "cost": "合并 O(log n)，撤销一步 O(1)",
+    "lead": "连通块合并时一并维护统计量，回溯时撤销合并。",
+    "idea": "每次合并保存两个根的父指针和新根原有的聚合值，按大小合并。",
+    "note": "要求交换幺半群。顶点从 0 开始，每次 unite 或 apply 都记一条历史。",
+    "example": "cp::UndoMonoidUnionFind<cp::SumMonoid<int>> d({2, 3});\nint t = d.snapshot();\nd.unite(0, 1);\nd.apply(0, 4);\nassert(d.prod(1) == 9);\nd.rollback(t);\nassert(d.prod(0) == 2);",
+    "related": [
+      "ds/undo_unionfind"
+    ],
+    "alias": "undo_monoid_unionfind"
+  },
+  {
+    "id": "gcd_beats",
+    "title": "区间赋值与 GCD 更新",
+    "source": "ds/gcd_beats",
+    "category": "线段树",
+    "cost": "单次最坏 O(n)，同值段直接更新",
+    "lead": "同一段数组上交替执行赋值、取最大公约数和统计查询。",
+    "idea": "同值段直接修改，否则下降到子节点。只需赋值、区间和与最小值时可改用 AssignSumMinAction。",
+    "note": "非负 32 位值，下标从 0 开始，查询 [l,r)。最小公倍数饱和后保守下推。",
+    "example": "using A = cp::GcdBeatsAction;\nauto t = cp::make_beats<A>(std::vector<int>{0, 6, 9});\nt.apply(0, 3, A::gcd(4));\nassert(t.prod(0, 3).sum == 7);\nusing B = cp::AssignSumMinAction<int>;\ncp::LazySegTree<B> u(std::vector<B::S>(3, B::leaf(2)));\nu.apply(0, 2, {0});\nassert(u.all_prod().sum == 2);",
+    "related": [
+      "ds/beats"
+    ],
+    "alias": "acl_range-update-gcd-range-max-sum acl_range-update-range-sum-min"
+  },
+  {
+    "id": "radix_heap",
+    "title": "单调基数堆与按编号减键",
+    "source": "ds/radix_heap",
+    "category": "优先队列与集合",
+    "cost": "每个键均摊 O(位宽)",
+    "lead": "最小键单调不减时，可用整数桶维护优先队列。",
+    "idea": "按键与最后出队键的最高不同位分桶，取出最低非空桶的最小元素后重新分配该桶。",
+    "note": "只接收无符号键。新键不小于已经弹出的键。编号从 0 开始。",
+    "example": "cp::RadixHeap<unsigned> q;\nq.push(7, 2);\nq.push(1, 3);\nassert(q.pop().second == 3);\ncp::IndexedRadixHeap<unsigned> h(4);\nh.decrease(1, 9);\nh.decrease(1, 4);\nassert(h.pop().first == 4);",
+    "related": [
+      "ds/fibonacci_heap"
+    ],
+    "alias": "radix_heap radix_heap_array"
+  },
+  {
+    "id": "dual_slope_trick",
+    "title": "对偶 Slope Trick",
+    "source": "ds/dual_slope_trick",
+    "category": "直线与凸函数",
+    "cost": "常数查询，平移 O((1+绝对位移) log n)",
+    "lead": "在凸函数动态规划中交替执行滑动最小值与线性加法。",
+    "idea": "原函数在 0 处取 0，其他位置为正无穷。",
+    "note": "slide_min(a,b) 的平移量取闭区间 [a,b]。哨兵与累计值要留足数值空间。",
+    "example": "cp::DualSlopeTrick<long long, 1000000> f;\nf.slide_min(0, 2);\nf.add_linear(2, 3);\nassert(f.get_at_zero() == 3);",
+    "related": [
+      "ds/slope_trick"
+    ],
+    "alias": "dual_slope_trick"
+  },
+  {
+    "id": "permutation_tree",
+    "title": "排列树与连续值域分解",
+    "source": "ds/permutation_tree",
+    "category": "区间与前缀",
+    "cost": "O(n log n)",
+    "lead": "把排列中值域连续的子数组组织成树。",
+    "idea": "递增和递减节点允许连续合并。",
+    "note": "非空排列从 0 编号。位置 [L,R)，值域 [mini,maxi]，通过 root 访问根。",
+    "example": "cp::PermutationTree t({1, 0, 2});\nassert(t.nodes[t.root].sz() == 3);",
+    "related": [
+      "ds/lazy_segtree"
+    ],
+    "alias": "permutation_tree"
+  },
+  {
+    "id": "moment_deque",
+    "title": "维护二阶矩的双端队列",
+    "source": "ds/moment_deque",
+    "category": "有序集合与序列",
+    "cost": "两端操作 O(1)",
+    "lead": "从两端增删元素时，同步维护按位置及位置平方加权的和。",
+    "idea": "在队首插入会让旧下标整体加一，按二项式展开更新二阶矩与一阶矩。",
+    "note": "下标从 0 开始。m0、m1、m2 分别累计 a、ia、i²a，注意溢出。",
+    "example": "cp::MomentDeque<long long> q;\nq.push_back(4);\nq.push_front(3);\nassert(q.m0 == 7 && q.m2 == 4);",
+    "related": [
+      "ds/monotone_queue"
+    ],
+    "alias": "momentum_deque"
+  },
+  {
+    "id": "light_forward_list",
+    "title": "共享数组的单向链表",
+    "source": "ds/light_forward_list",
+    "category": "有序集合与序列",
+    "cost": "头插均摊 O(1)",
+    "lead": "大量短链表共用存储空间，适合只需头插和遍历的场景。",
+    "idea": "多条链表共用数据池，每条链表仅保留头下标。",
+    "note": "同类型共用内存，节点只增不删。插入可能使元素引用失效。",
+    "example": "cp::LightForwardList<int> a;\na.push_front(1);\na.push_front(2);\nassert(*a.begin() == 2);",
+    "related": [
+      "string/incremental_matching"
+    ],
+    "alias": "light_forward_list"
+  },
+  {
+    "id": "pbds",
+    "title": "PBDS 顺序统计树与哈希表",
+    "source": "ds/pbds",
+    "category": "优先队列与集合",
+    "cost": "树 O(log n)，散列表期望 O(1)",
+    "lead": "用 GNU 扩展容器查询键的排名或按排名取键。",
+    "idea": "用树的子树大小统计严格小于键的元素个数，用探测式散列表保存整数映射。",
+    "note": "仅适用于 GNU PBDS。排名从 0 开始，重复值用二元组区分。",
+    "example": "cp::OrderedSet<int> a;\na.insert(4);\na.insert(7);\nassert(a.order_of_key(7) == 1);\ncp::FastHashMap<int, int> h;\nh[7] = 9;\nassert(h[7] == 9);",
+    "related": [
+      "misc/contest_random"
+    ],
+    "alias": "fast_hash_map gnu_pbds"
+  },
+  {
+    "id": "fibonacci_heap",
+    "title": "斐波那契堆与句柄减键",
+    "source": "ds/fibonacci_heap",
+    "category": "优先队列与集合",
+    "cost": "减键均摊 O(1)，弹出均摊 O(log n)",
+    "lead": "需要频繁减小已有元素的优先级时，通过句柄定位堆节点。",
+    "idea": "弹出最小值时按度数合并，减键引起的失衡通过级联剪切处理。",
+    "note": "默认小根堆。弹出节点的句柄立即失效，合并后使用目标堆操作原有句柄。",
+    "example": "cp::FibonacciHeap<int> h, g;\nauto p = h.push(6);\ng.push(2);\nh.meld(g);\nh.decrease(p, 1);\nassert(h.top() == 1);\nh.pop();\nassert(h.top() == 2);",
+    "related": [
+      "ds/pbds"
+    ],
+    "alias": "fibonacci_heap"
+  },
+  {
+    "id": "block_product",
+    "title": "预计算块积、覆盖节点与等差更新",
+    "source": "misc/block_product",
+    "category": "区间与前缀",
+    "cost": "块积 O(B+n/B)，差分还原 O(n+q)",
+    "lead": "按查询和更新的类型，选择整块预处理、区间分解或离线差分。",
+    "idea": "线段树覆盖节点同样保持左到右顺序。等差更新分别差分截距和斜率。",
+    "note": "下标从 0 开始，区间 [l,r)。cover_nodes 接受二次幂叶子容量，根编号为 1。示例使用 ds/monoid.hpp。",
+    "example": "auto f = [](int i) { return i; };\nauto a = cp::BlockProduct<cp::SumMonoid<int>, 2>::build(6, f);\nassert(a.prod(1, 5, f) == 10);\nassert(cp::cover_nodes(4, 0, 4).front() == 1);\ncp::LinearUpdates<int> t(4);\nt.add(1, 4, 2, 3);\nassert(t.values()[3] == 8);",
+    "related": [
+      "ds/segtree"
+    ],
+    "alias": "offline_sum_of_linear product_embedding segtree_range_covering_nodes"
+  },
+  {
+    "id": "range_tree_monoid",
+    "title": "二维范围树与交换幺半群",
+    "source": "ds/range_tree_monoid",
+    "category": "二维查询与扫描线",
+    "cost": "更新与查询 O(log² n)",
+    "lead": "点集坐标预先给定时，在线更新点权并查询矩形内的聚合值。",
+    "idea": "修改同一点会覆盖旧值。",
+    "note": "需要离线登记坐标。范围 [xl,xr) × [yl,yr)，传原始坐标。",
+    "example": "cp::RangeTreeMonoid<cp::MinMonoid<int>> t({{0, 0}, {1, 0}});\nt.set(0, 0, 9);\nt.set(1, 0, 3);\nassert(t.prod(0, 2, 0, 1) == 3);",
+    "related": [
+      "ds/sparse_table",
+      "ds/range_tree"
+    ],
+    "alias": "rangetree"
+  },
+  {
+    "id": "lazy_sequence",
+    "title": "隐式随机树与区间作用",
+    "source": "ds/treap",
+    "category": "有序集合与序列",
+    "cost": "期望 O(log n)",
+    "lead": "动态序列中同时支持区间修改、翻转与聚合。",
+    "idea": "已有隐式 Treap 支持可持久化版本。",
+    "note": "下标从 0 开始，区间 [l,r)。作用需要与翻转相容。示例使用 ds/actions.hpp。",
+    "example": "using A = cp::AffineSumAction<long long>;\ncp::ImplicitTreap<A> t({A::leaf(2), A::leaf(4)});\nt.apply(0, 2, {1, 3});\nt.reverse(0, 2);\nassert(t.get(0).sum == 7);",
+    "related": [
+      "ds/treap"
+    ],
+    "alias": "lazy_rbst"
+  },
+  {
+    "id": "integer_segments",
+    "title": "整数区间并与后继",
+    "source": "ds/interval_set",
+    "category": "区间与前缀",
+    "cost": "O(log n + 涉及段数)",
+    "lead": "维护一组整数区间，快速查找不小于给定值的已覆盖整数。",
+    "idea": "用有序映射维护互不相邻的极大区间，可定位覆盖某点的区间和下一个已覆盖整数。",
+    "note": "区间 [l,r)。未覆盖时 interval(x) 返回 [x,x)，next_present 不存在时状态位为假。",
+    "example": "cp::IntervalSet s;\ns.insert(-5, 4);\ns.erase(-2, 1);\nassert(s.interval(-3).second == -2 && s.next_present(-2).second == 1);",
+    "related": [
+      "ds/interval_set"
+    ],
+    "alias": "integer_segments"
   }
 ]

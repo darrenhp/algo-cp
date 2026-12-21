@@ -24,6 +24,19 @@ class IntervalSet {
         auto it = runs.upper_bound(x);
         return it == runs.begin() ? x : std::max(x, std::prev(it)->second);
     }
+    // 包含 x 的极大区间 [l,r)，不在集合中时返回空区间 [x,x)。
+    std::pair<I,I> interval(I x) const {
+        auto it = runs.upper_bound(x);
+        if (it != runs.begin() && std::prev(it)->second > x) return *std::prev(it);
+        return {x,x};
+    }
+    // 第一个不小于 x 的已覆盖整数。不存在时返回 {false,0}。
+    std::pair<bool,I> next_present(I x) const {
+        if (contains(x)) return {true,x};
+        auto it = runs.lower_bound(x);
+        if (it == runs.end()) return {false,0};
+        return {true,it->first};
+    }
     bool contains(I x) const { return next_missing(x) != x; }
     void insert(I l, I r) {
         assert(l <= r);

@@ -19,6 +19,8 @@ jobs:
       - run: python3 scripts/test_lessons.py
       - run: python3 scripts/test_package.py
       - run: |
+          "$CXX" -std=c++23 -O1 -D_GLIBCXX_ASSERTIONS -Iinclude scripts/test_extensions.cpp -o "$RUNNER_TEMP/extensions"
+          "$RUNNER_TEMP/extensions"
           "$CXX" -std=c++23 -O0 -D_GLIBCXX_ASSERTIONS -Iinclude/game topics/game/tests/test_all.cpp -o "$RUNNER_TEMP/game"
           "$RUNNER_TEMP/game"
           "$CXX" -std=c++23 -O2 -Iinclude -Itopics/graph topics/graph/tests/design.cpp -o "$RUNNER_TEMP/design"

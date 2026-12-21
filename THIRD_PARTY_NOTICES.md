@@ -93,3 +93,39 @@ SOFTWARE.
 ## 许可待核实的历史实现
 
 `include/game/nimber_log.hpp` 沿用原项目实现（最初提交 `6093d0d`），原文件注明改编自 [maspypy/library](https://github.com/maspypy/library) 的 `nt/nimber/nimber_log.hpp`，风格参考 ACL 和 hitonanode。未核实该上游文件的再分发许可。前述 MIT 许可不涵盖此文件，致谢不代表已取得授权。
+
+### 本轮扩展所用来源
+
+下列文件改编自 [cplib-cpp d6b5225](https://github.com/hitonanode/cplib-cpp/tree/d6b5225cd27427b4c99ac6d3579df42f0d4dd9f6)，适用本文收录的 Ryotaro Sato 的 MIT 许可。群标号路径的上游实现还注明参考 [wata-orz](https://gist.github.com/wata-orz/d3037bd0b919c76dd9ddc0379e1e3192)。
+
+| 本地路径 | 上游路径 |
+|---|---|
+| `include/comb/extra/factorial_power.hpp` | `formal_power_series/factorial_power.hpp` |
+| `include/comb/extra/lattice.hpp` | `other_algorithms/north_east_lattice_paths.hpp` |
+| `include/comb/extra/translation.hpp` | `convolution/convolutive_translation_2d.hpp` |
+| `include/comb/extra/weighted_polynomial.hpp` | `formal_power_series/sum_of_exponential_times_polynomial.hpp`、`formal_power_series/sum_of_exponential_times_polynomial_limit.hpp` |
+| `include/ds/extra/dual_slope_trick.hpp` | `other_algorithms/dual_slope_trick.hpp` |
+| `include/ds/extra/light_forward_list.hpp` | `data_structure/light_forward_list.hpp` |
+| `include/ds/extra/moment_deque.hpp` | `utilities/momentum_deque.hpp` |
+| `include/ds/extra/permutation_tree.hpp` | `other_algorithms/permutation_tree.hpp` |
+| `include/graph/bitset_scc.hpp` | `graph/strongly_connected_components_bitset.hpp` |
+| `include/graph/nonzero_path.hpp` | `graph/nonzero_path_of_group_labeled_graph.hpp` |
+| `include/graph/shortest_cycle_01.hpp` | `graph/shortest_cycle01.hpp` |
+| `include/graph/weighted_independent_set.hpp` | `graph/max_weight_independent_set.hpp` |
+| `include/greedy/extra/base_polyhedron.hpp` | `combinatorial_opt/basepolyhedron.hpp` |
+| `include/greedy/extra/convex_sum.hpp` | `combinatorial_opt/convex_sum.hpp` |
+| `include/greedy/extra/linear_parity.hpp` | `combinatorial_opt/linear_matroid_parity.hpp` |
+| `include/greedy/extra/matroid_extensions.hpp` | `combinatorial_opt/edge_disjoint_min_spanning_forests.hpp`、`combinatorial_opt/matroid_intersection_dijkstra.hpp`、`combinatorial_opt/matroids/transversal_matroid.hpp` |
+| `include/greedy/extra/tree_pop_order.hpp` | `other_algorithms/tree_pop_order_optimization.hpp` |
+| `include/linear/binary_matrix.hpp` | `linear_algebra_matrix/linalg_bitset.hpp` |
+| `include/linear/circular_basis.hpp` | `linear_algebra_matrix/circular_binary_expansion.hpp` |
+| `include/linear/hafnian.hpp` | `linear_algebra_matrix/hafnian.hpp` |
+| `include/linear/hessenberg.hpp` | `linear_algebra_matrix/characteristic_poly.hpp`、`linear_algebra_matrix/determinant_of_first_degree_poly_mat.hpp`、`linear_algebra_matrix/hessenberg_reduction.hpp` |
+| `include/linear/hessenberg_system.hpp` | `linear_algebra_matrix/hessenberg_system.hpp` |
+| `include/linear/levinson.hpp` | `linear_algebra_matrix/levinson.hpp` |
+| `include/linear/pfaffian.hpp` | `linear_algebra_matrix/pfaffian.hpp` |
+| `include/misc/symmetric_tsp.hpp` | `tsp/symmetric_tsp.hpp` |
+| `include/misc/tsp_bound.hpp` | `tsp/held_karp.hpp`、`tsp/minimum_one_tree.hpp` |
+| `include/misc/tsp_edges.hpp` | `tsp/calc_lkh_alpha.hpp`、`tsp/csr_distance_matrix.hpp`、`tsp/dense_distance_matrix.hpp`、`tsp/mst_edges.hpp` |
+| `include/number/stern_brocot.hpp` | `number/rational_approximation.hpp`、`number/stern_brocot_tree.hpp` |
+| `include/string/extra/incremental_matching.hpp` | `string/incremental_matching.hpp` |

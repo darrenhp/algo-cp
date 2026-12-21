@@ -72,7 +72,9 @@ assert.equal(topics.length, Object.keys(dpExamples).length);
 assert.equal(topics.length, dpTypes.length);
 assert.equal(topics.length, dpCosts.length);
 assert.deepStrictEqual(
-  readdirSync("../../include/string")
+  readdirSync("../../include/string", {recursive:true})
+    .filter(f => !f.startsWith("modules/"))
+    .map(f => f.split("/").at(-1))
     .filter((f) => f.endsWith(".hpp"))
     .sort(),
   Object.keys(examples).concat(require("../lessons.json")

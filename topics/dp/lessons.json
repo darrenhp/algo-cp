@@ -1,0 +1,15 @@
+[
+  {
+    "id": "monge_layers",
+    "title": "枚举 Monge 图各层最短路",
+    "source": "dp/monge_layers",
+    "category": "转移优化",
+    "cost": "O(kn)",
+    "lead": "一次求出从起点到终点恰好使用不同边数的最短距离。",
+    "idea": "恰好使用 d 条边的最优解只从上一层可达的前驱转移，逐层用 SMAWK 找最小值。",
+    "note": "点从 0 开始。返回下标 d-1 对应恰好 d 条边。只允许 i<j，边权满足 Monge 性质。",
+    "example": "auto a = cp::monge_layers<int>(4, 3, [](int i, int j) { return (i - j) * (i - j); });\nassert((a == std::vector<int>{9, 5, 3}));",
+    "related": [],
+    "alias": "monge_d_edge_shortest_paths_enum"
+  }
+]

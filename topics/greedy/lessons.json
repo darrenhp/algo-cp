@@ -1,0 +1,92 @@
+[
+  {
+    "id": "base_polyhedron",
+    "title": "基多面体上的线性优化",
+    "source": "greedy/base_polyhedron",
+    "category": "拟阵交与并",
+    "cost": "排序 O(n log n)，另加 n 次回调",
+    "lead": "通过集合函数查询，求基多面体上线性目标的最优解。",
+    "idea": "总和约束用于检查可行性。",
+    "note": "回调返回该坐标的新值。最后一个参数为真时最小化。",
+    "example": "cp::BasePolyhedron<long long>\n    p({2, 1}, [](int, const auto &x) { return 3LL - x[0] - x[1]; }, 3, 0, true);\nassert(!p.infeasible && p.fun == 3);",
+    "related": [
+      "greedy/matroid_extensions"
+    ],
+    "alias": "basepolyhedron"
+  },
+  {
+    "id": "matroid_extensions",
+    "title": "横截拟阵与带权拟阵交",
+    "source": "greedy/matroid_extensions",
+    "category": "拟阵交与并",
+    "cost": "每次增广需构造交换图和一次最短路",
+    "lead": "在两组独立性限制下，按选取数量求最优权值。",
+    "idea": "维护势能反复增广，得到各基数的最大权公共独立集。两棵边不交生成森林可使用专用接口。",
+    "note": "元素从 0 开始。保留上一轮的选择和势能，权值计算需要避免溢出。",
+    "example": "cp::TransversalMatroid a(2, 1, {{0, 0}, {1, 0}}), b = a;\nstd::vector<bool> I(2);\nstd::vector<int> w{2, 5}, p;\nbool ok = cp::augment_matroid_intersection_dijkstra(a, b, I, w, p);\nassert(ok &&I[1]);\nauto [x, y] = cp::edge_disjoint_min_spanning_forests(\n    std::vector<std::pair<int, int>>{{0, 1}, {0, 1}}, std::vector<int>{2, 1});\nassert(x[0] != y[0]);",
+    "related": [
+      "greedy/linear_parity"
+    ],
+    "alias": "edge_disjoint_min_spanning_forests matroid_intersection_dijkstra matroid_example transversal_matroid"
+  },
+  {
+    "id": "linear_parity",
+    "title": "线性拟阵奇偶问题",
+    "source": "greedy/linear_parity",
+    "category": "拟阵交与并",
+    "cost": "随机化，约 O(mr²+r³)",
+    "lead": "元素成对选取时，求能保持向量线性无关的最大对数。",
+    "idea": "把每对向量编码为斜对称矩阵的低秩贡献，通过秩和逆矩阵更新筛出最大可选组。",
+    "note": "使用大素数域，存在随机误差。每对向量长度相同，返回按输入顺序的选择标记。示例使用 comb/modint.hpp。",
+    "example": "using T = cp::mint;\nstd::vector<std::pair<std::vector<T>, std::vector<T>>> a{{{1, 0}, {0, 1}}};\nassert(cp::linear_matroid_parity(a, 42)[0]);",
+    "related": [
+      "linear/pfaffian"
+    ],
+    "alias": "linear_matroid_parity"
+  },
+  {
+    "id": "tree_pop_order",
+    "title": "树上拓扑序与逆序代价",
+    "source": "greedy/tree_pop_order",
+    "category": "树上贪心",
+    "cost": "按斜率合并子树",
+    "lead": "父节点必须先于子节点选取时，求代价最小的处理顺序。",
+    "idea": "相邻块的交换代价决定合并顺序。",
+    "note": "顶点从 0 开始，输入无向树。用足够宽的类型保存交叉乘积。",
+    "example": "auto [order, cost] = cp::solve_01_on_tree<long long>({{1}, {0}}, {1, 0}, {0, 1}, 0);\nassert(order.front() == 0);",
+    "related": [
+      "graph/tree_walk"
+    ],
+    "alias": "tree_pop_order_optimization"
+  },
+  {
+    "id": "convex_sum",
+    "title": "带总量约束的离散凸函数和",
+    "source": "greedy/convex_sum",
+    "category": "凸函数维护",
+    "cost": "二分边际代价",
+    "lead": "将固定总量分配给多个变量，使各自的离散凸代价之和最小。",
+    "idea": "找出最后一个需要购买的边际代价，再把并列部分按每类允许的增量分配。",
+    "note": "k[i] 是同类函数份数，取值闭区间 [lb,ub]。返回最优值与各类的取值、份数。方案为空表示总量不可行。",
+    "example": "std::vector<cp::ConvexQuadratic> f{{1, 0, 0, 0, 5}};\nauto [v, plan] = cp::convex_sum({2}, f, 7);\nassert(v == 25 && plan.size() == 1);",
+    "related": [
+      "ds/dual_slope_trick"
+    ],
+    "alias": "convex_sum"
+  },
+  {
+    "id": "simplex",
+    "title": "两阶段单纯形法",
+    "source": "game/lp_simplex",
+    "category": "拟阵交与并",
+    "cost": "最坏指数时间",
+    "lead": "在线性不等式约束下优化线性目标，并区分无解和无界。",
+    "idea": "已有博弈论线性规划模板可直接复用。",
+    "note": "变量非负，支持等式与两种方向的不等式。分别检查可行性和有界性。",
+    "example": "using LP = cp::LinearProgram;\nLP p(1);\np.add_constraint({1}, LP::Sense::LE, 4);\nauto r = p.solve({2}, true);\nassert(r.feasible &&r.bounded &&std::abs(r.objective - 8) < 1e-8);",
+    "related": [
+      "graph/network_simplex"
+    ],
+    "alias": "simplex"
+  }
+]

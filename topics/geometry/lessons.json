@@ -1,0 +1,30 @@
+[
+  {
+    "id": "measured_point",
+    "title": "带误差界的平面点",
+    "source": "geometry/exact",
+    "category": "基础与精确计算",
+    "cost": "每次运算 O(1)",
+    "lead": "坐标带有数值误差时，跟踪平面运算的误差范围。",
+    "idea": "用叉积区间是否跨过零判断能否信任浮点方向。",
+    "note": "符号不确定时回到精确输入，不直接当作共线。",
+    "example": "geo::MeasuredPoint a{{1, 0.01L}, {0, 0.01L}}, b{{0, 0.01L}, {1, 0.01L}};\nassert(a.cross(b).certain_sign() == 1);",
+    "related": [
+      "geometry/argument_order"
+    ],
+    "alias": "point2d_w_error"
+  },
+  {
+    "id": "argument_order",
+    "title": "极角排序与同向点",
+    "source": "geometry/point2d",
+    "category": "基础与精确计算",
+    "cost": "O(n log n)",
+    "lead": "围绕指定原点按方向排列向量，并识别同向的向量。",
+    "idea": "直接复用 Point2d 的比较器。",
+    "note": "角度范围 (−π,π]，零向量位于正横轴最前。",
+    "example": "geo::Polygon<int> p{{2, 0}, {0, -1}, {1, 0}};\ngeo::sort_by_argument(p);\nassert(p.front().y == -1 && p[1].x == 1);",
+    "related": [],
+    "alias": "sort_by_argument"
+  }
+]

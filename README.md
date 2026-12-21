@@ -56,10 +56,12 @@ python3 -m http.server 8000 --directory dist
 export CXX=g++
 python3 scripts/test_lessons.py
 python3 scripts/test_package.py
+"$CXX" -std=c++23 -O1 -D_GLIBCXX_ASSERTIONS -Iinclude scripts/test_extensions.cpp -o /tmp/algo-cp-extensions
+/tmp/algo-cp-extensions
 node topics/dp/tests/integration/check.js
 ```
 
-第一项执行讲解示例及随机对拍。第二项检查网页与模板包一致性、类名和头文件，并分别执行独立编译与正逆序全量组合编译。第三项运行跨专题例题。
+第一项执行讲解示例及随机对拍。第二项检查网页与模板包一致性、类名和头文件，并分别执行独立编译与正逆序全量组合编译。随后执行扩展模板随机对拍，最后运行跨专题例题。
 
 可选浏览器验收需要 Chrome 和 playwright-core。在本地服务启动后运行 `node scripts/test_site.cjs`。
 

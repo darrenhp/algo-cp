@@ -24,6 +24,13 @@ template <class T> struct Matrix {
         for (int i = 0; i < n; ++i) r[i][i] = 1;
         return r;
     }
+    std::vector<T> operator*(const std::vector<T> &v) const {
+        assert(int(v.size()) == m);
+        std::vector<T> ans(n);
+        for (int i = 0; i < n; ++i)
+            for (int j = 0; j < m; ++j) ans[i] += a[i][j] * v[j];
+        return ans;
+    }
     Matrix operator*(const Matrix &b) const {
         assert(m == b.n);
         Matrix r(n,b.m);

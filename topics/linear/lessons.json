@@ -120,5 +120,152 @@
     "related": [
       "game/zero-sum-lp"
     ]
+  },
+  {
+    "id": "pfaffian",
+    "title": "Pfaffian 与带符号匹配",
+    "source": "linear/pfaffian",
+    "category": "匹配计数",
+    "cost": "O(n³)",
+    "lead": "用反对称矩阵计算带符号的完美匹配权值和。",
+    "idea": "斜对称矩阵同步交换行列，再按两个顶点为一组进行消元。",
+    "note": "使用域上的斜对称矩阵，奇数阶为零。示例使用 comb/modint.hpp。",
+    "example": "assert(cp::pfaffian<cp::mint>({{0, 3}, {-3, 0}}) == 3);",
+    "related": [
+      "linear/hafnian"
+    ],
+    "alias": "pfaffian"
+  },
+  {
+    "id": "hafnian",
+    "title": "Hafnian 与完美匹配计数",
+    "source": "linear/hafnian",
+    "category": "匹配计数",
+    "cost": "指数时间，子集规模 2^(n/2)",
+    "lead": "统计偶数个点分成无序对的所有方案，允许为每对指定权值。",
+    "idea": "逐对消去顶点，以集合卷积合并匹配路径。",
+    "note": "矩阵对称且对角线为零，空图有一种匹配。空间随点数指数增长。示例使用 comb/modint.hpp。",
+    "example": "assert(cp::hafnian<cp::mint>({{0, 1, 1, 1}, {1, 0, 1, 1}, {1, 1, 0, 1}, {1, 1, 1, 0}}) ==\n       3);",
+    "related": [],
+    "alias": "hafnian"
+  },
+  {
+    "id": "levinson",
+    "title": "Levinson 递推",
+    "source": "linear/levinson",
+    "category": "结构化矩阵",
+    "cost": "O(n²)",
+    "lead": "利用各条对角线上元素相同的结构求解 Toeplitz 方程组。",
+    "idea": "利用 Toeplitz 矩阵沿对角线取值相同的性质，递推扩充方程组。",
+    "note": "参数 t[n-1+i-j] 表示第 i 行第 j 列。要求各阶顺序主子式非零，失败返回空向量。示例使用 comb/modint.hpp。",
+    "example": "auto x = cp::levinson_recursion<cp::mint>({0, 2, 0}, {4, 6});\nassert(x.size() == 2 && x[1] == 3);",
+    "related": [],
+    "alias": "levinson"
+  },
+  {
+    "id": "circular_basis",
+    "title": "周期二值基展开",
+    "source": "linear/circular_basis",
+    "category": "结构化矩阵",
+    "cost": "O(n²)",
+    "lead": "在周期二值基与原坐标之间转换。",
+    "idea": "依次生成周期为二的幂的正负一方波与逆变换矩阵。",
+    "note": "参数 k 对应维数 2^k，维数需要可逆。示例使用 comb/modint.hpp。",
+    "example": "auto [a, b] = cp::circular_binary_expansion<cp::mint>(2);\nauto m = a * b;\nassert(m[0][0] == 1 && m[0][1] == 0);",
+    "related": [
+      "linear/triangular"
+    ],
+    "alias": "circular_binary_expansion"
+  },
+  {
+    "id": "hessenberg",
+    "title": "Hessenberg 化与特征多项式",
+    "source": "linear/hessenberg",
+    "category": "行列式与特征多项式",
+    "cost": "O(n³)",
+    "lead": "将一般方阵变成 Hessenberg 形后求特征多项式。",
+    "idea": "行消元同步执行逆列变换，保持相似性，按顺序主子矩阵递推特征多项式。",
+    "note": "域上运算。系数按常数项到高次项返回。pencil_determinant 计算 det(A+xB)。示例使用 comb/modint.hpp。",
+    "example": "using T = cp::mint;\ncp::Matrix<T> a{{1, 2}, {3, 4}};\nauto p = cp::characteristic_poly(a);\nassert(p[0] == T(-2) && p[1] == T(-5) && p[2] == 1);\nassert(cp::pencil_determinant<T>({{2}}, {{3}})[1] == 3);",
+    "related": [
+      "linear/hessenberg_system",
+      "linear/blackbox"
+    ],
+    "alias": "characteristic_poly determinant_of_first_degree_poly_mat hessenberg_reduction"
+  },
+  {
+    "id": "hessenberg_system",
+    "title": "Hessenberg 方程组",
+    "source": "linear/hessenberg_system",
+    "category": "结构化矩阵",
+    "cost": "O(n²)",
+    "lead": "当第一条下对角线以下全为零时，利用零元素加速求解。",
+    "idea": "把每一块的首个未知数视为参数，先顺推线性表达式，遇到断点再确定参数并回填。",
+    "note": "系数矩阵非奇异，下 Hessenberg 只允许主对角线上方一条非零副对角线。示例使用 comb/modint.hpp。",
+    "example": "auto x = cp::solve_lower_hessenberg<cp::mint>({{1, 1}, {1, 2}}, {3, 5});\nassert(x[0] == 1 && x[1] == 2);",
+    "related": [
+      "number/dual_number"
+    ],
+    "alias": "hessenberg_system"
+  },
+  {
+    "id": "binary_matrix",
+    "title": "位集矩阵与二元消元",
+    "source": "linear/binary_matrix",
+    "category": "二元线性代数",
+    "cost": "按机器字并行异或",
+    "lead": "在二元域上批量执行矩阵乘法和行消元。",
+    "idea": "用异或消去主元列，得到秩、方程组解和自由方向。",
+    "note": "行列从 0 开始，实际列数不得超过模板宽度。向量空间基也可用 XorBasis。",
+    "example": "std::vector<std::bitset<8>> a{1, 2};\nassert(cp::f2_rank_gauss_jordan(2, a) == 2);",
+    "related": [
+      "ds/xor_basis"
+    ],
+    "alias": "f2_linear_space linalg_bitset"
+  },
+  {
+    "id": "triangular",
+    "title": "定长上三角矩阵",
+    "source": "linear/triangular",
+    "category": "结构化矩阵",
+    "cost": "乘法 O(n³)",
+    "lead": "维数固定且主对角线以下全为零时，压缩矩阵运算。",
+    "idea": "按列压缩只保存上三角，乘积第 i,j 项只枚举 i 到 j。",
+    "note": "下标从 0 开始。读写存储仅访问 i≤j。",
+    "example": "auto a = cp::UpperTriangular<int>::identity();\na(0, 2) = 4;\nassert((a * a)(0, 2) == 8);",
+    "related": [
+      "linear/mod_matrix"
+    ],
+    "alias": "upper_triangular_matrix"
+  },
+  {
+    "id": "blackbox",
+    "title": "黑盒矩阵、稀疏乘法与 Toeplitz",
+    "source": "linear/blackbox",
+    "category": "结构化矩阵",
+    "cost": "递推采样 O(n) 次矩阵向量乘法",
+    "lead": "只提供矩阵乘向量的回调，也能计算行列式、幂乘和求解方程组。",
+    "idea": "求行列式时先用随机对角矩阵缩放，幂乘向量则在递推多项式下取余。",
+    "note": "大素数域随机算法，可能误判。向量从 0 开始。乘法回调必须保持维数。示例使用 comb/modint.hpp。",
+    "example": "using T = cp::mint;\ncp::SparseMatrix<T> a(2);\na.add(0, 0, 2);\na.add(1, 1, 3);\ncp::BlackBox<T> b(42);\nassert(b.determinant(2, a) == 6);\nassert(b.power(a, 3, {1, 1})[0] == 8);\ncp::ToeplitzMatrix<T> t{{0, 2, 0}};\nassert(t({3, 4})[1] == 8);\nauto [ok, x] =\n    b.solve(2, a, [&](auto &v) { return a.transpose_mul(v); }, std::vector<T>{4, 9});\nassert(ok &&x[0] == 2 && x[1] == 3);",
+    "related": [
+      "linear/levinson"
+    ],
+    "alias": "blackbox_algorithm blackbox_matrices"
+  },
+  {
+    "id": "mod_matrix",
+    "title": "运行时模数矩阵消元",
+    "source": "linear/mod_matrix",
+    "category": "矩阵与线性映射",
+    "cost": "方阵消元 O(n³)",
+    "lead": "输入确定模数后，在相应的域上消元并计算行列式。",
+    "idea": "另提供已知阶信息的 NTT 素数原根选择。",
+    "note": "下标从 0 开始，消元要求素数模。原根接口须传入 p−1 的全部不同素因子。",
+    "example": "cp::ModMatrixOps op(7);\ncp::ModMatrixOps::Grid a{{1, 2}, {3, 4}};\nassert(op.reduce(a).second == 5);\nassert(cp::primitive_root_prime(17, {2}) == 3);",
+    "related": [
+      "linear/binary_matrix"
+    ],
+    "alias": "linalg_longlong bare_mod_algebra primitive_root"
   }
 ]

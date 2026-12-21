@@ -189,5 +189,117 @@
     "related": [
       "lab/calculator"
     ]
+  },
+  {
+    "id": "hilbert",
+    "title": "二维与三维 Hilbert 序莫队",
+    "source": "ds/hilbert",
+    "category": "离线算法",
+    "cost": "排序 O(q log q + q log n)",
+    "lead": "给多维离线查询排序，减少相邻查询间的指针移动。",
+    "idea": "把询问坐标按空间曲线排序，再按返回的编号依次移动左右端点和修改时间。",
+    "note": "下标从 0 开始。普通莫队使用 (l,r)，带修使用 (l,r,t)。坐标非负，二维每轴最多 32 位，三维最多 21 位。",
+    "example": "auto p = cp::hilbert_sort<3>({{1, 2, 1}, {0, 0, 0}, {1, 3, 3}});\nassert(p.size() == 3);\nassert(cp::hilbert_order<2>({0, 0}, 1) == 0);",
+    "related": [
+      "ds/mo"
+    ],
+    "alias": "hilbert_order_mos hilbert_order_mos_3d"
+  },
+  {
+    "id": "tsp_edges",
+    "title": "旅行商距离矩阵与候选边",
+    "source": "misc/tsp_edges",
+    "category": "旅行商与启发式",
+    "cost": "稠密图 O(n²)",
+    "lead": "为对称旅行商搜索预选邻居，缩小每轮尝试的边集。",
+    "idea": "用最小生成树上的最大边估计引入候选边的额外代价，构造稀疏邻接表。",
+    "note": "顶点从 0 开始，对称完全图，至少三个点。",
+    "example": "cp::DenseDistanceMatrix<int> a({{0, 1, 2}, {1, 0, 1}, {2, 1, 0}});\nassert(cp::mst_edges(a).size() == 2);\nauto b = cp::build_adjacent_info(a, 2);\nassert(b.n() == 3);",
+    "related": [
+      "misc/symmetric_tsp"
+    ],
+    "alias": "calc_lkh_alpha csr_distance_matrix dense_distance_matrix mst_edges"
+  },
+  {
+    "id": "tsp_bound",
+    "title": "最小 1 树与 Held–Karp 下界",
+    "source": "misc/tsp_bound",
+    "category": "旅行商与启发式",
+    "cost": "多轮生成树计算",
+    "lead": "估计最优巡回路线的长度下界，衡量已有路线的改进空间。",
+    "idea": "通过顶点势惩罚度数偏差，反复求最小 1 树获得旅行商下界。",
+    "note": "对称完全图至少三个点。返回下界和顶点势，不能当作可行路线。",
+    "example": "cp::DenseDistanceMatrix<long long> a({{0, 1, 2}, {1, 0, 1}, {2, 1, 0}});\nassert(cp::held_karp_lower_bound(a).first == 4);",
+    "related": [
+      "misc/tsp_edges"
+    ],
+    "alias": "held_karp minimum_one_tree"
+  },
+  {
+    "id": "symmetric_tsp",
+    "title": "对称旅行商局部搜索",
+    "source": "misc/symmetric_tsp",
+    "category": "旅行商与启发式",
+    "cost": "迭代次数取决于实例",
+    "lead": "从初始巡回路线出发，通过交换边缩短总长度。",
+    "idea": "最近邻构造初始环，通过二边和三边交换缩短路线。",
+    "note": "顶点从 0 开始，输入对称距离矩阵。启发式搜索不保证最优。",
+    "example": "cp::DenseDistanceMatrix<int> a({{0, 1, 2}, {1, 0, 1}, {2, 1, 0}});\nauto b = cp::build_adjacent_info(a, 2);\ncp::SymmetricTSP t(a, b);\nauto s = t.nearest_neighbor(0);\nt.two_opt(s);\nassert(t.eval(s) == 4);",
+    "related": [],
+    "alias": "symmetric_tsp"
+  },
+  {
+    "id": "contest_io",
+    "title": "输入输出、128 位整数与计时",
+    "source": "misc/contest_io",
+    "category": "竞赛工具",
+    "cost": "按读写长度线性",
+    "lead": "处理常见竞赛输入输出、超长整数打印和运行计时。",
+    "idea": "128 位整数独立处理符号与十进制转换，计时使用单调时钟。",
+    "note": "line 从当前位置读到行末。parse128 拒绝溢出和非法字符。",
+    "example": "std::istringstream in(\"123 abc\");\ncp::Reader read{in};\n__int128 x;\nstd::string s;\nassert(read(x, s));\nstd::ostringstream out;\ncp::Writer write{out};\nwrite(x, s);\nassert(out.str() == \"123 abc\\n\");\ncp::Timer t;\nassert(t.seconds() >= 0);",
+    "related": [],
+    "alias": "int128 reader readline timer writer"
+  },
+  {
+    "id": "contest_random",
+    "title": "随机数、洗牌与多元正态采样",
+    "source": "misc/contest_random",
+    "category": "竞赛工具",
+    "cost": "协方差分解 O(d³)，每次采样 O(d²)",
+    "lead": "从固定种子复现随机样本，便于调试和对拍。",
+    "idea": "XorShift 与自定义哈希可用于随机化竞赛数据结构。",
+    "note": "指数分布参数为速率。多元正态协方差必须对称正定。指定种子便于复现实验。",
+    "example": "cp::Sampler s(42);\nauto l = s.cholesky({{4, 2}, {2, 2}});\nauto x = s.normal({0, 0}, l);\nassert(x.size() == 2 && l[1][1] == 1 && s.exponential(1) >= 0);\ncp::XorShift rng(7);\nrng.shuffle(x);",
+    "related": [],
+    "alias": "exponential_dist_sampler multivariate_gaussian custom_hash rand_nondeterministic shuffle_container xorshift"
+  },
+  {
+    "id": "iteration",
+    "title": "二分、分组、组合枚举与位集分派",
+    "source": "misc/iteration",
+    "category": "竞赛工具",
+    "cost": "二分 O(log n)，分组 O(n)",
+    "lead": "复用二分、连续分组和组合遍历等常见循环。",
+    "idea": "组合从最右可递增的位置推进。按实际位宽选用编译期 bitset，也可以并行分发独立任务。",
+    "note": "下标从 0 开始，区间 [l,r)。parallel_for 只用于互不干扰的任务，需确认评测环境支持多线程。",
+    "example": "std::vector<int> a{0, 1};\nassert(cp::next_combination(a, 4) && a[1] == 2);\nassert(cp::bisect_first(0, 9, [](int i) { return i >= 5; }) == 5);\nassert(cp::dispatch_bitset<64>(9, [](auto x) { return x.size(); }) == 16);\nassert(cp::group_runs(std::string(\"abb\")).size() == 2);\ncp::parallel_for(2, 2, [&](int i) { a[i] = i; });\nassert(a[1] == 1);",
+    "related": [],
+    "alias": "parallel_runner bisect groupby next_combination static_bitset_size_dispatch"
+  },
+  {
+    "id": "grid",
+    "title": "多维下标与网格旋转",
+    "source": "misc/grid",
+    "category": "竞赛工具",
+    "cost": "下标转换 O(d)，旋转 O(nm)",
+    "lead": "把多维坐标映射到一维数组，并在坐标变换后还原下标。",
+    "idea": "以各维大小为进制进行行优先编码，转置后反转每行得到顺时针旋转。",
+    "note": "坐标从 0 开始，维度乘积需在 size_t 范围内。矩阵要求各行等长。",
+    "example": "cp::MultiIndex x({2, 3});\nassert(x.index({1, 2}) == 5 && x.position(4)[1] == 1);\nauto b = cp::rotate90(std::vector<std::string>{\"ab\", \"cd\"});\nassert(b[0] == \"ca\");",
+    "related": [
+      "misc/iteration"
+    ],
+    "alias": "multidim_index rotate90 transpose"
   }
 ]

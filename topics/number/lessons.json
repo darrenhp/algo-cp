@@ -377,5 +377,106 @@
     "related": [
       "number/continued_fraction"
     ]
+  },
+  {
+    "id": "stern_brocot",
+    "title": "Stern–Brocot 树与有理逼近",
+    "source": "number/stern_brocot",
+    "category": "有理数与逼近",
+    "cost": "按连续方向压缩路径",
+    "lead": "在分子和分母的限制下，从两侧逼近目标分数。",
+    "idea": "用相邻分数的中介数逐步夹逼，连续同向移动合并为一步。",
+    "note": "逼近同时限制分子和分母，1/0 表示正无穷。路径编码输入正有理数。",
+    "example": "auto [a, b] = cp::rational_approximation(5, 2, 3);\nassert(a == b && a.first == 2);\nauto p = cp::SternBrocotTree::encode_path(2, 3);\nassert(!p.empty());",
+    "related": [],
+    "alias": "rational_approximation stern_brocot_tree"
+  },
+  {
+    "id": "dual_number",
+    "title": "对偶数与自动求导",
+    "source": "number/dual_number",
+    "category": "代数结构",
+    "cost": "每次运算 O(1)",
+    "lead": "一次计算同时得到函数值和指定方向的一阶导数。",
+    "idea": "以 ε²=0 截断乘积，常数项保存值，一次项保存导数。",
+    "note": "除法要求分母常数项可逆。root 求一次式的根。",
+    "example": "cp::DualNumber<int> x(3, 1);\nauto y = x * x;\nassert(y.a == 9 && y.b == 6);",
+    "related": [],
+    "alias": "dual_number"
+  },
+  {
+    "id": "integer_tools",
+    "title": "整数根、幂和与整除分块",
+    "source": "number/integer_tools",
+    "category": "整数运算",
+    "cost": "整数根 O(k log n)，快速幂 O(log n)",
+    "lead": "在整数范围内求根、计算等比和或遍历相同商的区间。",
+    "idea": "二进制倍增同时维护底数幂和前缀幂和。另提供组合数对数、二次方程实根和区间异或。",
+    "note": "interval_xor 与 quotient_ranges 使用闭区间 [from,to]。power_sum 的指数范围为 [0,n)。",
+    "example": "assert(cp::kth_root(81, 4) == 3 && cp::binary_gcd(24, 18) == 6);\nassert(cp::power_sum(2, 4).second == 15 && cp::power_op(3, 3) == 27);\nassert(cp::interval_xor(2, 4) == 5);\nassert(std::get<0>(cp::quadratic_roots(1, -3, 2)) == 2);\nassert(cp::log_binomial(5, 2) > 2);\nint n = 0;\ncp::quotient_ranges(9, [&](auto l, auto r, auto q) { n += r - l + 1; });\nassert(n == 9);",
+    "related": [
+      "number/partitions"
+    ],
+    "alias": "big_combination_logarithm binary_gcd int_kth_root pow pow_op pow_sum quadratic_solver quotients xor_of_interval"
+  },
+  {
+    "id": "algebra",
+    "title": "有理数、高斯整数与路径半环",
+    "source": "number/algebra",
+    "category": "代数结构",
+    "cost": "高斯整数辗转相除，平方和枚举 O(√n)",
+    "lead": "用精确分数、高斯整数或自定义路径运算替代普通标量。",
+    "idea": "有理数运算后约分。最短路使用最小加半环，瓶颈路使用最小最大半环。",
+    "note": "所有中间乘积均须可表示。square_sums 只返回非负且第一项不大于第二项的解。",
+    "example": "using F = cp::Fraction<>;\nassert(F(1, 2) + F(1, 3) == F(5, 6));\nusing G = cp::Gaussian<>;\nassert(G::gcd({2, 0}, {1, 1}).norm() == 2);\nassert(cp::square_sums(25).size() == 2);\nusing S = cp::MinMaxCost<int>;\nassert((S{2} * S{5}).value == 5);\nusing M = cp::MinPlusCost<int>;\nassert((M{2} * M{5}).value == 7);",
+    "related": [
+      "number/stern_brocot"
+    ],
+    "alias": "gaussian_integer min_max_semiring min_plus_semiring square_sums rational_number"
+  },
+  {
+    "id": "partitions",
+    "title": "整数拆分枚举、位筛与分圆多项式",
+    "source": "number/partitions",
+    "category": "整数运算",
+    "cost": "拆分按输出规模，位筛 O(n log log n)",
+    "lead": "枚举一个数的整数拆分，或按因子关系构造分圆多项式。",
+    "idea": "位筛只存奇数。分圆多项式按约数递推，从 x^n−1 中除掉真约数的贡献。",
+    "note": "位筛覆盖闭区间 [0,n]。分圆多项式按常数项到最高次排列，注意中间系数溢出。",
+    "example": "cp::BitSieve s(100);\nassert(s.is_prime(97));\nint n = 0;\ncp::enumerate_partitions(5, [&](const auto &) { ++n; });\nassert(n == 7);\nassert((cp::cyclotomic(6) == std::vector<long long>{1, -1, 1}));",
+    "related": [
+      "number/big_integer"
+    ],
+    "alias": "bs_sieve cyclotomic_polynomials enumerate_partitions"
+  },
+  {
+    "id": "mod61",
+    "title": "梅森素数模整数",
+    "source": "number/mod61",
+    "category": "模运算",
+    "cost": "乘法 O(1)，逆元 O(log mod)",
+    "lead": "在模数 2⁶¹−1 下计算，适合需要较大模数的字符串哈希。",
+    "idea": "将宽乘积在第 61 位拆分，借助 2^61 与 1 同余进行约减。",
+    "note": "非零元素才有逆元。与双向哈希模板复用相同模数。",
+    "example": "using M = cp::Mod61;\nassert(M(-7) * M(3) / M(3) == M(-7));",
+    "related": [
+      "string/multi_hash"
+    ],
+    "alias": "modint_mersenne61"
+  },
+  {
+    "id": "big_integer",
+    "title": "有符号大整数与长除法",
+    "source": "number/big_integer",
+    "category": "整数运算",
+    "cost": "加减 O(n)，乘除 O(n²)",
+    "lead": "对超过内置整数范围的带符号数执行精确四则运算。",
+    "idea": "以万进制低位在前存储，长除法逐位试商，独立维护符号。",
+    "note": "除法向零截断，余数与被除数同号，除数不能为零。",
+    "example": "cp::BigInteger a(\"123456789012345678901234567890\");\nauto [q, r] = cp::BigInteger::divmod(-a, 97);\nassert(q * 97 + r == -a && r <= 0);",
+    "related": [
+      "misc/contest_io"
+    ],
+    "alias": "multiprecision_int"
   }
 ]
