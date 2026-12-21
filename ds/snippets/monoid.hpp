@@ -1,0 +1,97 @@
+#pragma once
+#include <algorithm>
+#include <cassert>
+#include <limits>
+#include <numeric>
+#include <utility>
+
+// CUT begin
+namespace cp {
+// M::op(left,right) 按区间从左到右合并；M::e() 表示空段。
+// using M = cp::AffineMonoid<>;
+// assert(M::op({2, 1}, {3, 4})(5) == 37);
+template <class T> struct SumMonoid {
+    using S = T;
+    static S op(S a, S b) { return a + b; }
+    static S e() { return S{}; }
+};
+template <class T> struct XorMonoid {
+    using S = T;
+    static S e() { return T{}; }
+    static S op(S a, S b) { return a ^ b; }
+};
+template <class T> struct MinMaxMonoid {
+    using S = std::pair<T, T>;
+    static S leaf(T x) { return {x, x}; }
+    static S e() { return {std::numeric_limits<T>::max(), std::numeric_limits<T>::lowest()}; }
+    static S op(S a, S b) { return {std::min(a.first, b.first), std::max(a.second, b.second)}; }
+};
+template <class T> struct MaxMonoid {
+    using S = T;
+    static S op(S a, S b) { return a < b ? b : a; }
+    static S e() { return std::numeric_limits<S>::lowest(); }
+};
+template <class T> struct MinMonoid {
+    using S = T;
+    static S op(S a, S b) { return a < b ? a : b; }
+    static S e() { return std::numeric_limits<S>::max(); }
+};
+// 非负整数，空段为 0。
+template <class T> struct GcdMonoid {
+    using S = T;
+    static S e() { return 0; }
+    static S op(S a, S b) { return std::gcd(a, b); }
+};
+// 非空最大子段和。空段只用作合并单位元。
+template <class T = long long> struct MaxSubarrayMonoid {
+    struct S {
+        T sum, pref, suff, best;
+        bool empty;
+    };
+    static S e() { return {0, 0, 0, 0, true}; }
+    static S leaf(T x) { return {x, x, x, x, false}; }
+    static S op(S a, S b) {
+        if (a.empty) return b;
+        if (b.empty) return a;
+        return {a.sum + b.sum, std::max(a.pref, a.sum + b.pref), std::max(b.suff, b.sum + a.suff),
+                std::max({a.best, b.best, a.suff + b.pref}), false};
+    }
+};
+template <int Mod = 998244353> struct AffineMonoid {
+    static_assert(Mod > 1);
+    // 系数及输入均为 [0,Mod) 内的整数。
+    struct S {
+        int a = 1, b = 0;
+        int operator()(int x) const { return (1LL * a * x + b) % Mod; }
+        bool operator==(const S &) const = default;
+    };
+    static S e() { return {}; }
+    static S op(S f, S g) { return {int(1LL * g.a * f.a % Mod), g(f.b)}; }
+};
+template <class M> struct ReverseMonoid {
+    using S = typename M::S;
+    static S e() { return M::e(); }
+    static S op(S a, S b) { return M::op(b, a); }
+};
+template <class L, class R> struct ProductMonoid {
+    using S = std::pair<typename L::S, typename R::S>;
+    static S e() { return {L::e(), R::e()}; }
+    static S op(S a, S b) { return {L::op(a.first, b.first), R::op(a.second, b.second)}; }
+};
+// 只需要聚合的容器共用空标记。
+namespace detail {
+template <class M> struct PlainAction {
+    using S = typename M::S;
+    struct F {
+        bool operator==(const F &) const = default;
+    };
+    static S e() { return M::e(); }
+    static S op(S a, S b) { return M::op(a, b); }
+    static S initial(long long, long long) { return M::e(); }
+    static F id() { return {}; }
+    static F composition(F, F) { return {}; }
+    static S mapping(F, S x) { return x; }
+};
+} // namespace detail
+
+} // namespace cp
