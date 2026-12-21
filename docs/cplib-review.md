@@ -2,7 +2,7 @@
 
 按 [cplib-cpp 公开目录](https://hitonanode.github.io/cplib-cpp/) 的 268 个头文件逐项对照本仓库的 `include/`。按上游文件计数，同一套算法的不同实现可能占多行。已覆盖指核心用途有对应入口，部分表示仅有相关能力或变体仍需核对。未找到表示本次静态检查没有定位到专用实现。未逐项运行两库的兼容性测试。
 
-未找到 58 · 部分 48 · 已覆盖 147 · 工具 13 · 未评估 2
+未找到 57 · 部分 48 · 已覆盖 148 · 工具 13 · 未评估 2
 
 ## 建议顺序
 
@@ -10,6 +10,23 @@
 2. 把二维和三维 Hilbert 序加到现有莫队作为可选排序策略。给普通莫队和带修莫队各做一组移动次数对比，保留原排序。
 3. 线性代数值得扩成独立二级分类，优先特征多项式、Hessenberg 化、Pfaffian 与 Hafnian。图论可补一般图最大权独立集、长为二的路径分解和网络单纯形。
 4. 高级拟阵、旅行商启发式和语法分析按需求分批做。随机数、读写和容器包装优先复用现有环境。
+
+## 哪些值得单独开专题
+
+| 方向 | 建议归属 | 主要缺口 |
+|---|---|---|
+| 结构化矩阵与多项式 | 线性代数下新增二级分类 | 特征多项式、Hessenberg、黑盒矩阵、Levinson、Pfaffian、Hafnian |
+| 组合优化 | 先串联贪心的拟阵和图论的匹配、网络流 | 横截拟阵、线性拟阵奇偶、边不交生成森林、网络单纯形 |
+| 区间与离线查询 | 复用现有数据结构、其他专题 | 二维 ST 表、排列树、Hilbert 排序、带聚合的可回滚并查集 |
+| 字符串与表达式 | 语法分析放在字符串下 | LL(1)、语法树。双向哈希和二维哈希已经接入 |
+| 启发式与旅行商 | 其他下的二级分类 | 对称 TSP、最小 1 树、候选边、专用距离矩阵 |
+
+## 容易重复引入的能力
+
+- `SCC::incremental` 复用强连通分量入口。费用缩放在 `b-flow.hpp` 中。
+- `MonotoneCHT` 同时支持二分和单调查询。区间逆序对见 `StaticRangeInversion`。
+- `FPS` 同时提供稠密与稀疏运算。等距插值用 `Interpolation::eval`，一般点集用 `FPS::interpolate`。
+- `RollingHash` 和 `RollingHash2D` 共用横向底数。区间双向哈希、树上路径哈希复用 `StringHashMonoid`。
 
 ## 逐项索引
 
@@ -110,7 +127,7 @@
 | [`coeff_of_rational_function.hpp`](https://hitonanode.github.io/cplib-cpp/formal_power_series/coeff_of_rational_function.hpp) | 已覆盖 | [`recurrence`](../include/comb/recurrence.hpp) 有理函数系数提取 |
 | [`factorial_power.hpp`](https://hitonanode.github.io/cplib-cpp/formal_power_series/factorial_power.hpp) | 部分 | [`sequences`](../include/comb/sequences.hpp) 相关数列，未核对阶乘幂基变换 |
 | [`formal_power_series.hpp`](https://hitonanode.github.io/cplib-cpp/formal_power_series/formal_power_series.hpp) | 已覆盖 | [`fps`](../include/comb/fps.hpp) |
-| [`lagrange_interpolation.hpp`](https://hitonanode.github.io/cplib-cpp/formal_power_series/lagrange_interpolation.hpp) | 已覆盖 | [`lagrange`](../include/comb/lagrange.hpp) |
+| [`lagrange_interpolation.hpp`](https://hitonanode.github.io/cplib-cpp/formal_power_series/lagrange_interpolation.hpp) | 已覆盖 | [`interpolation`](../include/comb/interpolation.hpp) 等距点用eval，一般点用[FPS::interpolate](../include/comb/fps.hpp) |
 | [`linear_recurrence.hpp`](https://hitonanode.github.io/cplib-cpp/formal_power_series/linear_recurrence.hpp) | 已覆盖 | [`recurrence`](../include/comb/recurrence.hpp) |
 | [`multipoint_evaluation.hpp`](https://hitonanode.github.io/cplib-cpp/formal_power_series/multipoint_evaluation.hpp) | 已覆盖 | [`evaluation`](../include/comb/evaluation.hpp) |
 | [`polynomial_divmod.hpp`](https://hitonanode.github.io/cplib-cpp/formal_power_series/polynomial_divmod.hpp) | 已覆盖 | [`fps`](../include/comb/fps.hpp) |
@@ -227,7 +244,7 @@
 | [`primitive_root.hpp`](https://hitonanode.github.io/cplib-cpp/number/primitive_root.hpp) | 部分 | [`modint`](../include/comb/modint.hpp) 模板模数的原根 |
 | [`rational_approximation.hpp`](https://hitonanode.github.io/cplib-cpp/number/rational_approximation.hpp) | 部分 | [`fractions`](../include/number/fractions.hpp) 连分数和法里序列 |
 | [`sieve.hpp`](https://hitonanode.github.io/cplib-cpp/number/sieve.hpp) | 已覆盖 | [`sieve`](../include/comb/sieve.hpp) |
-| [`sqrt_mod.hpp`](https://hitonanode.github.io/cplib-cpp/number/sqrt_mod.hpp) | 未找到 | 未定位到专用实现 |
+| [`sqrt_mod.hpp`](https://hitonanode.github.io/cplib-cpp/number/sqrt_mod.hpp) | 已覆盖 | [`modint`](../include/comb/modint.hpp) 素数模数下的sqrt() |
 | [`square_sums.hpp`](https://hitonanode.github.io/cplib-cpp/number/square_sums.hpp) | 未找到 | 未定位到专用实现 |
 | [`stern_brocot_tree.hpp`](https://hitonanode.github.io/cplib-cpp/number/stern_brocot_tree.hpp) | 部分 | [`fractions`](../include/number/fractions.hpp) 连分数和法里序列 |
 | [`zeta_moebius_transform.hpp`](https://hitonanode.github.io/cplib-cpp/number/zeta_moebius_transform.hpp) | 已覆盖 | [`arithmetic`](../include/comb/arithmetic.hpp) |
