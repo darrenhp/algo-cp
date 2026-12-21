@@ -36,14 +36,17 @@ template <class M, class C = int> class RangeTreeMonoid {
             t.emplace_back(int(v.size()));
         }
     }
+    // 只可修改预先登记的 (x,y)，重复赋值覆盖旧值。
     void set(C x, C y, S value) {
-        assert(rank(x) < int(xs.size()));
-        for (int i = n + rank(x); i; i /= 2) {
+        int pos = rank(x);
+        assert(pos < int(xs.size()) && xs[pos] == x);
+        for (int i = n + pos; i; i /= 2) {
             auto it = std::ranges::lower_bound(ys[i], P{y, x});
             assert(it != ys[i].end() && *it == P(y, x));
             t[i].set(it - ys[i].begin(), value);
         }
     }
+    // 原始坐标 [xl,xr) × [yl,yr)，边界无需登记，空矩形返回单位元。
     S prod(C xl, C xr, C yl, C yr) const {
         assert(xl <= xr && yl <= yr);
         S ans = M::e();

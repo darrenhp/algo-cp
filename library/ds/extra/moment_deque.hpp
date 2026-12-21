@@ -10,6 +10,7 @@ template <typename T> struct MomentDeque {
     T m0, m1, m2;
     MomentDeque() : m0(0), m1(0), m2(0) {}
 
+    bool empty() const { return deq.empty(); }
     int size() const { return int(deq.size()); }
     T front() const { return deq.front(); }
     T back() const { return deq.back(); }

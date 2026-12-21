@@ -53,6 +53,7 @@ template <std::unsigned_integral K> class IndexedRadixHeap {
     bool empty() const { return !n; }
     int size() const { return n; }
     bool contains(int i) const { return pos.at(i) >= 0; }
+    // 编号 i 从 0 开始。不存在则插入，已有更小或相等的键则忽略。
     void decrease(int i, K k) {
         assert(k >= last);
         if (contains(i)) {

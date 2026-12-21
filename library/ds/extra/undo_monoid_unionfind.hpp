@@ -41,6 +41,7 @@ template <class M> class UndoMonoidUnionFind {
         p[y] = x;
         return true;
     }
+    // 将 v 合并到 x 所在连通块的聚合值中，记录一次操作。
     void apply(int x, S v) {
         x = leader(x);
         save(x, x);
@@ -54,6 +55,7 @@ template <class M> class UndoMonoidUnionFind {
         p[y] = b;
         val[x] = v;
     }
+    // 回退到当前历史中的快照 t，保留前 t 次操作。
     void rollback(int t) {
         assert(0 <= t && t <= snapshot());
         while (snapshot() > t)
