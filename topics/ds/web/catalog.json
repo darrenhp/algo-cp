@@ -1069,9 +1069,9 @@
     "origin": "CP DS",
     "desc": "查询第 k 步落点、路径聚合、是否在环内、入环点、到环距离与环长。允许后继为 −1。",
     "idea": "把 k 拆成二次幂，依次拼接跳转块。pow_next(v,d) 和 pow_prod(v,d) 对应 2 的 d 次方步。首次查询环信息时剥去入度为零的点，剩余点各自以自身为入环点，再逆序回填树枝。时间和空间均为 O(n)，之后每次 O(1)。",
-    "note": "in_cycle 仅对环上点为真。cycle_entry 和 distance_to_cycle 对终止链返回 −1，cycle_length 返回 0。BinaryLifting<M> 按离开顺序合并权值，进入 −1 的一步也计权。跳转表与聚合表独立按需扩层，各需 O(n log K) 总时间和空间。",
+    "note": "in_cycle 仅对环上点为真。cycle_entry 和 distance_to_cycle 对终止链返回 −1，cycle_length 返回 0。w[v] 表示边 v → to[v] 的权值。若填点权，含起点、不含最终落点。零步返回单位元，进入 −1 的一步也计权。树根没有出边时可将根权设为单位元。跳转表与聚合表独立按需扩层，各需 O(n log K) 总时间和空间。",
     "tip": "两种搜索都返回 {是否命中, 最早步数}，步数范围 [0,limit]。first_vertex 对沿途有效点判定，包含起点。first_true 无权时检查落点，带权时检查前缀聚合，均要求先假后真。max_right 要求空前缀通过且先真后假。负权可能破坏单调性，此时可维护最大前缀和。",
-    "example": "cp::BinaryLifting t({1, 2, 1, -1});\nassert(!t.in_cycle(0) && t.in_cycle(1));\nassert(t.cycle_entry(0) == 1 && t.distance_to_cycle(0) == 1);\nassert(t.cycle_length(0) == 2 && t.jump(0, 3) == 1);\nassert(t.cycle_entry(3) == -1 && t.cycle_length(3) == 0);",
+    "example": "cp::BinaryLifting t({1, 2, 1, -1});\nassert(!t.in_cycle(0) && t.in_cycle(1));\nassert(t.cycle_entry(0) == 1 && t.distance_to_cycle(0) == 1);\nassert(t.cycle_length(0) == 2 && t.jump(0, 3) == 1);\nassert(t.cycle_entry(3) == -1 && t.cycle_length(3) == 0);\nauto chain = cp::make_binary_lifting(std::vector<int>{1, 2, -1},\n    std::vector<int>{3, 5, 7}, [](int a, int b) { return a+b; }, 0);\nauto [dest, total] = chain.jump_prod(0, 2);\nassert(dest == 2 && total == 8);  // 离开 0 和 1，尚未离开 2\nassert(chain.prod(0, 0) == 0 && chain.prod(0, 3) == 15);\nassert(chain.prod(0, 9) == 15);  // 到 -1 即停",
     "problem": "cses/1750,at/abc167/abc167_d,cf/702/E,at/abc241/abc241_e",
     "api": {
       "entry": "cp::BinaryLifting",

@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cassert>
 #include <cstdint>
+#include <functional>
 #include <vector>
 
 using U = std::uint64_t;
@@ -46,6 +47,12 @@ void check_graph(const std::vector<int> &to) {
 }
 
 int main() {
+    // 每步计离开点的权值，包括最后一次从 2 跳到 -1。
+    auto chain = cp::make_binary_lifting<int>({1, 2, -1}, {3, 5, 7}, std::plus<>{}, 0);
+    assert(chain.prod(0, 0) == 0 && chain.prod(0, 2) == 8);
+    assert((chain.jump_prod(0, 3) == std::pair{-1, 15}));
+    assert(chain.prod(0, 5) == 15);
+
     for (int n = 0; n <= 5; ++n) {
         std::vector<int> to(n, -1);
         while (true) {

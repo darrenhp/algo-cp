@@ -123,6 +123,7 @@ template <class M = detail::NoWeight> class BinaryLifting {
         for (int v : next)
             check(v);
     }
+    // weight[v] 是边 v → next[v] 的权值。若填点权，则计离开的点，不计最终落点。
     BinaryLifting(const std::vector<int> &next, const std::vector<S> &weight, M m = {})
         requires weighted
         : up{next}, agg{weight}, rule(std::move(m)) {
@@ -173,6 +174,7 @@ template <class M = detail::NoWeight> class BinaryLifting {
         }
         return v;
     }
+    // 从 v 最多跳 k 步，返回 {落点, 沿途权值}。零步取单位元，跳到 -1 的最后一步也计权。
     std::pair<int, S> jump_prod(int v, U k)
         requires weighted
     {
@@ -188,6 +190,7 @@ template <class M = detail::NoWeight> class BinaryLifting {
         }
         return {v, val};
     }
+    // w[v] 是 v → next[v] 的边权。按点权理解时，累计前 k 个离开的点，含起点、不含落点。
     S prod(int v, U k)
         requires weighted
     {
@@ -224,6 +227,7 @@ template <class M = detail::NoWeight> class BinaryLifting {
     }
 };
 
+// w[v] 对应 v → to[v]。树上若根无出边，令 to[root] = -1，w[root] = unit。
 template <class T, class Op>
 auto make_binary_lifting(const std::vector<int> &to, const std::vector<T> &w, Op op, T unit) {
     struct Rule {
