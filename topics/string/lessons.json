@@ -1,0 +1,36 @@
+[
+  {
+    "id": "rolling_hash_2d",
+    "title": "二维滚动哈希",
+    "category": "哈希与位运算",
+    "source": "string/rolling_hash_2d",
+    "wiki": "",
+    "cost": "预处理 O(nm)，查询 O(1)",
+    "lead": "比较两个等大子矩阵，或在大网格中定位一个小图案。",
+    "idea": "每行先计算前缀指纹，再用另一个底数纵向合并。先消去起始行上方的贡献，再减去起始列左边的贡献。不同矩阵共用底数。",
+    "note": "坐标从 0 开始，get(xl,xr,yl,yr) 取行 [xl,xr)、列 [yl,yr)。先比较形状。指纹可能碰撞，整数按模数编码。",
+    "example": "std::vector<std::string> a{\"abc\",\"def\",\"abc\"}, b{\"bc\"};\ncp::RollingHash2D grid(a), pattern(b);\nassert(grid.get(2,3,1,3) == pattern.get(0,1,0,2));\nassert(grid.get(0,1,1,3) == grid.get(2,3,1,3));",
+    "related": [
+      "string/8",
+      "string/26"
+    ]
+  },
+  {
+    "id": "path_hash",
+    "title": "树上字符串与路径回文",
+    "category": "哈希与位运算",
+    "source": "ds/string_hash_monoid",
+    "wiki": "",
+    "cost": "修改 O(log n)，查询 O(log² n)",
+    "lead": "每个顶点写一个字符。修改点权后，按 u 到 v 的顺序读取路径，判断是否回文。",
+    "idea": "按 HLD 的 in 编号建线段树。path 回调按行走顺序给出每段 [l,r)，上行段交换正反哈希，再依次拼接。",
+    "note": "同时引入 graph/tree/hld.hpp、ds/segtree.hpp 和 ds/string_hash_monoid.hpp。顶点从 0 开始，路径含两端。指纹判等有碰撞概率。",
+    "example": "using H = cp::StringHashMonoid;\ncp::HLD h(4);\nh.add(0,1);\nh.add(0,2);\nh.add(1,3);\nh.work();\nstd::string s = \"bbaa\", order = s;\nfor (int i = 0; i < 4; ++i) order[h.in[i]] = s[i];\nauto tree = cp::make_segtree<H>(order);\nauto path = [&](int u, int v) {\n    auto ans = H::e();\n    h.path(u,v,[&](int l, int r, bool rev) {\n        auto part = tree.prod(l,r);\n        ans = H::op(ans, rev ? H::reverse(part) : part);\n    });\n    return ans;\n};\nassert(path(3,2).is_pal()); // abba\ntree.set(h.in[2], H::leaf('c'));\nassert(!path(3,2).is_pal());\nassert(path(2,3) == H::reverse(path(3,2)));",
+    "related": [
+      "graph/hld",
+      "ds/segtree",
+      "ds/string_hash_monoid",
+      "string/26"
+    ]
+  }
+]

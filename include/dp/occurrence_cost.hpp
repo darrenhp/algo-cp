@@ -6,6 +6,7 @@
 #include <vector>
 // 区间不同数与上次出现 · kn log n
 // 恰分 k 段，使各段不同数之和最大。
+// 下标从 0 开始，查询区间 [begin,end) 左闭右开。
 namespace cp {
 class OccurrenceCost {
   public:

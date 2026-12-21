@@ -10,6 +10,7 @@
 #include <vector>
 // 动态树 · 均摊 O(log n)
 // 动态连边、断边、路径聚合与懒标记。
+// 顶点从 0 开始编号。读入函数默认按 1 编号，传 base = 0 可读入从 0 开始的数据。jump(u,v,k) 的 k 为从 u 出发的边数，k = 0 返回 u。
 namespace cp {
 namespace detail {
 struct NoTag {};

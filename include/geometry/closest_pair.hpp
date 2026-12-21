@@ -1,4 +1,5 @@
 #pragma once
+#include <numeric>
 // 分治求平面最近点对，O(n log n) 时间、O(n) 辅助空间。少于两点返回空，允许重复点。
 #include "point2d.hpp"
 #include <optional>
@@ -6,7 +7,7 @@ namespace geo {
 template <class T> std::optional<std::pair<Point2d<T>, Point2d<T>>> closest_pair(Polygon<T> p) {
     if (p.size() < 2)
         return {};
-    std::sort(p.begin(), p.end());
+    std::ranges::sort(p);
     auto ans = std::make_pair(p[0], p[1]);
     auto best = (p[0] - p[1]).norm2();
     Polygon<T> buf(p.size());
@@ -15,12 +16,12 @@ template <class T> std::optional<std::pair<Point2d<T>, Point2d<T>>> closest_pair
     auto solve = [&](auto &&self, int l, int r) -> void {
         if (r - l <= 1)
             return;
-        int m = (l + r) / 2;
+        int m = std::midpoint(l, r);
         T x = p[m].x;
         self(self, l, m);
         self(self, m, r);
-        std::merge(p.begin() + l, p.begin() + m, p.begin() + m, p.begin() + r, buf.begin(),
-                   [](auto a, auto b) { return a.y < b.y; });
+        std::ranges::merge(p.begin() + l, p.begin() + m, p.begin() + m, p.begin() + r,
+                           buf.begin(), {}, &Point2d<T>::y, &Point2d<T>::y);
         std::copy_n(buf.begin(), r - l, p.begin() + l);
         // 复用归并缓冲区存放分割线附近的点。已按 y 有序，纵向距离过大时即可停止回看。
         int k = 0;
@@ -39,5 +40,11 @@ template <class T> std::optional<std::pair<Point2d<T>, Point2d<T>>> closest_pair
     };
     solve(solve, 0, p.size());
     return ans;
+}
+// 直接接受点视图或数组，按输入顺序一次收集，传入 Polygon 时仍使用原有按值重载。
+template <std::ranges::input_range R>
+    requires (!std::same_as<std::remove_cvref_t<R>, std::vector<std::ranges::range_value_t<R>>>)
+auto closest_pair(R &&points) {
+    return closest_pair(std::ranges::to<std::vector>(points));
 }
 }

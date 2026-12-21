@@ -643,9 +643,9 @@ int main() {
         std::cin >> x;
         (x ? people : seats).push_back(i);
     }
-    auto ans = cp::ordered_matching<int>(people.size(),seats.size(),
+    auto [ok, ans] = cp::ordered_matching<int>(people.size(),seats.size(),
         [&](int i,int j) { return std::abs(people[i]-seats[j]); });
-    std::cout << *ans << '\\n';
+    std::cout << (ok ? ans : -1) << '\\n';
 }`,
     },
 

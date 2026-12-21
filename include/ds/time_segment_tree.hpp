@@ -2,6 +2,7 @@
 #include <cassert>
 #include <vector>
 
+// 时刻从 0 开始，事件在 [l,r) 内生效。
 namespace cp {
 
 // 离线删除。每个事件在 [l,r) 内有效，状态支持 snapshot() 和 rollback(s)。

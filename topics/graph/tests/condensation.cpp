@@ -1,6 +1,5 @@
 #include "seed.hpp"
 #include "graph/core/graph.hpp"
-#include "graph/dynamic/incremental_scc.hpp"
 #include "graph/matching/dulmage_mendelsohn_decomposition.hpp"
 #include "graph/paths/dag_reachability.hpp"
 #include "graph/structure/strongly_connected_components.hpp"
@@ -150,7 +149,7 @@ void consumers() {
             if (u != v && reach[v][u] && expected[j] == m) expected[j] = i;
         }
     }
-    assert(incremental_scc(edges) == expected);
+    assert(SCC::incremental(edges) == expected);
     // Enumerate every matching of a small rectangular graph. An edge is allowed
     // in some optimum iff its endpoints belong to the same DM block.
     edges.clear();
@@ -186,6 +185,9 @@ void consumers() {
     }
 }
 int main() {
+    assert(SCC::incremental({}).empty());
+    auto times = SCC::incremental({{0, 0}, {0, 1}, {0, 1}, {1, 0}, {0, 1}, {2, 1}});
+    assert(times == vector<int>({6, 3, 3, 3, 4, 6}));
     batches();
     for (int i = 0; i < 500; i++) {
         consumers();

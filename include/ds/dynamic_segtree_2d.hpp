@@ -5,6 +5,7 @@
 #include <deque>
 #include <numeric>
 
+// 矩形范围 [l,r) × [d,u)，使用原始坐标。
 namespace cp {
 // 单点覆盖/合并，矩形聚合。M 必须可交换。x 在指定区间，y 为任意 int。
 // cp::DynamicSegTree2D<cp::SumMonoid<long long>> t(-10, 10);

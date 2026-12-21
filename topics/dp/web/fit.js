@@ -37,7 +37,7 @@ function fitLab() {
       "带权保序回归",
       "逐项读入观测值，观察前缀最小化如何截去正斜率，再反向还原非降序列。",
     ) +
-    labNav() +
+
     `
   <section class="panel">
   <div class="flex fit-controls">
@@ -65,7 +65,6 @@ function fitLab() {
   <p>设 Gᵢ(t) 是前 i 项非降、末项不超过 t 的最小代价。固定末项为 x 时，费用为 Gᵢ₋₁(x) + wᵢ|x−aᵢ|。再对 x ≤ t 取最小，得到先下降再水平的凸折线。</p>
   <p>把每个折点写成位置 p 和斜率增量 m，它对 Gᵢ(t) 的贡献是 m·max(p−t,0)。先在 aᵢ 增加 2wᵢ 个单位，再从最大位置开始删掉 wᵢ 个单位。每个被删掉的 p &gt; aᵢ 都让最低费用增加 p−aᵢ。</p>
   <h3>如何恢复取值？</h3><p>从末项往前，取当前前缀的最优末值与后一项中较小者。若后一项限制更紧，凸函数在最优区间左侧单调不增，所以选能取到的最大值即可。</p>
-  <div class="flex"><a href="#code?recipe=cf713c">严格递增例题 →</a><a href="snippets/isotonic_l1.hpp" download>下载带权模板 ↓</a></div>
   </div></section>`;
   const data = $("#fit-data"),
     weights = $("#fit-weight"),

@@ -22,9 +22,8 @@ def categorize(topics, items, dp_rows, comb, overview):
 
     for group, limits in [('graph',[1999,2399,2799]),('ds',[1400,1799,2199,2499,2799])]:
         web=topics/group/'web'
-        source=(web/'app.js').read_text().split('const groups = {',1)[1].split('};',1)[0]
-        names=dict(re.findall(r'  (\w+): "([^"]+)"',source))
-        bands=js_array(web/'app.js','bands')[1:]
+        meta=json.loads((web/'categories.json').read_text())
+        names,bands=meta['groups'],meta['bands'][1:]
         sections[group]={name:[] for slug,name in names.items() if slug!='all'}
         if group=='graph':
             folders={p.stem:p.parent.name for p in (topics.parent/'include'/group).glob('*/*.hpp')}
@@ -33,7 +32,7 @@ def categorize(topics, items, dp_rows, comb, overview):
         else:
             records=[(r['id'],r['category'],r['rating']) for r in json.loads((web/'catalog.json').read_text())]
         for slug,cat,rating in records:
-            if group == 'ds' and slug in ('monoid','actions'):
+            if group == 'ds' and slug in ('monoid','actions','string_hash_monoid'):
                 names.setdefault('algebra','幺半群与区间作用')
                 cat = 'algebra'
             assign(group+'/'+slug,names[cat],bands[bisect_left(limits,rating)],rating)
@@ -44,14 +43,15 @@ def categorize(topics, items, dp_rows, comb, overview):
     for code,title,*_ in sorted(dp_rows,key=lambda row:row[0][0]):
         assign('dp/'+title,names[int(code[1])],bands[int(code[0])])
     greedy=topics/'greedy/web'
-    bands=js_array(greedy/'app.js','bands')
+    bands=json.loads((greedy/'categories.json').read_text())['bands']
     for line in (greedy/'lessons.txt').read_text().splitlines():
         slug,level,name=line.split('|')[:3]
         assign('greedy/'+slug,name,bands[int(level)])
     string=topics/'string'
-    tiers=js_array(string/'app.js','tiers')
+    meta=json.loads((string/'categories.json').read_text())
+    tiers=meta['tiers']
     rows=(string/'topics.js').read_text().split('`')[1].strip().splitlines()
-    for name,indices in js_array(string/'app.js','groups'):
+    for name,indices in meta['groups']:
         for i in indices:
             assign('string/'+str(i),name,tiers[int(rows[i].split('|')[0])])
 
@@ -63,17 +63,19 @@ def categorize(topics, items, dp_rows, comb, overview):
         rating=int(row['level'])
         assign('comb/'+row['id'],comb['groups'][row['group']],bands[bisect_left([1500,1900,2200,2500,2800],rating)],rating)
 
-    geo=(topics.parent/'web/geometry/geo.js').read_text().split('const groups={',1)[1].split('};',1)[0]
-    for name,files in re.findall(r"'([^']+)':'([^']+)'",geo):
+    geo=json.loads((topics/'geometry/catalog.json').read_text())
+    for name,files in geo['groups'].items():
         for slug in files.split():
             assign('geometry/'+slug,name)
+    for file in geo['examples']:
+        assign('geometry/example-'+file[:-4],'例题与实战')
 
     bands=['','基础核心','中高阶进阶','原著与前沿']
     for name,content in re.findall(r'<section class="cat-group".*?<h2>(.*?) <small>.*?</h2>(.*?)</section>',overview,re.S):
         for slug,tier,low,high in re.findall(r'class="cat-row" href="#([^"]+)" data-group="\d+" data-tier="(\d+)" data-cf-min="(\d+)" data-cf-max="(\d+)"',content):
             assign('game/'+slug,name,bands[int(tier)],low+'–'+high)
-    for slug in ['overview','interactive-lab','problem-index','cpp-library']:
-        assign('game/'+slug,'导论与工具')
+    for slug in ['overview','problem-index']:
+        assign('game/'+slug,'导论与题单')
     for key, row in supplements(topics):
         assign(key,row['category'])
     expected={key for key in items if not key.startswith(('lab/','article/'))}

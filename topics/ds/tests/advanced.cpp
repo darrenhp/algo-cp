@@ -201,6 +201,8 @@ void versions(int n) {
             assert(h.first_same(a, b) == first);
         }
     }
+    h.reset(2);
+    assert(h.time() == 0 && h.count(0, 1) == 1 && !h.same(0, 0, 1));
 }
 void prefixes(int m, int q) {
     std::vector<int> want(q);

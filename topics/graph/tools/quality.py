@@ -50,6 +50,8 @@ def sources():
 
 
 def fingerprint():
+    from shared import SOURCE, bundle
+    _, dependencies = bundle(sorted(SOURCE.glob("*/*.hpp")))
     h = hashlib.sha256()
     for file in sorted(
         [
@@ -58,7 +60,7 @@ def fingerprint():
             ROOT / "tests/interface.cpp",
             ROOT / "tests/seed.hpp",
             *SOL.glob("*.*"),
-            *ROOT.parents[1].glob("include/graph/*/*.hpp"),
+            *dependencies,
         ]
     ):
         h.update(

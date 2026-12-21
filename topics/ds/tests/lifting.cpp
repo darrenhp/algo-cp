@@ -34,9 +34,9 @@ void check_graph(const std::vector<int> &to) {
         }
         auto hit = weighted.first_vertex(v, n + 1, [&](int x) { return weighted.in_cycle(x); });
         if (depth < 0)
-            assert(!hit);
+            assert(!hit.first);
         else
-            assert(hit == U(depth));
+            assert(hit.first && hit.second == U(depth));
         for (int d = 0; d < 4; ++d) {
             U k = U(1) << d;
             assert(weighted.pow_next(v, d) == weighted.jump(v, k));

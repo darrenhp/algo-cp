@@ -117,11 +117,11 @@ template <class T> void wavelet(int n) {
             if (i > r) std::swap(i, r);
             std::vector<T> b(a.begin() + i, a.begin() + r);
             std::sort(b.begin(), b.end());
-            assert(!t.kth_smallest(i, r, -1) && !t.kth_largest(i, r, r - i));
+            assert(!t.kth_smallest(i, r, -1).first && !t.kth_largest(i, r, r - i).first);
             if (i < r) {
                 int k = pick(r - i);
-                assert(t.kth_smallest(i, r, k) == b[k] &&
-                       t.kth_largest(i, r, k) == b[b.size() - 1 - k]);
+                assert(t.kth_smallest(i, r, k) == std::make_pair(true, b[k]) &&
+                       t.kth_largest(i, r, k) == std::make_pair(true, b[b.size() - 1 - k]));
             }
             assert(t.range_freq(i, r, x) == std::lower_bound(b.begin(), b.end(), x) - b.begin());
             T y = value();

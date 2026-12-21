@@ -22,7 +22,7 @@ template <class T> std::vector<int> convex_hull_indices(const Polygon<T> &p, boo
 }
 // 按字典序从小到大返回严格下凸链，upper 为 true 时改取上凸链。
 template <class T> Polygon<T> hull_chain(Polygon<T> p, bool upper = false) {
-    std::sort(p.begin(), p.end());
+    std::ranges::sort(p);
     p.erase(std::unique(p.begin(), p.end()), p.end());
     Polygon<T> h;
     for (auto q : p) {

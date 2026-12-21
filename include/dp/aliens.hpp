@@ -5,6 +5,7 @@
 
 // WQS 二分 · Aliens trick · T log P
 // 恰好选 k 次引入了一维过大的计数。
+// 整数罚值在闭区间 [lo,hi] 内搜索。
 namespace cp {
 template <class Solve>
 auto aliens_search(int k, long long lo, long long hi, Solve &&solve) {

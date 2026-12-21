@@ -1,6 +1,6 @@
 # CP Graph · cp_graph
 
-面向 Codeforces 2100 → 3000 训练的 GNU C++23 图论模板库。当前有 106 个公开模板，覆盖 8 个专题。
+面向 Codeforces 2100 → 3000 训练的 GNU C++23 图论模板库。当前有 103 个公开模板，覆盖 8 个专题。
 
 - **[在线网站](https://darrenhp.github.io/algo-cp/graph/)**　[训练路线](https://darrenhp.github.io/algo-cp/graph/#road) · [下载最新版](https://darrenhp.github.io/algo-cp/templates.zip)
 - **[专题工具](https://darrenhp.github.io/algo-cp/#/extra/graph)**　按 `Ctrl/⌘ K` 或 `/` 搜索，支持 `CF786B`、`cp::HLD::rooted_subtree()` 或 `染色数 2800` 等组合查询。可按 CF 参考分段筛选、复制、下载、收藏和训练打卡。收藏与进度只存在当前浏览器，移动文件后可能需要重新记录。
@@ -312,8 +312,8 @@ KM 始终保留每对点之间权值最大的真实边，同权取最早加入�
 | 无源汇上下界循环流 | `g.feasible()` | 返回 bool，成功后可读各弧流量 |
 | 上下界非负流值范围 | `g.min_flow(s,t)` 和 `g.flow(s,t)` | 分别从头求最小值、最大值，无解返回 −1 |
 | 指定上下界流量 | `g.exact(s,t,k)` | 返回 bool，成功后用 `g.get_edge(i).flow` 读取方案 |
-| 无负环最小费用流 | `CostFlow<>::exact(s,t,k)` | 从零求解，返回可选费用，无解清空流量。原有 `flow` 仍会继续增广 |
-| 带供需、上下界和费用 | `BFlow<>::exact(s,t,k)` | 本次在原有供需上额外运输 k，返回可选费用。成功后用 `f[i]` 还原 |
+| 无负环最小费用流 | `CostFlow<>::exact(s,t,k)` | 从零求解，返回 {是否可行, 费用}，无解清空流量。原有 `flow` 仍会继续增广 |
+| 带供需、上下界和费用 | `BFlow<>::exact(s,t,k)` | 本次在原有供需上额外运输 k，返回 {是否可行, 费用}。成功后用 `f[i]` 还原 |
 
 每次重新求解都会覆盖上一次的方案。需要同时保留多个方案时，先复制 `edges()` 或 `f`。上下界流的容量类型应为有符号整数，累计下界收支和总需求也需在类型范围内。
 
@@ -415,7 +415,7 @@ int main() {
 - `Graph::scc()` 直接扫描现有邻接表，保留一份反向邻接表用于第二趟遍历。无向边按双向弧处理。返回的分组、编号和缩点图独立持有数据，原图加边后须重新求解。
 - `s[u]` 用原点号取分量号，`groups()[c]` 取分量内原点。跨分量边从小号到大号，`sources()` 和 `sinks()` 返回分量号。`dag()` 丢弃自环、重数和边权。若需按原边累加容量，用 `s[u]` 和 `s[v]` 映射原边端点。
 - `reachable(qs)` 接受原点号，按输入顺序返回 0 或 1。同分量直接判真，逆拓扑方向直接判假。剩余询问中不同起点与终点数的较小值为 d，只需 ⌈d/64⌉ 轮传播。确定无环的 AdjGraph 仍可用 `offline_dag_reachability`。
-- `equal(x,y)` 要求两变量相等，`different(x,y)` 要求恰好一个为真。`at_most_one(vars)` 使用 O(k) 条蕴含边，按列表出现次数计数。无解时 `solution` 为空，`conflict` 是与自身否定同分量的原变量。原有的强连通分量头文件仍可使用 `cp::TwoSat`。
+- `equal(x,y)` 要求两变量相等，`different(x,y)` 要求恰好一个为真。`at_most_one(vars)` 使用 O(k) 条蕴含边，按列表出现次数计数。无解时 `solution` 为空，`conflict` 是与自身否定同分量的原变量。使用 `cp::TwoSat` 时引入 `graph/structure/two_sat.hpp`。
 - [组合测试](tests/condensation.cpp) 用传递闭包验证批量可达性和增量成环时刻，枚举匹配核对 DM 分块，枚举真值表核对约束，并测试 10 万个变量的互斥组。
 
 ### 一份边表做生成树分析 · v0.9
@@ -754,7 +754,7 @@ int main() {
 
 网站示例统一从 `cp::` 调用，普通无向边用 `add`，有向弧用 `arc`，批量预处理或求解用 `work`。流使用 `flow`，动态森林使用 `link/cut`，并查集使用 `unite`，纯函数保留算法名。区间建图、离线时间区间和二分图两侧的编号规则见对应页面。
 
-保留了旧版多数公开调用名。依赖传递包含的代码需显式引入自己使用的头文件，例如使用 TreeSum 要包含 hld.hpp。TreeSum 和 LazyHLD 现为类型别名，以前直接访问内部数组、操作底层树状数组或前置声明这两个结构体的代码需要调整。TwoSat 的 `work()` 现在求可满足性，需要原始 SCC 数量时调用 `FindStronglyConnectedComponents()`。
+保留了旧版多数公开调用名。依赖传递包含的代码需显式引入自己使用的头文件，例如使用 TreeSum 要包含 hld.hpp。TreeSum 和 LazyHLD 现为类型别名，以前直接访问内部数组、操作底层树状数组或前置声明这两个结构体的代码需要调整。TwoSat 的 `work()` 现在求可满足性，需要原始 SCC 数量时调用 `component_count()`。
 
 ## 接口选择与复用
 
@@ -785,14 +785,16 @@ int main() {
 
 | 专题 | 主要内容 |
 | --- | --- |
-| [core](../../include/graph/core/) | Graph、带权并查集 |
+| [core](../../include/graph/core/) | Graph |
 | [paths](../../include/graph/paths/) | 多策略最短路、过定点最小环、区间建图、k 短游走与简单路径、逐边删除后的替代路径、差分约束、最短路必经点边、补图距离、Johnson、隐式图、最短路统计、有向图批量可达性 |
 | [tree](../../include/graph/tree/) | 长链剖分、重链剖分、边分治、树上莫队与带修改莫队、静态与动态虚树、换根、树上距离和、点分治、最近标记点、笛卡尔树、启发式合并、静态 Top Tree、懒标记 HLD、树上差分、同构、树上背包、直径、Prüfer、LCA、距离直方图、树上距离卷积 |
-| [structure](../../include/graph/structure/) | SCC、2-SAT、割点桥与双连通分量、圆方树、静态仙人掌与独立集、平面图对偶、支配树、欧拉路径与回路、三四元环、函数图、三边连通、树宽二、弦图、补图连通性 |
-| [dynamic](../../include/graph/dynamic/) | 泛型 LCT、边权 LCT、增量 MST、动态最大权独立集 DP、离线动态连通性、增量桥、增量 SCC、部分可持久化并查集 |
+| [structure](../../include/graph/structure/) | 静态与增量 SCC、2-SAT、割点桥与双连通分量、圆方树、静态仙人掌与独立集、平面图对偶、支配树、欧拉路径与回路、三四元环、函数图、三边连通、树宽二、弦图、补图连通性 |
+| [dynamic](../../include/graph/dynamic/) | 泛型 LCT、边权 LCT、增量 MST、动态最大权独立集 DP、离线动态连通性、增量桥 |
 | [flow](../../include/graph/flow/) | Dinic、HLPP、费用流、上下界、b-flow、容量缩放、最大权闭合子图、最小点割、二分图最小权点覆盖、次模图割、Stoer–Wagner、Gomory–Hu |
 | [matching](../../include/graph/matching/) | Hopcroft–Karp、无权与带权带花树、KM、稀疏带权匹配、矩形指派、前 k 优指派、配额匹配、DM 分解、二分图边染色、最小点覆盖、DAG 路径覆盖 |
 | [optimization](../../include/graph/optimization/) | 重构树、曼哈顿 MST 候选边、最小树形图、矩阵树、斯坦纳树、拟阵交、颜色配额森林、团、独立集、Borůvka、严格次小生成树、MST 边分类与替换、最小生成树计数、色数、BEST、LGV、TSP |
+
+历史连通性与差值约束分别使用数据结构专题的 [部分可持久化并查集](../../include/ds/partial_unionfind.hpp) 和 [带权并查集](../../include/ds/weighted_dsu.hpp)。有向图按插边顺序求首次成环时刻，使用 `cp::SCC::incremental(edges)`。时刻从 0 开始，自环和始终未成环的边返回边数。
 
 ## 接口和题解验收
 
@@ -812,7 +814,7 @@ int main() {
 
 `python3 tools/quality.py` 在 macOS 或 Linux 上复验，依赖系统 /usr/bin/time，Linux 需要 GNU time。加 `--record` 才会更新本地实测数据，再运行 `python3 tools/build.py` 发布到离线页。源码、题解或验收脚本改变后，构建会隐藏过期记录。数据包含启动与输入输出，未向 OJ 提交。
 
-可选浏览器验收使用 Node.js、Chrome 和 playwright-core。安装依赖后在仓库根目录运行 `node tests/browser.cjs`，检查 360 至 5120 像素的八档宽度、收藏与进度，并逐字核对模板和完整题解的复制结果。
+在仓库根目录构建并启动统一网站后，可用 Chrome 和 playwright-core 运行 `node scripts/test_site.cjs`。
 
 ## 精简排版
 
@@ -823,9 +825,9 @@ int main() {
 使用 Python 3.9+ 标准库和支持 C++23 的 GCC。macOS 上的系统 g++ 通常是 Apple Clang，本机可用 `CXX=g++-16`。网站生成无需 Node 或网络。
 
 ```sh
-python3 tools/build.py                      # 生成 docs/index.html
+python3 tools/build.py                      # 检查模板目录
 CXX=g++-16 python3 tools/build.py --test     # 合并全部示例，并执行随机对拍
-CXX=g++-16 python3 tools/build.py --standalone  # 另逐个构建并运行 106 份示例
+CXX=g++-16 python3 tools/build.py --standalone  # 另逐个构建并运行 103 份示例
 ```
 
 修改根目录 `include/graph/` 后，从项目根目录运行 `python3 scripts/build.py`。

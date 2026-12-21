@@ -116,9 +116,7 @@ for(const [id,{code,src,deps,names,types}] of Object.entries(files)){
     files[id]={url,deps,names,types,lines:code.trimEnd().split('\n').length}
 }
 write('dist/data.js','const data='+JSON.stringify({groups,topics,files,icons,problems,models,identities,decisions,formulas,times,bundle}))
-for(const f of ['index.html','style.css','app.js','reference.js','bundle.js','grid.svg']) cpSync('web/'+f,'dist/'+f)
-write('dist/index.html',read('web/index.html').replace(/"(style.css|data.js|reference.js|bundle.js|app.js)"/g,
-    (_,file)=>'"'+file+'?v='+version(read('dist/'+file))+'"'))
+cpSync('web/bundle.js','dist/bundle.js')
 cpSync('node_modules/katex/dist/katex.min.css','dist/katex.min.css')
 cpSync('node_modules/katex/dist/fonts','dist/fonts',{recursive:true})
 mkdirSync('dist/snippets')

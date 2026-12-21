@@ -5,6 +5,7 @@
 #include <vector>
 // 树上启发式合并 · O(n log n) 次增删
 // 复用重儿子的统计信息，离线回答所有子树查询。
+// 顶点从 0 开始编号。读入函数默认按 1 编号，传 base = 0 可读入从 0 开始的数据。
 namespace cp {
 struct DSUOnTree {
     int n;

@@ -7,6 +7,7 @@
 #include <vector>
 // 边分治与树二叉化 · O(n log n) 加回调开销，空间 O(n)
 // 用平衡边划分两侧，让每对不同的原顶点恰好跨越一次切分。
+// 顶点从 0 开始编号。读入函数默认按 1 编号，传 base = 0 可读入从 0 开始的数据。
 namespace cp {
 struct EdgeDecomposition {
     using W = long long;

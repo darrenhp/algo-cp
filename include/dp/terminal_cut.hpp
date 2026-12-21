@@ -6,6 +6,7 @@
 
 // 带权树上关键点分离 · n
 // 允许删除普通点或切断边，要求各连通块至多包含一个关键点。
+// 顶点从 0 开始编号。
 namespace cp {
 inline long long terminal_cut(const std::vector<int> &parent, const std::vector<int> &marked,
                               const std::vector<long long> &vertex, const std::vector<long long> &edge) {

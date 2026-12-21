@@ -5,6 +5,7 @@
 #include <numeric>
 #include <vector>
 
+// 下标从 0 开始，区间 [l,r) 左闭右开。
 namespace cp {
 
 // 差分树同时维护和与最大公约数，区间加与区间 GCD 均 O(log n)。

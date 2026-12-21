@@ -59,7 +59,7 @@ int main() {
             dh.insert(a.a);
             assert(dh.hull() == convex_hull(points));
         }
-        assert(bool(any_intersection(seg)) == ok);
+        assert((any_intersection(seg).first != -1) == ok);
         dh.erase(points.back());
         points.pop_back();
         assert(dh.hull() == convex_hull(points));

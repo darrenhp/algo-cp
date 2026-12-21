@@ -11,6 +11,7 @@
 #include <vector>
 // 二分图覆盖与独立集 · 匹配后 O(V + E)
 // 从交替路还原最小点覆盖、最大独立集与边覆盖。
+// 左右两侧分别从 0 开始编号。
 namespace cp {
 struct BipartiteFlow {
     std::size_t n, m;

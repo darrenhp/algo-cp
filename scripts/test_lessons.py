@@ -7,7 +7,9 @@ from supplements import supplements
 
 root = Path(__file__).resolve().parents[1]
 rows = list(supplements(root/'topics'))
-sources = dict.fromkeys([row['source'] for _,row in rows] + ['ds/segtree','ds/lazy_segtree'])
+sources = dict.fromkeys([row['source'] for _,row in rows] + [
+    'ds/treap','string/dynamic_hash','string/rolling_hash','ds/segtree','ds/lazy_segtree','ds/xor_basis','ds/partial_unionfind','ds/weighted_dsu',
+    'graph/strongly_connected_components','graph/hld','graph/boruvka'])
 code = '#include <cassert>\n' + (root/'snippets/main.cpp').read_text().split('int main')[0]
 import json
 entries = json.loads((root/'dist/site-index.js').read_text().split('=',1)[1].rstrip(';'))['entries']

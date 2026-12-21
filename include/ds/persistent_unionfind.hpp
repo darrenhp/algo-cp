@@ -3,6 +3,7 @@
 #include <utility>
 #include <vector>
 
+// 元素从 0 开始编号。
 namespace cp {
 
 // 全可持久化并查集。版本 0 为空图，unite 从任意版本派生新版本。

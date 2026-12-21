@@ -4,6 +4,7 @@
 #include <algorithm>
 // 树上距离卷积 · O(n log² n)
 // 对每个点 u 求所有点 v 的点权乘以距离系数之和。
+// 顶点从 0 开始编号。
 namespace cp {
 struct TreeConvolution : detail::DistanceSplit {
     using DistanceSplit::DistanceSplit;

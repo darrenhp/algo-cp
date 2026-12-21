@@ -100,7 +100,7 @@ void test(unsigned long long seed) {
     auto got = cp::ordered_matching<int>(n, m, value, &order);
     assert(got == cp::ordered_matching<int>(n, m, value));
     if (n > m) {
-        assert(!got && order.empty());
+        assert(!got.first && order.empty());
         return;
     }
     int total = 0;
@@ -110,7 +110,7 @@ void test(unsigned long long seed) {
             assert(order[i - 1] < order[i]);
         total += value(i, order[i]);
     }
-    assert(total == got);
+    assert(got.first && total == got.second);
     V f(m + 1);
     for (int i = 0; i < n; ++i) {
         V next(m + 1, 1000000);

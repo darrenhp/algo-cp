@@ -1,7 +1,6 @@
 #pragma once
 #include <algorithm>
 #include <cassert>
-#include <optional>
 #include <utility>
 #include <vector>
 
@@ -10,9 +9,9 @@ namespace cp {
 // cp::RollbackLiChao<> t({-1, 0, 2});
 // auto s = t.snapshot();
 // t.add_line(2, 1);
-// assert(t.get(-1) == -1);
+// assert(t.get(-1).second == -1);
 // t.rollback(s);
-// assert(!t.get(0));
+// assert(!t.get(0).first);
 template <bool Maximize = false> class RollbackLiChao {
     using I = long long;
     using W = __int128;
@@ -79,14 +78,15 @@ template <bool Maximize = false> class RollbackLiChao {
         assert(l <= r);
         add(index(l), index(r), a, b);
     }
-    std::optional<W> get(I x) const {
+    // x 必须预先登记，返回 {是否有直线覆盖, 最优值}，线段覆盖 [l,r)。
+    std::pair<bool, W> get(I x) const {
         int i = index(x), l = 0, r = xs.size(), p = 1;
         assert(i < r && xs[i] == x);
-        std::optional<W> ans;
+        std::pair<bool, W> ans{};
         while (l < r) {
             if (tree[p] >= 0) {
                 W v = lines[tree[p]](x);
-                if (!ans || better(v, *ans)) ans = v;
+                if (!ans.first || better(v, ans.second)) ans = {true, v};
             }
             if (l + 1 == r) break;
             int m = (l + r) / 2;

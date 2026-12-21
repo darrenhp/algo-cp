@@ -6,7 +6,7 @@
 
 ## 使用网站
 
-直接用浏览器打开根目录下的 `index.html`，或运行 `python3 -m http.server 8000` 后访问 [本地首页](http://localhost:8000/)。网站无运行时依赖，启用 GitHub Pages 时可使用仓库根目录。
+从[仓库根目录](../../README.md)构建并启动统一网站。
 
 - [算法库](https://darrenhp.github.io/algo-cp/greedy/#library) 支持专题、分段、题号和接口检索。按 `/` 聚焦搜索，勾选掌握后可过滤已读条目。进度存在当前浏览器。
 - [证明方法](https://darrenhp.github.io/algo-cp/greedy/#theory) 从交换、领先、下界、反悔、延迟决策、极端元素、按位试探、增广和次模性九个角度辨别贪心，并附反例。
@@ -71,9 +71,9 @@ printf '4 2\n1 6 7 12\n' | /tmp/backup  # 10
 
 ## 维护与验证
 
-在 [课程数据](web/lessons.txt) 中按行维护接口、分档、专题、标题、头文件名、复杂度、问题、提示、推导、样例、边界和题号。扩展证明和原题适配在 [app.js](web/app.js)。改动课程或源码后运行 `python3 tools/build.py` 重建 `web/data.js` 和两个 ZIP。
+在 [课程数据](web/lessons.txt) 中按行维护接口、分档、专题、标题、头文件名、复杂度、问题、提示、推导、样例、边界和题号。扩展证明和原题适配在 [notes.js](web/notes.js)。改动课程或源码后运行 `python3 tools/build.py` 重建 `web/data.js` 和两个 ZIP。
 
-运行 `tests/run.sh` 检查头文件独立编译、样例和差分测试。可用 `CXX=clang++` 指定编译器。测试包括小规模区间合并、子集枚举、排列枚举及 16,384 组铲雪穷举、4,000 组采购与调度对拍、按位枚举、逐规模带权拟阵交及无权最优性证书验证。浏览器测试需 Playwright 与 Chromium，运行 `node tests/browser.cjs`。本地对拍不代表已在各在线评测平台提交。
+在仓库根目录构建并启动统一网站后，可用 Chrome 和 playwright-core 运行 `node scripts/test_site.cjs`。
 
 ## 参考
 

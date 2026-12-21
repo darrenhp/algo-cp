@@ -26,7 +26,7 @@ int main() {
     }
     mt19937 gen(62026);
     auto rnd = [&](int n) { return int(gen()%n); };
-    assert(cp::monge_violation(3, [](int j,int i){return i*j;}));
+    assert(cp::monge_violation(3, [](int j,int i){return i*j;}).first == 0);
     assert(cp::minplus<int>({}, {1}).empty());
     assert(cp::argmin_unimodal(LLONG_MIN, LLONG_MAX, [](ll x){return x;}) == LLONG_MIN);
     auto [value,price]=cp::aliens_search(0,LLONG_MIN,LLONG_MAX,[](ll p){
@@ -47,7 +47,7 @@ int main() {
             assert(0<=j && j<i && i<=n);
             return rep%4 ? w[j][i] : 0LL;
         };
-        assert(!cp::monge_violation(n,cost));
+        assert(cp::monge_violation(n,cost).first == -1);
         int next=1;
         V f(n+1);
         auto eval=[&](int j,int i){assert(j<next);return f[j]+cost(j,i);};

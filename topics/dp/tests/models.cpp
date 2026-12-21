@@ -140,7 +140,7 @@ int main() {
                     if (mask >> i & 1) x += a[u++][i];
                 ans = min(ans, x);
             }
-        assert(cp::ordered_matching<int>(need, m, [&](int i, int j) { return a[i][j]; }) == ans);
+        assert(cp::ordered_matching<int>(need, m, [&](int i, int j) { return a[i][j]; }) == make_pair(true, ans));
     }
     cp::Knapsack2D<int> bag(3, 4);
     bag.unlimited(0, 2, 3);

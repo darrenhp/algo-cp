@@ -104,7 +104,7 @@ void check_directed() {
         for (int k = 0; k < n; ++k)
             for (int i = 0; i < n; ++i)
                 for (int j = 0; j < n; ++j) reach[i][j] |= reach[i][k] && reach[k][j];
-        auto cycle = g.DetectCycle();
+        auto cycle = g.detect_cycle();
         bool cyclic = false;
         for (int i = 0; i < n; ++i) {
             cyclic |= reach[i][i];

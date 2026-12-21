@@ -165,7 +165,8 @@ void check_bounds() {
                 assert(net.front() == demand && net.back() == -demand);
                 for (int i = 1; i < n - 1; i++) assert(net[i] == 0);
             }
-            assert(f.exact(0, n - 1, 1).value_or(100000) == extra);
+            auto [sent, fee] = f.exact(0, n - 1, 1);
+            assert(sent == (extra != 100000) && (!sent || fee == extra));
             assert(g.flow(0, n - 1) == maxf);
             auto [ok, total] = f.work();
             assert(ok == (best != 100000));
@@ -229,9 +230,11 @@ int main() {
     CostFlow<> c(2);
     c.arc(0, 1, 5, -2);
     assert(c.flow(0, 1, 2).second == -4);
-    assert(c.exact(0, 1, 4) == -8);
-    assert(!c.exact(0, 1, 6) && c.get_edge(0).flow == 0);
-    assert(c.exact(0, 1, 0) == 0);
+    auto [sent, fee] = c.exact(0, 1, 4);
+    assert(sent && fee == -8);
+    assert(!c.exact(0, 1, 6).first && c.get_edge(0).flow == 0);
+    tie(sent, fee) = c.exact(0, 1, 0);
+    assert(sent && fee == 0);
     c.clear_flow();
     assert(c.flow(0, 1, 5).second == -10);
     for (int i = 0; i < 200; ++i) {

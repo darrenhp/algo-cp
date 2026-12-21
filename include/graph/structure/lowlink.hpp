@@ -9,6 +9,7 @@
 
 // 割点、桥与双连通分量 · O(n + m)
 // 一次 DFS 分析删点或删边后的连通性。
+// 顶点从 0 开始编号。
 namespace cp {
 struct Lowlink {
     int V;

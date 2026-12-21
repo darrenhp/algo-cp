@@ -12,6 +12,7 @@
 // 参考 https://joisino.hatenablog.com/entry/2017/01/11/230141
 // 最小树形图 · O(nm) 保守界
 // 选取从指定根可达所有点的最小权有向树。
+// 顶点从 0 开始编号。
 namespace cp {
 template <typename Weight = long long> struct MinimumSpanningArborescence {
     struct NoSwapUnionFind {

@@ -50,7 +50,7 @@ int main() {
     cp::DynamicWaveletMatrix<int> w({3, -1, 3});
     w.insert(1, 7);
     w.erase(0);
-    assert(w.kth_smallest(0, 3, 1) == 3);
+    assert(w.kth_smallest(0, 3, 1).second == 3);
     assert(w.range_freq(0, 3, -1, 4) == 2);
 }
 ```
@@ -141,7 +141,7 @@ int main() {
 ## 直线何时生效
 
 1. [整线插入与查询](examples/line_container.cpp) 只需按顺序加线、查询，无需提前登记横坐标。
-2. [有限横坐标区间](examples/rollback_li_chao.cpp) 使用 `add_segment(l,r,a,b)`。先登记所有可能查询的横坐标，无覆盖时返回空值。
+2. [有限横坐标区间](examples/rollback_li_chao.cpp) 使用 `add_segment(l,r,a,b)`。先登记所有可能查询的横坐标，查询返回 {是否有直线覆盖, 最优值}。
 3. [CF 678F](examples/rollback_li_chao_cf678f.cpp) 将每条直线的有效时间交给 `TimeSegmentTree`。回滚李超树的 `snapshot()` 和 `rollback(s)` 让退出子树时可以撤销该段新增的直线。
 
 ## 进阶组合练习
@@ -383,7 +383,7 @@ done < "$checker/problems.txt"
 
 ### 浏览器验证
 
-安装 Playwright 与 Chromium 后可选运行 `node tests/browser.cjs`，检查离线页面、筛选、剪贴板、下载和移动端布局。
+在仓库根目录构建并启动统一网站后，可用 Chrome 和 playwright-core 运行 `node scripts/test_site.cjs`。
 
 ## 来源
 

@@ -146,3 +146,30 @@
 .source .includes{background:#f3f8f5;border-bottom:1px solid #d6e3dc;padding:7px 13px;font-size:13px;color:#174d3e;max-height:26vh;overflow:auto;flex:none}
 .includes summary{cursor:pointer}
 .includes a{display:block;color:#08745b;padding:3px}
+
+.source-files{display:flex;gap:4px;padding:7px 9px;background:#102e2a;flex-wrap:wrap;flex:none}
+.source-files button{border:0;border-radius:6px;background:transparent;color:#d4e6e0;font:inherit;font-size:13px;padding:5px 9px;cursor:pointer}
+.source-files button:hover{background:#28544a}
+.source-files button[aria-pressed=true]{background:#c3f4d9;color:#113f35;font-weight:650}
+.paper .attachment{border-top:1px solid #859a973d;padding:9px 0;overflow-wrap:anywhere}
+.attachment summary{cursor:pointer;color:var(--green);font-weight:600;padding:5px 0}
+.attachment summary:hover{text-decoration:underline}
+.attachment[open]{padding-bottom:18px}
+.paper .attachment p{white-space:pre-line}
+.paper .attachment pre{max-height:48vh;overflow:auto}
+.demo:not(:empty){margin:20px 0;padding:16px;border:1px solid #859a9755;border-radius:12px;overflow:auto;max-width:100%;background:#86b6ab0c}
+.demo h2:first-child{margin-top:0}
+.demo label{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:6px 0}
+.demo input,.demo select{max-width:100%;min-width:0;font:inherit;padding:5px;border:1px solid #88a099;border-radius:5px;background:transparent;color:inherit}
+.demo input[type=range]{flex:1;accent-color:var(--green)}
+.demo .actions,.demo .cells,.demo .coeff,.demo .flex,.demo .sliders{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0}
+.demo .cells>* , .demo .coeff>*{padding:4px 8px;border-radius:4px;background:#82999122}
+.demo :is(.cells .chosen,.cells .hit,.active,.best,.primary,[aria-pressed=true]){background:#116354;color:white}
+.demo :is(.added,.trial,.right,.cur,.current){outline:2px solid #d48338}
+.demo .left{background:#97d8bf;color:#14332d}
+.demo :is(svg,canvas){max-width:100%;height:auto}
+.demo table{border-collapse:collapse;display:block;overflow:auto;margin:10px 0}
+.demo td,.demo th{padding:5px;border:1px solid #889d9744;text-align:center}
+.demo button{cursor:pointer;max-width:100%;white-space:normal}
+.demo button:disabled{opacity:.5}
+.demo small{display:block}

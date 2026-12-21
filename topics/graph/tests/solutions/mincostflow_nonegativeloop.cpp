@@ -12,5 +12,6 @@ int main() {
         cin >> u >> v >> cap >> cost;
         g.arc(u - 1, v - 1, cap, cost);
     }
-    cout << g.exact(0, n - 1, k).value_or(-1) << '\n';
+    auto [ok, cost] = g.exact(0, n - 1, k);
+    cout << (ok ? cost : -1) << '\n';
 }

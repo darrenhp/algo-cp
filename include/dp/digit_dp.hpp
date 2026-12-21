@@ -7,6 +7,7 @@
 
 // 数位 DP 与上下界 · 10nd
 // 统计不超过十进制长整数且数位和模 d 合法的数。
+// 十进制闭区间 [lo,hi]，状态从 0 开始编号。
 namespace cp {
 template <class T, bool WithSum = false, class Step>
 auto digit_dp(std::string lo, const std::string &hi, int states, int start, Step step) {

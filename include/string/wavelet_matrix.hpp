@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <vector>
 
+// 位置从 0 开始，模式串 [l,r) 在文本 [L,R) 内完整匹配，出现排名 k 从 0 开始。
 namespace cp {
 // 静态整数序列，区间半开，k 从 0 开始。每层每 64 位存一次前缀计数。
 struct StringWaveletMatrix {

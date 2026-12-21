@@ -2,6 +2,7 @@
 #include "fps.hpp"
 
 // Berlekamp–Massey 递推恢复
+// 序列下标从 0 开始，prefix(end) 取 [0,end)，sum(l,r) 取 [l,r)。
 namespace cp {
 template <class M> class LinearRecurrence;
 template <class M = mint> struct Recurrence {

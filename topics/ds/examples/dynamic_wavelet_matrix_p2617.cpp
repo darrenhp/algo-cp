@@ -18,7 +18,7 @@ int main() {
         else {
             int k;
             std::cin >> k;
-            std::cout << *t.kth_smallest(l - 1, r, k - 1) << '\n';
+            std::cout << t.kth_smallest(l - 1, r, k - 1).second << '\n';
         }
     }
 }

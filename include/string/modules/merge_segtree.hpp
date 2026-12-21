@@ -5,6 +5,7 @@
 #include <cstddef>
 #include <vector>
 
+// 下标从 0 开始，区间 [l,r) 左闭右开。
 namespace cp {
 
 // * 位置范围 [0, n)；根用 int 表示，0 = 空树 (全是 e())。

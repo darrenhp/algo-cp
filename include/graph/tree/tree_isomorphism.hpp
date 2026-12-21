@@ -9,6 +9,7 @@
 #include <vector>
 // 无根树同构 · 按层归类
 // 对齐重心后，按儿子类型的有序列表判定同构。
+// 顶点从 0 开始编号。
 namespace cp {
 
 template <typename T> std::vector<int> centroid(const AdjGraph<T> &g) {

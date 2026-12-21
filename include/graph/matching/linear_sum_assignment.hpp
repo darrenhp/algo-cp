@@ -138,6 +138,7 @@ template <class T> Result<T> maximize(const std::vector<std::vector<T>> &a) {
     return maximize(a.size(), a.empty() ? 0 : a.front().size(), a);
 }
 }
+// 左右两侧分别从 0 开始编号。
 namespace cp {
 namespace assignment = linear_sum_assignment;
 }

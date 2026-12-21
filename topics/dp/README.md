@@ -19,7 +19,7 @@ int main() {
 }
 ```
 
-本地运行 `python3 -m http.server 8000`，打开 http://localhost:8000/ 。运行 `tests/run.sh` 检查目录和题号、头文件独立编译、示例、随机对拍及 ZIP 内容。需要 Node.js、Python 3 与 GCC 或 Clang。离线凸包、平方距离变换、罚金还原与大范围二分使用 GCC / Clang 的 `__int128`。
+从[仓库根目录](../../README.md)构建并启动统一网站。运行 `tests/run.sh` 检查目录和题号、头文件独立编译、示例、随机对拍及 ZIP 内容。需要 Node.js、Python 3 与 GCC 或 Clang。离线凸包、平方距离变换、罚金还原与大范围二分使用 GCC / Clang 的 `__int128`。
 
 ## 模板与例题覆盖
 
@@ -65,7 +65,7 @@ node tools/combine.js --comments weight_knapsack knapsack > bag.hpp
 #include <cassert>
 int main() {
     auto w = [](int j, int i) { return 1LL*(i-j)*(i-j); };
-    assert(!cp::monge_violation(7, w));
+    assert(cp::monge_violation(7, w).first == -1);
     std::vector<int> cuts;
     auto a = cp::monge_partition<long long>(7, 3, w, &cuts);
     auto b = cp::monge_k_edges(7, 3, w, -50, 50);
@@ -182,7 +182,7 @@ c++ -std=c++17 -O2 offline.cpp -o offline && ./offline
 
 大屏按浏览器的 CSS 视口宽度选择与 [cp_graph](https://darrenhp.github.io/algo-cp/graph/) 一致的缩放档位。宽度至少 1550px 且高度至少 740px 时，本地模板和程序的推导、源码分栏显示，正文随页面滚动，源码区可独立滚动。手机和较窄的桌面窗口使用单栏。
 
-启动本地静态服务器后，使用安装了 Playwright 和 Chromium 的 Node.js 环境运行 `node tests/browser.cjs http://127.0.0.1:8000/`。覆盖手机、笔记本、4K 和 5K，包含 2560×1440 两倍像素密度。
+在仓库根目录构建并启动统一网站后，可用 Chrome 和 playwright-core 运行 `node scripts/test_site.cjs`。
 
 ## 持续验证
 

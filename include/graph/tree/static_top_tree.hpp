@@ -10,6 +10,7 @@
 #include <vector>
 // 静态 Top Tree · 树簇合并
 // 把固定树的动态 DP 拆成轻子树合并和重链合并。
+// 顶点从 0 开始编号。
 namespace cp {
 template <typename G> struct StaticTopTree {
     enum OpType { Vertex, AddVertex, AddEdge, Rake, Compress };

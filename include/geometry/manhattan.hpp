@@ -38,7 +38,7 @@ inline std::vector<WeightedEdge> manhattan_candidates(Polygon<long long> p) {
         std::vector<long long> z;
         for (auto a : p)
             z.push_back(a.x - a.y);
-        std::sort(z.begin(), z.end());
+        std::ranges::sort(z);
         std::vector<int> bit(n + 1, -1);
         // 按 x 降序扫描，树状数组在离散化的 x-y 前缀中维护 x+y 最小的点。
         auto better = [&](int i, int j) {
@@ -79,7 +79,7 @@ inline std::vector<int> manhattan_nearest(const Polygon<long long> &p) {
 // 枚举树边，w 是距离，i 和 j 是原始下标。
 inline std::vector<WeightedEdge> manhattan_mst(const Polygon<long long> &p) {
     auto edges = manhattan_candidates(p);
-    std::sort(edges.begin(), edges.end());
+    std::ranges::sort(edges);
     std::vector<WeightedEdge> out;
     std::vector<int> parent(p.size(), -1);
     auto root = [&](int x) {

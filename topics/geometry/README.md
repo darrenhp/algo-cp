@@ -1,6 +1,6 @@
-# cp_geometry
+# 计算几何
 
-面向算法竞赛的二维与三维 C++17 头文件库，使用支持 `__int128` 的 GCC 或 Clang。
+面向算法竞赛的二维与三维 C++23 头文件库，使用支持 `__int128` 的 GCC 或 Clang。
 接口参考 [hitonanode 的 Point2d](https://github.com/hitonanode/cplib-cpp/blob/master/geometry/geometry.hpp)，
 保留点的成员运算，把涉及多个对象的算法写成 `geo` 命名空间下的自由函数。
 可包含 `geometry/geometry.hpp` 或只包含需要的模块。
@@ -108,7 +108,7 @@ int main() {
 
 ```sh
 python3 tools/expand.py examples/cut_circle.cpp > main.cpp
-c++ -std=c++17 -O2 main.cpp -o main
+c++ -std=c++23 -O2 main.cpp -o main
 sh tests/check.sh
 ```
 

@@ -1,13 +1,14 @@
 #pragma once
 #include "ordered_treap.hpp"
 
+// 版本和排名从 0 开始，kth 要求 k < size(v)，重复键分别计数。
 namespace cp {
 // 版本 0 是空集。删除不存在的键仍返回新版本号，复用原根。
 // cp::PersistentTreap<int> t;
 // int a = t.insert(0, 4), b = t.insert(a, 1);
 // int c = t.erase(b, 4);
 // assert(t.kth(b, 1) == 4 && t.size(c) == 1 && t.rank(a, 4) == 0);
-template <class T, class Compare = std::less<T>> class PersistentTreap {
+template <class T, class Compare = std::compare_three_way> class PersistentTreap {
     detail::OrderedTree<T, Compare, true> tree;
     std::vector<int> roots{-1};
     int save(int p) {

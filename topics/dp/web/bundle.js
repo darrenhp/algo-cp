@@ -124,7 +124,7 @@ const api = {
   ],
   ordered_matching: [
     "ordered_matching<T>(n,m,cost[, &columns])",
-    "将 n 行依次匹配到严格递增的 m 列子序列，返回最小费用。可分治还原列下标，要求代价可重复求值。n>m 时返回 nullopt。",
+    "将 n 行依次匹配到严格递增的 m 列子序列，返回最小费用。可分治还原列下标，要求代价可重复求值。返回 {是否可行, 最小费用}，n>m 时不可行。",
   ],
   palindrome_paths: [
     "palindrome_paths<T>(grid)",
@@ -200,7 +200,7 @@ const api = {
   ],
   knuth: [
     "Knuth<T>(n, cost)",
-    "cost(l,r) 为闭区间代价。字段 dp 和 opt 分别保存费用与切点。",
+    "cost(from,to) 为从 0 开始的闭区间代价。字段 dp 和 opt 分别保存费用与切点。",
   ],
   aliens: [
     "aliens_search(k, lo, hi, solve)",
@@ -223,7 +223,7 @@ const api = {
     "delta(i,t) 从 t=1 开始，返回 {总增量成本, 分配向量}。",
   ],
   unimodal: [
-    "argmin_unimodal(l,r,f)",
+    "argmin_unimodal(from,to,f)",
     "整数闭区间，返回最左最小点。只允许谷底出现平台。",
   ],
   squared_distance: [
@@ -252,7 +252,7 @@ const api = {
   ],
   monge_check: [
     "monge_violation(n,cost)",
-    "返回首个违规的相邻矩形左上角 (j,i)，没有反例时返回 nullopt。",
+    "返回首个违规的相邻矩形左上角 (j,i)，没有反例时返回 {-1,-1}。",
   ],
   weight_knapsack: [
     "weight_knapsack<T>(W,items)",

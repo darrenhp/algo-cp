@@ -5,6 +5,7 @@
 #include <utility>
 #include <vector>
 
+// 下标从 0 开始，区间 [l,r) 左闭右开。
 namespace cp {
 // 持久化序列，根 0 表示空序列。按叶子数量平衡，旧根可以继续使用。
 // cp::WeightBalancedTree<cp::SumMonoid<int>> t;

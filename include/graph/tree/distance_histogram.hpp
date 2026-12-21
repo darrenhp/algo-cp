@@ -3,6 +3,7 @@
 #include "../detail/distance_split.hpp"
 // 树上距离直方图 · O(n log² n)
 // 一次统计无权树中所有距离对应的无序点对数量。
+// 顶点从 0 开始编号。
 namespace cp {
 struct DistanceHistogram : detail::DistanceSplit {
     using DistanceSplit::DistanceSplit;

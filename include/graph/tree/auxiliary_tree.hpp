@@ -13,6 +13,7 @@
 
 // 动态虚树 · 动态维护
 // 增删关键点，同时维护必要的 LCA 和父子关系。
+// 顶点从 0 开始编号。
 namespace cp {
 class TreeFastSet {
     static constexpr int B = 64;

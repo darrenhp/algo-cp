@@ -57,9 +57,14 @@ void versions(int n) {
         }
         assert(inv.get(l, r) == pairs);
         sort(b.begin(), b.end());
-        assert(p.kth(l, r, k) == b[k] && w.kth_smallest(l, r, k) == b[k]);
+        assert(p.kth(l, r, k) == b[k] && w.kth_smallest(l, r, k) == make_pair(true, b[k]));
         int c = lower_bound(b.begin(), b.end(), x) - b.begin();
         assert(p.count_less(l, r, x) == c && w.range_freq(l, r, x) == c);
+        auto [lo, prev] = w.prev_value(l, r, x);
+        auto [hi, next] = w.next_value(l, r, x);
+        assert(lo == (c > 0) && (!lo || prev == b[c - 1]));
+        assert(hi == (c < int(b.size())) && (!hi || next == b[c]));
+        assert(!w.kth_smallest(l, r, -1).first && !w.kth_largest(l, r, r - l).first);
         offline.add_query(l, r, k);
         want.push_back(b[k]);
     }
@@ -286,11 +291,15 @@ void updates(int n) {
         s.insert(x);
     }
     for (int i = 1; i < n; i++) {
-        assert(!u.diff(i, 0));
+        assert(!u.diff(i, 0).first);
         assert(u.merge(i, i - 1, a[i - 1] - a[i]));
-        assert(u.diff(0, i) == a[i] - a[0]);
+        assert(u.same(0, i) && u.count(i) == i + 1);
+        assert(u.weight(i) - u.weight(0) == a[i] - a[0]);
+        assert(u.diff(0, i).second == a[i] - a[0]);
         assert(!u.merge(0, i, a[i] - a[0] + 1));
     }
+    u.reset(n);
+    assert(u.count(0) == 1 && u.weight(0) == 0);
     for (int z = 0; z < 150; z++) {
         auto [l, r] = interval(n);
         int k = pick(n + 2);

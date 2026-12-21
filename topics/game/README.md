@@ -1,10 +1,6 @@
-# CP·GameTheory — 算法竞赛中高阶博弈论图谱与代码库
+# 博弈论
 
-在线阅读与交互式实验室：**[https://darrenhp.github.io/algo-cp/game/](https://darrenhp.github.io/algo-cp/game/)**
-
-涵盖 24 篇专题精讲 + 导论与 3 大实战工具页（全站 `00–27` 共 28 章）、30 个 ACL / hitonanode 风格 C++23 头文件（统一位于 `namespace cp`，支持 `std::ranges` / `std::views` / deducing `this`）、90 道竞赛真题全景矩阵与 7 大交互沙盒，完整覆盖 *ONAG*、*Winning Ways* 全四卷、*Thomas S. Ferguson* 四部分及 CF / AtCoder / 洛谷 / 牛客 / HDU / LeetCode 高阶题型。
-
-## 收录目录（`00–27`，全专题附 SVG 图解与 C++23 模板）
+[专题讲解](https://darrenhp.github.io/algo-cp/#/game) · [博弈实验室](https://darrenhp.github.io/algo-cp/#/lab/game) · [真题索引](https://darrenhp.github.io/algo-cp/#/game/problem-index)
 
 ### 导论与谱系
 - **00. 博弈论谱系与进阶路线**：全景分类决策树与 OI Wiki / hitonanode / maspypy / Codeforces / ONAG 文献对照。
@@ -43,13 +39,10 @@
 - **23. 补图 DAG、层级 XOR、Nimber 矩阵与 Spencer 谎言 / $k$-警察追逃**：NC 15916、CF1149E、GDOI2022、AGC017D、HDU 6173、Ulam–Rényi Spencer、$k$-Cops 以及 CF/AtCoder/洛谷 11 题精解收官。
 - **24. ONAG 复合微小数 · WW3 硬币棋盘 · Ferguson 终局**：Conjunctive / Continued / Selective、Tiny / Miny、Mock Turtles、Fox & Geese、Latin Square、TU / Shapley $\lambda$-Transfer NTU 与 All-In 终局。
 
-### 实战实验室、真题矩阵与 C++23 模板总览
-- **25. 交互式实验室（7 大沙盒）**：猫鼠逆推、Nimber $\mathbb{F}_{2^{64}}$、Hackenbush 超现实数、SG 周期与 Moore $\text{Nim}_k$、双矩阵 Nash / Shapley、人机最优 AI（Lab 6）以及 Penney / Ulam / $k$-Cops（Lab 7）。
-- **26. 高阶博弈真题矩阵（90 题）**：支持按平台、专题与关键词实时筛选，直达章节推导与 C++23 源码弹窗。
-- **27. C++23 模板库总览（30 头文件 + 单元测试）**：支持在线源码弹窗预览、一键复制与打包下载（[`assets/cp_game_cpp.zip`](./assets/cp_game_cpp.zip)）。
+## C++23 模板验证
 
-## C++23 头文件验证（ACL / hitonanode 风格）
+从项目根目录执行以下命令。
 
-```bash
-clang++ -std=c++23 -O2 -Wall -Wextra -Werror cpp/test_all.cpp -o /tmp/test_all && /tmp/test_all
+```sh
+g++ -std=c++23 -O2 -Iinclude/game topics/game/tests/test_all.cpp -o /tmp/test_all && /tmp/test_all
 ```

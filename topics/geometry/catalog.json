@@ -1,0 +1,20 @@
+{
+  "groups": {
+    "基础与精确计算": "point2d line linear triangle triangle_centers exact geometry",
+    "凸包与半平面": "convex_hull convex_polygon calipers rotating_calipers support_lines halfplane dynamic_hull inscribed_polygon minkowski_sum",
+    "圆与切线": "circle circle_geometry circle_union minimum_enclosing_circle",
+    "多边形与扫描线": "polygon simple_polygon sweep arrangement rectangle_union polygon_union line_section",
+    "点集与优化": "closest_pair kd_tree manhattan delaunay optimization",
+    "空间几何": "point3d space polyhedron"
+  },
+  "examples": {
+    "convex_hull.cpp": "散点排序与严格凸包",
+    "calipers.cpp": "对踵点与最大面积四边形",
+    "cut_circle.cpp": "半平面裁剪与最小覆盖圆",
+    "600D.cpp": "两圆交面积",
+    "1036E.cpp": "线段上的格点去重",
+    "87E.cpp": "闵可夫斯基和与凸包定位",
+    "598F.cpp": "直线与多边形的相交长度",
+    "744D.cpp": "垂直平分线与半平面交"
+  }
+}

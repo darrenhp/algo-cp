@@ -24,8 +24,8 @@ int main() {
     for (auto [op, l, r, a, b] : ops) {
         if (!op)
             t.add_segment(l, r, a, b);
-        else if (auto ans = t.get(l))
-            std::cout << static_cast<long long>(*ans) << '\n';
+        else if (auto [ok, ans] = t.get(l); ok)
+            std::cout << static_cast<long long>(ans) << '\n';
         else
             std::cout << "INFINITY\n";
     }

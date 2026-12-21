@@ -14,6 +14,7 @@
 // 两棵树共用叶子，每次连边只增加一个中转点和 O(log n) 条边。
 // 线段树优化建图 · 每次加边 O(log n)
 // 压缩区间到区间的连边，再求非负权最短路。
+// 顶点从 0 开始编号。区间边从 [l,r) 指向 [a,b)。
 namespace cp {
 template <class T = long long> struct SegmentEdgeShortestPath {
     using Edge = std::pair<T, int>;

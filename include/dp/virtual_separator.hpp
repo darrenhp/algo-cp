@@ -5,6 +5,7 @@
 
 // 虚树分离关键点 · k log n
 // 每次询问要删除最少的非关键点，让关键点两两不连通。
+// 顶点从 0 开始编号。
 namespace cp {
 template <class Tree> int virtual_separator(const Tree &tree, std::vector<int> keys) {
     auto before = [&](int a, int b) { return tree.in[a] < tree.in[b]; };

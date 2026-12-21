@@ -2,6 +2,13 @@
 #include "../../../include/geometry/geometry.hpp"
 using namespace geo;
 int main() {
+    static_assert(IPoint{3, 4}.norm2() == 25);
+    static_assert(IPoint{1, 2} < IPoint{2, 1});
+    IPoint input[]{{0,0}, {0,1}, {1,1}, {1,0}, {0,0}};
+    auto filtered = input | std::views::filter([](IPoint p) { return p.x || p.y; });
+    assert(convex_hull(filtered).size() == 3 && convex_hull(input).size() == 4);
+    auto pair = closest_pair(filtered);
+    assert(pair && (pair->first - pair->second).norm2() == 1);
     using P = Polygon<Real>;
     Point o{}, x{1, 0}, y{0, 1}, z{1, 1};
     assert(ccw(o, x, x * 2) == -2 && ccw(o, x, -x) == 2 && ccw(o, x, x / 2) == 0);

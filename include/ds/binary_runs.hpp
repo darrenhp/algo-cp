@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+// 下标从 0 开始，区间 [l,r) 左闭右开。
 namespace cp {
 
 // 二进制区间覆盖、翻转、最长同色段和计数，均为 O(log n)。

@@ -9,6 +9,7 @@
 #include <vector>
 // 最小染色数 · O(2ⁿ + n²H)，H 为非零分组数
 // 以独立集覆盖为模型，通过容斥判定可用颜色数。
+// 顶点从 0 开始编号。
 namespace cp {
 template <typename Matrix> int chromatic_number(const Matrix &g) {
     int n = g.size();

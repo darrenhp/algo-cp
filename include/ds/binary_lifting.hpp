@@ -2,7 +2,6 @@
 #include <bit>
 #include <cassert>
 #include <cstdint>
-#include <optional>
 #include <ranges>
 #include <type_traits>
 #include <utility>
@@ -201,23 +200,24 @@ template <class M = detail::NoWeight> class BinaryLifting {
         assert(pred(rule.e()));
         return prefix(v, limit, pred).first;
     }
+    // 点从 0 开始，两种搜索均在 [0,limit] 返回 {是否命中, 最早步数}。
     // 搜索有效点，包含起点。谓词沿轨迹先假后真。
-    template <class Pred> std::optional<U> first_vertex(int v, U limit, Pred pred) {
+    template <class Pred> std::pair<bool, U> first_vertex(int v, U limit, Pred pred) {
         check(v);
-        if (v == -1) return {};
-        if (pred(v)) return U(0);
+        if (v == -1) return {false, 0};
+        if (pred(v)) return {true, 0};
         ensure_next(limit);
         auto [used, last] = advance(v, limit, [&](int, int, int w) { return !pred(w); });
-        if (used == limit || up[0][last] == -1) return {};
-        return used + 1;
+        if (used == limit || up[0][last] == -1) return {false, 0};
+        return {true, used + 1};
     }
     // 无权时检查落点，带权时检查前缀聚合（含空前缀）。
-    template <class Pred> std::optional<U> first_true(int v, U limit, Pred pred) {
+    template <class Pred> std::pair<bool, U> first_true(int v, U limit, Pred pred) {
         if constexpr (weighted) {
-            if (pred(rule.e())) return U(0);
+            if (pred(rule.e())) return {true, 0};
             auto [used, last] = prefix(v, limit, [&](const S &x) { return !pred(x); });
-            if (used == limit || last == -1) return {};
-            return used + 1;
+            if (used == limit || last == -1) return {false, 0};
+            return {true, used + 1};
         } else {
             return first_vertex(v, limit, std::move(pred));
         }

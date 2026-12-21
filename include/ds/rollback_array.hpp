@@ -3,6 +3,7 @@
 #include <utility>
 #include <vector>
 
+// 下标从 0 开始，合法位置为 [0,n)。
 namespace cp {
 
 // 可撤销数组 · 单改 O(1) 均摊 · CP DS

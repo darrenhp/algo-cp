@@ -5,6 +5,7 @@
 
 // 区间合并与括号匹配 · n³
 // 最后一次操作把两个相邻区间合成一个。
+// 下标从 0 开始，merge(l,k,r) 合并 [l,k) 与 [k,r)。
 namespace cp {
 template <class T, class Merge>
 T interval_merge(int n, Merge merge, std::vector<std::vector<int>> *split = nullptr) {

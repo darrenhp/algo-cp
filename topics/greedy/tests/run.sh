@@ -30,7 +30,7 @@ check p1016 '10 2 2 5 0' 'No Solution'
 check p2209 '2 5 3 10\n2 40\n5 10' 130
 check dp_n '4\n3 2 4 1' 20
 node --check web/theory.js
-node --check web/app.js
+node --check web/notes.js
 node --check web/lab.js
 python3 tools/build.py
 echo "Headers and examples passed"

@@ -4,6 +4,7 @@
 #include <utility>
 #include <vector>
 
+// 元素从 0 开始编号。
 namespace cp {
 // unite(a,b,len) 逐对合并 a+i 与 b+i，返回合并成功的点对数。
 // cp::RangeParallelUnionFind d(6);

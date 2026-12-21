@@ -64,9 +64,9 @@
     "origin": "hitonanode/cplib-cpp/sparse_table/sparse_table.hpp",
     "desc": "静态最值、GCD 与按位运算。",
     "idea": "预处理每个起点长度为二次幂的块。取不超过区间长度的最大块长，从两端各取一块便能覆盖全部位置。",
-    "note": "prod(l,r) 左闭右开。op 需结合且幂等，空区间返回 e()。",
+    "note": "下标从 0 开始，prod(l,r) 查询 [l,r)，空段返回 M::e()。min、max、gcd 分别用 MinSparseTable、MaxSparseTable、GcdSparseTable。GCD 输入非负。自定义 M::op 需要结合且幂等。",
     "tip": "求和会重复计算交叠部分。若运算只有结合律，改看猫树。",
-    "example": "cp::SparseTable<int, +[](int a, int b) { return a < b ? a : b; },\n                 +[]() {\n                     return 100;\n                 }>\n    s({4, 2, 7});\nassert(s.prod(1, 3) == 2);",
+    "example": "std::vector<int> a{4, 2, 7};\ncp::MinSparseTable<int> mn(a);\ncp::MaxSparseTable<int> mx(a);\ncp::GcdSparseTable<int> g(a);\nassert(mn.prod(1, 3) == 2 && mx.prod(1, 3) == 7);\nassert(g.prod(0, 2) == 2 && g.prod(2, 2) == 0);\ncp::SparseTable<cp::MinMonoid<int>> t(a);\nassert(t.prod(0, 3) == 2);",
     "problem": "staticrmq",
     "api": {
       "entry": "cp::SparseTable",
@@ -208,15 +208,15 @@
     "origin": "hitonanode/cplib-cpp/segmenttree/merge_sort_tree.hpp",
     "desc": "统计静态区间内落在某个值域的元素数。",
     "idea": "每个节点存区间排序结果，父节点由两个有序表归并得到。查询拆成对数个节点，各自二分阈值。",
-    "note": "从 0 开始，区间 [l,r)。cntLess 严格小于，cntLesseq 包含相等项。",
+    "note": "从 0 开始，区间 [l,r)。count_less 严格小于，count_leq 包含相等项。",
     "tip": "值域 [a,b) 的频次等于两个严格前缀之差，避免计算 a−1 时下溢。",
-    "example": "cp::MergeSortTree<int> s({3, 1, 3, 2});\nassert(s.cntLess(0, 4, 3) == 2 && s.cntLesseq(0, 3, 3) == 3);",
+    "example": "cp::MergeSortTree<int> s({3, 1, 3, 2});\nassert(s.count_less(0, 4, 3) == 2 && s.count_leq(0, 3, 3) == 3);",
     "problem": "static_range_frequency",
     "api": {
       "entry": "cp::MergeSortTree",
       "calls": [
-        "cntLess",
-        "cntLesseq"
+        "count_less",
+        "count_leq"
       ]
     }
   },
@@ -309,9 +309,9 @@
     "origin": "hitonanode/cplib-cpp/data_structure/wavelet_matrix.hpp",
     "desc": "静态区间第 k 小、频数、前驱与后继。",
     "idea": "每层按当前位稳定划分，位向量前缀计数把原区间投影到两个新连续区间。左支数量不超过 k 时跳到右支并扣除左支大小。",
-    "note": "k 从 0 开始，kth_smallest(l,r,k) 返回 optional。range_freq(l,r,y) 统计 [l,r) 中严格小于 y 的项。",
+    "note": "k 从 0 开始，第 k 小、大及前驱后继返回 {是否存在, 值}。range_freq(l,r,y) 统计 [l,r) 中严格小于 y 的项。",
     "tip": "用两次频数相减求值域计数。只需静态查询时，逐层位向量通常比每前缀复制树节点省空间。",
-    "example": "cp::WaveletMatrix<int> w(std::vector<int>{5, 1, 5, 2});\nassert(w.kth_smallest(1, 4, 1) == 2 && w.range_freq(0, 4, 5) == 2);",
+    "example": "cp::WaveletMatrix<int> w(std::vector<int>{5, 1, 5, 2});\nassert(w.kth_smallest(1, 4, 1).second == 2 && w.range_freq(0, 4, 5) == 2);",
     "problem": "range_kth_smallest,static_range_frequency",
     "api": {
       "entry": "cp::WaveletMatrix",
@@ -995,13 +995,17 @@
     "origin": "CP DS",
     "desc": "维护差值约束，检测矛盾并查询两点的相对值。",
     "idea": "设 delta[x] 为 x 到根的势差。已知 y−x=w，则根 y 减根 x 等于 w+delta[x]−delta[y]。若按大小合并时反向挂接，根间差也要取反。",
-    "note": "merge(x,y,w) 加入 y−x=w，兼容则返回 true。diff(x,y) 在两个集合独立时返回空 optional。",
+    "note": "merge(x,y,w) 加入 y−x=w，兼容则返回 true。diff(x,y) 返回 {是否连通, y 与 x 的势差}。",
     "tip": "设区间和为 w，把它写成前缀势差 P[r]−P[l]=w。给 n 个位置建 n+1 个前缀节点，就能检查多条区间和是否相容。",
-    "example": "cp::WeightedDSU<long long> d(3);\nd.merge(0, 1, 4);\nd.merge(1, 2, -2);\nassert(d.diff(0, 2) == 2 && !d.merge(0, 2, 3));",
-    "problem": "at/abc328/abc328_f,luogu/P2024",
+    "example": "cp::WeightedDSU<long long> d(3);\nd.merge(0, 1, 4);\nd.merge(1, 2, -2);\nassert(d.diff(0, 2).second == 2 && !d.merge(0, 2, 3));",
+    "problem": "at/abc328/abc328_f,luogu/P2024,unionfind_with_potential",
     "api": {
       "entry": "cp::WeightedDSU",
       "calls": [
+        "reset",
+        "same",
+        "count",
+        "weight",
         "merge",
         "diff"
       ]
@@ -1066,7 +1070,7 @@
     "desc": "查询第 k 步落点、路径聚合、是否在环内、入环点、到环距离与环长。允许后继为 −1。",
     "idea": "把 k 拆成二次幂，依次拼接跳转块。pow_next(v,d) 和 pow_prod(v,d) 对应 2 的 d 次方步。首次查询环信息时剥去入度为零的点，剩余点各自以自身为入环点，再逆序回填树枝。时间和空间均为 O(n)，之后每次 O(1)。",
     "note": "in_cycle 仅对环上点为真。cycle_entry 和 distance_to_cycle 对终止链返回 −1，cycle_length 返回 0。BinaryLifting<M> 按离开顺序合并权值，进入 −1 的一步也计权。跳转表与聚合表独立按需扩层，各需 O(n log K) 总时间和空间。",
-    "tip": "first_vertex 对沿途有效点判定，包含起点。first_true 无权时检查落点，带权时检查前缀聚合，均要求先假后真。max_right 要求空前缀通过且先真后假。负权可能破坏单调性，此时可维护最大前缀和。",
+    "tip": "两种搜索都返回 {是否命中, 最早步数}，步数范围 [0,limit]。first_vertex 对沿途有效点判定，包含起点。first_true 无权时检查落点，带权时检查前缀聚合，均要求先假后真。max_right 要求空前缀通过且先真后假。负权可能破坏单调性，此时可维护最大前缀和。",
     "example": "cp::BinaryLifting t({1, 2, 1, -1});\nassert(!t.in_cycle(0) && t.in_cycle(1));\nassert(t.cycle_entry(0) == 1 && t.distance_to_cycle(0) == 1);\nassert(t.cycle_length(0) == 2 && t.jump(0, 3) == 1);\nassert(t.cycle_entry(3) == -1 && t.cycle_length(3) == 0);",
     "problem": "cses/1750,at/abc167/abc167_d,cf/702/E,at/abc241/abc241_e",
     "api": {
@@ -1178,9 +1182,9 @@
     "origin": "CP DS",
     "desc": "子集异或可达性、极值和去重后的第 k 小。",
     "idea": "为每个最高位保留一行，插入时不断消去已有主元。求第 k 小时从高位向下，把 k 的各位依次分给有效主元。每次固定一个主元，剩余方案数恰好减半。",
-    "note": "B 取 1 到 64。k 从 0 开始，包含空集产生的 0。越界返回空 optional。合并两个基耗时 O(B²)。",
-    "tip": "若 n 个向量秩为 r，每个可达结果恰有 2 的 n−r 次方种选法。题目禁止空集时要单独调整结果 0 的计数。",
-    "example": "cp::XorBasis<8> b;\nb.insert(3);\nb.insert(5);\nassert(b.contains(6) && b.rank() == 2);\nassert(b.max_xor() == 6 && b.kth(1) == 3);",
+    "note": "B 取 1 到 64。k 从 0 开始，按不同值升序返回 {是否存在, 值}。kth 包含 0，kth_nonempty 排除空集，kth_positive 排除 0。",
+    "tip": "若 n 个向量秩为 r，每个可达结果恰有 2 的 n−r 次方种选法。例如插入两次 3，非空子集也能取到 0。",
+    "example": "cp::XorBasis<8> b;\nb.insert(3);\nb.insert(5);\nassert(b.contains(6) && b.rank() == 2);\nassert(b.max_xor() == 6 && b.kth(1).second == 3);\nauto [ok, x] = b.kth_nonempty(0);\nassert(ok && x == 3);\nb.insert(3);\nassert(b.kth_nonempty(0).second == 0);",
     "problem": "luogu/P3812,cf/1100/F",
     "api": {
       "entry": "cp::XorBasis",
@@ -1189,7 +1193,9 @@
         "contains",
         "rank",
         "max_xor",
-        "kth"
+        "kth",
+        "kth_nonempty",
+        "kth_positive"
       ]
     }
   },
@@ -1274,7 +1280,7 @@
     "origin": "CP DS",
     "desc": "按键插入、删除单个副本、排名与第 k 小。",
     "idea": "搜索树按键有序，随机优先级维持堆序。相同的值压成一个节点，子树大小包含所有副本。查排名时每次向右跨过左子树和当前键。",
-    "note": "rank(x) 返回排在 x 前的数量，rank_upper(x) 包含所有同键副本。kth 从 0 起。删除缺失键返回 false，最后一个副本删除后复用槽位。node_count() 是已分配槽位数。 lower_bound 和 upper_bound 无结果时返回空 optional。第二个模板参数可传比较器，构造时可指定随机种子。",
+    "note": "默认使用三路比较，支持自定义 <=> 或 std::greater<>。rank(x) 返回排在 x 前的数量，rank_upper(x) 包含所有同键副本。kth 从 0 起。删除缺失键返回 false，最后一个副本删除后复用槽位。node_count() 是已分配槽位数。 lower_bound 和 upper_bound 无结果时返回空 optional。第二个模板参数可传比较器，构造时可指定随机种子。",
     "tip": "严格前驱的下标是 rank(x)−1，先判断非负。用隐式 Treap 维护序列位置时，中序不保证按键排序，无法直接套用。",
     "example": "cp::OrderedTreap<int> t;\nt.insert(4);\nt.insert(1);\nt.insert(1);\nassert(t.rank(4) == 2 && t.kth(1) == 1);\nt.erase(1);\nassert(t.kth(1) == 4);\nassert(t.count(1) == 1 && t.upper_bound(1) == 4);",
     "problem": "luogu/P3369,luogu/P6136",
@@ -1588,7 +1594,7 @@
     "origin": "CP DS",
     "desc": "在任意历史版本插入、删除、按键查排名或按排名查键。",
     "idea": "与 OrderedTreap 共用搜索和旋转。相同键共用计数，修改时只复制变化路径上的节点。插入向上旋转时，提升的节点刚由本次插入创建，可以直接重接左右子树。",
-    "note": "版本 0 为空。erase 只删一个副本，键不存在也返回新版本号。rank(v,x) 统计严格小于 x 的元素，kth(v,k) 要求 0 ≤ k < size(v)。查询不分配节点。 lower_bound 和 upper_bound 无结果时返回空 optional。第二个模板参数可传比较器，构造时可指定随机种子。",
+    "note": "默认使用三路比较，也接受布尔比较器。版本 0 为空。erase 只删一个副本，键不存在也返回新版本号。rank(v,x) 统计严格小于 x 的元素，kth(v,k) 要求 0 ≤ k < size(v)。查询不分配节点。 lower_bound 和 upper_bound 无结果时返回空 optional。第二个模板参数可传比较器，构造时可指定随机种子。",
     "tip": "若题目把每次操作都编号，查询操作也要继承来源根。可另存一个题面编号到模板版本的映射，避免把操作次数误当成修改次数。",
     "example": "cp::PersistentTreap<int> t;\nint a = t.insert(0, 4), b = t.insert(a, 1);\nint c = t.erase(b, 4);\nassert(t.kth(b, 1) == 4 && t.size(c) == 1 && t.rank(a, 4) == 0);\nint d = t.fork(b);\nassert(t.count(d, 4) == 1 && t.lower_bound(c, 2) == std::nullopt);",
     "problem": "luogu/P3835,luogu/P3369",
@@ -1692,13 +1698,14 @@
     "origin": "CP DS",
     "desc": "只向末尾加边，随时回看历史大小或求两个点的首次连通时刻。",
     "idea": "根只会挂到别的根下一次，记录挂接时刻即可恢复历史父链。沿链的时刻严格递增。两点已连通时，优先跨过时间较早的边，直到相遇。最后跨过的边恰好是两条路径中最晚生效的边。",
-    "note": "时刻 t 表示前 t 次合并，包括重复边。first_same(x,y) 对同一点返回 0，从未连通返回 -1。只有成功合并会追加大小记录，总空间 O(n)。",
+    "note": "查询的第一个参数 t 表示前 t 次合并，包括重复边。unite 返回是否合并了不同集合，time() 返回最新时刻。first_same(x,y) 对同一点返回 0，从未连通返回 -1。只有成功合并会追加大小记录，总空间 O(n)。",
     "tip": "历史大小要先找当时的根，再二分该根的大小记录。最新的根可能在过去属于另一个分量。",
     "example": "cp::PartialUnionFind d(4);\nd.unite(0, 1);\nd.unite(1, 0);\nd.unite(1, 2);\nassert(d.count(2, 0) == 2 && d.first_same(0, 2) == 3);\nassert(!d.same(1, 0, 2) && d.first_same(2, 3) == -1);",
     "problem": "at/agc002/agc002_d",
     "api": {
       "entry": "cp::PartialUnionFind",
       "calls": [
+        "reset",
         "unite",
         "time",
         "find",
@@ -1750,6 +1757,31 @@
       "calls": [
         "op",
         "e"
+      ]
+    },
+    "kind": "规则"
+  },
+  {
+    "id": "string_hash_monoid",
+    "title": "字符串双向哈希",
+    "name": "StringHashMonoid · Rolling Hash",
+    "rating": 1800,
+    "cost": "O(1)",
+    "category": "range",
+    "origin": "CP DS",
+    "desc": "一次区间聚合得到正向、逆向指纹与长度。",
+    "idea": "拼接 A 和 B 时，正向把 A 乘以 B 的底数幂再加 B，逆向按 reverse(B) 接 reverse(A) 合并。空串的幂为 1。",
+    "note": "按无符号字节编码。哈希判等有碰撞概率。reverse 只改变摘要的方向，区间翻转可用隐式 Treap。",
+    "tip": "用 make_segtree<StringHashMonoid>(s) 建树。下标从 0 开始，prod(l,r).is_pal() 判断 [l,r) 回文。",
+    "example": "using H = cp::StringHashMonoid;\nauto a = H::leaf('a'), b = H::leaf('b');\nauto ab = H::op(a,b);\nassert(H::reverse(ab) == H::op(b,a));\nassert(H::op(ab,a).is_pal());",
+    "problem": "cses/2420",
+    "api": {
+      "entry": "cp::StringHashMonoid",
+      "calls": [
+        "leaf(c)",
+        "op(a,b)",
+        "reverse(x)",
+        "x.is_pal()"
       ]
     },
     "kind": "规则"
@@ -1885,9 +1917,9 @@
     "origin": "CP DS",
     "desc": "维护整数差或模意义下的势差约束，支持快照、回退和全局矛盾判定。",
     "idea": "每个点记录自身势能减去父亲势能。若 x、y 到各自根的势差为 u、v，则要满足 value[y]−value[x]=w，根 y 挂到根 x 时应存 w+u−v。反向挂接时取相反数。",
-    "note": "merge(x,y,w) 对新冲突返回 false，并把冲突计入历史。valid() 检查全局相容性。diff(x,y) 在不连通时返回 nullopt，存在冲突时只表示所选森林导出的势差。T 要支持加减、相等比较和零初始化。",
+    "note": "merge(x,y,w) 对新冲突返回 false，并把冲突计入历史。valid() 检查全局相容性。diff(x,y) 返回 {是否连通, y 与 x 的势差}，存在冲突时只表示所选森林导出的势差。T 要支持加减、相等比较和零初始化。",
     "tip": "有两种不同题意。拒绝非法约束时立即 rollback 到加入前。判断当前所有约束能否同时成立时，保留冲突直到其有效期结束。冗余且相容的约束不增加历史。",
-    "example": "cp::RollbackWeightedDSU<> d(3);\nd.merge(0, 1, 4);\nd.merge(1, 2, -1);\nint s = d.snapshot();\nd.merge(0, 2, 9);\nassert(!d.valid());\nd.rollback(s);\nassert(d.valid() && d.diff(0, 2) == 3);",
+    "example": "cp::RollbackWeightedDSU<> d(3);\nd.merge(0, 1, 4);\nd.merge(1, 2, -1);\nint s = d.snapshot();\nd.merge(0, 2, 9);\nassert(!d.valid());\nd.rollback(s);\nassert(d.valid() && d.diff(0, 2).second == 3);",
     "problem": "unionfind_with_potential",
     "api": {
       "entry": "cp::RollbackWeightedDSU",
@@ -2056,9 +2088,9 @@
     "origin": "CP DS",
     "desc": "在线插入、删除、改值后查询区间第 k 小、第 k 大和频数，无需提前收集值域。",
     "idea": "每一层按当前位稳定分组。记录位置 i 前的 1 的数量 s 和整层的零数 z。当前位为 0 时下一层位置是 i−s，为 1 时是 z+s。每层位序列由 AVL 树维护，叶子最多存 64 位，内部记录长度和 1 的数量。",
-    "note": "支持 int、long long 等非 bool 整数。以符号位翻转保持有符号数的顺序。k 从 0 开始，越界返回 nullopt。range_freq(l,r,u) 统计小于 u，四参版统计 [lower,upper)。构建 O(nB)，B 为类型位数。节点池复用删除的节点，容量取决于峰值。",
+    "note": "支持 int、long long 等非 bool 整数。以符号位翻转保持有符号数的顺序。k 从 0 开始，返回 {是否存在, 值}。range_freq(l,r,u) 统计小于 u，四参版统计 [lower,upper)。构建 O(nB)，B 为类型位数。节点池复用删除的节点，容量取决于峰值。",
     "tip": "插入和删除都先用修改前的 rank 与零数算好下一层位置。set 等价于原位删后插。静态题选 wavelet_matrix 更省常数，固定下标且能离线时可用 dynamic_kth。只有序列位置变化或必须实时回答时才需要这套完整接口。",
-    "example": "cp::DynamicWaveletMatrix<int> w({3, -1, 3});\nw.insert(1, 7);\nw.erase(0);\nassert(w.kth_smallest(0, 3, 1) == 3);\nw.set(0, -5);\nassert(w.range_freq(0, 3, -5, 0) == 2 && w.kth_largest(0, 3, 0) == 3);",
+    "example": "cp::DynamicWaveletMatrix<int> w({3, -1, 3});\nw.insert(1, 7);\nw.erase(0);\nassert(w.kth_smallest(0, 3, 1).second == 3);\nw.set(0, -5);\nassert(w.range_freq(0, 3, -5, 0) == 2 && w.kth_largest(0, 3, 0).second == 3);",
     "problem": "range_kth_smallest,luogu/P2617,static_range_frequency",
     "api": {
       "entry": "cp::DynamicWaveletMatrix",
@@ -2105,9 +2137,9 @@
     "origin": "CP DS",
     "desc": "同时处理整条直线、有限定义域和生存时间。可取最小值或最大值，支持回退到快照。",
     "idea": "只在登记的查询坐标上建树。节点保留中点更优的线，另一条线至多在一个子区间胜出。每次换线保存原下标，回滚按相反顺序恢复。有限定义域先拆成线段树上的若干区间。",
-    "note": "构造传入所有可能查询的横坐标。默认最小，模板参数 true 表示最大。add_segment(l,r,a,b) 作用于 [l,r)，O(log² n)。get(x) 返回 optional<__int128>，未覆盖时为空。只回滚到当前历史上的有效快照。",
+    "note": "构造传入所有可能查询的横坐标。默认最小，模板参数 true 表示最大。add_segment(l,r,a,b) 作用于 [l,r)，O(log² n)。get(x) 返回 {是否覆盖, 最优值}，值为 __int128。只回滚到当前历史上的有效快照。",
     "tip": "横坐标范围与有效时间是两个维度。CF 678F 用时间线段树安排插入和删除，李超树只负责某一时刻所有生效直线的最值。若只有插入且横坐标事先未知，另见 LineContainer。",
-    "example": "cp::RollbackLiChao<> t({-1, 0, 2});\nt.add_line(2, 1);\nint s = t.snapshot();\nt.add_segment(0, 2, 0, -4);\nassert(t.get(0) == -4 && t.get(2) == 5);\nt.rollback(s);\nassert(t.get(0) == 1);",
+    "example": "cp::RollbackLiChao<> t({-1, 0, 2});\nt.add_line(2, 1);\nint s = t.snapshot();\nt.add_segment(0, 2, 0, -4);\nassert(t.get(0).second == -4 && t.get(2).second == 5);\nt.rollback(s);\nassert(t.get(0).second == 1);",
     "problem": "segment_add_get_min,cf/678/F,line_add_get_min",
     "api": {
       "entry": "cp::RollbackLiChao",

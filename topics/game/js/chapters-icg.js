@@ -10,17 +10,6 @@ export const ICG_CHAPTERS = [
     summary: "从经典 ICG 到 Nimber 域、超现实数、二分图最大流与有环图逆推（猫鼠追逐）的中高阶算法竞赛博弈体系。",
     keywords: ["OI Wiki", "hitonanode", "maspypy", "Ferguson", "Conway", "杜瑜皓", "谱系"],
     html: () => `
-      <div class="hero">
-        <h1 id="main-heading" tabindex="-1">算法竞赛博弈论算法库</h1>
-        <p>面向 OI / ICPC / Codeforces / AtCoder 的中高阶博弈论体系讲解与 ACL / hitonanode 风格 C++23 模板</p>
-        <div class="stats">
-          <span>24 篇专题精讲</span>
-          <span>30 个 C++23 模板</span>
-          <span>90 道全解真题</span>
-          <span>7 大交互沙盒</span>
-        </div>
-      </div>
-
       <div class="catalog-layout">
         <aside class="catalog-aside" aria-label="专题分类筛选">
           <h3>知识分类</h3>
@@ -32,9 +21,7 @@ export const ICG_CHAPTERS = [
           <button type="button" class="cat-btn" data-cat="4">V. 竞赛实战与终章<span>5</span></button>
           <hr>
           <h3>实战与代码</h3>
-          <a class="aside-link" href="#interactive-lab">交互式实验室 (7)<span>25</span></a>
           <a class="aside-link" href="#problem-index">高阶真题矩阵 (90)<span>26</span></a>
-          <a class="aside-link" href="#cpp-library">C++23 模板库 (30)<span>27</span></a>
         </aside>
 
         <div class="catalog-main">

@@ -1,6 +1,6 @@
 #ifndef CPG_EI_GRAPH_MST_BORUVKA_HPP
 #define CPG_EI_GRAPH_MST_BORUVKA_HPP
-#include "../detail/union_find.hpp"
+#include "../../ds/unionfind.hpp"
 #include <cassert>
 // 参考并致谢 ei1333/library/graph/mst/boruvka.hpp
 #include <algorithm>
@@ -10,12 +10,13 @@
 #include <vector>
 // 隐式图最小生成树 · O(log n) 轮
 // 每轮为各连通块批量寻找最便宜的出边。
+// 顶点从 0 开始编号。
 namespace cp {
 
 template <typename T> struct Boruvka {
   private:
     std::size_t V;
-    GraphUnionFind uf;
+    UnionFind uf;
     const T INF;
 
   public:
@@ -24,14 +25,14 @@ template <typename T> struct Boruvka {
 
     void reset(int n) {
         V = n;
-        uf = GraphUnionFind(n);
+        uf = UnionFind(n);
     }
     inline int find(int k) { return uf.find(k); }
 
     template <typename F> T work(const F &update) { return build(update); }
     template <typename F> T build(const F &update) {
         T ret = T();
-        while (uf.size(0) < (int)V) {
+        while (uf.count(0) < (int)V) {
             std::vector<std::pair<T, int>> v(V, std::make_pair(INF, -1));
             update(v);
             bool con = false;

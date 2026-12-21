@@ -12,6 +12,9 @@ const modulesCP = {
 };
 const samParts = ["sam_core", "sam_hooks", "link_tree", "binary_lifting", "merge_segtree", "substring_order", "sam_index", "sam_lcs", "product_dp"];
 const requirements = {
+  rolling_hash: ["string_hash_monoid"],
+  rolling_hash_2d: ["rolling_hash"],
+  dynamic_hash: ["string_hash_monoid", "segtree"],
   lyndon_tree: ["suffix_array"],
   rollback_sam: ["sam_core"],
   sam: samParts,
@@ -46,6 +49,7 @@ function resolveParts(names) {
   return [...done];
 }
 function partPath(key) {
+  if (["string_hash_monoid", "segtree"].includes(key)) return "../ds/" + key + ".hpp";
   return (Object.hasOwn(modulesCP, key) ? "modules/" : "snippets/") + key + ".hpp";
 }
 async function bundle(names, load, compact = false) {
@@ -60,7 +64,7 @@ async function bundle(names, load, compact = false) {
     const lines = [];
     for (const line of text.split("\n")) {
       if (/^#include </.test(line)) { includes.add(line); continue; }
-      const local = line.match(/^#include "([a-z0-9_]+)\.hpp"$/);
+      const local = line.match(/^#include "(?:\.\.\/ds\/)?([a-z0-9_]+)\.hpp"$/);
       if (local) {
         if (!keys.slice(0, i).includes(local[1])) throw Error(key + " 缺少依赖 " + local[1]);
         continue;

@@ -152,11 +152,12 @@ template <bool Max> void hull() {
                     if (!ans || (Max ? v > *ans : v < *ans)) ans = v;
                 }
             }
-            assert(t.get(x) == ans);
+            auto [ok, value] = t.get(x);
+            assert(ok == bool(ans) && (!ok || value == *ans));
         }
     }
     t.rollback(0);
-    assert(!t.get(0));
+    assert(!t.get(0).first);
     cp::TimeSegmentTree<int> time(4);
     time.add(0, 3, 5);
     time.add(1, 2, -3);
@@ -164,9 +165,9 @@ template <bool Max> void hull() {
         t, [](auto &h, int a) { h.add_line(a, 0); },
         [](const auto &h, int i) {
             if (i == 3)
-                assert(!h.get(1));
+                assert(!h.get(1).first);
             else
-                assert(h.get(1) == (i == 1 && !Max ? -3 : 5));
+                assert(h.get(1).first && h.get(1).second == (i == 1 && !Max ? -3 : 5));
         });
     assert(t.snapshot() == 0);
 }

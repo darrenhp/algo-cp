@@ -5,6 +5,7 @@
 #include <utility>
 #include <vector>
 
+// 下标从 0 开始，区间 [l,r) 左闭右开。
 namespace cp {
 
 // 分块求区间逆序对 · O(√n) 查询

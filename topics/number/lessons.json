@@ -25,8 +25,8 @@
     "cost": "O(log m)",
     "lead": "何时可以将模 m 意义下的除法换成乘法？",
     "idea": "ax ≡ 1 等价于 ax+my=1，因而 gcd(a,m)=1 恰是可逆条件。把扩欧给出的 x 归一化到 [0,m)。",
-    "note": "m 必须为正。无逆元返回空 optional，不能用 0 代替无解。",
-    "example": "assert(cp::mod_inverse(3, 7) == 5);\nassert(!cp::mod_inverse(6, 9));",
+    "note": "m 必须为正。逆元在 [0,m) 内，无解返回 -1。",
+    "example": "assert(cp::mod_inverse(3, 7) == 5);\nassert(cp::mod_inverse(6, 9) == -1);\nassert(cp::mod_inverse(0, 1) == 0);",
     "related": [
       "comb/batch-inv"
     ],
@@ -106,8 +106,8 @@
     "wiki": "sieve",
     "cost": "空间 O(√R + L)，L 为区间长度",
     "lead": "只想知道大区间中的一小段哪些数是素数。",
-    "idea": "先筛出不超过 √R 的素数。对每个 p 从 max(p²,⌈l/p⌉p) 开始划掉倍数，避免删掉 p 本身。",
-    "note": "要求 0 ≤ l ≤ r，闭区间。结果下标 i 表示 l+i。0 和 1 均非素数。",
+    "idea": "先筛出不超过 √R 的素数。对每个 p 从 max(p²,⌈from/p⌉p) 开始划掉倍数，避免删掉 p 本身。",
+    "note": "要求 0 ≤ from ≤ to，闭区间。结果下标 i 从 0 开始，表示 from+i。0 和 1 均非素数。",
     "example": "auto prime = cp::segmented_sieve(10,20);\nassert(prime[1] && !prime[5]);",
     "related": [
       "number/sieve",
@@ -372,8 +372,8 @@
     "cost": "按渐近分数逐项检查",
     "lead": "求 x²−Dy²=1 的最小正整数解。",
     "idea": "对正非平方数 D 展开根号 D 的连分数，用相邻两项递推渐近分数。按分母递增顺序检查分子和分母，首次满足等式即为基本解。",
-    "note": "D 必须为正。完全平方数或最小解超出 long long 时返回空。",
-    "example": "auto p=cp::pell(2);\nassert(p && p->first==3 && p->second==2);\nassert(!cp::pell(4));",
+    "note": "D 必须为正。完全平方数或最小解超出 long long 时返回 {-1,-1}。",
+    "example": "auto [x,y] = cp::pell(2);\nassert(x == 3 && y == 2);\nassert(cp::pell(4).first == -1);",
     "related": [
       "number/continued_fraction"
     ]

@@ -1,6 +1,6 @@
 # 竞赛几何速查
 
-下表的文件名省略 `geometry/` 和 `.hpp`。所有公开接口都在 `geo` 下。使用 C++17，点和下标均按输入顺序计，下标从 0 开始。点集和多边形共用 `Polygon<T>`。二维角度以弧度表示，逆时针为正。
+下表的文件名省略 `geometry/` 和 `.hpp`。所有公开接口都在 `geo` 下。使用 C++23，点和下标均按输入顺序计，下标从 0 开始。点集和多边形共用 `Polygon<T>`。二维角度以弧度表示，逆时针为正。
 
 ## 成员方法
 
@@ -119,7 +119,7 @@ void print_extremes(const geo::Polygon<long long>& p) {
 | line_section | 整数坐标的 `intersection_length(p,line)`，O(n log n) 时间、O(n) 空间，计入重合边。示例见 [CF598F](verify/codeforces/598F.cpp) |
 | polygon_union | `polygon_union_area` 通过交点分条，E 条边最坏 O(E³ log E)。逆时针凸多边形可用 `convex_union_area`，O(E² log E)。`visibility_graph(p,a,b)` 和 `shortest_path(g)` 求简单多边形内部含边界的最短距离，建图最坏 O(n⁴) |
 | rectangle_union | `rectangle_union(boxes,k)` 面积、周长、至少 1 到 k 重覆盖面积，O(kn log n) 时间、O(kn) 空间。按左下、右上输入坐标。整数使用 `Box<long long>`，差值和区间长度须能存入 long long |
-| sweep | `any_intersection` 返回一对相交线段下标或空，整数输入 O(n log n)。`angular_order` 返回极角排序下标。`rotating_swaps` 要求各点不同，每次相邻交换前调用 visit(order,i,j)，O(n² log n)，同角度的一批交换完成后才是新的投影顺序 |
+| sweep | `any_intersection` 返回一对从 0 开始的相交线段下标，无交返回 {-1,-1}，整数输入 O(n log n)。`angular_order` 返回极角排序下标。`rotating_swaps` 要求各点不同，每次相邻交换前调用 visit(order,i,j)，O(n² log n)，同角度的一批交换完成后才是新的投影顺序 |
 | arrangement | `arrangement(segments)` 两两求交、拆边并构造半边，提供 twin、next 和 walk。walk 是单条边界游走，非连通图未合并同一面的多个边界。`locate_face` 线性扫描取包含查询点的最小正向边界，外部为 −1。适合中小规模 |
 
 ## 三维、剖分与优化

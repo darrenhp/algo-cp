@@ -3,6 +3,7 @@
 #include "../detail/tree_ranges.hpp"
 // 重链剖分 · O(log² n)
 // 把路径拆成有序区间，支持路径与子树加和。
+// 顶点从 0 开始编号。点路径含两端，剖分后的连续区间为 [l,r)。
 namespace cp {
 namespace detail {
 struct FenwickRanges {

@@ -5,8 +5,8 @@
 #include <numeric>
 namespace geo {
 
-// Shamos–Hoey 扫描线，O(n log n) 返回任意一对相交线段的下标，无交返回空。端点接触也算相交。
-template <class T> std::optional<std::pair<int, int>> any_intersection(std::vector<Segment<T>> s) {
+// Shamos–Hoey 扫描线，O(n log n) 返回任意一对相交线段的下标（从 0 开始），无交返回 {-1,-1}。端点接触也算相交。
+template <class T> std::pair<int, int> any_intersection(std::vector<Segment<T>> s) {
     using P = Point2d<T>;
     std::vector<std::pair<P, int>> events;
     for (int i = 0; i < int(s.size()); ++i) {
@@ -16,7 +16,7 @@ template <class T> std::optional<std::pair<int, int>> any_intersection(std::vect
         events.emplace_back(e.a, -i - 1);
         events.emplace_back(e.b, i);
     }
-    std::sort(events.begin(), events.end());
+    std::ranges::sort(events);
     // 在较晚出现的左端点处比较纵向顺序。竖直线段从下端点插入。
     auto less = [&](int i, int j) {
         auto a = s[i], b = s[j];
@@ -48,7 +48,7 @@ template <class T> std::optional<std::pair<int, int>> any_intersection(std::vect
             active.erase(it);
         }
     }
-    return {};
+    return {-1,-1};
 }
 // 返回绕中心按极角递增的原始下标，不改变输入点序。
 template <class T> std::vector<int> angular_order(const Polygon<T> &p, Point2d<T> center) {
@@ -70,8 +70,7 @@ template <class T, class Callback> void rotating_swaps(const Polygon<T> &p, Call
     int n = p.size();
     std::vector<int> order(n), pos(n);
     std::iota(order.begin(), order.end(), 0);
-    std::sort(order.begin(), order.end(),
-              [&](int i, int j) { return p[i].y != p[j].y ? p[i].y < p[j].y : p[i].x < p[j].x; });
+    std::ranges::sort(order, {}, [&](int i) { return std::pair{p[i].y, p[i].x}; });
     for (int i = 0; i < n; ++i) {
         pos[order[i]] = i;
         for (int j = i + 1; j < n; ++j)

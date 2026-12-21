@@ -2,7 +2,7 @@
 #define CPG_FLOW_B_FLOW_HPP
 // 参考并致谢 hitonanode/cplib-cpp/flow/b-flow.hpp
 #include "maxflow.hpp"
-#include <optional>
+#include <utility>
 
 #ifndef CPG_FLOW_MCF_COSTSCALING_HPP
 #define CPG_FLOW_MCF_COSTSCALING_HPP
@@ -13,6 +13,7 @@
 // 参考 https://people.orie.cornell.edu/dpw/orie633/
 // 最小费用可行流 · 费用缩放
 // 统一处理供需、边流上下界以及负费用。
+// 顶点从 0 开始编号。上下界 [lo,hi] 均可取到。
 namespace cp {
 template <class Cap, class Cost, int SCALING = 1, int REFINEMENT_ITER = 20> struct CostScalingFlow {
     CostScalingFlow() = default;
@@ -196,14 +197,13 @@ template <typename CAP = long long, typename COST = long long> struct BFlow {
     int add_edge(int u, int v, CAP lo, CAP hi, COST cost) { return arc(u, v, lo, hi, cost); }
     auto work() { return solve(); }
     std::pair<bool, COST> solve() { return solve_with(supply); }
-    std::optional<COST> exact(int s, int t, CAP k) {
+    // 恰好运输 k 单位，返回 {是否可行, 费用}，费用可以为负。
+    std::pair<bool, COST> exact(int s, int t, CAP k) {
         assert(s != t && 0 <= s && s < N && 0 <= t && t < N && k >= 0);
         auto b = supply;
         b[s] += k;
         b[t] -= k;
-        auto [ok, cost] = solve_with(std::move(b));
-        if (!ok) return std::nullopt;
-        return cost;
+        return solve_with(std::move(b));
     }
 
   private:

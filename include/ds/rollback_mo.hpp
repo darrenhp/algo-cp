@@ -4,6 +4,7 @@
 #include <cmath>
 #include <vector>
 
+// 下标从 0 开始，区间 [l,r) 左闭右开。
 namespace cp {
 
 // 回滚莫队 · 区间内相等元素最大距离，输入已离散至 [0,n)。

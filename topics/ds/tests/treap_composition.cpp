@@ -158,6 +158,24 @@ template <bool shared> void sequence(unsigned seed) {
     }
 }
 int main() {
+    struct Key {
+        int x, y;
+        auto operator<=>(const Key &) const = default;
+    };
+    cp::OrderedTreap<Key> points(42);
+    points.insert({1, 2});
+    points.insert({1, 1});
+    points.insert({1, 2});
+    assert(points.rank({1, 2}) == 1 && points.rank_upper({1, 2}) == 3);
+    assert(points.erase({1, 2}) && points.count({1, 2}) == 1);
+    int calls = 0;
+    auto cmp = [&](int a, int b) { ++calls; return b <=> a; };
+    cp::PersistentTreap<int, decltype(cmp)> versions(42, cmp);
+    int v = versions.insert(0, 4);
+    int w = versions.insert(v, 4);
+    assert(calls == 1);
+    assert(versions.count(v, 4) == 1 && versions.count(w, 4) == 2);
+    assert(versions.kth(versions.insert(w, 7), 0) == 7);
     cp::SequenceTreap a({1, 2, 3});
     a.move_range(0, 1, 2);
     assert(a.sum(0, 2) == 5 && a.get(2) == 1);

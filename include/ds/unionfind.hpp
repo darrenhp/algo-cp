@@ -5,6 +5,7 @@
 #include <utility>
 #include <vector>
 
+// 元素从 0 开始编号。
 namespace cp {
 
 // 并查集 · 均摊 O(α(n))

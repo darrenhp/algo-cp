@@ -6,6 +6,7 @@
 
 // 记忆化搜索与 DAG 递推 · V+E
 // 找每次转移严格减少的量，把子问题排成拓扑序。
+// 顶点从 0 开始编号。
 namespace cp {
 template <class Relax>
 std::optional<std::vector<int>> dag_fold(const std::vector<std::vector<int>> &g, Relax relax) {

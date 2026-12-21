@@ -41,12 +41,12 @@ void jumping() {
     for (U k : {U(0), U(1), U(1) << 63, UINT64_MAX - 1, UINT64_MAX}) {
         assert(steps.prod(0, k) == k);
         assert(steps.jump(0, k) == int(k % 3));
-        assert(steps.first_true(0, UINT64_MAX, [&](U s) { return s >= k; }) == k);
+        assert(steps.first_true(0, UINT64_MAX, [&](U s) { return s >= k; }) == make_pair(true, k));
         assert(steps.max_right(0, UINT64_MAX, [&](U s) { return s <= k; }) == k);
     }
     BinaryLifting<SumMonoid<U>> terminal({1, -1}, {1, 1});
-    assert(terminal.first_true(0, UINT64_MAX, [](U s) { return s == 2; }) == 2);
-    assert(!terminal.first_true(0, UINT64_MAX, [](U s) { return s > 2; }));
+    assert(terminal.first_true(0, UINT64_MAX, [](U s) { return s == 2; }) == make_pair(true, U(2)));
+    assert(!terminal.first_true(0, UINT64_MAX, [](U s) { return s > 2; }).first);
     assert(terminal.max_right(0, UINT64_MAX, [](U) { return true; }) == 2);
     auto word = make_binary_lifting<string>({1, 2, 0}, {"a", "bc", "D"}, plus<string>{}, "");
     assert(word.prod(0, 5) == "abcDabc");
@@ -71,14 +71,14 @@ void jumping() {
             assert(d.max_right(v, limit, [&](int x) { return x <= budget; }) == unsigned(ok));
             auto hit = d.first_true(v, limit, [&](int x) { return x > budget; });
             if (ok < k)
-                assert(hit == ok + 1);
+                assert(hit.first && hit.second == unsigned(ok + 1));
             else
-                assert(!hit);
+                assert(!hit.first);
             auto first = jump.first_true(v, limit, [&](int i) { return i >= target; });
             if (target < n && target <= v + limit)
-                assert(first == max(0, target - v));
+                assert(first.first && first.second == unsigned(max(0, target - v)));
             else
-                assert(!first);
+                assert(!first.first);
         }
     }
 }
@@ -182,7 +182,19 @@ void bases() {
     XorBasis<> full;
     for (int i = 0; i < 64; i++)
         full.insert(uint64_t(1) << i);
-    assert(full.kth(UINT64_MAX) == UINT64_MAX);
+    assert(full.kth(UINT64_MAX) == make_pair(true, UINT64_MAX));
+    assert(!full.kth_nonempty(UINT64_MAX).first);
+    assert(full.kth_positive(UINT64_MAX - 1).second == UINT64_MAX);
+    XorBasis<> zero;
+    assert(!zero.kth_nonempty(0).first && zero.kth(0).first);
+    zero.insert(0);
+    full.merge(zero);
+    assert(full.kth_nonempty(UINT64_MAX) == make_pair(true, UINT64_MAX));
+    XorBasis<> a1, a2;
+    a1.insert(3);
+    a2.insert(3);
+    a1.merge(a2);
+    assert(a1.kth_nonempty(0) == make_pair(true, uint64_t(0)));
     for (int z = 0; z < 200; z++) {
         RangeXorBasis<8> p;
         RollbackXorBasis<8> u;
@@ -194,19 +206,29 @@ void bases() {
         for (int l = 0; l < 10; l++) {
             int snap = u.snapshot();
             XorBasis<8> b;
-            set<int> possible{0};
+            set<int> possible{0}, nonempty;
             for (int r = l; r < 10; r++) {
                 b.insert(a[r]);
                 u.insert(a[r]);
                 auto copy = possible;
-                for (int x : copy)
+                for (int x : copy) {
                     possible.insert(x ^ a[r]);
+                    nonempty.insert(x ^ a[r]);
+                }
                 assert(p.max_xor(l, r + 1) == *possible.rbegin() &&
                        u.max_xor() == *possible.rbegin());
                 int k = 0;
                 for (int x : possible)
-                    assert(b.kth(k++) == x);
-                assert(!b.kth(k));
+                    assert(b.kth(k++) == make_pair(true, uint64_t(x)));
+                assert(!b.kth(k).first);
+                k = 0;
+                for (int x : nonempty)
+                    assert(b.kth_nonempty(k++) == make_pair(true, uint64_t(x)));
+                assert(!b.kth_nonempty(k).first);
+                k = 0;
+                for (int x : possible)
+                    if (x) assert(b.kth_positive(k++) == make_pair(true, uint64_t(x)));
+                assert(!b.kth_positive(k).first);
             }
             u.rollback(snap);
             assert(u.max_xor() == 0);

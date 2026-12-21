@@ -24,8 +24,8 @@ int main() {
             if (!ok) d.rollback(s);
             std::cout << ok << '\n';
         } else {
-            auto x = d.diff(v, u);
-            std::cout << (x ? x->v : -1) << '\n';
+            auto [ok, x] = d.diff(v, u);
+            std::cout << (ok ? x.v : -1) << '\n';
         }
     }
 }

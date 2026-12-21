@@ -184,8 +184,8 @@
     "cost": "与采样次数成正比",
     "lead": "函数局部变化较快时，自动将更多采样点放在该区域。",
     "idea": "比较整段二次插值积分与左右半段之和。差值足够小时作误差修正，否则平分误差预算递归。",
-    "note": "适合光滑函数，奇点需要单独处理。深度耗尽仍未收敛返回空。",
-    "example": "auto v = cp::integrate([](double x){return x*x;},0,1);\nassert(v && std::abs(*v-1.0/3)<1e-9);",
+    "note": "适合光滑函数，奇点需要单独处理。返回 {是否收敛, 积分估计}，深度耗尽仍未收敛时忽略第二项。",
+    "example": "auto [ok, v] = cp::integrate([](double x){return x*x;},0,1);\nassert(ok && std::abs(v-1.0/3)<1e-9);\nassert(!cp::integrate([](double x){return x*x*x*x;},0,1,1e-12,0).first);",
     "related": [
       "lab/calculator"
     ]

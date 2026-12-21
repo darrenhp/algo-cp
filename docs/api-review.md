@@ -1,0 +1,55 @@
+# 竞赛模板接口审查
+
+类型采用 PascalCase，保留 HLD、SCC 等惯用缩写。操作采用小写加下划线。同一种结构的不同聚合规则优先用类型别名，例如 `MinSparseTable<int>`、`MaxSparseTable<int>`、`GcdSparseTable<int>`。
+
+## 下标与方向
+
+- 默认从 0 编号，`[l,r)` 和 `[begin,end)` 左闭右开，空区间允许时返回单位元。闭区间写作 `[from,to]`。数学上的开区间写作 `(l,r)`，不含两端。
+- 图的内部顶点从 0 开始。读入函数若默认 `base=1`，表示读入时将编号减一。顶点路径包含两端。HLD 的 `path` 按行走顺序给出半开区间和方向，非交换运算要处理上行段。
+- 排名以具体接口注释为准。线性基和小波矩阵的 k 从 0 开始。线性基按不同的值计数，小波矩阵保留重复元素。字符串中的长度、出现次数和子串排名不能直接按数组下标处理。
+
+| 异或线性基 | 空集 | 值 0 |
+|---|---|---|
+| `kth(k)` | 允许 | 首项总是 0 |
+| `kth_nonempty(k)` | 排除 | 存在线性相关时保留，包括插入过零向量 |
+| `kth_positive(k)` | 排除 | 一律跳过 |
+
+例如插入 3 和 5 后，非空结果依次为 3、5、6。再插入 6，三者异或为 0，非空结果变成 0、3、5、6。
+
+## 无解、越界和可选值
+
+对照修改前的 62 个含 `optional<` 的头文件，目前 47 个仍有该类型。这个数量包括内部缓存、回调和懒标记。接口约定按可用值域选择。
+
+| 返回形式 | 使用场景 |
+|---|---|
+| `-1` | `mod_inverse`、小波矩阵的前驱后继压缩下标。合法值非负，模 1 下的 0 也有效 |
+| `{-1,-1}` | Pell 方程无可返回的解、Monge 检查未发现违例、扫描线没有相交线段对 |
+| `pair<bool,T>` | 异或线性基排名、倍增首次命中、两类小波矩阵排名、静态小波矩阵前驱后继、带权并查集差值和可回滚李超树查询 |
+| `pair<bool,T>` | 两种费用流的指定流量、保序匹配、数值积分。合法结果可以为负或为零，先检查状态位 |
+
+```cpp
+auto [ok, value] = basis.kth_nonempty(k);
+if (ok) cout << value << '\n';
+```
+
+### 保留 optional 的理由
+
+下表文件名相对于 `include/`，省略扩展名。单个文件可能兼有内部和公开用途。
+
+| 文件 | 语义 |
+|---|---|
+| geometry 下的 circle、circle_geometry | 无穷多解和有限空集需要区分 |
+| geometry 下的 exact、line、space、triangle、triangle_centers、convex_polygon、polygon、closest_pair、halfplane、inscribed_polygon、optimization、minimum_enclosing_circle、polyhedron | 点、圆、见证或精确判定可能不存在，原点与零值都合法 |
+| ds 下的 ordered_treap、persistent_treap、top_k，以及 misc/tricks | 泛型元素未必能默认构造，也没有通用哨兵 |
+| comb 下的 modint、runtime_mod、fps、gosper，linear 下的 matrix、xor_system | 逆元、根、组合后继或线性方程解可能不存在 |
+| dp 下的 dag_fold、set_cover、threshold_allocation，string/paired_palindrome，game/cp_omnibus_algebra_search | 区分不可达、无解和合法的空方案 |
+| graph 下的 flow/vertex_cut、matching/kuhn_munkres、matching/quota_matching、matching/weighted_bipartite_matching、optimization/second_mst、optimization/mst_sensitivity、paths/shortest_cycle、structure/euler_path、structure/planar_dual | 方案、路径或某个候选可能缺失 |
+| graph/matching 下的 linear_sum_assignment、k_best_assignment | 回调需要表达禁用边，避免把大代价误当不可达 |
+| ds/actions、graph/dynamic/link_cut、graph/tree/lazy_hld | 区分无懒标记和赋值为零 |
+| string/modules/sam_index、dp/monotone_minima、game/cp_ultimate_ext | 缓存或算法内部临时状态 |
+
+## 字符串哈希组合
+
+静态子串查询使用 `RollingHash`，矩形用 `RollingHash2D`。动态单点更新可用 `DynamicHash`，或直接写 `auto t = cp::make_segtree<cp::StringHashMonoid>(s);`。聚合结果的 `forward` 和 `backward` 对应两个方向。`reverse(x)` 交换摘要方向。需要改变区间内的字符顺序时使用隐式 Treap 的 `reverse(l,r)`。
+
+各结构在同一次运行中共用横向底数。比较前检查长度或矩形形状，指纹相等有碰撞概率。整数按模数编码，差为模数倍数的值会映射到相同编码。需要精确答案时应再核实原序列。

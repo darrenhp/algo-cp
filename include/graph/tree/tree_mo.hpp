@@ -3,6 +3,7 @@
 #include "../detail/mo_paths.hpp"
 // 树上莫队 · O(n√q + q log(nq+1) + n)，单次增删 O(1)
 // 离线维护静态树路径上的点集或边集，支持不同值计数等非区间合并问题。
+// 顶点从 0 开始编号。点路径含两端，询问按加入顺序从 0 编号。
 namespace cp {
 struct TreeMo : HLD {
     using HLD::HLD;

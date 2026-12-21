@@ -5,6 +5,7 @@
 
 // DAG 最小路径覆盖 · 一次二分图匹配
 // 用最少的点不相交有向路径恰好覆盖每个顶点一次。
+// 顶点从 0 开始编号。
 namespace cp {
 
 struct DAGPathCover {

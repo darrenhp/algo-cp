@@ -9,6 +9,7 @@
 #include <set>
 // k 短简单路径 · 至多 O(kn) 次 Dijkstra
 // 按长度枚举顶点不重复的路径，支持有向边和无向边混用。
+// 顶点从 0 开始编号。读入函数默认按 1 编号，传 base = 0 可读入从 0 开始的数据。
 namespace cp {
 // 参考并致谢 ei1333/library
 template <class T>

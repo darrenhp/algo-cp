@@ -8,6 +8,7 @@
 
 // 带权区间调度与方案还原 · n log n
 // 每个项目独占一段时间，选择互不重叠的项目最大化收益。
+// 任务占用 [l,r)，相接不冲突，返回原输入下标，从 0 开始。
 namespace cp {
 template <class X, class T> struct Job { X l, r; T weight; };
 

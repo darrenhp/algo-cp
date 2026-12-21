@@ -9,6 +9,7 @@
 #include <utility>
 #include <vector>
 
+// 下标从 0 开始，区间 [l,r) 左闭右开。
 namespace cp {
 
 struct SuffixArray {
@@ -174,18 +175,18 @@ private:
       st.push_back(std::move(v));
     }
   }
-  int minimum(int l, int r) const { // 闭区间
+  int minimum(int from, int to) const { // 闭区间
     auto lookup = [&](int a, int b) {
       int k = 31 - __builtin_clz(b - a + 1);
       return std::min(st[k][a], st[k][b + 1 - (1 << k)]);
     };
-    if (!width) return lookup(l, r);
-    int a = l / width, b = r / width;
+    if (!width) return lookup(from, to);
+    int a = from / width, b = to / width;
     auto local = [&](int base, int left, int right) {
       return height[base + __builtin_ctz(masks[right] & (~0u << (left - base)))];
     };
-    if (a == b) return local(a * width, l, r);
-    int v = std::min(local(a * width, l, (a + 1) * width - 1), local(b * width, b * width, r));
+    if (a == b) return local(a * width, from, to);
+    int v = std::min(local(a * width, from, (a + 1) * width - 1), local(b * width, b * width, to));
     return a + 1 == b ? v : std::min(v, lookup(a + 1, b - 1));
   }
 

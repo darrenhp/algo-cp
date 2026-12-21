@@ -6,6 +6,7 @@
 #include <cassert>
 #include <vector>
 
+// 矩形范围 [l,r) × [d,u)，使用原始坐标。
 namespace cp {
 // 离线矩形加、矩形和，参数 (xl,xr,yl,yr) 左闭右开。所有查询看到全部修改。
 // cp::RectangleAddSum<> t;

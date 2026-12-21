@@ -1,6 +1,6 @@
 #pragma once
 #include <cassert>
-#include <optional>
+#include <utility>
 #include <vector>
 
 namespace cp {
@@ -9,12 +9,20 @@ namespace cp {
 // cp::WeightedDSU<long long> d(3);
 // d.merge(0, 1, 4);
 // d.merge(1, 2, -2);
-// assert(d.diff(0, 2) == 2 && !d.merge(0, 2, 3));
+// assert(d.diff(0, 2).second == 2 && !d.merge(0, 2, 3));
 template <class T> class WeightedDSU {
     std::vector<int> parent;
     std::vector<T> delta; // 势能减去父亲的势能
   public:
     explicit WeightedDSU(int n) : parent(n, -1), delta(n) {}
+    void reset(int n) { *this = WeightedDSU(n); }
+    bool same(int x, int y) { return find(x) == find(y); }
+    int count(int x) { return -parent[find(x)]; }
+    // 返回 x 相对于所在集合根的势差。
+    T weight(int x) {
+        find(x);
+        return delta[x];
+    }
     int find(int x) {
         assert(0 <= x && x < int(parent.size()));
         if (parent[x] < 0) return x;
@@ -22,10 +30,11 @@ template <class T> class WeightedDSU {
         delta[x] = delta[x] + delta[p];
         return parent[x] = r;
     }
-    std::optional<T> diff(int x, int y) {
+    // 点从 0 开始，返回 {是否连通, 势能[y] - 势能[x]}。
+    std::pair<bool, T> diff(int x, int y) {
         int a = find(x), b = find(y);
-        if (a != b) return std::nullopt;
-        return delta[y] - delta[x];
+        if (a != b) return {false, T{}};
+        return {true, delta[y] - delta[x]};
     }
     // 加入 value[y]-value[x]=w。重复且相容返回 true，冲突返回 false。
     bool merge(int x, int y, T w) {

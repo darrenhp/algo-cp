@@ -220,7 +220,7 @@ node tools/bundle.js --compact --dir ./bundles
 ## 开发与验证
 
 ```sh
-python3 -m http.server 8000
+python3 -m http.server 8000 --directory ../../dist
 CXX=g++ sh tests/check.sh
 # 额外逐个编译、运行网页导出的 DP 示例与基础用法
 CXX=g++ sh tests/check.sh --standalone

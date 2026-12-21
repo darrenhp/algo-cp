@@ -1,4 +1,5 @@
 #pragma once
+#include <numeric>
 // 严格逆时针凸包的二分查询，要求至少三个点。构造 O(n)，定位、支撑点、交点和切线查询 O(log n)。
 // geo::ConvexPolygon<long long> poly(h);
 // int i = poly.support({1, 2});  // h[i] 最大化 x + 2y
@@ -33,7 +34,7 @@ template <class T> class ConvexPolygon {
     int support(P d) const {
         int l = 0, r = n;
         while (l < r) {
-            int m = (l + r) / 2;
+            int m = std::midpoint(l, r);
             if (less_dir(edge((start + m) % n), d.rot90()))
                 l = m + 1;
             else
@@ -60,7 +61,7 @@ template <class T> class ConvexPolygon {
             if (r < l)
                 r += n;
             while (r - l > 1) {
-                int m = (l + r) / 2;
+                int m = std::midpoint(l, r);
                 if (side(m) == side(l))
                     l = m;
                 else
@@ -82,7 +83,7 @@ template <class T> class ConvexPolygon {
             else {
                 int l = 1, r = n - 1;
                 while (r - l > 1) {
-                    int m = (l + r) / 2;
+                    int m = std::midpoint(l, r);
                     if (orient(h[0], h[m], q) >= 0)
                         l = m;
                     else
@@ -100,7 +101,7 @@ template <class T> class ConvexPolygon {
             if (r < l)
                 r += n;
             while (r - l > 1) {
-                int m = (l + r) / 2;
+                int m = std::midpoint(l, r);
                 if (visible(m) == visible(l))
                     l = m;
                 else

@@ -71,7 +71,7 @@ def catalog():
             start += match.end()
         idea, tip = notes.pop(key)
         code, files = bundle([SOURCE / path.parent.name / path.name])
-        dependencies = [str(f.relative_to(SOURCE)) for f in files[1:]]
+        dependencies = [str(f.relative_to(SOURCE.parent)) for f in files[1:]]
         result.append(
             dict(
                 id=key,
@@ -169,21 +169,6 @@ def test(items, standalone=False):
             print(file.name, "passed")
 
 
-def build(items):
-    html = (WEB / "index.html").read_text()
-    for name in ("style.css", "app.js", "km.css", "km.js"):
-        html = html.replace("/*" + name + "*/", (WEB / name).read_text())
-    data = json.dumps(items, ensure_ascii=False).replace("<", r"\u003c")
-    roadmap = (ROOT / "ROADMAP.md").read_text()
-    html = html.replace(
-        "/*roadmap*/", json.dumps(roadmap, ensure_ascii=False).replace("<", r"\u003c")
-    )
-    output = ROOT / "docs/index.html"
-    output.parent.mkdir(exist_ok=True)
-    output.write_text(html.replace("/*catalog*/", data))
-    print(output, len(items), "templates")
-
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--test", action="store_true")
@@ -193,4 +178,4 @@ if __name__ == "__main__":
     if args.test or args.standalone:
         test(items, args.standalone)
     else:
-        build(items)
+        print(len(items), "templates")

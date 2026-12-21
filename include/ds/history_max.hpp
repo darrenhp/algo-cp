@@ -5,6 +5,7 @@
 #include <limits>
 #include <vector>
 
+// 下标从 0 开始，区间 [l,r) 左闭右开。
 namespace cp {
 
 // 历史最大值线段树 · O(log n) · CP DS

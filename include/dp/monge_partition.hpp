@@ -5,6 +5,7 @@
 
 // 分层 Monge 与切点还原 · kn
 // 要分成 k 个非空段，还要输出每段的左右边界。
+// 下标从 0 开始，cost(l,r) 对应 [l,r)，切点为前缀长度。
 namespace cp {
 template <class T, class Cost>
 T monge_partition(int n, int k, Cost &&cost, std::vector<int> *cuts = nullptr) {

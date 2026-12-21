@@ -3,6 +3,9 @@
 #include <algorithm>
 #include <cassert>
 #include <cmath>
+#include <compare>
+#include <numbers>
+#include <ranges>
 #include <iostream>
 #include <type_traits>
 #include <vector>
@@ -26,12 +29,10 @@ template <class T> int sign(T x) {
 template <class T> struct Point2d {
     T x{}, y{};
     Point2d() = default;
-    Point2d(T x, T y) : x(x), y(y) {}
+    constexpr Point2d(T x, T y) : x(x), y(y) {}
     explicit operator Point2d<Real>() const { return {Real(x), Real(y)}; }
     // 字典序和相等判断均精确比较，保证排序和去重一致。浮点近似相等用 near。
-    bool operator<(Point2d p) const { return x != p.x ? x < p.x : y < p.y; }
-    bool operator==(Point2d p) const { return x == p.x && y == p.y; }
-    bool operator!=(Point2d p) const { return !(*this == p); }
+    constexpr auto operator<=>(const Point2d &) const = default;
     Point2d operator+(Point2d p) const { return {x + p.x, y + p.y}; }
     Point2d operator-(Point2d p) const { return {x - p.x, y - p.y}; }
     Point2d operator-() const { return {-x, -y}; }
@@ -45,9 +46,9 @@ template <class T> struct Point2d {
     }
     // 逆时针旋转 90 度。normalized 要求向量非零，rotate 的角度单位为弧度。
     Point2d rot90() const { return {-y, x}; }
-    Wide<T> dot(Point2d p) const { return Wide<T>(x) * p.x + Wide<T>(y) * p.y; }
-    Wide<T> det(Point2d p) const { return Wide<T>(x) * p.y - Wide<T>(y) * p.x; }
-    Wide<T> norm2() const { return dot(*this); }
+    constexpr Wide<T> dot(Point2d p) const { return Wide<T>(x) * p.x + Wide<T>(y) * p.y; }
+    constexpr Wide<T> det(Point2d p) const { return Wide<T>(x) * p.y - Wide<T>(y) * p.x; }
+    constexpr Wide<T> norm2() const { return dot(*this); }
     Real norm() const { return std::sqrt(Real(norm2())); }
     Real arg() const { return std::atan2(Real(y), Real(x)); }
     Point2d<Real> normalized() const {
@@ -89,9 +90,9 @@ template <class T> bool argument_less(Point2d<T> a, Point2d<T> b) {
     return a.det(b) ? a.det(b) > 0 : a.norm2() < b.norm2();
 }
 template <class T> void sort_by_argument(Polygon<T> &p) {
-    std::sort(p.begin(), p.end(), argument_less<T>);
+    std::ranges::sort(p, argument_less<T>);
 }
-inline constexpr Real pi = 3.141592653589793238462643383279502884L;
+inline constexpr Real pi = std::numbers::pi_v<Real>;
 // 取绝对容差和相对容差中较大者，适合比较量级不同的浮点数。
 inline bool almost_equal(Real a, Real b, Real rel = eps, Real absolute = eps) {
     return std::abs(a - b) <= std::max(absolute, rel * std::max(std::abs(a), std::abs(b)));

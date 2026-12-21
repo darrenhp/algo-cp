@@ -37,11 +37,12 @@ void ranges(int n) {
         cost += std::abs(x - sorted[n / 2]);
     }
     assert(q.min == cost && q.lo == sorted[(n - 1) / 2] && q.hi == sorted[n / 2]);
-    cp::SparseTable<int, +[](int a, int b) { return std::min(a, b); },
-                     +[]() {
-                         return 100;
-                     }>
-        st(a);
+    cp::MinSparseTable<int> st(a);
+    cp::MaxSparseTable<int> mx(a);
+    auto positive = a;
+    for (int &x : positive) x = std::abs(x);
+    cp::GcdSparseTable<int> gcd(positive);
+    assert(cp::GcdSparseTable<int>().prod(0, 0) == 0);
     cp::MergeSortTree<int> tree(a);
     cp::MosAlgorithm mo;
     auto live = a, expected = a;
@@ -51,8 +52,10 @@ void ranges(int n) {
         int l = pick(n + 1), r = pick(n + 1), x = pick(20) - 10;
         if (l > r) std::swap(l, r);
         auto b = a.begin() + l, e = a.begin() + r;
-        assert(st.prod(l, r) == (l == r ? 100 : *std::min_element(b, e)));
-        assert(tree.cntLess(l, r, x) == std::count_if(b, e, [&](int t) { return t < x; }));
+        assert(st.prod(l, r) == (l == r ? std::numeric_limits<int>::max() : *std::min_element(b, e)));
+        assert(mx.prod(l, r) == (l == r ? std::numeric_limits<int>::lowest() : *std::max_element(b, e)));
+        assert(gcd.prod(l, r) == std::accumulate(b, e, 0, std::gcd<int,int>));
+        assert(tree.count_less(l, r, x) == std::count_if(b, e, [&](int t) { return t < x; }));
         mo.add_range(l, r);
         plain.push_back(std::accumulate(b, e, 0));
         if (pick(2)) {

@@ -14,7 +14,7 @@ const cache=new Map();
 let generation=0;
 function load(file){
   if(!cache.has(file)){
-    cache.set(file,fetch('library/'+file+'?v=include2').then(response=>{
+    cache.set(file,fetch('library/'+file+'?v=api3').then(response=>{
       if(!response.ok)throw Error('无法读取 '+file);
       return file.endsWith('.json')?response.json():response.text();
     }).catch(e=>{cache.delete(file);throw e}));
@@ -60,7 +60,7 @@ function taskLinks(tasks,group){
   const body=labels.map(text=>{
     let match,url;
     if((match=text.match(/^(?:cf[:/]?)?(\d+)\/?([A-Z]\d?)$/i)))url='https://codeforces.com/problemset/problem/'+match[1]+'/'+match[2].toUpperCase();
-    else if((match=text.match(/^(?:cses|cs):?(\d+)$/i)))url='https://cses.fi/problemset/task/'+match[1];
+    else if((match=text.match(/^(?:cses|cs)[:\/]?(\d+)$/i)))url='https://cses.fi/problemset/task/'+match[1];
     else if((match=text.match(/^(?:luogu\/)?(P\d+)$/)))url='https://www.luogu.com.cn/problem/'+match[1];
     else if((match=text.match(/^at\/([\w-]+)\/(\w+)$/)))url='https://atcoder.jp/contests/'+match[1]+'/tasks/'+match[2];
     else if(group==='dp'&&(match=text.match(/^([a-z]+[0-9]+):([a-z0-9]+)$/i)))url='https://atcoder.jp/contests/'+match[1]+'/tasks/'+match[1]+'_'+match[2].toLowerCase();
@@ -74,19 +74,20 @@ const {entries:headerNames,headers}=window.algoCP;
 function headerPath(source){return headerNames[source]||source}
 function codePanel(source){
   const path=headerPath(source),info=headers[path];
-  const deps=info.direct.length?'<div class="includes"><details><summary>依赖 '+info.count+' 个文件 · 最深 '+info.depth+' 层</summary>'+
+  const deps=info?.direct.length?'<div class="includes"><details><summary>依赖 '+info.count+' 个文件 · 最深 '+info.depth+' 层</summary>'+
     info.direct.map(name=>'<a href="#/header/'+esc(name)+'">'+esc(name)+'</a>').join('')+
     '<a href="templates.zip" download>下载完整模板包 ↓</a></details></div>':'';
   return '<section class="source"><div class="sourcebar"><strong>'+esc(path)+'</strong><button id="copy" disabled>复制</button><a href="THIRD_PARTY_NOTICES.md" target="_blank">许可</a><a download="'+esc(path.split('/').pop())+'" href="library/'+esc(path)+'">下载</a></div>'+deps+'<pre tabindex="0">正在加载代码…</pre></section>';
 }
 async function fillCode(source,token){
   const pre=$('.source pre');
+  const active=()=>generation===token && pre.isConnected;
   try{
     const code=await load(headerPath(source));
-    if(generation!==token)return;
+    if(!active())return;
     pre.textContent=code;
     import('./game/js/utils.js').then(({highlightCpp})=>{
-      if(token!==generation)return;
+      if(!active())return;
       const rich=document.createElement('code');
       rich.innerHTML=highlightCpp(code);
       if(rich.textContent===code.trim())pre.replaceChildren(rich);
@@ -97,6 +98,29 @@ async function fillCode(source,token){
       catch{window.getSelection().selectAllChildren(pre);button.textContent='请手动复制'}
     };
   }catch(e){pre.textContent=e.message}
+}
+function mountSource({source,files},token){
+  if(!files)return fillCode(source,token);
+  const controls=document.createElement('div');
+  controls.className='source-files';
+  controls.setAttribute('role','group');
+  controls.setAttribute('aria-label','选择要查看和复制的文件');
+  const buttons=files.map(([label,path],index)=>{
+    const button=document.createElement('button');
+    button.textContent=label;
+    button.title=path;
+    button.onclick=()=>{
+      if(button.getAttribute('aria-pressed')==='true')return;
+      buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+      const panel=$('.source');
+      panel.outerHTML=codePanel(path);
+      $('.source').prepend(controls);
+      fillCode(path,token);
+    };
+    controls.append(button);
+    return button;
+  });
+  buttons[0].click();
 }
 function crumb(group,title,category=''){
   return '<div class="crumbs"><a href="#/">算法库</a> / <a href="#/'+group+'">'+groups[group]+'</a>'+
@@ -191,11 +215,15 @@ function categoryPage(group,active){
   $('#clear-filters').onclick=()=>{search.value=mode.value='';if(band)band.value='';update()};
   update();
 }
-const extensions={ds:'交互示例与组合器',graph:'训练路线与验证',comb:'建模与公式实验',string:'字符串实验与组合器',game:'博弈沙盒与题单',dp:'盲练与推导',greedy:'交换证明与实验',geometry:'几何实验与真题'};
 function extension(group,key){
-  if(group==='number')return '<a class="extra" href="#/lab/number-theory">数论实验室 ↗</a>';
-  if(!extensions[group]||items[key]?.supplement)return '';
-  return '<a class="extra" href="#/extra/'+group+(key?'/'+encodeURIComponent(key):'')+'">'+extensions[group]+' ↗</a>';
+  if(group==='game')return '<a class="extra" href="#/lab/game">博弈实验室 ↗</a>';
+  if(group==='geometry'){
+    const space=items[key]?.category==='空间几何';
+    return '<div class="chips"><a class="extra" href="#/lab/'+(space?'geometry3d':'geometry2d')+'">'+(space?'三维':'二维')+'实验室 ↗</a>'+
+      (key?'':'<a class="extra" href="#/lab/geometry3d">三维实验室 ↗</a><a class="extra" href="geometry/MODULES.md" download>接口文档</a>')+'</div>';
+  }
+  const tool={number:'number-theory',graph:'rooted-tree',ds:'array',string:'string'}[group];
+  return tool?'<a class="extra" href="#/lab/'+tool+'">'+esc(items['lab/'+tool].title)+' ↗</a>':'';
 }
 function listPage(group){
   if(Object.hasOwn(sections,group))return categoryPage(group,'');
@@ -240,39 +268,70 @@ function related(key){
 }
 const highlight=esc;
 /*km.js*/
+function panels(row){
+  if(!row.panels?.length)return '';
+  const sample=([input,output])=>(input?'<h4>输入</h4><pre>'+esc(input)+'</pre>':'')+'<h4>输出</h4><pre>'+esc(output)+'</pre>';
+  return '<h2>例题与延伸阅读</h2>'+row.panels.map(p=>
+    '<details class="attachment"><summary>'+esc(p.title)+'</summary>'+
+    (p.url?.startsWith('https://')?'<a target="_blank" rel="noopener" href="'+esc(p.url)+'">打开原题 ↗</a>':'')+
+    (p.text?'<p>'+esc(p.text)+'</p>':'')+
+    (p.code?'<button type="button" data-sample>复制示例</button><pre>'+esc(p.code)+'</pre>':'')+
+    (p.cases||[]).map(sample).join('')+'</details>').join('');
+}
+async function mountExperiment(key,item){
+  const [group,slug]=key.split('/');
+  const box=workspace.querySelector('.demo');
+  if(!['ds','dp','comb','string','greedy'].includes(group))return;
+  const demo=await import('./experiments/'+group+'.js?v=1');
+  if(!box.isConnected)return;
+  demo.mount(box,group==='dp'?item.source?.split('/').pop():slug,esc,link);
+}
 function lesson(key,row,token){
-  const group=groupOf(key),item=items[key],source=item.source;
+  const group=groupOf(key),item=items[key],source=item.exampleFile||item.source;
   const section=(title,value)=>value?'<h2>'+title+'</h2><p>'+esc(value)+'</p>':'';
   const sequence=sections[group][item.category],index=sequence.indexOf(key);
   const previous=sequence[index-1],next=sequence[index+1];
   const hull=key==='geometry/convex_hull';
   const km=key==='graph/kuhn_munkres';
+  const overview=key==='game/overview'?Object.entries(sections.game).filter(([name])=>name!==item.category).map(([name,ids])=>
+    '<h2>'+esc(name)+'</h2><div class="chips">'+ids.map(id=>link(id)).join('')+'</div>').join(''):'';
   const content='<h1>'+esc(item.title)+'</h1>'+badge(item)+'<div class="marks"></div>'+
     (row.cost||row.mathCost?'<div class="cost">'+(row.mathCost||esc(row.cost))+'</div>':'')+
-    '<p class="lead">'+esc(row.lead)+'</p>'+(km?kmGuide(row):section('思路与推导',row.idea))+
+    '<p class="lead">'+esc(row.lead)+'</p>'+overview+(km?kmGuide(row):section('思路与推导',row.idea))+
     (row.formula?'<div class="math">'+row.formula+'</div>':'')+
     section('证明与分析',row.proof)+section('接口与用法',row.details?.join('\n\n'))+
     (hull?'<h2>点击添加散点，观察凸包</h2><svg id="hull" viewBox="0 0 360 230"></svg><button id="reset">重置点集</button>':'')+
     (row.html?'<div class="chapter">'+row.html+'</div>':'')+
     section('适用条件与边界',row.note)+section('示例与提示',row.tip)+
-    (row.example?'<h2>调用示例</h2><pre>'+esc(row.example)+'</pre>':'')+taskLinks(row.tasks,group)+
+    (row.example?'<h2>调用示例</h2><pre>'+esc(row.example)+'</pre>':'')+'<div class="demo"></div>'+panels(row)+taskLinks(row.tasks,group)+
     (row.wiki?'<p><a href="https://oi-wiki.org/'+(row.wiki.includes('/')?'':'math/number-theory/')+esc(row.wiki)+'/" target="_blank" rel="noopener">延伸阅读 · OI Wiki ↗</a></p>':'')+related(key)+
     '<div class="next">'+(previous?link(previous,'← '+items[previous].title):'')+(next?link(next,items[next].title+' →'):'')+'</div>';
   workspace.innerHTML='<div class="reading-top">'+crumb(group,'',item.category)+extension(group,key)+'</div>'+
-    '<div class="reading '+(source?'with-code':'')+'">'+directory(group,key)+'<article class="paper">'+content+'</article>'+(source?codePanel(source):'')+'</div>';
+    '<div class="reading '+(source?'with-code':key==='game/problem-index'?'problem-page':'')+'">'+directory(group,key)+'<article class="paper">'+content+'</article>'+(source?codePanel(source):'')+'</div>';
   bindMarks(key);bindDirectory(group,key);
+  mountExperiment(key,item);
+  for(const button of workspace.querySelectorAll('[data-sample]')){
+    button.onclick=async()=>{
+      const code=button.nextElementSibling;
+      try{await navigator.clipboard.writeText(code.textContent);button.textContent='已复制'}
+      catch{window.getSelection().selectAllChildren(code)}
+    };
+  }
   if(hull)initHull();
   if(km){
     $('.km-controls').onchange=updateKmDemo;
     updateKmDemo();
   }
   if(source){
-    fillCode(source,token);
+    mountSource({source,files:item.files},token);
     const jump=document.createElement('button');
     jump.className='jump-code';jump.textContent='查看代码 ↓';
     jump.onclick=()=>$('.source').scrollIntoView();
     $('.marks').after(jump);
   }
+  if(key==='game/problem-index')import('./game/js/lab-play-problems.js').then(mod=>{
+    if(token===generation)mod.initProblemMatrix();
+  });
   if(row.html){
     const chapter=$('.chapter');
     for(const a of chapter.querySelectorAll('a[href^="#"]')){
@@ -323,7 +382,7 @@ async function route(){
     if(group==='lab' && (item || !rest.length)){
       document.title=(item?.title||'实验室')+' · Algo CP';
       workspace.textContent='正在打开实验室…';
-      const lab=await import('./lab.js?v=include2');
+      const lab=await import('./lab.js?v=api3');
       if(token===generation)detachLab=lab.mount(workspace,rest[0]||'rooted-tree',items);
       return;
     }
@@ -342,22 +401,13 @@ async function route(){
       workspace.innerHTML='<div class="section-page">'+crumb(groupOf(source),file)+'<h2>'+esc(file)+'</h2><p>'+esc(desc)+'</p><div class="chips">'+entries.filter(([,x])=>x.source===source).map(([id])=>link(id)).join('')+'</div>'+codePanel(source)+'</div>';
       return fillCode(source,token);
     }
-    if(group==='extra'){
-      const [topic,encoded]=rest;
-      if(!Object.hasOwn(extensions,topic))throw Error('专题不存在');
-      const origin=encoded?decodeURIComponent(encoded):null;
-      if(origin&&(!items[origin]||groupOf(origin)!==topic))throw Error('讲解不存在');
-      const target=origin?items[origin].legacy:topic+'/';
-      return tool(topic,extensions[topic],target.replace('/','/?extended=1'),origin);
-    }
     if(Object.hasOwn(sections,group)&&rest[0]==='category'&&rest.length===2)
       return categoryPage(group,decodeURIComponent(rest[1]));
     if(!item){
       if(!rest.length&&(Object.hasOwn(groups,group)||group==='saved'))return listPage(group);
       throw Error('找不到这个条目');
     }
-    if(group==='article')return tool(group,item.title,item.legacy);
-    if(['game/interactive-lab','game/problem-index','game/cpp-library'].includes(key))return tool(group,item.title,item.legacy);
+    if(group==='article')return tool(group,item.title,item.article);
     document.title=item.title+' · Algo CP';
     workspace.textContent='正在加载讲解…';
     const data=await load(key.split('/')[0]+'.json');

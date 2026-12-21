@@ -126,9 +126,9 @@ void constraints(int n) {
             label = old;
         }
         int x = pick(n), y = pick(n);
-        auto z = d.diff(x, y);
-        assert(bool(z) == (label[x] == label[y]));
-        if (z) assert(*z == potential[y] - potential[x]);
+        auto [ok, z] = d.diff(x, y);
+        assert(ok == (label[x] == label[y]));
+        if (ok) assert(z == potential[y] - potential[x]);
     }
 }
 void dp(int n) {
@@ -186,5 +186,5 @@ int main() {
     time.run(
         d, [](auto &s, int v) { s.merge(0, 1, v); },
         [](const auto &s, int i) { assert(s.valid() == (i != 1)); });
-    assert(!d.diff(0, 1));
+    assert(!d.diff(0, 1).first);
 }

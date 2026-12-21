@@ -3,22 +3,23 @@
 #include <array>
 #include <cassert>
 #include <cstdint>
-#include <optional>
+#include <utility>
 
 namespace cp {
 
 // 异或线性基 · O(B) · CP DS
-// B 取 1 到 64。k 从 0 开始，包含空集产生的 0。越界返回空 optional。合并两个基耗时 O(B²)。
+// B 取 1 到 64。k 从 0 开始，按不同值升序返回 {是否存在, 值}。kth 包含 0，kth_nonempty 排除空集，kth_positive 排除 0。
 // cp::XorBasis<8> b;
 // b.insert(3);
 // b.insert(5);
 // assert(b.contains(6) && b.rank() == 2);
-// assert(b.max_xor() == 6 && b.kth(1) == 3);
+// assert(b.max_xor() == 6 && b.kth(1).second == 3);
 template <int B = 64> class XorBasis {
     using U = std::uint64_t;
     static_assert(1 <= B && B <= 64);
     std::array<U, B> a{};
     int dim = 0;
+    bool dependent = false;
 
   public:
     int rank() const { return dim; }
@@ -34,9 +35,11 @@ template <int B = 64> class XorBasis {
                 x ^= a[i];
             }
         }
+        dependent = true;
         return false;
     }
     void merge(const XorBasis &b) {
+        dependent |= b.dependent;
         for (U v : b.a) {
             if (v) insert(v);
         }
@@ -52,9 +55,9 @@ template <int B = 64> class XorBasis {
         return x;
     }
     bool contains(U x) const { return min_xor(x) == 0; }
-    // 从高到低指定主元位，按不同结果排序，包含空集
-    std::optional<U> kth(U k) const {
-        if (dim < 64 && (k >> dim)) return {};
+    // 不同异或值升序，k 从 0 开始，kth(0) 恒为 0（允许空集），越界返回 {false,0}。
+    std::pair<bool, U> kth(U k) const {
+        if (dim < 64 && (k >> dim)) return {false, 0};
         U x = 0;
         int j = dim;
         for (int i = B; i-- > 0;) {
@@ -63,7 +66,16 @@ template <int B = 64> class XorBasis {
                 if (((x >> i) ^ (k >> j)) & 1) x ^= a[i];
             }
         }
-        return x;
+        return {true, x};
+    }
+    // 仅正值，k 从 0 开始，满秩时也不能让 k + 1 回绕。
+    std::pair<bool, U> kth_positive(U k) const {
+        if (k == ~U{}) return {false, 0};
+        return kth(k + 1);
+    }
+    // 仅非空子集，k 从 0 开始，恰在线性相关时包含 0。
+    std::pair<bool, U> kth_nonempty(U k) const {
+        return dependent ? kth(k) : kth_positive(k);
     }
 };
 

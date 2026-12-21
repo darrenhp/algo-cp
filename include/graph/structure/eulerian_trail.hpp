@@ -9,6 +9,7 @@
 // 参考并致谢 https://ei1333.github.io/library/graph/others/eulerian-trail.cpp
 // 欧拉回路分解 · O(n + m)
 // 按连通块返回一组边不重复的闭合回路。
+// 顶点从 0 开始编号。
 namespace cp {
 template <bool directed> struct EulerianTrail {
     using Vertex = int;

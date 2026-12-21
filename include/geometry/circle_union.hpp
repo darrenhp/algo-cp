@@ -76,7 +76,7 @@ inline std::vector<Real> circle_coverage(const std::vector<Circle> &disks) {
                     std::clamp((d * d + a.r * a.r - b.r * b.r) / (2 * d * a.r), -1.L, 1.L));
                 detail::add_arc(events, v.arg(), t, count);
             }
-        std::sort(events.begin(), events.end());
+        std::ranges::sort(events);
         Real prev = -pi;
         auto radial = [&](Real t) { return Point{std::cos(t), std::sin(t)} * a.r; };
         for (auto [t, delta] : events) {

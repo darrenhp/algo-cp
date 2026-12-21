@@ -4,6 +4,7 @@
 #include <functional>
 #include <vector>
 
+// 下标从 0 开始，区间 [l,r) 左闭右开。
 namespace cp {
 
 // 可持久化线段树 · O(log n)

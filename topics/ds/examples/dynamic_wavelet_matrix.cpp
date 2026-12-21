@@ -12,6 +12,6 @@ int main() {
     while (q--) {
         int l, r, k;
         std::cin >> l >> r >> k;
-        std::cout << *t.kth_smallest(l, r, k) << '\n';
+        std::cout << t.kth_smallest(l, r, k).second << '\n';
     }
 }

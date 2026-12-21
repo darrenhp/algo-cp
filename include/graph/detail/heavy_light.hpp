@@ -2,7 +2,7 @@
 #define CPG_HLD
 #include "chain_layout.hpp"
 #include <algorithm>
-// 重链剖分的预处理。
+// 顶点和剖分下标从 0 开始。work(root) 预处理，subtree(u) 返回 [l,r)。
 namespace cp {
 struct HLD : detail::ChainLayout {
     using ChainLayout::ChainLayout;
@@ -40,10 +40,12 @@ struct HLD : detail::ChainLayout {
         }
         return rev[in[u] - k];
     }
+    // k 从 0 开始，越界返回 -1。
     int jump(int u, int v, int k) const {
         int w = lca(u, v), a = dep[u] - dep[w];
         return k <= a ? up(u, k) : up(v, a + dep[v] - dep[w] - k);
     }
+    // 按 u 到 v 的顺序回调 f(l,r,逆序)，区间 [l,r)，边权模式跳过最近公共祖先。
     template <class F> void path(int u, int v, F f, bool edges = false) const {
         std::pair<int, int> tail[32];
         int count = 0;

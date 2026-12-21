@@ -12,6 +12,7 @@
 #include <vector>
 // 容量缩放最大流 · 按容量位数分层
 // 从大到小逐步放宽残量边的容量门槛。
+// 顶点从 0 开始编号。
 namespace cp {
 
 template <typename flow_t = long long>

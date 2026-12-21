@@ -2,6 +2,7 @@
 #include <cassert>
 #include <vector>
 
+// 下标从 0 开始，合法位置为 [0,n)。
 namespace cp {
 
 // 可持久化数组 · O(log n) · CP DS

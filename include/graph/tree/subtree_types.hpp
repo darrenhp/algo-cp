@@ -6,6 +6,7 @@
 #include <vector>
 // 有根子树同构分类 · O(n log n)
 // 为一棵或多棵树的每个有根子树分配确定性的类型编号。
+// 顶点从 0 开始编号。
 namespace cp {
 struct SubtreeTypes {
     std::map<std::vector<int>, int> types;

@@ -1,5 +1,6 @@
 #pragma once
 #include <cassert>
+#include <compare>
 #include <cstdint>
 #include <deque>
 #include <functional>
@@ -21,7 +22,15 @@ template <class T, class Compare, bool Persistent> class OrderedTree {
     std::conditional_t<Persistent, std::deque<Node>, std::vector<Node>> pool;
     int free_head = -1;
     std::mt19937_64 rng;
-    [[no_unique_address]] Compare less;
+    [[no_unique_address]] Compare cmp;
+    // 默认一次三路比较。传入严格弱序谓词（如 std::greater<>）时用反向比较区分相等。
+    auto compare(const T &a, const T &b) const {
+        auto order = cmp(a, b);
+        if constexpr (std::is_same_v<decltype(order), bool>)
+            return order ? -1 : int(cmp(b, a));
+        else
+            return order;
+    }
     int create(const T &x) {
         if constexpr (!Persistent) {
             if (free_head >= 0) {
@@ -58,13 +67,13 @@ template <class T, class Compare, bool Persistent> class OrderedTree {
     }
 
   public:
-    explicit OrderedTree(std::uint64_t seed, Compare cmp) : rng(seed), less(std::move(cmp)) {}
+    explicit OrderedTree(std::uint64_t seed, Compare cmp) : rng(seed), cmp(std::move(cmp)) {}
     int nodes() const { return int(pool.size()); }
     int size(int p) const { return p < 0 ? 0 : pool[p].size; }
     int change(int p, const T &x, int delta) {
         if (p < 0) return delta < 0 ? -1 : create(x);
-        bool left = less(x, pool[p].x);
-        if (!left && !less(pool[p].x, x)) {
+        auto order = compare(x, pool[p].x);
+        if (order == 0) {
             if (delta < 0 && pool[p].cnt == 1) {
                 int q = join(pool[p].l, pool[p].r);
                 if constexpr (!Persistent) {
@@ -78,6 +87,7 @@ template <class T, class Compare, bool Persistent> class OrderedTree {
             return pull(p);
         }
         // 递归可能扩容，返回前只保存编号。
+        bool left = order < 0;
         int old = left ? pool[p].l : pool[p].r;
         int q = change(old, x, delta);
         if (Persistent && q == old) return p;
@@ -96,7 +106,9 @@ template <class T, class Compare, bool Persistent> class OrderedTree {
         int ans = 0;
         while (p >= 0) {
             const auto &u = pool[p];
-            if (upper ? !less(x, u.x) : less(u.x, x)) {
+            auto order = compare(x, u.x);
+            if (order == 0) return ans + size(u.l) + (upper ? u.cnt : 0);
+            if (order > 0) {
                 ans += size(u.l) + u.cnt;
                 p = u.r;
             } else
@@ -107,12 +119,9 @@ template <class T, class Compare, bool Persistent> class OrderedTree {
     int count(int p, const T &x) const {
         while (p >= 0) {
             const auto &u = pool[p];
-            if (less(x, u.x))
-                p = u.l;
-            else if (less(u.x, x))
-                p = u.r;
-            else
-                return u.cnt;
+            auto order = compare(x, u.x);
+            if (order == 0) return u.cnt;
+            p = order < 0 ? u.l : u.r;
         }
         return 0;
     }
@@ -135,7 +144,9 @@ template <class T, class Compare, bool Persistent> class OrderedTree {
         int ans = -1;
         while (p >= 0) {
             const auto &u = pool[p];
-            if (upper ? less(x, u.x) : !less(u.x, x)) {
+            auto order = compare(x, u.x);
+            if (!upper && order == 0) return u.x;
+            if (order < 0) {
                 ans = p;
                 p = u.l;
             } else
@@ -153,7 +164,7 @@ template <class T, class Compare, bool Persistent> class OrderedTree {
 // t.insert(1);
 // t.insert(1);
 // assert(t.rank(4) == 2 && t.count(1) == 2 && t.upper_bound(1) == 4);
-template <class T, class Compare = std::less<T>> class OrderedTreap {
+template <class T, class Compare = std::compare_three_way> class OrderedTreap {
     detail::OrderedTree<T, Compare, false> tree;
     int root = -1;
 

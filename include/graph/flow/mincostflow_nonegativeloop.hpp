@@ -4,7 +4,7 @@
 #include <algorithm>
 #include <cassert>
 #include <limits>
-#include <optional>
+#include <utility>
 #include <queue>
 #include <stdexcept>
 #include <vector>
@@ -13,6 +13,7 @@
 // 参考 https://www.codechef.com/problems/ANCT
 // 最小费用流 · 按增广次数计
 // 允许负费用边，在无负环网络上求指定流量。
+// 顶点从 0 开始编号。
 namespace cp {
 template <class Cap, class Cost, Cost INF_COST = std::numeric_limits<Cost>::max() / 2>
 struct MinCostFlow {
@@ -67,13 +68,14 @@ struct MinCostFlow {
     }
     std::vector<Edge> edges() { return _edges; }
 
-    std::optional<Cost> exact(int s, int t, Cap k) {
+    // 恰好运输 k 单位，返回 {是否可行, 费用}，费用可以为负。
+    std::pair<bool, Cost> exact(int s, int t, Cap k) {
         assert(k >= 0);
         clear_flow();
         auto [sent, cost] = flow(s, t, k);
-        if (sent == k) return cost;
+        if (sent == k) return {true, cost};
         clear_flow();
-        return std::nullopt;
+        return {false, 0};
     }
     std::pair<Cap, Cost> flow(int s, int t) { return flow(s, t, std::numeric_limits<Cap>::max()); }
     std::pair<Cap, Cost> flow(int s, int t, Cap flow_limit) {

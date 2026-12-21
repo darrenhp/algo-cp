@@ -5,6 +5,7 @@
 #include <numeric>
 #include <vector>
 
+// 构造时指定坐标范围，区间 [l,r) 左闭右开，坐标无需从 0 开始。
 namespace cp {
 // 与 LazySegTree<A> 共用作用规则。稀疏构造额外要求 A::initial(l,r)。
 // 版本从 0 开始，查询不改写共享节点。所有区间都使用 [l,r)。

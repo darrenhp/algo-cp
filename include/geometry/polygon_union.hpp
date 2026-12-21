@@ -18,7 +18,7 @@ inline Real polygon_union_area(const std::vector<Polygon<Real>> &polys) {
         for (size_t j = 0; j < i; ++j)
             for (auto q : intersection(edges[i], edges[j]))
                 x.push_back(q.x);
-    std::sort(x.begin(), x.end());
+    std::ranges::sort(x);
     Real sum = 0;
     for (size_t k = 1; k < x.size(); ++k) {
         if (x[k] == x[k - 1])
@@ -32,11 +32,11 @@ inline Real polygon_union_area(const std::vector<Polygon<Real>> &polys) {
                 if ((a.x < m) != (b.x < m))
                     y.push_back(a.y + (b.y - a.y) * (m - a.x) / (b.x - a.x));
             }
-            std::sort(y.begin(), y.end());
+            std::ranges::sort(y);
             for (size_t i = 0; i < y.size(); ++i)
                 events.emplace_back(y[i], i % 2 ? -1 : 1);
         }
-        std::sort(events.begin(), events.end());
+        std::ranges::sort(events);
         Real last = 0;
         int count = 0;
         for (auto [v, d] : events) {
@@ -116,7 +116,7 @@ inline Real convex_union_area(const std::vector<Polygon<Real>> &polys) {
                     if (lo < hi)
                         cover.emplace_back(lo, hi);
                 }
-            std::sort(cover.begin(), cover.end());
+            std::ranges::sort(cover);
             Real end = 0, len = 0;
             for (auto [l, r] : cover) {
                 len += std::max(0.L, l - end);

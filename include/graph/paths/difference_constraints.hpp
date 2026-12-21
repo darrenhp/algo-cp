@@ -5,6 +5,7 @@
 #include <vector>
 // 差分约束与负环还原 · O(nm + n)
 // 判断差值不等式组是否相容，定位冲突的原约束。
+// 顶点从 0 开始编号。
 namespace cp {
 struct DifferenceConstraints {
     static constexpr bool directed_only = true;

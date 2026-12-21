@@ -1,4 +1,5 @@
 #pragma once
+#include <numeric>
 // 轴对齐矩形扫描线。输入顺序为左下角、右上角，忽略宽或高非正的矩形。
 // std::vector<geo::Box<long long>> boxes{{0,0,2,2},{1,0,3,2}};
 // auto u = geo::rectangle_union(boxes,2);  // 面积 6，周长 10，u.at_least[2] 为 2
@@ -35,7 +36,7 @@ BoxUnion<Wide<T>> rectangle_union(const std::vector<Box<T>> &boxes, int k = 1) {
     ans.at_least.resize(k + 1);
     if (events.empty())
         return ans;
-    std::sort(y.begin(), y.end());
+    std::ranges::sort(y);
     y.erase(std::unique(y.begin(), y.end()), y.end());
     // 同一横坐标先加后删，避免把矩形之间共用的竖边算入外周长。
     std::sort(events.begin(), events.end(),
@@ -58,7 +59,7 @@ BoxUnion<Wide<T>> rectangle_union(const std::vector<Box<T>> &boxes, int k = 1) {
         if (e.a <= y[l] && y[r] <= e.b)
             t.cover += e.delta;
         else {
-            int m = (l + r) / 2;
+            int m = std::midpoint(l, r);
             self(self, a, l, m, e);
             self(self, b, m, r, e);
         }

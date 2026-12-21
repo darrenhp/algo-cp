@@ -1,7 +1,7 @@
 #ifndef CPG_GRAPH_INCREMENTAL_BRIDGE_CONNECTIVITY_HPP
 #define CPG_GRAPH_INCREMENTAL_BRIDGE_CONNECTIVITY_HPP
 // 参考并致谢 hitonanode/cplib-cpp/graph/incremental_bridge_connectivity.hpp
-#include "../detail/union_find.hpp"
+#include "../../ds/unionfind.hpp"
 #include <cassert>
 #include <numeric>
 #include <unordered_set>
@@ -11,11 +11,12 @@
 // 参考并致谢 https://ei1333.github.io/library/graph/connected-components/incremental-bridge-connectivity.cpp
 // 增量边双连通 · 仅加边
 // 在线维护桥总数并判断两点是否边双连通。
+// 顶点从 0 开始编号。
 namespace cp {
 struct IncrementalBridgeConnectivity {
     int V;
     int nb_bridge;
-    GraphUnionFind con, bicon;
+    UnionFind con, bicon;
     std::vector<int> bbf;
 
     int _bicon_par(int x) { return bbf[x] == -1 ? -1 : bicon.find(bbf[x]); }
@@ -55,7 +56,7 @@ struct IncrementalBridgeConnectivity {
             _compress(u, lca);
             _compress(v, lca);
         } else {
-            if (con.size(u) > con.size(v)) std::swap(u, v);
+            if (con.count(u) > con.count(v)) std::swap(u, v);
             for (int now = u, pre = v; now != -1;) {
                 int nxt = _bicon_par(now);
                 bbf[now] = pre;

@@ -47,8 +47,7 @@ inline Arrangement arrangement(const std::vector<Segment<Real>> &s) {
         for (auto f : s)
             for (auto p : intersection(e, f))
                 points.push_back(p);
-        std::sort(points.begin(), points.end(),
-                  [&](Point a, Point b) { return (a - e.a).norm2() < (b - e.a).norm2(); });
+        std::ranges::sort(points, {}, [&](Point p) { return (p - e.a).norm2(); });
         int a = vertex(e.a);
         for (auto p : points) {
             int b = vertex(p);
@@ -68,8 +67,7 @@ inline Arrangement arrangement(const std::vector<Segment<Real>> &s) {
             auto e = g.edges[i];
             return g.vertices[e.to] - g.vertices[e.from];
         };
-        std::sort(ids.begin(), ids.end(),
-                  [&](int i, int j) { return argument_less(dir(i), dir(j)); });
+        std::ranges::sort(ids, argument_less<Real>, dir);
         for (size_t k = 0; k < ids.size(); ++k)
             g.edges[ids[k] ^ 1].next = ids[(k + ids.size() - 1) % ids.size()];
     }

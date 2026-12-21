@@ -5,7 +5,7 @@ function penaltyLab() {
       "WQS 二分实验",
       "移动罚金，观察最优次数和还原值。切换到非凸例子，看看哪些次数永远选不到。",
     ) +
-    labNav() +
+
     `<section class="panel">
  <b>G(p) = minₓ { F(x) + px }　·　还原值 G(p) − pk</b>
  <div class="flex"><label>费用表 <select id="shape"><option>离散凸</option><option>并列最优</option><option>非凸反例</option></select></label>
@@ -109,27 +109,4 @@ function penaltyLab() {
   shape.onchange = init;
   target.onchange = slider.oninput = draw;
   init();
-}
-function labNav() {
-  const tabs = [
-    ["lab", "分段决策单调性"],
-    ["wqs", "WQS 罚金与反例"],
-    ["fit", "带权保序回归"],
-  ];
-  return (
-    '<div class="flex">' +
-    tabs
-      .map(
-        ([id, title]) =>
-          '<a class="lab-tab ' +
-          (page === id ? "primary" : "") +
-          '" href="#' +
-          id +
-          '">' +
-          title +
-          "</a>",
-      )
-      .join("") +
-    "</div>"
-  );
 }

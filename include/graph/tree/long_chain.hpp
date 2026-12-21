@@ -5,6 +5,7 @@
 #include <bit>
 // 长链剖分与深度统计 · 建链与深度统计 O(n)，祖先表 O(n log n)，查询 O(1)
 // 按最长向下路径划分链，求 k 级祖先和每棵子树的众数深度。
+// 顶点从 0 开始编号。
 namespace cp {
 struct LongChain : detail::ChainLayout {
     using ChainLayout::ChainLayout;

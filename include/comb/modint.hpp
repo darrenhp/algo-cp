@@ -107,18 +107,19 @@ public:
         if(v && v < int(f.size())) return f[v-1]*g[v];
         return try_inv().value();
     }
-    static std::vector<M> binomial_range(ll n, int l, int r) {
-        if(l > r) return {};
-        if(n < 0 || l < 0 || r >= P) throw std::invalid_argument("binomial_range: require n >= 0 and 0 <= l <= r < mod");
-        std::vector<M> row(r-l+1);
+    // k 遍历闭区间 [from,to]，结果下标 k - from 对应 C(n,k)。
+    static std::vector<M> binomial_range(ll n, int from, int to) {
+        if(from > to) return {};
+        if(n < 0 || from < 0 || to >= P) throw std::invalid_argument("binomial_range: require n >= 0 and 0 <= from <= to < mod");
+        std::vector<M> row(to-from+1);
         int a = int(n%P);
-        if(l > a) return row;
-        r = std::min(r,a);
+        if(from > a) return row;
+        to = std::min(to,a);
         if(a < int(f.size())) {
-            for (int k = l; k <= r; ++k) row[k-l] = f[a]*g[k]*g[a-k];
+            for (int k = from; k <= to; ++k) row[k-from] = f[a]*g[k]*g[a-k];
             return row;
         }
-        int w = r-l, start = std::min(l,a-r);
+        int w = to-from, start = std::min(from,a-to);
         M num = 1, den = 1;
         for (int k = 1; k <= start; ++k) num *= a-k+1, den *= k;
         row[0] = num;
@@ -129,7 +130,7 @@ public:
         M inv = den.inv();
         for (int i = w; i > 0; --i) row[i] *= inv, inv *= start+i;
         row[0] *= inv;
-        if(start != l) std::ranges::reverse(row | std::views::take(w+1));
+        if(start != from) std::ranges::reverse(row | std::views::take(w+1));
         return row;
     }
     std::optional<M> sqrt() const {

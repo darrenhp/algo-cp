@@ -1,6 +1,6 @@
 #ifndef CPG_KRUSKAL
 #define CPG_KRUSKAL
-#include "union_find.hpp"
+#include "../../ds/unionfind.hpp"
 #include <algorithm>
 #include <cassert>
 #include <iostream>
@@ -17,7 +17,7 @@ template <class E> std::vector<int> weight_order(const std::vector<E> &edges) {
 }
 template <class E>
 std::vector<int> kruskal(int n, const std::vector<E> &edges, const std::vector<int> &order) {
-    GraphUnionFind uf(n);
+    UnionFind uf(n);
     std::vector<int> ids;
     for (int i : order) if (uf.unite(edges[i].u, edges[i].v)) ids.push_back(i);
     return ids;

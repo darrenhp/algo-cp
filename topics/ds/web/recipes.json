@@ -184,7 +184,7 @@
       "time_segment_tree",
       "rollback_li_chao"
     ],
-    "body": "int main() {\n    cp::TimeSegmentTree<int> time(3);\n    time.add(0, 2, 4);\n    time.add(1, 3, 7);\n    cp::RollbackLiChao<true> hull({2});\n    time.run(\n        hull, [](auto &t, int b) { t.add_line(1, b); },\n        [](const auto &t, int i) { assert(t.get(2) == (i == 0 ? 6 : 9)); });\n    assert(!hull.get(2));\n}\n"
+    "body": "int main() {\n    cp::TimeSegmentTree<int> time(3);\n    time.add(0, 2, 4);\n    time.add(1, 3, 7);\n    cp::RollbackLiChao<true> hull({2});\n    time.run(\n        hull, [](auto &t, int b) { t.add_line(1, b); },\n        [](const auto &t, int i) { assert(t.get(2).second == (i == 0 ? 6 : 9)); });\n    assert(!hull.get(2).first);\n}\n"
   },
   {
     "title": "按位与、或与区间和",
@@ -260,5 +260,14 @@
       "actions"
     ],
     "body": "int main() {\n    struct Record {\n        int value;\n        bool active;\n    };\n    std::vector<Record> rows{{3, true}, {8, false}, {5, true}};\n    auto values =\n        rows | std::views::filter(&Record::active) | std::views::transform(&Record::value);\n    using A = cp::AffineSumAction<>;\n    auto t = cp::make_lazy_segtree<A>(values);\n    t.apply(0, 2, A::add(1));\n    assert(t.prod(0, 2).sum == 10);\n}\n"
+  },
+  {
+    "title": "双向哈希 · 单点替换与区间翻转",
+    "headers": [
+      "string_hash_monoid",
+      "segtree",
+      "treap"
+    ],
+    "body": "int main() {\n    using H = cp::StringHashMonoid;\n    std::string s = \"aab\";\n    auto st = cp::make_segtree<H>(s);\n    st.set(0,H::leaf('b'));\n    assert(st.prod(0,3).is_pal());\n    std::vector<H::S> a;\n    for (char c : s) a.push_back(H::leaf(c));\n    cp::ImplicitTreap<H> t(a);\n    t.reverse(1,3);\n    assert(t.prod(0,3).is_pal());\n}"
   }
 ]

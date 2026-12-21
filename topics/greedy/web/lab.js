@@ -279,24 +279,20 @@ const labs = {
 function fmt(x) {
   return x === Infinity ? "∞" : x;
 }
-function lab(key) {
+function mount(main, slug) {
+  const key = Object.keys(labs).find(k => labs[k][3] === slug);
+  if (!key) return;
+  const $ = selector => main.querySelector(selector);
+  const toast = text => $("#help").textContent = text;
   const [title, example, run, id, help, valid] = labs[key];
   main.innerHTML =
-    heading("推演实验", "修改输入，逐步观察一次局部决策如何改变候选集合。") +
-    '<div class="tabs">' +
-    Object.entries(labs)
-      .map(([k, v]) => link("lab/" + k, v[0], k === key))
-      .join("") +
-    "</div>" +
     '<section class="panel lab"><h2>' +
     title +
     '</h2><form><input id="numbers" aria-label="输入数列" value="' +
     example +
     '"><button class="solid">重新推演</button></form><small id="help">输入 1 至 16 个' +
     (key === "valley" ? "整数" : "非负整数") +
-    '，绝对值不超过 10⁶。</small><div id="frame"></div><div class="actions"><button id="prev">← 上一步</button><span id="count"></span><button id="next" class="solid">下一步 →</button><button id="last">到结尾</button><a href="#read/' +
-    id +
-    '">查看证明 ↗</a></div></section>';
+    '，绝对值不超过 10⁶。</small><div id="frame"></div><div class="actions"><button id="prev">← 上一步</button><span id="count"></span><button id="next" class="solid">下一步 →</button><button id="last">到结尾</button></div></section>';
   if (help) $("#help").textContent = help;
   let frames, step;
   function paint() {

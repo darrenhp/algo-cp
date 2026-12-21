@@ -75,7 +75,8 @@ assert.deepStrictEqual(
   readdirSync("../../include/string")
     .filter((f) => f.endsWith(".hpp"))
     .sort(),
-  Object.keys(examples)
+  Object.keys(examples).concat(require("../lessons.json")
+    .filter(row => row.source.startsWith("string/")).map(row => row.source.slice(7)))
     .map((f) => f + ".hpp")
     .sort(),
 );

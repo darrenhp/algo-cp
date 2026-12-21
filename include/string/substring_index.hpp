@@ -4,6 +4,7 @@
 #include <iterator>
 #include <vector>
 
+// 位置从 0 开始，模式串 [l,r) 在文本 [L,R) 内完整匹配。
 namespace cp {
 // 在 SA 排名上建归并排序树。按文本位置返回指定排名区间内的起点。
 // 建表 O(n log n)，报告 O(log² n + occ log(occ+1))。

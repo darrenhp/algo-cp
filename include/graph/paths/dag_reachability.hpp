@@ -8,6 +8,7 @@
 #include <vector>
 // 有向图批量可达性 · O(n+m+q+(k+e)⌈d/64⌉)
 // 自动缩点并合并重复端点，按原询问顺序返回答案。
+// 顶点从 0 开始编号。
 namespace cp {
 
 template <typename T> std::vector<int> topological_sort(const AdjGraph<T> &g) {

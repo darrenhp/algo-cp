@@ -1,3 +1,4 @@
+from content import enrich
 """Convert topic source formats to a single reader record per lesson."""
 import json
 from supplements import supplements
@@ -58,12 +59,12 @@ def build_library(out, topics, items, catalog, notes, dp_rows):
         _,_,_,cost,file,tasks,lead,idea,note = line.split('|')
         put('string/'+str(i),'string/'+file if file else '',cost=cost,lead=lead,idea=idea,note=note,tasks=tasks)
 
-    comb = json.loads((out/'comb/data.js').read_text().removeprefix('const data='))
+    comb = json.loads((topics/'comb/dist/data.js').read_text().removeprefix('const data='))
     modules = {}
     for row in comb['topics']:
         file,slug = row['file'],row['id']
         if file not in modules:
-            modules[file] = json.loads((out/'comb/modules'/(file+'.json')).read_text())['articles']
+            modules[file] = json.loads((topics/'comb/dist/modules'/(file+'.json')).read_text())['articles']
         article = modules[file][slug]
         put('comb/'+slug,'comb/'+file,lead=row['problem'],idea=article['idea'],formula=article['formula'],
             proof=article['proof'],note=article['limit'],example=row['example'],tip=article.get('result'),
@@ -77,6 +78,13 @@ def build_library(out, topics, items, catalog, notes, dp_rows):
             slug = key.split('/')[1]
             put(key,key,lead=items[key]['keywords'],details=notes.get(slug,[]),
                 note='使用 geo 命名空间，点和下标从 0 开始。二维角度用弧度表示，逆时针为正。')
+    for key,item in items.items():
+        if 'exampleFile' in item:
+            file=Path(item['exampleFile']).name
+            contest=file[0].isdigit()
+            source=topics/'geometry'/('verify/codeforces' if contest else 'examples')/file
+            lead=''.join(re.findall(r'^// (.*)$',source.read_text().split('#include')[0],re.M))
+            put(key,lead=lead,tasks=file[:-4] if contest else '',note='示例已展开本地依赖，可以独立编译。关联模板提供便于复用的头文件。')
     chapters = subprocess.check_output(['node','--input-type=module','-'],cwd=topics/'game/js',text=True,input="""
 import fs from 'node:fs';
 const chapters=[];
@@ -93,13 +101,16 @@ console.log(JSON.stringify(chapters));
         files=re.findall(r'cpp/(\w+)\.hpp',row['html'])
         source=next(('game/'+s for s in files if 'game/'+s in paths),'')
         html=re.sub(r'<h1\b.*?</h1>','',row['html'],flags=re.S)
-        put(key,source,lead=row['summary'],html=html if 0<row['num']<25 else '',order=row['num'])
+        if row['id']=='problem-index':
+            source=''
+        put(key,source,lead=row['summary'],html=html if row['num'] else '',order=row['num'])
 
     for key, row in supplements(topics):
         source = row['source']
         assert source in paths, source
         put(key,source,**{k:row[k] for k in ('lead','idea','note','example','cost','wiki') if k in row})
 
+    enrich(topics,items,records,dp_rows,comb)
     for group in sorted({k.split('/')[0] for k in records}):
         lesson_set = {k:v for k,v in records.items() if k.startswith(group+'/')}
         expected = {k for k in items if k.startswith(group+'/')}

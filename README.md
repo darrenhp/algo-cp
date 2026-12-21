@@ -4,6 +4,8 @@
 
 面向 GNU C++23 的竞赛模板库。网站按知识点组织讲解，一个模板可以供多个专题复用。数学菜单包含数论、组合数学、多项式与生成函数、线性代数、概率论与期望。搜索算法和离线算法收在「其他」，计算几何位于导航末尾。
 
+[API 与区间约定](docs/api-review.md) · [cplib-cpp 功能对照](docs/cplib-review.md)
+
 ## 使用模板
 
 所有算法源码都在 [include/](include/)。从仓库根目录编译时用 `g++ -std=c++23 -Iinclude main.cpp`。类型采用 PascalCase，常见缩写如 HLD、FFT 保留大写。多数接口位于 `cp`，几何使用 `geo`。
@@ -58,6 +60,8 @@ node topics/dp/tests/integration/check.js
 ```
 
 第一项执行讲解示例及随机对拍。第二项检查网页与模板包一致性、类名和头文件，并分别执行独立编译与正逆序全量组合编译。第三项运行跨专题例题。
+
+可选浏览器验收需要 Chrome 和 playwright-core。在本地服务启动后运行 `node scripts/test_site.cjs`。
 
 运行 `sh scripts/publish.sh` 将主站构建产物发布到该仓库的 `gh-pages` 分支。生成的网页、压缩包和缓存无需提交到主分支。
 

@@ -5,6 +5,7 @@
 #include <string_view>
 #include <utility>
 #include <vector>
+// 下标从 0 开始，区间 [l,r) 左闭右开。
 namespace cp {
 // 返回最少插入次数和所有最优方案中字典序最小的回文。
 inline std::pair<int, std::string> complete_palindrome(std::string_view s) {

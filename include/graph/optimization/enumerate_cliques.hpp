@@ -13,6 +13,7 @@
 // 参考 https://www.slideshare.net/wata_orz/ss-12131479
 // 团枚举 · O(n · 2^√(2m))
 // 按退化序拆分问题，枚举稀疏图的团。
+// 顶点从 0 开始编号。
 namespace cp {
 struct Cliques {
     std::vector<std::vector<int>> to;

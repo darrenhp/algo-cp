@@ -6,6 +6,7 @@
 #include <utility>
 #include <vector>
 
+// 下标从 0 开始，区间 [l,r) 左闭右开。
 namespace cp {
 
 // 带修莫队 · O(n⁵ᐟ³) 同阶

@@ -6,6 +6,7 @@
 #include <vector>
 // 矩阵树定理 · O(n³)
 // 用拉普拉斯矩阵的余子式统计带权生成树。
+// 顶点从 0 开始编号。
 namespace cp {
 template <int P = 998244353> struct MatrixTree {
     using W = long long;

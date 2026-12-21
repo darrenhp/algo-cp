@@ -1,4 +1,5 @@
 #include "graph/structure/two_sat.hpp"
+#include <iostream>
 using namespace std;
 int main() {
     ios::sync_with_stdio(false);

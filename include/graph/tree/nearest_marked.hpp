@@ -9,6 +9,7 @@
 #include <vector>
 // 动态点分治 · O(log² n) / 修改
 // 动态开关标记，查询到最近标记点的距离。
+// 顶点从 0 开始编号。读入函数默认按 1 编号，传 base = 0 可读入从 0 开始的数据。
 namespace cp {
 struct NearestMarked {
     using W = long long;

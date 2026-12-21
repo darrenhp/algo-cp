@@ -7,6 +7,7 @@
 
 // 单点或单边失效连通性 · 预处理 O(n+m)，删点 O(log n)，删边 O(1)
 // 大量独立询问，避开一个点或一条边后能否到达。
+// 顶点从 0 开始编号。
 namespace cp {
 struct FailureConnectivity {
     Lowlink graph;

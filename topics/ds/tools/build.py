@@ -122,7 +122,7 @@ def test(items, chunks):
                     raise ValueError(f"{name} case {i}: {result.stdout!r} != {expected!r}")
 
         def check(x):
-            run(x["id"], x["code"] + "\nint main() {\n" + x["example"] + "\n}\n")
+            run(x["id"], "#include <cassert>\n" + x["code"] + "\nint main() {\n" + x["example"] + "\n}\n")
 
             for sol in x.get("solutions", []):
                 program = bundle([sources[k] for k in sol["headers"]], chunks) + "\n" + sol["body"]
@@ -189,18 +189,6 @@ def check_archive(items):
 
 def build(items, chunks):
     OUT.mkdir(exist_ok=True)
-    html = (WEB / "index.html").read_text()
-    for name in ("style.css", "app.js"):
-        html = html.replace("/*" + name + "*/", (WEB / name).read_text())
-    data = {
-        "roadmap": (ROOT / "ROADMAP.md").read_text(),
-        "recipes": RECIPES,
-        "chunks": chunks,
-        "catalog": [{k: v for k, v in x.items() if k != "code"} for x in items],
-    }
-    for key, value in data.items():
-        html = html.replace("/*" + key + "*/", json.dumps(value, ensure_ascii=False).replace("<", r"\u003c"))
-    (OUT / "index.html").write_text(html)
     with ZipFile(OUT / "cp-ds-snippets.zip", "w") as archive:
         for x in items:
             archive.writestr(ZipInfo(x["path"]), standalone(x), compress_type=ZIP_DEFLATED)

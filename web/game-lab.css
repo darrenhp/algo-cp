@@ -1,0 +1,61 @@
+.game-room,.problem-page{
+  --bg-surface:white;--bg-elevated:#f3f7f4;--bg-hero:#eaf4ee;--text-primary:#173b33;--text-secondary:#516960;
+  --border-subtle:#d4e3da;--accent:#08745b;--accent-soft:#dcf1e5;--accent-ink:#104e3e;--radius-sm:8px;--radius-md:12px;
+  --font-mono:ui-monospace,monospace;--win:#007954;--win-bg:#d4f4de;--lose:#b83926;--lose-bg:#fce3dc;--draw:#96610e;--draw-bg:#fff2ca
+}
+.game-room{font:14px/1.55 system-ui;color:var(--text-primary);padding-bottom:10px}
+.game-room [hidden],.problem-page [hidden]{display:none!important}
+.game-room :is(button,input,select),.problem-page :is(button,input,select){
+  font:inherit;color:inherit;background:white;border:1px solid var(--border-subtle);padding:7px 11px;border-radius:8px;max-width:100%
+}
+.game-room button:not(:disabled):hover,.problem-page button:hover{border-color:#08745b;background:#eef8f3;color:#075f48}
+.game-room button:disabled{opacity:.5;cursor:default}
+.game-room .primary,.game-room [aria-selected=true],.problem-page button[aria-pressed=true]{color:white;background:#08745b;border-color:#08745b}
+.game-picker,.game-room .lab-tablist{display:flex;gap:6px;overflow:auto;padding:0 0 12px}
+.game-picker button,.game-room .lab-tab{flex:none}
+.game-picker button[aria-pressed=true]{background:#183f35;color:white;border-color:#183f35;font-weight:650}
+.game-stage>div,.game-room .lab-split,.game-room .lab-tabpanel-inner{display:grid;gap:14px;align-content:start;min-width:0}
+.game-stage>:not(#omnibus-lab),.game-room .lab-tabpanel-inner{grid-template-columns:minmax(305px,32%) minmax(0,1fr)}
+.game-stage>:not(#omnibus-lab)>*,.game-room .lab-shell{background:white;min-width:0;overflow:auto;border:1px solid var(--border-subtle);padding:18px;border-radius:14px}
+.game-room :is(h3,h4,p,dl){margin:0}
+.game-room h3{font-size:16px;margin-block-start:0!important}
+.game-room .lab-controls,.problem-page .lab-controls,.game-room .btn-group,.game-room .control-pair,.problem-page .control-pair{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0
+}
+.game-room .lab-controls{align-content:start;gap:12px;margin-top:0!important}
+.game-room .lab-controls h3,.game-room #cm-inspector{width:100%}
+.game-room #cm-inspector{border-top:1px solid var(--border-subtle);padding-top:14px}
+.game-room .metric-grid{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin-top:12px}
+.game-room .metric-grid dt{color:var(--text-secondary)}
+.game-room dd{margin:0;overflow-wrap:anywhere}
+.game-room .state-inspector{overflow:auto;overflow-wrap:anywhere}
+.game-room section .state-inspector{margin-top:16px}
+.game-room .svg-stage{width:100%;display:block;max-height:calc(100dvh - 370px);min-height:220px}
+.game-room #cm-svg{border-radius:12px;background:radial-gradient(#d6e3dc .8px,transparent 1px) 0 0/18px 18px,#f8faf8}
+.game-room table{border-collapse:collapse;font:13px/1.7 var(--font-mono)}
+.game-room :is(th,td){border:1px solid #dee8e1;padding:3px 8px;text-align:center}
+.game-room :is(.badge,.matrix-cell),.problem-page .badge{display:inline-block;padding:3px 8px;border-radius:7px;background:var(--bg-elevated)}
+.game-room .matrix-grid{display:grid;gap:5px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.game-room .lab-split>*{min-width:0}
+.game-room :is(svg,img){max-width:100%}
+.game-room .lab-tabpanel-inner>*{min-width:0;overflow:auto}
+.problem-page .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}
+.problem-page .lab-controls{margin-block:12px}
+.problem-page .code-modal-trigger{font-size:12px;overflow-wrap:anywhere}
+@media(min-width:1121px){.reading.problem-page{grid-template-columns:245px minmax(0,1fr)}}
+@media(min-width:1650px){
+  #cat-mouse-lab{grid-template-columns:minmax(345px,24%) minmax(0,1fr)}
+  .game-room #cm-svg{max-height:calc(100dvh - 348px)}
+}
+@media(max-width:900px){
+  .game-stage>:not(#omnibus-lab),.game-room .lab-tabpanel-inner{grid-template-columns:minmax(0,1fr)}
+  .game-stage>:not(#omnibus-lab)>*,.game-room .lab-shell{padding:12px}
+  .game-room .svg-stage{min-height:150px}
+}
+.game-room .control-pair label{font:inherit;padding:0;border:0}
+@media(min-width:901px){.game-stage>:not(#omnibus-lab)>*{max-height:calc(100dvh - 235px);overflow:auto}}
+@media(min-width:901px){
+  #play-bot-lab{grid-template-rows:auto minmax(0,1fr);height:calc(100dvh - 235px)}
+  #play-bot-lab .lab-split{grid-column:2;grid-row:1/3}
+  #play-bot-lab .pvb-rule-bar{grid-column:1;grid-row:2}
+}

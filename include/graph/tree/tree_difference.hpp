@@ -4,6 +4,7 @@
 
 // 树上差分 · O(log n) / 修改
 // 批量给路径加权，最后一次性还原各点或各边的值。
+// 顶点从 0 开始编号。
 namespace cp {
 
 struct TreeDifference : HLD {

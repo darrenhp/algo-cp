@@ -6,6 +6,7 @@
 #include <limits>
 
 // 矩阵快速幂与定长游走
+// ranges 的第 i 个变量取闭区间 [lo[i],hi[i]]，下标从 0 开始。
 namespace cp {
 template <class M = mint> struct DP {
     using V = std::vector<M>;

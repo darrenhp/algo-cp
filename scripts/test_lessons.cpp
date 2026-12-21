@@ -72,3 +72,63 @@ for (int i = 0; i < 5000; ++i) {
 using B = cp::BracketMonoid;
 cp::SegTree<B> brackets(vector<B::S>{B::leaf('('),B::leaf(')')});
 assert(brackets.prod(0,2).balanced());
+
+{
+    cp::PartialUnionFind uf(3);
+    assert(uf.unite(0,1) && !uf.unite(1,0) && uf.time()==2);
+    assert(!uf.same(0,0,1) && uf.count(2,0)==2);
+    uf.reset(3);
+    assert(uf.time()==0 && uf.first_same(0,1)==-1);
+    cp::WeightedDSU<int> d(3);
+    assert(d.merge(0,1,-1));
+    auto [ok, delta]=d.diff(0,1);
+    assert(ok && delta==-1 && !d.diff(0,2).first);
+    cp::XorBasis<> b;
+    b.insert(3);
+    assert(b.kth(0).second==0 && b.kth_nonempty(0).second==3);
+    b.insert(3);
+    assert(b.kth_nonempty(0).second==0 && b.kth_positive(0).second==3);
+    auto when=cp::SCC::incremental({{0,1},{1,0},{1,2},{2,2}});
+    assert(when==std::vector<int>({1,1,4,4}));
+    cp::HLD h(3);
+    h.add(0,1);
+    h.add(0,2);
+    h.work();
+    assert(h.lca(1,2)==0 && h.jump(1,2,1)==0);
+}
+{
+    using H = cp::StringHashMonoid;
+    mt19937 rng(42);
+    for (int n = 0; n <= 30; ++n) {
+        string s(n, 0);
+        vector<H::S> a;
+        for (auto &c : s) {
+            c = char(rng() % 4 * 85);
+            a.push_back(H::leaf(c));
+        }
+        cp::ImplicitTreap<H> t(a);
+        cp::DynamicHash d(s);
+        for (int k = 0; k < 50; ++k) {
+            int l = rng() % (n+1), r = rng() % (n+1);
+            if (l > r) swap(l,r);
+            t.reverse(l,r);
+            reverse(s.begin()+l,s.begin()+r);
+            for (int i=l; i<r; ++i) d.set(i,s[i]);
+            cp::RollingHash f(s), b(string(s.rbegin(),s.rend()));
+            auto x = d.get(l,r);
+            assert(x == t.prod(l,r) && H::reverse(x) == t.prod_reverse(l,r));
+            assert(x.forward == f.get(l,r) && x.backward == b.get(n-r,n-l));
+            assert(x.is_pal() == equal(s.begin()+l,s.begin()+r,s.rbegin()+n-r));
+            assert(d.get(0,n).forward == f.get(0,n));
+        }
+    }
+    vector<vector<int>> a{{-5,300,0},{7,1,-1},{0,0,7}};
+    cp::RollingHash2D h(a);
+    for (int i=0;i<=3;++i) for (int j=i;j<=3;++j)
+        for (int l=0;l<=3;++l) for (int r=l;r<=3;++r) {
+            vector<vector<int>> b;
+            for (int k=i;k<j;++k) b.emplace_back(a[k].begin()+l,a[k].begin()+r);
+            assert(h.get(i,j,l,r)==cp::RollingHash2D(b).get(0,j-i,0,i==j?0:r-l));
+            if (j==i+1) assert(h.get(i,j,l,r)==cp::RollingHash(a[i]).get(l,r));
+        }
+}

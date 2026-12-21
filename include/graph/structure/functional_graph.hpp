@@ -4,6 +4,7 @@
 #include <vector>
 // 函数图与基环树 · O(log n) / 查询
 // 分解环和入树，支持超大步数跳转和最短到达步数。
+// 顶点从 0 开始编号。
 namespace cp {
 struct FunctionalGraph {
     int n;

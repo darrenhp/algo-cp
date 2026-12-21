@@ -5,14 +5,9 @@
 import { initPlayVsBotLab } from "./lab-play-problems.js";
 import { initOmnibusLab } from "./lab-omnibus.js";
 
-export function initLabs() {
-  initCatMouseLab();
-  initNimberLab();
-  initHackenbushLab();
-  initSgMooreLab();
-  initNashShapleyLab();
-  initPlayVsBotLab();
-  initOmnibusLab();
+export function initGame(index) {
+  return [initCatMouseLab, initNimberLab, initHackenbushLab, initSgMooreLab,
+          initNashShapleyLab, initPlayVsBotLab, initOmnibusLab][index]();
 }
 
 /* ============================================================
@@ -330,6 +325,7 @@ function initCatMouseLab() {
   resetBtn.addEventListener("click", resetAll);
 
   resetAll();
+  return stopPlay;
 }
 
 /* ============================================================

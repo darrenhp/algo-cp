@@ -2,18 +2,19 @@
 #define CP_DP_ORDERED_MATCHING_HPP
 #include <algorithm>
 #include <cassert>
-#include <optional>
+#include <utility>
 #include <vector>
 
 // 不交叉匹配与空座位 · n²
 // 把所有人搬到不同空位，移动代价是距离之和。
+// 行、列下标均从 0 开始，返回 {是否可行, 最小费用}，n > m 时不可行。
 namespace cp {
 template <class T, class Cost>
-std::optional<T> ordered_matching(int n, int m, Cost cost, std::vector<int> *columns = nullptr) {
+std::pair<bool, T> ordered_matching(int n, int m, Cost cost, std::vector<int> *columns = nullptr) {
     assert(n >= 0 && m >= 0);
     if (columns) columns->clear();
-    if (n > m) return std::nullopt;
-    if (!n) return T{};
+    if (n > m) return {false, T{}};
+    if (!n) return {true, T{}};
     auto scan = [&](int a, int b, int l, int r, bool reverse) {
         std::vector<T> f(std::min(b - a, r - l) + 1);
         for (int j = 0; j < r - l; ++j) {
@@ -24,7 +25,7 @@ std::optional<T> ordered_matching(int n, int m, Cost cost, std::vector<int> *col
         }
         return f;
     };
-    if (!columns) return scan(0, n, 0, m, false).back();
+    if (!columns) return {true, scan(0, n, 0, m, false).back()};
     auto solve = [&](auto &self, int a, int b, int l, int r) -> T {
         if (a == b) return T{};
         if (b - a == 1) {
@@ -48,7 +49,7 @@ std::optional<T> ordered_matching(int n, int m, Cost cost, std::vector<int> *col
         T first = self(self, a, split, l, mid);
         return first + self(self, split, b, mid, r);
     };
-    return solve(solve, 0, n, 0, m);
+    return {true, solve(solve, 0, n, 0, m)};
 }
 }
 #endif

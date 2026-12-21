@@ -19,7 +19,7 @@ def build_navigation(out, topics, dp_rows, catalog, notes, manifest):
     for i, line in enumerate((topics/'graph/web/catalog.txt').read_text().splitlines(),1):
         key,title,alias = line.split('|')[:3]
         add('graph/'+key, title, f'graph/#map/{i}', alias+' '+key)
-    for row in json.loads((out/'comb/data.js').read_text().removeprefix('const data='))['topics']:
+    for row in json.loads((topics/'comb/dist/data.js').read_text().removeprefix('const data='))['topics']:
         add('comb/'+row['id'], row['title'], 'comb/#'+row['id'], row['file']+' '+row['id'])
     for line in (topics/'greedy/web/lessons.txt').read_text().splitlines():
         key,_,group,title,file = line.split('|')[:5]
@@ -35,19 +35,23 @@ def build_navigation(out, topics, dp_rows, catalog, notes, manifest):
     for group,file,desc,_,_ in catalog:
         if group=='geometry':
             add('geometry/'+file[:-4],geometry_names[file[:-4]],'geometry/#'+file,desc)
+    examples=json.loads((topics/'geometry/catalog.json').read_text())['examples']
+    for file,title in examples.items():
+        key='geometry/example-'+file[:-4]
+        add(key,title,'geometry/#'+file,file)
+        items[key]['exampleFile']='geometry/examples/'+file
+        assert (out/'library'/items[key]['exampleFile']).is_file()
     for i,(title,source,task) in enumerate(lessons):
         add('dp/'+title,title,f'dp/#library/{i}',(source or '')+' '+(task or ''))
-    pages = [out/'index.html',out/'lab/index.html',out/'lab/article/index.html']
-    for name in ['graph','ds','dp','comb','greedy','game','string','geometry']:
-        pages.append(out/name/'index.html')
-    for href,title in re.findall(r'<a href="([^"]+\.html)"[^>]*>(.*?)</a>',pages[2].read_text(),re.S):
+    pages = [out/'index.html',out/'lab/article/index.html']
+    for href,title in re.findall(r'<a href="([^"]+\.html)"[^>]*>(.*?)</a>',pages[1].read_text(),re.S):
         url='lab/article/'+unquote(href)
         if '..' in url or not (out/url).is_file():
             continue
         pages.append(out/url)
         add('article/'+url.split('/')[-1],unescape(re.sub('<[^>]+>','',title)).strip(),url)
-    for name,title in zip(['rooted-tree','array','geometry2d','geometry3d','number-theory','string','calculator'],
-                          ['图与树','一维数组','二维几何','三维几何','数论','字符串','计算器']):
+    for name,title in zip(['rooted-tree','array','geometry2d','geometry3d','number-theory','string','game','calculator'],
+                          ['图与树','一维数组','二维几何','三维几何','数论','字符串','博弈','计算器']):
         add('lab/'+name,title+'实验室','lab/#'+name)
 
     def connect(a,b):
@@ -55,6 +59,13 @@ def build_navigation(out, topics, dp_rows, catalog, notes, manifest):
             if dest not in items[src]['related']:
                 items[src]['related'].append(dest)
 
+    for file in examples:
+        origin=topics/'geometry'/('verify/codeforces' if file[0].isdigit() else 'examples')/file
+        for module in re.findall(r'include/geometry/(\w+)[.]hpp',origin.read_text()):
+            connect('geometry/example-'+file[:-4],'geometry/'+module)
+    connect('game/overview','game/problem-index')
+    connect('game/overview','lab/game')
+    connect('game/problem-index','lab/game')
     extra = dict(supplements(topics))
     for key, row in extra.items():
         assert key not in items, key
@@ -71,10 +82,25 @@ def build_navigation(out, topics, dp_rows, catalog, notes, manifest):
     connect('graph/tree_mo','graph/tree_mo_updates')
     connect('ds/mo','graph/tree_mo')
     connect('ds/affine_sum','ds/actions')
+    for peer in ('ds/monoid','ds/segtree','ds/treap','string/8','string/26'):
+        connect('ds/string_hash_monoid',peer)
     connect('ds/max_subarray','ds/monoid')
     items['ds/affine_sum']['keywords'] += ' 加乘求和.hpp'
     items['ds/max_subarray']['keywords'] += ' 最大字段和.hpp'
     connect('graph/hld','lab/rooted-tree')
+    connect('graph/hld','graph/lazy_hld')
+    connect('graph/strongly_connected_components','graph/two_sat')
+    connect('graph/strongly_connected_components','ds/partial_unionfind')
+    connect('ds/partial_unionfind','graph/kruskal_tree')
+    connect('ds/weighted_dsu','graph/difference_constraints')
+    connect('ds/unionfind','graph/boruvka')
+    connect('ds/wavelet_matrix','string/67')
+    connect('ds/kd_tree','geometry/kd_tree')
+    connect('ds/rectangle_union','geometry/rectangle_union')
+    connect('graph/matrix_tree','comb/kirchhoff')
+    items['graph/strongly_connected_components']['keywords'] += ' incremental_scc 增量强连通分量'
+    items['ds/partial_unionfind']['keywords'] += ' persistent_dsu 历史连通性'
+    items['ds/weighted_dsu']['keywords'] += ' potentialized_unionfind 势能并查集'
     connect('ds/monotone_queue','lab/array')
 
     routes = [
@@ -108,49 +134,59 @@ def build_navigation(out, topics, dp_rows, catalog, notes, manifest):
         if key.startswith('string/'):
             connect(key,'lab/string')
     sections = build_library(out, topics, items, catalog, notes, dp_rows)
+    # 讲解可以跨专题，使用不同源码的同名算法必须显式关联，避免无意维护两份实现。
+    by_title = {}
+    for key, item in items.items():
+        if 'source' not in item:
+            continue
+        peers = by_title.setdefault(item['title'], [])
+        for peer in peers:
+            if items[peer]['source'] != item['source'] and peer not in item['related']:
+                raise ValueError(f"请复用同一模板或关联不同变体: {key}, {peer}")
+        peers.append(key)
+
+    # 代码页签只能引用该入口本身或实际依赖，防止模板调整后展示无关源码。
+    views = {
+        'graph/hld': [
+            ('重链剖分','graph/detail/heavy_light.hpp'),
+            ('链编号','graph/detail/chain_layout.hpp'),
+            ('路径与子树','graph/detail/tree_ranges.hpp'),
+            ('树状数组求和','graph/tree/hld.hpp'),
+        ],
+        'graph/strongly_connected_components': [
+            ('静态与增量 SCC','graph/structure/strongly_connected_components.hpp'),
+            ('分量编号','graph/detail/scc_index.hpp'),
+            ('缩点图','graph/detail/condensation.hpp'),
+        ],
+    }
+    for key, tabs in views.items():
+        entry = manifest['entries'][items[key]['source']]
+        reachable, pending = set(), [entry]
+        while pending:
+            file = pending.pop()
+            if file not in reachable:
+                reachable.add(file)
+                pending.extend(manifest['headers'][file]['direct'])
+        files = {file for label, file in tabs}
+        assert entry in files and files <= reachable, (key, files - reachable)
+        items[key]['files'] = tabs
     aliases = regroup(items, sections)
-    redirects = {}
     for key,item in items.items():
         group,slug = key.split('/',1)
-        item['legacy'] = item['url']
+        if group == 'article':
+            item['article'] = item['url']
         old = '#/'+group+'/'+quote(slug, safe='')
         item['url'] = '#/'+item.get('subject',group)+'/'+quote(slug, safe='')
         if old != item['url']:
             aliases[old] = item['url']
-        redirects[item['legacy']] = item['url']
-    assert len(redirects)==len(items), 'Duplicate legacy route'
     assert len({item['url'] for item in items.values()})==len(items), 'Duplicate application route'
     for key,item in items.items():
         assert all(peer in items for peer in item['related']), key
         if 'source' in item:
             assert (out/'library'/manifest['entries'][item['source']]).is_file(), key
-    redirects['ds/#window_min'] = items['ds/monotone_queue']['url']
     bundle=json.dumps(dict(items=items,routes=routes,sections=sections,aliases=aliases,**manifest),ensure_ascii=False,separators=(',',':'))
     (out/'site-index.js').write_text('window.algoCP='+bundle+';')
     for path in pages[1:]:
-        relative=path.relative_to(out)
-        prefix='../'*(len(relative.parts)-1)
-        route=relative.as_posix().removesuffix('index.html')
-        paths = {k[len(route):]:v for k,v in redirects.items() if k.startswith(route+'#')}
-        default = redirects.get(route,'#/'+('article' if route=='lab/article/' else route.rstrip('/')))
-        # Redirect old bookmarks before loading any original scripts. Special
-        # interactive views can still run independently inside the app.
-        redirect=f"""<script>
-        if (window.top === window && !new URLSearchParams(location.search).has('extended')) {{
-          const aliases={json.dumps(paths)};
-          const dest=aliases[location.hash] || (!location.hash ? {json.dumps(default)} : '');
-          if(dest) location.replace('{prefix}'+dest);
-        }}
-        </script>"""
-        html=path.read_text()
-        html=re.sub(r'<meta[^>]*charset[^>]*>',lambda m:m[0]+redirect,html,count=1,flags=re.I)
-        if 'lab/article/' in path.as_posix():
-            html+='<style>@media(max-width:860px){.layout>.content,.layout>.sidebar{min-width:0;overflow-x:auto}.layout{grid-template-columns:minmax(0,1fr)}a,code{overflow-wrap:anywhere}.header-right{flex-wrap:wrap}}</style>'
-        html+=f"""<script>if(window.top===window){{
-          const back=document.createElement('a');
-          back.href='{prefix}{default}';back.textContent='← Algo CP';
-          back.style.cssText='position:fixed;left:12px;bottom:12px;z-index:1999;color:white;background:#124c40;padding:7px 12px;border-radius:20px;font:14px system-ui';
-          document.body.append(back);
-        }}</script>"""
-        path.write_text(html)
+        with path.open('a') as article:
+            article.write('<style>@media(max-width:860px){.layout>.content,.layout>.sidebar{min-width:0;overflow-x:auto}.layout{grid-template-columns:minmax(0,1fr)}a,code{overflow-wrap:anywhere}.header-right{flex-wrap:wrap}}</style>')
     print(len(items),'navigation entries,',len(pages),'pages')

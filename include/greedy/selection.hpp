@@ -9,7 +9,7 @@
 
 namespace cp {
 
-// 闭区间，要求每点覆盖不超过 k 次。返回最少删除的下标列表。
+// 闭区间，要求每点覆盖不超过 k 次。返回最少删除的下标列表，下标从 0 开始。
 inline std::vector<int> trimOverlap(const std::vector<std::pair<int, int>> &a, int k) {
   if (k < 0)
     throw std::invalid_argument("negative cap");

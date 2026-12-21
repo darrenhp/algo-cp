@@ -17,6 +17,7 @@
 
 // 多策略最短路 · 依算法而定
 // 根据边权范围和稠密度切换单源最短路算法。
+// 顶点从 0 开始编号。读入函数默认按 1 编号，传 base = 0 可读入从 0 开始的数据。
 namespace cp {
 template <typename T = long long, T INF = std::numeric_limits<T>::max() / 2, int INVALID = -1>
 struct ShortestPath {

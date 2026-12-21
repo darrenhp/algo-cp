@@ -1,0 +1,47 @@
+// 运行前从 dist 启动静态服务。可选参数为站点根地址。
+const {chromium}=require('playwright-core');
+const assert=require('node:assert/strict');
+(async()=>{
+  const browser=await chromium.launch({channel:'chrome'});
+  try {
+    const page=await browser.newPage({viewport:{width:1920,height:1080}});
+    page.setDefaultTimeout(9000);
+    const errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    await page.goto((process.argv[2]||'http://127.0.0.1:8000/')+'?test='+Date.now()+'#/ds/string_hash_monoid');
+    await page.locator('#copy:enabled').waitFor();
+    assert.match(await page.locator('.source pre').textContent(), /struct StringHashMonoid/);
+    await page.locator('.attachment summary').first().click();
+    assert.match(await page.locator('.attachment[open]').textContent(),/ImplicitTreap/);
+    for(const [key,selector] of [
+      ['ds/wavelet_matrix','#wm-result'],['string/54','.saisTrace'],['greedy/fuelCost','#frame'],
+      ['comb/twelvefold','.twelve'],['graph/hld','.source-files'],['string/rolling_hash_2d','.source pre']
+    ]){
+      await page.evaluate(k=>location.hash=algoCP.items[k].url,key);
+      await page.locator(selector).first().waitFor();
+      if(key==='greedy/fuelCost')await page.locator('.demo #next').click();
+      if(key==='comb/twelvefold')await page.locator('.demo [data-cell]').last().click();
+    }
+    await page.waitForFunction(()=>document.querySelector('.source pre')?.textContent.includes('struct RollingHash2D'));
+    const counts=await page.evaluate(async()=>{
+      const counts={};
+      for(const group of ['ds','dp','comb','greedy','string']){
+        const {mount}=await import('./experiments/'+group+'.js?v=1');
+        counts[group]=0;
+        for(const [key,item] of Object.entries(algoCP.items)){
+          if(!key.startsWith(group+'/'))continue;
+          const box=document.createElement('div');
+          document.body.append(box);
+          const id=group==='dp'?item.source?.split('/').pop():key.split('/')[1];
+          mount(box,id,x=>x,k=>algoCP.items[k].title);
+          if(box.childElementCount)counts[group]++;
+          box.remove();
+        }
+      }
+      return counts;
+    });
+    for(const count of Object.values(counts))assert(count>0);
+    assert.deepEqual(errors,[]);
+    console.log('课程交互测试通过',counts);
+  } finally {await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

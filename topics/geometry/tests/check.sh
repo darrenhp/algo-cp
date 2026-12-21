@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 compile() {
-    "${CXX:-c++}" -std=c++17 -O2 -Wall -Wextra -Werror "$@"
+    "${CXX:-c++}" -std=c++23 -O2 -Wall -Wextra -Werror "$@"
 }
 # 每个头文件独立编译，检查是否漏写依赖。
 for header in ../../include/geometry/*.hpp; do

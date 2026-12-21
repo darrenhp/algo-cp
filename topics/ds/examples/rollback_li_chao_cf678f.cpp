@@ -33,8 +33,8 @@ int main() {
         hull, [](auto &t, Line f) { t.add_line(f.first, f.second); },
         [&](const auto &t, int i) {
             if (type[i] != 3) return;
-            if (auto ans = t.get(x[i]))
-                std::cout << static_cast<I>(*ans) << '\n';
+            if (auto [ok, ans] = t.get(x[i]); ok)
+                std::cout << static_cast<I>(ans) << '\n';
             else
                 std::cout << "EMPTY SET\n";
         });

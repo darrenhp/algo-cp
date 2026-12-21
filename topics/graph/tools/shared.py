@@ -19,14 +19,14 @@ def bundle(paths):
 
     def expand(path, stack=()):
         path = path.resolve()
-        if not path.is_relative_to(SOURCE) or path in stack:
+        if not path.is_relative_to(SOURCE.parent) or path in stack:
             raise ValueError(f"Invalid dependency: {stack} -> {path}")
         if path in ordered:
             return ""
         ordered[path] = None
         return LOCAL.sub(
             lambda m: expand(path.parent / m[1], (*stack, path)).rstrip(),
-            path.read_text(),
+            re.sub(r"^#pragma once\s*\n", "", path.read_text()),
         )
 
     code = "\n".join(expand(path).rstrip() for path in paths)

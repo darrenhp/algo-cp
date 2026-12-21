@@ -106,7 +106,7 @@ int main() {
 
 默认 mint 为 ModInt&lt;998244353&gt;。阶乘表要求下标小于素数模数，Lucas 适合小素数，超大 n 和小 k 用 C_large。多项式按升幂存储，精度 n 截断到 xⁿ 之前。
 
-- 同一行只取一段时用 [binomial_range](https://darrenhp.github.io/algo-cp/comb/#binomial-range)。下标为闭区间，要求 0≤l≤r＜p。它和 C_large 都会复用已有阶乘表，均不会触发扩容。
+- 同一行只取一段时用 [binomial_range](https://darrenhp.github.io/algo-cp/comb/#binomial-range)。下标为闭区间，要求 0≤from≤to＜p。它和 C_large 都会复用已有阶乘表，均不会触发扩容。
 - [FPS 的移位](https://darrenhp.github.io/algo-cp/comb/#fps-order)支持乘 x 的幂和丢弃低次项。shift(c) 计算 f(x+c)。
 - 同一递推求多个远项时可用 [LinearRecurrence](https://darrenhp.github.io/algo-cp/comb/#rec-many)。只查一次时 Recurrence::nth 更省空间。
 
@@ -208,7 +208,7 @@ int main() {
 npm ci
 npm run build
 npm test
-python3 -m http.server 8000 --directory dist
+python3 -m http.server 8000 --directory ../../dist
 ```
 
 - C++ 模板和案例使用紧凑写法，单个短判断、单层短循环可写在一行。嵌套循环每层独占一行，互斥分支分行写，涉及多步状态更新时展开循环体。vector、map 等容器的声明和简短初始化也放在同一行。循环开头只做筛选时可写成 `for (...) if(条件) { ... }`。若跳过前还有状态更新，保留原有执行顺序。
@@ -224,7 +224,7 @@ python3 -m http.server 8000 --directory dist
 
 ## 浏览器回归
 
-已安装 Playwright 及 Chromium 的环境中，启动上述本地服务后执行 `node tests/website.cjs`。如果 Playwright 是全局安装的，可用 `NODE_PATH=$(npm root -g) node tests/website.cjs`。也可以追加待测站点 URL。检查包含手机布局、题单筛选、公式检索、模板剪贴板、分配实验和反演实验的全部参数组合。
+在仓库根目录构建并启动统一网站后，可用 Chrome 和 playwright-core 运行 `node scripts/test_site.cjs`。
 
 ## 复测幂级数与集合卷积
 
