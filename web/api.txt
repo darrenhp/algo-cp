@@ -101,6 +101,6 @@ color_forest|ColorForest|set_limit add work|点数、颜色数、每色配额与
 replacement_paths|ReplacementPaths|add work reachable edge_path|非负权无向图与固定起终点|按删除边号查询距离、点序列与边序列|g.reset(3)
 planar_dual|PlanarDual|add embed faces min_cut|容量、环绕边序或合法平面坐标|面、原边对应的对偶边与同面最小割方案|g.reset(3)
 tree_convolution|TreeConvolution|add work|无权树、点权和距离系数数组|每个顶点的加权和取模|t.reset(3)
-kuhn_munkres|KM|add work|带权二分图，方阵或矩形|可行时返回最大权、双向匹配、边号和两侧顶标|g.reset(2)
+kuhn_munkres|KM|add max_weight perfect max_cardinality|带权二分图，矩形或方阵，可有负权和缺边|原始总权、双向匹配、边号、顶标和基数奖励|g.reset(2)
 weighted_bipartite_matching|WeightedBipartiteMatching|add work max_cardinality work weights|稀疏带权二分图，允许重边和负权|最大权与配对方案，或各匹配规模的最优值|g.reset(2,2)
 k_best_assignment|KBestAssignment|finished yield|完整矩形费用矩阵|按费用非降序返回不同指派，含原行到列的匹配|-
