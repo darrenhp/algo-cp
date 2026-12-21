@@ -1,0 +1,34 @@
+上标是变量或分数|generalized|\binom{\alpha}{k}=\frac{\alpha^{\underline k}}{k!}|固定 k≥0，域中 k! 必须可逆。把 α 代成 1/2 就能展开平方根级数。
+上标是负整数|generalized|\binom{-m}{k}=(-1)^k\binom{m+k-1}{k}|m 正，k 非负。若负号来自剩余物品不足，则该项应直接判零，不做延拓。
+上标随下标变化|generalized|\binom{r}{k}=(-1)^k\binom{k-r-1}{k}|上指标反转可把 C(a+k,k) 写成固定上标的 (−1)ᵏC(−a−1,k)，方便和另一列做卷积。
+重复选择或无上界|negative|(1-x)^{-m}=\sum_{j\ge0}\binom{m+j-1}j x^j|m 为正整数。若每个变量至少为一，先整体乘 xᵐ。若变量上限为 b，再乘 (1−xᵇ⁺¹)ᵐ。
+要消掉一个 k|absorb|k\binom nk=n\binom{n-1}{k-1}|把带权选择改成指定一名队长。先吸收再换元，避免在边界除以零。
+分母出现 k+1|absorb|\frac{\binom nk}{k+1}=\frac{\binom{n+1}{k+1}}{n+1}|从 k=0 到 n 求和为 (2ⁿ⁺¹−1)/(n+1)。模运算前先检查分母。
+出现嵌套选择|absorb|\binom nk\binom kr=\binom nr\binom{n-r}{k-r}|先选内层对象。若从大集合里再给补集选人，先把选择顺序写清楚。
+下标一升一降|vandermonde|\sum_i\binom ai\binom b{r-i}=\binom{a+b}r|取两个二项式幂乘积的 r 次项。上标为非整数时按广义二项式理解，求和 i 从 0 到 r。
+下标同向变化|vandermonde|\sum_i\binom ai\binom b{i+t}=\binom{a+b}{b-t}|普通非负整数上标时才能直接将第二项改成补集。覆盖所有合法 i 才能合并。
+上标从小到大|hockey|\sum_{i=L}^R\binom ir=\binom{R+1}{r+1}-\binom L{r+1}|反用 Pascal，把每项写成相邻差，内部项望远镜消去。
+两边分段|hockey|\sum_{i=0}^n\binom ir\binom{n-i}s=\binom{n+1}{r+s+1}|分界点是所选元素的一员，右边的总人数和选择数都要加一。
+正负交替的多项式权|difference|\sum_{i=0}^n(-1)^{n-i}\binom ni f(i)=\Delta^n f(0)|次数低于 n 时为 0，恰为 n 时是 n! 乘首项系数。若符号为 (−1)ⁱ 则再乘 (−1)ⁿ。
+交错平方和|vandermonde|\sum_i(-1)^i\binom ni^2=[x^n](1-x^2)^n|将一个下标翻成 n−i，再配成 (1−x)ⁿ(1+x)ⁿ。n 为奇数时结果为零，否则为 (−1)ⁿᐟ²C(n,n/2)。
+下标限制为某个余数|roots|\sum_{k\equiv r\bmod d}\binom nk=\frac1d\sum_{j=0}^{d-1}\omega^{-jr}(1+\omega^j)^n|单位根筛。ω 的阶必须恰为 d。素数域内要求 d 整除 p−1。令 d=2 就是奇偶分组。
+权重是 k 的幂|moment|k^m=\sum_{j=0}^m S(m,j)j!\binom kj|按函数值域大小分组。换成组合数基底之后再吸收 C(n,k)，不要直接枚举所有子集。
+普通幂与下降幂互换|basis|x^{\underline n}=\sum_k(-1)^{n-k}{n\brack k}_{\rm cycle} x^k|这里方括号表示无符号第一类斯特林数。反向由第二类斯特林数完成。
+已知钦定数，求恰好数|inversion|A_j=\sum_{t\ge j}\binom tj B_t,\quad B_k=\sum_{j\ge k}(-1)^{j-k}\binom jk A_j|一个满足 t 个条件的对象被钦定 j 个时有 C(t,j) 种标记。普通尾和则只做差分。
+两个多项式乘积含组合系数|bell|c_n=\sum_k\binom nk a_kb_{n-k}\iff \frac{c_n}{n!}=\sum_k\frac{a_k}{k!}\frac{b_{n-k}}{(n-k)!}|除以阶乘，变成普通卷积。适合有标号拆分，要求所用阶乘可逆。
+巨大上标、小素数模|lucas|\binom nk\equiv\prod_i\binom{n_i}{k_i}\pmod p|分别写成 p 进制逐位相乘。若只需判断 p 的整除次数，改看进位数。
+合数模或阶乘已经为零|exlucas|\binom nk\equiv p^v U(n)U(k)^{-1}U(n-k)^{-1}\pmod{p^e}|U 去掉阶乘中所有 p 因子。先分解模数，再 CRT 合并。直接对零阶乘求逆不可行。
+幂次不是非负整数|newtonbin|(1+x)^\alpha=\sum_{k\ge0}\binom{\alpha}{k}x^k|形式幂级数按所需精度截断。代入多项式时内层常数应为零。实数解析展开在绝对值小于 1 时成立。
+下标与上标一起移动|spacing|\sum_{k\ge0}\binom{n-k}{k}=F_{n+1}|以长度 1 或 2 的块铺满 n 格。若长块有 k 个，块总数为 n−k。这里采用普通越界为零的约定，F₀=0，F₁=1。
+组合数相乘带多项式权|absorb|\sum_i i\binom ai\binom b{r-i}=a\binom{a+b-1}{r-1}|先吸收 i，令 j=i−1，剩下的是 Vandermonde 卷积。要求 a≥1、r≥1。
+分母含 2k−1|newtonbin|[x^k]\sqrt{1-4x}=-\frac{\binom{2k}{k}}{2k-1}\quad(k\ge1)|将 C(1/2,k) 的奇数连乘与偶数连乘配对，再乘 (−4)ᵏ。若分母在模 p 下为零，可改用 −2 倍的第 k−1 个卡特兰数。
+卡特兰数连续卷积|lagrange|[x^n]C(x)^r=\frac{r}{2n+r}\binom{2n+r}{n}|C=1+xC²，令 T=C−1 后做拉格朗日反演。r 为正整数。若分母不可逆，先在整数上化简或改用相邻组合数之差。
+已知前缀和形式|difference|\sum_{j=0}^k(-1)^{k-j}\binom kj\binom{a+j}m=\binom a{m-k}|对 C(a,m) 做 k 次前向差分，下标每次降一。a、m 为非负整数，m<k 时为零。
+按实际满足数标记条件|upper-binomial|A_j=\sum_{t\ge j}\binom tj B_t\iff A(x)=B(1+x)|整行反演只要向负方向平移 1，再做后缀和就得到普通至少数。若只求一个下标则直接交错求和。
+任选部分位置放结构|lower-binomial|b_i=\sum_{j=0}^i\binom ij a_j\iff B_{\rm EGF}(x)=e^x A_{\rm EGF}(x)|这里的 i 是可用位置总数。按有标号的空位置集合拆分，逆变换乘 exp(−x)。
+同一模数下批量查询|runtime-binomial|\binom nk\bmod m=\operatorname{CRT}\left(\binom nk\bmod p_i^{e_i}\right)|多次询问共享素数幂表。先检查每个素数幂的大小。若有很大的素数因子且 k 很小，优先使用小下标乘积法处理该因子。
+上升阶乘比与交错和|chu|\sum_k(-1)^k\binom nk b^{\overline{k}}/c^{\overline{k}}=(c-b)^{\overline n}/c^{\overline n}|Chu–Vandermonde，分母不能为零。
+稳定排序与普通幂|worpitzky|x^n=\sum_d A(n,d)\binom{x+n-1-d}{n}|A(n,d) 表示 d 个下降位置的排列数。
+移位幂底一增一减|abel|\sum_k\binom nk x(x+kz)^{k-1}(y-kz)^{n-k}=(x+y)^n|k=0 的 x 因子连同负幂视为 1。
+上标反向线性平移|rothe|\sum_k\frac{a}{a+bk}\binom{a+bk}k\binom{c-bk}{n-k}=\binom{a+c}n|分母为零时用吸收恒等式处理，零次项单列。
+多叉树的有序森林|raney|[x^n]T^r=\frac{r}{pn+r}\binom{pn+r}n|T=1+xTᵖ，r 正，检查分母。

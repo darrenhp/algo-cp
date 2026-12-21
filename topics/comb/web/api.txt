@@ -1,0 +1,39 @@
+arithmetic|dirichlet(a,b) 按正整数下标计算卷积。两表等长，下标 0 留空，返回同长度的约数卷积表。
+automaton|AvoidWords(alphabet, forbidden) 接受互异字节和禁串列表。terms(L) 返回长度 0 到 L−1 的计数，recurrence() 返回可继续查询的 LinearRecurrence。
+burnside|necklaces(n,c,flip) 给 n 个位置涂 c 种颜色，flip 指定是否合并翻转。固定颜色个数时传库存向量给 bracelets。
+classic|pascal(n) 用加法构造第 n 行，返回下标 0 到 n 的组合数，适用于合数模。
+coefficients|bounded(target,factors) 的每个因子由各维增量、下界、上界构成。返回恰好达到目标向量的方案数。
+composition|project(w,f,n) 返回乘积 w(x)f(x)ⁱ 的 n−1 次系数，i 从 0 到 n−1。多项式均低次在前。
+convolution|any(a,b,m) 将两个整数向量模正整数 m 做线性卷积，返回标准非负剩余。
+counting|bounded(n,k,u) 将总量 n 分给 k 个有标号位置，每个位置可取 0 到 u，返回合法分配数。
+dp|power(A,k) 输入方阵和非负步数，返回 A 的 k 次幂，零步对应单位矩阵。
+evaluation|geometric(f,a,r,n) 返回 f 在 a、ar、… 共 n 个点的值。固定点集多次查询可复用 ProductTree。
+fft|multiply(a,b) 输入实系数，返回近似卷积。判等时需根据系数范围设置容差。
+fps|Poly 是默认模数的 FPS。下标为次数，inv(n) 等操作保留 0 到 n−1 次。截断长度与多项式次数相差一。
+gosper|solve(A,B,D,H) 输入相邻项比的分子、分母和次数及平移搜索上界。结果为可选的分子分母对，空值仅表示本次未找到证书。
+graph_count|best(n,edges) 输入点数和有向边列表，平行边分别列出。返回固定起始边的欧拉回路计数。
+interpolation|power_sum(n,k) 返回从 1 到 n 的 k 次幂之和，n 是求和上界，k 决定插值点数。
+lagrange|coefficient(phi,n) 输入低次在前的系数，返回满足 F=xφ(F) 的级数 F 的第 n 次系数。
+min25|Min25(n) 生成整除商索引。affine(a,b) 构造素数权 a+bp 的前缀表，at(table,x) 在已存商值 x 上查询。
+mobius|Mobius(N) 建表。pairs(n,m) 返回两条正整数区间内互素的有序对数，筛至两上界的较小值。
+modint|ModInt<P> 的 P 是编译期模数。choose(n,k,limit) 返回模素数的组合数，limit 控制 Lucas 每位是否尝试建表，默认一百万。
+ntt|multiply(a,b) 返回线性卷积。transform(a) 原地改写为自然顺序的频点，长度须为模数支持的二次幂。
+online|push(a,b) 依次送入两列的同下标项，返回当前卷积系数。已知一列时构造 Fixed(kernel)，逐项 push(a)。
+order|invert(lower,sums) 输入每个元素的严格下集和累加值，按拓扑序编号，返回反演后的逐点权。
+paths|avoid(end,blocked) 从原点沿坐标递增方向走到 end，返回避开障碍坐标的最短路径数。
+prime_power|BinomialMod(m,limit) 为不超过 limit 的素数幂建表，其余走短乘积。C(n,k) 返回模 m 的组合数。
+probability|mean(p) 以数组下标作为取值，元素作为概率，返回加权平均。调用者保证概率和为一。
+recurrence|infer(a) 从前缀推断递推系数，首项系数乘最近一项。LinearRecurrence 的 sum(l,r) 返回左闭右开区间和。
+rook|RookBoard(rows) 用每行的禁列掩码表示方阵。distribution() 按恰好命中的格数返回排列计数。
+runtime_mod|RuntimeMod<Id> 按编号隔离模数。set_mod(m) 后重建数值，try_inv() 对不可逆元素返回空值。
+sequences|stirling1(n) 返回按环数排列的无符号第一类斯特林数。第二类按非空集合块数排列。
+series|bernoulli(n) 返回到 n 阶的伯努利数。处理有标号对象时用 egf 和 counts 在原计数与阶乘归一化系数间转换。
+sets|subset(a,b,work) 接受等长的二次幂数组，返回按并集索引的不交卷积。可复用 Workspace，clear() 释放缓冲区。
+sieve|Sieve(n) 筛至 n。multiplicative<T>(value) 对素数幂调用 value(p,e,pᵉ)，返回从 1 到 n 的函数表，下标 0 预留。
+structures|records(n,l,r) 返回长为 n 的排列中，从左右分别看到 l 和 r 个新最大值的方案数。
+subgraphs|Subgraphs(n) 的顶点从 0 编号，edge(i,j) 添加无向简单边。connected() 按点集返回，components() 按分量数返回。
+trees|degrees(d) 输入每个有标号点的目标度数，返回具有该度序列的树数。指定底图时用 Trees(n) 逐条加边。
+twelvefold|count(n,k) 输入物品数和盒子数。四行依次为双方有标号、仅盒子有标号、仅物品有标号、双方无标号。三列为任意、至多一件、至少一件。
+young|YoungDiagram(rows) 输入从长到短的行长，tableaux() 返回标准杨表数，hook 查询单格钩长。
+multivariate|MultiFPS(shape) 以每维项数建盒，首维变化最快。multiply、inv、divide 返回相同形状的扁平系数表。MultiBostan::coeff(p,q,target) 接受稀疏指数表，返回一个指定系数。
+holonomic|Holonomic::nth(initial,p,n) 返回零基第 n 项。p[j] 是乘在 aᵢ₋ⱼ 前的多项式，按次数升序传入，所有项之和为零。block(A,h) 返回符号起点的 h 步转移矩阵。

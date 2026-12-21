@@ -1,0 +1,71 @@
+cses|1079|Binomial Coefficients|binomial|多次询问共享一张阶乘表。
+cses|1715|Creating Strings II|multi|同一字母内部的交换不产生新串。
+cses|1716|Distributing Apples|stars negative|苹果相同，孩子有标号，允许空盒。
+cses|1717|Christmas Party|derange|取消所有自配对，求错排。
+cses|2187|Bracket Sequences II|catalan|先判前缀是否已非法，再从当前高度反射。
+cses|2185|Prime Multiples|inclusion|交集由质数乘积决定，乘前检查溢出。
+cses|1723|Graph Paths I|matrix|邻接矩阵的幂统计定长游走。
+cses|2209|Counting Necklaces|burnside|用旋转步数和长度的最大公约数求环数。
+cses|2210|Counting Grids|polya|按方格在四种旋转中的轨道分类。
+cses|1728|Inversion Probability|linearity|只需每一对位置发生逆序的概率。
+cses|2220|Counting Numbers|digits|保留上一位与是否出现过非零数字。
+cses|1696|School Dance|hall|输出配对时保留增广后的匹配数组。
+cses|1145|Increasing Subsequence|erdos|每个长度维护最小可能末尾。
+dp|i|Coins|pgf fft|求正面数分布并对严格过半的部分求和，用浮点数。
+dp|m|Candies|range-dp ranges|调用 DP&lt;ModInt&lt;1000000007&gt;&gt;::ranges，所有下界填 0。
+dp|p|Independent Set|treedp|按根是否入选合并儿子状态。
+dp|r|Walk|matrix|任意起终点意味着对矩阵幂所有元素求和。
+dp|s|Digit Sum|digits|正数范围需要排除全零。
+dp|t|Permutation|rank-dp|以末项的相对排名为状态，调用 DP&lt;ModInt&lt;1000000007&gt;&gt;::inequalities。
+dp|v|Subtree|treedp|要求每点被选时的答案，增加父方向贡献做换根。
+dp|y|Grid 2|paths|按首次遇到的禁点扣除。
+cf|451/E|Devu and Flowers|ranges binomial|总量很大，容斥后使用小下标乘积公式。
+cf|559/C|Gerald and Giant Chess|paths|大棋盘稀疏障碍，只在特殊点间转移。
+cf|914/C|Travelling Salesman and Special Numbers|digits|先统计二进制中一的个数，再处理重复操作。
+cf|16/E|Fish|pgf|用存活集合做概率 DP，按下一次淘汰的鱼分组。
+cf|1097/D|Makoto and a Blackboard|linearity|将随机约数过程拆成各质因子指数的独立转移。
+cf|1151/F|Sonya and Informatics|matrix|用错误区域中的零的个数压缩随机交换状态。
+cf|1278/F|Cards|moment stirling2|展开高次矩并按实际出现的不同下标数分组。
+cf|438/E|The Child and Binary Tree|implicit lagrange|先写出根的重量多项式，再建立左右子树的隐式方程。
+lc|bell_number|Bell Number|bell||11
+lc|partition_function|Partition Function|partitions||11
+lc|stirling_number_of_the_second_kind|Stirling Number of the Second Kind|stirling2||10
+lc|inv_of_formal_power_series|Inv of Formal Power Series|inv||27
+lc|convolution_mod|Convolution|ntt||53
+lc|bitwise_and_convolution|Bitwise And Convolution|fwt||13
+lc|bitwise_xor_convolution|Bitwise Xor Convolution|fwt||13
+lc|stirling_number_of_the_first_kind|Stirling Number of the First Kind|stirling1|题目要求带符号的第一类数，注意补符号。
+lc|montmort_number_mod|Montmort Number|derange|
+lc|q_binomial_coefficient_prime_mod|q-Binomial Coefficient (Prime Mod)|gaussian|核对模数和查询规模，批量查询应复用预处理。
+lc|binomial_coefficient|Binomial Coefficient|runtime-binomial exlucas|模数在输入中给出，整批询问共用同一个 BinomialMod。|30
+lc|convolution_mod_1000000007|Convolution (Mod 1,000,000,007)|crt ntt|直接使用 FPS<ModInt<1000000007>> 的乘法，长数组会自动改用三模重构。|48
+lc|gcd_convolution|Gcd Convolution|gcd-conv mobius|输入数组前补一个零，输出时跳过。|29
+lc|subset_convolution|Subset Convolution|subset ranked|先分层再反演，最后取集合大小对应的那一层。|11
+lc|exp_of_set_power_series|Exp of Set Power Series|setfps|空集系数应为零。|13
+lc|log_of_set_power_series|Log of Set Power Series|setfps|空集系数应为一。|12
+lc|multipoint_evaluation|Multipoint Evaluation|multipoint|调用 f.eval(xs)，允许重复点，保留输入顺序。|11
+lc|multipoint_evaluation_on_geometric_sequence|Multipoint Evaluation (Geometric Sequence)|chirp|公比为零时只有第一个点可能非零。|25
+lc|polynomial_interpolation|Polynomial Interpolation|multipoint|点互异时用 Poly::interpolate(xs,ys)，输出升幂系数。|9
+lc|polynomial_taylor_shift|Polynomial Taylor Shift|shift|
+lc|division_of_polynomials|Division of Polynomials|divmod|
+lc|exp_of_formal_power_series|Exp of Formal Power Series|logexp|
+lc|log_of_formal_power_series|Log of Formal Power Series|logexp|
+lc|pow_of_formal_power_series|Pow of Formal Power Series|pow|
+lc|sqrt_of_formal_power_series|Sqrt of Formal Power Series|pow|
+lc|composition_of_formal_power_series|Composition of Formal Power Series|compose projection|先读外层函数，再读常数项为零的内层函数。|27
+lc|compositional_inverse_of_formal_power_series|Compositional Inverse of Formal Power Series|revert|检查一次项是否可逆。|23
+lc|find_linear_recurrence|Find Linear Recurrence|bm|
+lc|kth_term_of_linearly_recurrent_sequence|Kth term of Linearly Recurrent Sequence|bostan|
+lc|counting_spanning_tree_directed|Counting Spanning Trees (Directed)|best|先核对起点和第一条边的计数约定。
+lc|counting_spanning_tree_undirected|Counting Spanning Trees (Undirected)|kirchhoff|
+lc|counting_eulerian_circuits|Counting Eulerian Circuits|best|先核对起点和第一条边的计数约定。
+lc|sum_of_multiplicative_function|Sum of Multiplicative Function|multiplicative prime-sums|素数上为 a+bp，素数幂上为 ae+bp。注意模数是 469762049。|30
+lc|sum_of_totient_function|Sum of Totient Function|totient-model multiplicative|从 p−1 的素数表恢复欧拉函数和。|48
+lc|counting_primes|Counting Primes|min25|仅需素数个数，无需恢复合数。|31
+lc|lcm_convolution|Lcm Convolution|lcm-conv|仅保留不超过 n 的周期。|29
+lc|sharp_p_subset_sum|Sharp P Subset Sum|subset-sum knapsack|合并重复重量后求对数，输出时跳过常数项。|24
+lc|number_of_subsequences|Number of Subsequences|distinct|不同下标取出相同值序列只计一次，排除空序列。|16
+lc|bernoulli_number|Bernoulli Number|bernoulli|注意 B₁ 的符号约定。|11
+lc|polynomial_composite_set_power_series|Polynomial Composite Set Power Series|set-compose|输入的第一个长度是普通多项式的系数个数。|18
+lc|power_projection_of_set_power_series|Power Projection of Set Power Series|set-project|先读变量数，再读需要的幂次个数。|30
+lc|characteristic_polynomial|Characteristic Polynomial|pencil degree kirchhoff|将一次矩阵设为 xI−A，注意输出从常数项开始。|28

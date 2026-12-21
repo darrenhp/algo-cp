@@ -1,0 +1,1 @@
+{"name":"cp-comb","private":true,"scripts":{"build":"node scripts/build.mjs","test":"bash tests/run.sh"},"dependencies":{"highlight.js":"^11.13.0","katex":"^0.19.1","lucide-static":"^1.94.0"}}
