@@ -385,22 +385,22 @@ struct ExtensiveZeroSumTree {
         auto S2 = enum_strats(p2_choices);
         int m = static_cast<int>(S1.size()), n = static_cast<int>(S2.size());
 
-        auto eval = [&](this auto &&self, int u, const std::vector<int> &s1, const std::vector<int> &s2) -> double {
+        auto eval = [&](auto &&self, int u, const std::vector<int> &s1, const std::vector<int> &s2) -> double {
             const auto &nd = nodes[u];
             if (nd.type == NodeType::TERMINAL) return nd.payoff;
             if (nd.type == NodeType::CHANCE) {
                 double ans = 0.0;
-                for (const auto &e : nd.children) ans += e.prob * self(e.to, s1, s2);
+                for (const auto &e : nd.children) ans += e.prob * self(self, e.to, s1, s2);
                 return ans;
             }
             int a = (nd.type == NodeType::PLAYER1) ? s1[nd.info_set] : s2[nd.info_set];
-            return self(nd.children[a].to, s1, s2);
+            return self(self, nd.children[a].to, s1, s2);
         };
 
         std::vector<std::vector<double>> A(m, std::vector<double>(n));
         for (int i = 0; i < m; ++i)
             for (int j = 0; j < n; ++j)
-                A[i][j] = eval(root, S1[i], S2[j]);
+                A[i][j] = eval(eval, root, S1[i], S2[j]);
         return solve_matrix_game_full(A);
     }
 };

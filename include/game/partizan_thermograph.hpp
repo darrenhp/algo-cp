@@ -609,12 +609,12 @@ public:
         if (g == ZERO) return ZERO;
 
         std::set<int> vis;
-        auto collect = [&](this auto &&self, int u) -> void {
+        auto collect = [&](auto &&self, int u) -> void {
             if (!vis.insert(u).second) return;
-            for (int v : nodes[u].L) self(v);
-            for (int v : nodes[u].R) self(v);
+            for (int v : nodes[u].L) self(self, v);
+            for (int v : nodes[u].R) self(self, v);
         };
-        collect(g);
+        collect(collect, g);
 
         int remote_m = 1;
         while (vis.count(nimber(remote_m))) ++remote_m;
@@ -651,7 +651,7 @@ public:
 
     int domineering(int h, int w) {
         std::map<uint64_t, int> memo;
-        auto solve = [&](this auto &&self, uint64_t mask) -> int {
+        auto solve = [&](auto &&self, uint64_t mask) -> int {
             if (auto it = memo.find(mask); it != memo.end()) return it->second;
             std::vector<int> L, R;
             for (int r = 0; r < h; ++r) {
@@ -661,48 +661,48 @@ public:
                     if (r + 1 < h) {
                         int b1 = (r + 1) * w + c;
                         if (!((mask >> b1) & 1ULL)) {
-                            L.push_back(self(mask | (1ULL << b0) | (1ULL << b1)));
+                            L.push_back(self(self, mask | (1ULL << b0) | (1ULL << b1)));
                         }
                     }
                     if (c + 1 < w) {
                         int b1 = r * w + (c + 1);
                         if (!((mask >> b1) & 1ULL)) {
-                            R.push_back(self(mask | (1ULL << b0) | (1ULL << b1)));
+                            R.push_back(self(self, mask | (1ULL << b0) | (1ULL << b1)));
                         }
                     }
                 }
             }
             return memo[mask] = make_canonical(std::move(L), std::move(R));
         };
-        return solve(0ULL);
+        return solve(solve, 0ULL);
     }
 
     int toads_and_frogs(const std::string &init) {
         std::map<std::string, int> memo;
         int n = static_cast<int>(init.size());
-        auto solve = [&](this auto &&self, const std::string &s) -> int {
+        auto solve = [&](auto &&self, const std::string &s) -> int {
             if (auto it = memo.find(s); it != memo.end()) return it->second;
             std::vector<int> L, R;
             for (int i = 0; i < n; ++i) if (s[i] == 'T') {
                 if (i + 1 < n && s[i + 1] == '.') {
                     std::string t = s; std::swap(t[i], t[i + 1]);
-                    L.push_back(self(t));
+                    L.push_back(self(self, t));
                 } else if (i + 2 < n && s[i + 1] == 'F' && s[i + 2] == '.') {
                     std::string t = s; std::swap(t[i], t[i + 2]);
-                    L.push_back(self(t));
+                    L.push_back(self(self, t));
                 }
             } else if (s[i] == 'F') {
                 if (i - 1 >= 0 && s[i - 1] == '.') {
                     std::string t = s; std::swap(t[i], t[i - 1]);
-                    R.push_back(self(t));
+                    R.push_back(self(self, t));
                 } else if (i - 2 >= 0 && s[i - 1] == 'T' && s[i - 2] == '.') {
                     std::string t = s; std::swap(t[i], t[i - 2]);
-                    R.push_back(self(t));
+                    R.push_back(self(self, t));
                 }
             }
             return memo[s] = make_canonical(std::move(L), std::move(R));
         };
-        return solve(init);
+        return solve(solve, init);
     }
 };
 

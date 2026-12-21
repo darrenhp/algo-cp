@@ -196,21 +196,21 @@ struct ExtensiveGeneralSumTree {
     }
 
     std::pair<double, double> solve_spe(int root) const {
-        auto dfs = [&](this auto &&self, int u) -> std::pair<double, double> {
+        auto dfs = [&](auto &&self, int u) -> std::pair<double, double> {
             const auto &nd = nodes[u];
             if (nd.type == Type::TERMINAL) return {nd.u1, nd.u2};
             if (nd.type == Type::CHANCE) {
                 double s1 = 0.0, s2 = 0.0;
                 for (auto [pr, v] : nd.children) {
-                    auto [a, b] = self(v);
+                    auto [a, b] = self(self, v);
                     s1 += pr * a;
                     s2 += pr * b;
                 }
                 return {s1, s2};
             }
-            std::pair<double, double> best = self(nd.children[0].second);
+            std::pair<double, double> best = self(self, nd.children[0].second);
             for (size_t i = 1; i < nd.children.size(); ++i) {
-                auto cur = self(nd.children[i].second);
+                auto cur = self(self, nd.children[i].second);
                 if (nd.type == Type::P1) {
                     if (cur.first > best.first + 1e-12 ||
                         (std::abs(cur.first - best.first) <= 1e-12 && cur.second > best.second)) {
@@ -223,7 +223,7 @@ struct ExtensiveGeneralSumTree {
             }
             return best;
         };
-        return dfs(root);
+        return dfs(dfs, root);
     }
 };
 
