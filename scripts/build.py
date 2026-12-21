@@ -46,7 +46,7 @@ for line in (geo/'MODULES.md').read_text().splitlines():
         notes.setdefault(cells[0],[]).append(' · '.join(cells[1:]))
 catalog = []
 with ZipFile(out/'templates.zip','w',ZIP_DEFLATED) as archive:
-    for key in 'ds graph dp geometry string comb greedy game'.split():
+    for key in 'ds graph dp string comb greedy game geometry'.split():
         root = topics/key
         target = out/key
         target.mkdir(exist_ok=True)

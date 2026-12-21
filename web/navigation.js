@@ -1,7 +1,7 @@
 // Isolate the shared controls from each reader's styles and keyboard shortcuts.
 (()=>{
   const {items,routes}=window.algoCP;
-  const names={ds:'数据结构',graph:'图论',dp:'动态规划',geometry:'计算几何',string:'字符串',comb:'组合数学',greedy:'贪心',game:'博弈论',article:'专题文章',lab:'实验室'};
+  const names={ds:'数据结构',graph:'图论',dp:'动态规划',string:'字符串',comb:'组合数学',greedy:'贪心',game:'博弈论',geometry:'计算几何',article:'专题文章',lab:'实验室'};
   function section(){
     const [,page,topic]=location.hash.split('/');
     return ['code','extra'].includes(page)?topic:page;
