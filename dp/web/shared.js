@@ -30,7 +30,7 @@ const shared = (() => {
     "ds/slope_trick",
     "ds/time_segment_tree",
     "ds/tropical_matrix",
-    "ds/window_min",
+    "ds/monotone_queue",
     "game/take_break_sg",
     "graph/dynamic/dynamic_mwis",
     "graph/flow/max_closure",
@@ -98,6 +98,8 @@ SOFTWARE.
     const [repo, ...parts] = name.split("/");
     const path =
       (repo === "game" ? "cpp" : "snippets") + "/" + parts.join("/") + ".hpp";
+    if (name === "ds/monotone_queue")
+      return { repo, path, local: true, url: "../ds/" + path };
     const ref = versions[repo];
     return {
       repo,
@@ -241,6 +243,25 @@ int main() {
     };
   }
   const recipes = {
+    windowDP: {
+      title: "单调队列与滑动窗口 DP",
+      names: ["ds/monotone_queue"],
+      note: "从 0 出发，每步前进 1 或 2 格，求到达最后一格的最大得分。先查询再入队，防止自己转移到自己。",
+      main: `#include <iostream>
+int main() {
+    int score[] = {0, -2, 5, -3, 4};
+    cp::MonotoneQueue<int, std::greater<int>> q;
+    q.push(0, 0);
+    int dp = 0;
+    for (int i = 1; i <= 4; ++i) {
+        q.expire_before(i - 2);
+        dp = q.best().value + score[i];
+        q.push(i, dp);
+    }
+    std::cout << dp << '\\n';
+}`,
+      out: "9",
+    },
     dpq: {
       task: "Q",
       title: "AtCoder DP Q · Flowers",
