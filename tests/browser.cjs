@@ -60,6 +60,34 @@ const { chromium } = require("playwright-core"),
       const matches = await p.locator(".entry code").allTextContents();
       assert(matches.includes(key + ".hpp"), query);
     }
+    await p.goto(base + "#kuhn_munkres");
+    await p.waitForSelector("#km-results");
+    for (const width of [360, 1280, 5120]) {
+      await p.setViewportSize({ width, height: width === 360 ? 820 : 1080 });
+      for (const [value, count, weight] of [
+        ["-5", 1, 10],
+        ["0", 1, 10],
+        ["4", 2, 14],
+        ["missing", 1, 10],
+      ]) {
+        await p.selectOption("#km-weight", value);
+        for (const isolated of [false, true]) {
+          await p.setChecked("#km-isolated", isolated);
+          const full = value !== "missing" && !isolated;
+          const total = value === "missing" ? 10 : 10 + Number(value);
+          assert.deepEqual(await p.locator("#km-results td").allTextContents(), [
+            String(count), String(weight),
+            full ? "2" : "无解", full ? String(total) : "nullopt",
+            value === "missing" ? "1" : "2", String(total),
+          ]);
+          assert(await p.locator(".km-demo").evaluate((el) =>
+            el.scrollWidth <= el.clientWidth + 1 &&
+            document.documentElement.scrollWidth <= innerWidth + 1));
+        }
+      }
+    }
+    await p.goto(base + "#library");
+    await p.waitForSelector(".entry");
     await p.fill("input[type=search]", "LCT");
     assert((await p.locator(".entry").count()) > 0);
     await p.click(".entry a >> nth=0");
