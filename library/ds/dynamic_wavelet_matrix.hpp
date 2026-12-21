@@ -1,15 +1,3 @@
-
-#include <algorithm>
-#include <bit>
-#include <cassert>
-#include <cstdint>
-#include <limits>
-#include <optional>
-#include <type_traits>
-#include <utility>
-#include <vector>
-
-// CUT begin
 namespace cp {
 // 动态序列。下标与 k 从 0 开始，区间 [l,r)。支持有符号整数的完整值域。
 // cp::DynamicWaveletMatrix<int> w({3, -1, 3});

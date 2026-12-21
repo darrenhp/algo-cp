@@ -1,7 +1,5 @@
 #ifndef CP_DP_KNUTH_HPP
 #define CP_DP_KNUTH_HPP
-#include <algorithm>
-#include <vector>
 
 namespace cp {
 // Inclusive intervals. Require opt[l][r-1] <= opt[l][r] <= opt[l+1][r].

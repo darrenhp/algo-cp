@@ -1,8 +1,5 @@
 #ifndef CP_DP_PARTITION_HPP
 #define CP_DP_PARTITION_HPP
-#include <cassert>
-#include <functional>
-#include <vector>
 
 namespace cp {
 // cost[mask] for one nonempty block. Return optima for all subsets.

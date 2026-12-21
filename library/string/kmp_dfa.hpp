@@ -1,13 +1,3 @@
-
-#include <algorithm>
-#include <array>
-#include <cassert>
-#include <cstdint>
-#include <initializer_list>
-#include <string_view>
-#include <utility>
-#include <vector>
-
 namespace cp {
 
 // 固定块的带权倍增。weight 接收读入字符后的状态，累加值须能用 Count 表示。
@@ -50,7 +40,6 @@ public:
     return {v, sum};
   }
 };
-
 
 template <int Sigma = 26, int Base = 'a'> struct KmpDfa {
   std::vector<std::array<int, Sigma>> go;

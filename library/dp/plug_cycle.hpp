@@ -1,12 +1,5 @@
 #ifndef CP_DP_PLUG_CYCLE_HPP
 #define CP_DP_PLUG_CYCLE_HPP
-#include <algorithm>
-#include <cassert>
-#include <cstdint>
-#include <string>
-#include <unordered_map>
-#include <utility>
-#include <vector>
 
 namespace cp {
 namespace detail {

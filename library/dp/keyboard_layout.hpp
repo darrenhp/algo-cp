@@ -1,10 +1,5 @@
 #ifndef CP_DP_KEYBOARD_LAYOUT_HPP
 #define CP_DP_KEYBOARD_LAYOUT_HPP
-#include <algorithm>
-#include <cassert>
-#include <string_view>
-#include <utility>
-#include <vector>
 
 namespace cp {
 // Minimum sum of distances of consecutive keystrokes. Contiguous alphabet.

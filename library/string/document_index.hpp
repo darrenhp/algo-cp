@@ -1,23 +1,7 @@
-
 #ifndef CP_STRING_SAM_HPP
 #ifndef CP_STRING_SAM_HPP
 #define CP_STRING_SAM_HPP 1
 // 由 modules/ 生成。修改组件后运行 node tools/bundle.js --write-sam。
-#include <algorithm>
-#include <array>
-#include <cassert>
-#include <concepts>
-#include <cstddef>
-#include <map>
-#include <ranges>
-#include <string>
-#include <string_view>
-#include <type_traits>
-#include <utility>
-#include <vector>
-#include <tuple>
-#include <memory>
-#include <optional>
 
 #ifndef CP_STRING_SAM_CORE_HPP
 #define CP_STRING_SAM_CORE_HPP
@@ -982,10 +966,6 @@ auto product_dp(const DAG &a, const DFA &b, Init init, Merge merge) {
 #endif // CP_STRING_SAM_HPP
 
 #endif
-#include <cassert>
-#include <string>
-#include <utility>
-#include <vector>
 
 namespace cp {
 // 仅索引文档，不把查询源串加入广义 SAM。编号和区间均从零开始。

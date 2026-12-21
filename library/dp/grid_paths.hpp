@@ -1,7 +1,5 @@
 #ifndef CP_DP_GRID_PATHS_HPP
 #define CP_DP_GRID_PATHS_HPP
-#include <string>
-#include <vector>
 
 namespace cp {
 // Right/down paths on a rectangular grid. '#' denotes a blocked cell.

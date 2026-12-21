@@ -1,12 +1,3 @@
-
-#include <algorithm>
-#include <cassert>
-#include <cstdint>
-#include <functional>
-#include <type_traits>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 可并左偏堆 · O(log n) · darrenhp-ex/meldable_heap.hpp

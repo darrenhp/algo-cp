@@ -1,9 +1,3 @@
-
-#include <algorithm>
-#include <cassert>
-#include <string_view>
-#include <vector>
-
 namespace cp {
 
 template <class S> std::vector<int> z_function(const S &s) {

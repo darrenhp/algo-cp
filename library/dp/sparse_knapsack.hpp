@@ -1,9 +1,5 @@
 #ifndef CP_DP_SPARSE_KNAPSACK_HPP
 #define CP_DP_SPARSE_KNAPSACK_HPP
-#include <algorithm>
-#include <cassert>
-#include <utility>
-#include <vector>
 
 namespace cp {
 // 0/1 knapsack, weight <= capacity. Both weights and values of the retained

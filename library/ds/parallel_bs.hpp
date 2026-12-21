@@ -1,11 +1,3 @@
-
-
-#include <algorithm>
-#include <bit>
-#include <cassert>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 通用前缀树状数组 · O(log n) · CP DS
@@ -115,11 +107,6 @@ template <class T> Fenwick(const std::vector<T> &) -> Fenwick<T>;
 
 } // namespace cp
 
-
-#include <cassert>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 对每个询问求最小满足前缀长度 t ∈ [0,m]，无解为 m+1。
@@ -159,12 +146,6 @@ std::vector<int> parallel_first_true(int m, int q, Reset reset, Apply apply, Che
 
 } // namespace cp
 
-#include <algorithm>
-#include <cassert>
-#include <numeric>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 整体二分求排名 · O((n+q) log² n) ·

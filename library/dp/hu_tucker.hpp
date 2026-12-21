@@ -1,11 +1,5 @@
 #ifndef CP_DP_HU_TUCKER_HPP
 #define CP_DP_HU_TUCKER_HPP
-#include <algorithm>
-#include <cassert>
-#include <functional>
-#include <queue>
-#include <tuple>
-#include <vector>
 
 namespace cp {
 // Minimum cost to merge adjacent nonnegative weights, paying each merged sum.

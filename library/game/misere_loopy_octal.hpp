@@ -1,15 +1,3 @@
-
-#include <algorithm>
-#include <cassert>
-#include <cstdint>
-#include <map>
-#include <queue>
-#include <ranges>
-#include <set>
-#include <string>
-#include <utility>
-#include <vector>
-
 namespace cp {
 
 // 1. General Octal / Hexadecimal Take-and-Break Game Solver + Arithmetic Periodicity Detector.

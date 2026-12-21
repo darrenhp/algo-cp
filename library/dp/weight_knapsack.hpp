@@ -1,8 +1,5 @@
 #ifndef CP_DP_SMAWK_HPP
 #define CP_DP_SMAWK_HPP
-#include <cassert>
-#include <numeric>
-#include <vector>
 
 namespace cp {
 // Every submatrix must have nondecreasing leftmost row minima.
@@ -50,8 +47,6 @@ std::vector<int> smawk(int n, int m, Cost &&cost) {
 #endif
 #ifndef CP_DP_MINPLUS_HPP
 #define CP_DP_MINPLUS_HPP
-#include <functional>
-#include <vector>
 
 namespace cp {
 // a arbitrary; b convex for less, concave for greater. Both finite.
@@ -90,12 +85,6 @@ std::vector<T> maxplus(const std::vector<T> &a, const std::vector<T> &b,
 #endif
 #ifndef CP_DP_WEIGHT_KNAPSACK_HPP
 #define CP_DP_WEIGHT_KNAPSACK_HPP
-#include <algorithm>
-#include <cassert>
-#include <functional>
-#include <map>
-#include <utility>
-#include <vector>
 
 namespace cp {
 // 0/1 knapsack for every capacity <= W. O(n log n + W * distinct weights).

@@ -1,11 +1,3 @@
-
-#include <algorithm>
-#include <array>
-#include <cassert>
-#include <cstdint>
-#include <optional>
-
-// CUT begin
 namespace cp {
 
 // 异或线性基 · O(B) · CP DS

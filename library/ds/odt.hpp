@@ -1,10 +1,3 @@
-
-#include <algorithm>
-#include <cassert>
-#include <iterator>
-#include <map>
-
-// CUT begin
 namespace cp {
 
 // 珂朵莉树与区间赋值 · O(log n + s) · CP DS

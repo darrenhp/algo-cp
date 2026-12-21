@@ -1,8 +1,5 @@
 #ifndef CP_DP_PERMANENT_HPP
 #define CP_DP_PERMANENT_HPP
-#include <cassert>
-#include <cstdint>
-#include <vector>
 
 namespace cp {
 // Permanent of a square matrix. A 0/1 matrix counts perfect matchings.

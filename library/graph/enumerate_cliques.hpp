@@ -8,13 +8,6 @@
  * @date 2023/03/10
  */
 
-#include <algorithm>
-#include <cassert>
-#include <numeric>
-#include <queue>
-#include <utility>
-#include <vector>
-
 // Complexity: O(2^sqrt(2m) * n)
 // Verify: https://judge.yosupo.jp/problem/enumerate_cliques (~1ms for n <= 100, m <= 100)
 // p.15, https://www.slideshare.net/wata_orz/ss-12131479

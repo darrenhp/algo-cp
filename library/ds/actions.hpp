@@ -1,11 +1,3 @@
-
-#include <algorithm>
-#include <cassert>
-#include <cstdint>
-#include <optional>
-#include <utility>
-
-// CUT begin
 namespace cp {
 // composition(newer,older) 先旧后新。用足够宽的 T 避免中间值溢出。
 // using A = cp::AffineSumAction<long long>;
@@ -213,6 +205,25 @@ struct BitwiseBeatsAction {
         x.lo = apply(x.lo);
         x.hi = apply(x.hi);
         return x;
+    }
+};
+
+// Reuse affine tags for the first three moments. T must hold intermediate products.
+template <class T = long long> struct AffineMomentsAction : AffineSumAction<T> {
+    using F = typename AffineSumAction<T>::F;
+    struct S { T sum, square, cube; long long len; };
+    static S e() { return {}; }
+    static S leaf(T x) { return {x, x*x, x*x*x, 1}; }
+    static S initial(long long l, long long r) { return {0, 0, 0, r-l}; }
+    static S op(S x, S y) {
+        return {x.sum+y.sum, x.square+y.square, x.cube+y.cube, x.len+y.len};
+    }
+    static S mapping(F f, S x) {
+        auto [a, b] = f;
+        return {a*x.sum + b*x.len,
+                a*a*x.square + 2*a*b*x.sum + b*b*x.len,
+                a*a*a*x.cube + 3*a*a*b*x.square + 3*a*b*b*x.sum + b*b*b*x.len,
+                x.len};
     }
 };
 } // namespace cp

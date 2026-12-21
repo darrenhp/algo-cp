@@ -1,10 +1,3 @@
-
-#include <cassert>
-#include <stack>
-#include <utility>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 双栈聚合队列 · 均摊 O(1) · hitonanode/cplib-cpp/data_structure/sliding_window_aggregation.hpp

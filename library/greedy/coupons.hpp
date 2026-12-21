@@ -1,10 +1,3 @@
-
-#include <algorithm>
-#include <functional>
-#include <queue>
-#include <utility>
-#include <vector>
-
 namespace cp {
 
 // (原价,券价)，0 <= 券价 <= 原价。返回买 0..n 件的最低总价。

@@ -1,8 +1,5 @@
 #ifndef CP_DP_TERMINAL_CUT_HPP
 #define CP_DP_TERMINAL_CUT_HPP
-#include <algorithm>
-#include <cassert>
-#include <vector>
 
 namespace cp {
 // Separate all marked vertices. Delete unmarked vertices and/or edges.
@@ -42,8 +39,6 @@ inline long long terminal_cut(const std::vector<int> &parent, const std::vector<
 #endif
 #ifndef CP_DP_VIRTUAL_SEPARATOR_HPP
 #define CP_DP_VIRTUAL_SEPARATOR_HPP
-#include <algorithm>
-#include <vector>
 
 namespace cp {
 // Unit vertex deletion on a fixed tree. Compatible with cp_graph HLD after work().

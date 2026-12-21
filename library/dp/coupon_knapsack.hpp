@@ -1,10 +1,5 @@
 #ifndef CP_DP_COUPON_KNAPSACK_HPP
 #define CP_DP_COUPON_KNAPSACK_HPP
-#include <algorithm>
-#include <cassert>
-#include <limits>
-#include <utility>
-#include <vector>
 
 namespace cp {
 // parent[0]=-1, parent[i]<i. A coupon requires the parent's coupon.

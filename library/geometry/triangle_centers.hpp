@@ -1,4 +1,3 @@
-
 // 三角形构造、中心和判定。除构造函数外，涉及中心或角度的接口都假设三角形非退化。
 
 // 三角形外接圆和内切圆。三点共线时返回空，调用前可用 if (auto c = circumcircle(a,b,c0)) 检查。
@@ -8,14 +7,6 @@
 // 直线、闭线段的相交与距离。Line 的两点必须不同，Segment 允许退化为点。
 
 // 二维点与向量。整数坐标用 IPoint，浮点坐标用 Point，构造交点前可用 Point(p) 显式转换。
-#include <algorithm>
-#include <cassert>
-#include <cmath>
-#include <iostream>
-#include <type_traits>
-#include <vector>
-#include <utility>
-#include <cstdint>
 
 namespace geo {
 using Real = long double;
@@ -129,8 +120,6 @@ template <class T> int Point2d<T>::ccw(Point2d<T> b, Point2d<T> c) const {
     return geo::ccw(*this, b, c);
 }
 } // namespace geo
-
-#include <optional>
 
 namespace geo {
 template <class T> struct Segment;
@@ -422,7 +411,6 @@ inline std::optional<Circle> incircle(Point a, Point b, Point c) {
 }
 } // namespace geo
 
-
 // 多边形顶点沿边界依次给出，末尾不重复首点。除凸裁剪外，各接口均可用于凹简单多边形。
 
 namespace geo {
@@ -491,7 +479,6 @@ inline Polygon<Real> convex_intersection(Polygon<Real> region, const Polygon<Rea
 }
 } // namespace geo
 
-#include <array>
 namespace geo {
 
 template <class T> struct Triangle {

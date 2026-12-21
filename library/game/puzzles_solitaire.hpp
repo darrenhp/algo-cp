@@ -1,15 +1,3 @@
-
-#include <algorithm>
-#include <array>
-#include <cassert>
-#include <cstdint>
-#include <map>
-#include <numeric>
-#include <queue>
-#include <ranges>
-#include <utility>
-#include <vector>
-
 namespace cp {
 
 // 1. Shannon Switching Game Solver (Lehman 1964 / Edmonds Matroid Partition).

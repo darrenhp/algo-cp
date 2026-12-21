@@ -5,8 +5,6 @@
 // hitonanode/cplib-cpp/flow/maxflow.hpp
 #ifndef CPG_BLOCKING_FLOW
 #define CPG_BLOCKING_FLOW
-#include <algorithm>
-#include <vector>
 namespace cp::detail {
 // One blocking flow. Traverse admissible edges backwards from t.
 template <class Graph, class Cap>
@@ -52,8 +50,6 @@ Cap blocking_flow(Graph &g, std::vector<int> &level, std::vector<int> &iter, int
 #endif
 #ifndef CPG_RESIDUAL
 #define CPG_RESIDUAL
-#include <cassert>
-#include <utility>
 namespace cp::detail {
 // pos maps each input id to its forward residual arc, including parallel arcs and loops.
 template <class Cap, class Solver> struct ResidualOps {
@@ -101,11 +97,7 @@ template <class Cap, class Solver> struct ResidualOps {
 };
 } // namespace cp::detail
 #endif
-#include <fstream>
-#include <limits>
-#include <string>
 
-// CUT begin
 // MaxFlow based on AtCoder Library. Reference:
 // <https://atcoder.github.io/ac-library/production/document_ja/maxflow.html>
 namespace cp {
@@ -246,8 +238,6 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-#include <climits>
-#include <optional>
 namespace cp {
 // Minimum cost of deleting internal vertices to block every path s -> t.
 struct VertexCut {

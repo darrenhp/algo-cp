@@ -1,9 +1,3 @@
-
-#include <algorithm>
-#include <ranges>
-#include <stdexcept>
-#include <vector>
-
 namespace cp {
 
 using i64 = long long;

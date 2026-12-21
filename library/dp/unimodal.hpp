@@ -1,6 +1,5 @@
 #ifndef CP_DP_UNIMODAL_HPP
 #define CP_DP_UNIMODAL_HPP
-#include <cassert>
 
 namespace cp {
 // Integer interval [l,r], strictly decreasing then flat then strictly increasing.

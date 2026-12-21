@@ -3,9 +3,6 @@
 #ifndef CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP
 #define CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP
 // Adapted from ei1333/library/graph/graph-template.hpp (Unlicense)
-#include <cstddef>
-#include <iostream>
-#include <vector>
 namespace cp {
 template <typename T = int> struct Edge {
     int from, to;
@@ -54,10 +51,6 @@ template <typename T = int> using Edges = std::vector<Edge<T>>;
 #define CPG_CONDENSATION
 #ifndef CPG_REACHABILITY
 #define CPG_REACHABILITY
-#include <algorithm>
-#include <cassert>
-#include <cstdint>
-#include <utility>
 namespace cp::detail {
 using ReachQueries = std::vector<std::pair<int, int>>;
 // Deduplicate query endpoints. Reverse propagation reads successors, so no reverse graph is needed.
@@ -228,7 +221,6 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-#include <numeric>
 namespace cp {
 // Owns the partition and a simple DAG, independent of later input mutations.
 struct Condensation {
@@ -302,7 +294,6 @@ struct Condensation {
 } // namespace cp
 #endif
 // Adapted from ei1333/library/graph/others/topological-sort.hpp (Unlicense)
-#include <stack>
 namespace cp {
 /**
  * @brief Topological Sort(トポロジカルソート)

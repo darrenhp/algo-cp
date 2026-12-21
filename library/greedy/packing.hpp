@@ -1,9 +1,3 @@
-
-#include <algorithm>
-#include <functional>
-#include <utility>
-#include <vector>
-
 namespace cp {
 
 // (重量>0,价值>=0)，可分割

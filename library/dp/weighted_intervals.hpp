@@ -1,10 +1,5 @@
 #ifndef CP_DP_WEIGHTED_INTERVALS_HPP
 #define CP_DP_WEIGHTED_INTERVALS_HPP
-#include <algorithm>
-#include <cassert>
-#include <numeric>
-#include <utility>
-#include <vector>
 
 namespace cp {
 // Half-open intervals [l,r), l < r. Empty schedule allowed.

@@ -2,11 +2,6 @@
 #define CPG_IMPLICIT_GRAPH
 #ifndef CPG_DIJKSTRA
 #define CPG_DIJKSTRA
-#include <cassert>
-#include <functional>
-#include <queue>
-#include <utility>
-#include <vector>
 namespace cp::detail {
 template <class W>
 using MinHeap = std::priority_queue<std::pair<W, int>, std::vector<std::pair<W, int>>,
@@ -41,8 +36,6 @@ void heap_dijkstra(std::vector<W> &d, const std::vector<int> &sources, Scan scan
 #endif
 #ifndef CPG_PATH_RESULT
 #define CPG_PATH_RESULT
-#include <algorithm>
-#include <climits>
 namespace cp::detail {
 // A missing transition label never truncates the vertex path.
 template <class W = long long, W Inf = LLONG_MAX / 4> struct PathResult {
@@ -70,7 +63,6 @@ template <class W = long long, W Inf = LLONG_MAX / 4> struct PathResult {
 };
 } // namespace cp::detail
 #endif
-#include <deque>
 namespace cp {
 // expand(u,emit) enumerates transitions with emit(v,weight,id). Labels are optional.
 struct ImplicitGraph {

@@ -2,8 +2,6 @@
 #define CPG_LAZY_HLD
 #ifndef CPG_RANGE_ADD_SUM
 #define CPG_RANGE_ADD_SUM
-#include <algorithm>
-#include <climits>
 namespace cp {
 struct RangeAddSum {
     using S = long long;
@@ -70,7 +68,6 @@ template <int Mod = 998244353> struct RangeAffineSum {
 #define CPG_CHAIN_LAYOUT
 #ifndef CPG_TREE_INPUT
 #define CPG_TREE_INPUT
-#include <iostream>
 namespace cp::detail {
 template <class Tree> void read_tree(Tree &t, int n, std::istream &in, int base) {
     for (int i = 1; i < n; ++i) {
@@ -81,9 +78,6 @@ template <class Tree> void read_tree(Tree &t, int n, std::istream &in, int base)
 }
 } // namespace cp::detail
 #endif
-#include <cassert>
-#include <utility>
-#include <vector>
 namespace cp::detail {
 struct ChainLayout {
     int n;
@@ -231,7 +225,6 @@ struct HLD : detail::ChainLayout {
 };
 } // namespace cp
 #endif
-#include <initializer_list>
 namespace cp {
 // One mapping from tree coordinates to half-open ranges, independent of storage.
 // Range::prod(l,r,reverse) must honor direction for noncommutative folds.
@@ -312,7 +305,6 @@ template <class Range> struct TreeRanges : HLD {
 };
 } // namespace cp
 #endif
-#include <optional>
 namespace cp {
 // Ops provides S, F, identity(), merge(a,b), apply(tag,value,length), compose(newer,older).
 // Store both orientations. Tags must distribute over merge in both directions.

@@ -1,8 +1,5 @@
 #ifndef CP_DP_DESCENDANT_DP_HPP
 #define CP_DP_DESCENDANT_DP_HPP
-#include <cassert>
-#include <utility>
-#include <vector>
 
 namespace cp {
 // order lists parents before children, parent[root]=-1.

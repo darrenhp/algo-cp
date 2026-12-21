@@ -1,11 +1,3 @@
-
-#include <cassert>
-#include <functional>
-#include <string>
-#include <string_view>
-#include <utility>
-#include <vector>
-
 namespace cp {
 // AC 为 cp::AhoCorasick<Sigma,Base>。空桶不参与查询。
 // 一个桶内可同时保留增删事件；调用者保证净重数符合题意。

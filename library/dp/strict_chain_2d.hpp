@@ -1,7 +1,5 @@
 #ifndef CP_DP_LIS_HPP
 #define CP_DP_LIS_HPP
-#include <algorithm>
-#include <vector>
 
 namespace cp {
 // Indices of one longest strictly increasing (or nondecreasing) subsequence.
@@ -31,10 +29,6 @@ std::vector<int> lis_indices(const std::vector<T> &a, bool strict = true) {
 #endif
 #ifndef CP_DP_STRICT_CHAIN_2D_HPP
 #define CP_DP_STRICT_CHAIN_2D_HPP
-#include <functional>
-#include <numeric>
-#include <ranges>
-#include <vector>
 
 namespace cp {
 // C++23. Original indices of a longest chain strictly increasing in both keys.

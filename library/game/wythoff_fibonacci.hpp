@@ -1,9 +1,3 @@
-
-#include <cassert>
-#include <cmath>
-#include <cstdint>
-#include <utility>
-
 namespace cp {
 
 // Precision-safe Wythoff P-state check for 64-bit integers.

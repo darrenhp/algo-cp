@@ -1,12 +1,3 @@
-
-#include <algorithm>
-#include <functional>
-#include <queue>
-#include <set>
-#include <stdexcept>
-#include <utility>
-#include <vector>
-
 namespace cp {
 
 // 闭区间，要求每点覆盖不超过 k 次。返回最少删除的下标列表。

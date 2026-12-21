@@ -1,7 +1,5 @@
 #ifndef CP_DP_ALIENS_HPP
 #define CP_DP_ALIENS_HPP
-#include <cassert>
-#include <utility>
 
 namespace cp {
 // F is integer discrete convex on consecutive counts, k feasible.

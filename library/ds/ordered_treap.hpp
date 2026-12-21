@@ -1,15 +1,3 @@
-
-#include <cassert>
-#include <cstdint>
-#include <deque>
-#include <functional>
-#include <optional>
-#include <random>
-#include <type_traits>
-#include <utility>
-#include <vector>
-
-// CUT begin
 namespace cp {
 namespace detail {
 // 两种有序树只在写入时区别对待节点。持久化时只复制发生变化的路径。

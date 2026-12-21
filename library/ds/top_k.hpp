@@ -1,10 +1,3 @@
-
-#include <cassert>
-#include <iterator>
-#include <optional>
-#include <set>
-
-// CUT begin
 namespace cp {
 
 // 前 k 小之和 · 增删单个副本 O(log n)，查询 O(1)。

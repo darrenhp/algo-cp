@@ -1,11 +1,3 @@
-
-
-#include <algorithm>
-#include <bit>
-#include <cassert>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 通用前缀树状数组 · O(log n) · CP DS
@@ -115,10 +107,6 @@ template <class T> Fenwick(const std::vector<T> &) -> Fenwick<T>;
 
 } // namespace cp
 
-
-#include <cassert>
-
-// CUT begin
 namespace cp {
 // 对 [l,r) × [d,u) 做二维差分，回调依次收到 (x,y,带符号权值)。
 template <class C, class T, class Emit> void rectangle_corners(C l, C r, C d, C u, T w, Emit emit) {
@@ -156,10 +144,6 @@ template <class T = long long> struct RectangleMoment {
 };
 } // namespace cp
 
-#include <cassert>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 二维树状数组 · O(log n log m) · darrenhp-ex/fenwick_trees/fenwick_2d_range_sum.hpp

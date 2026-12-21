@@ -19,9 +19,6 @@
 //  这里的 LCT 不需要 makeroot (树是有根的)，所以没有翻转标记。
 // ============================================================================
 
-#include <cassert>
-#include <vector>
-
 namespace cp {
 
 struct sam_lct_hook {

@@ -3,9 +3,6 @@
 // hitonanode/cplib-cpp/flow/maxflow_pushrelabel.hpp
 #ifndef CPG_RESIDUAL
 #define CPG_RESIDUAL
-#include <cassert>
-#include <utility>
-#include <vector>
 namespace cp::detail {
 // pos maps each input id to its forward residual arc, including parallel arcs and loops.
 template <class Cap, class Solver> struct ResidualOps {
@@ -53,7 +50,6 @@ template <class Cap, class Solver> struct ResidualOps {
 };
 } // namespace cp::detail
 #endif
-#include <limits>
 
 // Maxflow (push-relabel, highest-label)
 // Complexity: O(N^2 M^(1/2))

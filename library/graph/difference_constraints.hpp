@@ -1,8 +1,5 @@
 #ifndef CPG_DIFFERENCE_CONSTRAINTS
 #define CPG_DIFFERENCE_CONSTRAINTS
-#include <algorithm>
-#include <cassert>
-#include <vector>
 namespace cp {
 // x[v]-x[u] <= w. All vertices start reachable from a virtual source.
 struct DifferenceConstraints {

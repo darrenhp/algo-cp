@@ -1,8 +1,5 @@
 #ifndef CP_DP_SMAWK_HPP
 #define CP_DP_SMAWK_HPP
-#include <cassert>
-#include <numeric>
-#include <vector>
 
 namespace cp {
 // Every submatrix must have nondecreasing leftmost row minima.
@@ -50,8 +47,6 @@ std::vector<int> smawk(int n, int m, Cost &&cost) {
 #endif
 #ifndef CP_DP_MINPLUS_HPP
 #define CP_DP_MINPLUS_HPP
-#include <functional>
-#include <vector>
 
 namespace cp {
 // a arbitrary; b convex for less, concave for greater. Both finite.

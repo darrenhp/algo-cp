@@ -1,4 +1,3 @@
-
 // 有向直线左侧为可行区域，包含边界。每条直线由两个不同的点给出。
 // auto v = geo::polygon_to_halfplanes(h);  // h 为逆时针凸包
 // v.push_back(geo::line_abc(1,0,-3));      // 另含 linear.hpp，增加 x >= 3
@@ -9,14 +8,6 @@
 // 直线、闭线段的相交与距离。Line 的两点必须不同，Segment 允许退化为点。
 
 // 二维点与向量。整数坐标用 IPoint，浮点坐标用 Point，构造交点前可用 Point(p) 显式转换。
-#include <algorithm>
-#include <cassert>
-#include <cmath>
-#include <iostream>
-#include <type_traits>
-#include <vector>
-#include <utility>
-#include <cstdint>
 
 namespace geo {
 using Real = long double;
@@ -130,8 +121,6 @@ template <class T> int Point2d<T>::ccw(Point2d<T> b, Point2d<T> c) const {
     return geo::ccw(*this, b, c);
 }
 } // namespace geo
-
-#include <optional>
 
 namespace geo {
 template <class T> struct Segment;
@@ -351,7 +340,6 @@ inline Polygon<Real> convex_intersection(Polygon<Real> region, const Polygon<Rea
 }
 } // namespace geo
 
-
 // 二维圆 Circle{center,r}，半径非负。contains 判断闭圆盘包含，intersection 求圆周交点。
 
 namespace geo {
@@ -472,8 +460,6 @@ inline Real Circle::overlap_area(Circle q) const { return geo::overlap_area(*thi
 inline Polygon<Real> Circle::tangent_points(Point q) const { return geo::tangent_points(*this, q); }
 } // namespace geo
 
-#include <deque>
-#include <random>
 namespace geo {
 
 template <class T> using HalfPlane = Line<T>;

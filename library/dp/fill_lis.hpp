@@ -1,9 +1,5 @@
 #ifndef CP_DP_FILL_LIS_HPP
 #define CP_DP_FILL_LIS_HPP
-#include <algorithm>
-#include <cassert>
-#include <utility>
-#include <vector>
 namespace cp {
 // Fill all occurrences of hole in a, using each pool entry at most once.
 // Maximize STRICT LIS and return the indices of one optimal subsequence.

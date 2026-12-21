@@ -3,9 +3,6 @@
 #ifndef CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP
 #define CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP
 // Adapted from ei1333/library/graph/graph-template.hpp (Unlicense)
-#include <cstddef>
-#include <iostream>
-#include <vector>
 namespace cp {
 template <typename T = int> struct Edge {
     int from, to;
@@ -62,10 +59,7 @@ template <class Tree> void read_tree(Tree &t, int n, std::istream &in, int base)
 }
 } // namespace cp::detail
 #endif
-#include <cassert>
 // Adapted from ei1333/library/graph/tree/tree-diameter.hpp (Unlicense)
-#include <algorithm>
-#include <utility>
 namespace cp {
 /**
  * @brief Tree-Diameter(木の直径)

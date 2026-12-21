@@ -1,12 +1,3 @@
-
-
-#include <algorithm>
-#include <cassert>
-#include <cstdint>
-#include <optional>
-#include <utility>
-
-// CUT begin
 namespace cp {
 // composition(newer,older) 先旧后新。用足够宽的 T 避免中间值溢出。
 // using A = cp::AffineSumAction<long long>;
@@ -216,17 +207,27 @@ struct BitwiseBeatsAction {
         return x;
     }
 };
+
+// Reuse affine tags for the first three moments. T must hold intermediate products.
+template <class T = long long> struct AffineMomentsAction : AffineSumAction<T> {
+    using F = typename AffineSumAction<T>::F;
+    struct S { T sum, square, cube; long long len; };
+    static S e() { return {}; }
+    static S leaf(T x) { return {x, x*x, x*x*x, 1}; }
+    static S initial(long long l, long long r) { return {0, 0, 0, r-l}; }
+    static S op(S x, S y) {
+        return {x.sum+y.sum, x.square+y.square, x.cube+y.cube, x.len+y.len};
+    }
+    static S mapping(F f, S x) {
+        auto [a, b] = f;
+        return {a*x.sum + b*x.len,
+                a*a*x.square + 2*a*b*x.sum + b*b*x.len,
+                a*a*a*x.cube + 3*a*a*b*x.square + 3*a*b*b*x.sum + b*b*b*x.len,
+                x.len};
+    }
+};
 } // namespace cp
 
-
-
-#include <algorithm>
-#include <cassert>
-#include <limits>
-#include <numeric>
-#include <utility>
-
-// CUT begin
 namespace cp {
 // M::op(left,right) 按区间从左到右合并；M::e() 表示空段。
 // using M = cp::AffineMonoid<>;
@@ -299,6 +300,23 @@ template <class L, class R> struct ProductMonoid {
     static S e() { return {L::e(), R::e()}; }
     static S op(S a, S b) { return {L::op(a.first, b.first), R::op(a.second, b.second)}; }
 };
+// Unmatched parentheses after canceling every adjacent () pair.
+struct BracketMonoid {
+    struct S {
+        int open, close;
+        bool balanced() const { return open == 0 && close == 0; }
+    };
+    static S e() { return {}; }
+    static S leaf(char c) {
+        assert(c == '(' || c == ')');
+        return {c == '(', c == ')'};
+    }
+    static S op(S l, S r) {
+        int pairs = std::min(l.open, r.close);
+        return {l.open + r.open - pairs, l.close + r.close - pairs};
+    }
+};
+
 // 只需要聚合的容器共用空标记。
 namespace detail {
 template <class M> struct PlainAction {
@@ -317,16 +335,6 @@ template <class M> struct PlainAction {
 
 } // namespace cp
 
-#include <cassert>
-#include <cstdint>
-#include <memory>
-#include <random>
-#include <ranges>
-#include <type_traits>
-#include <utility>
-#include <vector>
-
-// CUT begin
 namespace cp {
 // 按位置分裂。Rule 可以是幺半群，也可以是与翻转可交换的逐元素作用。
 // prod_reverse 逆序聚合，move_range 的目标位置按剪下后的序列计。
@@ -560,8 +568,6 @@ class SequenceTreap : public ImplicitTreap<SumMonoid<long long>> {
 template <class A> using PersistentSequence = ImplicitTreap<A, true>;
 } // namespace cp
 
-
-// CUT begin
 namespace cp {
 // 默认模 998244353。apply(l,r,a,b) 对每一项执行 ax+b。
 // cp::LazyTreap<> t({2, 3});

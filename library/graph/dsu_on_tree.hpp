@@ -2,7 +2,6 @@
 #define CPG_DSU_ON_TREE
 #ifndef CPG_TREE_INPUT
 #define CPG_TREE_INPUT
-#include <iostream>
 namespace cp::detail {
 template <class Tree> void read_tree(Tree &t, int n, std::istream &in, int base) {
     for (int i = 1; i < n; ++i) {
@@ -13,8 +12,6 @@ template <class Tree> void read_tree(Tree &t, int n, std::istream &in, int base)
 }
 } // namespace cp::detail
 #endif
-#include <cassert>
-#include <vector>
 namespace cp {
 // Iterative sack technique. update(vertex, +/-1), answer(subtree_root).
 struct DSUOnTree {

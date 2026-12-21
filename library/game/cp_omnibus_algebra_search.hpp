@@ -1,10 +1,3 @@
-
-
-#include <array>
-#include <cstdint>
-#include <iostream>
-#include <vector>
-
 namespace cp {
 
 // Nimber (GF(2^64)) in AtCoder Library / hitonanode style
@@ -155,19 +148,6 @@ struct Nimber64 {
 };
 
 } // namespace cp
-
-#include <algorithm>
-#include <array>
-#include <cassert>
-#include <cstdint>
-#include <functional>
-#include <numeric>
-#include <optional>
-#include <queue>
-#include <ranges>
-#include <tuple>
-#include <utility>
-#include <vector>
 
 namespace cp {
 

@@ -1,9 +1,5 @@
 #ifndef CP_DP_SEGMENT_GAINS_HPP
 #define CP_DP_SEGMENT_GAINS_HPP
-#include <functional>
-#include <queue>
-#include <utility>
-#include <vector>
 
 namespace cp {
 // ans[k]: maximum sum of at most k disjoint subarrays, k=0..n.

@@ -187,7 +187,8 @@ function categoryPage(group,active){
 }
 const extensions={ds:'交互示例与组合器',graph:'训练路线与验证',comb:'建模与公式实验',string:'字符串实验与组合器',game:'博弈沙盒与题单',dp:'盲练与推导',greedy:'交换证明与实验',geometry:'几何实验与真题'};
 function extension(group,key){
-  if(!extensions[group])return '';
+  if(group==='number')return '<a class="extra" href="#/lab/number-theory">数论实验室 ↗</a>';
+  if(!extensions[group]||items[key]?.supplement)return '';
   return '<a class="extra" href="#/extra/'+group+(key?'/'+encodeURIComponent(key):'')+'">'+extensions[group]+' ↗</a>';
 }
 function listPage(group){
@@ -318,7 +319,8 @@ function lesson(key,row,token){
     (hull?'<h2>点击添加散点，观察凸包</h2><svg id="hull" viewBox="0 0 360 230"></svg><button id="reset">重置点集</button>':'')+
     (row.html?'<div class="chapter">'+row.html+'</div>':'')+
     section('适用条件与边界',row.note)+section('示例与提示',row.tip)+
-    (row.example?'<h2>调用示例</h2><pre>'+esc(row.example)+'</pre>':'')+taskLinks(row.tasks,group)+related(key)+
+    (row.example?'<h2>调用示例</h2><pre>'+esc(row.example)+'</pre>':'')+taskLinks(row.tasks,group)+
+    (row.wiki?'<p><a href="https://oi-wiki.org/math/number-theory/'+esc(row.wiki)+'/" target="_blank" rel="noopener">延伸阅读 · OI Wiki ↗</a></p>':'')+related(key)+
     '<div class="next">'+(previous?link(previous,'← '+items[previous].title):'')+(next?link(next,items[next].title+' →'):'')+'</div>';
   workspace.innerHTML='<div class="reading-top">'+crumb(group,'',item.category)+extension(group,key)+'</div>'+
     '<div class="reading '+(source?'with-code':'')+'">'+directory(group,key)+'<article class="paper">'+content+'</article>'+(source?codePanel(source):'')+'</div>';
@@ -358,7 +360,10 @@ function tool(group,title,path,key){
   workspace.innerHTML='<div class="reading-top">'+crumb(group,title)+(key?link(key,'返回讲解'):'')+'</div><iframe class="plugin" title="'+esc(title)+'"></iframe>';
   $('.plugin').src=path;
 }
+let detachLab;
 async function route(){
+  detachLab?.();
+  detachLab=undefined;
   const token=++generation;
   const hash=location.hash;
   if(hash==='#/ds/window_min'||hash==='#/code/ds/window_min'){
@@ -377,6 +382,13 @@ async function route(){
   try{
     const [,group,...rest]=hash.split('/');
     const key=links.get(hash),item=items[key];
+    if(group==='lab' && (item || !rest.length)){
+      document.title=(item?.title||'实验室')+' · Algo CP';
+      workspace.textContent='正在打开实验室…';
+      const lab=await import('./lab.js?v=number1');
+      if(token===generation)detachLab=lab.mount(workspace,rest[0]||'rooted-tree',items);
+      return;
+    }
     if(group==='code'){
       const source=rest.join('/');
       if(!sources.has(source))throw Error('模板不存在');
@@ -399,7 +411,7 @@ async function route(){
       if(!rest.length&&(Object.hasOwn(groups,group)||group==='saved'))return listPage(group);
       throw Error('找不到这个条目');
     }
-    if(['article','lab'].includes(group))return tool(group,item.title,item.legacy);
+    if(group==='article')return tool(group,item.title,item.legacy);
     if(['game/interactive-lab','game/problem-index','game/cpp-library'].includes(key))return tool(group,item.title,item.legacy);
     document.title=item.title+' · Algo CP';
     workspace.textContent='正在加载讲解…';

@@ -1,11 +1,3 @@
-
-#include <algorithm>
-#include <deque>
-#include <ranges>
-#include <stdexcept>
-#include <utility>
-#include <vector>
-
 namespace cp {
 
 // capacity 是采购后、消耗前的上限。初始库存已付款，单价非负。

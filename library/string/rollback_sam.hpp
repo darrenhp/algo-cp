@@ -1,7 +1,3 @@
-
-#include <cassert>
-#include <vector>
-
 namespace cp {
 // Core 用 cp::SAM<> 或 cp::sparse_suffix_automaton。仅记录旧节点被覆盖的字段。
 template <class Core> class RollbackSAM {

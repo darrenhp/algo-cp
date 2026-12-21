@@ -1,9 +1,5 @@
 #ifndef CP_DP_DIGIT_DP_HPP
 #define CP_DP_DIGIT_DP_HPP
-#include <array>
-#include <cassert>
-#include <string>
-#include <vector>
 
 namespace cp {
 // Count decimal integers in [lo,hi] by final state. No leading zeros.

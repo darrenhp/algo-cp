@@ -1,18 +1,9 @@
-
 // 计算几何总入口。竞赛中也可单独包含需要的头文件，所有接口都在 geo 命名空间。
 // 例如对非空整数点集 p，先求 auto h = geo::convex_hull(p)，再用 geo::diameter2(h) 求直径平方。
 
 // 分治求平面最近点对，O(n log n) 时间、O(n) 辅助空间。少于两点返回空，允许重复点。
 
 // 二维点与向量。整数坐标用 IPoint，浮点坐标用 Point，构造交点前可用 Point(p) 显式转换。
-#include <algorithm>
-#include <cassert>
-#include <cmath>
-#include <iostream>
-#include <type_traits>
-#include <vector>
-#include <utility>
-#include <cstdint>
 
 namespace geo {
 using Real = long double;
@@ -127,7 +118,6 @@ template <class T> int Point2d<T>::ccw(Point2d<T> b, Point2d<T> c) const {
 }
 } // namespace geo
 
-#include <optional>
 namespace geo {
 template <class T> std::optional<std::pair<Point2d<T>, Point2d<T>>> closest_pair(Polygon<T> p) {
     if (p.size() < 2)
@@ -168,7 +158,6 @@ template <class T> std::optional<std::pair<Point2d<T>, Point2d<T>>> closest_pair
 }
 } // namespace geo
 
-
 // 求两个严格逆时针凸包的闵可夫斯基和，即所有 a+b 的凸包。
 // 例如先对两组散点分别求凸包，再调用 minkowski_sum(h1, h2)。非退化时 O(n+m)。
 
@@ -177,8 +166,6 @@ template <class T> std::optional<std::pair<Point2d<T>, Point2d<T>>> closest_pair
 // 多边形顶点沿边界依次给出，末尾不重复首点。除凸裁剪外，各接口均可用于凹简单多边形。
 
 // 直线、闭线段的相交与距离。Line 的两点必须不同，Segment 允许退化为点。
-
-#include <optional>
 
 namespace geo {
 template <class T> struct Segment;
@@ -502,7 +489,6 @@ template <class T> Polygon<T> minkowski_sum(Polygon<T> a, Polygon<T> b) {
 }
 } // namespace geo
 
-
 // 随机增量法求最小覆盖圆，随机顺序下期望 O(n)。空集返回空，seed 用于复现打乱顺序。
 // 整数点集 p 可用 geo::Polygon<geo::Real> f(p.begin(), p.end()) 转换后传入。
 
@@ -648,8 +634,6 @@ inline std::optional<Circle> incircle(Point a, Point b, Point c) {
 }
 } // namespace geo
 
-#include <random>
-
 namespace geo {
 inline std::optional<Circle> minimum_enclosing_circle(Polygon<Real> p, unsigned seed = 42) {
     if (p.empty())
@@ -684,7 +668,6 @@ inline std::optional<Circle> minimum_enclosing_circle(Polygon<Real> p, unsigned 
     return c;
 }
 } // namespace geo
-
 
 // 补充直线的一般式、平分线和射线。射线从 a 出发经过 b，要求 a != b。
 
@@ -772,15 +755,11 @@ template <class T> bool Ray<T>::intersects(Segment<T> q) const { return geo::int
 template <class T> bool Ray<T>::intersects(Ray<T> q) const { return geo::intersects(*this, q); }
 } // namespace geo
 
-
 // 有向直线左侧为可行区域，包含边界。每条直线由两个不同的点给出。
 // auto v = geo::polygon_to_halfplanes(h);  // h 为逆时针凸包
 // v.push_back(geo::line_abc(1,0,-3));      // 另含 linear.hpp，增加 x >= 3
 // auto region = geo::halfplane_region(v);  // 先看 type，再取 witness 或 vertices
 
-
-#include <deque>
-#include <random>
 namespace geo {
 
 template <class T> using HalfPlane = Line<T>;
@@ -955,18 +934,14 @@ inline HalfplaneRegion halfplane_region(Planes v) {
 }
 } // namespace geo
 
-
 // 凸包下标、最远点对与旋转卡壳。以下示例假设 p 是至少含两个点的散点集。
 // auto h = geo::convex_hull(p);
 // auto [i, j] = geo::furthest_pair_indices(p);  // 原数组下标
 // auto box = geo::bounding_boxes(h);
 // auto a = geo::area(box.min_area);             // 最小外接矩形面积
 
-
-
 // 通用旋转卡壳。输入 h 必须是 convex_hull 默认生成的逆时针严格凸包。
 // 回调下标均对应 h，若需原始下标可配合 convex_hull_indices 使用。
-
 
 namespace geo {
 // 每条有向边 i→(i+1)%n 调用一次 visit(i,j)，j 为与该边距离最大的顶点。
@@ -1044,7 +1019,6 @@ template <class T> std::vector<std::pair<int, int>> antipodal_pairs(const Polygo
 }
 } // namespace geo
 
-#include <map>
 namespace geo {
 
 // 返回与 convex_hull 顺序一致的原始下标，重复坐标取第一次出现的位置。
@@ -1155,7 +1129,6 @@ template <class T> std::pair<Real, Real> convex_distances(const Polygon<T> &a, P
 }
 
 } // namespace geo
-
 
 // 严格逆时针凸包的二分查询，要求至少三个点。构造 O(n)，定位、支撑点、交点和切线查询 O(log n)。
 // geo::ConvexPolygon<long long> poly(h);
@@ -1273,10 +1246,8 @@ template <class T> class ConvexPolygon {
 
 } // namespace geo
 
-
 // 圆的位置关系、公切线、反演及阿波罗尼斯问题。角度用弧度，涉及反演时基圆半径必须为正。
 
-#include <variant>
 namespace geo {
 
 // 按有向圆心角 t 计算扇形面积，减去三角形得到弓形面积。
@@ -1378,7 +1349,6 @@ inline std::vector<Circle> apollonius(Circle a, Circle b, Circle c) {
 }
 
 } // namespace geo
-
 
 // 圆与多边形交面积、圆覆盖面积、定半径圆最大覆盖点数。
 // auto s = geo::circle_coverage(disks);  // s[k] 为至少覆盖 k 次的面积
@@ -1500,11 +1470,8 @@ inline int maximum_circle_cover(const Polygon<Real> &p, Real r) {
 
 } // namespace geo
 
-
 // 三角形构造、中心和判定。除构造函数外，涉及中心或角度的接口都假设三角形非退化。
 
-
-#include <array>
 namespace geo {
 
 template <class T> struct Triangle {
@@ -1606,11 +1573,8 @@ template <class T> Point Triangle<T>::fermat_point() const {
 }
 } // namespace geo
 
-
 // 简单多边形工具。顶点按边界顺序给出，首尾不重复。格点计数要求整数坐标。
 
-
-#include <numeric>
 namespace geo {
 
 // 周长包含最后一点回到首点的边。
@@ -1726,10 +1690,8 @@ inline Real intersection_length(const Polygon<Real> &p, Line<Real> line) {
 
 } // namespace geo
 
-
 // 多边形并面积和内部可见图。一般算法适合中小规模，输入全为逆时针凸多边形时优先用 convex_union_area。
 
-#include <queue>
 namespace geo {
 
 // 将所有顶点和边交点的横坐标作为分界。每一条带内并集截长是一次函数，
@@ -1857,7 +1819,6 @@ inline Real convex_union_area(const std::vector<Polygon<Real>> &polys) {
 }
 } // namespace geo
 
-
 // 轴对齐矩形扫描线。输入顺序为左下角、右上角，忽略宽或高非正的矩形。
 // std::vector<geo::Box<long long>> boxes{{0,0,2,2},{1,0,3,2}};
 // auto u = geo::rectangle_union(boxes,2);  // 面积 6，周长 10，u.at_least[2] 为 2
@@ -1951,11 +1912,8 @@ BoxUnion<Wide<T>> rectangle_union(const std::vector<Box<T>> &boxes, int k = 1) {
 
 } // namespace geo
 
-
 // 曼哈顿距离、最近邻和最小生成树。使用 long long，需确保坐标的和、差及距离不溢出。
 
-#include <numeric>
-#include <tuple>
 namespace geo {
 
 inline long long manhattan(IPoint a, IPoint b) { return std::abs(a.x - b.x) + std::abs(a.y - b.y); }
@@ -2055,12 +2013,10 @@ inline std::vector<WeightedEdge> manhattan_mst(const Polygon<long long> &p) {
 
 } // namespace geo
 
-
 // 静态二维 KD 树。平均构造 O(n log n)，最近邻查询最坏 O(n)。
 // geo::KDTree<long long> tree(p);
 // int j = tree.nearest(p[i],i);  // 排除自己，允许其他点和它重合
 
-#include <numeric>
 namespace geo {
 
 template <class T> class KDTree {
@@ -2109,13 +2065,10 @@ template <class T> class KDTree {
 
 } // namespace geo
 
-
 // 整数输入的精确几何和浮点误差估计。精确运算使用带溢出检查的 128 位整数。
 // auto p = geo::exact_intersection(l1,l2);  // l1、l2 为 Line<long long>
 // 若 p 有值，p->x.num 和 p->x.den 分别是横坐标约分后的分子与正分母。
 
-#include <stdexcept>
-#include <limits>
 namespace geo {
 
 // 中间结果超出有符号 128 位范围时抛出 std::overflow_error，包括约分前的乘积。
@@ -2240,7 +2193,6 @@ struct Measured {
 
 } // namespace geo
 
-
 // 三维点和向量。空间构造统一使用 Vec3，即 Point3d<Real>。整数运算不会自动扩宽。
 
 namespace geo {
@@ -2288,11 +2240,9 @@ inline Real great_circle(Vec3 a, Vec3 b, Real radius = 1) {
 
 } // namespace geo
 
-
 // 空间直线、平面、三角形及球。Line3d 用两个不同点构造，Plane 用平面上一点和非零法向量构造。
 // 例如 geo::Plane xy{{0,0,0},{0,0,1}}; auto foot = geo::projection(xy,p);
 
-#include <optional>
 namespace geo {
 
 struct Line3d {
@@ -2449,15 +2399,10 @@ inline std::optional<Vec3> Triangle3d::ray_triangle(Vec3 origin, Vec3 direction)
 }
 } // namespace geo
 
-
 // 三维增量凸包、多面体性质与最小覆盖球。输入 p 为 std::vector<geo::Vec3>。
 // auto faces = geo::convex_hull3d(p);
 // if (!faces.empty()) { auto body = geo::polyhedron(p,faces); }  // 面积、体积、重心
 
-#include <array>
-#include <map>
-#include <numeric>
-#include <random>
 namespace geo {
 
 using Face = std::array<int, 3>;
@@ -2601,12 +2546,9 @@ inline std::optional<Sphere> minimum_enclosing_sphere(std::vector<Vec3> p, unsig
 
 } // namespace geo
 
-
 // 二维 Delaunay 三角剖分、有限窗口内的 Voronoi 图与欧氏最小生成树。
 // auto faces = geo::delaunay(p);  // p 为去重后的浮点点集
 // auto cells = geo::voronoi(p,window);  // cells[i] 对应第 i 个站点，可直接求面积
-
-
 
 namespace geo {
 
@@ -2667,13 +2609,10 @@ inline std::vector<std::pair<int, int>> euclidean_mst(const Polygon<Real> &p) {
 
 } // namespace geo
 
-
 // 增量凸包、支持删除的凸包、凸包分层和凸多边形三角剖分 DP。
 // geo::DynamicHull<long long> ds; ds.insert({1,2}); ds.insert({2,3});
 // ds.erase({1,2}); auto h = ds.hull();  // 删除后首次取凸包时重建
 
-#include <set>
-#include <map>
 namespace geo {
 
 // 仅插入时分别维护上下严格凸链。被新点淘汰的顶点不会再次出现，插入均摊 O(log n)。
@@ -2782,11 +2721,8 @@ template <class T, class Cost> Real convex_triangulation_dp(const Polygon<T> &p,
 
 } // namespace geo
 
-
 // 线段相交扫描、极角排序和旋转扫描线。方向比较建议使用整数坐标。
 
-#include <set>
-#include <numeric>
 namespace geo {
 
 // Shamos–Hoey 扫描线，O(n log n) 返回任意一对相交线段的下标，无交返回空。端点接触也算相交。
@@ -2894,13 +2830,10 @@ template <class T, class Callback> void rotating_swaps(const Polygon<T> &p, Call
 
 } // namespace geo
 
-
 // 将线段交点作为顶点拆边，构造平面图的半边与边界游走。两两求交，适合中小规模。
 // auto g = geo::arrangement(segments);
 // int id = g.locate_face(q);  // id >= 0 时用 g.walks[id] 访问对应边界
 
-#include <set>
-#include <map>
 namespace geo {
 
 struct Arrangement {
@@ -2983,10 +2916,8 @@ inline Arrangement arrangement(const std::vector<Segment<Real>> &s) {
 
 } // namespace geo
 
-
 // 迭代近似求几何中位数和最小面积覆盖椭圆。每轮 O(n)，iterations 为迭代上限。
 
-#include <optional>
 namespace geo {
 
 // 修正 Weiszfeld 法求到所有点距离之和最小的位置。要求非空，重复点按重数计入。
@@ -3074,12 +3005,8 @@ inline std::optional<Ellipse> enclosing_ellipse(const Polygon<Real> &p, int iter
 
 } // namespace geo
 
-
-
 // 凸包的支撑线应用。输入均为 convex_hull 默认生成的严格逆时针凸包。
 
-
-#include <array>
 namespace geo {
 // 最小面积外接平行四边形。返回四个逆时针浮点顶点，面积可直接用 area(box)。
 // 例如 auto box = geo::minimum_area_parallelogram(geo::convex_hull(p));
@@ -3153,11 +3080,9 @@ std::vector<HullTangent> common_tangents(const Polygon<T> &a, const Polygon<T> &
 }
 } // namespace geo
 
-
 // 在严格逆时针凸包 h 中选顶点，最大化内接多边形面积。返回逆时针下标和二倍面积。
 // 例如 if (auto t = geo::maximum_area_triangle(h)) std::cout << geo::Real(t->area2)/2;
 // 若希望保留整数精度，可直接使用 t->area2 进行比较。
-
 
 namespace geo {
 template <class T> struct InscribedPolygon {
@@ -3258,7 +3183,6 @@ std::optional<InscribedPolygon<T>> maximum_area_polygon(const Polygon<T> &h, int
 }
 } // namespace geo
 
-
 // 整数简单多边形与无限直线的公共长度，含边界。O(n log n) 时间，O(n) 空间。
 // 例如 geo::intersection_length(p, geo::Line<long long>{{0,0},{1,0}}) 求 x 轴截长。
 // 定点小数可先统一放大到整数，最后将长度除以放大倍数。
@@ -3295,4 +3219,3 @@ Real intersection_length(const Polygon<T> &p, Line<T> line) {
     return len * d.norm();
 }
 } // namespace geo
-

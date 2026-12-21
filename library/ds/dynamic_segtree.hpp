@@ -1,9 +1,3 @@
-
-#include <cassert>
-#include <numeric>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 通用动态开点线段树 · O(log U) · CP DS

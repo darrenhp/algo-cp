@@ -2,17 +2,6 @@
 #define CP_COMB_ORDER_HPP
 #ifndef CP_COMB_MODINT_HPP
 #define CP_COMB_MODINT_HPP
-#include <algorithm>
-#include <cassert>
-#include <iostream>
-#include <optional>
-#include <vector>
-#include <stdexcept>
-#include <utility>
-#include <string_view>
-#include <concepts>
-#include <ranges>
-#include <limits>
 
 namespace cp {
 namespace detail {
@@ -344,6 +333,19 @@ struct Order {
         }
         return r;
     }
+    // Inverse of rank on permutations of [0,n). O(n^2).
+    static std::vector<int> unrank(int n, long long rank) {
+        if (n < 0 || n > 20 || rank < 0) throw std::out_of_range("permutation rank");
+        std::vector<int> p(n);
+        for (int i = 1; i <= n; ++i) {
+            p[n-i] = rank % i;
+            rank /= i;
+        }
+        if (rank) throw std::out_of_range("permutation rank");
+        for (int i = n - 1; i >= 0; --i)
+            for (int j = i + 1; j < n; ++j) p[j] += p[j] >= p[i];
+        return p;
+    }
     // Invert zeta on a poset. lower[i] contains every strict predecessor once.
     template <class T> static std::vector<T> invert(
         const std::vector<std::vector<int>> &lower, std::vector<T> sums) {
@@ -354,6 +356,46 @@ struct Order {
             }
         }
         return sums;
+    }
+};
+
+// Lexicographic k-subsets of [0,n), zero-based. Build O(nk), queries O(n).
+class CombinationOrder {
+    using U = unsigned long long;
+    int n, k;
+    std::vector<std::vector<U>> choose;
+public:
+    CombinationOrder(int n, int k) : n(n), k(k) {
+        if (k < 0 || k > n || n > 67) throw std::invalid_argument("combination size");
+        choose.assign(n + 1, std::vector<U>(k + 1));
+        for (int i = 0; i <= n; ++i) {
+            choose[i][0] = 1;
+            for (int j = 1; j <= std::min(i, k); ++j)
+                choose[i][j] = choose[i-1][j] + choose[i-1][j-1];
+        }
+    }
+    U size() const { return choose[n][k]; }
+    U rank(const std::vector<int> &a) const {
+        if (int(a.size()) != k) throw std::invalid_argument("combination length");
+        U r = 0;
+        int lo = 0, left = k;
+        for (int x : a) {
+            if (x < lo || x >= n) throw std::invalid_argument("combination order");
+            r += choose[n-lo][left] - choose[n-x][left];
+            lo = x + 1;
+            --left;
+        }
+        return r;
+    }
+    std::vector<int> unrank(U r) const {
+        if (r >= size()) throw std::out_of_range("combination rank");
+        std::vector<int> a;
+        for (int x = 0, left = k; left; ++x) {
+            U count = choose[n-x-1][left-1];
+            if (r >= count) r -= count;
+            else { a.push_back(x); --left; }
+        }
+        return a;
     }
 };
 } // namespace cp

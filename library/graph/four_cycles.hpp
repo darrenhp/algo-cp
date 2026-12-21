@@ -1,8 +1,5 @@
 #ifndef CPG_FOUR_CYCLES
 #define CPG_FOUR_CYCLES
-#include <cassert>
-#include <tuple>
-#include <vector>
 namespace cp {
 // Simple undirected graph. Chords are allowed.
 struct FourCycles {

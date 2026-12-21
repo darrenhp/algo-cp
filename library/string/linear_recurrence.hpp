@@ -1,10 +1,3 @@
-
-#include <algorithm>
-#include <cassert>
-#include <cstdint>
-#include <utility>
-#include <vector>
-
 namespace cp {
 // Mod 为质数，系数在 [0,Mod) 中。多项式按常数项在前存储。
 template <int Mod = 998244353> struct LinearRecurrence {

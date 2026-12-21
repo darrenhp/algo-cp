@@ -1,14 +1,3 @@
-
-#include <bit>
-#include <cassert>
-#include <cstdint>
-#include <optional>
-#include <ranges>
-#include <type_traits>
-#include <utility>
-#include <vector>
-
-// CUT begin
 namespace cp {
 namespace detail {
 struct NoWeight {

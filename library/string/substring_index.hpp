@@ -1,9 +1,3 @@
-
-#include <algorithm>
-#include <cassert>
-#include <iterator>
-#include <vector>
-
 namespace cp {
 // 在 SA 排名上建归并排序树。按文本位置返回指定排名区间内的起点。
 // 建表 O(n log n)，报告 O(log² n + occ log(occ+1))。

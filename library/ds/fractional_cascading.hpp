@@ -1,11 +1,3 @@
-
-#include <algorithm>
-#include <bit>
-#include <cassert>
-#include <numeric>
-#include <utility>
-#include <vector>
-
 namespace cp {
 // 分数级联归并树。只计数时不分配权值前缀和。
 // cp::FractionalCascading<int> t({4, 1, 4});

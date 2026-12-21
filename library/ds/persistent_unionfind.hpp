@@ -1,9 +1,3 @@
-
-
-#include <cassert>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 可持久化数组 · O(log n) · CP DS
@@ -72,10 +66,6 @@ template <class T> class PersistentArray {
 };
 } // namespace cp
 
-#include <utility>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 全可持久化并查集。版本 0 为空图，unite 从任意版本派生新版本。

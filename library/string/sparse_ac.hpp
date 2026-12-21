@@ -1,12 +1,3 @@
-
-#include <algorithm>
-#include <cassert>
-#include <functional>
-#include <map>
-#include <stdexcept>
-#include <string_view>
-#include <vector>
-
 namespace cp {
 // 任意可排序符号。构造后冻结字典，按 fail 继承持久化转移表。
 template <class Symbol = int> class SparseAC {

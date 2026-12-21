@@ -1,8 +1,3 @@
-
-#include <array>
-#include <cassert>
-#include <deque>
-
 namespace cp {
 // Wang, Yang, Zhu: Double-Ended Palindromic Trees, §5.2.
 // 按操作端向内编号，front/back 共用同一套更新。0 为虚根，1 为空串。

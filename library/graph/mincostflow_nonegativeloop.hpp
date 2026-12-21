@@ -1,15 +1,7 @@
 #ifndef CPG_FLOW_MINCOSTFLOW_NONEGATIVELOOP_HPP
 #define CPG_FLOW_MINCOSTFLOW_NONEGATIVELOOP_HPP
 // hitonanode/cplib-cpp/flow/mincostflow_nonegativeloop.hpp
-#include <algorithm>
-#include <cassert>
-#include <limits>
-#include <optional>
-#include <queue>
-#include <stdexcept>
-#include <vector>
 
-// CUT begin
 // Minimum cost flow WITH NO NEGATIVE CYCLE (just negative cost edge is allowed)
 // Verified:
 // - SRM 770 Div1 Medium https://community.topcoder.com/stat?c=problem_statement&pm=15702

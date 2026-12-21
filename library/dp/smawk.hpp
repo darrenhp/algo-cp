@@ -1,8 +1,5 @@
 #ifndef CP_DP_SMAWK_HPP
 #define CP_DP_SMAWK_HPP
-#include <cassert>
-#include <numeric>
-#include <vector>
 
 namespace cp {
 // Every submatrix must have nondecreasing leftmost row minima.

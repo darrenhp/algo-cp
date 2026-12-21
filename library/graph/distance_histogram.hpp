@@ -4,7 +4,6 @@
 #define CPG_DISTANCE_SPLIT
 #ifndef CPG_TREE_INPUT
 #define CPG_TREE_INPUT
-#include <iostream>
 namespace cp::detail {
 template <class Tree> void read_tree(Tree &t, int n, std::istream &in, int base) {
     for (int i = 1; i < n; ++i) {
@@ -15,10 +14,6 @@ template <class Tree> void read_tree(Tree &t, int n, std::istream &in, int base)
 }
 } // namespace cp::detail
 #endif
-#include <algorithm>
-#include <cassert>
-#include <tuple>
-#include <vector>
 namespace cp::detail {
 // Signed groups of (vertex, depth). Pairs from one branch cancel at this level.
 struct DistanceSplit {

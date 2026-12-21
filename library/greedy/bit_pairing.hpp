@@ -1,9 +1,3 @@
-
-#include <algorithm>
-#include <stdexcept>
-#include <utility>
-#include <vector>
-
 namespace cp {
 
 // 重排 b，最大化所有 a[i] xor b[i] 的按位与。输入等长非空。

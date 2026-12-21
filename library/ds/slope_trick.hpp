@@ -1,11 +1,3 @@
-
-#include <algorithm>
-#include <cassert>
-#include <limits>
-#include <queue>
-#include <utility>
-
-// CUT begin
 namespace cp {
 
 // 斜率技巧 · O(log n) 加折点 · hitonanode/cplib-cpp/other_algorithms/slope_trick.hpp

@@ -1,8 +1,3 @@
-
-#include <cassert>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 对偶线段树 · O(log n) · CP DS

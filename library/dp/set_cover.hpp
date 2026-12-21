@@ -1,10 +1,5 @@
 #ifndef CP_DP_SET_COVER_HPP
 #define CP_DP_SET_COVER_HPP
-#include <algorithm>
-#include <cassert>
-#include <optional>
-#include <utility>
-#include <vector>
 
 namespace cp {
 // Minimum cost and original indices of a cover. Costs must be nonnegative.

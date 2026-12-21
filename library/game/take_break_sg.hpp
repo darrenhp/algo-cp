@@ -1,12 +1,3 @@
-
-#include <algorithm>
-#include <functional>
-#include <map>
-#include <numeric>
-#include <ranges>
-#include <utility>
-#include <vector>
-
 namespace cp {
 
 // Compute SG values for general 1-pile Take-and-Break games (e.g. Lasker's Nim / Grundy's Game)

@@ -3,9 +3,6 @@
 #ifndef CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP
 #define CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP
 // Adapted from ei1333/library/graph/graph-template.hpp (Unlicense)
-#include <cstddef>
-#include <iostream>
-#include <vector>
 namespace cp {
 template <typename T = int> struct Edge {
     int from, to;
@@ -53,8 +50,6 @@ template <typename T = int> using Edges = std::vector<Edge<T>>;
 #ifndef CPG_EI_STRUCTURE_UNION_FIND_UNION_FIND_HPP
 #define CPG_EI_STRUCTURE_UNION_FIND_UNION_FIND_HPP
 // Adapted from ei1333/library/structure/union-find/union-find.hpp (Unlicense)
-#include <algorithm>
-#include <utility>
 namespace cp {
 struct UnionFind {
     std::vector<int> data;
@@ -96,7 +91,6 @@ struct UnionFind {
 };
 } // namespace cp
 #endif
-#include <cassert>
 // Adapted from ei1333/library/graph/tree/offline-lca.hpp (Unlicense)
 namespace cp {
 /**

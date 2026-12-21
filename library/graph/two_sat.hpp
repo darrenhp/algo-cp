@@ -6,7 +6,6 @@
 // hitonanode/cplib-cpp/graph/strongly_connected_components.hpp
 #ifndef CPG_ARC_INPUT
 #define CPG_ARC_INPUT
-#include <iostream>
 namespace cp::detail {
 template <class W, class Graph>
 void read_arcs(Graph &g, int m, bool weighted, int base, std::istream &in) {
@@ -23,11 +22,6 @@ void read_arcs(Graph &g, int m, bool weighted, int base, std::istream &in) {
 #define CPG_CONDENSATION
 #ifndef CPG_REACHABILITY
 #define CPG_REACHABILITY
-#include <algorithm>
-#include <cassert>
-#include <cstdint>
-#include <utility>
-#include <vector>
 namespace cp::detail {
 using ReachQueries = std::vector<std::pair<int, int>>;
 // Deduplicate query endpoints. Reverse propagation reads successors, so no reverse graph is needed.
@@ -198,7 +192,6 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-#include <numeric>
 namespace cp {
 // Owns the partition and a simple DAG, independent of later input mutations.
 struct Condensation {
@@ -322,7 +315,6 @@ struct DirectedGraphSCC : detail::SCCIndex {
 using SCC = DirectedGraphSCC;
 } // namespace cp
 #endif
-
 
 namespace cp {
 struct SATSolver : DirectedGraphSCC {

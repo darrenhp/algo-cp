@@ -1,11 +1,3 @@
-
-#include <algorithm>
-#include <array>
-#include <cassert>
-#include <cstdint>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 可撤销线性基 · 插入 O(B) · CP DS

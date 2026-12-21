@@ -1,9 +1,5 @@
 #ifndef CP_DP_ORDERED_MATCHING_HPP
 #define CP_DP_ORDERED_MATCHING_HPP
-#include <algorithm>
-#include <cassert>
-#include <optional>
-#include <vector>
 
 namespace cp {
 // Match every row to a distinct column in strictly increasing order.

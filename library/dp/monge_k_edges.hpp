@@ -1,7 +1,5 @@
 #ifndef CP_DP_ALIENS_HPP
 #define CP_DP_ALIENS_HPP
-#include <cassert>
-#include <utility>
 
 namespace cp {
 // F is integer discrete convex on consecutive counts, k feasible.
@@ -30,8 +28,6 @@ long long aliens(int k, long long lo, long long hi, Solve &&solve) {
 #endif
 #ifndef CP_DP_LARSCH_HPP
 #define CP_DP_LARSCH_HPP
-#include <numeric>
-#include <vector>
 
 namespace cp {
 // For i=1..n, minimize value(j,i) over 0 <= j < i, then commit(i,j).
@@ -99,10 +95,6 @@ std::vector<T> larsch_dp(int n, Cost &&cost, std::vector<int> *parent = nullptr)
 #endif
 #ifndef CP_DP_MONGE_K_EDGES_HPP
 #define CP_DP_MONGE_K_EDGES_HPP
-#include <algorithm>
-#include <cassert>
-#include <utility>
-#include <vector>
 
 namespace cp {
 // Exactly k edges from 0 to n in a complete integer Monge DAG.

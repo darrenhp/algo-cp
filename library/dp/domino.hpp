@@ -1,9 +1,5 @@
 #ifndef CP_DP_DOMINO_HPP
 #define CP_DP_DOMINO_HPP
-#include <cassert>
-#include <string>
-#include <utility>
-#include <vector>
 
 namespace cp {
 // '.' free, '#' blocked. Sweep the shorter dimension without copying the board.

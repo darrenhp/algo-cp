@@ -1,10 +1,3 @@
-
-#include <algorithm>
-#include <bit>
-#include <numeric>
-#include <stdexcept>
-#include <vector>
-
 namespace cp {
 
 // 独立性判定接收长度 n 的 0/1 数组。按下标返回最大权独立集。

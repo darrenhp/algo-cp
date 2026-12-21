@@ -1,10 +1,3 @@
-
-#include <bit>
-#include <cassert>
-#include <limits>
-#include <string>
-#include <type_traits>
-
 namespace cp {
 
 // Dyadic Rational: x = integ + frac / 2^FracLen

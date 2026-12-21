@@ -1,10 +1,3 @@
-
-#include <bit>
-#include <cassert>
-#include <cstdint>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 动态位集与子集和 · O(n / 64 + 1) · CP DS

@@ -1,8 +1,3 @@
-
-#include <queue>
-#include <utility>
-#include <vector>
-
 namespace cp {
 
 // 多队列依次取队首。任务 (耗时>0,权重>=0)，最小化带权完成时间和。

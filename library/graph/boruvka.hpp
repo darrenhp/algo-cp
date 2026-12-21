@@ -3,10 +3,6 @@
 #ifndef CPG_EI_STRUCTURE_UNION_FIND_UNION_FIND_HPP
 #define CPG_EI_STRUCTURE_UNION_FIND_UNION_FIND_HPP
 // Adapted from ei1333/library/structure/union-find/union-find.hpp (Unlicense)
-#include <algorithm>
-#include <cstddef>
-#include <utility>
-#include <vector>
 namespace cp {
 struct UnionFind {
     std::vector<int> data;
@@ -48,9 +44,7 @@ struct UnionFind {
 };
 } // namespace cp
 #endif
-#include <cassert>
 // Adapted from ei1333/library/graph/mst/boruvka.hpp (Unlicense)
-#include <limits>
 namespace cp {
 /**
  * @brief Boruvka(最小全域木)

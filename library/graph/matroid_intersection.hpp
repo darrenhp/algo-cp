@@ -1,11 +1,6 @@
 #ifndef CPG_COMBINATORIAL_OPT_MATROID_INTERSECTION_HPP
 #define CPG_COMBINATORIAL_OPT_MATROID_INTERSECTION_HPP
 // hitonanode/cplib-cpp/combinatorial_opt/matroid_intersection.hpp
-#include <type_traits>
-#include <utility>
-
-#include <cassert>
-#include <vector>
 
 // Find minimum weight augmenting path of matroid intersection.
 // m1, m2: matroids

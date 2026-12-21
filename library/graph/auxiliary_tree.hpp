@@ -1,14 +1,10 @@
 #ifndef CPG_TREE_AUXILIARY_TREE_HPP
 #define CPG_TREE_AUXILIARY_TREE_HPP
 // hitonanode/cplib-cpp/tree/auxiliary_tree.hpp
-#include <unordered_set>
-#include <vector>
 
 #ifndef CPG_DATA_STRUCTURE_FAST_SET_HPP
 #define CPG_DATA_STRUCTURE_FAST_SET_HPP
 // hitonanode/cplib-cpp/data_structure/fast_set.hpp
-#include <cassert>
-#include <cstdint>
 
 // Sorted set of integers [0, n)
 // Space complexity: (64 / 63) n + O(log n) bit
@@ -122,9 +118,7 @@ class fast_set {
 #ifndef CPG_SPARSE_TABLE_RMQ_SPARSE_TABLE_HPP
 #define CPG_SPARSE_TABLE_RMQ_SPARSE_TABLE_HPP
 // hitonanode/cplib-cpp/sparse_table/rmq_sparse_table.hpp
-#include <algorithm>
 
-// CUT begin
 // Range Minimum Query for static sequence by sparse table
 // Complexity: $O(N \log N)$ for precalculation, $O(1)$ per query
 namespace cp {

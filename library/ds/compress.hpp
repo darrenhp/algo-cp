@@ -1,10 +1,3 @@
-
-#include <algorithm>
-#include <cassert>
-#include <utility>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 坐标离散化 · O(log n) 查询 · CP DS

@@ -1,9 +1,5 @@
 #ifndef CP_DP_ONLINE_MONGE_HPP
 #define CP_DP_ONLINE_MONGE_HPP
-#include <algorithm>
-#include <deque>
-#include <utility>
-#include <vector>
 
 namespace cp {
 // dp[i] = min_{j<i} dp[j]+cost(j,i), dp[0]=0.

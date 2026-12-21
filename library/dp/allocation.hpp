@@ -1,10 +1,5 @@
 #ifndef CP_DP_ALLOCATION_HPP
 #define CP_DP_ALLOCATION_HPP
-#include <cassert>
-#include <functional>
-#include <queue>
-#include <utility>
-#include <vector>
 
 namespace cp {
 // Allocate k units among bins with capacities cap. delta(i,t) is the

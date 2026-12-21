@@ -1,10 +1,5 @@
 #ifndef CP_DP_OFFLINE_CHT_HPP
 #define CP_DP_OFFLINE_CHT_HPP
-#include <algorithm>
-#include <cassert>
-#include <numeric>
-#include <utility>
-#include <vector>
 namespace cp {
 // Fixed slopes, query coordinates and half-open ranges. Change only intercepts.
 // O((n+q) log(n+q)) construction, space and worst-case time per batch.

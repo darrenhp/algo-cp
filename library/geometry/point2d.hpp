@@ -1,13 +1,4 @@
-
 // 二维点与向量。整数坐标用 IPoint，浮点坐标用 Point，构造交点前可用 Point(p) 显式转换。
-#include <algorithm>
-#include <cassert>
-#include <cmath>
-#include <iostream>
-#include <type_traits>
-#include <vector>
-#include <utility>
-#include <cstdint>
 
 namespace geo {
 using Real = long double;

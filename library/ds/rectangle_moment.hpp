@@ -1,7 +1,3 @@
-
-#include <cassert>
-
-// CUT begin
 namespace cp {
 // 对 [l,r) × [d,u) 做二维差分，回调依次收到 (x,y,带符号权值)。
 template <class C, class T, class Emit> void rectangle_corners(C l, C r, C d, C u, T w, Emit emit) {

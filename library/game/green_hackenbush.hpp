@@ -1,12 +1,3 @@
-
-#include <algorithm>
-#include <cassert>
-#include <functional>
-#include <numeric>
-#include <ranges>
-#include <utility>
-#include <vector>
-
 namespace cp {
 
 // Green Hackenbush on Rooted Trees (Colon Principle) and General Rooted Graphs (Fusion Principle).

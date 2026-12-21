@@ -2,9 +2,6 @@
 #define CPG_DAG_PATH_COVER
 #ifndef CPG_HOPCROFT_KARP
 #define CPG_HOPCROFT_KARP
-#include <algorithm>
-#include <utility>
-#include <vector>
 
 namespace cp::detail {
 // left and right can alias when the partitions use disjoint vertex numbers.
@@ -69,7 +66,6 @@ inline int hopcroft_karp(const std::vector<std::vector<int>> &g, std::vector<int
 }
 } // namespace cp::detail
 #endif
-#include <cassert>
 
 namespace cp {
 

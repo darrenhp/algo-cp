@@ -1,15 +1,6 @@
 #ifndef CPG_COMBINATORIAL_OPT_LINEAR_SUM_ASSIGNMENT_HPP
 #define CPG_COMBINATORIAL_OPT_LINEAR_SUM_ASSIGNMENT_HPP
 // Adapted from hitonanode/cplib-cpp/combinatorial_opt/linear_sum_assignment.hpp
-#include <algorithm>
-#include <cassert>
-#include <limits>
-#include <optional>
-#include <ranges>
-#include <stdexcept>
-#include <type_traits>
-#include <utility>
-#include <vector>
 
 namespace cp::linear_sum_assignment {
 template <class T> struct Result {

@@ -1,12 +1,3 @@
-
-#include <algorithm>
-#include <bit>
-#include <cassert>
-#include <cstdint>
-#include <optional>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 小波矩阵 · O(log n) 查询 · hitonanode/cplib-cpp/data_structure/wavelet_matrix.hpp

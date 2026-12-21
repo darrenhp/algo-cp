@@ -2,9 +2,6 @@
 #define CPG_KUHN_MUNKRES
 #ifndef CPG_WEIGHTED_PAIRS
 #define CPG_WEIGHTED_PAIRS
-#include <climits>
-#include <stdexcept>
-#include <vector>
 namespace cp::detail {
 struct WeightedPairs {
     long long weight;
@@ -24,10 +21,6 @@ struct WeightedPairs {
 };
 } // namespace cp::detail
 #endif
-#include <algorithm>
-#include <cassert>
-#include <optional>
-#include <utility>
 
 namespace cp {
 // 稠密二分图 KM。每次独立求解，时间 O(nm min(n,m))，空间 O(nm)。

@@ -1,9 +1,6 @@
 #ifndef CPG_TREE_CARTESIAN_TREE_HPP
 #define CPG_TREE_CARTESIAN_TREE_HPP
 // hitonanode/cplib-cpp/tree/cartesian_tree.hpp
-#include <cassert>
-#include <functional>
-#include <vector>
 
 // Cartesian tree
 // Complexity: O(n)

@@ -1,7 +1,5 @@
 #ifndef CP_DP_EXTREMUM_PARTITION_HPP
 #define CP_DP_EXTREMUM_PARTITION_HPP
-#include <functional>
-#include <vector>
 
 namespace cp {
 // Best partition of each prefix. A block scores reward(index of its extremum).

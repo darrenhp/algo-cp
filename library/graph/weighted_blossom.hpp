@@ -1,12 +1,6 @@
 #ifndef CPG_WEIGHTED_BLOSSOM
 #define CPG_WEIGHTED_BLOSSOM
 // Adapted from tko919/library/Graph/generalweightedmatching.hpp (CC0 1.0)
-#include <algorithm>
-#include <cassert>
-#include <queue>
-#include <ranges>
-#include <utility>
-#include <vector>
 namespace cp {
 
 // reference: http://www.cs.kent.edu/~dragan/GraphAn/p23-galil.pdf

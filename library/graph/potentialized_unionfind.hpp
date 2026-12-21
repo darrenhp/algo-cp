@@ -1,11 +1,6 @@
 #ifndef CPG_UNIONFIND_POTENTIALIZED_UNIONFIND_HPP
 #define CPG_UNIONFIND_POTENTIALIZED_UNIONFIND_HPP
 // hitonanode/cplib-cpp/unionfind/potentialized_unionfind.hpp
-#include <algorithm>
-#include <cassert>
-#include <numeric>
-#include <utility>
-#include <vector>
 
 // Potentialized UnionFind (Weighted UnionFind)
 namespace cp {

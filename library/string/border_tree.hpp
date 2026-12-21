@@ -1,10 +1,3 @@
-
-#include <algorithm>
-#include <cassert>
-#include <functional>
-#include <string_view>
-#include <vector>
-
 namespace cp {
 // 顶点 i 表示前缀 [0,i)，空前缀为根。静态树，首次祖先查询按需建倍增表。
 struct BorderTree {

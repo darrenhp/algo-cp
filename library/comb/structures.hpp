@@ -2,20 +2,8 @@
 #define CP_COMB_STRUCTURES_HPP
 #ifndef CP_COMB_ROOK_HPP
 #define CP_COMB_ROOK_HPP
-#include <bit>
 #ifndef CP_COMB_MODINT_HPP
 #define CP_COMB_MODINT_HPP
-#include <algorithm>
-#include <cassert>
-#include <iostream>
-#include <optional>
-#include <vector>
-#include <stdexcept>
-#include <utility>
-#include <string_view>
-#include <concepts>
-#include <ranges>
-#include <limits>
 
 namespace cp {
 namespace detail {
@@ -301,8 +289,6 @@ public:
 using mint = ModInt<>;
 } // namespace cp
 #endif
-#include <stdexcept>
-#include <utility>
 
 namespace cp {
 // Row i encodes forbidden columns as set bits. Build once for all hit counts.
@@ -338,8 +324,6 @@ public:
 };
 } // namespace cp
 #endif
-#include <string>
-#include <stdexcept>
 
 namespace cp {
 template <class M = mint> struct Structures {

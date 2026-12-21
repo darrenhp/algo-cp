@@ -1,10 +1,3 @@
-
-#include <algorithm>
-#include <queue>
-#include <stdexcept>
-#include <utility>
-#include <vector>
-
 namespace cp {
 
 // 两个判定函数均接收长度 n 的 0/1 数组。顶点 n、n+1 是源和汇。

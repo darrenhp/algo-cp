@@ -1,4 +1,3 @@
-
 // 严格逆时针凸包的二分查询，要求至少三个点。构造 O(n)，定位、支撑点、交点和切线查询 O(log n)。
 // geo::ConvexPolygon<long long> poly(h);
 // int i = poly.support({1, 2});  // h[i] 最大化 x + 2y
@@ -11,14 +10,6 @@
 // 直线、闭线段的相交与距离。Line 的两点必须不同，Segment 允许退化为点。
 
 // 二维点与向量。整数坐标用 IPoint，浮点坐标用 Point，构造交点前可用 Point(p) 显式转换。
-#include <algorithm>
-#include <cassert>
-#include <cmath>
-#include <iostream>
-#include <type_traits>
-#include <vector>
-#include <utility>
-#include <cstdint>
 
 namespace geo {
 using Real = long double;
@@ -132,8 +123,6 @@ template <class T> int Point2d<T>::ccw(Point2d<T> b, Point2d<T> c) const {
     return geo::ccw(*this, b, c);
 }
 } // namespace geo
-
-#include <optional>
 
 namespace geo {
 template <class T> struct Segment;

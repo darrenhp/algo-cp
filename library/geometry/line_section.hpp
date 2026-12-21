@@ -1,4 +1,3 @@
-
 // 整数简单多边形与无限直线的公共长度，含边界。O(n log n) 时间，O(n) 空间。
 // 例如 geo::intersection_length(p, geo::Line<long long>{{0,0},{1,0}}) 求 x 轴截长。
 // 定点小数可先统一放大到整数，最后将长度除以放大倍数。
@@ -6,14 +5,6 @@
 // 直线、闭线段的相交与距离。Line 的两点必须不同，Segment 允许退化为点。
 
 // 二维点与向量。整数坐标用 IPoint，浮点坐标用 Point，构造交点前可用 Point(p) 显式转换。
-#include <algorithm>
-#include <cassert>
-#include <cmath>
-#include <iostream>
-#include <type_traits>
-#include <vector>
-#include <utility>
-#include <cstdint>
 
 namespace geo {
 using Real = long double;
@@ -127,8 +118,6 @@ template <class T> int Point2d<T>::ccw(Point2d<T> b, Point2d<T> c) const {
     return geo::ccw(*this, b, c);
 }
 } // namespace geo
-
-#include <optional>
 
 namespace geo {
 template <class T> struct Segment;

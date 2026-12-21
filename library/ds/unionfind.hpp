@@ -1,11 +1,3 @@
-
-#include <algorithm>
-#include <cassert>
-#include <numeric>
-#include <utility>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 并查集 · 均摊 O(α(n)) · hitonanode/cplib-cpp/unionfind/unionfind.hpp

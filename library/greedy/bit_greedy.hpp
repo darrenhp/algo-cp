@@ -1,8 +1,3 @@
-
-#include <algorithm>
-#include <stdexcept>
-#include <vector>
-
 namespace cp {
 
 using BitWord = unsigned long long;

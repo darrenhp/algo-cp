@@ -1,9 +1,5 @@
 #ifndef CP_DP_VALUE_KNAPSACK_HPP
 #define CP_DP_VALUE_KNAPSACK_HPP
-#include <algorithm>
-#include <cassert>
-#include <utility>
-#include <vector>
 
 namespace cp {
 // 0/1 items (weight,value). Both are nonnegative integers.

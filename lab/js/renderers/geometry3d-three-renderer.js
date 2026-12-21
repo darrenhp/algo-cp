@@ -66,6 +66,7 @@
    * @returns {Promise<void>}
    */
   function render(model, container, options) {
+    dispose(container);
     container.innerHTML = '';
     if (!window.THREE) {
       container.innerHTML = '<div class="render-error">Three.js 未加载，请检查网络或 CDN。</div>';

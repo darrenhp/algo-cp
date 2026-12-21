@@ -1,8 +1,3 @@
-
-#include <algorithm>
-#include <utility>
-#include <vector>
-
 namespace cp {
 
 // height[0]=0；对所有无序、不同起点的后缀对求 LCP 之和

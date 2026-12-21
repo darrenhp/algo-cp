@@ -1,4 +1,3 @@
-
 // 凸包下标、最远点对与旋转卡壳。以下示例假设 p 是至少含两个点的散点集。
 // auto h = geo::convex_hull(p);
 // auto [i, j] = geo::furthest_pair_indices(p);  // 原数组下标
@@ -15,14 +14,6 @@
 // 直线、闭线段的相交与距离。Line 的两点必须不同，Segment 允许退化为点。
 
 // 二维点与向量。整数坐标用 IPoint，浮点坐标用 Point，构造交点前可用 Point(p) 显式转换。
-#include <algorithm>
-#include <cassert>
-#include <cmath>
-#include <iostream>
-#include <type_traits>
-#include <vector>
-#include <utility>
-#include <cstdint>
 
 namespace geo {
 using Real = long double;
@@ -136,8 +127,6 @@ template <class T> int Point2d<T>::ccw(Point2d<T> b, Point2d<T> c) const {
     return geo::ccw(*this, b, c);
 }
 } // namespace geo
-
-#include <optional>
 
 namespace geo {
 template <class T> struct Segment;
@@ -461,10 +450,8 @@ template <class T> Polygon<T> minkowski_sum(Polygon<T> a, Polygon<T> b) {
 }
 } // namespace geo
 
-
 // 分治求平面最近点对，O(n log n) 时间、O(n) 辅助空间。少于两点返回空，允许重复点。
 
-#include <optional>
 namespace geo {
 template <class T> std::optional<std::pair<Point2d<T>, Point2d<T>>> closest_pair(Polygon<T> p) {
     if (p.size() < 2)
@@ -505,10 +492,8 @@ template <class T> std::optional<std::pair<Point2d<T>, Point2d<T>>> closest_pair
 }
 } // namespace geo
 
-
 // 通用旋转卡壳。输入 h 必须是 convex_hull 默认生成的逆时针严格凸包。
 // 回调下标均对应 h，若需原始下标可配合 convex_hull_indices 使用。
-
 
 namespace geo {
 // 每条有向边 i→(i+1)%n 调用一次 visit(i,j)，j 为与该边距离最大的顶点。
@@ -586,7 +571,6 @@ template <class T> std::vector<std::pair<int, int>> antipodal_pairs(const Polygo
 }
 } // namespace geo
 
-#include <map>
 namespace geo {
 
 // 返回与 convex_hull 顺序一致的原始下标，重复坐标取第一次出现的位置。

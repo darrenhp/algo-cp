@@ -3,9 +3,6 @@
 #ifndef CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP
 #define CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP
 // Adapted from ei1333/library/graph/graph-template.hpp (Unlicense)
-#include <cstddef>
-#include <iostream>
-#include <vector>
 namespace cp {
 template <typename T = int> struct Edge {
     int from, to;
@@ -50,11 +47,7 @@ template <typename T = int> struct AdjGraph {
 template <typename T = int> using Edges = std::vector<Edge<T>>;
 } // namespace cp
 #endif
-#include <cassert>
 // Adapted from ei1333/library/graph/tree/static-top-tree.hpp (Unlicense)
-#include <stdexcept>
-#include <utility>
-#include <variant>
 namespace cp {
 template <typename G> struct StaticTopTree {
     enum OpType { Vertex, AddVertex, AddEdge, Rake, Compress };

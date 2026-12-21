@@ -1,10 +1,3 @@
-
-#include <algorithm>
-#include <bit>
-#include <cassert>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 通用前缀树状数组 · O(log n) · CP DS

@@ -1,8 +1,5 @@
 #ifndef CP_DP_DELETION_STEP_HPP
 #define CP_DP_DELETION_STEP_HPP
-#include <array>
-#include <cassert>
-#include <limits>
 
 namespace cp {
 // A single symbol of a deterministic automaton, with optional deletion.

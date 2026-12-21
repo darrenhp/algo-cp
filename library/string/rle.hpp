@@ -1,12 +1,3 @@
-
-#include <concepts>
-#include <functional>
-#include <ranges>
-#include <string_view>
-#include <type_traits>
-#include <utility>
-#include <vector>
-
 namespace cp {
 
 // 按连续相等元素分组，保留原元素类型。传入左值时视图引用原序列。

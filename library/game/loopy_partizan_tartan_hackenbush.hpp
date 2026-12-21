@@ -1,10 +1,3 @@
-
-
-#include <array>
-#include <cstdint>
-#include <iostream>
-#include <vector>
-
 namespace cp {
 
 // Nimber (GF(2^64)) in AtCoder Library / hitonanode style
@@ -156,14 +149,6 @@ struct Nimber64 {
 
 } // namespace cp
 
-
-
-#include <bit>
-#include <cassert>
-#include <limits>
-#include <string>
-#include <type_traits>
-
 namespace cp {
 
 // Dyadic Rational: x = integ + frac / 2^FracLen
@@ -289,19 +274,6 @@ struct DyadicRational {
 };
 
 } // namespace cp
-
-#include <algorithm>
-#include <bit>
-#include <cassert>
-#include <cstdint>
-#include <map>
-#include <numeric>
-#include <ranges>
-#include <set>
-#include <sstream>
-#include <string>
-#include <utility>
-#include <vector>
 
 namespace cp {
 
@@ -1023,20 +995,6 @@ public:
 };
 
 } // namespace cp
-
-#include <algorithm>
-#include <array>
-#include <cassert>
-#include <cmath>
-#include <cstdint>
-#include <map>
-#include <numeric>
-#include <queue>
-#include <ranges>
-#include <set>
-#include <string>
-#include <utility>
-#include <vector>
 
 namespace cp {
 

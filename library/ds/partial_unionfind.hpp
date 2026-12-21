@@ -1,10 +1,3 @@
-
-#include <algorithm>
-#include <cassert>
-#include <utility>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 部分可持久化并查集。仅向最新版本加边，每次调用都推进时刻，包括冗余边。

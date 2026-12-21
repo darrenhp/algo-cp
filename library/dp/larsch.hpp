@@ -1,7 +1,5 @@
 #ifndef CP_DP_LARSCH_HPP
 #define CP_DP_LARSCH_HPP
-#include <numeric>
-#include <vector>
 
 namespace cp {
 // For i=1..n, minimize value(j,i) over 0 <= j < i, then commit(i,j).

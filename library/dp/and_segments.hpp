@@ -1,9 +1,5 @@
 #ifndef CP_DP_AND_SEGMENTS_HPP
 #define CP_DP_AND_SEGMENTS_HPP
-#include <algorithm>
-#include <cassert>
-#include <tuple>
-#include <vector>
 
 namespace cp {
 // Count arrays of n unsigned B-bit values satisfying AND([l,r)) == x.

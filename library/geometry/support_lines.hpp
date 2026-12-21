@@ -1,4 +1,3 @@
-
 // 凸包的支撑线应用。输入均为 convex_hull 默认生成的严格逆时针凸包。
 
 // 通用旋转卡壳。输入 h 必须是 convex_hull 默认生成的逆时针严格凸包。
@@ -11,14 +10,6 @@
 // 直线、闭线段的相交与距离。Line 的两点必须不同，Segment 允许退化为点。
 
 // 二维点与向量。整数坐标用 IPoint，浮点坐标用 Point，构造交点前可用 Point(p) 显式转换。
-#include <algorithm>
-#include <cassert>
-#include <cmath>
-#include <iostream>
-#include <type_traits>
-#include <vector>
-#include <utility>
-#include <cstdint>
 
 namespace geo {
 using Real = long double;
@@ -132,8 +123,6 @@ template <class T> int Point2d<T>::ccw(Point2d<T> b, Point2d<T> c) const {
     return geo::ccw(*this, b, c);
 }
 } // namespace geo
-
-#include <optional>
 
 namespace geo {
 template <class T> struct Segment;
@@ -419,7 +408,6 @@ template <class T> Wide<T> diameter2(const Polygon<T> &h) {
 }
 } // namespace geo
 
-
 namespace geo {
 // 每条有向边 i→(i+1)%n 调用一次 visit(i,j)，j 为与该边距离最大的顶点。
 // 若对面是平行边，j 取沿逆时针方向遇到的第一个端点。少于三个点时不调用。
@@ -495,7 +483,6 @@ template <class T> std::vector<std::pair<int, int>> antipodal_pairs(const Polygo
     return out;
 }
 } // namespace geo
-
 
 // 严格逆时针凸包的二分查询，要求至少三个点。构造 O(n)，定位、支撑点、交点和切线查询 O(log n)。
 // geo::ConvexPolygon<long long> poly(h);
@@ -613,7 +600,6 @@ template <class T> class ConvexPolygon {
 
 } // namespace geo
 
-#include <array>
 namespace geo {
 // 最小面积外接平行四边形。返回四个逆时针浮点顶点，面积可直接用 area(box)。
 // 例如 auto box = geo::minimum_area_parallelogram(geo::convex_hull(p));

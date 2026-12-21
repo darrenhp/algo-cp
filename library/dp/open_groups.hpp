@@ -1,8 +1,5 @@
 #ifndef CP_DP_OPEN_GROUPS_HPP
 #define CP_DP_OPEN_GROUPS_HPP
-#include <algorithm>
-#include <cassert>
-#include <vector>
 
 namespace cp {
 // Unordered partitions of labelled elements, by sum of group ranges, up to K.

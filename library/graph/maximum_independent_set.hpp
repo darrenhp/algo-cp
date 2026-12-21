@@ -1,9 +1,6 @@
 #ifndef CPG_GRAPH_MAXIMUM_INDEPENDENT_SET_HPP
 #define CPG_GRAPH_MAXIMUM_INDEPENDENT_SET_HPP
 // Adapted from hitonanode/cplib-cpp/graph/maximum_independent_set.hpp
-#include <bitset>
-#include <cassert>
-#include <vector>
 
 namespace cp {
 // Exact search on a simple graph. Duplicate edges are harmless, loops are ignored.

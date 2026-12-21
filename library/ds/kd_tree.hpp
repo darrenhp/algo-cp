@@ -1,11 +1,3 @@
-
-#include <algorithm>
-#include <cassert>
-#include <tuple>
-#include <utility>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 二维 KD 树 · 最坏 O(n) 查询 · hitonanode/cplib-cpp/data_structure/kd_tree_2d.hpp

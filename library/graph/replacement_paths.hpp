@@ -2,11 +2,6 @@
 #define CPG_REPLACEMENT_PATHS
 #ifndef CPG_DIJKSTRA
 #define CPG_DIJKSTRA
-#include <cassert>
-#include <functional>
-#include <queue>
-#include <utility>
-#include <vector>
 namespace cp::detail {
 template <class W>
 using MinHeap = std::priority_queue<std::pair<W, int>, std::vector<std::pair<W, int>>,
@@ -39,9 +34,6 @@ void heap_dijkstra(std::vector<W> &d, const std::vector<int> &sources, Scan scan
 }
 } // namespace cp::detail
 #endif
-#include <algorithm>
-#include <climits>
-#include <tuple>
 namespace cp {
 // One independent edge deletion per query. Undirected, nonnegative weights.
 struct ReplacementPaths {

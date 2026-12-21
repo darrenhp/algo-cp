@@ -1,12 +1,3 @@
-
-
-#include <algorithm>
-#include <cassert>
-#include <limits>
-#include <queue>
-#include <ranges>
-#include <vector>
-
 namespace cp {
 
 // General Directed Graph Two-Player Game (Retrograde Analysis)
@@ -87,9 +78,6 @@ inline bool p1288_first_wins(const std::vector<int> &w) {
 }
 
 } // namespace cp
-
-#include <cassert>
-#include <vector>
 
 namespace cp {
 

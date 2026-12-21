@@ -1,10 +1,3 @@
-
-#include <algorithm>
-#include <cassert>
-#include <tuple>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 李超线段树 · O(log n) 整线 · hitonanode/cplib-cpp/convex_hull_trick/li_chao_tree.hpp

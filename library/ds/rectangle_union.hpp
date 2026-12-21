@@ -1,14 +1,3 @@
-
-
-#include <algorithm>
-#include <bit>
-#include <cassert>
-#include <functional>
-#include <ranges>
-#include <utility>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 通用懒线段树 · O(log n) · hitonanode/cplib-cpp/segmenttree/acl_lazysegtree.hpp
@@ -263,14 +252,6 @@ template <class M, std::ranges::input_range Range> LazySegTree<M> make_lazy_segt
 
 } // namespace cp
 
-#include <algorithm>
-#include <bit>
-#include <cassert>
-#include <functional>
-#include <tuple>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 扫描线与矩形面积并 · O(n log n) · hitonanode/cplib-cpp/data_structure/area_of_union_of_rectangles.hpp

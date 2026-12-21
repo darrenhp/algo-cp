@@ -1,10 +1,5 @@
 #ifndef CPG_PERSISTENT_DSU
 #define CPG_PERSISTENT_DSU
-#include <algorithm>
-#include <cassert>
-#include <climits>
-#include <utility>
-#include <vector>
 namespace cp {
 // Only the latest version can be modified. Each unite creates one new version.
 struct PersistentDSU {

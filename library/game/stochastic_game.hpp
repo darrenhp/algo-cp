@@ -1,14 +1,3 @@
-
-
-#include <algorithm>
-#include <cassert>
-#include <cmath>
-#include <limits>
-#include <numeric>
-#include <ranges>
-#include <utility>
-#include <vector>
-
 namespace cp {
 
 // -----------------------------------------------------------------------------
@@ -295,4 +284,3 @@ struct LinearProgram {
 };
 
 } // namespace cp
-

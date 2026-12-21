@@ -1,12 +1,3 @@
-
-#include <bit>
-#include <cassert>
-#include <functional>
-#include <ranges>
-#include <utility>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 线段树与树上二分 · O(log n) · hitonanode/cplib-cpp/segmenttree/acl_segtree.hpp

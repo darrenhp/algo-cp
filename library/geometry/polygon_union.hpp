@@ -1,4 +1,3 @@
-
 // 多边形并面积和内部可见图。一般算法适合中小规模，输入全为逆时针凸多边形时优先用 convex_union_area。
 
 // 简单多边形工具。顶点按边界顺序给出，首尾不重复。格点计数要求整数坐标。
@@ -12,14 +11,6 @@
 // 直线、闭线段的相交与距离。Line 的两点必须不同，Segment 允许退化为点。
 
 // 二维点与向量。整数坐标用 IPoint，浮点坐标用 Point，构造交点前可用 Point(p) 显式转换。
-#include <algorithm>
-#include <cassert>
-#include <cmath>
-#include <iostream>
-#include <type_traits>
-#include <vector>
-#include <utility>
-#include <cstdint>
 
 namespace geo {
 using Real = long double;
@@ -133,8 +124,6 @@ template <class T> int Point2d<T>::ccw(Point2d<T> b, Point2d<T> c) const {
     return geo::ccw(*this, b, c);
 }
 } // namespace geo
-
-#include <optional>
 
 namespace geo {
 template <class T> struct Segment;
@@ -426,7 +415,6 @@ inline std::optional<Circle> incircle(Point a, Point b, Point c) {
 }
 } // namespace geo
 
-
 // 多边形顶点沿边界依次给出，末尾不重复首点。除凸裁剪外，各接口均可用于凹简单多边形。
 
 namespace geo {
@@ -495,7 +483,6 @@ inline Polygon<Real> convex_intersection(Polygon<Real> region, const Polygon<Rea
 }
 } // namespace geo
 
-#include <array>
 namespace geo {
 
 template <class T> struct Triangle {
@@ -597,7 +584,6 @@ template <class T> Point Triangle<T>::fermat_point() const {
 }
 } // namespace geo
 
-
 // 补充直线的一般式、平分线和射线。射线从 a 出发经过 b，要求 a != b。
 
 namespace geo {
@@ -684,7 +670,6 @@ template <class T> bool Ray<T>::intersects(Segment<T> q) const { return geo::int
 template <class T> bool Ray<T>::intersects(Ray<T> q) const { return geo::intersects(*this, q); }
 } // namespace geo
 
-#include <numeric>
 namespace geo {
 
 // 周长包含最后一点回到首点的边。
@@ -800,7 +785,6 @@ inline Real intersection_length(const Polygon<Real> &p, Line<Real> line) {
 
 } // namespace geo
 
-#include <queue>
 namespace geo {
 
 // 将所有顶点和边交点的横坐标作为分界。每一条带内并集截长是一次函数，

@@ -1,9 +1,3 @@
-
-#include <cassert>
-#include <cstdint>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 64 叉有序集合 · O(log₆₄ U) · hitonanode/cplib-cpp/data_structure/fast_set.hpp

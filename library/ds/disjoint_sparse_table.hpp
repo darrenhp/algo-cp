@@ -1,10 +1,3 @@
-
-#include <algorithm>
-#include <bit>
-#include <cassert>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 猫树（不交稀疏表，Disjoint Sparse Table / DST） · O(1) 查询 · hitonanode/cplib-cpp/sparse_table/disjoint_sparse_table.hpp

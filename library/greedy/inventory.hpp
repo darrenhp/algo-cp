@@ -1,9 +1,3 @@
-
-#include <algorithm>
-#include <map>
-#include <stdexcept>
-#include <vector>
-
 namespace cp {
 
 // 每天上午限购 supply[i]，下午消耗 demand[i]。非负价格、数量和容量。

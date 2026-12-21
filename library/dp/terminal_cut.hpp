@@ -1,8 +1,5 @@
 #ifndef CP_DP_TERMINAL_CUT_HPP
 #define CP_DP_TERMINAL_CUT_HPP
-#include <algorithm>
-#include <cassert>
-#include <vector>
 
 namespace cp {
 // Separate all marked vertices. Delete unmarked vertices and/or edges.

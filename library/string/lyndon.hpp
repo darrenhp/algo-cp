@@ -1,10 +1,3 @@
-
-#include <algorithm>
-#include <string>
-#include <string_view>
-#include <utility>
-#include <vector>
-
 namespace cp {
 
 inline std::vector<std::pair<int, int>> lyndon(std::string_view s) {

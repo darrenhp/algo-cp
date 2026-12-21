@@ -1,6 +1,5 @@
 #ifndef CP_DP_LINEAR2_HPP
 #define CP_DP_LINEAR2_HPP
-#include <utility>
 namespace cp {
 // Column vectors. f*g applies g first. Use a modular type for large powers.
 template <class T> struct Linear2 {

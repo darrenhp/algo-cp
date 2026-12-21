@@ -1,10 +1,3 @@
-
-#include <cassert>
-#include <deque>
-#include <functional>
-#include <utility>
-
-// CUT begin
 namespace cp {
 
 // 单调队列。下标严格递增，左边界只向右移动。相等时保留最早的候选。

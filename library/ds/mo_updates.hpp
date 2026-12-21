@@ -1,12 +1,3 @@
-
-#include <algorithm>
-#include <cassert>
-#include <cmath>
-#include <numeric>
-#include <utility>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 带修莫队 · O(n⁵ᐟ³) 同阶 · darrenhp-ex/mos/mos_with_update.hpp

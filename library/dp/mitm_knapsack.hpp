@@ -1,9 +1,5 @@
 #ifndef CP_DP_SPARSE_KNAPSACK_HPP
 #define CP_DP_SPARSE_KNAPSACK_HPP
-#include <algorithm>
-#include <cassert>
-#include <utility>
-#include <vector>
 
 namespace cp {
 // 0/1 knapsack, weight <= capacity. Both weights and values of the retained
@@ -69,8 +65,6 @@ template <class W, class T> class SparseKnapsack {
 #endif
 #ifndef CP_DP_MITM_KNAPSACK_HPP
 #define CP_DP_MITM_KNAPSACK_HPP
-#include <utility>
-#include <vector>
 
 namespace cp {
 // 0/1 items (weight,value), empty choice allowed. O(2^ceil(n/2)) time and space.

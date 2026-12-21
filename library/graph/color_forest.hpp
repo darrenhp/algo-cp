@@ -3,11 +3,6 @@
 #ifndef CPG_COMBINATORIAL_OPT_MATROID_INTERSECTION_HPP
 #define CPG_COMBINATORIAL_OPT_MATROID_INTERSECTION_HPP
 // hitonanode/cplib-cpp/combinatorial_opt/matroid_intersection.hpp
-#include <type_traits>
-#include <utility>
-
-#include <cassert>
-#include <vector>
 
 // Find minimum weight augmenting path of matroid intersection.
 // m1, m2: matroids
@@ -260,7 +255,6 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-#include <climits>
 namespace cp {
 // Maximum cardinality first, then minimum cost subject to per-color upper bounds.
 struct ColorForest {

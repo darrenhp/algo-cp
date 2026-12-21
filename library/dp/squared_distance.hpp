@@ -1,6 +1,5 @@
 #ifndef CP_DP_SQUARED_DISTANCE_HPP
 #define CP_DP_SQUARED_DISTANCE_HPP
-#include <vector>
 
 namespace cp {
 // g[i] = min_j f[j] + (i-j)^2. Finite signed 64-bit costs. GCC / Clang.

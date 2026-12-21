@@ -1,9 +1,5 @@
 #ifndef CP_DP_OCCURRENCE_COST_HPP
 #define CP_DP_OCCURRENCE_COST_HPP
-#include <algorithm>
-#include <cassert>
-#include <utility>
-#include <vector>
 namespace cp {
 // Arbitrary integer labels. O(n log n) preprocessing, O(1) per endpoint step.
 // Minimize Pairs or Span, maximize Distinct with window_partition.

@@ -1,11 +1,3 @@
-
-#include <algorithm>
-#include <functional>
-#include <queue>
-#include <stdexcept>
-#include <utility>
-#include <vector>
-
 namespace cp {
 
 // 每组收益非增，只能取前缀，共取 k 个。

@@ -1,9 +1,3 @@
-
-#include <algorithm>
-#include <array>
-#include <string_view>
-#include <vector>
-
 namespace cp {
 
 // fwd / rev 分别是原串和反串的 LCP 索引，提供 .lcp(i,j)

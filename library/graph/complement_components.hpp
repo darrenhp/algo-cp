@@ -1,8 +1,5 @@
 #ifndef CPG_COMPLEMENT_COMPONENTS
 #define CPG_COMPLEMENT_COMPONENTS
-#include <cassert>
-#include <list>
-#include <vector>
 namespace cp {
 struct ComplementComponents {
     int n;

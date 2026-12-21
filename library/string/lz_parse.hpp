@@ -1,10 +1,3 @@
-
-#include <algorithm>
-#include <cassert>
-#include <limits>
-#include <string_view>
-#include <vector>
-
 namespace cp {
 // 一条边表示编码一段非空串。distance=0 为字面量，正数为向后引用。
 // 支持按位成本和方案恢复。调用者保证给出的引用匹配原串，费用非负且总和适合 long long。

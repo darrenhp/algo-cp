@@ -1,4 +1,3 @@
-
 // 随机增量法求最小覆盖圆，随机顺序下期望 O(n)。空集返回空，seed 用于复现打乱顺序。
 // 整数点集 p 可用 geo::Polygon<geo::Real> f(p.begin(), p.end()) 转换后传入。
 
@@ -9,14 +8,6 @@
 // 直线、闭线段的相交与距离。Line 的两点必须不同，Segment 允许退化为点。
 
 // 二维点与向量。整数坐标用 IPoint，浮点坐标用 Point，构造交点前可用 Point(p) 显式转换。
-#include <algorithm>
-#include <cassert>
-#include <cmath>
-#include <iostream>
-#include <type_traits>
-#include <vector>
-#include <utility>
-#include <cstdint>
 
 namespace geo {
 using Real = long double;
@@ -130,8 +121,6 @@ template <class T> int Point2d<T>::ccw(Point2d<T> b, Point2d<T> c) const {
     return geo::ccw(*this, b, c);
 }
 } // namespace geo
-
-#include <optional>
 
 namespace geo {
 template <class T> struct Segment;
@@ -422,8 +411,6 @@ inline std::optional<Circle> incircle(Point a, Point b, Point c) {
                   std::abs((b - a).det(c - a)) / (x + y + z)};
 }
 } // namespace geo
-
-#include <random>
 
 namespace geo {
 inline std::optional<Circle> minimum_enclosing_circle(Polygon<Real> p, unsigned seed = 42) {

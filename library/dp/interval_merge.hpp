@@ -1,7 +1,5 @@
 #ifndef CP_DP_INTERVAL_MERGE_HPP
 #define CP_DP_INTERVAL_MERGE_HPP
-#include <cassert>
-#include <vector>
 
 namespace cp {
 // Adjacent interval merging. Leaves cost zero, merge(l,k,r) joins [l,k) and [k,r).

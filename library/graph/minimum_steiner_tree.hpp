@@ -1,15 +1,6 @@
 #ifndef CPG_GRAPH_MINIMUM_STEINER_TREE_HPP
 #define CPG_GRAPH_MINIMUM_STEINER_TREE_HPP
 // hitonanode/cplib-cpp/graph/minimum_steiner_tree.hpp
-#include <algorithm>
-#include <cassert>
-#include <cmath>
-#include <numeric>
-#include <queue>
-#include <set>
-#include <tuple>
-#include <utility>
-#include <vector>
 
 // Minimum Steiner tree of undirected connected graph
 // n vertices, m edges, k terminals

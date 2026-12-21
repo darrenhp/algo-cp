@@ -1,8 +1,3 @@
-
-#include <algorithm>
-#include <cassert>
-#include <vector>
-
 namespace cp {
 // 从已排序的非空后缀和相邻 LCP 离线构造压缩后缀树。
 // 若某后缀恰是另一后缀的前缀，允许长度为 0 的终止叶边。

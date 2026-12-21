@@ -1,8 +1,5 @@
 #ifndef CP_DP_DIAMETER_CUTS_HPP
 #define CP_DP_DIAMETER_CUTS_HPP
-#include <algorithm>
-#include <cassert>
-#include <vector>
 
 namespace cp {
 // Count edge subsets of a tree whose components all have diameter <= k.

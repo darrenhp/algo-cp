@@ -1,6 +1,5 @@
 #ifndef CP_DP_CONVEX_CONVOLUTION_HPP
 #define CP_DP_CONVEX_CONVOLUTION_HPP
-#include <vector>
 
 namespace cp {
 // Finite discrete convex sequences, indexed from zero. Prefer b on ties

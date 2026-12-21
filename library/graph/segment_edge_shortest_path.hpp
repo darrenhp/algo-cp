@@ -1,13 +1,6 @@
 #ifndef CPG_GRAPH_SEGMENT_EDGE_SHORTEST_PATH_HPP
 #define CPG_GRAPH_SEGMENT_EDGE_SHORTEST_PATH_HPP
 // hitonanode/cplib-cpp/graph/segment_edge_shortest_path.hpp
-#include <algorithm>
-#include <cassert>
-#include <deque>
-#include <limits>
-#include <queue>
-#include <utility>
-#include <vector>
 
 // 区間に辺を張って最短距離問題を解く
 // Verify: Codeforces Round #406 (Div. 1), problem: (B) Legacy

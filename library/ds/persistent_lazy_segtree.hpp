@@ -1,12 +1,3 @@
-
-
-#include <algorithm>
-#include <cassert>
-#include <limits>
-#include <numeric>
-#include <utility>
-
-// CUT begin
 namespace cp {
 // M::op(left,right) 按区间从左到右合并；M::e() 表示空段。
 // using M = cp::AffineMonoid<>;
@@ -79,6 +70,23 @@ template <class L, class R> struct ProductMonoid {
     static S e() { return {L::e(), R::e()}; }
     static S op(S a, S b) { return {L::op(a.first, b.first), R::op(a.second, b.second)}; }
 };
+// Unmatched parentheses after canceling every adjacent () pair.
+struct BracketMonoid {
+    struct S {
+        int open, close;
+        bool balanced() const { return open == 0 && close == 0; }
+    };
+    static S e() { return {}; }
+    static S leaf(char c) {
+        assert(c == '(' || c == ')');
+        return {c == '(', c == ')'};
+    }
+    static S op(S l, S r) {
+        int pairs = std::min(l.open, r.close);
+        return {l.open + r.open - pairs, l.close + r.close - pairs};
+    }
+};
+
 // 只需要聚合的容器共用空标记。
 namespace detail {
 template <class M> struct PlainAction {
@@ -97,12 +105,6 @@ template <class M> struct PlainAction {
 
 } // namespace cp
 
-#include <cassert>
-#include <deque>
-#include <numeric>
-#include <vector>
-
-// CUT begin
 namespace cp {
 // 与 LazySegTree<A> 共用作用规则。稀疏构造额外要求 A::initial(l,r)。
 // 版本从 0 开始，查询不改写共享节点。所有区间都使用 [l,r)。

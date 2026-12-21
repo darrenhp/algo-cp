@@ -1,10 +1,3 @@
-
-#include <bit>
-#include <cassert>
-#include <functional>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 可持久化线段树 · O(log n) · hitonanode/cplib-cpp/segmenttree/persistent_segtree.hpp

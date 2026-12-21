@@ -1,9 +1,3 @@
-
-#include <cassert>
-#include <utility>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 可撤销异或约束 color[x] ^ color[y] = bit。默认 bit=1。

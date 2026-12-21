@@ -1,9 +1,3 @@
-
-#include <cassert>
-#include <deque>
-#include <numeric>
-
-// CUT begin
 namespace cp {
 // 与 LazySegTree<A> 共用作用，initial(l,r) 返回未修改的非空区间。查询不分配节点。
 // cp::DynamicLazySegTree<cp::AffineSumAction<>> t(0, 1000000000000LL);

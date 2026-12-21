@@ -1,8 +1,3 @@
-
-#include <cassert>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 可持久化数组 · O(log n) · CP DS

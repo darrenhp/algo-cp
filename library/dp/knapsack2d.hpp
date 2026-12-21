@@ -1,8 +1,5 @@
 #ifndef CP_DP_KNAPSACK2D_HPP
 #define CP_DP_KNAPSACK2D_HPP
-#include <algorithm>
-#include <cassert>
-#include <vector>
 
 namespace cp {
 // Two independent capacity bounds. Empty selection allowed.

@@ -1,8 +1,3 @@
-
-#include <cassert>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 线段树合并与分裂 · 单改 O(log U) · CP DS

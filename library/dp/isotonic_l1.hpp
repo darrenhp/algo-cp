@@ -1,10 +1,5 @@
 #ifndef CP_DP_ISOTONIC_L1_HPP
 #define CP_DP_ISOTONIC_L1_HPP
-#include <algorithm>
-#include <cassert>
-#include <utility>
-#include <queue>
-#include <vector>
 
 namespace cp {
 // A nondecreasing x minimizing the sum of absolute deviations from a.

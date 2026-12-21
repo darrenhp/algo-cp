@@ -1,17 +1,8 @@
-
 // 轴对齐矩形扫描线。输入顺序为左下角、右上角，忽略宽或高非正的矩形。
 // std::vector<geo::Box<long long>> boxes{{0,0,2,2},{1,0,3,2}};
 // auto u = geo::rectangle_union(boxes,2);  // 面积 6，周长 10，u.at_least[2] 为 2
 
 // 二维点与向量。整数坐标用 IPoint，浮点坐标用 Point，构造交点前可用 Point(p) 显式转换。
-#include <algorithm>
-#include <cassert>
-#include <cmath>
-#include <iostream>
-#include <type_traits>
-#include <vector>
-#include <utility>
-#include <cstdint>
 
 namespace geo {
 using Real = long double;

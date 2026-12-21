@@ -1,10 +1,3 @@
-
-#include <algorithm>
-#include <cassert>
-#include <cstdint>
-#include <ranges>
-#include <vector>
-
 namespace cp {
 
 // Moore's Nim_k: players may take stones from at most K piles in one turn.

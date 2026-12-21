@@ -1,4 +1,3 @@
-
 // 通用旋转卡壳。输入 h 必须是 convex_hull 默认生成的逆时针严格凸包。
 // 回调下标均对应 h，若需原始下标可配合 convex_hull_indices 使用。
 
@@ -9,14 +8,6 @@
 // 直线、闭线段的相交与距离。Line 的两点必须不同，Segment 允许退化为点。
 
 // 二维点与向量。整数坐标用 IPoint，浮点坐标用 Point，构造交点前可用 Point(p) 显式转换。
-#include <algorithm>
-#include <cassert>
-#include <cmath>
-#include <iostream>
-#include <type_traits>
-#include <vector>
-#include <utility>
-#include <cstdint>
 
 namespace geo {
 using Real = long double;
@@ -130,8 +121,6 @@ template <class T> int Point2d<T>::ccw(Point2d<T> b, Point2d<T> c) const {
     return geo::ccw(*this, b, c);
 }
 } // namespace geo
-
-#include <optional>
 
 namespace geo {
 template <class T> struct Segment;
@@ -416,7 +405,6 @@ template <class T> Wide<T> diameter2(const Polygon<T> &h) {
     return best;
 }
 } // namespace geo
-
 
 namespace geo {
 // 每条有向边 i→(i+1)%n 调用一次 visit(i,j)，j 为与该边距离最大的顶点。

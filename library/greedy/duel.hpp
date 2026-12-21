@@ -1,10 +1,3 @@
-
-#include <algorithm>
-#include <deque>
-#include <stdexcept>
-#include <utility>
-#include <vector>
-
 namespace cp {
 
 // 每轮比较前两项，较大者留队首，较小者放队尾。查询轮次从 1 开始。

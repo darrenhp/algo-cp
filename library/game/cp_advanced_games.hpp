@@ -1,14 +1,3 @@
-
-#include <algorithm>
-#include <cassert>
-#include <cstdint>
-#include <numeric>
-#include <queue>
-#include <ranges>
-#include <string>
-#include <utility>
-#include <vector>
-
 namespace cp {
 
 // 1. Every-SG Solver (Simultaneous push across all active subgames):

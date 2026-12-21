@@ -1,9 +1,5 @@
 #ifndef CPG_TRIANGLES
 #define CPG_TRIANGLES
-#include <cassert>
-#include <tuple>
-#include <utility>
-#include <vector>
 namespace cp {
 // Simple undirected graph. Orient by (degree, id).
 struct Triangles {

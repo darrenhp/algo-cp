@@ -1,11 +1,3 @@
-
-#include <algorithm>
-#include <cassert>
-#include <cstdint>
-#include <ranges>
-#include <utility>
-#include <vector>
-
 namespace cp {
 
 // Fast Walsh-Hadamard Transform (XOR Convolution) for Game Counting:

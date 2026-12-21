@@ -1,8 +1,5 @@
 #ifndef CP_DP_DEPENDENCY_KNAPSACK_HPP
 #define CP_DP_DEPENDENCY_KNAPSACK_HPP
-#include <algorithm>
-#include <cassert>
-#include <vector>
 
 namespace cp {
 // parent describes a forest (-1 for each root). Selecting u requires its parent.

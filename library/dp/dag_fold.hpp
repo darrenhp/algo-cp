@@ -1,8 +1,5 @@
 #ifndef CP_DP_DAG_FOLD_HPP
 #define CP_DP_DAG_FOLD_HPP
-#include <cassert>
-#include <optional>
-#include <vector>
 
 namespace cp {
 // Calls relax(u,v) in topological order. No callback is run on a cycle.

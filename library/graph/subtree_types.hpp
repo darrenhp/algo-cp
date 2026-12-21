@@ -1,9 +1,5 @@
 #ifndef CPG_SUBTREE_TYPES
 #define CPG_SUBTREE_TYPES
-#include <algorithm>
-#include <cassert>
-#include <map>
-#include <vector>
 namespace cp {
 // Exact canonical ids for rooted subtrees. Reuse the dictionary across trees.
 struct SubtreeTypes {

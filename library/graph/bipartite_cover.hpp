@@ -3,9 +3,6 @@
 // Adapted from ei1333/library/graph/flow/bipartite-flow.hpp (Unlicense)
 #ifndef CPG_HOPCROFT_KARP
 #define CPG_HOPCROFT_KARP
-#include <algorithm>
-#include <utility>
-#include <vector>
 
 namespace cp::detail {
 // left and right can alias when the partitions use disjoint vertex numbers.
@@ -70,10 +67,6 @@ inline int hopcroft_karp(const std::vector<std::vector<int>> &g, std::vector<int
 }
 } // namespace cp::detail
 #endif
-#include <cassert>
-#include <cstddef>
-#include <iterator>
-#include <queue>
 namespace cp {
 struct BipartiteFlow {
     std::size_t n, m;

@@ -2,7 +2,6 @@
 #define CPG_SHORTEST_DAG
 #ifndef CPG_ARC_INPUT
 #define CPG_ARC_INPUT
-#include <iostream>
 namespace cp::detail {
 template <class W, class Graph>
 void read_arcs(Graph &g, int m, bool weighted, int base, std::istream &in) {
@@ -17,11 +16,6 @@ void read_arcs(Graph &g, int m, bool weighted, int base, std::istream &in) {
 #endif
 #ifndef CPG_DIJKSTRA
 #define CPG_DIJKSTRA
-#include <cassert>
-#include <functional>
-#include <queue>
-#include <utility>
-#include <vector>
 namespace cp::detail {
 template <class W>
 using MinHeap = std::priority_queue<std::pair<W, int>, std::vector<std::pair<W, int>>,
@@ -54,9 +48,6 @@ void heap_dijkstra(std::vector<W> &d, const std::vector<int> &sources, Scan scan
 }
 } // namespace cp::detail
 #endif
-#include <algorithm>
-#include <climits>
-#include <numeric>
 namespace cp {
 // Positive directed weights only. Criticality is determined without hashing or path counts.
 struct ShortestDAG {

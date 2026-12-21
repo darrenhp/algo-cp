@@ -4,11 +4,6 @@
 #ifndef CPG_GRAPH_LOWLINK_HPP
 #define CPG_GRAPH_LOWLINK_HPP
 // hitonanode/cplib-cpp/graph/lowlink.hpp
-#include <algorithm>
-#include <cassert>
-#include <queue>
-#include <utility>
-#include <vector>
 
 namespace cp {
 struct lowlink {

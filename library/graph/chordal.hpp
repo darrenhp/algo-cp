@@ -1,10 +1,5 @@
 #ifndef CPG_CHORDAL
 #define CPG_CHORDAL
-#include <algorithm>
-#include <cassert>
-#include <queue>
-#include <utility>
-#include <vector>
 namespace cp {
 // Maximum cardinality search on a simple undirected graph.
 struct Chordal {

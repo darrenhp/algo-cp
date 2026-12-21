@@ -3,9 +3,6 @@
 #ifndef CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP
 #define CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP
 // Adapted from ei1333/library/graph/graph-template.hpp (Unlicense)
-#include <cstddef>
-#include <iostream>
-#include <vector>
 namespace cp {
 template <typename T = int> struct Edge {
     int from, to;
@@ -66,10 +63,6 @@ void read_arcs(Graph &g, int m, bool weighted, int base, std::istream &in) {
 #endif
 #ifndef CPG_DIJKSTRA
 #define CPG_DIJKSTRA
-#include <cassert>
-#include <functional>
-#include <queue>
-#include <utility>
 namespace cp::detail {
 template <class W>
 using MinHeap = std::priority_queue<std::pair<W, int>, std::vector<std::pair<W, int>>,
@@ -102,10 +95,6 @@ void heap_dijkstra(std::vector<W> &d, const std::vector<int> &sources, Scan scan
 }
 } // namespace cp::detail
 #endif
-#include <algorithm>
-#include <limits>
-#include <ranges>
-#include <set>
 namespace cp {
 // Yen. Original interface adapted from ei1333/library (Unlicense). A path is identified
 // by its edge ids, so parallel edges are distinct even on an undirected graph.

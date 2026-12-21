@@ -1,10 +1,5 @@
 #ifndef CPG_EULER_PATH
 #define CPG_EULER_PATH
-#include <algorithm>
-#include <cassert>
-#include <optional>
-#include <utility>
-#include <vector>
 namespace cp {
 // Hierholzer. Choose an endpoint automatically unless a start vertex is supplied.
 template <bool Directed = false> struct EulerPath {

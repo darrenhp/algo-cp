@@ -1,12 +1,3 @@
-
-#include <cassert>
-#include <cstddef>
-#include <numeric>
-#include <stack>
-#include <utility>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 可撤销并查集 · O(log n) · hitonanode/cplib-cpp/unionfind/undo_unionfind.hpp

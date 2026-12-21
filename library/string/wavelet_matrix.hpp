@@ -1,9 +1,3 @@
-
-#include <algorithm>
-#include <cassert>
-#include <cstdint>
-#include <vector>
-
 namespace cp {
 // 静态整数序列，区间半开，k 从 0 开始。每层每 64 位存一次前缀计数。
 struct WaveletMatrix {

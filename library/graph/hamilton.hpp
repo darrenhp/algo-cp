@@ -1,10 +1,5 @@
 #ifndef CPG_HAMILTON
 #define CPG_HAMILTON
-#include <algorithm>
-#include <cassert>
-#include <climits>
-#include <utility>
-#include <vector>
 namespace cp {
 // Held-Karp. Supports negative edge weights. Use n <= 20 in practice.
 struct Hamilton {

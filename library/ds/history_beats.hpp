@@ -1,15 +1,3 @@
-
-
-
-#include <algorithm>
-#include <bit>
-#include <cassert>
-#include <functional>
-#include <ranges>
-#include <utility>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 通用懒线段树 · O(log n) · hitonanode/cplib-cpp/segmenttree/acl_lazysegtree.hpp
@@ -264,15 +252,6 @@ template <class M, std::ranges::input_range Range> LazySegTree<M> make_lazy_segt
 
 } // namespace cp
 
-#include <algorithm>
-#include <bit>
-#include <cassert>
-#include <functional>
-#include <limits>
-#include <type_traits>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 吉司机线段树 · 均摊 O(log² n) · hitonanode/cplib-cpp/segmenttree/trees/range-chmin-chmax-add-range-sum.hpp
@@ -473,7 +452,6 @@ SOFTWARE.
 */
 
 } // namespace cp
-
 
 namespace cp {
 // 区间加、取 min 与历史最大值。要求所有和、差与累积增量均在 long long 内。

@@ -1,17 +1,8 @@
-
 // 线段相交扫描、极角排序和旋转扫描线。方向比较建议使用整数坐标。
 
 // 直线、闭线段的相交与距离。Line 的两点必须不同，Segment 允许退化为点。
 
 // 二维点与向量。整数坐标用 IPoint，浮点坐标用 Point，构造交点前可用 Point(p) 显式转换。
-#include <algorithm>
-#include <cassert>
-#include <cmath>
-#include <iostream>
-#include <type_traits>
-#include <vector>
-#include <utility>
-#include <cstdint>
 
 namespace geo {
 using Real = long double;
@@ -125,8 +116,6 @@ template <class T> int Point2d<T>::ccw(Point2d<T> b, Point2d<T> c) const {
     return geo::ccw(*this, b, c);
 }
 } // namespace geo
-
-#include <optional>
 
 namespace geo {
 template <class T> struct Segment;
@@ -280,8 +269,6 @@ template <class T> Real Segment<T>::distance(Segment<T> q) const { return geo::d
 template <class T> Real Segment<T>::length() const { return geo::distance(a, b); }
 } // namespace geo
 
-#include <set>
-#include <numeric>
 namespace geo {
 
 // Shamos–Hoey 扫描线，O(n log n) 返回任意一对相交线段的下标，无交返回空。端点接触也算相交。

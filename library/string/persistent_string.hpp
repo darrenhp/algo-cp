@@ -1,15 +1,3 @@
-
-#include <algorithm>
-#include <cassert>
-#include <cstdint>
-#include <functional>
-#include <random>
-#include <ranges>
-#include <string>
-#include <string_view>
-#include <utility>
-#include <vector>
-
 namespace cp {
 // 版本是带方向的根编号，0 为空。T 为区间 DP，join 满足结合律，id 为双侧单位元。
 // lift(char) 返回单字符状态。所有查询均不复制树节点。不要混用不同对象的根。

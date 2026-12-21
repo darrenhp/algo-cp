@@ -1,12 +1,3 @@
-
-
-
-#include <bit>
-#include <cassert>
-#include <limits>
-#include <string>
-#include <type_traits>
-
 namespace cp {
 
 // Dyadic Rational: x = integ + frac / 2^FracLen
@@ -133,13 +124,6 @@ struct DyadicRational {
 
 } // namespace cp
 
-#include <algorithm>
-#include <map>
-#include <ranges>
-#include <string>
-#include <utility>
-#include <vector>
-
 namespace cp {
 
 // Partisan game values of the form (a + *b), where a is a DyadicRational and *b is a nimber.
@@ -248,15 +232,6 @@ std::map<State, NumberAndStar> solve_partizan_game(
 
 } // namespace cp
 
-
-#include <algorithm>
-#include <functional>
-#include <map>
-#include <numeric>
-#include <ranges>
-#include <utility>
-#include <vector>
-
 namespace cp {
 
 // Compute SG values for general 1-pile Take-and-Break games (e.g. Lasker's Nim / Grundy's Game)
@@ -337,23 +312,6 @@ inline int cf768e_sg(long long s) {
 }
 
 } // namespace cp
-
-#include <algorithm>
-#include <array>
-#include <bit>
-#include <cassert>
-#include <chrono>
-#include <cmath>
-#include <cstdint>
-#include <functional>
-#include <limits>
-#include <map>
-#include <numeric>
-#include <optional>
-#include <ranges>
-#include <type_traits>
-#include <utility>
-#include <vector>
 
 namespace cp {
 

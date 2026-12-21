@@ -1,9 +1,5 @@
 #ifndef CP_DP_STACKING_HPP
 #define CP_DP_STACKING_HPP
-#include <algorithm>
-#include <cassert>
-#include <tuple>
-#include <vector>
 
 namespace cp {
 // Blocks (weight, maximum weight above, value), in any order. Empty allowed.

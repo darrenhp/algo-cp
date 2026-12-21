@@ -2,7 +2,6 @@
 #define CPG_EDGE_DECOMPOSITION
 #ifndef CPG_TREE_INPUT
 #define CPG_TREE_INPUT
-#include <iostream>
 namespace cp::detail {
 template <class Tree> void read_tree(Tree &t, int n, std::istream &in, int base) {
     for (int i = 1; i < n; ++i) {
@@ -13,10 +12,6 @@ template <class Tree> void read_tree(Tree &t, int n, std::istream &in, int base)
 }
 } // namespace cp::detail
 #endif
-#include <algorithm>
-#include <cassert>
-#include <utility>
-#include <vector>
 namespace cp {
 // Cross pairs occur in exactly one split. Distances from both lists add to the
 // original path length. Auxiliary vertices never appear in the callback.

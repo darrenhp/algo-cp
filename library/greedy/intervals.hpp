@@ -1,10 +1,3 @@
-
-#include <algorithm>
-#include <functional>
-#include <queue>
-#include <utility>
-#include <vector>
-
 namespace cp {
 
 using Interval = std::pair<long long, long long>;

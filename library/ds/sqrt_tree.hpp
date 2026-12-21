@@ -1,11 +1,3 @@
-
-#include <algorithm>
-#include <bit>
-#include <cassert>
-#include <utility>
-#include <vector>
-
-// CUT begin
 namespace cp {
 // 静态序列，任意幺半群。O(n log log n) 预处理，O(1) 查询。
 // cp::SqrtTree<cp::SumMonoid<int>> t({2, 3, 4});

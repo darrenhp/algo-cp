@@ -1,9 +1,5 @@
 #ifndef CP_DP_DIGIT_PERMUTATIONS_HPP
 #define CP_DP_DIGIT_PERMUTATIONS_HPP
-#include <algorithm>
-#include <cassert>
-#include <string>
-#include <vector>
 
 namespace cp {
 // Count distinct permutations by remainder. Leading zero is forbidden.

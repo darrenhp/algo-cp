@@ -1,8 +1,3 @@
-
-#include <cassert>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 对每个询问求最小满足前缀长度 t ∈ [0,m]，无解为 m+1。

@@ -1,15 +1,6 @@
-
 // 曼哈顿距离、最近邻和最小生成树。使用 long long，需确保坐标的和、差及距离不溢出。
 
 // 二维点与向量。整数坐标用 IPoint，浮点坐标用 Point，构造交点前可用 Point(p) 显式转换。
-#include <algorithm>
-#include <cassert>
-#include <cmath>
-#include <iostream>
-#include <type_traits>
-#include <vector>
-#include <utility>
-#include <cstdint>
 
 namespace geo {
 using Real = long double;
@@ -124,8 +115,6 @@ template <class T> int Point2d<T>::ccw(Point2d<T> b, Point2d<T> c) const {
 }
 } // namespace geo
 
-#include <numeric>
-#include <tuple>
 namespace geo {
 
 inline long long manhattan(IPoint a, IPoint b) { return std::abs(a.x - b.x) + std::abs(a.y - b.y); }

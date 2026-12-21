@@ -1,11 +1,5 @@
 #ifndef CP_DP_THRESHOLD_ALLOCATION_HPP
 #define CP_DP_THRESHOLD_ALLOCATION_HPP
-#include <algorithm>
-#include <cassert>
-#include <optional>
-#include <type_traits>
-#include <utility>
-#include <vector>
 
 namespace cp {
 template <class Pred> int allocation_prefix(int cap, Pred take) {

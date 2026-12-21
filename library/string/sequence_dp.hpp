@@ -1,11 +1,3 @@
-
-#include <algorithm>
-#include <cassert>
-#include <numeric>
-#include <string>
-#include <string_view>
-#include <vector>
-
 namespace cp {
 
 inline int lcs_length(std::string_view a, std::string_view b) {

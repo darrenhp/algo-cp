@@ -1,11 +1,3 @@
-
-#include <algorithm>
-#include <array>
-#include <bitset>
-#include <cassert>
-#include <string_view>
-#include <vector>
-
 namespace cp {
 
 template <int N, int Sigma = 26, int Base = 'a'> struct BitsetMatch {

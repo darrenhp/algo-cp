@@ -2,17 +2,6 @@
 #define CP_COMB_BURNSIDE_HPP
 #ifndef CP_COMB_MODINT_HPP
 #define CP_COMB_MODINT_HPP
-#include <algorithm>
-#include <cassert>
-#include <iostream>
-#include <optional>
-#include <vector>
-#include <stdexcept>
-#include <utility>
-#include <string_view>
-#include <concepts>
-#include <ranges>
-#include <limits>
 
 namespace cp {
 namespace detail {
@@ -298,11 +287,37 @@ public:
 using mint = ModInt<>;
 } // namespace cp
 #endif
-#include <numeric>
-#include <utility>
 
 namespace cp {
 template <class M = mint> struct Burnside {
+    // fixed(i) counts fixed points of the i-th element of the full group.
+    template <class Fixed> static M orbits(int size, Fixed fixed) {
+        if (size <= 0) throw std::invalid_argument("empty group");
+        M sum = 0;
+        for (int i = 0; i < size; ++i) sum += fixed(i);
+        return sum / size;
+    }
+    template <class Weight>
+    static M polya(const std::vector<std::vector<int>> &group, Weight weight) {
+        return orbits(int(group.size()), [&](int i) {
+            const auto &p = group[i];
+            if (p.size() != group.front().size()) throw std::invalid_argument("group degree");
+            std::vector<bool> seen(p.size());
+            M product = 1;
+            for (int v = 0; v < int(p.size()); ++v) if (!seen[v]) {
+                int u = v, length = 0;
+                do {
+                    if (u < 0 || u >= int(p.size()) || seen[u])
+                        throw std::invalid_argument("invalid permutation");
+                    seen[u] = true;
+                    ++length;
+                    u = p[u];
+                } while (u != v);
+                product *= weight(length);
+            }
+            return product;
+        });
+    }
     // (cycle length d, number of rotations of that type = phi(d)), d divides n.
     static std::vector<std::pair<int,int>> rotations(int n) {
         assert(n > 0);

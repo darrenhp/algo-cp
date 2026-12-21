@@ -3,15 +3,6 @@
 #ifndef CPG_COMBINATORIAL_OPT_LINEAR_SUM_ASSIGNMENT_HPP
 #define CPG_COMBINATORIAL_OPT_LINEAR_SUM_ASSIGNMENT_HPP
 // Adapted from hitonanode/cplib-cpp/combinatorial_opt/linear_sum_assignment.hpp
-#include <algorithm>
-#include <cassert>
-#include <limits>
-#include <optional>
-#include <ranges>
-#include <stdexcept>
-#include <type_traits>
-#include <utility>
-#include <vector>
 
 namespace cp::linear_sum_assignment {
 template <class T> struct Result {
@@ -172,7 +163,6 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-#include <queue>
 
 namespace cp {
 // Murty's algorithm. Enumerate distinct assignments in nondecreasing cost order.

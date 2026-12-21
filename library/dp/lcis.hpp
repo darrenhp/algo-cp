@@ -1,8 +1,5 @@
 #ifndef CP_DP_LCIS_HPP
 #define CP_DP_LCIS_HPP
-#include <algorithm>
-#include <utility>
-#include <vector>
 
 namespace cp {
 // Return matching index pairs of one longest common strictly increasing subsequence.

@@ -1,8 +1,5 @@
 #ifndef CP_DP_WINDOW_PARTITION_HPP
 #define CP_DP_WINDOW_PARTITION_HPP
-#include <cassert>
-#include <functional>
-#include <vector>
 namespace cp {
 // Exactly k nonempty segments. cost(l,r) may move a shared window to [l,r).
 // Leftmost optimal cuts must be nondecreasing within each layer.

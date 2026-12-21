@@ -1,20 +1,3 @@
-
-#include <algorithm>
-#include <array>
-#include <cassert>
-#include <cmath>
-#include <cstdint>
-#include <functional>
-#include <limits>
-#include <map>
-#include <numeric>
-#include <queue>
-#include <ranges>
-#include <set>
-#include <string>
-#include <utility>
-#include <vector>
-
 namespace cp {
 
 // -----------------------------------------------------------------------------

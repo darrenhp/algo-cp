@@ -1,13 +1,3 @@
-
-
-#include <bit>
-#include <cassert>
-#include <functional>
-#include <ranges>
-#include <utility>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 线段树与树上二分 · O(log n) · hitonanode/cplib-cpp/segmenttree/acl_segtree.hpp
@@ -190,15 +180,6 @@ template <class M, std::ranges::input_range Range> SegTree<M> make_segtree(Range
 
 } // namespace cp
 
-#include <cassert>
-#include <cstdint>
-#include <iterator>
-#include <map>
-#include <random>
-#include <utility>
-#include <vector>
-
-// CUT begin
 namespace cp {
 // 每个有序段是一棵按 (key,初始编号) 排序的 Treap。降序时整对反向。
 // cp::SortableSegTree<M> t(keys, values);

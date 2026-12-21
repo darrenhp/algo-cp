@@ -1,8 +1,5 @@
 #ifndef CP_DP_TROPICAL_POWER_HPP
 #define CP_DP_TROPICAL_POWER_HPP
-#include <cassert>
-#include <functional>
-#include <vector>
 
 namespace cp {
 // Minimum cost for exactly k edges. For maximum pass negative infinity and greater.

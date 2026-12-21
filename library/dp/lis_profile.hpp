@@ -1,9 +1,5 @@
 #ifndef CP_DP_LIS_PROFILE_HPP
 #define CP_DP_LIS_PROFILE_HPP
-#include <algorithm>
-#include <cassert>
-#include <utility>
-#include <vector>
 namespace cp {
 // Lengths ending/starting at each position, and all single-site substitutions.
 // Each query is independent of the others. O((n+q) log(n+1)) time, O(n+q) space.

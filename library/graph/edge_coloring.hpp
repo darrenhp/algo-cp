@@ -3,9 +3,6 @@
 // Adapted from ei1333/library/graph/others/bipartite-graph-edge-coloring.hpp (Unlicense)
 #ifndef CPG_HOPCROFT_KARP
 #define CPG_HOPCROFT_KARP
-#include <algorithm>
-#include <utility>
-#include <vector>
 
 namespace cp::detail {
 // left and right can alias when the partitions use disjoint vertex numbers.
@@ -73,7 +70,6 @@ inline int hopcroft_karp(const std::vector<std::vector<int>> &g, std::vector<int
 #ifndef CPG_EI_STRUCTURE_UNION_FIND_UNION_FIND_HPP
 #define CPG_EI_STRUCTURE_UNION_FIND_UNION_FIND_HPP
 // Adapted from ei1333/library/structure/union-find/union-find.hpp (Unlicense)
-#include <cstddef>
 namespace cp {
 struct UnionFind {
     std::vector<int> data;
@@ -118,9 +114,7 @@ struct UnionFind {
 #ifndef CPG_GRAPH_EULERIAN_TRAIL_HPP
 #define CPG_GRAPH_EULERIAN_TRAIL_HPP
 // hitonanode/cplib-cpp/graph/eulerian_trail.hpp
-#include <cassert>
 
-// CUT begin
 // This implementation is based on https://ei1333.github.io/library/graph/others/eulerian-trail.cpp
 namespace cp {
 template <bool directed> struct EulerianTrail {
@@ -227,11 +221,6 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-#include <functional>
-#include <iterator>
-#include <numeric>
-#include <queue>
-#include <valarray>
 namespace cp {
 /**
  * @brief Bipartite AdjGraph Edge Coloring(二部グラフの辺彩色)

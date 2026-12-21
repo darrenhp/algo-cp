@@ -1,10 +1,3 @@
-
-#include <algorithm>
-#include <functional>
-#include <queue>
-#include <utility>
-#include <vector>
-
 namespace cp {
 
 // 每个任务耗时 1，可不做，(最晚完成时刻,收益)

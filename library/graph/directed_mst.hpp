@@ -1,14 +1,7 @@
 #ifndef CPG_GRAPH_DIRECTED_MST_HPP
 #define CPG_GRAPH_DIRECTED_MST_HPP
 // hitonanode/cplib-cpp/graph/directed_mst.hpp
-#include <algorithm>
-#include <cassert>
-#include <numeric>
-#include <tuple>
-#include <utility>
-#include <vector>
 
-// CUT begin
 // Minimum spanning tree for directed graph (spanning arborescence)
 //
 // Complexity: O(nm) (Chu-Liu/Edmonds' algorithm)

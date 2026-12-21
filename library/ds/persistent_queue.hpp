@@ -1,10 +1,3 @@
-
-#include <array>
-#include <cassert>
-#include <utility>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 可持久化队列 · O(D) · hitonanode/cplib-cpp/data_structure/persistent_queue.hpp

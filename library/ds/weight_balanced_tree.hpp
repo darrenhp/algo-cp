@@ -1,11 +1,3 @@
-
-#include <cassert>
-#include <deque>
-#include <limits>
-#include <utility>
-#include <vector>
-
-// CUT begin
 namespace cp {
 // 持久化序列，根 0 表示空序列。按叶子数量平衡，旧根可以继续使用。
 // cp::WeightBalancedTree<cp::SumMonoid<int>> t;

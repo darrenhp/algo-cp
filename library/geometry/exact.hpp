@@ -1,4 +1,3 @@
-
 // 整数输入的精确几何和浮点误差估计。精确运算使用带溢出检查的 128 位整数。
 // auto p = geo::exact_intersection(l1,l2);  // l1、l2 为 Line<long long>
 // 若 p 有值，p->x.num 和 p->x.den 分别是横坐标约分后的分子与正分母。
@@ -6,14 +5,6 @@
 // 直线、闭线段的相交与距离。Line 的两点必须不同，Segment 允许退化为点。
 
 // 二维点与向量。整数坐标用 IPoint，浮点坐标用 Point，构造交点前可用 Point(p) 显式转换。
-#include <algorithm>
-#include <cassert>
-#include <cmath>
-#include <iostream>
-#include <type_traits>
-#include <vector>
-#include <utility>
-#include <cstdint>
 
 namespace geo {
 using Real = long double;
@@ -127,8 +118,6 @@ template <class T> int Point2d<T>::ccw(Point2d<T> b, Point2d<T> c) const {
     return geo::ccw(*this, b, c);
 }
 } // namespace geo
-
-#include <optional>
 
 namespace geo {
 template <class T> struct Segment;
@@ -282,8 +271,6 @@ template <class T> Real Segment<T>::distance(Segment<T> q) const { return geo::d
 template <class T> Real Segment<T>::length() const { return geo::distance(a, b); }
 } // namespace geo
 
-#include <stdexcept>
-#include <limits>
 namespace geo {
 
 // 中间结果超出有符号 128 位范围时抛出 std::overflow_error，包括约分前的乘积。

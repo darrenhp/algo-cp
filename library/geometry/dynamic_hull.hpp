@@ -1,4 +1,3 @@
-
 // 增量凸包、支持删除的凸包、凸包分层和凸多边形三角剖分 DP。
 // geo::DynamicHull<long long> ds; ds.insert({1,2}); ds.insert({2,3});
 // ds.erase({1,2}); auto h = ds.hull();  // 删除后首次取凸包时重建
@@ -10,14 +9,6 @@
 // 直线、闭线段的相交与距离。Line 的两点必须不同，Segment 允许退化为点。
 
 // 二维点与向量。整数坐标用 IPoint，浮点坐标用 Point，构造交点前可用 Point(p) 显式转换。
-#include <algorithm>
-#include <cassert>
-#include <cmath>
-#include <iostream>
-#include <type_traits>
-#include <vector>
-#include <utility>
-#include <cstdint>
 
 namespace geo {
 using Real = long double;
@@ -131,8 +122,6 @@ template <class T> int Point2d<T>::ccw(Point2d<T> b, Point2d<T> c) const {
     return geo::ccw(*this, b, c);
 }
 } // namespace geo
-
-#include <optional>
 
 namespace geo {
 template <class T> struct Segment;
@@ -418,8 +407,6 @@ template <class T> Wide<T> diameter2(const Polygon<T> &h) {
 }
 } // namespace geo
 
-#include <set>
-#include <map>
 namespace geo {
 
 // 仅插入时分别维护上下严格凸链。被新点淘汰的顶点不会再次出现，插入均摊 O(log n)。

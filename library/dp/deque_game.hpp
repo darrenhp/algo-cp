@@ -1,7 +1,5 @@
 #ifndef CP_DP_DEQUE_GAME_HPP
 #define CP_DP_DEQUE_GAME_HPP
-#include <algorithm>
-#include <vector>
 
 namespace cp {
 // Optimal first player's score minus second player's score, taking one endpoint per turn.

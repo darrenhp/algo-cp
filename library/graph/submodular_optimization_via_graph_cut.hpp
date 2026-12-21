@@ -1,13 +1,6 @@
 #ifndef CPG_FLOW_SUBMODULAR_OPTIMIZATION_VIA_GRAPH_CUT_HPP
 #define CPG_FLOW_SUBMODULAR_OPTIMIZATION_VIA_GRAPH_CUT_HPP
 // hitonanode/cplib-cpp/flow/submodular_optimization_via_graph_cut.hpp
-#include <algorithm>
-#include <array>
-#include <cassert>
-#include <map>
-#include <tuple>
-#include <utility>
-#include <vector>
 
 #ifndef CPG_FLOW_MAXFLOW_HPP
 #define CPG_FLOW_MAXFLOW_HPP
@@ -106,11 +99,7 @@ template <class Cap, class Solver> struct ResidualOps {
 };
 } // namespace cp::detail
 #endif
-#include <fstream>
-#include <limits>
-#include <string>
 
-// CUT begin
 // MaxFlow based on AtCoder Library. Reference:
 // <https://atcoder.github.io/ac-library/production/document_ja/maxflow.html>
 namespace cp {

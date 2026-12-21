@@ -1,11 +1,5 @@
 #ifndef CP_COMB_FFT_HPP
 #define CP_COMB_FFT_HPP
-#include <bit>
-#include <algorithm>
-#include <complex>
-#include <vector>
-#include <cassert>
-#include <cmath>
 
 namespace cp {
 template <class Real = double> struct FFT {

@@ -6,7 +6,6 @@
 #define CPG_CHAIN_LAYOUT
 #ifndef CPG_TREE_INPUT
 #define CPG_TREE_INPUT
-#include <iostream>
 namespace cp::detail {
 template <class Tree> void read_tree(Tree &t, int n, std::istream &in, int base) {
     for (int i = 1; i < n; ++i) {
@@ -17,10 +16,6 @@ template <class Tree> void read_tree(Tree &t, int n, std::istream &in, int base)
 }
 } // namespace cp::detail
 #endif
-#include <algorithm>
-#include <cassert>
-#include <utility>
-#include <vector>
 namespace cp::detail {
 struct ChainLayout {
     int n;
@@ -168,7 +163,6 @@ struct HLD : detail::ChainLayout {
 };
 } // namespace cp
 #endif
-#include <climits>
 namespace cp {
 // Connected, loopless, nonnegative undirected cactus. Parallel pairs form 2-cycles.
 struct Cactus {

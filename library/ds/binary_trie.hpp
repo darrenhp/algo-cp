@@ -1,11 +1,3 @@
-
-#include <bit>
-#include <cassert>
-#include <cstdint>
-#include <limits>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 01 字典树 · O(B) · hitonanode/cplib-cpp/data_structure/binary_trie.hpp

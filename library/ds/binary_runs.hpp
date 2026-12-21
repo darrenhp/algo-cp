@@ -1,14 +1,3 @@
-
-
-#include <algorithm>
-#include <bit>
-#include <cassert>
-#include <functional>
-#include <ranges>
-#include <utility>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 通用懒线段树 · O(log n) · hitonanode/cplib-cpp/segmenttree/acl_lazysegtree.hpp
@@ -263,12 +252,6 @@ template <class M, std::ranges::input_range Range> LazySegTree<M> make_lazy_segt
 
 } // namespace cp
 
-#include <algorithm>
-#include <cassert>
-#include <string>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 二进制区间覆盖、翻转、最长同色段和计数，均为 O(log n)。

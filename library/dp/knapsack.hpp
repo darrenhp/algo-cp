@@ -1,11 +1,5 @@
 #ifndef CP_DP_KNAPSACK_HPP
 #define CP_DP_KNAPSACK_HPP
-#include <algorithm>
-#include <cassert>
-#include <deque>
-#include <type_traits>
-#include <utility>
-#include <vector>
 
 namespace cp {
 // Knapsack(W): capacity <= c. Knapsack(W, neg_inf): exact weight c.

@@ -1,9 +1,3 @@
-
-#include <algorithm>
-#include <cassert>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 归并树 · O(log² n) · hitonanode/cplib-cpp/segmenttree/merge_sort_tree.hpp

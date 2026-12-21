@@ -1,10 +1,3 @@
-
-#include <algorithm>
-#include <queue>
-#include <stdexcept>
-#include <utility>
-#include <vector>
-
 namespace cp {
 
 // 两列各选 k 个，至少 required 个下标相同。支持负数。

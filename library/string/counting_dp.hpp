@@ -1,14 +1,3 @@
-
-#include <algorithm>
-#include <array>
-#include <cassert>
-#include <concepts>
-#include <ranges>
-#include <string_view>
-#include <type_traits>
-#include <unordered_map>
-#include <vector>
-
 namespace cp {
 // 按字母种类插入。Pascal 三角不要求 mod 是素数。
 inline int bounded_words(const std::vector<int> &freq, int k, int mod = 998244353) {

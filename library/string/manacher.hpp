@@ -1,9 +1,3 @@
-
-#include <algorithm>
-#include <cassert>
-#include <string_view>
-#include <vector>
-
 namespace cp {
 
 struct Manacher {

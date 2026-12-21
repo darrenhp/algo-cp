@@ -1,9 +1,3 @@
-
-#include <array>
-#include <cstdint>
-#include <iostream>
-#include <vector>
-
 namespace cp {
 
 // Nimber (GF(2^64)) in AtCoder Library / hitonanode style

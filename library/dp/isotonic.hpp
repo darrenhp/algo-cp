@@ -1,7 +1,5 @@
 #ifndef CP_DP_ISOTONIC_HPP
 #define CP_DP_ISOTONIC_HPP
-#include <cassert>
-#include <vector>
 
 namespace cp {
 // Weighted least squares subject to x[i] <= x[i+1]. Empty weights mean unit weights.

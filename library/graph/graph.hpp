@@ -2,7 +2,6 @@
 #define CPG_GRAPH
 #ifndef CPG_ARC_INPUT
 #define CPG_ARC_INPUT
-#include <iostream>
 namespace cp::detail {
 template <class W, class Graph>
 void read_arcs(Graph &g, int m, bool weighted, int base, std::istream &in) {
@@ -19,11 +18,6 @@ void read_arcs(Graph &g, int m, bool weighted, int base, std::istream &in) {
 #define CPG_CONDENSATION
 #ifndef CPG_REACHABILITY
 #define CPG_REACHABILITY
-#include <algorithm>
-#include <cassert>
-#include <cstdint>
-#include <utility>
-#include <vector>
 namespace cp::detail {
 using ReachQueries = std::vector<std::pair<int, int>>;
 // Deduplicate query endpoints. Reverse propagation reads successors, so no reverse graph is needed.
@@ -194,7 +188,6 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-#include <numeric>
 namespace cp {
 // Owns the partition and a simple DAG, independent of later input mutations.
 struct Condensation {
@@ -272,7 +265,6 @@ struct Condensation {
 #ifndef CPG_EI_STRUCTURE_UNION_FIND_UNION_FIND_HPP
 #define CPG_EI_STRUCTURE_UNION_FIND_UNION_FIND_HPP
 // Adapted from ei1333/library/structure/union-find/union-find.hpp (Unlicense)
-#include <cstddef>
 namespace cp {
 struct UnionFind {
     std::vector<int> data;
@@ -364,8 +356,6 @@ struct MSTInput {
 #define CPG_IMPLICIT_GRAPH
 #ifndef CPG_DIJKSTRA
 #define CPG_DIJKSTRA
-#include <functional>
-#include <queue>
 namespace cp::detail {
 template <class W>
 using MinHeap = std::priority_queue<std::pair<W, int>, std::vector<std::pair<W, int>>,
@@ -400,7 +390,6 @@ void heap_dijkstra(std::vector<W> &d, const std::vector<int> &sources, Scan scan
 #endif
 #ifndef CPG_PATH_RESULT
 #define CPG_PATH_RESULT
-#include <climits>
 namespace cp::detail {
 // A missing transition label never truncates the vertex path.
 template <class W = long long, W Inf = LLONG_MAX / 4> struct PathResult {
@@ -428,7 +417,6 @@ template <class W = long long, W Inf = LLONG_MAX / 4> struct PathResult {
 };
 } // namespace cp::detail
 #endif
-#include <deque>
 namespace cp {
 // expand(u,emit) enumerates transitions with emit(v,weight,id). Labels are optional.
 struct ImplicitGraph {

@@ -1,9 +1,5 @@
 #ifndef CP_DP_PALINDROME_PATHS_HPP
 #define CP_DP_PALINDROME_PATHS_HPP
-#include <algorithm>
-#include <cassert>
-#include <string>
-#include <vector>
 
 namespace cp {
 // Count palindromic paths from top-left to bottom-right, moving down/right.

@@ -2,7 +2,6 @@
 #define CPG_NEAREST
 #ifndef CPG_TREE_INPUT
 #define CPG_TREE_INPUT
-#include <iostream>
 namespace cp::detail {
 template <class Tree> void read_tree(Tree &t, int n, std::istream &in, int base) {
     for (int i = 1; i < n; ++i) {
@@ -13,12 +12,6 @@ template <class Tree> void read_tree(Tree &t, int n, std::istream &in, int base)
 }
 } // namespace cp::detail
 #endif
-#include <algorithm>
-#include <cassert>
-#include <climits>
-#include <set>
-#include <utility>
-#include <vector>
 namespace cp {
 // Centroid tree with toggles. Nonnegative edge lengths.
 struct NearestMarked {

@@ -1,17 +1,8 @@
-
 // 静态二维 KD 树。平均构造 O(n log n)，最近邻查询最坏 O(n)。
 // geo::KDTree<long long> tree(p);
 // int j = tree.nearest(p[i],i);  // 排除自己，允许其他点和它重合
 
 // 二维点与向量。整数坐标用 IPoint，浮点坐标用 Point，构造交点前可用 Point(p) 显式转换。
-#include <algorithm>
-#include <cassert>
-#include <cmath>
-#include <iostream>
-#include <type_traits>
-#include <vector>
-#include <utility>
-#include <cstdint>
 
 namespace geo {
 using Real = long double;
@@ -126,7 +117,6 @@ template <class T> int Point2d<T>::ccw(Point2d<T> b, Point2d<T> c) const {
 }
 } // namespace geo
 
-#include <numeric>
 namespace geo {
 
 template <class T> class KDTree {

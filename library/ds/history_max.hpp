@@ -1,14 +1,3 @@
-
-
-#include <algorithm>
-#include <bit>
-#include <cassert>
-#include <functional>
-#include <ranges>
-#include <utility>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 通用懒线段树 · O(log n) · hitonanode/cplib-cpp/segmenttree/acl_lazysegtree.hpp
@@ -263,12 +252,6 @@ template <class M, std::ranges::input_range Range> LazySegTree<M> make_lazy_segt
 
 } // namespace cp
 
-#include <algorithm>
-#include <cassert>
-#include <limits>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 历史最大值线段树 · O(log n) · CP DS

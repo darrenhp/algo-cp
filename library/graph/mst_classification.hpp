@@ -7,10 +7,6 @@
 #ifndef CPG_EI_STRUCTURE_UNION_FIND_UNION_FIND_HPP
 #define CPG_EI_STRUCTURE_UNION_FIND_UNION_FIND_HPP
 // Adapted from ei1333/library/structure/union-find/union-find.hpp (Unlicense)
-#include <algorithm>
-#include <cstddef>
-#include <utility>
-#include <vector>
 namespace cp {
 struct UnionFind {
     std::vector<int> data;
@@ -52,9 +48,6 @@ struct UnionFind {
 };
 } // namespace cp
 #endif
-#include <cassert>
-#include <iostream>
-#include <numeric>
 namespace cp::detail {
 template <class E> std::vector<int> weight_order(const std::vector<E> &edges) {
     std::vector<int> ids(edges.size());
@@ -138,7 +131,6 @@ template <class E, class F> bool mst_layers(int n, const std::vector<E> &edges, 
 #ifndef CPG_GRAPH_LOWLINK_HPP
 #define CPG_GRAPH_LOWLINK_HPP
 // hitonanode/cplib-cpp/graph/lowlink.hpp
-#include <queue>
 
 namespace cp {
 struct lowlink {

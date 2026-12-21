@@ -1,11 +1,3 @@
-
-
-#include <algorithm>
-#include <bit>
-#include <cassert>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 通用前缀树状数组 · O(log n) · CP DS
@@ -115,12 +107,6 @@ template <class T> Fenwick(const std::vector<T> &) -> Fenwick<T>;
 
 } // namespace cp
 
-#include <cassert>
-#include <map>
-#include <utility>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 静态区间不同值数 · O((n+q) log n) · CP DS

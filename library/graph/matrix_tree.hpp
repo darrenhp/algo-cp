@@ -2,8 +2,6 @@
 #define CPG_MATRIX_TREE
 #ifndef CPG_DETERMINANT
 #define CPG_DETERMINANT
-#include <utility>
-#include <vector>
 namespace cp::detail {
 using CountMatrix = std::vector<std::vector<long long>>;
 // P is prime. Keep all entries normalized before products, including negative Laplacians.
@@ -43,7 +41,6 @@ template <int P> long long principal_minor(const CountMatrix &a, const std::vect
 }
 } // namespace cp::detail
 #endif
-#include <cassert>
 namespace cp {
 // Weighted spanning tree and rooted forest sums modulo a prime.
 template <int P = 998244353> struct MatrixTree {

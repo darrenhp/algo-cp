@@ -1,9 +1,3 @@
-
-#include <algorithm>
-#include <numeric>
-#include <utility>
-#include <vector>
-
 namespace cp {
 
 using Job = std::pair<long long, long long>;

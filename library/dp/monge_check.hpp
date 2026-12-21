@@ -1,7 +1,5 @@
 #ifndef CP_DP_MONGE_CHECK_HPP
 #define CP_DP_MONGE_CHECK_HPP
-#include <optional>
-#include <utility>
 
 namespace cp {
 // Check the complete DAG on 0..n. Return the top-left corner of a violating

@@ -1,12 +1,6 @@
 #ifndef CPG_EI_GRAPH_OTHERS_CHROMATIC_NUMBER_HPP
 #define CPG_EI_GRAPH_OTHERS_CHROMATIC_NUMBER_HPP
 // Adapted from ei1333/library/graph/others/chromatic-number.hpp (Unlicense)
-#include <bit>
-#include <cassert>
-#include <cstdint>
-#include <numeric>
-#include <utility>
-#include <vector>
 namespace cp {
 // Exact chromatic number of a simple undirected graph given its adjacency matrix.
 template <typename Matrix> int chromatic_number(const Matrix &g) {

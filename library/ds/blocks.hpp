@@ -1,10 +1,3 @@
-
-#include <algorithm>
-#include <cassert>
-#include <cmath>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 排序分块 · O(√n log n) · CP DS

@@ -1,11 +1,3 @@
-
-#include <algorithm>
-#include <cassert>
-#include <limits>
-#include <queue>
-#include <ranges>
-#include <vector>
-
 namespace cp {
 
 // General Directed Graph Two-Player Game (Retrograde Analysis)

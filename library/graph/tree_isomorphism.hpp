@@ -3,9 +3,6 @@
 #ifndef CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP
 #define CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP
 // Adapted from ei1333/library/graph/graph-template.hpp (Unlicense)
-#include <cstddef>
-#include <iostream>
-#include <vector>
 namespace cp {
 template <typename T = int> struct Edge {
     int from, to;
@@ -50,11 +47,7 @@ template <typename T = int> struct AdjGraph {
 template <typename T = int> using Edges = std::vector<Edge<T>>;
 } // namespace cp
 #endif
-#include <cassert>
 // Adapted from ei1333/library/graph/tree/centroid.hpp (Unlicense)
-#include <algorithm>
-#include <stack>
-#include <utility>
 namespace cp {
 /**
  * @brief Centroid(木の重心)
@@ -97,8 +90,6 @@ template <typename T> std::vector<int> centroid(const AdjGraph<T> &g) {
 #ifndef CPG_EI_GRAPH_TREE_TREE_ISOMORPHISM_HPP
 #define CPG_EI_GRAPH_TREE_TREE_ISOMORPHISM_HPP
 // Adapted from ei1333/library/graph/tree/tree-isomorphism.hpp (Unlicense)
-#include <iterator>
-#include <map>
 namespace cp {
 /**
  * @brief Tree-Isomorphism(木の同型性判定)

@@ -1,14 +1,9 @@
 #ifndef CPG_GRAPH_INCREMENTAL_SCC_HPP
 #define CPG_GRAPH_INCREMENTAL_SCC_HPP
 // hitonanode/cplib-cpp/graph/incremental_scc.hpp
-#include <algorithm>
-#include <tuple>
-#include <utility>
-#include <vector>
 
 #ifndef CPG_SCC_INDEX
 #define CPG_SCC_INDEX
-#include <cassert>
 namespace cp::detail {
 template <class E> int endpoint(const E &e) {
     if constexpr (requires { e.to; })

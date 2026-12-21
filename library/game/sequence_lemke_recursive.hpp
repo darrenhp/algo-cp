@@ -1,15 +1,3 @@
-
-
-
-#include <algorithm>
-#include <cassert>
-#include <cmath>
-#include <limits>
-#include <numeric>
-#include <ranges>
-#include <utility>
-#include <vector>
-
 namespace cp {
 
 // -----------------------------------------------------------------------------
@@ -296,16 +284,6 @@ struct LinearProgram {
 };
 
 } // namespace cp
-
-
-#include <algorithm>
-#include <cassert>
-#include <cmath>
-#include <limits>
-#include <numeric>
-#include <ranges>
-#include <utility>
-#include <vector>
 
 namespace cp {
 
@@ -726,15 +704,6 @@ struct ExtensiveZeroSumTree {
 
 } // namespace cp
 
-#include <algorithm>
-#include <cassert>
-#include <cmath>
-#include <limits>
-#include <numeric>
-#include <ranges>
-#include <utility>
-#include <vector>
-
 namespace cp {
 
 // General-Sum Bimatrix Games (A for Player 1, B for Player 2) - Ferguson Part III.
@@ -1148,18 +1117,6 @@ struct CoalitionalGame {
 };
 
 } // namespace cp
-
-
-
-#include <algorithm>
-#include <cassert>
-#include <cmath>
-#include <functional>
-#include <limits>
-#include <numeric>
-#include <ranges>
-#include <utility>
-#include <vector>
 
 namespace cp {
 

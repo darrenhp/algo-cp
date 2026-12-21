@@ -1,14 +1,6 @@
 #ifndef CPG_GRAPH_SHORTEST_CYCLE_HPP
 #define CPG_GRAPH_SHORTEST_CYCLE_HPP
 // hitonanode/cplib-cpp/graph/shortest_cycle.hpp
-#include <algorithm>
-#include <cassert>
-#include <limits>
-#include <optional>
-#include <queue>
-#include <tuple>
-#include <utility>
-#include <vector>
 
 // Shortest cycle detection of graphs
 // Verified:

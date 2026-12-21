@@ -1,11 +1,3 @@
-
-#include <algorithm>
-#include <cassert>
-#include <cmath>
-#include <utility>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 分块求区间逆序对 · O(√n) 查询 · hitonanode/cplib-cpp/data_structure/static_range_inversion.hpp

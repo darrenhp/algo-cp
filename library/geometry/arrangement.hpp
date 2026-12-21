@@ -1,4 +1,3 @@
-
 // 将线段交点作为顶点拆边，构造平面图的半边与边界游走。两两求交，适合中小规模。
 // auto g = geo::arrangement(segments);
 // int id = g.locate_face(q);  // id >= 0 时用 g.walks[id] 访问对应边界
@@ -8,14 +7,6 @@
 // 直线、闭线段的相交与距离。Line 的两点必须不同，Segment 允许退化为点。
 
 // 二维点与向量。整数坐标用 IPoint，浮点坐标用 Point，构造交点前可用 Point(p) 显式转换。
-#include <algorithm>
-#include <cassert>
-#include <cmath>
-#include <iostream>
-#include <type_traits>
-#include <vector>
-#include <utility>
-#include <cstdint>
 
 namespace geo {
 using Real = long double;
@@ -129,8 +120,6 @@ template <class T> int Point2d<T>::ccw(Point2d<T> b, Point2d<T> c) const {
     return geo::ccw(*this, b, c);
 }
 } // namespace geo
-
-#include <optional>
 
 namespace geo {
 template <class T> struct Segment;
@@ -350,8 +339,6 @@ inline Polygon<Real> convex_intersection(Polygon<Real> region, const Polygon<Rea
 }
 } // namespace geo
 
-#include <set>
-#include <map>
 namespace geo {
 
 struct Arrangement {

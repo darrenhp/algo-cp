@@ -1,8 +1,3 @@
-
-#include <cassert>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 稀疏表 · O(1) 查询 · hitonanode/cplib-cpp/sparse_table/sparse_table.hpp

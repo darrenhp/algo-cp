@@ -1,7 +1,5 @@
 #ifndef CP_DP_LIS_HPP
 #define CP_DP_LIS_HPP
-#include <algorithm>
-#include <vector>
 
 namespace cp {
 // Indices of one longest strictly increasing (or nondecreasing) subsequence.

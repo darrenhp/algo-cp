@@ -3,7 +3,6 @@
 // hitonanode/cplib-cpp/graph/shortest_path.hpp
 #ifndef CPG_ARC_INPUT
 #define CPG_ARC_INPUT
-#include <iostream>
 namespace cp::detail {
 template <class W, class Graph>
 void read_arcs(Graph &g, int m, bool weighted, int base, std::istream &in) {
@@ -18,11 +17,6 @@ void read_arcs(Graph &g, int m, bool weighted, int base, std::istream &in) {
 #endif
 #ifndef CPG_DIJKSTRA
 #define CPG_DIJKSTRA
-#include <cassert>
-#include <functional>
-#include <queue>
-#include <utility>
-#include <vector>
 namespace cp::detail {
 template <class W>
 using MinHeap = std::priority_queue<std::pair<W, int>, std::vector<std::pair<W, int>>,
@@ -55,12 +49,6 @@ void heap_dijkstra(std::vector<W> &d, const std::vector<int> &sources, Scan scan
 }
 } // namespace cp::detail
 #endif
-#include <algorithm>
-#include <deque>
-#include <fstream>
-#include <limits>
-#include <string>
-#include <tuple>
 
 namespace cp {
 template <typename T, T INF = std::numeric_limits<T>::max() / 2, int INVALID = -1>

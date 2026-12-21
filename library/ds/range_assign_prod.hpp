@@ -1,13 +1,3 @@
-
-
-#include <bit>
-#include <cassert>
-#include <functional>
-#include <ranges>
-#include <utility>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 线段树与树上二分 · O(log n) · hitonanode/cplib-cpp/segmenttree/acl_segtree.hpp
@@ -190,12 +180,6 @@ template <class M, std::ranges::input_range Range> SegTree<M> make_segtree(Range
 
 } // namespace cp
 
-#include <cassert>
-#include <iterator>
-#include <map>
-#include <vector>
-
-// CUT begin
 namespace cp {
 // 任意幺半群的区间覆盖与有序聚合。每段只在左端点存整段的积。
 // struct M {

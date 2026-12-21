@@ -1,10 +1,5 @@
 #ifndef CPG_PRUFER
 #define CPG_PRUFER
-#include <cassert>
-#include <functional>
-#include <queue>
-#include <utility>
-#include <vector>
 
 namespace cp {
 // Labels [0,n). Always remove the smallest available leaf. n >= 2.

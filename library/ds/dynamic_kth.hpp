@@ -1,11 +1,3 @@
-
-
-#include <algorithm>
-#include <cassert>
-#include <utility>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 坐标离散化 · O(log n) 查询 · CP DS
@@ -37,13 +29,6 @@ template <class T> struct Compress {
 
 } // namespace cp
 
-
-#include <algorithm>
-#include <bit>
-#include <cassert>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 通用前缀树状数组 · O(log n) · CP DS
@@ -153,11 +138,6 @@ template <class T> Fenwick(const std::vector<T> &) -> Fenwick<T>;
 
 } // namespace cp
 
-#include <algorithm>
-#include <cassert>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 带修区间第 k 小 · 离线整体二分，O((n+q) log σ log n) 时间、O(n+q) 空间。

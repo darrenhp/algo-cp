@@ -1,9 +1,5 @@
 #ifndef CP_DP_MONOTONE_MINIMA_HPP
 #define CP_DP_MONOTONE_MINIMA_HPP
-#include <cassert>
-#include <optional>
-#include <type_traits>
-#include <vector>
 
 namespace cp {
 // Leftmost row minima must be nondecreasing. All indices start at zero.

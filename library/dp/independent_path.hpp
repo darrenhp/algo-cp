@@ -1,8 +1,5 @@
 #ifndef CP_DP_INDEPENDENT_PATH_HPP
 #define CP_DP_INDEPENDENT_PATH_HPP
-#include <algorithm>
-#include <utility>
-#include <vector>
 
 namespace cp {
 // Maximum weight non-adjacent subsequence, empty allowed. Returns original indices.

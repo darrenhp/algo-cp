@@ -1,10 +1,3 @@
-
-#include <cassert>
-#include <optional>
-#include <utility>
-#include <vector>
-
-// CUT begin
 namespace cp {
 // 加入 value[y]-value[x]=w。冲突计入历史，若要拒绝该条约束，回退到加入前的快照。
 // cp::RollbackWeightedDSU<> d(3);

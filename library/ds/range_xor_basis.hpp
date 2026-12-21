@@ -1,12 +1,3 @@
-
-#include <algorithm>
-#include <array>
-#include <cassert>
-#include <cstdint>
-#include <utility>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 带位置区间线性基 · O(B) 每次 · CP DS

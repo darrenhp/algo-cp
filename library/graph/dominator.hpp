@@ -1,9 +1,5 @@
 #ifndef CPG_DOMINATOR
 #define CPG_DOMINATOR
-#include <algorithm>
-#include <cassert>
-#include <numeric>
-#include <vector>
 namespace cp {
 struct Dominator {
     static constexpr bool directed_only = true;

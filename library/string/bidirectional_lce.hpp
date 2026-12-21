@@ -1,9 +1,3 @@
-
-#include <cassert>
-#include <string>
-#include <string_view>
-#include <utility>
-
 namespace cp {
 // Index 可用 cp::SA。左右扩展均不包含额外的分隔符。
 template <class Index> struct BidirectionalLCE {

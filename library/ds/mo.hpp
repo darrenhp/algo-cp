@@ -1,12 +1,3 @@
-
-#include <algorithm>
-#include <cassert>
-#include <cmath>
-#include <numeric>
-#include <utility>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 普通莫队 · O(n√q + q log q) · hitonanode/cplib-cpp/other_algorithms/mos_algorithm.hpp

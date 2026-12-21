@@ -1,12 +1,3 @@
-
-#include <algorithm>
-#include <array>
-#include <cassert>
-#include <stdexcept>
-#include <string_view>
-#include <utility>
-#include <vector>
-
 namespace cp {
 
 template <int Sigma = 26, int Base = 'a'> struct AhoCorasick {

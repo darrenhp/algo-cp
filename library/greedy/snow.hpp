@@ -1,10 +1,3 @@
-
-#include <algorithm>
-#include <deque>
-#include <stdexcept>
-#include <utility>
-#include <vector>
-
 namespace cp {
 
 using i64 = long long;

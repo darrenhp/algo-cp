@@ -1,10 +1,3 @@
-
-#include <algorithm>
-#include <cassert>
-#include <utility>
-#include <vector>
-
-// CUT begin
 namespace cp {
 
 // 动态锦标赛树 · 参考 darrenhp-ex/kinetic_tournament.hpp 与 CF blog 82094

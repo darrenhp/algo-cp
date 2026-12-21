@@ -6,8 +6,6 @@
 #define CPG_LINK_CUT
 #ifndef CPG_RANGE_ADD_SUM
 #define CPG_RANGE_ADD_SUM
-#include <algorithm>
-#include <climits>
 namespace cp {
 struct RangeAddSum {
     using S = long long;
@@ -68,7 +66,6 @@ template <int Mod = 998244353> struct RangeAffineSum {
 #endif
 #ifndef CPG_TREE_INPUT
 #define CPG_TREE_INPUT
-#include <iostream>
 namespace cp::detail {
 template <class Tree> void read_tree(Tree &t, int n, std::istream &in, int base) {
     for (int i = 1; i < n; ++i) {
@@ -79,12 +76,6 @@ template <class Tree> void read_tree(Tree &t, int n, std::istream &in, int base)
 }
 } // namespace cp::detail
 #endif
-#include <cassert>
-#include <initializer_list>
-#include <optional>
-#include <type_traits>
-#include <utility>
-#include <vector>
 namespace cp {
 namespace detail {
 struct NoTag {};

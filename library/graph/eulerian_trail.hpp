@@ -1,12 +1,7 @@
 #ifndef CPG_GRAPH_EULERIAN_TRAIL_HPP
 #define CPG_GRAPH_EULERIAN_TRAIL_HPP
 // hitonanode/cplib-cpp/graph/eulerian_trail.hpp
-#include <algorithm>
-#include <cassert>
-#include <utility>
-#include <vector>
 
-// CUT begin
 // This implementation is based on https://ei1333.github.io/library/graph/others/eulerian-trail.cpp
 namespace cp {
 template <bool directed> struct EulerianTrail {

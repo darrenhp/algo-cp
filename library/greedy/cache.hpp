@@ -1,9 +1,3 @@
-
-#include <map>
-#include <set>
-#include <utility>
-#include <vector>
-
 namespace cp {
 
 // 空缓存，缺页必须装入，容量 k，所有页等大。

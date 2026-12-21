@@ -6,9 +6,6 @@
 // hitonanode/cplib-cpp/graph/bipartite_matching.hpp
 #ifndef CPG_HOPCROFT_KARP
 #define CPG_HOPCROFT_KARP
-#include <algorithm>
-#include <utility>
-#include <vector>
 
 namespace cp::detail {
 // left and right can alias when the partitions use disjoint vertex numbers.
@@ -73,8 +70,6 @@ inline int hopcroft_karp(const std::vector<std::vector<int>> &g, std::vector<int
 }
 } // namespace cp::detail
 #endif
-#include <cassert>
-#include <iostream>
 
 // Bipartite matching of undirected bipartite graph (Hopcroft-Karp)
 // https://ei1333.github.io/luzhiled/snippets/graph/hopcroft-karp.html
@@ -271,8 +266,6 @@ struct SCCIndex {
 };
 } // namespace cp::detail
 #endif
-
-
 
 // Dulmage–Mendelsohn (DM) decomposition （DM 分解）
 // return: [(W+0, W-0), (W+1,W-1),...,(W+(k+1), W-(k+1))]

@@ -1,9 +1,3 @@
-
-#include <algorithm>
-#include <numeric>
-#include <utility>
-#include <vector>
-
 namespace cp {
 
 // 每场胜、平、负的得分分别为 1、0、-1。两队人数相等。

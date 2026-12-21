@@ -2,8 +2,6 @@
 #define CPG_EI_GRAPH_FLOW_DINIC_CAPACITY_SCALING_HPP
 #ifndef CPG_BLOCKING_FLOW
 #define CPG_BLOCKING_FLOW
-#include <algorithm>
-#include <vector>
 namespace cp::detail {
 // One blocking flow. Traverse admissible edges backwards from t.
 template <class Graph, class Cap>
@@ -49,8 +47,6 @@ Cap blocking_flow(Graph &g, std::vector<int> &level, std::vector<int> &iter, int
 #endif
 #ifndef CPG_RESIDUAL
 #define CPG_RESIDUAL
-#include <cassert>
-#include <utility>
 namespace cp::detail {
 // pos maps each input id to its forward residual arc, including parallel arcs and loops.
 template <class Cap, class Solver> struct ResidualOps {
@@ -99,10 +95,6 @@ template <class Cap, class Solver> struct ResidualOps {
 } // namespace cp::detail
 #endif
 // Adapted from ei1333/library/graph/flow/dinic-capacity-scaling.hpp (Unlicense)
-#include <iostream>
-#include <limits>
-#include <queue>
-#include <type_traits>
 namespace cp {
 /**
  * @brief Dinic Capacity Scaling(最大流)

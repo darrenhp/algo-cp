@@ -1,10 +1,3 @@
-
-#include <array>
-#include <cstdint>
-#include <ranges>
-#include <string_view>
-#include <vector>
-
 namespace cp {
 // 固定第一串，逐字节追加第二串。第 j 位为 DP 行在 j 到 j+1 的增量。
 struct BitsetLCS {

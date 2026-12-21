@@ -3,9 +3,6 @@
 #ifndef CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP
 #define CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP
 // Adapted from ei1333/library/graph/graph-template.hpp (Unlicense)
-#include <cstddef>
-#include <iostream>
-#include <vector>
 namespace cp {
 template <typename T = int> struct Edge {
     int from, to;
@@ -50,11 +47,7 @@ template <typename T = int> struct AdjGraph {
 template <typename T = int> using Edges = std::vector<Edge<T>>;
 } // namespace cp
 #endif
-#include <cassert>
 // Adapted from ei1333/library/graph/shortest-path/complement-shotest-path.hpp (Unlicense)
-#include <algorithm>
-#include <iterator>
-#include <queue>
 namespace cp {
 /**
  * @brief Complement-Shortest-Path(補グラフ最短路)
