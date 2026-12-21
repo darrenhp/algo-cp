@@ -2,13 +2,16 @@
 (()=>{
   const {items,routes}=window.algoCP;
   const names={ds:'数据结构',graph:'图论',dp:'动态规划',geometry:'计算几何',string:'字符串',comb:'组合数学',greedy:'贪心',game:'博弈论',article:'专题文章',lab:'实验室'};
-  const section=()=>location.hash.split('/')[1];
+  function section(){
+    const [,page,topic]=location.hash.split('/');
+    return ['code','extra'].includes(page)?topic:page;
+  }
   const url=path=>path;
   const host=document.createElement('algo-navigation');
   const root=host.attachShadow({mode:'open'});
   const $=s=>root.querySelector(s);
   root.innerHTML=`<style>
-  :host{all:initial;display:block;position:relative;z-index:80;color:#19352f;font:14px/1.5 system-ui,sans-serif;text-align:left;letter-spacing:normal}
+  :host{all:initial;display:block;position:sticky;top:-58px;z-index:80;color:#19352f;font:14px/1.5 system-ui,sans-serif;text-align:left;letter-spacing:normal}
   *{box-sizing:border-box}
   nav{background:#fff;border-bottom:1px solid #dce5df}
   .bar{display:flex;align-items:center;gap:22px;max-width:1280px;width:94%;min-height:58px;margin:auto}
@@ -36,6 +39,16 @@
   .result span{flex:none;width:58px;font-size:12px;color:#08745b}
   @media(max-width:900px){.bar{gap:15px}.wide,kbd{display:none}.brand{font-size:17px}}
   @media(max-width:570px){.bar{gap:10px;min-height:50px;font-size:13px}.brand b,.mid{display:none}.cross,.find{padding:5px 7px}.brand{font-size:16px}.topics a{padding:4px 6px}}
+  .subjects{border-top:1px solid #e7eee9;background:#fff}
+  .strip{width:94%;max-width:1280px;margin:auto;display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
+  .strip a{text-align:center;padding:11px 0;font-size:15px;font-weight:550;color:#35594f;border-bottom:3px solid transparent}
+  .strip a:hover{background:#f2f8f5;color:#07765a}
+  .strip a[aria-current]{color:#006448;border-color:#0a8869;background:#eaf7ef;font-weight:700}
+  @media(max-width:690px){
+    .strip{grid-template-columns:repeat(4,minmax(0,1fr));width:100%}
+    .strip a{padding:7px 0;font-size:13px;border-bottom-width:2px}
+  }
+  @media(max-width:570px){:host{top:-50px}}
   </style>
   <nav aria-label="Algo CP 全站导航"><div class="bar">
     <a class="brand" href="#/"><b>⌘</b> Algo CP</a>
@@ -46,7 +59,7 @@
     <a class="mid" href="#/saved">我的学习</a>
     <button class="find">全站搜索 <kbd>Alt K</kbd></button>
     <button class="cross" hidden></button>
-  </div></nav>
+  </div><div class="subjects"><div class="strip" role="navigation" aria-label="切换专题"></div></div></nav>
   <button hidden class="float">全站导航</button>
   <dialog aria-label="跨专题导航">
     <div class="top"><div class="line"><input type="search" placeholder="搜索算法、模板名或题号" aria-label="全站搜索"><button class="close">关闭</button></div>
@@ -57,13 +70,21 @@
   for(const [key,title] of Object.entries({...names,templates:'模板库',saved:'我的学习'})){
     const a=document.createElement('a');
     a.href=key==='templates'?'#templates':'#/'+key;
-    a.textContent=title;$('.topics').append(a);
+    a.textContent=title;
+    if(Object.hasOwn(window.algoCP.sections,key)){
+      const tab=a.cloneNode(true);tab.dataset.group=key;$('.strip').append(tab);
+    }
+    $('.topics').append(a);
   }
   function current(){
     return Object.values(items).find(item=>item.url===location.hash);
   }
   function update(){
-    $('.topic').textContent=(names[section()]||'全部专题')+' ▾';
+    $('.topic').textContent='导航 ▾';
+    for(const tab of $('.strip').children){
+      if(tab.dataset.group===section())tab.setAttribute('aria-current','page');
+      else tab.removeAttribute('aria-current');
+    }
     const n=current()?.related.length||0;
     $('.cross').hidden=!n;
     $('.cross').textContent='关联 '+n+' ↗';
@@ -121,6 +142,6 @@
     if(e.altKey&&e.code==='KeyK'){e.preventDefault();open()}
   });
   window.addEventListener('hashchange',()=>{dialog.close();update()});
-  new IntersectionObserver(([entry])=>{$('.float').hidden=entry.isIntersecting}).observe($('nav'));
+  new IntersectionObserver(([entry])=>{$('.float').hidden=entry.isIntersecting}).observe($('.bar'));
   update();
 })();

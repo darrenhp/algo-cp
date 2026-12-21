@@ -83,7 +83,7 @@ def build_navigation(out, topics, dp_rows, catalog, notes):
             connect(key,'lab/geometry3d' if key.split('/')[1] in ['space','point3d','polyhedron'] else 'lab/geometry2d')
         if key.startswith('string/'):
             connect(key,'lab/string')
-    build_library(out, topics, items, catalog, notes, dp_rows)
+    sections = build_library(out, topics, items, catalog, notes, dp_rows)
     redirects = {}
     for key,item in items.items():
         group,slug = key.split('/',1)
@@ -96,7 +96,7 @@ def build_navigation(out, topics, dp_rows, catalog, notes):
         assert all(peer in items for peer in item['related']), key
         if 'source' in item:
             assert (out/'library'/(item['source']+'.hpp')).is_file(), key
-    bundle=json.dumps(dict(items=items,routes=routes),ensure_ascii=False,separators=(',',':'))
+    bundle=json.dumps(dict(items=items,routes=routes,sections=sections),ensure_ascii=False,separators=(',',':'))
     (out/'site-index.js').write_text('window.algoCP='+bundle+';')
     for path in pages[1:]:
         relative=path.relative_to(out)

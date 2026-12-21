@@ -92,23 +92,98 @@ async function fillCode(source,token){
     };
   }catch(e){pre.textContent=e.message}
 }
-function crumb(group,title){
-  return '<div class="crumbs"><a href="#/">算法库</a> / <a href="#/'+group+'">'+groups[group]+'</a>'+(title?' / '+esc(title):'')+'</div>';
+function crumb(group,title,category=''){
+  return '<div class="crumbs"><a href="#/">算法库</a> / <a href="#/'+group+'">'+groups[group]+'</a>'+
+    (category?' / <a href="'+categoryUrl(group,category)+'">'+esc(category)+'</a>':'')+(title?' / '+esc(title):'')+'</div>';
 }
+const {sections}=window.algoCP;
+const listState=new Map();
+const categoryUrl=(group,name)=>'#/'+group+'/category/'+encodeURIComponent(name);
 function directory(group,key){
-  return '<aside class="directory"><select aria-label="切换专题">'+Object.entries(groups).map(([g,name])=>'<option value="'+g+'" '+(g===group?'selected':'')+'>'+name+'</option>').join('')+'</select><input type="search" aria-label="筛选目录" placeholder="筛选本专题"><div class="toc"></div></aside>';
+  return '<aside class="directory"><button class="mobile-toc" aria-expanded="false">目录 · '+esc(items[key].category)+' ▾</button>'+
+    '<input type="search" aria-label="筛选目录" placeholder="筛选本专题"><div class="toc"></div></aside>';
 }
 function bindDirectory(group,key){
-  $('.directory select').onchange=e=>{location.hash='/'+e.target.value};
-  const search=$('.directory input'),toc=$('.directory .toc');
-  const filter=()=>{
-    const q=normalize(search.value);
-    toc.innerHTML=byGroup(group).filter(([,item])=>normalize(item.title+' '+item.keywords).includes(q)).map(([id,item])=>
-      '<a href="'+item.url+'" '+(id===key?'aria-current="page"':'')+'>'+esc(item.title)+(state.done.has(id)?' ✓':'')+'</a>').join('')||'没有匹配项';
+  const search=$('.directory input'),toc=$('.directory .toc'),toggle=$('.mobile-toc');
+  function center(){
     const active=toc.querySelector('[aria-current]');
     if(active)toc.scrollTop=active.offsetTop-(toc.clientHeight-active.offsetHeight)/2;
+  }
+  toggle.onclick=()=>{
+    const expanded=$('.directory').classList.toggle('expanded');
+    toggle.setAttribute('aria-expanded',expanded);
+    if(expanded)center();
   };
-  search.oninput=filter;filter();
+  function renderToc(){
+    const q=normalize(search.value);
+    toc.innerHTML=Object.entries(sections[group]).map(([name,ids])=>{
+      const hits=ids.filter(id=>normalize(items[id].title+' '+items[id].keywords).includes(q));
+      if(!hits.length)return '';
+      return '<details '+(q||ids.includes(key)?'open':'')+'><summary>'+esc(name)+' <small>'+hits.length+'</small></summary>'+
+        hits.map(id=>'<a href="'+items[id].url+'" '+(id===key?'aria-current="page"':'')+'>'+esc(items[id].title)+(state.done.has(id)?' ✓':'')+'</a>').join('')+'</details>';
+    }).join('')||'没有匹配项';
+    center();
+  }
+  search.oninput=renderToc;renderToc();
+}
+function badge(item){
+  const text=item.rating?'CF '+item.rating:item.band;
+  return text?'<small class="level" title="建议学习难度">'+esc(text)+'</small>':'';
+}
+function categoryPage(group,active){
+  const categories=sections[group],title=groups[group];
+  if(active&&!Object.hasOwn(categories,active))throw Error('找不到这个分类');
+  const ids=Object.values(categories).flat();
+  const bands=[...new Set(ids.map(id=>items[id].band).filter(Boolean))];
+  const rank=b=>b.startsWith('基础')?1:b.startsWith('中高')?2:b.startsWith('原著')?3:parseInt(b.match(/\d+/)?.[0]||'0');
+  bands.sort((a,b)=>rank(a)-rank(b));
+  const saved=listState.get(group)||{};
+  document.title=(active?active+' · ':'')+title+' · Algo CP';
+  workspace.innerHTML='<section class="section-page"><div class="section-head"><h1>'+title+'</h1>'+extension(group)+'</div>'+
+    '<div class="category-layout"><aside class="category-panel"><strong>知识分类</strong><div class="category-links" id="category-links"></div><button class="all-categories" aria-expanded="false" aria-controls="category-links">展开 ▾</button></aside>'+
+    '<div class="library-content"><div class="filters"><input type="search" aria-label="搜索讲解" placeholder="搜索算法、模板或题号">'+
+    (bands.length?'<select aria-label="筛选难度" id="band"><option value="">全部难度</option>'+bands.map(b=>'<option>'+esc(b)+'</option>').join('')+'</select>':'')+
+    '<select aria-label="筛选进度" id="progress"><option value="">全部进度</option><option value="saved">已收藏</option><option value="done">已掌握</option><option value="todo">尚未掌握</option></select></div>'+
+    '<div class="stats"><span class="summary" aria-live="polite"></span><button id="clear-filters">清空筛选</button></div><div id="buckets"></div></div></div></section>';
+  const search=$('.filters input'),mode=$('#progress'),band=$('#band');
+  search.value=saved.q||'';mode.value=saved.mode||'';if(band)band.value=saved.band||'';
+  function update(){
+    const q=normalize(search.value).replaceAll(':','');
+    listState.set(group,{q:search.value,mode:mode.value,band:band?.value});
+    const hits=new Set(ids.filter(id=>{
+      const item=items[id];
+      return (!band?.value||item.band===band.value)&&normalize(item.title+' '+item.keywords).replaceAll(':','').includes(q)&&
+        (!mode.value||(mode.value==='todo'?!state.done.has(id):state[mode.value].has(id)));
+    }));
+    const visible=(active?categories[active]:ids).filter(id=>hits.has(id));
+    const choices=[['',ids],...Object.entries(categories)];
+    $('.category-links').innerHTML=choices.map(([name,keys])=>'<a href="'+(name?categoryUrl(group,name):'#/'+group)+'" '+
+      (name===active?'aria-current="page"':'')+'>'+esc(name||'全部分类')+'<small>'+keys.filter(id=>hits.has(id)).length+'</small></a>').join('');
+    $('.summary').textContent=(active||'全部分类')+' · '+visible.length+' 个条目　已掌握 '+visible.filter(id=>state.done.has(id)).length;
+    $('#clear-filters').hidden=!(search.value||mode.value||band?.value);
+    $('#buckets').innerHTML=Object.entries(categories).map(([name,keys])=>{
+      const rows=keys.filter(id=>hits.has(id));
+      if(!rows.length||(active&&name!==active))return '';
+      return '<section class="bucket"><h2><a href="'+categoryUrl(group,name)+'">'+esc(name)+'</a><small>'+rows.length+'</small></h2>'+
+        rows.map(id=>{
+          const item=items[id];
+          return '<a class="lesson-entry" href="'+item.url+'"><b>'+(state.saved.has(id)?'★ ':'')+esc(item.title)+(state.done.has(id)?' ✓':'')+'</b><code>'+
+            esc(item.source?item.source.split('/').pop()+'.hpp':'')+'</code>'+badge(item)+'</a>';
+        }).join('')+'</section>';
+    }).join('')||'<p>没有匹配项，请调整筛选条件。</p>';
+    const current=$('.category-links [aria-current]');
+    if(current)current.parentElement.scrollLeft=current.offsetLeft-12;
+  }
+  $('.all-categories').onclick=e=>{
+    const expanded=$('.category-panel').classList.toggle('expanded');
+    e.currentTarget.setAttribute('aria-expanded',expanded);
+    e.currentTarget.textContent=expanded?'收起 ▴':'展开 ▾';
+    if(!expanded)update();
+  };
+  search.oninput=mode.onchange=update;
+  if(band)band.onchange=update;
+  $('#clear-filters').onclick=()=>{search.value=mode.value='';if(band)band.value='';update()};
+  update();
 }
 const extensions={ds:'交互示例与组合器',graph:'训练路线与验证',comb:'建模与公式实验',string:'字符串实验与组合器',game:'博弈沙盒与题单',dp:'盲练与推导',greedy:'交换证明与实验',geometry:'几何实验与真题'};
 function extension(group,key){
@@ -116,6 +191,7 @@ function extension(group,key){
   return '<a class="extra" href="#/extra/'+group+(key?'/'+encodeURIComponent(key):'')+'">'+extensions[group]+' ↗</a>';
 }
 function listPage(group){
+  if(Object.hasOwn(sections,group))return categoryPage(group,'');
   const personal=group==='saved';
   const records=personal?entries.filter(([id])=>state.saved.has(id)||state.done.has(id)):byGroup(group);
   const title=personal?'我的学习':groups[group];
@@ -158,10 +234,10 @@ function related(key){
 function lesson(key,row,token){
   const group=groupOf(key),item=items[key],source=item.source;
   const section=(title,value)=>value?'<h2>'+title+'</h2><p>'+esc(value)+'</p>':'';
-  const sequence=byGroup(group).map(([id])=>id),index=sequence.indexOf(key);
+  const sequence=sections[group][item.category],index=sequence.indexOf(key);
   const previous=sequence[index-1],next=sequence[index+1];
   const hull=key==='geometry/convex_hull';
-  const content='<h1>'+esc(item.title)+'</h1><div class="marks"></div>'+
+  const content='<h1>'+esc(item.title)+'</h1>'+badge(item)+'<div class="marks"></div>'+
     (row.cost||row.mathCost?'<div class="cost">'+(row.mathCost||esc(row.cost))+'</div>':'')+
     '<p class="lead">'+esc(row.lead)+'</p>'+section('思路与推导',row.idea)+
     (row.formula?'<div class="math">'+row.formula+'</div>':'')+
@@ -171,7 +247,7 @@ function lesson(key,row,token){
     section('适用条件与边界',row.note)+section('示例与提示',row.tip)+
     (row.example?'<h2>调用示例</h2><pre>'+esc(row.example)+'</pre>':'')+taskLinks(row.tasks,group)+related(key)+
     '<div class="next">'+(previous?link(previous,'← '+items[previous].title):'')+(next?link(next,items[next].title+' →'):'')+'</div>';
-  workspace.innerHTML='<div class="reading-top">'+crumb(group,item.title)+extension(group,key)+'</div>'+
+  workspace.innerHTML='<div class="reading-top">'+crumb(group,'',item.category)+extension(group,key)+'</div>'+
     '<div class="reading '+(source?'with-code':'')+'">'+directory(group,key)+'<article class="paper">'+content+'</article>'+(source?codePanel(source):'')+'</div>';
   bindMarks(key);bindDirectory(group,key);
   if(hull)initHull();
@@ -236,6 +312,8 @@ async function route(){
       const target=origin?items[origin].legacy:topic+'/';
       return tool(topic,extensions[topic],target.replace('/','/?extended=1'),origin);
     }
+    if(Object.hasOwn(sections,group)&&rest[0]==='category'&&rest.length===2)
+      return categoryPage(group,decodeURIComponent(rest[1]));
     if(!item){
       if(!rest.length&&(Object.hasOwn(groups,group)||group==='saved'))return listPage(group);
       throw Error('找不到这个条目');

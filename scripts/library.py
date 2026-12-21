@@ -3,6 +3,7 @@ import json
 import re
 import subprocess
 from pathlib import Path
+from categories import categorize
 
 
 def write_json(path, value):
@@ -100,7 +101,8 @@ for(const file of fs.readdirSync('.').filter(f=>f.startsWith('chapters-'))){
 }
 console.log(JSON.stringify(chapters));
 """)
-    for row in json.loads(chapters):
+    chapters = json.loads(chapters)
+    for row in chapters:
         key='game/'+row['id']
         files=re.findall(r'cpp/(\w+)\.hpp',row['html'])
         source=next(('game/'+s for s in files if 'game/'+s in paths),'')
@@ -113,3 +115,4 @@ console.log(JSON.stringify(chapters));
         assert set(lesson_set)==expected,expected-set(lesson_set)
         write_json(data/(group+'.json'),lesson_set)
     print(len(records),'reader records,',len(paths),'expanded headers')
+    return categorize(topics, items, dp_rows, comb, next(c['html'] for c in chapters if c['id']=='overview'))
