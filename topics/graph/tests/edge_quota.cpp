@@ -174,20 +174,31 @@ void weighted(int n, int m, const vector<tuple<int, int, long long>> &edges) {
             assert(r->size() == k);
         }
     }
-    auto z = km.work();
-    assert(bool(z) == (y.size() == min(n, m)));
-    if (z) {
-        check(*z);
-        assert(z->size() == min(n, m));
+    auto verify = [&](const cp::KM::Result &r) {
+        check(r);
+        assert(int(r.lx.size()) == n && int(r.ly.size()) == m);
         __int128 dual = 0;
-        for (auto val : z->lx) dual += val;
-        for (auto val : z->ly) dual += val;
-        assert(dual == z->weight);
-        for (auto [u, v, w] : edges) assert(z->lx[u] + z->ly[v] >= w);
-        for (int id : z->ids) {
+        for (auto val : r.lx) dual += val;
+        for (auto val : r.ly) dual += val;
+        assert(dual == r.weight + r.bonus * r.size());
+        for (auto [u, v, w] : edges) assert(r.lx[u] + r.ly[v] >= w + r.bonus);
+        for (int id : r.ids) {
             auto [u, v, w] = edges[id];
-            assert(z->lx[u] + z->ly[v] == w);
+            assert(r.lx[u] + r.ly[v] == w + r.bonus);
         }
+    };
+    auto free = km.max_weight(), full = km.max_cardinality();
+    verify(free);
+    verify(full);
+    assert(free.weight == x.weight && free.bonus == 0);
+    for (int id : free.ids) assert(get<2>(edges[id]) > 0);
+    assert(full.size() == y.size() && full.weight == y.weight);
+    auto z = km.perfect();
+    assert(bool(z) == (y.size() == min(n, m)));
+    assert(bool(km.work()) == bool(z));
+    if (z) {
+        verify(*z);
+        assert(z->size() == min(n, m) && z->bonus == 0);
         assert(km.work()->weight == z->weight);
     }
     km.reset(1);
@@ -211,6 +222,29 @@ int main(int argc, char **argv) {
         }
         return 0;
     }
+    cp::KM dense(2);
+    assert(dense.max_weight().size() == 0 && !dense.perfect());
+    dense.add(0, 0, 10);
+    dense.add(0, 0, 10);
+    dense.add(1, 1, -5);
+    assert(dense.max_weight().ids == vector<int>{0});
+    assert(dense.perfect()->weight == 5 && dense.max_cardinality().weight == 5);
+    dense.add(1, 1, 0);
+    assert(dense.max_cardinality().size() == 2 && dense.max_weight().size() == 1);
+    dense.reset(3);
+    dense.add(0, 0, LLONG_MAX);
+    dense.add(1, 1, LLONG_MAX);
+    assert(!dense.perfect());
+    for (bool cardinality : {true, false}) {
+        bool threw = false;
+        try {
+            if (cardinality) dense.max_cardinality();
+            else dense.max_weight();
+        } catch (const overflow_error &) {
+            threw = true;
+        }
+        assert(threw);
+    }
     cp::WeightedBipartiteMatching huge(3, 3);
     huge.add(0, 0, LLONG_MAX);
     huge.add(1, 1, LLONG_MAX);
@@ -222,7 +256,11 @@ int main(int argc, char **argv) {
         overflow = true;
     }
     assert(overflow);
+    weighted(0, 4, {});
+    weighted(3, 2, {{0, 0, 4}, {1, 0, -1}, {2, 0, 0}});
     weighted(1, 1, {{0, 0, LLONG_MIN}});
+    weighted(2, 2, {{0, 0, LLONG_MAX}, {0, 1, LLONG_MIN}, {1, 0, 0}});
+    weighted(2, 2, {{0, 0, 10}, {0, 1, 1}, {1, 0, 2}, {1, 1, -5}});
     weighted(2, 2, {{0, 0, LLONG_MAX}, {1, 1, LLONG_MIN}});
     weighted(2, 2, {{0, 0, 9}, {0, 1, 2}, {1, 0, 1}});
     for (int it = 0; it < 500; ++it) {

@@ -12,7 +12,7 @@ int main() {
         cin >> u >> v >> w;
         g.add(u - 1, v - 1, w);
     }
-    auto ans = g.work().value();
+    auto ans = g.perfect().value(); // 题目保证存在完美匹配
     cout << ans.weight << '\n';
     for (int u : ans.match_r) cout << u + 1 << ' ';
     cout << '\n';

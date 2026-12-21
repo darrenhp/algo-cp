@@ -95,7 +95,7 @@ python3 tools/audit.py --tsv > graph_templates.tsv
 | 103 个独立文件合计 | 23,262 行 | 22,046 行 |
 | 多测重跑示例 | 91 | 92 |
 
-按需合并上例三个树模板为 654 行，分别粘贴共 955 行。整库合并后为 12,272 行，构建时分别以独立文件、模块头和合并文件运行相同示例。行数包含注释和授权。全库审查覆盖目录、调用示例、重用和依赖，重点算法另做随机对拍。
+按需合并上例三个树模板为 654 行，分别粘贴共 955 行。整库合并后为 12,312 行，构建时分别以独立文件、模块头和合并文件运行相同示例。行数包含注释和授权。全库审查覆盖目录、调用示例、重用和依赖，重点算法另做随机对拍。
 
 **调用与迁移**
 
@@ -268,40 +268,40 @@ while (!q.finished()) {
 
 ### 带权二分图匹配
 
-| 目标 | 接口 | 缺边与无解 |
-| --- | --- | --- |
-| 稠密图最大权完美匹配，矩形时覆盖较小侧 | `cp::KM(n, m).work()` | 没加的边禁止选择，无解返回 `nullopt` |
-| 稀疏图最大总权，可不选 | `g.work()` | 允许空匹配，所有边都是负权时答案为 0 |
-| 先让匹配数最大，再让总权最大 | `g.max_cardinality()` | 总权可能为负 |
-| 恰好选 k 条边 | `g.work(k)` | 无解返回 `nullopt` |
-| 一次求出每种匹配数的最大总权 | `g.weights()` | 下标从 0 到最大可行匹配数 |
-| 完整费用矩阵上的最小费用指派 | `cp::assignment::solve(n, m, cost)` | Jonker–Volgenant 算法，覆盖较小侧 |
+稠密图使用 `cp::KM km(n, m)`，稀疏图使用 `cp::WeightedBipartiteMatching g(n, m)`。左右点分别从 0 编号。负权、零权和重边都可以直接加入，缺边不调用 `add`。两种模板都支持加边后重算和 `reset(n, m)`。
+
+| 目标 | KM | 稀疏带权匹配 | 返回规则 |
+| --- | --- | --- | --- |
+| 只最大化总权 | `km.max_weight()` | `g.work()` | 允许空匹配。KM 不输出非正权边 |
+| 方阵完美匹配，矩形覆盖较小侧 | `km.perfect()` 或旧接口 `km.work()` | `g.work(std::min(n, m))` | 无解返回 `std::nullopt` |
+| 先最大化匹配数，再最大化总权 | `km.max_cardinality()` | `g.max_cardinality()` | 可能必须选负权边 |
+| 恰好选 k 条边 | — | `g.work(k)` | 无解返回 `std::nullopt` |
+| 求每个匹配数的最大总权 | — | `g.weights()` | 下标从 0 到最大可行匹配数 |
 
 ```cpp
 #include <cp/matching/kuhn_munkres.hpp>
-#include <cp/matching/weighted_bipartite_matching.hpp>
 
 int main() {
     cp::KM km(2); // 等价于 cp::KuhnMunkres km(2, 2)
-    cp::WeightedBipartiteMatching g(2, 2);
-    auto build = [](auto &t) {
-        t.add(0, 0, 9);
-        t.add(0, 1, 2);
-        t.add(1, 0, 1);
-    };
-    build(km);
-    build(g);
-    auto r = km.work();
-    assert(r && r->weight == 3 && r->match_r[0] == 1);
-    assert(g.work().weight == 9);
-    assert(g.max_cardinality().weight == 3);
-    assert(g.weights() == std::vector<long long>({0, 9, 3}));
+    km.add(0, 0, 10);
+    auto a = km.max_weight();
+    assert(a.weight == 10 && a.match_l[1] == -1);
+    assert(!km.perfect()); // 右点 1 无邻居，不可直接调用 value()
+
+    km.add(1, 1, -5);
+    auto b = km.perfect();
+    assert(b && b->weight == 5);
+    auto c = km.max_cardinality();
+    assert(c.size() == 2 && c.weight == 5);
+    assert(km.max_weight().weight == 10); // 允许少选时仍然只取第一条边
 }
 ```
 
-[穷举测试](tests/edge_quota.cpp) 的 `--exhaustive` 模式覆盖全部 19,683 种 3 × 3 输入，每个位置可缺边、权值为 −1 或权值为 2。
+结果中的 `weight` 是原始总权，`size()` 是匹配数，`ids` 是从 0 开始的原边编号。`match_l[u]` 和 `match_r[v]` 存对侧点号，未配对为 -1。题目要求从 1 编号、未匹配输出 0 时，直接输出 `match_l[u] + 1`。权值和返回的总权用 long long，中间计算用 128 位整数。总权超出 long long 范围时抛出 `std::overflow_error`。
 
-左右点号分别从 0 开始。两种模板都支持负权、重边、加边后重算和 `reset(n, m)`。结果包含 `weight`、`size()`、原始边号 `ids`、左右配对 `match_l` 和 `match_r`，未配对为 -1。权值和返回的总权用 long long，中间计算用 128 位整数。KM 的 `lx` 和 `ly` 是顶标，可检查每条边满足 `lx[u] + ly[v] >= w`，选中边取等。
+KM 始终保留每对点之间权值最大的真实边，同权取最早加入的边。允许少选时，内部用零分补齐矩阵，输出时清除虚拟配对。`max_cardinality()` 给每条真实边加上 `min(n,m) × 2⁶⁴` 的奖励，足以让匹配数优先于一切权值差。顶标满足 `lx[u] + ly[v] >= w + bonus`，匹配边取等。其余模式的 `bonus` 为 0。
+
+[穷举测试](tests/edge_quota.cpp) 的 `--exhaustive` 模式覆盖全部 19,683 种 3 × 3 输入，每个位置可缺边、权值为 −1 或权值为 2。测试逐项核对三种目标的最优值、双向配对、原边编号和顶标。
 
 [洛谷 P6577](https://www.luogu.com.cn/problem/P6577) 按右侧点号输出匹配，见 [KM 题解](tests/solutions/kuhn_munkres.cpp)。[AtCoder ABC247 G](https://atcoder.jp/contests/abc247/tasks/abc247_g) 要求每个可行人数的答案，见 [稀疏带权匹配题解](tests/solutions/weighted_bipartite_matching.cpp)。
 
