@@ -586,7 +586,7 @@ inline bool is_welter_abacus(const std::vector<uint64_t> &pos) {
     uint64_t lim = 2ULL * static_cast<uint64_t>(k);
     for (uint64_t a : pos) {
         if (a >= lim) return false;
-        uint64_t p = std::min(a, lim - 1ULL - a);
+        uint64_t p = std::min(a, lim - 1 - a);
         if (seen[p]) return false;
         seen[p] = 1;
     }
