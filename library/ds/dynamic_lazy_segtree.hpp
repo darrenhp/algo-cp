@@ -1,5 +1,6 @@
 #pragma once
 
+// 构造时指定坐标范围，区间 [l,r) 左闭右开，坐标无需从 0 开始。
 namespace cp {
 // 与 LazySegTree<A> 共用作用，initial(l,r) 返回未修改的非空区间。查询不分配节点。
 // cp::DynamicLazySegTree<cp::AffineSumAction<>> t(0, 1000000000000LL);

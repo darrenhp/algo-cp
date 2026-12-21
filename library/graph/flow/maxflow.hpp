@@ -8,6 +8,7 @@
 // 参考 https://atcoder.github.io/ac-library/production/document_ja/maxflow.html
 // 最大流与最小割 · O(V²E)
 // 在残量网络上分层增广，恢复最小割方案。
+// 顶点从 0 开始编号。
 namespace cp {
 template <class Cap = long long> struct Dinic : cp::detail::ResidualOps<Cap, Dinic<Cap>> {
     auto &residual() { return g; }

@@ -1,5 +1,6 @@
 #pragma once
 
+// 下标从 0 开始，区间 [l,r) 左闭右开。
 namespace cp {
 
 // 带位置区间线性基 · O(B) 每次 · CP DS

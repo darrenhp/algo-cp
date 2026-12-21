@@ -6,6 +6,7 @@
 // 参考 https://yukicoder.me/problems/no/2892
 // 点分治 · O(n log n) + 回调
 // 按重心递归分解，统计经过重心的路径。
+// 顶点从 0 开始编号。读入函数默认按 1 编号，传 base = 0 可读入从 0 开始的数据。
 namespace cp {
 struct CentroidDecomposition {
     int V;

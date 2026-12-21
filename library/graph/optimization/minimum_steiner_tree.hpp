@@ -6,6 +6,7 @@
 // 参考 https://judge.yosupo.jp/problem/minimum_steiner_tree
 // 斯坦纳树 · O(3ᵏn + 2ᵏm log m)
 // 用少量终端点的子集 DP 连接指定顶点。
+// 顶点从 0 开始编号。
 namespace cp {
 template <class T>
 std::pair<T, std::vector<int>>

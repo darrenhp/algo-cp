@@ -4,6 +4,7 @@
 #include "link_tree.hpp"
 #include "substring_order.hpp"
 
+// 位置从 0 开始，模式串 [l,r) 在文本 [L,R) 内完整匹配，出现排名 k 从 0 开始。
 namespace cp {
 // 单文本静态索引。副本共享只读文本及按需构造的索引，不借用外部字符串。
 template <int Sigma = 26, int Base = 'a'> class SAMIndex {

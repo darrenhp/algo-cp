@@ -6,6 +6,7 @@
 #include "difference_constraints.hpp"
 // 负权稀疏图多源查询 · 预处理 O(nm+n)，每行 O(n+m log(m+2))
 // 一次判负环，按需计算任意源点的距离与路径。
+// 顶点从 0 开始编号。读入函数默认按 1 编号，传 base = 0 可读入从 0 开始的数据。
 namespace cp {
 struct Johnson {
     using W = long long;

@@ -6,7 +6,7 @@ namespace cp {
 // d.merge(0, 1, 4);
 // int s = d.snapshot();
 // d.merge(1, 2, -1);
-// assert(d.diff(0, 2) == 3);
+// assert(d.diff(0, 2).second == 3);
 // d.rollback(s);
 template <class T = long long> class RollbackWeightedDSU {
     struct Change {
@@ -31,11 +31,12 @@ template <class T = long long> class RollbackWeightedDSU {
     int find(int x) const { return locate(x).first; }
     bool valid() const { return !conflicts; }
     int snapshot() const { return int(history.size()); }
-    std::optional<T> diff(int x, int y) const {
+    // 点从 0 开始，返回 {是否连通, 势能[y] - 势能[x]}。
+    std::pair<bool, T> diff(int x, int y) const {
         auto [a, u] = locate(x);
         auto [b, v] = locate(y);
-        if (a != b) return std::nullopt;
-        return v - u;
+        if (a != b) return {false, T{}};
+        return {true, v - u};
     }
     bool merge(int x, int y, T w) {
         auto [a, u] = locate(x);

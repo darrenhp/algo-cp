@@ -5,7 +5,7 @@ namespace cp {
 // cp::DynamicWaveletMatrix<int> w({3, -1, 3});
 // w.insert(1, 7);
 // w.erase(0);
-// assert(w.kth_smallest(0, 3, 1) == 3 && w.range_freq(0, 3, 4) == 2);
+// assert(w.kth_smallest(0, 3, 1).second == 3 && w.range_freq(0, 3, 4) == 2);
 template <class T = int> class DynamicWaveletMatrix {
     using U = std::make_unsigned_t<T>;
     static constexpr int B = std::numeric_limits<U>::digits;
@@ -173,9 +173,10 @@ template <class T = int> class DynamicWaveletMatrix {
         erase(i);
         insert(i, x);
     }
-    std::optional<T> kth_smallest(int l, int r, int k) const {
+    // [l,r) 和 k 从 0 开始，重复值分别计数，第 k 小和第 k 大都返回 {是否存在, 值}。
+    std::pair<bool, T> kth_smallest(int l, int r, int k) const {
         assert(0 <= l && l <= r && r <= n);
-        if (k < 0 || k >= r - l) return std::nullopt;
+        if (k < 0 || k >= r - l) return {false, 0};
         U x = 0;
         for (const auto &v : levels) {
             int a = v.rank(l).first, b = v.rank(r).first, z = r - l - (b - a);
@@ -189,11 +190,11 @@ template <class T = int> class DynamicWaveletMatrix {
                 r = v.zeros() + b;
             }
         }
-        return decode(x);
+        return {true, decode(x)};
     }
-    std::optional<T> kth_largest(int l, int r, int k) const {
+    std::pair<bool, T> kth_largest(int l, int r, int k) const {
         assert(0 <= l && l <= r && r <= n);
-        if (k < 0 || k >= r - l) return std::nullopt;
+        if (k < 0 || k >= r - l) return {false, 0};
         return kth_smallest(l, r, r - l - 1 - k);
     }
     int range_freq(int l, int r, T lower, T upper) const {

@@ -3,6 +3,7 @@
 #include "max_closure.hpp"
 // 二分图最小权点覆盖 · 一次最大流
 // 同时还原最小权点覆盖和最大权独立集。
+// 左右两侧分别从 0 开始编号。
 namespace cp {
 struct WeightedBipartiteCover {
     using W = long long;

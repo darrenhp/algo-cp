@@ -1,5 +1,6 @@
 #pragma once
 
+// 构造时指定坐标范围，区间 [l,r) 左闭右开，坐标无需从 0 开始。
 namespace cp {
 
 // 通用动态开点线段树 · O(log U) · CP DS

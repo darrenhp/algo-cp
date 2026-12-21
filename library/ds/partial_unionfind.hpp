@@ -1,5 +1,6 @@
 #pragma once
 
+// 元素从 0 开始编号。
 namespace cp {
 
 // 部分可持久化并查集。仅向最新版本加边，每次调用都推进时刻，包括冗余边。
@@ -18,6 +19,8 @@ struct PartialUnionFind {
 
   public:
     explicit PartialUnionFind(int n) : parent(n, -1), since(n), history(n) {}
+    void reset(int n) { *this = PartialUnionFind(n); }
+    // t ∈ [0,time()] 表示前 t 次 unite，初始时刻为 0。
     int time() const { return now; }
     int find(int t, int x) const {
         assert(0 <= t && t <= now && 0 <= x && x < int(parent.size()));
@@ -32,6 +35,7 @@ struct PartialUnionFind {
                                    [](int t, const auto &p) { return t < p.first; });
         return it == h.begin() ? 1 : (it - 1)->second;
     }
+    // 返回是否合并了不同集合，新时刻用 time() 读取。
     bool unite(int x, int y) {
         x = find(now, x);
         y = find(now, y);

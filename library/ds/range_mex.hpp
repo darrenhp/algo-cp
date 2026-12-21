@@ -2,6 +2,7 @@
 #include "segtree.hpp"
 #include "monoid.hpp"
 
+// 下标从 0 开始，区间 [l,r) 左闭右开。
 namespace cp {
 
 // 静态区间 MEX · O((n+q) log n) · CP DS

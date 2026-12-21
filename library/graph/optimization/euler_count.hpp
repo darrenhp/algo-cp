@@ -3,6 +3,7 @@
 #include "../detail/determinant.hpp"
 // 有向欧拉路径与回路计数 · O(n³ + m)
 // 结合向根树形图计数与每个顶点的出边排列，统计欧拉回路。
+// 顶点从 0 开始编号。
 namespace cp {
 template <int P = 998244353> struct EulerCount {
     static constexpr bool directed_only = true;

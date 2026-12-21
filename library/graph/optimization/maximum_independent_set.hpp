@@ -4,6 +4,7 @@
 
 // 最大独立集 · 指数搜索
 // 用位集和分支剪枝精确求解小规模一般图。
+// 顶点从 0 开始编号。
 namespace cp {
 template <int BS = 64> struct MaximumIndependentSet {
     using Mask = std::bitset<BS>;

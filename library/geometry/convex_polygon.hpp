@@ -33,7 +33,7 @@ template <class T> class ConvexPolygon {
     int support(P d) const {
         int l = 0, r = n;
         while (l < r) {
-            int m = (l + r) / 2;
+            int m = std::midpoint(l, r);
             if (less_dir(edge((start + m) % n), d.rot90()))
                 l = m + 1;
             else
@@ -60,7 +60,7 @@ template <class T> class ConvexPolygon {
             if (r < l)
                 r += n;
             while (r - l > 1) {
-                int m = (l + r) / 2;
+                int m = std::midpoint(l, r);
                 if (side(m) == side(l))
                     l = m;
                 else
@@ -82,7 +82,7 @@ template <class T> class ConvexPolygon {
             else {
                 int l = 1, r = n - 1;
                 while (r - l > 1) {
-                    int m = (l + r) / 2;
+                    int m = std::midpoint(l, r);
                     if (orient(h[0], h[m], q) >= 0)
                         l = m;
                     else
@@ -100,7 +100,7 @@ template <class T> class ConvexPolygon {
             if (r < l)
                 r += n;
             while (r - l > 1) {
-                int m = (l + r) / 2;
+                int m = std::midpoint(l, r);
                 if (visible(m) == visible(l))
                     l = m;
                 else

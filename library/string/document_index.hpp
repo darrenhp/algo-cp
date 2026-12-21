@@ -3,6 +3,7 @@
 #include "sam.hpp"
 #endif
 
+// 模式串区间 [l,r) 和文档编号区间 [L,R) 均从 0 开始。
 namespace cp {
 // 仅索引文档，不把查询源串加入广义 SAM。编号和区间均从零开始。
 template <class SAM = cp::SuffixAutomaton<>> class DocumentIndex {

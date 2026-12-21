@@ -4,6 +4,7 @@
 
 // 前 k 优矩形指派 · 每次 O(r c² + r log Q)
 // 按总费用从小到大枚举不同的行列匹配。相同费用的不同方案各输出一次。
+// 左右两侧分别从 0 开始编号。
 namespace cp {
 template <class T> class KBestAssignment {
     using W = assignment::detail::Wide<T>;

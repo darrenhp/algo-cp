@@ -1,5 +1,6 @@
 #pragma once
 
+// 下标从 0 开始，区间 [l,r) 左闭右开。
 namespace cp {
 // 静态非空区间众数，返回任意众数及其频数。构建 O(n sqrt(n))，单次 O(sqrt(n))。
 // cp::RangeMode<int> t({2, 3, 2, 1});

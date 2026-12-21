@@ -3,6 +3,7 @@
 
 // Prüfer 编码与解码 · O(n log n)
 // 在有标号树和长度 n − 2 的序列间双向转换。
+// 顶点从 0 开始编号。
 namespace cp {
 struct Prufer {
     using Heap = std::priority_queue<int, std::vector<int>, std::greater<int>>;

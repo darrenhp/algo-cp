@@ -4,6 +4,7 @@
 #include "../detail/dijkstra.hpp"
 // 最短路必经点与边 · O((n+m) log(n+m))
 // 精确判断哪些点和输入边出现在所有最短路上。
+// 顶点从 0 开始编号。读入函数默认按 1 编号，传 base = 0 可读入从 0 开始的数据。
 namespace cp {
 struct ShortestDAG {
     using W = long long;

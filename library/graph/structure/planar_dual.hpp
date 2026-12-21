@@ -3,6 +3,7 @@
 #include "../detail/dijkstra.hpp"
 // 平面图对偶与同面最小割
 // 从嵌入枚举面和对偶边，求同面两点间的最小割与原边方案。
+// 顶点从 0 开始编号。
 namespace cp {
 struct PlanarDual {
     using W = long long;

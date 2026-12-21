@@ -2,6 +2,7 @@
 #define CPG_KRUSKAL_TREE
 // Kruskal 重构树 · O(log n) / 查询
 // 求边权阈值下的连通块编号与大小。
+// 顶点从 0 开始编号。
 namespace cp {
 struct KruskalTree {
     using W = long long;

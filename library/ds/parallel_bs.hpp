@@ -2,6 +2,7 @@
 #include "fenwick.hpp"
 #include "parallel_first_true.hpp"
 
+// 区间 [l,r) 从 0 开始，重复值分别计数，排名要求 0 ≤ k < r-l。
 namespace cp {
 
 // 整体二分求排名 · O((n+q) log² n) ·

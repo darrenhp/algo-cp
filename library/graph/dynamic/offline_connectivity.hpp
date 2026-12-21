@@ -2,6 +2,7 @@
 #define CPG_OFFLINE_CONNECTIVITY
 // 离线动态连通性 · O(m log q log n + q)
 // 按时间拆分边的生命周期，支持加边和删边。
+// 顶点从 0 开始编号。边在时间区间 [l,r) 有效，时刻从 0 开始。
 namespace cp {
 struct RollbackDSU {
     std::vector<int> p;

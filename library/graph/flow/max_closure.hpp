@@ -5,6 +5,7 @@
 #include "maxflow.hpp"
 // 最大权闭合子图 · 一次最大流
 // 在选择依赖关系下最大化净收益，返回选点方案。
+// 输入元素从 0 开始编号。
 namespace cp {
 
 struct MaxClosure {

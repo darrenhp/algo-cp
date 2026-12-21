@@ -4,6 +4,7 @@
 #include "../structure/lowlink.hpp"
 // 最小生成树边分类 · O(n + m log(m+2))
 // 一次求出每条输入边是必选、可选还是不可能入选。
+// 顶点从 0 开始编号。
 namespace cp {
 struct MSTClassification : detail::MSTInput {
     using MSTInput::MSTInput;

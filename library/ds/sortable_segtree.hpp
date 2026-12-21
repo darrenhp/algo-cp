@@ -1,6 +1,7 @@
 #pragma once
 #include "segtree.hpp"
 
+// 下标从 0 开始，区间 [l,r) 左闭右开。
 namespace cp {
 // 每个有序段是一棵按 (key,初始编号) 排序的 Treap。降序时整对反向。
 // cp::SortableSegTree<M> t(keys, values);

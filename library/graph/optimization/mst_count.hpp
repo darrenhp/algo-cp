@@ -4,6 +4,7 @@
 #include "matrix_tree.hpp"
 // 最小生成树计数 · O(n + m log(m+2) + Σ k³)（固定素数）
 // 统计最小权生成树的边集数量，对指定素数取模。
+// 顶点从 0 开始编号。
 namespace cp {
 template <int P = 998244353> struct MSTCount : detail::MSTInput {
     using MSTInput::MSTInput;
@@ -11,7 +12,7 @@ template <int P = 998244353> struct MSTCount : detail::MSTInput {
         W ans = 1;
         bool connected = detail::mst_layers(n, edges, [&](int k, const auto &layer) {
             if (layer.size() == 1 || !ans) return;
-            GraphUnionFind uf(k);
+            UnionFind uf(k);
             for (auto [u, v, id] : layer) uf.unite(u, v);
             std::vector<std::vector<int>> groups(k);
             std::vector<int> index(k), size(k);

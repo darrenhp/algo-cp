@@ -3,6 +3,7 @@
 // 参考并致谢 ei1333/library/graph/others/tree-decomposition-width-2.hpp
 // 树宽二分解 · 消元与补边
 // 检测图的树宽是否至多 2，并构造分解。
+// 顶点从 0 开始编号。
 namespace cp {
 // 参考并致谢 https://ei1333.hateblo.jp/entry/2020/02/12/150319
 struct DecompNode {

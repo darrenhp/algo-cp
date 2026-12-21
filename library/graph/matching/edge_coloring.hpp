@@ -2,10 +2,11 @@
 #define CPG_EI_GRAPH_OTHERS_BIPARTITE_GRAPH_EDGE_COLORING_HPP
 // 参考并致谢 ei1333/library/graph/others/bipartite-graph-edge-coloring.hpp
 #include "../detail/hopcroft_karp.hpp"
-#include "../detail/union_find.hpp"
+#include "../../ds/unionfind.hpp"
 #include "../structure/eulerian_trail.hpp"
 // 二分图边染色 · 正则化与递归拆分
 // 用最大度种颜色为二分多重图的边染色。
+// 左右两侧分别从 0 开始编号。
 namespace cp {
 // 参考并致谢 https://ei1333.hateblo.jp/entry/2020/08/25/015955
 struct BipartiteEdgeColoring {
@@ -20,13 +21,13 @@ struct BipartiteEdgeColoring {
     };
     RegularGraph g;
 
-    static GraphUnionFind contract(std::valarray<int> &deg, int k) {
+    static UnionFind contract(std::valarray<int> &deg, int k) {
         using pi = std::pair<int, int>;
         std::priority_queue<pi, std::vector<pi>, std::greater<>> que;
         for (int i = 0; i < (int)deg.size(); i++) {
             que.emplace(deg[i], i);
         }
-        GraphUnionFind uf(deg.size());
+        UnionFind uf(deg.size());
         while (que.size() > 1) {
             auto p = que.top();
             que.pop();
@@ -50,7 +51,7 @@ struct BipartiteEdgeColoring {
         int k = std::max(deg[0].max(), deg[1].max());
 
         /* 第 1 步 */
-        GraphUnionFind uf[2];
+        UnionFind uf[2];
         uf[0] = contract(deg[0], k);
         uf[1] = contract(deg[1], k);
 

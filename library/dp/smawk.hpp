@@ -3,6 +3,7 @@
 
 // SMAWK 全单调矩阵 · n+m
 // 隐式矩阵可常数时间查值，任意子矩阵的最左行最小值下标不降。
+// 行、列下标均从 0 开始。
 namespace cp {
 template <class Better>
 std::vector<int> smawk_argmin(int n, int m, Better &&better) {

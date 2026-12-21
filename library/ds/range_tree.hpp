@@ -1,6 +1,7 @@
 #pragma once
 #include "fenwick.hpp"
 
+// 矩形范围 [xl,xr) × [yl,yr)，使用原始坐标。
 namespace cp {
 
 // 树套树与矩形点权和 · O(log² n)

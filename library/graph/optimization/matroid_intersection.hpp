@@ -4,6 +4,7 @@
 
 // 带权拟阵交 · 交换图增广
 // 在两套独立性约束下求最大基数、最小权公共独立集。
+// 输入元素从 0 开始编号。
 namespace cp {
 template <class Matroid1, class Matroid2, class T = int>
 bool matroid_intersection_augment(Matroid1 &m1, Matroid2 &m2, std::vector<bool> &I,

@@ -2,6 +2,7 @@
 #define CP_DP_WINDOW_PARTITION_HPP
 // 可移动区间与分治 · kn log n
 // 分段代价为区间内相等元素对数。
+// 下标从 0 开始，cost(l,r) 对应 [l,r)，切点为前缀长度。
 namespace cp {
 template <class T, class Cost, class Better = std::less<T>>
 T window_partition(int n, int k, Cost &&cost, std::vector<int> *cuts = nullptr, Better better = {}) {

@@ -1,5 +1,6 @@
 #pragma once
 
+// 元素从 0 开始编号。
 namespace cp {
 
 // 可撤销并查集 · O(log n)

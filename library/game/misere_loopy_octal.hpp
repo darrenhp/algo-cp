@@ -417,7 +417,7 @@ struct NimstringSolver {
         std::vector<int> best_diff(1 << m_edges, -1e9);
         std::vector<bool> vis(1 << m_edges, false);
 
-        auto dfs_diff = [&](this auto &&self, int taken_mask) -> int {
+        auto dfs_diff = [&](auto &&self, int taken_mask) -> int {
             if (taken_mask == full) return 0;
             if (vis[taken_mask]) return best_diff[taken_mask];
             vis[taken_mask] = true;
@@ -429,14 +429,14 @@ struct NimstringSolver {
                 auto [u, v] = edges[e];
                 if (u >= 0 && (edge_mask_of_coin[u] & nxt) == edge_mask_of_coin[u]) ++captured;
                 if (v >= 0 && v != u && (edge_mask_of_coin[v] & nxt) == edge_mask_of_coin[v]) ++captured;
-                int val = (captured > 0) ? (captured + self(nxt)) : (-self(nxt));
+                int val = (captured > 0) ? (captured + self(self, nxt)) : (-self(self, nxt));
                 best = std::max(best, val);
             }
             return best_diff[taken_mask] = best;
         };
 
         std::vector<int> sg(1 << m_edges, -1);
-        auto dfs_nimstring = [&](this auto &&self, int taken_mask) -> int {
+        auto dfs_nimstring = [&](auto &&self, int taken_mask) -> int {
             if (taken_mask == full) return 0;
             if (sg[taken_mask] != -1) return sg[taken_mask];
             int rem = (~taken_mask) & full;
@@ -448,17 +448,17 @@ struct NimstringSolver {
                 if (u >= 0 && (edge_mask_of_coin[u] & nxt) == edge_mask_of_coin[u]) ++captured;
                 if (v >= 0 && v != u && (edge_mask_of_coin[v] & nxt) == edge_mask_of_coin[v]) ++captured;
                 if (captured > 0) {
-                    int sub_g = self(nxt);
+                    int sub_g = self(self, nxt);
                     if (sub_g == 0) {
                         child_vals.push_back(0);
                     }
                     child_vals.push_back(sub_g);
                 } else {
-                    child_vals.push_back(self(nxt));
+                    child_vals.push_back(self(self, nxt));
                 }
             }
             std::set<int> turn_ends;
-            auto expand = [&](this auto &&exp, int mask, bool moved) -> void {
+            auto expand = [&](auto &&exp, int mask, bool moved) -> void {
                 if (mask == full) { if (moved) turn_ends.insert(mask); return; }
                 int r2 = (~mask) & full;
                 for (int e = 0; e < m_edges; ++e) if ((r2 >> e) & 1) {
@@ -469,14 +469,14 @@ struct NimstringSolver {
                     if (v >= 0 && v != u && (edge_mask_of_coin[v] & nxt) == edge_mask_of_coin[v]) ++cap;
                     if (cap > 0) {
                         if (nxt == full) turn_ends.insert(nxt);
-                        else exp(nxt, true);
+                        else exp(exp, nxt, true);
                     } else {
                         turn_ends.insert(nxt);
                     }
                 }
             };
-            expand(taken_mask, false);
-            auto s = turn_ends | std::views::transform([&](int nxt) { return self(nxt); })
+            expand(expand, taken_mask, false);
+            auto s = turn_ends | std::views::transform([&](int nxt) { return self(self, nxt); })
                                | std::ranges::to<std::vector>();
             std::ranges::sort(s);
             s.erase(std::ranges::unique(s).begin(), s.end());
@@ -485,7 +485,7 @@ struct NimstringSolver {
             return sg[taken_mask] = mex;
         };
 
-        return {dfs_diff(0), dfs_nimstring(0)};
+        return {dfs_diff(dfs_diff, 0), dfs_nimstring(dfs_nimstring, 0)};
     }
 };
 

@@ -3,6 +3,7 @@
 #include "../detail/dijkstra.hpp"
 // 逐边删除后的最短路 · O((n+m) log(m+2))
 // 固定源汇，一次求出独立删除每条无向边后的距离与绕行方案。
+// 顶点从 0 开始编号。
 namespace cp {
 struct ReplacementPaths {
     using W = long long;

@@ -1,5 +1,6 @@
 #pragma once
 
+// 下标从 0 开始，区间 [l,r) 左闭右开。
 namespace cp {
 
 struct Manacher {

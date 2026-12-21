@@ -3,6 +3,7 @@
 #include "link_cut.hpp"
 // 边权动态树 · 均摊 O(log n)
 // 按边号改权、删边，整条路径只聚合和更新边。
+// 顶点从 0 开始编号。jump(u,v,k) 的 k 为从 u 出发的边数，k = 0 返回 u。
 namespace cp {
 template <class Ops = RangeAddSum> struct EdgeLinkCut {
     using S = typename Ops::S;

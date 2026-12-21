@@ -2,6 +2,7 @@
 #include "dp.hpp"
 
 // 隔板法与有界分配
+// ranges 的第 i 个变量取闭区间 [lo[i],hi[i]]，下标从 0 开始。
 namespace cp {
 template <class M = mint> struct Counting {
     template <class Count> static M union_size(int n, Count intersection) {

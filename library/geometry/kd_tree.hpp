@@ -13,7 +13,7 @@ template <class T> class KDTree {
     void build(int l, int r, bool y) {
         if (l >= r)
             return;
-        int m = (l + r) / 2;
+        int m = std::midpoint(l, r);
         std::nth_element(id.begin() + l, id.begin() + m, id.begin() + r,
                          [&](int i, int j) { return y ? p[i].y < p[j].y : p[i].x < p[j].x; });
         build(l, m, !y);

@@ -5,6 +5,7 @@
 // 参考 https://judge.yosupo.jp/problem/manhattanmst,
 // 曼哈顿最小生成树 · O(n log n)
 // 通过平面扫描筛出线性数量的候选边。
+// 输入元素从 0 开始编号。
 namespace cp {
 template <typename T>
 std::vector<std::tuple<T, int, int>> manhattan_mst(std::vector<T> xs, std::vector<T> ys) {

@@ -11,25 +11,25 @@ struct KahanSum {
     }
 };
 
-// 自适应 Simpson 积分。超出深度返回空。
+// 自适应 Simpson 积分。在 [from,to] 上积分，返回 {是否在深度限制内收敛, 积分估计}。
 template <class F>
-std::optional<double> integrate(F f, double l, double r, double eps = 1e-9, int depth = 24) {
+std::pair<bool, double> integrate(F f, double from, double to, double eps = 1e-9, int depth = 24) {
     assert(eps > 0 && depth >= 0);
     auto rec = [&](auto &&self, double a, double b, double x, double y, double z,
-                   double tol, int d) -> std::optional<double> {
+                   double tol, int d) -> std::pair<bool, double> {
         double m = std::midpoint(a,b);
         double u = f(std::midpoint(a,m)), v = f(std::midpoint(m,b));
         double s = (b-a)*(x+4*y+z)/6;
         double t = (b-a)*(x+4*u+2*y+4*v+z)/12;
-        if (std::abs(t-s) <= 15*tol) return t+(t-s)/15;
+        if (std::abs(t-s) <= 15*tol) return {true, t+(t-s)/15};
         if (!d) return {};
         auto p = self(self,a,m,x,u,y,tol/2,d-1);
-        if (!p) return {};
+        if (!p.first) return {};
         auto q = self(self,m,b,y,v,z,tol/2,d-1);
-        if (!q) return {};
-        return *p+*q;
+        if (!q.first) return {};
+        return {true, p.second+q.second};
     };
-    return rec(rec,l,r,f(l),f(std::midpoint(l,r)),f(r),eps,depth);
+    return rec(rec,from,to,f(from),f(std::midpoint(from,to)),f(to),eps,depth);
 }
 
 // 最大化比值，feasible(x) 表示最优比值至少为 x。

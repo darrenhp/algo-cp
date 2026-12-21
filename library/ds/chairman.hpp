@@ -1,5 +1,6 @@
 #pragma once
 
+// 区间 [l,r) 从 0 开始，重复值分别计数，排名要求 0 ≤ k < r-l。
 namespace cp {
 
 // 主席树与区间第 k 小 · O(log σ) 查询 · CP DS

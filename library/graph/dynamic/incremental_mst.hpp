@@ -3,6 +3,7 @@
 #include "../detail/exchange_forest.hpp"
 // 增量最小生成森林 · 每次加边均摊 O(log n)
 // 在线加入任意权值的无向边，维护最小生成森林及原始入选边号。
+// 顶点从 0 开始编号。
 namespace cp {
 struct IncrementalMST {
     using W = long long;

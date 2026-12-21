@@ -2,6 +2,7 @@
 #define CPG_TRIANGLES
 // 三元环枚举 · O(n + m√m)
 // 按度数定向，使每个三角形只被访问一次。
+// 顶点从 0 开始编号。
 namespace cp {
 struct Triangles {
     int n;

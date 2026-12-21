@@ -6,6 +6,7 @@
 // 参考 https://judge.yosupo.jp/problem/cartesian_tree
 // 笛卡尔树 · O(n)
 // 把区间最值问题变成有序二叉树上的子树问题。
+// 输入元素从 0 开始编号。
 namespace cp {
 template <class T, class Cmp = std::less<T>>
 std::vector<int> cartesian_tree(const std::vector<T> &X) {

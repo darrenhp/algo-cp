@@ -1,5 +1,6 @@
 #pragma once
 
+// kth 的 k 从 0 开始，重复值分别计数，越界返回值域上界 n。
 namespace cp {
 
 // 线段树合并与分裂 · 单改 O(log U) · CP DS

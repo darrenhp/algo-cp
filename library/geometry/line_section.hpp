@@ -23,10 +23,10 @@ Real intersection_length(const Polygon<T> &p, Line<T> line) {
             intervals.emplace_back(std::min(l, r), std::max(l, r));
         }
     }
-    std::sort(crossings.begin(), crossings.end());
+    std::ranges::sort(crossings);
     for (size_t i = 1; i < crossings.size(); i += 2)
         intervals.emplace_back(crossings[i - 1], crossings[i]);
-    std::sort(intervals.begin(), intervals.end());
+    std::ranges::sort(intervals);
     Real len = 0, end = -INFINITY;
     for (auto [l, r] : intervals) {
         len += std::max(0.L, r - std::max(end, l));

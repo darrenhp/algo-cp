@@ -2,6 +2,7 @@
 #define CPG_HAMILTON
 // 哈密顿路与旅行商 · O(n² · 2ⁿ)
 // 在小图上寻找访问每个点一次的最短路径并还原方案。
+// 顶点从 0 开始编号。
 namespace cp {
 struct Hamilton {
     using W = long long;

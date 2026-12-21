@@ -4,6 +4,7 @@
 #include "../detail/path_result.hpp"
 // 隐式图与分层最短路 · 堆 O((n+m) log(n+m+2))，稠密 O(n²)
 // 按需枚举状态转移，不存分层图的边。
+// 顶点从 0 开始编号。
 namespace cp {
 struct ImplicitGraph {
     using W = long long;

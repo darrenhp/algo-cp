@@ -98,7 +98,7 @@ inline std::vector<std::pair<Real, Real>> line_intervals(const Polygon<Real> &p,
     for (size_t i = 0; i < p.size(); ++i)
         for (auto q : intersection(line, Segment<Real>{p[i], p[(i + 1) % p.size()]}))
             xs.push_back((q - line.a).dot(u));
-    std::sort(xs.begin(), xs.end());
+    std::ranges::sort(xs);
     std::vector<std::pair<Real, Real>> out;
     for (size_t i = 1; i < xs.size(); ++i) {
         Real a = xs[i - 1], b = xs[i];

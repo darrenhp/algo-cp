@@ -1,6 +1,7 @@
 #pragma once
 #include "beats.hpp"
 
+// 下标从 0 开始，区间 [l,r) 左闭右开。
 namespace cp {
 // 区间加、取 min 与历史最大值。要求所有和、差与累积增量均在 long long 内。
 struct HistoryBeatsAction {

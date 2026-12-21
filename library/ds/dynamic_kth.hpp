@@ -2,6 +2,7 @@
 #include "compress.hpp"
 #include "fenwick.hpp"
 
+// 区间 [l,r) 从 0 开始，重复值分别计数，排名要求 0 ≤ k < r-l。
 namespace cp {
 
 // 带修区间第 k 小 · 离线整体二分，O((n+q) log σ log n) 时间、O(n+q) 空间。

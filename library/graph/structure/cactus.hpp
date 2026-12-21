@@ -3,6 +3,7 @@
 #include "../detail/heavy_light.hpp"
 // 静态仙人掌与独立集 · 建树与独立集 O(n+m)，距离 O(log n)
 // 验证仙人掌，求带权最短距离与简单路径经过的环数。
+// 顶点从 0 开始编号。
 namespace cp {
 struct Cactus {
     using W = long long;

@@ -3,6 +3,7 @@
 
 // 集合覆盖与最小费用 · m2ⁿ
 // 需求种类少，每个方案一次满足若干种需求。
+// 需求位与返回的方案下标均从 0 开始。
 namespace cp {
 template <class T>
 std::optional<std::pair<T, std::vector<int>>> set_cover(int n,

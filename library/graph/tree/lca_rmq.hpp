@@ -4,6 +4,7 @@
 // 参考并致谢 ei1333/library/structure/others/sparse-table.hpp
 // 常数时间 LCA · O(1) / 查询
 // 利用欧拉序相邻深度差为 1 的性质，分块预处理最小值。
+// 顶点从 0 开始编号。读入函数默认按 1 编号，传 base = 0 可读入从 0 开始的数据。
 namespace cp {
 
 template <typename T, typename F> struct LcaSparseTable {

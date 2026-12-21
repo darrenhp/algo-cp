@@ -6,6 +6,7 @@
 #include "../paths/implicit_graph.hpp"
 // 通用图 · O((n + m) log(m+2))
 // 统一存图、路径还原、拓扑排序和最小生成森林。
+// 顶点从 0 开始编号。读入函数默认按 1 编号，传 base = 0 可读入从 0 开始的数据。
 namespace cp {
 struct Graph {
     using W = long long;

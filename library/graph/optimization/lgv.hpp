@@ -3,6 +3,7 @@
 #include "../detail/determinant.hpp"
 // 不相交路径计数 · O(k(n+m) + k³)
 // 在 DAG 上计算 k 组端点之间点不相交路径族的带符号和。
+// 顶点从 0 开始编号。
 namespace cp {
 template <int P = 998244353> struct LGV {
     using W = long long;

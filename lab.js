@@ -1,4 +1,4 @@
-import {markup,css,libraries} from './lab/controls.js?v=include2';
+import {markup,css,libraries} from './lab/controls.js?v=api3';
 
 const api=window.AlgoCPTools;
 const tools={
@@ -8,6 +8,7 @@ const tools={
   'number-theory':['NumberTheoryTab','数论','比较区间内的素数、欧拉函数与莫比乌斯函数。','number/sieve','number/phi','number/mobius'],
   geometry2d:['Geometry2DTab','二维几何','输入坐标，核对点、线段和多边形的位置关系。','geometry/convex_hull'],
   geometry3d:['Geometry3DTab','三维几何','旋转视角，检查空间中的点、线和面。','geometry/space','geometry/polyhedron'],
+  game:[null,'博弈','切换实验，调整参数并观察局面变化。','game/overview','game/problem-index'],
   calculator:['CalculatorTab','计算器','验证表达式、方程和复杂度估算。','number/inverse','comb/binomial']
 };
 const drafts=new Map(),scripts=new Map();
@@ -228,6 +229,15 @@ export function mount(workspace,id,items){
   }
   const status=root.querySelector('[role=status]');
   let active=true,timer,restore,observer;
+  if(id==='game'){
+    import('./game-lab.js?v=api3').then(({mountGame})=>{
+      if(!active)return;
+      const slot=document.createElement('slot');
+      status.replaceWith(slot);
+      restore=mountGame(host);
+    }).catch(error=>{status.textContent='无法载入博弈实验室';console.error(error)});
+    return ()=>{active=false;restore?.()};
+  }
   function fit(el,tab){
     const wide=matchMedia('(min-width:1800px) and (min-aspect-ratio: 2/1)');
     const panel=el.querySelector('.rt-input,.arr-input,.str-input,.geom-input,.nt-input');

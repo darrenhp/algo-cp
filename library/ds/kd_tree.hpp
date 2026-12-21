@@ -1,5 +1,6 @@
 #pragma once
 
+// 返回原始点的下标，从 0 开始。
 namespace cp {
 
 // 二维 KD 树 · 最坏 O(n) 查询

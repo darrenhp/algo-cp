@@ -61,7 +61,7 @@ struct SCCIndex {
     SCCIndex(int V = 0) : V(V), to(V), from(V), cmp(V) {}
 
     void arc(int u, int v, long long = 1) { add_edge(u, v); }
-    int work() { return FindStronglyConnectedComponents(); }
+    int work() { return component_count(); }
     bool same(int u, int v) const {
         assert(scc_num >= 0);
         return cmp[u] == cmp[v];
@@ -74,7 +74,7 @@ struct SCCIndex {
         from[to_].push_back(from_);
     }
 
-    int FindStronglyConnectedComponents() {
+    int component_count() {
         return scc_num = detail::scc_ids(to, from, cmp, vs, used);
     }
     int operator[](int v) const {

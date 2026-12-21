@@ -11,6 +11,7 @@
 // 参考 https://yukicoder.me/problems/no/1615
 // 二分图 DM 分解 · O((V + E)√V)
 // 按最大匹配结构分块，分析交替路径和可替换边。
+// 左右两侧分别从 0 开始编号。
 namespace cp {
 inline std::vector<std::pair<std::vector<int>, std::vector<int>>>
 dulmage_mendelsohn(int L, int R, const std::vector<std::pair<int, int>> &edges) {

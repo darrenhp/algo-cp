@@ -3,6 +3,7 @@
 // 参考并致谢 tko919/library/Graph/generalweightedmatching.hpp
 // 带权一般图最大匹配 · O(n³)
 // 用对偶变量和花收缩求一般图最大权匹配。
+// 顶点从 0 开始编号。
 namespace cp {
 
 // 参考 http://www.cs.kent.edu/~dragan/GraphAn/p23-galil.pdf

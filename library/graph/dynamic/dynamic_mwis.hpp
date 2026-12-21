@@ -3,6 +3,7 @@
 #include "../detail/heavy_light.hpp"
 // 动态树形 DP · O(log² n) / 修改
 // 在树上单点改权，动态维护最大权独立集。
+// 顶点从 0 开始编号。
 namespace cp {
 struct DynamicMWIS : HLD {
     using W = long long;

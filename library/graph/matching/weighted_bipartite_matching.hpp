@@ -4,6 +4,7 @@
 #include "../flow/mincostflow_nonegativeloop.hpp"
 // 带权二分图最大匹配 · O((K+1)(V+E) log(V+E))
 // 允许缺边和负权，支持自由选择匹配数、优先最大匹配数、恰好 k 对和全部规模的最优值。
+// 左右两侧分别从 0 开始编号。
 namespace cp {
 struct WeightedBipartiteMatching {
     using W = long long;
@@ -20,9 +21,9 @@ struct WeightedBipartiteMatching {
     std::optional<Result> work(int k) const {
         if (k < 0 || k > std::min(n, m)) return std::nullopt;
         auto g = network();
-        auto cost = g.exact(n + m, n + m + 1, k);
-        if (!cost) return std::nullopt;
-        return recover(g, *cost);
+        auto [ok, cost] = g.exact(n + m, n + m + 1, k);
+        if (!ok) return std::nullopt;
+        return recover(g, cost);
     }
     std::vector<W> weights() const {
         auto points = network().slope(n + m, n + m + 1);

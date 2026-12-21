@@ -3,6 +3,7 @@
 #include "../detail/mo_paths.hpp"
 // 带修改树上莫队 · n 与操作数同阶、常数增删时 O(n^(5/3))
 // 树结构固定，离线处理单点改值与路径上的频率统计。
+// 顶点从 0 开始编号。点路径含两端，询问按加入顺序从 0 编号。
 namespace cp {
 template <class T = int> struct TreeMoUpdates : HLD {
     using HLD::HLD;

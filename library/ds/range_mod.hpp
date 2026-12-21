@@ -2,6 +2,7 @@
 #include "segtree.hpp"
 #include "monoid.hpp"
 
+// 下标从 0 开始，区间 [l,r) 左闭右开。
 namespace cp {
 
 // 非负数组，区间取模、区间和与单点赋值。每次真正取模至少将该数减半。

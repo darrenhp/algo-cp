@@ -56,7 +56,7 @@ inline Real overlap_area(Circle a, Circle b) {
     if (d >= r + R)
         return 0;
     if (d <= R - r)
-        return std::acos(-1.L) * r * r;
+        return pi * r * r;
     auto cap = [&](Real x, Real y) {
         Real t = std::acos(std::clamp((d * d + x * x - y * y) / (2 * d * x), -1.L, 1.L));
         return x * x * (t - std::sin(t) * std::cos(t));

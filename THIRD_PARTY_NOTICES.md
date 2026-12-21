@@ -28,11 +28,9 @@
 - `include/ds/undo_unionfind.hpp`
 - `include/ds/unionfind.hpp`
 - `include/ds/wavelet_matrix.hpp`
-- `include/graph/core/potentialized_unionfind.hpp`
 - `include/graph/detail/scc_index.hpp`
-- `include/graph/detail/scc_solver.hpp`
+- `include/graph/structure/strongly_connected_components.hpp`
 - `include/graph/dynamic/incremental_bridge_connectivity.hpp`
-- `include/graph/dynamic/incremental_scc.hpp`
 - `include/graph/flow/b-flow.hpp`
 - `include/graph/flow/gomory_hu.hpp`
 - `include/graph/flow/max_closure.hpp`

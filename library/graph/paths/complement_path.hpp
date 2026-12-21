@@ -4,6 +4,7 @@
 // 参考并致谢 ei1333/library/graph/shortest-path/complement-shotest-path.hpp
 // 补图最短路 · 按高度点预处理
 // 不显式建立补图，回答无权补图的点对距离。
+// 顶点从 0 开始编号。
 namespace cp {
 
 template <typename T> struct ComplementShortestPath : AdjGraph<T> {

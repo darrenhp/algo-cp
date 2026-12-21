@@ -2,6 +2,7 @@
 #define CPG_BLOSSOM
 // 一般图最大匹配 · O(n³)
 // 收缩交替树中的奇环，寻找最大基数匹配。
+// 顶点从 0 开始编号。
 namespace cp {
 struct Blossom {
     int n;

@@ -3,6 +3,7 @@
 #include "../flow/b-flow.hpp"
 // 二分图配额匹配 · 一次费用缩放 b-flow
 // 限制两侧各点的匹配次数，按输入边号返回最小费用方案。
+// 左右两侧分别从 0 开始编号。上下界 [lo,hi] 均可取到。
 namespace cp {
 struct QuotaMatching {
     using W = long long;

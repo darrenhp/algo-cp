@@ -6,6 +6,7 @@
 
 // 图割建模 · 归约到最大流
 // 将布尔选择、联动惩罚和部分高阶代价转成割。
+// 变量从 0 开始编号。
 namespace cp {
 template <class VarName = int, class Cost = long long> class SubmodularOptimizationViaGraphCut {
     struct Bipartite {

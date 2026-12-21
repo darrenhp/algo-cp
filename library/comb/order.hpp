@@ -2,6 +2,7 @@
 #include "modint.hpp"
 
 // 偏序集上的 Möbius 反演
+// 排列和组合的字典序排名从 0 开始。
 namespace cp {
 struct Order {
     static int matching(const std::vector<std::vector<int>> &g, int m) {

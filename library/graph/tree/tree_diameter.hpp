@@ -5,6 +5,7 @@
 // 参考并致谢 ei1333/library/graph/tree/tree-diameter.hpp
 // 带权树直径 · O(n)
 // 两次遍历找出最长路径，并返回路径边。
+// 顶点从 0 开始编号。读入函数默认按 1 编号，传 base = 0 可读入从 0 开始的数据。
 namespace cp {
 
 template <typename T = int> struct TreeDiameter : AdjGraph<T> {

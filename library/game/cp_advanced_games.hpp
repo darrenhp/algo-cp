@@ -419,19 +419,19 @@ struct MultiPlayerDAGGame {
     std::vector<double> solve(int root) const {
         std::vector<bool> vis(n_nodes, false);
         std::vector<std::vector<double>> val(n_nodes);
-        auto dfs = [&](this auto &&self, int u) -> std::vector<double> {
+        auto dfs = [&](auto &&self, int u) -> std::vector<double> {
             if (vis[u]) return val[u];
             vis[u] = true;
             if (adj[u].empty()) return val[u] = terminal_payoff[u];
             int pl = turn_player[u];
-            std::vector<double> best = self(adj[u][0]);
+            std::vector<double> best = self(self, adj[u][0]);
             for (size_t i = 1; i < adj[u].size(); ++i) {
-                auto cand = self(adj[u][i]);
+                auto cand = self(self, adj[u][i]);
                 if (cand[pl] > best[pl] + 1e-12) best = cand;
             }
             return val[u] = best;
         };
-        return dfs(root);
+        return dfs(dfs, root);
     }
 };
 

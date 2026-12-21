@@ -5,6 +5,7 @@
 // 参考并致谢 hitonanode/cplib-cpp
 // 最小割树 · n − 1 次最大流
 // 用一棵加权树表示无向图任意两点间的最小割值。
+// 顶点从 0 开始编号。
 namespace cp {
 struct GomoryHu {
     using W = long long;

@@ -39,7 +39,7 @@ routes.forEach(([title],i)=>{
 drawRoute(0);
 const select=$('select'), input=$('input');
 for(const [key,[name]] of Object.entries(topics))select.add(new Option(name,key));
-for(const [key,name] of Object.entries({'rooted-tree':'图与树',array:'一维数组',geometry2d:'二维几何',geometry3d:'三维几何','number-theory':'数论',string:'字符串',calculator:'计算器'})){
+for(const [key,name] of Object.entries({'rooted-tree':'图与树',array:'一维数组',geometry2d:'二维几何',geometry3d:'三维几何','number-theory':'数论',string:'字符串',game:'博弈',calculator:'计算器'})){
   const a=document.createElement('a');a.href='#/lab/'+key;a.textContent=name+' ↗';$('#links .tools').append(a);
 }
 select.value=new URLSearchParams(location.search).get('topic')||'';

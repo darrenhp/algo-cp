@@ -58,7 +58,7 @@ template <class T> Location locate(Triangle<T> t, Point2d<T> p) {
 }
 inline std::array<Real, 3> sorted_sides(Triangle<Real> t) {
     std::array<Real, 3> s{distance(t.a, t.b), distance(t.b, t.c), distance(t.a, t.c)};
-    std::sort(s.begin(), s.end());
+    std::ranges::sort(s);
     return s;
 }
 // 按长度排序后比较边长比例，允许镜像。全等还要求最长边相等。

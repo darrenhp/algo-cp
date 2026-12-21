@@ -4,6 +4,7 @@
 #include "implicit_graph.hpp"
 // 最短路计数与边数范围 · O(n+m log(m+2))
 // 统计非负权图的最短走法，识别零权环造成的无穷多解。
+// 顶点从 0 开始编号。读入函数默认按 1 编号，传 base = 0 可读入从 0 开始的数据。
 namespace cp {
 template <int Mod = 1000000007> struct ShortestStats {
     static_assert(Mod > 0);

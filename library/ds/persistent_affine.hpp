@@ -2,6 +2,7 @@
 #include "persistent_lazy_segtree.hpp"
 #include "actions.hpp"
 
+// 下标从 0 开始，区间 [l,r) 左闭右开。
 namespace cp {
 
 // 可持久化仿射变换与同下标区间复制，O(log n) 时间与新增空间。版本 0 为初始数组。

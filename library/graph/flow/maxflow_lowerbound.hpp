@@ -7,6 +7,7 @@
 // 参考并致谢 https://ei1333.github.io/library/graph/flow/maxflow-lower-bound.cpp
 // 上下界可行流与最值 · O(V²E)
 // 处理每条边同时具有最低与最高流量的网络。
+// 顶点从 0 开始编号。上下界 [lo,hi] 均可取到。
 namespace cp {
 template <typename Cap> struct MaxFlowLowerBound {
     using Maxflow = Dinic<Cap>;

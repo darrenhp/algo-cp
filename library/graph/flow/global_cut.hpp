@@ -2,6 +2,7 @@
 #define CPG_GLOBAL_CUT
 // 全局最小割 · O(n³)
 // 无向图不指定源汇，求最小割权和割的一侧。
+// 顶点从 0 开始编号。
 namespace cp {
 struct GlobalCut {
     using W = long long;

@@ -1,12 +1,13 @@
 #pragma once
 
+// 数组模式下标从 0 开始，点集用原始横坐标 [xl,xr)，index_ 接口使用从 0 开始的离散下标。
 namespace cp {
 
 // 小波矩阵 · O(log n) 查询
 // 参考并致谢 hitonanode/cplib-cpp/data_structure/wavelet_matrix.hpp
-// k 从 0 开始，kth_smallest(l,r,k) 返回 optional。range_freq(l,r,y) 统计 [l,r) 中严格小于 y 的项。
+// k 从 0 开始，第 k 小、大及前驱后继返回 {是否存在, 值}。range_freq(l,r,y) 统计 [l,r) 中严格小于 y 的项。
 // cp::WaveletMatrix<int> w(std::vector<int>{5, 1, 5, 2});
-// assert(w.kth_smallest(1, 4, 1) == 2 && w.range_freq(0, 4, 5) == 2);
+// assert(w.kth_smallest(1, 4, 1).second == 2 && w.range_freq(0, 4, 5) == 2);
 template <class Int> class WaveletMatrix {
 
     class BitVector {
@@ -268,17 +269,17 @@ template <class Int> class WaveletMatrix {
     }
 
     // 在 [xl,xr) 中查第 k 小的 y，从 0 开始，重复值分别计数。
-    std::optional<Int> kth_smallest(Int xl, Int xr, int k) const {
+    std::pair<bool, Int> kth_smallest(Int xl, Int xr, int k) const {
         const int l = to_index_x(xl), r = to_index_x(xr);
-        if (k < 0 or k >= r - l) return std::nullopt;
-        return distinct_ys.at(index_kth_smallest(l, r, k));
+        if (k < 0 or k >= r - l) return {false, 0};
+        return {true, distinct_ys.at(index_kth_smallest(l, r, k))};
     }
 
     // 在 [xl,xr) 中查第 k 大的 y，从 0 开始，重复值分别计数。
-    std::optional<Int> kth_largest(Int xl, Int xr, int k) const {
+    std::pair<bool, Int> kth_largest(Int xl, Int xr, int k) const {
         const int l = to_index_x(xl), r = to_index_x(xr);
-        if (k < 0 or k >= r - l) return std::nullopt;
-        return distinct_ys.at(index_kth_largest(l, r, k));
+        if (k < 0 or k >= r - l) return {false, 0};
+        return {true, distinct_ys.at(index_kth_largest(l, r, k))};
     }
 
     // 统计横坐标在 [xl,xr) 且纵坐标小于 yr 的点。
@@ -286,41 +287,41 @@ template <class Int> class WaveletMatrix {
         return index_range_freq(to_index_x(xl), to_index_x(xr), to_index_y(yr));
     }
 
-    // 查找 [l,r) 中严格小于上界的最大值。
-    std::optional<int> index_prev_value(int l, int r, int upper_bound) const {
+    // 返回从 0 开始的离散排名，无解为 -1。在 [l,r) 中查找严格小于上界的最大值。
+    int index_prev_value(int l, int r, int upper_bound) const {
         assert(0 <= l and l <= r and r <= N());
         assert(is_built());
-        if (upper_bound <= 0) return std::nullopt;
+        if (upper_bound <= 0) return -1;
 
         const int n = index_range_freq(l, r, upper_bound);
-        if (n == 0) return std::nullopt;
+        if (n == 0) return -1;
         return index_kth_smallest(l, r, n - 1);
     }
 
     // 横坐标在 [xl,xr) 且小于 yr 的最大纵坐标。
-    std::optional<Int> prev_value(Int xl, Int xr, Int yr) const {
+    std::pair<bool, Int> prev_value(Int xl, Int xr, Int yr) const {
         const int l = to_index_x(xl), r = to_index_x(xr), ub = to_index_y(yr);
         const auto idx = index_prev_value(l, r, ub);
-        if (!idx) return std::nullopt;
-        return distinct_ys.at(*idx);
+        if (idx == -1) return {false, 0};
+        return {true, distinct_ys.at(idx)};
     }
 
-    // 查找 [l,r) 中不小于下界的最小值。
-    std::optional<int> index_next_value(int l, int r, int lower_bound) const {
+    // 返回从 0 开始的离散排名，无解为 -1。在 [l,r) 中查找不小于下界的最小值。
+    int index_next_value(int l, int r, int lower_bound) const {
         assert(0 <= l and l <= r and r <= N());
         assert(is_built());
-        if (lower_bound >= (int)distinct_ys.size()) return std::nullopt;
+        if (lower_bound >= (int)distinct_ys.size()) return -1;
         const int n = index_range_freq(l, r, lower_bound);
-        if (n >= r - l) return std::nullopt;
+        if (n >= r - l) return -1;
         return index_kth_smallest(l, r, n);
     }
 
     // 横坐标在 [xl,xr) 且不小于 yl 的最小纵坐标。
-    std::optional<Int> next_value(Int l, Int r, Int yl) const {
+    std::pair<bool, Int> next_value(Int l, Int r, Int yl) const {
         const int xl = to_index_x(l), xr = to_index_x(r), yl_idx = to_index_y(yl);
         const auto idx = index_next_value(xl, xr, yl_idx);
-        if (!idx) return std::nullopt;
-        return distinct_ys.at(*idx);
+        if (idx == -1) return {false, 0};
+        return {true, distinct_ys.at(idx)};
     }
 };
 /* 用法示例

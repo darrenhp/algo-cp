@@ -34,9 +34,10 @@ struct Congruence {
     }
     bool merge(long long r, long long m) { return add(1, r, m); }
 };
-inline std::optional<long long> mod_inverse(long long a, long long m) {
+// m > 0，逆元取 [0,m)，无解返回 -1。
+inline long long mod_inverse(long long a, long long m) {
     Congruence c;
-    if (!c.add(a, 1, m)) return std::nullopt;
+    if (!c.add(a, 1, m)) return -1;
     return c.residue;
 }
 }

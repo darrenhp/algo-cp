@@ -3,6 +3,7 @@
 #include "../detail/exchange_forest.hpp"
 // 按删除时间维护动态连通性 · O(q + m log(n+1))，每次判连通均摊 O(log n)
 // 已知所有边的生效区间，按时间扫描维护分量数与连通性。
+// 顶点从 0 开始编号。边在时间区间 [l,r) 有效，时刻从 0 开始。
 namespace cp {
 struct ExpiryConnectivity {
     using Forest = detail::ExchangeForest<true>;

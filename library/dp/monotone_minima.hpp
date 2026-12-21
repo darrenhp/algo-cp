@@ -3,6 +3,7 @@
 
 // 分治优化与决策单调性 · kn log n
 // 分成 k 个非空段，上一层完全已知。
+// 行、列下标均从 0 开始。
 namespace cp {
 template <class Better>
 std::vector<int> monotone_argmin(int rows, int cols, Better &&better) {

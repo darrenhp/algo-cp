@@ -1,14 +1,15 @@
 #ifndef CPG_TWO_SAT
 #define CPG_TWO_SAT
 // 参考并致谢 hitonanode/cplib-cpp/graph/strongly_connected_components.hpp
-#include "../detail/scc_solver.hpp"
+#include "../detail/scc_index.hpp"
 // 2-SAT 与至多选一 · O(n + m + 所有分组长度之和)
 // 处理布尔子句、蕴含、相等、不同与分组互斥。
+// 变量从 0 开始编号。
 namespace cp {
-struct SATSolver : DirectedGraphSCC {
+struct SATSolver : detail::SCCIndex {
     int nb_sat_vars, conflict = -1;
     std::vector<int> solution;
-    SATSolver(int n = 0) : DirectedGraphSCC(2 * n), nb_sat_vars(n), solution(n) {}
+    SATSolver(int n = 0) : SCCIndex(2 * n), nb_sat_vars(n), solution(n) {}
     void reset(int n) { *this = SATSolver(n); }
     // (x == a) or (y == b)
     void clause(int x, bool a, int y, bool b) { imply(x, !a, y, b); }
@@ -42,7 +43,7 @@ struct SATSolver : DirectedGraphSCC {
     }
     bool work() { return run(); }
     bool run() {
-        FindStronglyConnectedComponents();
+        SCCIndex::work();
         conflict = -1;
         solution.resize(nb_sat_vars);
         for (int i = 0; i < nb_sat_vars; i++) {

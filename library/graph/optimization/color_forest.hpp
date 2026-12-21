@@ -3,6 +3,7 @@
 #include "matroid_intersection.hpp"
 // 颜色配额最小权森林 · 至多 n 轮交换图增广
 // 每色有选边上限，先最大化森林边数，再最小化总权值。
+// 顶点从 0 开始编号。
 namespace cp {
 struct ColorForest {
     using W = long long;

@@ -7,6 +7,7 @@
 // 返回最大匹配数，输入非二分图时返回 -1。
 // 二分图最大匹配 · O((V + E)√V)
 // 自动二染色，分层寻找多条增广路。
+// 左右两侧分别从 0 开始编号。
 namespace cp {
 struct BipartiteMatching {
     int V = 0;

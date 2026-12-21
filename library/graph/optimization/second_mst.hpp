@@ -3,6 +3,7 @@
 #include "../detail/mst_exchange.hpp"
 // 严格次小生成树 · O(m log m + n log n)
 // 区分边集不同的次优生成树与权值严格更大的生成树。
+// 顶点从 0 开始编号。
 namespace cp {
 struct SecondMST : detail::MSTInput {
     using MSTInput::MSTInput;

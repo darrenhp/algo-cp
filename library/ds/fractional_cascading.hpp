@@ -1,5 +1,6 @@
 #pragma once
 
+// 下标从 0 开始，区间 [l,r) 左闭右开。
 namespace cp {
 // 分数级联归并树。只计数时不分配权值前缀和。
 // cp::FractionalCascading<int> t({4, 1, 4});

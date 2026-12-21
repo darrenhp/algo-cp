@@ -3,6 +3,7 @@
 #include "../detail/mst_exchange.hpp"
 // 强制选边与禁边的最小生成树 · O(m log(m+2) + n log(n+1))
 // 一次计算每条边必须选或禁止选时的最小代价，并还原换边方案。
+// 顶点从 0 开始编号。
 namespace cp {
 struct MSTSensitivity : detail::MSTInput {
     using MSTInput::MSTInput;

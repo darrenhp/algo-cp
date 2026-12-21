@@ -3,6 +3,7 @@
 #include "maxflow.hpp"
 // 最小点割 · 一次最大流，2n 个点
 // 按删除费用断开指定源汇，返回原图顶点编号。
+// 顶点从 0 开始编号。
 namespace cp {
 struct VertexCut {
     using W = long long;

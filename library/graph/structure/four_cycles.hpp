@@ -2,6 +2,7 @@
 #define CPG_FOUR_CYCLES
 // 四元环计数 · O(n + m√m)
 // 统计简单无向图中不同的长度四环，允许有弦。
+// 顶点从 0 开始编号。
 namespace cp {
 struct FourCycles {
     int n;

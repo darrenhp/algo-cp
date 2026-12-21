@@ -8,7 +8,7 @@ struct LayerEdge {
 };
 template <class E, class F> bool mst_layers(int n, const std::vector<E> &edges, F visit) {
     auto order = weight_order(edges);
-    GraphUnionFind uf(n);
+    UnionFind uf(n);
     std::vector<int> local(n, -1), roots;
     std::vector<LayerEdge> layer;
     int components = n;

@@ -2,6 +2,7 @@
 #define CPG_DOMINATOR
 // 支配树 · O((n + m) log n)
 // 求从固定起点到目标的所有路径必经点。
+// 顶点从 0 开始编号。
 namespace cp {
 struct Dominator {
     static constexpr bool directed_only = true;

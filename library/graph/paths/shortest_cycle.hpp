@@ -6,6 +6,7 @@
 // 参考 https://atcoder.jp/contests/abc308/submissions/43580864
 // 过指定点的最小环 · O((n + m) log(m + 2))
 // 找经过根的最短非负权环并还原。
+// 顶点从 0 开始编号。
 namespace cp {
 template <bool DIRECTED, typename T = long long> struct ShortestCycle {
     int V;

@@ -5,6 +5,7 @@
 
 // 可重复经过顶点的 k 短路 · O((n+m) log(m+2) + k log(k+1))
 // 枚举非负权有向图前 k 短游走，可按排名还原路线。
+// 顶点从 0 开始编号。读入函数默认按 1 编号，传 base = 0 可读入从 0 开始的数据。
 namespace cp {
 struct KShortestWalk {
     static constexpr bool directed_only = true;

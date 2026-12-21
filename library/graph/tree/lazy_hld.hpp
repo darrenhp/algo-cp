@@ -4,6 +4,7 @@
 #include "../detail/tree_ranges.hpp"
 // 通用懒标记树链剖分 · O(log² n) / 路径
 // 自定义区间聚合、懒标记和合成，保留路径方向。
+// 顶点从 0 开始编号。点路径含两端，剖分后的连续区间为 [l,r)。
 namespace cp {
 namespace detail {
 template <class Ops> struct LazyRanges {

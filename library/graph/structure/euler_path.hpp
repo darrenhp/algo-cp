@@ -2,6 +2,7 @@
 #define CPG_EULER_PATH
 // 欧拉路径与方案还原 · O(n + m)
 // 支持有向或无向图的开放路径、闭合回路与指定起点。
+// 顶点从 0 开始编号。
 namespace cp {
 template <bool Directed = false> struct EulerPath {
     static constexpr bool directed_only = Directed;

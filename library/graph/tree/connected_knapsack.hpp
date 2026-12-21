@@ -3,6 +3,7 @@
 #include "../detail/tree_input.hpp"
 // 树上背包 · O(nk)
 // 在带点权的树中选恰好 k 个点，要求连通并包含根。
+// 顶点从 0 开始编号。读入函数默认按 1 编号，传 base = 0 可读入从 0 开始的数据。
 namespace cp {
 struct ConnectedKnapsack {
     using W = long long;

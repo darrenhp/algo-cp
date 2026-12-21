@@ -5,6 +5,7 @@
 
 // 圆方树 · O(n + m)
 // 用方点表示点双分量，将割点问题转成树上路径。
+// 顶点从 0 开始编号。
 namespace cp {
 struct BlockCutTree {
     int N, B = 0;

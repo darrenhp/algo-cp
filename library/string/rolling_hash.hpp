@@ -1,36 +1,35 @@
 #pragma once
+#include "../ds/string_hash_monoid.hpp"
 
 // 滚动哈希 · O(n) · O(1)
+// 下标从 0 开始，区间 [l,r) 左闭右开。
 namespace cp {
 
-struct RollingHash {
-  using U = std::uint64_t;
-  static constexpr U mod = (U(1) << 61) - 1;
-  static U base() {
-    static const U b = std::uniform_int_distribution<U>(257, mod - 2)(engine());
-    return b;
-  }
-  static std::mt19937_64 &engine() {
-    static std::mt19937_64 g(std::random_device{}());
-    return g;
-  }
-  static U mul(U a, U b) {
-    __uint128_t p = __uint128_t(a) * b;
-    U x = (p >> 61) + (U(p) & mod);
-    return x >= mod ? x - mod : x;
-  }
+struct RollingHash : StringHashMonoid {
   std::vector<U> pref{0}, pw{1};
   explicit RollingHash(std::string_view s = {}) {
     reserve(s.size());
     for (unsigned char c : s) push(c);
   }
+  // 整数序列按模数编码，元素差为模数的倍数时无法区分。
+  template <std::ranges::input_range R>
+    requires std::integral<std::ranges::range_value_t<R>> &&
+             (!std::convertible_to<R, std::string_view>)
+  explicit RollingHash(R &&a) {
+    if constexpr (std::ranges::sized_range<R>) reserve(std::ranges::size(a));
+    for (auto x : a) push(static_cast<std::ranges::range_value_t<R>>(x));
+  }
+  template <std::integral T> static U encode(T x) {
+    if constexpr (std::same_as<T, char>) return U((unsigned char)x) + 1;
+    return U((__int128(x) % mod + mod + 1) % mod);
+  }
   int size() const { return (int)pref.size() - 1; }
   void reserve(int n) { assert(n >= 0); pref.reserve(n + 1); pw.reserve(n + 1); }
   void pop() { assert(size()); pref.pop_back(); pw.pop_back(); }
   void clear() { pref.resize(1); pw.resize(1); }
-  void push(unsigned char c) {
+  template <std::integral T> void push(T c) {
     pw.push_back(mul(pw.back(), base()));
-    pref.push_back((mul(pref.back(), base()) + c + 1) % mod);
+    pref.push_back((mul(pref.back(), base()) + encode(c)) % mod);
   }
   U get(int l, int r) const {
     assert(0 <= l && l <= r && r < (int)pref.size());

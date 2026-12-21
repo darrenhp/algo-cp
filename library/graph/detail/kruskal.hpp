@@ -1,6 +1,6 @@
 #ifndef CPG_KRUSKAL
 #define CPG_KRUSKAL
-#include "union_find.hpp"
+#include "../../ds/unionfind.hpp"
 // 按权值合并连通块，记录选中的边。
 namespace cp::detail {
 template <class E> std::vector<int> weight_order(const std::vector<E> &edges) {
@@ -13,7 +13,7 @@ template <class E> std::vector<int> weight_order(const std::vector<E> &edges) {
 }
 template <class E>
 std::vector<int> kruskal(int n, const std::vector<E> &edges, const std::vector<int> &order) {
-    GraphUnionFind uf(n);
+    UnionFind uf(n);
     std::vector<int> ids;
     for (int i : order) if (uf.unite(edges[i].u, edges[i].v)) ids.push_back(i);
     return ids;

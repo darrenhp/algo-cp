@@ -3,6 +3,7 @@
 #include "../detail/tree_input.hpp"
 // 换根 DP · O(n)
 // 一次计算所有根的答案，支持点权与边长。
+// 顶点从 0 开始编号。读入函数默认按 1 编号，传 base = 0 可读入从 0 开始的数据。
 namespace cp {
 struct Reroot {
     using W = long long;

@@ -1,6 +1,7 @@
 #pragma once
 #include "lazy_segtree.hpp"
 
+// 矩形范围 [xl,xr) × [yl,yr)，使用原始坐标。
 namespace cp {
 
 // 扫描线与矩形面积并 · O(n log n)

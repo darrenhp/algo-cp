@@ -4,9 +4,9 @@ namespace cp {
 
 // 归并树 · O(log² n)
 // 参考并致谢 hitonanode/cplib-cpp/segmenttree/merge_sort_tree.hpp
-// 从 0 开始，区间 [l,r)。cntLess 严格小于，cntLesseq 包含相等项。
+// 从 0 开始，区间 [l,r)。count_less 严格小于，count_leq 包含相等项。
 // cp::MergeSortTree<int> s({3, 1, 3, 2});
-// assert(s.cntLess(0, 4, 3) == 2 && s.cntLesseq(0, 3, 3) == 3);
+// assert(s.count_less(0, 4, 3) == 2 && s.count_leq(0, 3, 3) == 3);
 // 参考 https://codeforces.com/contest/1288/submission/68865506
 template <typename T> struct MergeSortTree {
     int N;
@@ -21,7 +21,7 @@ template <typename T> struct MergeSortTree {
                        std::back_inserter(x[i]));
         }
     }
-    int cntLess(int l, int r, T query) const {
+    int count_less(int l, int r, T query) const {
         l += N;
         r += N;
         int ret = 0;
@@ -39,7 +39,7 @@ template <typename T> struct MergeSortTree {
         }
         return ret;
     }
-    int cntLesseq(int l, int r, T query) const {
+    int count_leq(int l, int r, T query) const {
         l += N;
         r += N;
         int ret = 0;
@@ -57,13 +57,13 @@ template <typename T> struct MergeSortTree {
         }
         return ret;
     }
-    int cntMore(int begin, int end, T query) const {
+    int count_greater(int begin, int end, T query) const {
         int tot = std::max(0, std::min(end, N) - std::max(begin, 0));
-        return tot - cntLesseq(begin, end, query);
+        return tot - count_leq(begin, end, query);
     }
-    int cntMoreeq(int begin, int end, T query) const {
+    int count_geq(int begin, int end, T query) const {
         int tot = std::max(0, std::min(end, N) - std::max(begin, 0));
-        return tot - cntLess(begin, end, query);
+        return tot - count_less(begin, end, query);
     }
 
     template <class OStream> friend OStream &operator<<(OStream &os, const MergeSortTree &clt) {

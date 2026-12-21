@@ -2,6 +2,7 @@
 #define CPG_CHORDAL
 // 弦图识别与最优染色 · O((n+m) log(n+m+2))
 // 用最大势搜索构造完美消除序，验证并给出最优染色。
+// 顶点从 0 开始编号。
 namespace cp {
 struct Chordal {
     int n;

@@ -6,6 +6,7 @@
 // 复杂度 O(N^2 M^(1/2))
 // 最高标号预流推进 · O(V²√E)
 // 通过局部推流和重标号求最大流。
+// 顶点从 0 开始编号。
 namespace cp {
 template <class Cap = long long, int GlobalRelabelFreq = 5, bool UseGapRelabeling = true>
 struct PushRelabel

@@ -3,6 +3,7 @@
 
 // 树上直径限制与保留深度 · n(k+1)
 // 删若干边使每个连通块直径不超过 k，统计方案。
+// 顶点从 0 开始编号。
 namespace cp {
 template <class T> T diameter_cuts(const std::vector<int> &parent, int k) {
     int n = parent.size();
