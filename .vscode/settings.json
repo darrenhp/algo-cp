@@ -1,0 +1,13 @@
+{
+  "cph.language.cpp.Command": "g++-16",
+  "cph.general.defaultLanguageTemplateFileLocation": "/Users/darrenhp/github.com/darrenhp/algo-cp/snippets/main.cpp",
+  "cph-ng.problem.templateFile": "${workspace}/snippets/main.cpp",
+  "cph.general.defaultLanguage": "cpp",
+  "cph.general.firstTime": false,
+  "cph.general.includeProblemIndex": true,
+  "cph.general.useShortAtCoderName": false,
+  "cph.language.cpp.Args": "-std=c++23 -O1 -Wsequence-point -Werror -Wno-pragma-once-outside-header",
+  "compro-snippet-from-file.snippetDirectory": "/Users/darrenhp/github.com/darrenhp/algo-cp/snippets",
+  "compro-snippet-from-file.addRegion": true,
+  "compro-snippet-from-file.ignoringDirectory": []
+}

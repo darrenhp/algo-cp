@@ -1,0 +1,6 @@
+.cph/*
+tpl/*
+.cph-ng/*
+sync_repos.log
+*.bin
+/build/
