@@ -1,0 +1,25 @@
+"""Build the contest exports and run lesson examples plus differential tests."""
+import os
+import subprocess
+import tempfile
+from pathlib import Path
+from supplements import supplements
+
+root = Path(__file__).resolve().parents[1]
+rows = list(supplements(root/'topics'))
+sources = dict.fromkeys([row['source'] for _,row in rows] + ['ds/segtree','ds/lazy_segtree'])
+code = '#include <cassert>\n' + (root/'snippets/main.cpp').read_text().split('int main')[0]
+for source in sources:
+    text = (root/'dist/library'/(source+'.hpp')).read_text()
+    assert '#include' not in text, source
+    code += text
+code += 'int main() {\n'
+for key, row in rows:
+    code += '{ // '+key+'\n'+row['example']+'\n}\n'
+code += (root/'scripts/test_lessons.cpp').read_text()+'\n}\n'
+with tempfile.TemporaryDirectory() as tmp:
+    exe = Path(tmp)/'check'
+    subprocess.run([os.environ.get('CXX','g++'),'-std=c++23','-O2','-x','c++','-','-o',exe],
+                   input=code,text=True,check=True)
+    subprocess.run([exe],check=True)
+print(len(rows),'examples and differential tests passed')

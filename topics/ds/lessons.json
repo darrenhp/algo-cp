@@ -1,0 +1,54 @@
+[
+  {
+    "id": "brackets",
+    "title": "括号匹配与有序合并",
+    "category": "幺半群与区间作用",
+    "source": "ds/monoid",
+    "wiki": "",
+    "cost": "合并 O(1)，配合线段树查询 O(log n)",
+    "lead": "判断任意子串是否为合法括号序列。",
+    "idea": "一段内部消掉所有配对后，只剩若干右括号和若干左括号。拼接时只有左段剩余的左括号与右段剩余的右括号能配对。",
+    "note": "用 segtree.hpp 的 SegTree<BracketMonoid> 维护单点修改。不可交换合并顺序。",
+    "example": "using M = cp::BracketMonoid;\nauto l = M::leaf('('), r = M::leaf(')');\nassert(M::op(l,r).balanced());\nassert(!M::op(r,l).balanced());",
+    "related": [
+      "ds/segtree",
+      "ds/monoid"
+    ],
+    "alias": "monoid_parentheses atcoder-monoid"
+  },
+  {
+    "id": "moments",
+    "title": "区间仿射与一至三次幂和",
+    "category": "幺半群与区间作用",
+    "source": "ds/actions",
+    "wiki": "",
+    "cost": "合并与标记作用 O(1)",
+    "lead": "区间加、乘、赋值后同时查询和、平方和、立方和。",
+    "idea": "将 (ax+b)³ 展开，逐项求和得到 a³Σx³+3a²bΣx²+3ab²Σx+b³len。更新只用旧摘要。加、乘、赋值分别取 (1,b)、(a,0)、(0,b)。",
+    "note": "搭配 lazy_segtree.hpp 的 LazySegTree。composition(f,g) 先执行 g，再执行 f。中间乘积也要防止溢出。",
+    "example": "using A = cp::AffineMomentsAction<>;\nauto s = A::op(A::leaf(1), A::leaf(2));\nauto t = A::mapping(A::add(1),s);\nassert(t.sum == 5 && t.square == 13 && t.cube == 35);",
+    "related": [
+      "ds/actions",
+      "ds/lazy_segtree",
+      "ds/affine_sum"
+    ],
+    "alias": "acted_sumsq_range_add acted_sumcube_range_add"
+  },
+  {
+    "id": "flip_inversions",
+    "title": "01 翻转与逆序对",
+    "category": "幺半群与区间作用",
+    "source": "ds/actions",
+    "wiki": "",
+    "cost": "合并与翻转 O(1)",
+    "lead": "翻转一段二进制序列，如何维护逆序对数？",
+    "idea": "拼接时跨界贡献为左侧 1 数乘右侧 0 数。翻转会交换 0 和 1，所有不同值的数对里，逆序对与正序对互换。",
+    "note": "使用 lazy_segtree.hpp。两个翻转标记按异或合并。",
+    "example": "using A = cp::FlipInversions;\nauto s = A::op(A::leaf(true), A::leaf(false));\nassert(A::mapping(true,s).inv == 0);",
+    "related": [
+      "ds/actions",
+      "ds/binary_runs"
+    ],
+    "alias": "acted_01_flip"
+  }
+]

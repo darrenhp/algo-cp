@@ -1,0 +1,101 @@
+[
+  {
+    "id": "combination_rank",
+    "title": "组合的字典序排名与还原",
+    "category": "排列、偏序与杨表",
+    "source": "comb/order",
+    "wiki": "",
+    "cost": "建表 O(nk)，排名 O(k)，还原 O(n)",
+    "lead": "给定 n 个元素中选出的 k 个下标，求其在所有递增序列中的编号，或由编号恢复选择。",
+    "idea": "依次确定每一位。若当前位置先试 x，后面还有 r 位，则这组前缀占 C(n−x−1,r) 个编号。排名时累加跳过的块，还原时从编号中减去整块。",
+    "note": "n ≤ 67，下标和排名都从 0 开始。输入必须严格递增，合法排名小于 C(n,k)。",
+    "example": "cp::CombinationOrder c(5,2);\nassert(c.rank({0,2}) == 1);\nassert(c.unrank(1) == std::vector<int>({0,2}));",
+    "related": [
+      "comb/gosper",
+      "comb/cantor"
+    ],
+    "alias": ""
+  },
+  {
+    "id": "permutation_rank",
+    "title": "逆康托展开与排列排名",
+    "category": "排列、偏序与杨表",
+    "source": "comb/order",
+    "wiki": "",
+    "cost": "O(n²)",
+    "lead": "由字典序编号直接构造排列，不必生成所有更早的排列。",
+    "idea": "固定第一位后，每一块恰有 (n−1)! 种后缀。将编号拆成阶乘进制，各位依次表示要取剩余元素中的第几个。",
+    "note": "元素是 0 到 n−1，编号从 0 起，n ≤ 20。",
+    "example": "auto p = cp::Order::unrank(3,2);\nassert(cp::Order::rank(p) == 2);",
+    "related": [
+      "comb/cantor"
+    ],
+    "alias": ""
+  },
+  {
+    "id": "block_factorials",
+    "title": "分块阶乘与低内存组合数",
+    "category": "组合数与求和变换",
+    "source": "comb/counting",
+    "wiki": "",
+    "cost": "预处理 O(n)，空间 O(n/B+1)，查询 O(B+log mod)",
+    "lead": "上界很大、查询不多时，减少保存的阶乘数量。",
+    "idea": "每隔 B 项保存一次阶乘。查询从最近的左检查点往右乘不到 B 次，再用三个阶乘求组合数。",
+    "note": "使用素数模类型，n 小于模数，B 为正。",
+    "example": "cp::BlockFactorials<> f(10,3);\nassert(f.C(6,2) == 15);",
+    "related": [
+      "comb/binomial"
+    ],
+    "alias": ""
+  },
+  {
+    "id": "inclusion_exclusion",
+    "title": "用交集回调计算并集",
+    "category": "容斥与集合变换",
+    "source": "comb/counting",
+    "wiki": "",
+    "cost": "O(2ⁿ) 次回调",
+    "lead": "只知道每组事件的交集大小，如何计算至少一个事件发生的方案数？",
+    "idea": "遍历非空掩码，奇数个事件加、偶数个事件减。落在 t 个事件里的元素最终被计算 1−(1−1)^t 次。",
+    "note": "掩码使用低 n 位，0 ≤ n < 64。实际可行规模受指数枚举限制。",
+    "example": "auto size = cp::Counting<>::union_size(2,[](auto mask){ return mask == 3 ? 1 : 3; });\nassert(size == 5);",
+    "related": [
+      "comb/inclusion"
+    ],
+    "alias": ""
+  },
+  {
+    "id": "generic_burnside",
+    "title": "一般群作用的轨道计数",
+    "category": "图与对称计数",
+    "source": "comb/burnside",
+    "wiki": "",
+    "cost": "O(|G|) 次回调",
+    "lead": "给每个群元素提供不动点数，求等价类总数。",
+    "idea": "对每个对象统计固定它的群元素。每条轨道上，轨道大小乘稳定子大小等于群阶，所以所有不动点数之和除以群阶就是答案。",
+    "note": "回调应枚举整个有限群，模意义下须能除以群阶。",
+    "example": "auto n = cp::Burnside<>::orbits(2,[](int i){ return i ? 2 : 4; });\nassert(n == 3);",
+    "related": [
+      "comb/burnside",
+      "comb/polya"
+    ],
+    "alias": ""
+  },
+  {
+    "id": "generic_polya",
+    "title": "显式置换群与带权染色",
+    "category": "图与对称计数",
+    "source": "comb/burnside",
+    "wiki": "",
+    "cost": "O(n |G|)",
+    "lead": "自定义置换对称性，按每个置换环的长度赋权。",
+    "idea": "一个不动染色在同一环内必须同色。对每个置换分解环，将各环的权值和相乘，再对整个群取平均。",
+    "note": "输入完整置换群，包含恒等置换。位置从 0 编号，各置换长度相同。",
+    "example": "auto n = cp::Burnside<>::polya({{0,1},{1,0}},[](int){ return 2; });\nassert(n == 3);",
+    "related": [
+      "comb/polya",
+      "comb/generic_burnside"
+    ],
+    "alias": ""
+  }
+]

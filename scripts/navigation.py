@@ -1,5 +1,6 @@
 """Generate one searchable lesson index and mount the shared site navigation."""
 import json
+from supplements import supplements
 import re
 from urllib.parse import unquote, quote
 from html import unescape
@@ -52,6 +53,28 @@ def build_navigation(out, topics, dp_rows, catalog, notes):
         for src,dest in [(a,b),(b,a)]:
             if dest not in items[src]['related']:
                 items[src]['related'].append(dest)
+
+    extra = dict(supplements(topics))
+    for key, row in extra.items():
+        assert key not in items, key
+        group, slug = key.split('/')
+        add(key,row['title'],group+'/#'+slug,slug+' '+row['example']+' '+row.get('alias',''))
+        items[key]['supplement'] = True
+    for key, row in extra.items():
+        for other in row['related']:
+            connect(key,other)
+    for key, alias in [('ds/mo_updates','mos_with_update'), ('graph/tree_mo','mos_on_tree'),
+                       ('graph/tree_mo_updates','mos_on_tree_with_update')]:
+        items[key]['keywords'] += ' '+alias+'.hpp'
+    connect('ds/mo_updates','graph/tree_mo_updates')
+    connect('graph/tree_mo','graph/tree_mo_updates')
+    connect('ds/mo','graph/tree_mo')
+    connect('ds/affine_sum','ds/actions')
+    connect('ds/max_subarray','ds/monoid')
+    items['ds/affine_sum']['keywords'] += ' 加乘求和.hpp'
+    items['ds/max_subarray']['keywords'] += ' 最大字段和.hpp'
+    connect('graph/hld','lab/rooted-tree')
+    connect('ds/monotone_queue','lab/array')
 
     routes = [
         ['树上路径','怎样快速求一条树上路径的区间和？',

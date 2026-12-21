@@ -4,6 +4,17 @@
 
 namespace cp {
 template <class M = mint> struct Counting {
+    // intersection(mask) counts objects in every event selected by mask.
+    template <class Count> static M union_size(int n, Count intersection) {
+        if (n < 0 || n >= 64) throw std::invalid_argument("event count");
+        M total = 0;
+        for (auto mask = 1ULL; mask < (1ULL << n); ++mask) {
+            M value = intersection(mask);
+            if (std::popcount(mask) % 2) total += value;
+            else total -= value;
+        }
+        return total;
+    }
     static M catalan(int n) { return M::choose(2LL*n,n)-M::choose(2LL*n,1LL*n-1); }
     static M ballot(int up, int down) {
         return up < down ? M(0) : M::choose(1LL*up+down,down)-M::choose(1LL*up+down,1LL*down-1);
@@ -202,6 +213,30 @@ template <class M = mint> struct Counting {
         M ans = 0;
         for (int i = 0; i < int(a.size()); ++i) ans += a[i]*(i+1)*(int(a.size())-i);
         return ans;
+    }
+};
+
+// Save one checkpoint per block instead of populating M's full factorial cache.
+template <class M = mint> class BlockFactorials {
+    int n, block;
+    std::vector<M> checkpoint{M(1)};
+public:
+    explicit BlockFactorials(int n, int block = 1024) : n(n), block(block) {
+        if (n < 0 || n >= M::mod() || block <= 0) throw std::invalid_argument("factorial bound");
+        M f = 1;
+        for (int i = 1; i <= n; ++i) {
+            f *= i;
+            if (i % block == 0) checkpoint.push_back(f);
+        }
+    }
+    M fac(int x) const {
+        if (x < 0 || x > n) throw std::out_of_range("factorial index");
+        M f = checkpoint[x / block];
+        for (int i = x - x % block + 1; i <= x; ++i) f *= i;
+        return f;
+    }
+    M C(int x, int k) const {
+        return k < 0 || k > x ? M(0) : fac(x) / (fac(k) * fac(x-k));
     }
 };
 } // namespace cp

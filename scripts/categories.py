@@ -1,5 +1,6 @@
 """Reuse the original topic taxonomies and suggested difficulty bands."""
 import json
+from supplements import supplements
 import re
 from bisect import bisect_left
 
@@ -32,6 +33,9 @@ def categorize(topics, items, dp_rows, comb, overview):
         else:
             records=[(r['id'],r['category'],r['rating']) for r in json.loads((web/'catalog.json').read_text())]
         for slug,cat,rating in records:
+            if group == 'ds' and slug in ('monoid','actions'):
+                names.setdefault('algebra','幺半群与区间作用')
+                cat = 'algebra'
             assign(group+'/'+slug,names[cat],bands[bisect_left(limits,rating)],rating)
 
     data=topics/'dp/web/data.js'
@@ -70,6 +74,8 @@ def categorize(topics, items, dp_rows, comb, overview):
             assign('game/'+slug,name,bands[int(tier)],low+'–'+high)
     for slug in ['overview','interactive-lab','problem-index','cpp-library']:
         assign('game/'+slug,'导论与工具')
+    for key, row in supplements(topics):
+        assign(key,row['category'])
     expected={key for key in items if not key.startswith(('lab/','article/'))}
     actual={key for key,item in items.items() if item.get('category')}
     assert expected==actual,expected-actual

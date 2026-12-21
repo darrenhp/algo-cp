@@ -27,7 +27,7 @@
     this.inputMode = 'edges';
     this.matrixMode = 'full';
     this.base = 1; // 起始索引 0 或 1（即根节点值）
-    this.rendererName = 'mermaid';
+    this.rendererName = NS.renderers.preview ? 'preview' : 'mermaid';
     this._savedFieldVis = null; // 解析后恢复字段可见性
     this.cacheDom();
     this.bindEvents();
@@ -107,7 +107,7 @@
       this.setBase(Number(saved.root) === 1 ? 1 : 0);
     }
     if (saved.nodeAttrsText != null) this.nodeAttrsText.value = saved.nodeAttrsText;
-    if (saved.rendererName != null) {
+    if (saved.rendererName != null && !NS.renderers.preview) {
       // tikz 渲染引擎已禁用，回退到 mermaid
       var rn = saved.rendererName;
       if (rn === 'tikz') rn = 'mermaid';
@@ -539,11 +539,11 @@
 
   RootedTreeTab.prototype.render = function () {
     if (!this.model) return;
-    var renderer = renderers[this.rendererName];
+    var renderer = NS.renderers.preview || renderers[this.rendererName];
     if (!renderer) return;
     var self = this;
     this.codeOutput.textContent = '';
-    renderer.render(this.model, this.graphOutput).then(function (code) {
+    renderer.render(this.model, this.graphOutput, this.rendererName).then(function (code) {
       self.codeOutput.textContent = code;
     });
   };

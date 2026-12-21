@@ -1,5 +1,6 @@
-"""Convert the eight source formats to a single reader record per lesson."""
+"""Convert topic source formats to a single reader record per lesson."""
 import json
+from supplements import supplements
 import re
 import subprocess
 from pathlib import Path
@@ -8,6 +9,14 @@ from categories import categorize
 
 def write_json(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, separators=(',', ':')))
+
+
+def competition_code(text):
+    # Leave local dependencies as hints for manual insertion in Compro Snippets.
+    text = re.sub(r'^[ \t]*#include\s*"([^"]+)".*$', r'// 依赖 \1', text, flags=re.M)
+    text = re.sub(r'^[ \t]*#\s*include\s*<(?!ext/pb_ds/)[^>]+>[^\n]*\n?', '', text, flags=re.M)
+    text = re.sub(r'^[ \t]*(?:#pragma once|// CUT begin)[ \t]*$', '', text, flags=re.M)
+    return re.sub(r'\n{3,}', '\n\n', text).strip()+'\n'
 
 
 def expand(path, seen):
@@ -29,7 +38,7 @@ def build_library(out, topics, items, catalog, notes, dp_rows):
         assert key not in paths, key
         target = data/(key+'.hpp')
         target.parent.mkdir(exist_ok=True)
-        target.write_text(expand(out/group/folder/file, set()))
+        target.write_text(competition_code(expand(out/group/folder/file, set())))
         assert not re.search(r'^\s*#include\s*"', target.read_text(), re.M)
         paths[key] = file
 
@@ -111,6 +120,11 @@ console.log(JSON.stringify(chapters));
         source=next(('game/'+s for s in files if 'game/'+s in paths),'')
         html=re.sub(r'<h1\b.*?</h1>','',row['html'],flags=re.S)
         put(key,source,lead=row['summary'],html=html if 0<row['num']<25 else '',order=row['num'])
+
+    for key, row in supplements(topics):
+        source = row['source']
+        assert source in paths, source
+        put(key,source,**{k:row[k] for k in ('lead','idea','note','example','cost','wiki') if k in row})
 
     for group in sorted({k.split('/')[0] for k in paths}):
         lesson_set = {k:v for k,v in records.items() if k.startswith(group+'/')}

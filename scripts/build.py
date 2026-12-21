@@ -6,6 +6,8 @@ import subprocess
 import sys
 from pathlib import Path
 from navigation import build_navigation
+from library import competition_code
+from lab import build_lab
 from zipfile import ZipFile, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,6 +37,7 @@ def copy(src, dst):
 for folder in ['css','js','index.html','article']:
     (out/'lab').mkdir(exist_ok=True)
     copy(ROOT/'playground'/folder,out/'lab'/folder)
+build_lab(out)
 tabs = out/'lab/js/app.js'
 tabs.write_text(tabs.read_text().replace('if (savedTab) {',"""var tab = location.hash.slice(1);
     window.addEventListener('hashchange', function () {
@@ -52,7 +55,8 @@ for line in (geo/'MODULES.md').read_text().splitlines():
         notes.setdefault(cells[0],[]).append(' · '.join(cells[1:]))
 catalog = []
 with ZipFile(out/'templates.zip','w',ZIP_DEFLATED) as archive:
-    for key in 'ds graph dp string comb greedy game geometry'.split():
+    archive.write(ROOT/'snippets/main.cpp','main.cpp')
+    for key in 'ds graph dp string number comb greedy game geometry'.split():
         root = topics/key
         target = out/key
         target.mkdir(exist_ok=True)
@@ -73,8 +77,9 @@ with ZipFile(out/'templates.zip','w',ZIP_DEFLATED) as archive:
             archive.write(license,key+'/'+license.name)
         for src in sorted(base.rglob('*.hpp')):
             name = src.relative_to(base).as_posix()
-            archive.write(src,key+'/'+name)
             text = src.read_text()
+            snippet = (root/'include'/name).read_text() if key=='comb' else text
+            archive.writestr(key+'/'+name,competition_code(snippet))
             description = next((s.strip()[2:].strip() for s in text.splitlines()[:30] if s.strip().startswith('//') and re.search('[一-龥]',s)), '')
             symbols = re.findall(r'\b(?:struct|class|using)\s+([A-Za-z_]\w{2,})',text)
             catalog.append([key,name,description,' '.join(sorted(set(symbols))),folder])
@@ -119,4 +124,5 @@ for key, name, _, _, folder in catalog:
 for key in ['dp','string']:
     (out/key/'snippets/index.html').write_text(f'<meta charset="utf-8"><meta http-equiv="refresh" content="0;url=../../?topic={key}#templates">')
 
+(out/'number/index.html').write_text('<meta charset="utf-8"><meta http-equiv="refresh" content="0;url=../#/number">')
 build_navigation(out, topics, json.loads(lessons), catalog, notes)
