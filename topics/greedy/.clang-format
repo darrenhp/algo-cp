@@ -1,0 +1,5 @@
+BasedOnStyle: LLVM
+ColumnLimit: 90
+AllowShortFunctionsOnASingleLine: InlineOnly
+AllowShortIfStatementsOnASingleLine: Never
+SeparateDefinitionBlocks: Always
