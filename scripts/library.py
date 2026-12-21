@@ -52,10 +52,12 @@ def build_library(out, topics, items, catalog, notes, dp_rows):
         put(key,key,lead=row['desc'],idea=row['idea'],tip=row['tip'],note=row['note'],
             cost=row['cost'],example=row['example'],tasks=row['problem'])
 
+    api = {slug:' '.join([entry,calls]) for slug,entry,calls,*_ in rows('graph/web/api.txt')}
     ideas = {key:(idea,tip) for key,idea,tip in rows('graph/web/ideas.txt')}
     for slug,_,_,_,cost,lead,note,example,tasks in rows('graph/web/catalog.txt'):
         key = 'graph/'+slug
         idea,tip = ideas[slug]
+        items[key]['keywords'] += ' '+api[slug]
         example = re.sub(r'\\([\\np])',lambda m:{'n':'\n','\\':'\\','p':'|'}[m[1]],example)
         put(key,key,lead=lead,idea=idea,tip=tip,note=note,cost=cost,example=example,tasks=tasks)
 

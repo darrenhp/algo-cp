@@ -176,7 +176,7 @@ def test(items, standalone=False):
 
 def build(items):
     html = (WEB / "index.html").read_text()
-    for name in ("style.css", "app.js"):
+    for name in ("style.css", "app.js", "km.css", "km.js"):
         html = html.replace("/*" + name + "*/", (WEB / name).read_text())
     data = json.dumps(items, ensure_ascii=False).replace("<", r"\u003c")
     roadmap = (ROOT / "ROADMAP.md").read_text()

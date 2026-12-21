@@ -231,15 +231,18 @@ function related(key){
   const ids=[...new Set([...item.related,...peers])].filter(id=>id!==key);
   return ids.length?'<h2>关联算法与工具</h2><div class="chips">'+ids.map(id=>link(id,groups[groupOf(id)]+' · '+items[id].title)).join('')+'</div>':'';
 }
+const highlight=esc;
+/*km.js*/
 function lesson(key,row,token){
   const group=groupOf(key),item=items[key],source=item.source;
   const section=(title,value)=>value?'<h2>'+title+'</h2><p>'+esc(value)+'</p>':'';
   const sequence=sections[group][item.category],index=sequence.indexOf(key);
   const previous=sequence[index-1],next=sequence[index+1];
   const hull=key==='geometry/convex_hull';
+  const km=key==='graph/kuhn_munkres';
   const content='<h1>'+esc(item.title)+'</h1>'+badge(item)+'<div class="marks"></div>'+
     (row.cost||row.mathCost?'<div class="cost">'+(row.mathCost||esc(row.cost))+'</div>':'')+
-    '<p class="lead">'+esc(row.lead)+'</p>'+section('思路与推导',row.idea)+
+    '<p class="lead">'+esc(row.lead)+'</p>'+(km?kmGuide(row):section('思路与推导',row.idea))+
     (row.formula?'<div class="math">'+row.formula+'</div>':'')+
     section('证明与分析',row.proof)+section('接口与用法',row.details?.join('\n\n'))+
     (hull?'<h2>点击添加散点，观察凸包</h2><svg id="hull" viewBox="0 0 360 230"></svg><button id="reset">重置点集</button>':'')+
@@ -251,6 +254,10 @@ function lesson(key,row,token){
     '<div class="reading '+(source?'with-code':'')+'">'+directory(group,key)+'<article class="paper">'+content+'</article>'+(source?codePanel(source):'')+'</div>';
   bindMarks(key);bindDirectory(group,key);
   if(hull)initHull();
+  if(km){
+    $('.km-controls').onchange=updateKmDemo;
+    updateKmDemo();
+  }
   if(source){
     fillCode(source,token);
     const jump=document.createElement('button');

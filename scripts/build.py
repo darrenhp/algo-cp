@@ -20,6 +20,12 @@ if out.exists():
 shutil.copytree(ROOT / 'web', out)
 (out / '.nojekyll').touch()
 
+# The offline graph catalogue and the unified reader share the same KM demo.
+graph_web = topics/'graph/web'
+shutil.copyfile(graph_web/'km.css',out/'km.css')
+reader = out/'reader.js'
+reader.write_text(reader.read_text().replace('/*km.js*/',(graph_web/'km.js').read_text()))
+
 def copy(src, dst):
     if src.is_dir():
         shutil.copytree(src, dst, dirs_exist_ok=True, ignore=shutil.ignore_patterns('.*','__pycache__'))
