@@ -126,14 +126,14 @@ struct SequenceFormGame {
         };
         std::vector<LeafAccum> leaves;
 
-        auto dfs = [&](this auto &&self, int u, int s1, int s2, double cprob) -> void {
+        auto dfs = [&](auto &&self, int u, int s1, int s2, double cprob) -> void {
             const auto &nd = nodes[u];
             if (nd.type == NodeType::TERMINAL) {
                 leaves.push_back({s1, s2, cprob * nd.payoff});
                 return;
             }
             if (nd.type == NodeType::CHANCE) {
-                for (const auto &edge : nd.children) self(edge.to, s1, s2, cprob * edge.prob);
+                for (const auto &edge : nd.children) self(self, edge.to, s1, s2, cprob * edge.prob);
                 return;
             }
             if (nd.type == NodeType::PLAYER1) {
@@ -148,7 +148,7 @@ struct SequenceFormGame {
                     assert(static_cast<int>(nd.children.size()) == p1_choices[h]);
                 }
                 for (int a = 0; a < static_cast<int>(nd.children.size()); ++a) {
-                    self(nd.children[a].to, sf.p1_seq_base[h] + a, s2, cprob);
+                    self(self, nd.children[a].to, sf.p1_seq_base[h] + a, s2, cprob);
                 }
             } else {
                 int h = nd.info_set;
@@ -162,12 +162,12 @@ struct SequenceFormGame {
                     assert(static_cast<int>(nd.children.size()) == p2_choices[h]);
                 }
                 for (int b = 0; b < static_cast<int>(nd.children.size()); ++b) {
-                    self(nd.children[b].to, s1, sf.p2_seq_base[h] + b, cprob);
+                    self(self, nd.children[b].to, s1, sf.p2_seq_base[h] + b, cprob);
                 }
             }
         };
 
-        dfs(root, 0, 0, 1.0);
+        dfs(dfs, root, 0, 0, 1.0);
 
         sf.r1 = 1 + static_cast<int>(sf.p1_infoset_order.size());
         sf.r2 = 1 + static_cast<int>(sf.p2_infoset_order.size());
@@ -1293,19 +1293,19 @@ struct ContinuousPokerDiscretized {
         std::vector<std::vector<double>> action_ev(self_choices.size());
         for (size_t h = 0; h < self_choices.size(); ++h) action_ev[h].assign(self_choices[h], 0.0);
 
-        auto accum = [&](this auto &&self, int u, double reach) -> double {
+        auto accum = [&](auto &&self, int u, double reach) -> double {
             const auto &nd = nodes[u];
             if (nd.type == SequenceFormGame::NodeType::TERMINAL) return reach * nd.payoff;
             if (nd.type == SequenceFormGame::NodeType::CHANCE) {
                 double tot = 0.0;
-                for (const auto &e : nd.children) tot += self(e.to, reach * e.prob);
+                for (const auto &e : nd.children) tot += self(self, e.to, reach * e.prob);
                 return tot;
             }
             bool is_self = (nd.type == SequenceFormGame::NodeType::PLAYER1) == p1_best_responding;
             if (!is_self) {
                 double tot = 0.0;
                 for (int a = 0; a < static_cast<int>(nd.children.size()); ++a) {
-                    tot += self(nd.children[a].to, reach * opp_behav[nd.info_set][a]);
+                    tot += self(self, nd.children[a].to, reach * opp_behav[nd.info_set][a]);
                 }
                 return tot;
             }

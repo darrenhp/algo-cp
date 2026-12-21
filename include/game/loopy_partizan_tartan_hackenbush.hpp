@@ -102,7 +102,7 @@ struct MixedHackenbush {
             return res;
         };
 
-        auto solve = [&](this auto &&self, uint64_t mask) -> int {
+        auto solve = [&](auto &&self, uint64_t mask) -> int {
             mask = prune_grounded(mask);
             if (mask == 0) return arena.ZERO;
 
@@ -134,21 +134,21 @@ struct MixedHackenbush {
             }
             if (comps.size() > 1) {
                 int sum = arena.ZERO;
-                for (uint64_t c : comps) sum = arena.add(sum, self(c));
+                for (uint64_t c : comps) sum = arena.add(sum, self(self, c));
                 return sum;
             }
 
             if (auto it = memo.find(mask); it != memo.end()) return it->second;
             std::vector<int> L, R;
             for (int e : active) {
-                int child = self(mask & ~(1ULL << e));
+                int child = self(self, mask & ~(1ULL << e));
                 if (edges[e].color != HackenbushColor::RED) L.push_back(child);
                 if (edges[e].color != HackenbushColor::BLUE) R.push_back(child);
             }
             return memo[mask] = arena.make_canonical(std::move(L), std::move(R));
         };
 
-        return solve(full);
+        return solve(solve, full);
     }
 };
 
@@ -514,7 +514,7 @@ struct SylverCoinageSolver {
         }
 
         std::map<uint64_t, std::pair<bool, int>> memo;
-        auto dfs = [&](this auto &&self, uint64_t mask) -> std::pair<bool, int> {
+        auto dfs = [&](auto &&self, uint64_t mask) -> std::pair<bool, int> {
             if (mask == 0) return {false, 1};
             if (auto it = memo.find(mask); it != memo.end()) return it->second;
 
@@ -538,13 +538,13 @@ struct SylverCoinageSolver {
                     next_mask = mask;
                     for (int j = 0; j < H; ++j) if (reach[holes[j]]) next_mask &= ~(1ULL << j);
                 }
-                if (!self(next_mask).first) return memo[mask] = {true, v};
+                if (!self(self, next_mask).first) return memo[mask] = {true, v};
             }
             return memo[mask] = {false, -1};
         };
 
         uint64_t full_mask = (1ULL << H) - 1ULL;
-        auto [win, best] = dfs(full_mask);
+        auto [win, best] = dfs(dfs, full_mask);
         return {win, best, H};
     }
 };

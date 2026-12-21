@@ -46,18 +46,27 @@ struct Rational {
         den /= g;
     }
 
+    // GCC 14 严格标准模式下 std::gcd 不接受 __int128。
+    static constexpr __int128 gcd128(__int128 a, __int128 b) {
+        while (b) {
+            __int128 r = a % b;
+            a = b;
+            b = r;
+        }
+        return a;
+    }
     constexpr Rational operator-() const noexcept { return Rational(-num, den); }
     constexpr Rational operator+(const Rational &o) const noexcept {
         __int128 n = static_cast<__int128>(num) * o.den + static_cast<__int128>(o.num) * den;
         __int128 d = static_cast<__int128>(den) * o.den;
-        __int128 g = std::gcd(n < 0 ? -n : n, d);
+        __int128 g = gcd128(n < 0 ? -n : n, d);
         return Rational(static_cast<long long>(n / g), static_cast<long long>(d / g));
     }
     constexpr Rational operator-(const Rational &o) const noexcept { return *this + (-o); }
     constexpr Rational operator*(const Rational &o) const noexcept {
         __int128 n = static_cast<__int128>(num) * o.num;
         __int128 d = static_cast<__int128>(den) * o.den;
-        __int128 g = std::gcd(n < 0 ? -n : n, d);
+        __int128 g = gcd128(n < 0 ? -n : n, d);
         return Rational(static_cast<long long>(n / g), static_cast<long long>(d / g));
     }
     constexpr Rational operator/(const Rational &o) const noexcept {
@@ -65,7 +74,7 @@ struct Rational {
         __int128 n = static_cast<__int128>(num) * o.den;
         __int128 d = static_cast<__int128>(den) * o.num;
         if (d < 0) { n = -n; d = -d; }
-        __int128 g = std::gcd(n < 0 ? -n : n, d);
+        __int128 g = gcd128(n < 0 ? -n : n, d);
         return Rational(static_cast<long long>(n / g), static_cast<long long>(d / g));
     }
 

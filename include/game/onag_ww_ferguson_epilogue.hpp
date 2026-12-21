@@ -209,7 +209,7 @@ struct FoxAndGeeseSolver {
         auto occ = [&](const std::array<int, 3> &tp, int x) {
             return std::ranges::contains(tp | std::views::take(num_geese), x);
         };
-        auto dfs = [&](this auto &&self, int tid, int f, int turn_g) -> int {
+        auto dfs = [&](auto &&self, int tid, int f, int turn_g) -> int {
             int key = (tid * M + f) * 2 + turn_g;
             if (memo[key] != -1) return memo[key];
             const auto &tp = tuples[tid];
@@ -219,20 +219,20 @@ struct FoxAndGeeseSolver {
                         std::array<int, 3> nt = tp;
                         nt[i] = nxt;
                         std::ranges::sort(nt | std::views::take(num_geese));
-                        if (self(t_id[nt], f, 0) == 1) return memo[key] = 1;
+                        if (self(self, t_id[nt], f, 0) == 1) return memo[key] = 1;
                     }
                 }
                 return memo[key] = 0;
             } else {
                 for (int nf : fox_adj[f]) if (!occ(tp, nf)) {
-                    if (self(tid, nf, 1) == 0) return memo[key] = 0;
+                    if (self(self, tid, nf, 1) == 0) return memo[key] = 0;
                 }
                 return memo[key] = 1;
             }
         };
         std::array<int, 3> init_tp{};
         for (int i = 0; i < num_geese; ++i) init_tp[i] = i;
-        return dfs(t_id[init_tp], id_at[fox_r][fox_c], geese_move_first ? 1 : 0) == 1;
+        return dfs(dfs, t_id[init_tp], id_at[fox_r][fox_c], geese_move_first ? 1 : 0) == 1;
     }
 };
 
@@ -286,10 +286,10 @@ inline bool lewthwaite_first_wins(int n, int hole_r, int hole_c) {
         }
         std::vector<int> mt(N2, -1), vis(N2, -1);
         int timer = 0, match = 0;
-        auto dfs = [&](this auto &&self, int u) -> bool {
+        auto dfs = [&](auto &&self, int u) -> bool {
             if (vis[u] == timer) return false;
             vis[u] = timer;
-            for (int v : adj[u]) if (mt[v] == -1 || self(mt[v])) {
+            for (int v : adj[u]) if (mt[v] == -1 || self(self, mt[v])) {
                 mt[v] = u;
                 return true;
             }
@@ -300,7 +300,7 @@ inline bool lewthwaite_first_wins(int n, int hole_r, int hole_c) {
                 int u = r * n + c;
                 if (u != skip_id && ((r + c) & 1) == 0) {
                     ++timer;
-                    if (dfs(u)) ++match;
+                    if (dfs(dfs, u)) ++match;
                 }
             }
         }
