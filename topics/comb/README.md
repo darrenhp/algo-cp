@@ -1,40 +1,40 @@
 # CP Comb · 组合数学算法库
 
-[算法库](https://darrenhp.github.io/cp_comb/) · [建模与转换](https://darrenhp.github.io/cp_comb/#model) · [组合数变形](https://darrenhp.github.io/cp_comb/#transforms) · [专题题单](https://darrenhp.github.io/cp_comb/#practice) · [学习路线](https://darrenhp.github.io/cp_comb/#roadmap) · [使用指南](https://darrenhp.github.io/cp_comb/#guide) · [独立模板](snippets/)
+[算法库](https://darrenhp.github.io/algo-cp/comb/) · [建模与转换](https://darrenhp.github.io/algo-cp/comb/#model) · [组合数变形](https://darrenhp.github.io/algo-cp/comb/#transforms) · [专题题单](https://darrenhp.github.io/algo-cp/comb/#practice) · [学习路线](https://darrenhp.github.io/algo-cp/comb/#roadmap) · [使用指南](https://darrenhp.github.io/algo-cp/comb/#guide) · [独立模板](snippets/)
 
 中文竞赛组合数学讲解与 C++23 模板。CF 分段是学习顺序的粗略建议。模板按常用操作组织，同一类的多篇讲解共用一份实现。
 
 ## 从题面开始
 
-- [决策索引](https://darrenhp.github.io/cp_comb/#decide) 有 47 个题面分支。先问条件能否独立选择、对象能否交换、合并状态是否丢信息，再查看朴素做法、提速依据和反例。
-- [建模与转换](https://darrenhp.github.io/cp_comb/#model) 从对象是否有标号、首个违规点、带权选择、等价关系和递推结构等题面特征切入，逐步建立模型，包含 47 个案例。每篇附变式、解答、样例和可复制下载的完整 C++23 程序。
-- [十二重计数实验](https://darrenhp.github.io/cp_comb/#twelve) 同时比较四种标号方式、三种容量条件，点击单元格查看推导。
-- [按规模估算](https://darrenhp.github.io/cp_comb/#select) 比较单次组合数、多项式乘法和不交子集卷积的时间、内存与模数条件。估算仅作初筛。
-- [易错点与反例](https://darrenhp.github.io/cp_comb/#pitfalls) 按条件、题面和算法检索。
-- [分配实验](https://darrenhp.github.io/cp_comb/#experiment) 可调整物品数、盒子数和上限，对照枚举、容斥与生成函数。
-- [反演实验](https://darrenhp.github.io/cp_comb/#fixed-lab) 按排列长度和目标不动点数对比恰好数、至少数、钦定数。
-- [集合反演实验](https://darrenhp.github.io/cp_comb/#set-lab) 改变成员、目标和并交规则，对照逐位变换与暴力枚举。
-- [组合数变形](https://darrenhp.github.io/cp_comb/#transforms) 按求和式特征查询 34 条公式，包含广义二项式、上下标变换、差分、反演、单位根筛与模数条件。
-- [题单](https://darrenhp.github.io/cp_comb/#practice) 提供 71 道题，支持按平台和专题筛选。28 道题共 641 组已用 [Library Checker 官方数据本地验证](verify/)。
+- [决策索引](https://darrenhp.github.io/algo-cp/comb/#decide) 有 47 个题面分支。先问条件能否独立选择、对象能否交换、合并状态是否丢信息，再查看朴素做法、提速依据和反例。
+- [建模与转换](https://darrenhp.github.io/algo-cp/comb/#model) 从对象是否有标号、首个违规点、带权选择、等价关系和递推结构等题面特征切入，逐步建立模型，包含 47 个案例。每篇附变式、解答、样例和可复制下载的完整 C++23 程序。
+- [十二重计数实验](https://darrenhp.github.io/algo-cp/comb/#twelve) 同时比较四种标号方式、三种容量条件，点击单元格查看推导。
+- [按规模估算](https://darrenhp.github.io/algo-cp/comb/#select) 比较单次组合数、多项式乘法和不交子集卷积的时间、内存与模数条件。估算仅作初筛。
+- [易错点与反例](https://darrenhp.github.io/algo-cp/comb/#pitfalls) 按条件、题面和算法检索。
+- [分配实验](https://darrenhp.github.io/algo-cp/comb/#experiment) 可调整物品数、盒子数和上限，对照枚举、容斥与生成函数。
+- [反演实验](https://darrenhp.github.io/algo-cp/comb/#fixed-lab) 按排列长度和目标不动点数对比恰好数、至少数、钦定数。
+- [集合反演实验](https://darrenhp.github.io/algo-cp/comb/#set-lab) 改变成员、目标和并交规则，对照逐位变换与暴力枚举。
+- [组合数变形](https://darrenhp.github.io/algo-cp/comb/#transforms) 按求和式特征查询 34 条公式，包含广义二项式、上下标变换、差分、反演、单位根筛与模数条件。
+- [题单](https://darrenhp.github.io/algo-cp/comb/#practice) 提供 71 道题，支持按平台和专题筛选。28 道题共 641 组已用 [Library Checker 官方数据本地验证](verify/)。
 - 算法库有 11 个专题、217 篇讲解和 39 个可独立使用的 C++23 头文件。
 
 ## 使用模板
 
-[多模板合并](https://darrenhp.github.io/cp_comb/#bundle) 支持跨搜索结果勾选模块，自动按依赖顺序合并，公共模块和标准库头只输出一次。可复制代码，也可下载 cp_comb.hpp。选项保留到刷新页面。只需单个模板时仍可直接使用 snippets 文件夹。
+[多模板合并](https://darrenhp.github.io/algo-cp/comb/#bundle) 支持跨搜索结果勾选模块，自动按依赖顺序合并，公共模块和标准库头只输出一次。可复制代码，也可下载 cp_comb.hpp。选项保留到刷新页面。只需单个模板时仍可直接使用 snippets 文件夹。
 
 三个同题多解案例可直接运行，每个程序按相同顺序输出三种解法的答案。
 
-- [有界分配](https://darrenhp.github.io/cp_comb/#model-44) 对照滑窗 DP、容斥、多项式幂。
-- [带斜步的格路径](https://darrenhp.github.io/cp_comb/#model-45) 对照滚动 DP、按斜步数分类、二元有理式取系数。
-- [单人与配对](https://darrenhp.github.io/cp_comb/#model-46) 对照逐项递推、按配对数量求和、整式递推分块。
+- [有界分配](https://darrenhp.github.io/algo-cp/comb/#model-44) 对照滑窗 DP、容斥、多项式幂。
+- [带斜步的格路径](https://darrenhp.github.io/algo-cp/comb/#model-45) 对照滚动 DP、按斜步数分类、二元有理式取系数。
+- [单人与配对](https://darrenhp.github.io/algo-cp/comb/#model-46) 对照逐项递推、按配对数量求和、整式递推分块。
 
-默认编译选项为 `-std=c++23`。标准库需支持 `std::views::zip`（`__cpp_lib_ranges_zip >= 202110L`）。配对遍历用 `views::zip`，倒序读取用 `views::reverse`，原地 DP 保留显式的更新方向。仅支持 C++17 的评测环境可使用[迁移前的独立片段](https://github.com/darrenhp/cp_comb/tree/80b6a73/snippets)。
+默认编译选项为 `-std=c++23`。标准库需支持 `std::views::zip`（`__cpp_lib_ranges_zip >= 202110L`）。配对遍历用 `views::zip`，倒序读取用 `views::reverse`，原地 DP 保留显式的更新方向。仅支持 C++17 的评测环境可使用[迁移前的独立片段](https://github.com/darrenhp/algo-cp/tree/80b6a73/snippets)。
 
 所有 C++23 模板统一使用命名空间 `cp`。可以直接写 `cp::mint`、`cp::Poly`，或在自己的代码中写 `using namespace cp;`。更新本地片段时请整目录替换，旧版的命名空间前缀也要同步更新。
 
 ### Compro Snippet from File
 
-[下载独立模板 ZIP](https://darrenhp.github.io/cp_comb/cp-comb-snippets.zip) 并解压，将 [snippets](snippets/) 整个目录复制到现有片段库，或在 VS Code 的 settings.json 中合并以下设置，把路径换成实际绝对路径。
+[下载独立模板 ZIP](https://darrenhp.github.io/algo-cp/comb/cp-comb-snippets.zip) 并解压，将 [snippets](snippets/) 整个目录复制到现有片段库，或在 VS Code 的 settings.json 中合并以下设置，把路径换成实际绝对路径。
 
 ```json
 {
@@ -106,27 +106,27 @@ int main() {
 
 默认 mint 为 ModInt&lt;998244353&gt;。阶乘表要求下标小于素数模数，Lucas 适合小素数，超大 n 和小 k 用 C_large。多项式按升幂存储，精度 n 截断到 xⁿ 之前。
 
-- 同一行只取一段时用 [binomial_range](https://darrenhp.github.io/cp_comb/#binomial-range)。下标为闭区间，要求 0≤l≤r＜p。它和 C_large 都会复用已有阶乘表，均不会触发扩容。
-- [FPS 的移位](https://darrenhp.github.io/cp_comb/#fps-order)支持乘 x 的幂和丢弃低次项。shift(c) 计算 f(x+c)。
-- 同一递推求多个远项时可用 [LinearRecurrence](https://darrenhp.github.io/cp_comb/#rec-many)。只查一次时 Recurrence::nth 更省空间。
+- 同一行只取一段时用 [binomial_range](https://darrenhp.github.io/algo-cp/comb/#binomial-range)。下标为闭区间，要求 0≤l≤r＜p。它和 C_large 都会复用已有阶乘表，均不会触发扩容。
+- [FPS 的移位](https://darrenhp.github.io/algo-cp/comb/#fps-order)支持乘 x 的幂和丢弃低次项。shift(c) 计算 f(x+c)。
+- 同一递推求多个远项时可用 [LinearRecurrence](https://darrenhp.github.io/algo-cp/comb/#rec-many)。只查一次时 Recurrence::nth 更省空间。
 
 直接调用 NTT::transform 要求素数模数，长度是整除 P−1 的二次幂，默认模数支持到 2²³。NTT::multiply 和 FPS 乘法在原模数不支持对应长度时会自动使用三模重构（补零长度至多 2²⁴）。FPS 中间乘积也要核对长度，除法仍要求分母可逆。
 
-同一个模数的多次询问可复用 BinomialMod。默认构造按每个素数幂 q 建表，先估算约 8∑q 字节。若较小下标很小，用 [BinomialMod(m,0)](https://darrenhp.github.io/cp_comb/#small-side) 禁用表，也可把第二参数设为允许建表的单个素数幂上限。
+同一个模数的多次询问可复用 BinomialMod。默认构造按每个素数幂 q 建表，先估算约 8∑q 字节。若较小下标很小，用 [BinomialMod(m,0)](https://darrenhp.github.io/algo-cp/comb/#small-side) 禁用表，也可把第二参数设为允许建表的单个素数幂上限。
 
 ### 如何组合模板
 
-- [多变量生成函数](https://darrenhp.github.io/cp_comb/#box-product) 的 shape 传每维项数。例如 MultiFPS<> box({4,3}) 保留 x 的 0 到 3 次，y 的 0 到 2 次。用 box.index({i,j}) 访问扁平 Poly。单点查询也可用 [MultiBostan](https://darrenhp.github.io/cp_comb/#multi-bostan)，注意消元时稀疏项数没有固定上界。
-- [整式递推](https://darrenhp.github.io/cp_comb/#holonomic-fast) 使用和 Recurrence::polynomial 相同的初值与系数顺序。批量求前缀选逐项递推，单个远项用 Holonomic<>::nth。要求递推区间内首项系数可逆，块的多项式次数低于素数模数。
+- [多变量生成函数](https://darrenhp.github.io/algo-cp/comb/#box-product) 的 shape 传每维项数。例如 MultiFPS<> box({4,3}) 保留 x 的 0 到 3 次，y 的 0 到 2 次。用 box.index({i,j}) 访问扁平 Poly。单点查询也可用 [MultiBostan](https://darrenhp.github.io/algo-cp/comb/#multi-bostan)，注意消元时稀疏项数没有固定上界。
+- [整式递推](https://darrenhp.github.io/algo-cp/comb/#holonomic-fast) 使用和 Recurrence::polynomial 相同的初值与系数顺序。批量求前缀选逐项递推，单个远项用 Holonomic<>::nth。要求递推区间内首项系数可逆，块的多项式次数低于素数模数。
 
-- [ModInt](https://darrenhp.github.io/cp_comb/#api-modint) 的 choose(n,k,limit) 按 Lucas 数位选择查表或短乘积。limit 只限制新表的触发条件，扩容可能翻倍。cached_through() 查看范围，clear_cache() 释放缓存。
-- [禁串计数](https://darrenhp.github.io/cp_comb/#automaton) 中 AvoidWords 的 recurrence() 返回 LinearRecurrence，可直接查 nth(n)、prefix(end)、sum(l,r) 或 stride(start,step,count)。两个求和接口均不含右端点。
-- [集合卷积](https://darrenhp.github.io/cp_comb/#set-work) 可把同一个 SetFPS<>::Workspace 传给 a.multiply(b,work)。Subgraphs 将连通生成子图装进 SetFPS 后调用 partitions() 得到按分量数的分布。
-- [半在线卷积](https://darrenhp.github.io/cp_comb/#semi-online) 用 Online<>::Fixed 保存固定序列。逐项 push，reset() 清除输入与输出，保留固定核的频点。
+- [ModInt](https://darrenhp.github.io/algo-cp/comb/#api-modint) 的 choose(n,k,limit) 按 Lucas 数位选择查表或短乘积。limit 只限制新表的触发条件，扩容可能翻倍。cached_through() 查看范围，clear_cache() 释放缓存。
+- [禁串计数](https://darrenhp.github.io/algo-cp/comb/#automaton) 中 AvoidWords 的 recurrence() 返回 LinearRecurrence，可直接查 nth(n)、prefix(end)、sum(l,r) 或 stride(start,step,count)。两个求和接口均不含右端点。
+- [集合卷积](https://darrenhp.github.io/algo-cp/comb/#set-work) 可把同一个 SetFPS<>::Workspace 传给 a.multiply(b,work)。Subgraphs 将连通生成子图装进 SetFPS 后调用 partitions() 得到按分量数的分布。
+- [半在线卷积](https://darrenhp.github.io/algo-cp/comb/#semi-online) 用 Online<>::Fixed 保存固定序列。逐项 push，reset() 清除输入与输出，保留固定核的频点。
 
 ### 接口选择与兼容性
 
-[模板目录](https://darrenhp.github.io/cp_comb/#guide) 可按接口名、文件名、中文专题搜索。展开条目可检查本地依赖和生成片段的行数。源码在 include，独立片段在 snippets。
+[模板目录](https://darrenhp.github.io/algo-cp/comb/#guide) 可按接口名、文件名、中文专题搜索。展开条目可检查本地依赖和生成片段的行数。源码在 include，独立片段在 snippets。
 
 | 操作 | 单次调用 | 多次查询 |
 | --- | --- | --- |
@@ -178,7 +178,7 @@ int main() {
 | 团队技能并集 T ⊆ S | subset_zeta | subset_mobius |
 | 团队技能交集 T ⊇ S | superset_zeta | superset_mobius |
 
-[并集案例](https://darrenhp.github.io/cp_comb/#model-20) 中，先对个人技能频次做子集和，得到候选人数 c。将每项替换为 2ᶜ−1 后才是非空团队的累计数，再做子集反演。换成恰好选两人时，只需把中间一步换成 C(c,2)。
+[并集案例](https://darrenhp.github.io/algo-cp/comb/#model-20) 中，先对个人技能频次做子集和，得到候选人数 c。将每项替换为 2ᶜ−1 后才是非空团队的累计数，再做子集反演。换成恰好选两人时，只需把中间一步换成 C(c,2)。
 
 ### 组合数的两种约定
 

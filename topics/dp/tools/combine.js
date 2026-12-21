@@ -14,10 +14,8 @@ const {
 function readOther(name) {
   const { repo, path, ref, local } = locate(name);
   if (local) return readFileSync(join(__dirname, "../..", repo, path), "utf8");
-  const dir = join(
-    process.env.CP_REPOS || join(__dirname, "../.."),
-    "cp_" + repo,
-  );
+  // The imported histories contain the exact commits pinned by shared.js.
+  const dir = join(__dirname, "../../..");
   try {
     return execFileSync("git", ["-C", dir, "show", ref + ":" + path], {
       encoding: "utf8",

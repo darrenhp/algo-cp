@@ -1,6 +1,6 @@
 # CP·GameTheory — 算法竞赛中高阶博弈论图谱与代码库
 
-在线阅读与交互式实验室：**[https://darrenhp.github.io/cp_game/](https://darrenhp.github.io/cp_game/)**
+在线阅读与交互式实验室：**[https://darrenhp.github.io/algo-cp/game/](https://darrenhp.github.io/algo-cp/game/)**
 
 涵盖 24 篇专题精讲 + 导论与 3 大实战工具页（全站 `00–27` 共 28 章）、30 个 ACL / hitonanode 风格 C++23 头文件（统一位于 `namespace cp`，支持 `std::ranges` / `std::views` / deducing `this`）、90 道竞赛真题全景矩阵与 7 大交互沙盒，完整覆盖 *ONAG*、*Winning Ways* 全四卷、*Thomas S. Ferguson* 四部分及 CF / AtCoder / 洛谷 / 牛客 / HDU / LeetCode 高阶题型。
 

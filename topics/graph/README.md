@@ -2,22 +2,22 @@
 
 面向 Codeforces 2100 → 3000 训练的 GNU C++23 图论模板库。当前有 106 个可独立粘贴的头文件，覆盖 8 个专题。
 
-- **[在线网站](https://darrenhp.github.io/cp_graph/)**　[训练路线](https://darrenhp.github.io/cp_graph/#road) · [下载最新版](https://github.com/darrenhp/cp_graph/releases/latest)
+- **[在线网站](https://darrenhp.github.io/algo-cp/graph/)**　[训练路线](https://darrenhp.github.io/algo-cp/graph/#road) · [下载最新版](https://darrenhp.github.io/algo-cp/templates.zip)
 - **[离线网站](docs/index.html)**　直接在浏览器打开本地文件即可。按 `Ctrl/⌘ K` 或 `/` 搜索，支持 `CF786B`、`cp::HLD::rooted_subtree()` 或 `染色数 2800` 等组合查询。可按 CF 参考分段筛选、复制、下载、收藏和训练打卡。收藏与进度只存在当前浏览器，移动文件后可能需要重新记录。
 - **[算法清单与训练路线](ROADMAP.md)**　从 800 到 3500 的专题索引。清单也列出尚未实现的方向，实际可用代码见 [snippets](snippets/)。
 - **[测试](tests/random.cpp)**　示例取自网站目录，另有固定种子的随机对拍。
 
 ## 网站阅读方式
 
-- [算法库](https://darrenhp.github.io/cp_graph/) 按专题分组。[动态树](https://darrenhp.github.io/cp_graph/#map/8) 示例展示同专题目录、推导、边界条件、建模建议和代码面板。点击文件名切换到完整源码。
-- [模板库](https://darrenhp.github.io/cp_graph/#templates) 可以直接复制。[训练题单](https://darrenhp.github.io/cp_graph/#road) 支持按掌握情况筛选。题目链接用于练习相关技巧，部分要求额外建模、恢复方案或修改输入输出。
-- 详情页同时支持位置编号和文件名，例如 `#map/8` 与 `#link_cut`。长期分享推荐使用文件名。页面沿用 [CP String](https://darrenhp.github.io/cp_string/#map/8) 的三栏布局，在 5K 超宽屏放大控件，窄屏可用“代码示例”跳转。
+- [算法库](https://darrenhp.github.io/algo-cp/graph/) 按专题分组。[动态树](https://darrenhp.github.io/algo-cp/graph/#map/8) 示例展示同专题目录、推导、边界条件、建模建议和代码面板。点击文件名切换到完整源码。
+- [模板库](https://darrenhp.github.io/algo-cp/graph/#templates) 可以直接复制。[训练题单](https://darrenhp.github.io/algo-cp/graph/#road) 支持按掌握情况筛选。题目链接用于练习相关技巧，部分要求额外建模、恢复方案或修改输入输出。
+- 详情页同时支持位置编号和文件名，例如 `#map/8` 与 `#link_cut`。长期分享推荐使用文件名。页面沿用 [CP String](https://darrenhp.github.io/algo-cp/string/#map/8) 的三栏布局，在 5K 超宽屏放大控件，窄屏可用“代码示例”跳转。
 
 ## 快速上手
 
 模板页的“复制可运行示例”会同时复制源码和带断言的 main，可直接编译运行。提交题目时需自行添加输入输出逻辑。
 
-将需要的头文件完整粘贴到 main 前，或从仓库根目录包含对应文件。使用 `-std=gnu++23` 或 `-std=c++23` 编译。部分模板使用 `std::ranges::iota`、`std::ranges::contains` 和 `std::views::zip`，需要标准库也支持这些接口。如果评测环境只提供 C++20，可以使用 [v0.22.0](https://github.com/darrenhp/cp_graph/releases/tag/v0.22.0)。
+将需要的头文件完整粘贴到 main 前，或从仓库根目录包含对应文件。使用 `-std=gnu++23` 或 `-std=c++23` 编译。部分模板使用 `std::ranges::iota`、`std::ranges::contains` 和 `std::views::zip`，需要标准库也支持这些接口。如果评测环境只提供 C++20，可以使用 [v0.22.0](https://github.com/darrenhp/algo-cp/tree/b74f97cfe93794327ae026b68cd3a6bf0115693e)。
 
 ```cpp
 #include "snippets/core/graph.hpp"

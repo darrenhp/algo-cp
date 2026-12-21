@@ -1,6 +1,6 @@
 # CP Greedy · 贪心算法库
 
-[在线学习](https://darrenhp.github.io/cp_greedy/) · [独立模板](snippets/) · [模板 ZIP](cp-greedy-snippets.zip) · [例题与依赖 ZIP](cp-greedy-examples.zip) · [测试](tests/)
+[在线学习](https://darrenhp.github.io/algo-cp/greedy/) · [独立模板](snippets/) · [模板 ZIP](cp-greedy-snippets.zip) · [例题与依赖 ZIP](cp-greedy-examples.zip) · [测试](tests/)
 
 中文竞赛贪心讲义与 C++23 模板。共 72 篇讲解、44 道关联题、24 份独立头文件、12 个例题程序。按解题的核心步骤归类，重点讲局部选择、交换、反悔和收缩。图论、动态规划、字符串和通用数据结构各自的核心算法留在对应工程。
 
@@ -8,12 +8,12 @@
 
 直接用浏览器打开根目录下的 `index.html`，或运行 `python3 -m http.server 8000` 后访问 [本地首页](http://localhost:8000/)。网站无运行时依赖，启用 GitHub Pages 时可使用仓库根目录。
 
-- [算法库](https://darrenhp.github.io/cp_greedy/#library) 支持专题、分段、题号和接口检索。按 `/` 聚焦搜索，勾选掌握后可过滤已读条目。进度存在当前浏览器。
-- [证明方法](https://darrenhp.github.io/cp_greedy/#theory) 从交换、领先、下界、反悔、延迟决策、极端元素、按位试探、增广和次模性九个角度辨别贪心，并附反例。
-- [训练题单](https://darrenhp.github.io/cp_greedy/#practice) 先显示题号，按需展开提示和手算例子。关联题有时需要适配端点、输入或询问规模，详见各篇说明。
-- [推演实验](https://darrenhp.github.io/cp_greedy/#lab/valley) 支持修改数列、单步回退和跳到结尾。可对比非相邻选取、Garsia–Wachs、环上铲雪、买低卖高、有限油箱、进位预算和彩色线性基。
-- [模板库](https://darrenhp.github.io/cp_greedy/#code) 支持单文件复制、下载和勾选合并。合并按头文件粒度，去重标准库头。
-- [学习路线](https://darrenhp.github.io/cp_greedy/#guide) 按建议分段给出训练顺序与参考资料。
+- [算法库](https://darrenhp.github.io/algo-cp/greedy/#library) 支持专题、分段、题号和接口检索。按 `/` 聚焦搜索，勾选掌握后可过滤已读条目。进度存在当前浏览器。
+- [证明方法](https://darrenhp.github.io/algo-cp/greedy/#theory) 从交换、领先、下界、反悔、延迟决策、极端元素、按位试探、增广和次模性九个角度辨别贪心，并附反例。
+- [训练题单](https://darrenhp.github.io/algo-cp/greedy/#practice) 先显示题号，按需展开提示和手算例子。关联题有时需要适配端点、输入或询问规模，详见各篇说明。
+- [推演实验](https://darrenhp.github.io/algo-cp/greedy/#lab/valley) 支持修改数列、单步回退和跳到结尾。可对比非相邻选取、Garsia–Wachs、环上铲雪、买低卖高、有限油箱、进位预算和彩色线性基。
+- [模板库](https://darrenhp.github.io/algo-cp/greedy/#code) 支持单文件复制、下载和勾选合并。合并按头文件粒度，去重标准库头。
+- [学习路线](https://darrenhp.github.io/algo-cp/greedy/#guide) 按建议分段给出训练顺序与参考资料。
 
 ## 分段和重点
 
@@ -29,9 +29,9 @@
 
 ## 重点专题
 
-- [拟阵与增广](https://darrenhp.github.io/cp_greedy/#read/checkMatroid) 从枚举增广反例开始，学习划分、线性、层叠和对偶拟阵，再看 [无权拟阵交](https://darrenhp.github.io/cp_greedy/#read/matroidIntersection)、[带权拟阵交](https://darrenhp.github.io/cp_greedy/#read/weightedIntersection) 和 [拟阵并](https://darrenhp.github.io/cp_greedy/#read/matroidUnion)。通用判定器按完整集合重新计算，适合小规模建模。带权接口返回每个规模的最优选择。
-- [按位贪心](https://darrenhp.github.io/cp_greedy/#read/andByIncrements) 区分独立置位、加一进位、异或界、按位集中、配对和分段。B 表示处理的位数。CF1903D1 每次查询独立运行，不包含 D2 的多询问预处理。
-- [有限油箱与工厂采购](https://darrenhp.github.io/cp_greedy/#read/fuelCost) 在上午采购后检查容量，下午扣除需求。以下接口按题面条件选择。
+- [拟阵与增广](https://darrenhp.github.io/algo-cp/greedy/#read/checkMatroid) 从枚举增广反例开始，学习划分、线性、层叠和对偶拟阵，再看 [无权拟阵交](https://darrenhp.github.io/algo-cp/greedy/#read/matroidIntersection)、[带权拟阵交](https://darrenhp.github.io/algo-cp/greedy/#read/weightedIntersection) 和 [拟阵并](https://darrenhp.github.io/algo-cp/greedy/#read/matroidUnion)。通用判定器按完整集合重新计算，适合小规模建模。带权接口返回每个规模的最优选择。
+- [按位贪心](https://darrenhp.github.io/algo-cp/greedy/#read/andByIncrements) 区分独立置位、加一进位、异或界、按位集中、配对和分段。B 表示处理的位数。CF1903D1 每次查询独立运行，不包含 D2 的多询问预处理。
+- [有限油箱与工厂采购](https://darrenhp.github.io/algo-cp/greedy/#read/fuelCost) 在上午采购后检查容量，下午扣除需求。以下接口按题面条件选择。
 
 | 约束与目标 | 接口 |
 | --- | --- |
@@ -83,4 +83,4 @@ printf '4 2\n1 6 7 12\n' | /tmp/backup  # 10
 - [stripe_python《十二重铲雪法》](https://www.luogu.com.cn/article/g8tpeakq) 提供变式和练习。基环树部分原作者已注明反例，本库未实现该方法。
 - [AlgoWiki Tricks](https://www.algowiki.cn/competitions?tab=tricks) 选取 #104、#105、#152、#173、#198、#219 的思路。#219 标题为最大化，所示升序选取代码对应最小和，两个方向在本库分别测试。
 - [Garsia–Wachs 算法](https://en.wikipedia.org/wiki/Garsia%E2%80%93Wachs_algorithm) 用于相邻合并的重排定理和费用阶段。
-- 工程组织参考 [CP DP](https://github.com/darrenhp/cp_dp) 与 [CP Comb](https://github.com/darrenhp/cp_comb)。
+- 工程组织参考 [CP DP](https://github.com/darrenhp/algo-cp/tree/main/topics/dp) 与 [CP Comb](https://github.com/darrenhp/algo-cp/tree/main/topics/comb)。
