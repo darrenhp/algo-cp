@@ -13,24 +13,24 @@
 
 // 图割建模 · 归约到最大流
 // 将布尔选择、联动惩罚和部分高阶代价转成割。
-// 变量从 0 开始编号。
+// 变量名由调用方指定。work() 返回结果，先检查 solved，再读 total_cost 和 x。
 namespace cp {
 template <class VarName = int, class Cost = long long> class SubmodularOptimizationViaGraphCut {
     struct Bipartite {
         std::vector<std::vector<std::pair<int, bool>>> to;
         Bipartite(int nvar) : to(nvar) {}
 
-        void Same(int idx1, int idx2) {
+        void same(int idx1, int idx2) {
             to.at(idx1).emplace_back(idx2, false);
             to.at(idx2).emplace_back(idx1, false);
         }
 
-        void Diff(int idx1, int idx2) {
+        void different(int idx1, int idx2) {
             to.at(idx1).emplace_back(idx2, true);
             to.at(idx2).emplace_back(idx1, true);
         }
 
-        std::pair<bool, std::vector<bool>> Coloring() const {
+        std::pair<bool, std::vector<bool>> coloring() const {
             const int nvar = to.size();
             std::vector<bool> is_flipped(nvar, false), visited(nvar, false);
             std::vector<int> q;
@@ -56,28 +56,28 @@ template <class VarName = int, class Cost = long long> class SubmodularOptimizat
     };
 
     struct Submodular {
-        static bool Check(Cost f00, Cost f01, Cost f10, Cost f11) { return f00 + f11 <= f01 + f10; }
+        static bool check(Cost f00, Cost f01, Cost f10, Cost f11) { return f00 + f11 <= f01 + f10; }
 
-        static bool Check(const std::array<Cost, 4> &f) { return Check(f[0], f[1], f[2], f[3]); }
+        static bool check(const std::array<Cost, 4> &f) { return check(f[0], f[1], f[2], f[3]); }
 
-        static bool Check(const std::array<Cost, 8> &f) {
-            return Check(f[0], f[1], f[2], f[3]) and Check(f[4], f[5], f[6], f[7]) and
-                   Check(f[0], f[1], f[4], f[5]) and Check(f[2], f[3], f[6], f[7]) and
-                   Check(f[0], f[2], f[4], f[6]) and Check(f[1], f[3], f[5], f[7]);
+        static bool check(const std::array<Cost, 8> &f) {
+            return check(f[0], f[1], f[2], f[3]) and check(f[4], f[5], f[6], f[7]) and
+                   check(f[0], f[1], f[4], f[5]) and check(f[2], f[3], f[6], f[7]) and
+                   check(f[0], f[2], f[4], f[6]) and check(f[1], f[3], f[5], f[7]);
         }
     };
 
     template <int Size>
-    static std::array<Cost, Size> Transpose(const std::array<Cost, Size> &f, int flip_mask) {
+    static std::array<Cost, Size> transpose(const std::array<Cost, Size> &f, int flip_mask) {
         std::array<Cost, Size> ret;
         for (int i = 0; i < Size; ++i) ret.at(i ^ flip_mask) = f.at(i);
         return ret;
     }
 
-    template <int Size> int GetSubmodularFlips(const std::array<Cost, Size> &f) const {
+    template <int Size> int submodular_flips(const std::array<Cost, Size> &f) const {
         int ret = 0;
         for (int flip_mask = 0; flip_mask < (int)f.size(); ++flip_mask) {
-            if (Submodular::Check(Transpose<Size>(f, flip_mask))) ret |= 1 << flip_mask;
+            if (Submodular::check(transpose<Size>(f, flip_mask))) ret |= 1 << flip_mask;
         }
         return ret;
     }
@@ -91,7 +91,7 @@ template <class VarName = int, class Cost = long long> class SubmodularOptimizat
     std::map<std::tuple<int, int, int>, std::array<Cost, 8>> ternary;
     std::map<std::vector<std::pair<int, bool>>, Cost> satisfy_all;
 
-    int RegisterOrGetIndex(const VarName &name) {
+    int register_or_get_index(const VarName &name) {
         if (!to_internal_idx.count(name)) {
             to_internal_idx[name] = to_internal_idx.size();
             to_var_name.push_back(name);
@@ -103,21 +103,16 @@ template <class VarName = int, class Cost = long long> class SubmodularOptimizat
     SubmodularOptimizationViaGraphCut() {}
     void reset() { *this = SubmodularOptimizationViaGraphCut(); }
 
-    template <class... Args> void impose(const Args &...args) { Impose(args...); }
-    void penalize_different(const VarName &x, const VarName &y, Cost w) {
-        ImposeIfDifferent(x, y, w);
-    }
-    void penalize_same(const VarName &x, const VarName &y, Cost w) { ImposeIfSame(x, y, w); }
-    void Impose(Cost cost) { f0 += cost; }
+    void impose(Cost cost) { f0 += cost; }
 
-    void Impose(const VarName &x, bool tf, Cost cost) {
-        const int idx = RegisterOrGetIndex(x);
+    void impose(const VarName &x, bool tf, Cost cost) {
+        const int idx = register_or_get_index(x);
         unary[idx][(int)tf] += cost;
     }
 
-    void Impose(const VarName &x1, bool tf1, const VarName &x2, bool tf2, Cost cost) {
-        int idx1 = RegisterOrGetIndex(x1);
-        int idx2 = RegisterOrGetIndex(x2);
+    void impose(const VarName &x1, bool tf1, const VarName &x2, bool tf2, Cost cost) {
+        int idx1 = register_or_get_index(x1);
+        int idx2 = register_or_get_index(x2);
         assert(idx1 != idx2);
         if (idx1 > idx2) {
             std::swap(idx1, idx2);
@@ -126,11 +121,11 @@ template <class VarName = int, class Cost = long long> class SubmodularOptimizat
         binary[std::make_tuple(idx1, idx2)][(tf1 << 1) | tf2] += cost;
     }
 
-    void Impose(const VarName &x1, bool tf1, const VarName &x2, bool tf2, const VarName &x3,
+    void impose(const VarName &x1, bool tf1, const VarName &x2, bool tf2, const VarName &x3,
                 bool tf3, Cost cost) {
-        int idx1 = RegisterOrGetIndex(x1);
-        int idx2 = RegisterOrGetIndex(x2);
-        int idx3 = RegisterOrGetIndex(x3);
+        int idx1 = register_or_get_index(x1);
+        int idx2 = register_or_get_index(x2);
+        int idx3 = register_or_get_index(x3);
         assert(idx1 != idx2 and idx1 != idx3 and idx2 != idx3);
         if (idx1 > idx2) {
             std::swap(idx1, idx2);
@@ -147,7 +142,7 @@ template <class VarName = int, class Cost = long long> class SubmodularOptimizat
         ternary[std::make_tuple(idx1, idx2, idx3)][(tf1 << 2) | (tf2 << 1) | tf3] += cost;
     }
 
-    // ...
+    // k 个布尔变量编码闭区间 [0,k] 中的整数，vars[i] 为真表示值不超过 i。
     struct IntVar {
         std::vector<VarName> vars;
 
@@ -159,42 +154,44 @@ template <class VarName = int, class Cost = long long> class SubmodularOptimizat
         int size() const { return vars.size(); }
     };
 
-    IntVar GenIntVar(const std::vector<VarName> &vars, Cost inf) {
+    // 传入 k 个不同的变量名，inf 应大于所有可行方案的费用差。
+    IntVar make_int_var(const std::vector<VarName> &vars, Cost inf) {
         for (int i = 1; i < (int)vars.size(); ++i) {
-            Then(vars.at(i), false, vars.at(i - 1), false, inf);
+            imply(vars.at(i), false, vars.at(i - 1), false, inf);
         }
 
         return IntVar{vars};
     }
 
     // 参考 https://noshi91.hatenablog.com/entry/2021/06/29/044225
-    void Impose(const IntVar &iv, const std::vector<Cost> &costs) {
+    void impose(const IntVar &iv, const std::vector<Cost> &costs) {
         assert(iv.size() + 1 == (int)costs.size());
 
         const int k = costs.size();
-        Impose(costs.at(k - 1));
-        for (int i = k - 2; i >= 0; --i) Impose(iv.at(i), true, costs.at(i) - costs.at(i + 1));
+        impose(costs.at(k - 1));
+        for (int i = k - 2; i >= 0; --i) impose(iv.at(i), true, costs.at(i) - costs.at(i + 1));
     }
 
-    void ImposeLbUb(const IntVar &iv1, int min1, const IntVar &iv2, int max2, Cost cost) {
+    // 当 iv1 ≥ min1 且 iv2 ≤ max2 时计入 cost，两个边界均包含。
+    void impose_bounds(const IntVar &iv1, int min1, const IntVar &iv2, int max2, Cost cost) {
         if ((int)iv1.size() < min1 or max2 < 0) return;
         if (min1 <= 0 and max2 >= (int)iv2.size()) {
-            Impose(cost);
+            impose(cost);
         } else if (min1 <= 0) {
-            Impose(iv2.at(max2), true, cost);
+            impose(iv2.at(max2), true, cost);
         } else if (max2 >= (int)iv2.size()) {
-            Impose(iv1.at(min1 - 1), false, cost);
+            impose(iv1.at(min1 - 1), false, cost);
         } else {
-            Impose(iv1.at(min1 - 1), false, iv2.at(max2), true, cost);
+            impose(iv1.at(min1 - 1), false, iv2.at(max2), true, cost);
         }
     }
 
-    void Impose(const IntVar &vx, const IntVar &vy, std::vector<std::vector<Cost>> costs) {
+    void impose(const IntVar &vx, const IntVar &vy, std::vector<std::vector<Cost>> costs) {
         assert(vx.size() + 1 == (int)costs.size());
         assert(vy.size() + 1 == (int)costs.at(0).size());
 
         std::vector<Cost> tmp = costs.at(0);
-        Impose(vy, tmp);
+        impose(vy, tmp);
         for (auto &v : costs) {
             for (int j = 0; j < (int)v.size(); ++j) v.at(j) -= tmp.at(j);
         }
@@ -205,7 +202,7 @@ template <class VarName = int, class Cost = long long> class SubmodularOptimizat
             tmp.emplace_back(r);
             for (auto &x : v) x -= r;
         }
-        Impose(vx, tmp);
+        impose(vx, tmp);
 
         // 00...000
         // **...**0
@@ -223,31 +220,31 @@ template <class VarName = int, class Cost = long long> class SubmodularOptimizat
 
         for (int x = 1; x < (int)costs.size(); ++x) {
             for (int y = 0; y + 1 < (int)costs.at(0).size(); ++y) {
-                ImposeLbUb(vx, x, vy, y, costs.at(x).at(y));
+                impose_bounds(vx, x, vy, y, costs.at(x).at(y));
             }
         }
     }
 
-    void Then(const VarName &x1, bool tf1, const VarName &x2, bool tf2, Cost penalty) {
-        Impose(x1, tf1, x2, !tf2, penalty);
+    void imply(const VarName &x1, bool tf1, const VarName &x2, bool tf2, Cost penalty) {
+        impose(x1, tf1, x2, !tf2, penalty);
     }
 
-    void ImposeIfDifferent(const VarName &x1, const VarName &x2, Cost cost) {
-        Impose(x1, true, x2, false, cost);
-        Impose(x1, false, x2, true, cost);
+    void penalize_different(const VarName &x1, const VarName &x2, Cost cost) {
+        impose(x1, true, x2, false, cost);
+        impose(x1, false, x2, true, cost);
     }
 
-    void ImposeIfSame(const VarName &x1, const VarName &x2, Cost cost) {
-        Impose(x1, true, x2, true, cost);
-        Impose(x1, false, x2, false, cost);
+    void penalize_same(const VarName &x1, const VarName &x2, Cost cost) {
+        impose(x1, true, x2, true, cost);
+        impose(x1, false, x2, false, cost);
     }
 
-    void ImposeIfNotAll(const std::vector<std::pair<VarName, bool>> &consts, Cost penalty) {
+    void penalize_not_all(const std::vector<std::pair<VarName, bool>> &consts, Cost penalty) {
         if (consts.empty()) return;
 
         std::vector<std::pair<int, bool>> internal_vars;
         for (const auto &[x, tf] : consts) {
-            const int idx = RegisterOrGetIndex(x);
+            const int idx = register_or_get_index(x);
             internal_vars.emplace_back(idx, tf);
         }
         std::ranges::sort(internal_vars);
@@ -262,40 +259,39 @@ template <class VarName = int, class Cost = long long> class SubmodularOptimizat
         std::map<VarName, bool> x;
     };
 
-    auto work() const { return Solve(); }
-    Result Solve() const {
+    Result work() const {
         const int nvar = to_internal_idx.size();
 
         Bipartite bp(nvar);
 
         for (const auto &[indices, f] : binary) {
             auto [idx1, idx2] = indices;
-            const int mask = GetSubmodularFlips<4>(f);
+            const int mask = submodular_flips<4>(f);
             if (!mask) return Result{false};
 
-            if (!(mask & ((1 << 0b00) | (1 << 0b11)))) bp.Diff(idx1, idx2);
-            if (!(mask & ((1 << 0b01) | (1 << 0b10)))) bp.Same(idx1, idx2);
+            if (!(mask & ((1 << 0b00) | (1 << 0b11)))) bp.different(idx1, idx2);
+            if (!(mask & ((1 << 0b01) | (1 << 0b10)))) bp.same(idx1, idx2);
         }
 
         for (const auto &[indices, f] : ternary) {
             auto [idx1, idx2, idx3] = indices;
-            const int m = GetSubmodularFlips<8>(f);
+            const int m = submodular_flips<8>(f);
             if (!m) return Result{false};
 
             if (!(m & ((1 << 0b000) | (1 << 0b011) | (1 << 0b100) | (1 << 0b111))))
-                bp.Diff(idx2, idx3);
+                bp.different(idx2, idx3);
             if (!(m & ((1 << 0b001) | (1 << 0b010) | (1 << 0b101) | (1 << 0b110))))
-                bp.Same(idx2, idx3);
+                bp.same(idx2, idx3);
 
             if (!(m & ((1 << 0b000) | (1 << 0b101) | (1 << 0b010) | (1 << 0b111))))
-                bp.Diff(idx1, idx3);
+                bp.different(idx1, idx3);
             if (!(m & ((1 << 0b001) | (1 << 0b100) | (1 << 0b011) | (1 << 0b110))))
-                bp.Same(idx1, idx3);
+                bp.same(idx1, idx3);
 
             if (!(m & ((1 << 0b000) | (1 << 0b110) | (1 << 0b001) | (1 << 0b111))))
-                bp.Diff(idx1, idx2);
+                bp.different(idx1, idx2);
             if (!(m & ((1 << 0b010) | (1 << 0b100) | (1 << 0b011) | (1 << 0b101))))
-                bp.Same(idx1, idx2);
+                bp.same(idx1, idx2);
         }
 
         for (const auto &[var_flags, penalty] : satisfy_all) {
@@ -303,9 +299,9 @@ template <class VarName = int, class Cost = long long> class SubmodularOptimizat
             for (auto [idx, tf] : var_flags) {
                 auto [idx0, tf0] = var_flags.front();
                 if (tf == tf0) {
-                    bp.Same(idx, idx0);
+                    bp.same(idx, idx0);
                 } else {
-                    bp.Diff(idx, idx0);
+                    bp.different(idx, idx0);
                 }
             }
         }
@@ -315,35 +311,35 @@ template <class VarName = int, class Cost = long long> class SubmodularOptimizat
         std::map<std::tuple<int, int>, Cost> actual_binary_ft;
         std::map<std::pair<std::vector<int>, bool>, Cost> actual_require_all;
 
-        auto ResolveUnary = [&](int idx, const std::array<Cost, 2> &f) {
+        auto resolve_unary = [&](int idx, const std::array<Cost, 2> &f) {
             const Cost f0 = f[0b0], f1 = f[0b1];
             base += f0;
             actual_unary[idx] += f1 - f0;
         };
 
-        auto ResolveBinary = [&](int idx1, int idx2, const std::array<Cost, 4> &f) {
+        auto resolve_binary = [&](int idx1, int idx2, const std::array<Cost, 4> &f) {
             const Cost A = f[0b00], B = f[0b01], C = f[0b10], D = f[0b11];
             base += A;
-            ResolveUnary(idx1, {Cost{}, C - A});
-            ResolveUnary(idx2, {Cost{}, D - C});
+            resolve_unary(idx1, {Cost{}, C - A});
+            resolve_unary(idx2, {Cost{}, D - C});
             const Cost w = (B + C) - (A + D);
             assert(w >= Cost{});
             if (w > Cost{}) actual_binary_ft[{idx1, idx2}] += w;
         };
 
-        auto ResolveTernary = [&](int idx1, int idx2, int idx3, const std::array<Cost, 8> &f) {
+        auto resolve_ternary = [&](int idx1, int idx2, int idx3, const std::array<Cost, 8> &f) {
             const Cost A = f[0b000], B = f[0b001], C = f[0b010], D = f[0b011], E = f[0b100],
                        F = f[0b101], G = f[0b110], H = f[0b111];
             const Cost P = (A + D + F + G) - (B + C + E + H);
 
             if (P >= Cost{}) {
                 base += A;
-                ResolveUnary(idx1, {Cost{}, F - B});
-                ResolveUnary(idx2, {Cost{}, G - E});
-                ResolveUnary(idx3, {Cost{}, D - C});
-                ResolveBinary(idx2, idx3, {Cost{}, (B + C) - (A + D), Cost{}, Cost{}});
-                ResolveBinary(idx1, idx3, {Cost{}, Cost{}, (B + E) - (A + F), Cost{}});
-                ResolveBinary(idx1, idx2, {Cost{}, (C + E) - (A + G), Cost{}, Cost{}});
+                resolve_unary(idx1, {Cost{}, F - B});
+                resolve_unary(idx2, {Cost{}, G - E});
+                resolve_unary(idx3, {Cost{}, D - C});
+                resolve_binary(idx2, idx3, {Cost{}, (B + C) - (A + D), Cost{}, Cost{}});
+                resolve_binary(idx1, idx3, {Cost{}, Cost{}, (B + E) - (A + F), Cost{}});
+                resolve_binary(idx1, idx2, {Cost{}, (C + E) - (A + G), Cost{}, Cost{}});
 
                 base -= P;
                 if (P) {
@@ -351,12 +347,12 @@ template <class VarName = int, class Cost = long long> class SubmodularOptimizat
                 }
             } else {
                 base += H;
-                ResolveUnary(idx1, {C - G, Cost{}});
-                ResolveUnary(idx2, {B - D, Cost{}});
-                ResolveUnary(idx3, {E - F, Cost{}});
-                ResolveBinary(idx2, idx3, {Cost{}, Cost{}, (F + G) - (E + H), Cost{}});
-                ResolveBinary(idx1, idx3, {Cost{}, (D + G) - (C + H), Cost{}, Cost{}});
-                ResolveBinary(idx1, idx2, {Cost{}, Cost{}, (D + F) - (B + H), Cost{}});
+                resolve_unary(idx1, {C - G, Cost{}});
+                resolve_unary(idx2, {B - D, Cost{}});
+                resolve_unary(idx3, {E - F, Cost{}});
+                resolve_binary(idx2, idx3, {Cost{}, Cost{}, (F + G) - (E + H), Cost{}});
+                resolve_binary(idx1, idx3, {Cost{}, (D + G) - (C + H), Cost{}, Cost{}});
+                resolve_binary(idx1, idx2, {Cost{}, Cost{}, (D + F) - (B + H), Cost{}});
 
                 base += P;
                 if (P) {
@@ -365,25 +361,25 @@ template <class VarName = int, class Cost = long long> class SubmodularOptimizat
             }
         };
 
-        const auto [is_bipartite, flipped] = bp.Coloring();
+        const auto [is_bipartite, flipped] = bp.coloring();
         if (!is_bipartite) return Result{false};
 
         for (auto [idx, f] : unary) {
-            f = Transpose<2>(f, flipped.at(idx));
-            ResolveUnary(idx, f);
+            f = transpose<2>(f, flipped.at(idx));
+            resolve_unary(idx, f);
         }
 
         for (auto [indices, f] : binary) {
             auto [idx1, idx2] = indices;
-            f = Transpose<4>(f, (flipped.at(idx1) << 1) | flipped.at(idx2));
-            ResolveBinary(idx1, idx2, f);
+            f = transpose<4>(f, (flipped.at(idx1) << 1) | flipped.at(idx2));
+            resolve_binary(idx1, idx2, f);
         }
 
         for (auto [indices, f] : ternary) {
             auto [idx1, idx2, idx3] = indices;
-            f = Transpose<8>(f,
+            f = transpose<8>(f,
                              (flipped.at(idx1) << 2) | (flipped.at(idx2) << 1) | flipped.at(idx3));
-            ResolveTernary(idx1, idx2, idx3, f);
+            resolve_ternary(idx1, idx2, idx3, f);
         }
 
         for (auto &[var_flags, penalty] : satisfy_all) {

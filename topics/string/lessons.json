@@ -24,13 +24,17 @@
     "cost": "修改 O(log n)，查询 O(log² n)",
     "lead": "每个顶点写一个字符。修改点权后，按 u 到 v 的顺序读取路径，判断是否回文。",
     "idea": "按 HLD 的 in 编号建线段树。path 回调按行走顺序给出每段 [l,r)，上行段交换正反哈希，再依次拼接。",
-    "note": "同时引入 graph/tree/hld.hpp、ds/segtree.hpp 和 ds/string_hash_monoid.hpp。顶点从 0 开始，路径含两端。指纹判等有碰撞概率。",
+    "note": "顶点从 0 开始，路径含两端。指纹判等有碰撞概率。",
     "example": "using H = cp::StringHashMonoid;\ncp::HLD h(4);\nh.add(0,1);\nh.add(0,2);\nh.add(1,3);\nh.work();\nstd::string s = \"bbaa\", order = s;\nfor (int i = 0; i < 4; ++i) order[h.in[i]] = s[i];\nauto tree = cp::make_segtree<H>(order);\nauto path = [&](int u, int v) {\n    auto ans = H::e();\n    h.path(u,v,[&](int l, int r, bool rev) {\n        auto part = tree.prod(l,r);\n        ans = H::op(ans, rev ? H::reverse(part) : part);\n    });\n    return ans;\n};\nassert(path(3,2).is_pal()); // abba\ntree.set(h.in[2], H::leaf('c'));\nassert(!path(3,2).is_pal());\nassert(path(2,3) == H::reverse(path(3,2)));",
     "related": [
       "graph/hld",
       "ds/segtree",
       "ds/string_hash_monoid",
       "string/26"
+    ],
+    "example_deps": [
+      "graph/hld",
+      "ds/segtree"
     ]
   },
   {
@@ -39,10 +43,10 @@
     "source": "string/incremental_matching",
     "category": "字典树与 AC 自动机",
     "cost": "增量维护失配指针",
-    "lead": "模式串持续增加时，分批维护自动机并查询文本。",
+    "lead": "模式串持续增加时，随时查询每个模式在文本中的出现次数。",
     "idea": "插入新模式时沿反向失配边查找需要修正的旧状态，再沿失配树累计出现次数。",
-    "note": "字符编码从 0 开始且小于字母表大小，状态 0 是根。插入后重新统计。",
-    "example": "cp::IncrementalMatching<cp::TrieNodeFL, cp::c2i_0aA> ac(62);\nint i = ac.add(\"aba\");\nac.build();\nassert(ac.match(\"ababa\")[i] == 2);",
+    "note": "按字节匹配。模式串非空，编号从 0 开始。重复模式分别编号，重叠出现也计数。",
+    "example": "cp::IncrementalMatching ac;\nint i = ac.add(\"aba\");\nassert(ac.match(\"ababa\")[i] == 2);",
     "related": [
       "string/24"
     ],

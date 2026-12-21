@@ -14,7 +14,7 @@ const cache=new Map();
 let generation=0;
 function load(file){
   if(!cache.has(file)){
-    cache.set(file,fetch('library/'+file+'?v=api5').then(response=>{
+    cache.set(file,fetch('library/'+file+'?v=api6').then(response=>{
       if(!response.ok)throw Error('无法读取 '+file);
       return file.endsWith('.json')?response.json():response.text();
     }).catch(e=>{cache.delete(file);throw e}));
@@ -303,7 +303,10 @@ function lesson(key,row,token){
     (hull?'<h2>点击添加散点，观察凸包</h2><svg id="hull" viewBox="0 0 360 230"></svg><button id="reset">重置点集</button>':'')+
     (row.html?'<div class="chapter">'+row.html+'</div>':'')+
     section('适用条件与边界',row.note)+section('示例与提示',row.tip)+
-    (row.example?'<h2>调用示例</h2><pre>'+esc(row.example)+'</pre>':'')+'<div class="demo"></div>'+panels(row)+taskLinks(row.tasks,group)+
+    (row.example?'<h2>调用示例</h2>'+
+      (row.exampleDeps?.length?'<div class="includes example-deps">示例另需 '+
+        row.exampleDeps.map(name=>'<a href="#/header/'+esc(name)+'">'+esc(name)+'</a>').join(' · ')+'</div>':'')+
+      '<pre>'+esc(row.example)+'</pre>':'')+'<div class="demo"></div>'+panels(row)+taskLinks(row.tasks,group)+
     (row.wiki?'<p><a href="https://oi-wiki.org/'+(row.wiki.includes('/')?'':'math/number-theory/')+esc(row.wiki)+'/" target="_blank" rel="noopener">延伸阅读 · OI Wiki ↗</a></p>':'')+related(key)+
     '<div class="next">'+(previous?link(previous,'← '+items[previous].title):'')+(next?link(next,items[next].title+' →'):'')+'</div>';
   workspace.innerHTML='<div class="reading-top">'+crumb(group,'',item.category)+extension(group,key)+'</div>'+
@@ -382,7 +385,7 @@ async function route(){
     if(group==='lab' && (item || !rest.length)){
       document.title=(item?.title||'实验室')+' · Algo CP';
       workspace.textContent='正在打开实验室…';
-      const lab=await import('./lab.js?v=api5');
+      const lab=await import('./lab.js?v=api6');
       if(token===generation)detachLab=lab.mount(workspace,rest[0]||'rooted-tree',items);
       return;
     }

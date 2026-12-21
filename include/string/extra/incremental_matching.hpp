@@ -1,144 +1,111 @@
 #pragma once
 #include <cassert>
-#include <cstddef>
-#include <iostream>
-#include <list>
-#include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
-#include "../../ds/extra/light_forward_list.hpp"
 
 // 增量 AC 自动机 · 增量维护失配指针
 // 插入新模式时沿反向失配边查找需要修正的旧状态，再沿失配树累计出现次数。
-// 字符编码从 0 开始且小于字母表大小，状态 0 是根。插入后重新统计。
+// 按无符号字节匹配，状态 0 是根。模式串非空，可重复。
 // 参考并致谢 hitonanode/cplib-cpp/string/incremental_matching.hpp
 namespace cp {
-template <class T, int (*char2int)(char)> struct IncrementalMatching {
-    bool built;
-    const int D;
-    std::vector<T> node;
-    IncrementalMatching(int D_) : built(false), D(D_), node(1, D) {}
-
-    void enter_child(int n, int nn, int c) {
-        complete_failure(n, nn, c);
-        node[n].setch(c, nn);
-        int fnn = node[nn].fail;
-        node[fnn].inv_fail.push_back(nn);
-        complete_inverse(n, nn, c);
-    }
-
-    void complete_inverse(const int y, const int nn, const int c) {
-        for (auto it = node[y].inv_fail.begin();; it++) {
-            while (it != node[y].inv_fail.end() and node[*it].fail != y)
-                it = node[y].inv_fail.erase(it);
-            if (it == node[y].inv_fail.end())
-                return;
-            const int x = *it, xx = node[x].Goto(c);
-            if (xx) {
-                node[xx].fail = nn, node[nn].inv_fail.push_back(xx);
-            } else {
-                complete_inverse(x, nn, c);
-            }
+class IncrementalMatching {
+    struct Node {
+        int fail = 0, slot = 0;
+        std::vector<std::pair<unsigned char, int>> edges;
+        std::vector<int> inverse;
+        int child(unsigned char c) const {
+            for (auto [key, v] : edges)
+                if (key == c)
+                    return v;
+            return 0;
         }
-    }
-
-    std::vector<int> endpos;
-    // 返回从 0 开始的插入编号，与 match 返回数组一一对应。
-    int add(const std::string &keyword) {
-        built = false;
-        int n = 0;
-        assert(!keyword.empty());
-        for (const auto &cc : keyword) {
-            int c = char2int(cc);
-            assert(0 <= c && c < D);
-            int nn = node[n].Goto(c);
-            if (!nn) {
-                nn = node.size();
-                node.emplace_back(D), enter_child(n, nn, c);
-            }
-            n = nn;
-        }
-        endpos.push_back(n);
-        return int(endpos.size()) - 1;
-    }
-
-    void complete_failure(int n, int nn, int c) {
-        int m = n, Tmc = node[m].Goto(c);
-        while (m and !Tmc)
-            m = node[m].fail, Tmc = node[m].Goto(c);
-        node[nn].fail = Tmc;
-    }
-
-    std::vector<int> visorder;
-    void build() {
-        built = true;
-        visorder = {0};
-        for (size_t p = 0; p < visorder.size(); p++) {
-            for (auto p : node[visorder[p]]) {
-                if (p.second)
-                    visorder.push_back(p.second);
-            }
-        }
-    }
-
-    int step(int now, int d) {
-        while (now and !node[now].Goto(d))
-            now = node[now].fail;
-        return node[now].Goto(d);
-    }
-
-    std::vector<int> match(const std::string &str) {
-        if (!built)
-            build();
-        std::vector<int> freq(node.size());
-        int now = 0;
-        for (const auto &c : str)
-            freq[now = step(now, char2int(c))]++;
-
-        for (auto i = visorder.rbegin(); i != visorder.rend(); i++)
-            freq[node[*i].fail] += freq[*i];
-        std::vector<int> ret;
-        for (auto x : endpos)
-            ret.push_back(freq[x]);
-        return ret;
-    }
-};
-
-struct TrieNodeFL {
-    static const int B = 8, mask = (1 << B) - 1;
-    LightForwardList<unsigned> chlist;
-    std::list<int> inv_fail;
-    int fail;
-    TrieNodeFL(int = 0) : fail(0) {}
-    int Goto(int c) {
-        for (const auto x : chlist) {
-            if ((x & mask) == c)
-                return x >> B;
-        }
-        return 0;
-    }
-    void setch(int c, int i) { chlist.push_front(c + (unsigned(i) << B)); }
-    friend std::ostream &operator<<(std::ostream &os, TrieNodeFL &x) {
-        os << '[' << x.fail << '/';
-        for (const auto c : x.chlist)
-            os << '(' << (c & mask) << ',' << (c >> B) << "),";
-        return os << ']';
-    }
-
-    struct Iterator {
-        LightForwardList<unsigned>::Iterator iter;
-        Iterator operator++() { return {++iter}; }
-        std::pair<int, int> operator*() {
-            unsigned val = *iter;
-            return std::make_pair(val & mask, val >> B);
-        }
-        bool operator!=(const Iterator &rhs) { return iter != rhs.iter; }
     };
-    Iterator begin() { return {chlist.begin()}; }
-    Iterator end() { return {chlist.end()}; }
-};
+    std::vector<Node> nodes{1};
+    std::vector<int> ends, order;
 
-inline int c2i_0aA(char c) {
-    return isdigit(c) ? c - '0' : islower(c) ? c - 'a' + 10 : c - 'A' + 36;
-}
+    // 新边 u → v 出现后，只更新反向失配树各分支上最先遇到的同字符边。
+    int extend(int u, unsigned char c) {
+        int v = nodes.size();
+        int fallback = u ? step(nodes[u].fail, c) : 0;
+        nodes.emplace_back();
+        nodes[u].edges.emplace_back(c, v);
+        nodes[v].fail = fallback;
+        // 先在旧失配树上收集，再统一改边。否则插入 a 时可能只修正 ba，漏掉 baa。
+        std::vector<int> pending{u};
+        auto &affected = nodes[v].inverse;
+        while (!pending.empty()) {
+            int y = pending.back();
+            pending.pop_back();
+            for (int x : nodes[y].inverse) {
+                if (int w = nodes[x].child(c))
+                    affected.push_back(w);
+                else
+                    pending.push_back(x);
+            }
+        }
+        // 交换到末尾再删除，避免反向边随历次插入不断累积。
+        for (int i = 0; i < int(affected.size()); ++i) {
+            int w = affected[i];
+            auto &old = nodes[nodes[w].fail].inverse;
+            int pos = nodes[w].slot;
+            old[pos] = old.back();
+            nodes[old[pos]].slot = pos;
+            old.pop_back();
+            nodes[w].fail = v;
+            nodes[w].slot = i;
+        }
+        nodes[v].slot = nodes[fallback].inverse.size();
+        nodes[fallback].inverse.push_back(v);
+        order.clear();
+        return v;
+    }
+
+  public:
+    // 返回从 0 开始的模式编号。重复插入同一个串会得到不同编号。
+    int add(std::string_view pattern) {
+        assert(!pattern.empty());
+        int u = 0;
+        for (unsigned char c : pattern) {
+            int v = nodes[u].child(c);
+            u = v ? v : extend(u, c);
+        }
+        ends.push_back(u);
+        return int(ends.size()) - 1;
+    }
+
+    // 从状态 u 读一个字节，无法匹配时回到根 0。
+    int step(int u, unsigned char c) const {
+        assert(0 <= u && u < int(nodes.size()));
+        while (true) {
+            int v = nodes[u].child(c);
+            if (v || !u)
+                return v;
+            u = nodes[u].fail;
+        }
+    }
+
+    // 按模式编号统计出现次数，允许重叠。插入后首次查询自动更新遍历顺序。
+    std::vector<int> match(std::string_view text) {
+        if (order.empty()) {
+            order.push_back(0);
+            for (int i = 0; i < int(order.size()); ++i)
+                for (auto [c, v] : nodes[order[i]].edges)
+                    order.push_back(v);
+        }
+        std::vector<int> count(nodes.size());
+        int u = 0;
+        for (unsigned char c : text)
+            ++count[u = step(u, c)];
+        for (int i = int(order.size()) - 1; i > 0; --i) {
+            int v = order[i];
+            count[nodes[v].fail] += count[v];
+        }
+        std::vector<int> result;
+        result.reserve(ends.size());
+        for (int v : ends)
+            result.push_back(count[v]);
+        return result;
+    }
+};
 } // namespace cp

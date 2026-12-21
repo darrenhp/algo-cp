@@ -23,6 +23,13 @@ const assert=require('node:assert/strict');
       if(key==='comb/twelvefold')await page.locator('.demo [data-cell]').last().click();
     }
     await page.waitForFunction(()=>document.querySelector('.source pre')?.textContent.includes('struct RollingHash2D'));
+    await page.evaluate(()=>location.hash=algoCP.items['string/path_hash'].url);
+    const deps=page.locator('.example-deps a');
+    await deps.first().waitFor();
+    assert.deepEqual(await deps.allTextContents(),['graph/tree/hld.hpp','ds/segtree.hpp']);
+    await deps.first().click();
+    await page.waitForFunction(()=>document.querySelector('.sourcebar strong')?.textContent==='graph/tree/hld.hpp' &&
+      document.querySelector('#copy:enabled')!==null);
     const counts=await page.evaluate(async()=>{
       const counts={};
       for(const group of ['ds','dp','comb','greedy','string']){

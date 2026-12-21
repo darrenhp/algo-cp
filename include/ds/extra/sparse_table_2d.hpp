@@ -38,6 +38,7 @@ template <class M> struct SparseTable2D {
             }
         }
     }
+    // 行列均从 0 开始，查询 [xl,xr) × [yl,yr)，空矩形返回单位元。
     S prod(int xl, int xr, int yl, int yr) const {
         assert(0 <= xl && xl <= xr && xr <= n && 0 <= yl && yl <= yr && yr <= m);
         if (xl == xr || yl == yr)

@@ -7,6 +7,7 @@ import re
 import subprocess
 import tempfile
 from zipfile import ZipFile
+from supplements import supplements
 
 out = Path(__file__).resolve().parents[1]/'dist'
 index = json.loads((out/'site-index.js').read_text().split('=',1)[1].rstrip(';'))
@@ -29,17 +30,31 @@ with tempfile.TemporaryDirectory() as tmp:
         clean = re.sub(r'//[^\n]*|/\*[\s\S]*?\*/','',header)
         for cls in re.findall(r'\b(?:class|struct)\s+(\w+)\s*(?:final\s*)?(?:\{|:(?!:))',clean):
             assert re.fullmatch('[A-Z][A-Za-z0-9]*',cls),(name,cls)
+    # 按网页给出的依赖单独编译每个可运行示例，避免从别的示例意外引入类型。
+    examples = {}
+    groups = {}
+    for key, _ in supplements(out.parent/'topics'):
+        group = key.split('/')[0]
+        if group not in groups:
+            groups[group] = json.loads((out/'library'/(group+'.json')).read_text())
+        row = groups[group][key]
+        source = index['entries'][index['items'][key]['source']]
+        files = [source, *row.get('exampleDeps', [])]
+        includes = ''.join(f'#include "{f}"\n' for f in files)
+        examples[key] = includes + 'int main() {\n' + row['example'] + '\n}\n'
+
     def check(name):
         r = subprocess.run([*cc,'-include','contest.hpp','-x','c++','-fsyntax-only','-'],
-                           cwd=root,input=f'#include "{name}"\n',text=True,capture_output=True)
+                           cwd=root,input=examples.get(name, f'#include "{name}"\n'),text=True,capture_output=True)
         if r.returncode:
             print(name,r.stderr[:1200],flush=True)
         return r.returncode
     with ThreadPoolExecutor(4) as pool:
-        errors=sum(bool(x) for x in pool.map(check,names))
+        errors=sum(bool(x) for x in pool.map(check,[*names, *examples]))
     if errors:
         raise SystemExit(f'{errors} failed')
     print(len(names),'entry headers compiled in isolation')
+    print(len(examples),'lesson examples compiled in isolation')
     # 同一份提交中允许跨专题组合。检查名称冲突及包含顺序相关的问题。
     for order in (names, reversed(names)):
         includes = ''.join(f'#include "{name}"\n' for name in order)

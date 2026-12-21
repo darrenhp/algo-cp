@@ -133,7 +133,7 @@ def build_navigation(out, topics, dp_rows, catalog, notes, manifest):
             connect(key,'lab/geometry3d' if key.split('/')[1] in ['space','point3d','polyhedron'] else 'lab/geometry2d')
         if key.startswith('string/'):
             connect(key,'lab/string')
-    sections = build_library(out, topics, items, catalog, notes, dp_rows)
+    sections = build_library(out, topics, items, manifest['entries'], notes, dp_rows)
     # 讲解可以跨专题，使用不同源码的同名算法必须显式关联，避免无意维护两份实现。
     by_title = {}
     for key, item in items.items():

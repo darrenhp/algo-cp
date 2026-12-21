@@ -8,7 +8,7 @@
 
 // 排列树与连续值域分解 · O(n log n)
 // 维护以当前位置结尾的子数组极差与长度差，寻找可合并的最短后缀。递增和递减节点允许连续合并。
-// 非空排列从 0 编号。位置 [L,R)，值域 [mini,maxi]，通过 root 访问根。
+// 非空排列从 0 编号。位置 [l,r)，值域 [from,to]，通过 root 访问根。
 // 参考并致谢 hitonanode/cplib-cpp/other_algorithms/permutation_tree.hpp
 namespace cp {
 struct PermutationTree {
@@ -21,13 +21,13 @@ struct PermutationTree {
     };
     struct Node {
         NodeType tp;
-        int L, R;
-        int mini, maxi;
+        int l, r;
+        int from, to;
         int par_id = -1;
         std::vector<int> child;
-        int sz() const { return R - L; }
+        int size() const { return r - l; }
         template <class OStream> friend OStream &operator<<(OStream &os, const Node &n) {
-            os << "[[" << n.L << ',' << n.R << ")(ch:";
+            os << "[[" << n.l << ',' << n.r << ")(ch:";
             for (auto i : n.child)
                 os << i << ',';
             return os << ")(tp=" << n.tp << ")]";
@@ -35,19 +35,19 @@ struct PermutationTree {
     };
 
     int root;
-    std::vector<int> A;
     std::vector<Node> nodes;
 
-    void _add_child(int par_id, int chid) {
+  private:
+    void add_child(int par_id, int chid) {
         nodes[par_id].child.push_back(chid);
-        nodes[par_id].L = std::min(nodes[par_id].L, nodes[chid].L);
-        nodes[par_id].R = std::max(nodes[par_id].R, nodes[chid].R);
-        nodes[par_id].mini = std::min(nodes[par_id].mini, nodes[chid].mini);
-        nodes[par_id].maxi = std::max(nodes[par_id].maxi, nodes[chid].maxi);
+        nodes[par_id].l = std::min(nodes[par_id].l, nodes[chid].l);
+        nodes[par_id].r = std::max(nodes[par_id].r, nodes[chid].r);
+        nodes[par_id].from = std::min(nodes[par_id].from, nodes[chid].from);
+        nodes[par_id].to = std::max(nodes[par_id].to, nodes[chid].to);
     }
 
-    PermutationTree() : root(-1) {}
-    PermutationTree(const std::vector<int> &A_) : root(-1), A(A_) {
+  public:
+    explicit PermutationTree(const std::vector<int> &A) : root(-1) {
         assert(!A.empty());
         LazySegTree<AddMinCountAction<int>> seg(
             std::vector<AddMinCountAction<int>::S>(A.size(), {0, 1}));
@@ -71,9 +71,9 @@ struct PermutationTree {
 
             while (true) {
                 NodeType join_tp = NodeType::None;
-                if (!st.empty() and nodes[st.back()].maxi + 1 == nodes[h].mini)
+                if (!st.empty() and nodes[st.back()].to + 1 == nodes[h].from)
                     join_tp = JoinAsc;
-                if (!st.empty() and nodes[h].maxi + 1 == nodes[st.back()].mini)
+                if (!st.empty() and nodes[h].to + 1 == nodes[st.back()].from)
                     join_tp = JoinDesc;
 
                 if (!st.empty() and join_tp != NodeType::None) {
@@ -81,27 +81,27 @@ struct PermutationTree {
 
                     if (join_tp == vtp.tp) {
 
-                        _add_child(st.back(), h);
+                        add_child(st.back(), h);
                         h = st.back();
                         st.pop_back();
                     } else {
 
                         int j = st.back();
                         nodes.push_back(
-                            {join_tp, nodes[j].L, nodes[j].R, nodes[j].mini, nodes[j].maxi, -1, {j}});
+                            {join_tp, nodes[j].l, nodes[j].r, nodes[j].from, nodes[j].to, -1, {j}});
                         st.pop_back();
-                        _add_child(nodes.size() - 1, h);
+                        add_child(nodes.size() - 1, h);
                         h = nodes.size() - 1;
                     }
-                } else if (!st.empty() && seg.prod(0, i + 1 - nodes[h].sz()).min == 0) {
+                } else if (!st.empty() && seg.prod(0, i + 1 - nodes[h].size()).min == 0) {
 
-                    int L = nodes[h].L, R = nodes[h].R, maxi = nodes[h].maxi, mini = nodes[h].mini;
-                    nodes.push_back({NodeType::Cut, L, R, mini, maxi, -1, {h}});
+                    int l = nodes[h].l, r = nodes[h].r, to = nodes[h].to, from = nodes[h].from;
+                    nodes.push_back({NodeType::Cut, l, r, from, to, -1, {h}});
                     h = nodes.size() - 1;
                     do {
-                        _add_child(h, st.back());
+                        add_child(h, st.back());
                         st.pop_back();
-                    } while (nodes[h].maxi - nodes[h].mini + 1 != nodes[h].sz());
+                    } while (nodes[h].to - nodes[h].from + 1 != nodes[h].size());
                     std::reverse(nodes[h].child.begin(), nodes[h].child.end());
                 } else {
                     break;

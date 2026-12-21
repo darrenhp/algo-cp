@@ -185,7 +185,7 @@
     "idea": "设最大值 M 出现 c 次，严格次大值为 S。若 S 小于上限 x 且 x 小于 M，只有最大值组变化，和减少 (M−x)c。信息不足时标记失败并递归下传。",
     "note": "使用 [l,r)，INF 要超过所有实际极值且为偏移预留空间。时间界为均摊。 cp::make_beats<A>(a) 从原值建树。自定义作用要保证叶子永不失败，整段失败时先下传旧标记，再对子段重试。",
     "tip": "在 [9,9,6,1] 上压到 7 可直接减 4。压到 6 时两组会合并，只知道最大值次数无法更新下一层极值。",
-    "example": "using B = cp::RangeChminChmaxAddRangeSum<long long, (1LL << 60)>;\nB::SegTreeBase s(std::vector<B::S>{B::Gen(9), B::Gen(6), B::Gen(1)});\ns.apply(0, 3, B::Chmin(6));\ns.apply(0, 2, B::Add(1));\nassert(s.prod(0, 3).sum == 15);",
+    "example": "using B = cp::RangeChminChmaxAddRangeSum<long long, (1LL << 60)>;\nB::SegTreeBase s(std::vector<B::S>{B::leaf(9), B::leaf(6), B::leaf(1)});\ns.apply(0, 3, B::chmin(6));\ns.apply(0, 2, B::add(1));\nassert(s.prod(0, 3).sum == 15);",
     "problem": "range_chmin_chmax_add_range_sum,cf/438/D",
     "api": {
       "entry": "cp::RangeChminChmaxAddRangeSum",
@@ -733,7 +733,7 @@
     "origin": "hitonanode/cplib-cpp/other_algorithms/slope_trick.hpp",
     "desc": "维护凸分段线性函数的最小值与最优区间。",
     "idea": "把斜率每次增加 1 的位置视作折点。左右堆分别保存最优区间两侧折点，加入绝对值相当于同时加入两个方向的折线。",
-    "note": "初始函数恒为零。get_min 返回 min、lo、hi。位移和累计代价须留出足够数值范围。",
+    "note": "初始函数恒为零。get_min 返回最小值 min 和最优闭区间 [lo,hi]。merge_destructive(g) 合并后将 g 重置为零函数。位移和累计代价须留出足够数值范围。",
     "tip": "两个观测值 2 和 7 的绝对误差和在整段 [2,7] 上都是 5。单调约束可通过前缀最小截平右侧。",
     "example": "cp::SlopeTrick<long long> s;\ns.add_abs(2);\ns.add_abs(7);\nauto q = s.get_min();\nassert(q.min == 5 && q.lo == 2 && q.hi == 7);",
     "problem": "cf/713/C,at/abc217/abc217_h",

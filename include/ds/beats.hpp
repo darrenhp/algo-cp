@@ -15,9 +15,9 @@ namespace cp {
 // 参考并致谢 hitonanode/cplib-cpp/segmenttree/trees/range-chmin-chmax-add-range-sum.hpp
 // 使用 [l,r)，INF 要超过所有实际极值且为偏移预留空间。时间界为均摊。
 // using B = cp::RangeChminChmaxAddRangeSum<long long, (1LL << 60)>;
-// B::SegTreeBase s(std::vector<B::S>{B::Gen(9), B::Gen(6), B::Gen(1)});
-// s.apply(0, 3, B::Chmin(6));
-// s.apply(0, 2, B::Add(1));
+// B::SegTreeBase s(std::vector<B::S>{B::leaf(9), B::leaf(6), B::leaf(1)});
+// s.apply(0, 3, B::chmin(6));
+// s.apply(0, 2, B::add(1));
 // assert(s.prod(0, 3).sum == 15);
 
 template <class S, auto op, auto e, class F, auto mapping, auto composition, auto id>
@@ -154,34 +154,17 @@ template <typename Num, Num INF> struct RangeChminChmaxAddRangeSum {
     }
 
   public:
-    static F Chmin(Num x) noexcept { return F(-INF, x, Num(0)); }
-    static F Chmax(Num x) noexcept { return F(x, INF, Num(0)); }
-    static F Add(Num x) noexcept { return F(-INF, INF, x); };
+    static F chmin(Num x) noexcept { return F(-INF, x, Num(0)); }
+    static F chmax(Num x) noexcept { return F(x, INF, Num(0)); }
+    static F add(Num x) noexcept { return F(-INF, INF, x); };
 
-    static S Gen(Num x, unsigned sz = 1) noexcept { return S(x, sz); }
+    static S leaf(Num x) noexcept { return S(x, 1); }
+    // 表示连续 count 个相同值，单点构造使用 leaf。
+    static S repeat(Num x, unsigned count) noexcept { return count ? S(x, count) : e(); }
 
-    static S leaf(Num x) { return Gen(x); }
-    static F chmin(Num x) { return Chmin(x); }
-    static F chmax(Num x) { return Chmax(x); }
-    static F add(Num x) { return Add(x); }
     using SegTreeBase = Beats<RangeChminChmaxAddRangeSum>;
 };
 
 template <class T = long long, T INF = std::numeric_limits<T>::max() / 4>
 using ClampAddAction = RangeChminChmaxAddRangeSum<T, INF>;
-/* 用法示例
-using RCCARS = RangeChminChmaxAddRangeSum<long long, (1LL << 60)>;
-
-vector<RCCARS::S> init;
-for (long long a : A) init.push_back(RCCARS::Gen(a));
-
-RCCARS::SegTreeBase SegTreeBase(init);
-
-SegTreeBase.apply(l, r, RCCARS::Chmin(b));
-SegTreeBase.apply(l, r, RCCARS::Chmax(b));
-SegTreeBase.apply(l, r, RCCARS::Add(b));
-
-long long ret = SegTreeBase.prod(l, r).sum;
-*/
-
 }

@@ -77,7 +77,7 @@ void tags(int n) {
     HistoryMax t(a);
     AffineSum<> f(a);
     using B = RangeChminChmaxAddRangeSum<ll, (1LL << 60)>;
-    B::SegTreeBase beats(vector<B::S>(n, B::Gen(0)));
+    B::SegTreeBase beats(vector<B::S>(n, B::leaf(0)));
     RangeBIT<ll> bit(n);
     SortedBlocks<ll> blocks(a);
     IntervalMap<ll> runs(n, 0);
@@ -93,7 +93,7 @@ void tags(int n) {
             t.add(l, r, x);
         f.apply(l, r, y, x);
         runs.assign(l, r, x);
-        beats.apply(l, r, kind == 0 ? B::Chmin(x) : kind == 1 ? B::Chmax(x) : B::Add(x));
+        beats.apply(l, r, kind == 0 ? B::chmin(x) : kind == 1 ? B::chmax(x) : B::add(x));
         bit.add(l, r, x);
         blocks.add(l, r, x);
         for (int i = l; i < r; i++) {

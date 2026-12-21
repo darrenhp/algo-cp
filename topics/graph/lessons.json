@@ -7,8 +7,8 @@
     "cost": "稠密图位运算加速",
     "lead": "邻接矩阵已经用位集保存时，可直接求强连通分量。",
     "idea": "邻接矩阵与未访问集合按位与，寻找下一条可用边，再对反图做第二遍遍历。",
-    "note": "点从 0 开始，输入原图和转置图，模板参数是顶点上限。",
-    "example": "std::vector<std::bitset<8>> a{2, 1};\ncp::BitsetSCC<8> s(a, a);\nassert(s.scc_num == 1);",
+    "note": "点从 0 开始，模板参数是顶点上限。可选传转置图。cmp[v] 从 0 开始，跨分量边指向更大的编号。",
+    "example": "std::vector<std::bitset<8>> a{2, 1};\ncp::BitsetSCC<8> s(a);\nassert(s.scc_num == 1);",
     "related": [
       "graph/strongly_connected_components"
     ],

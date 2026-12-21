@@ -9,7 +9,7 @@ namespace cp {
 
 // 斜率技巧 · O(log n) 加折点
 // 参考并致谢 hitonanode/cplib-cpp/other_algorithms/slope_trick.hpp
-// 初始函数恒为零。get_min 返回 min、lo、hi。位移和累计代价须留出足够数值范围。
+// 初始函数恒为零。get_min 返回最小值 min 和最优闭区间 [lo,hi]。merge_destructive(g) 合并后将 g 重置为零函数。位移和累计代价须留出足够数值范围。
 // cp::SlopeTrick<long long> s;
 // s.add_abs(2);
 // s.add_abs(7);
@@ -22,17 +22,17 @@ template <class T, T INF = std::numeric_limits<T>::max() / 2> class SlopeTrick {
     T displacement_l, displacement_r;
     std::priority_queue<T, std::vector<T>, std::less<T>> L;
     std::priority_queue<T, std::vector<T>, std::greater<T>> R;
-    void pushR(const T &a) { R.push(a - displacement_r); }
-    T topR() const { return R.empty() ? INF : R.top() + displacement_r; }
-    T popR() {
-        auto ret = topR();
+    void push_r(const T &a) { R.push(a - displacement_r); }
+    T top_r() const { return R.empty() ? INF : R.top() + displacement_r; }
+    T pop_r() {
+        auto ret = top_r();
         if (R.size()) R.pop();
         return ret;
     }
-    void pushL(const T &a) { L.push(a + displacement_l); }
-    T topL() const { return L.empty() ? -INF : L.top() - displacement_l; }
-    T popL() {
-        auto ret = topL();
+    void push_l(const T &a) { L.push(a + displacement_l); }
+    T top_l() const { return L.empty() ? -INF : L.top() - displacement_l; }
+    T pop_l() {
+        auto ret = top_l();
         if (L.size()) L.pop();
         return ret;
     }
@@ -42,14 +42,14 @@ template <class T, T INF = std::numeric_limits<T>::max() / 2> class SlopeTrick {
     SlopeTrick() : min_f(0), displacement_l(0), displacement_r(0) {
         static_assert(INF > 0, "INF must be greater than 0");
     }
-    inline int sizeL() const noexcept { return L.size(); }
-    inline int sizeR() const noexcept { return R.size(); }
+    inline int size_l() const noexcept { return L.size(); }
+    inline int size_r() const noexcept { return R.size(); }
 
     // 复杂度 O(1)
-    using Q = struct {
+    struct Minimum {
         T min, lo, hi;
     };
-    Q get_min() const { return {min_f, topL(), topR()}; }
+    Minimum get_min() const { return {min_f, top_l(), top_r()}; }
 
     // f(x) += b
     // 复杂度 O(1)
@@ -60,17 +60,17 @@ template <class T, T INF = std::numeric_limits<T>::max() / 2> class SlopeTrick {
 
     // 复杂度 O(log n)
     SlopeTrick &add_relu(const T &a) {
-        min_f += std::max(T(0), topL() - a);
-        pushL(a);
-        pushR(popL());
+        min_f += std::max(T(0), top_l() - a);
+        push_l(a);
+        push_r(pop_l());
         return *this;
     }
 
     // 复杂度 O(log n)
     SlopeTrick &add_irelu(const T &a) {
-        min_f += std::max(T(0), a - topR());
-        pushR(a);
-        pushL(popR());
+        min_f += std::max(T(0), a - top_r());
+        push_r(a);
+        push_l(pop_r());
         return *this;
     }
 
@@ -98,18 +98,20 @@ template <class T, T INF = std::numeric_limits<T>::max() / 2> class SlopeTrick {
         return *this;
     }
 
-    // return f(x), f destructive
+    // 返回 f(x) 并移除全部折点，原函数不再可用。
     T get_destructive(const T &x) {
         T ret = get_min().min;
         while (L.size())
-            ret += std::max(T(0), popL() - x);
+            ret += std::max(T(0), pop_l() - x);
         while (R.size())
-            ret += std::max(T(0), x - popR());
+            ret += std::max(T(0), x - pop_r());
         return ret;
     }
 
+    // 将折点较少的一侧逐个并入较大侧，结果留在当前对象中。g 必须是另一个对象。
     SlopeTrick &merge_destructive(SlopeTrick<T, INF> &g) {
-        if (sizeL() + sizeR() > g.sizeL() + g.sizeR()) {
+        assert(this != &g);
+        if (size_l() + size_r() < g.size_l() + g.size_r()) {
             std::swap(min_f, g.min_f);
             std::swap(displacement_l, g.displacement_l);
             std::swap(displacement_r, g.displacement_r);
@@ -118,9 +120,10 @@ template <class T, T INF = std::numeric_limits<T>::max() / 2> class SlopeTrick {
         }
         min_f += g.get_min().min;
         while (g.L.size())
-            add_irelu(g.popL());
+            add_irelu(g.pop_l());
         while (g.R.size())
-            add_relu(g.popR());
+            add_relu(g.pop_r());
+        g = SlopeTrick{};
         return *this;
     }
 };

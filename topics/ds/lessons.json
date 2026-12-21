@@ -134,8 +134,8 @@
     "cost": "O(n log n)",
     "lead": "把排列中值域连续的子数组组织成树。",
     "idea": "递增和递减节点允许连续合并。",
-    "note": "非空排列从 0 编号。位置 [L,R)，值域 [mini,maxi]，通过 root 访问根。",
-    "example": "cp::PermutationTree t({1, 0, 2});\nassert(t.nodes[t.root].sz() == 3);",
+    "note": "非空排列从 0 编号。位置 [l,r)，值域 [from,to]，通过 root 访问根。",
+    "example": "cp::PermutationTree t({1, 0, 2});\nassert(t.nodes[t.root].size() == 3);",
     "related": [
       "ds/lazy_segtree"
     ],
@@ -209,12 +209,15 @@
     "cost": "块积 O(B+n/B)，差分还原 O(n+q)",
     "lead": "按查询和更新的类型，选择整块预处理、区间分解或离线差分。",
     "idea": "线段树覆盖节点同样保持左到右顺序。等差更新分别差分截距和斜率。",
-    "note": "下标从 0 开始，区间 [l,r)。cover_nodes 接受二次幂叶子容量，根编号为 1。示例使用 ds/monoid.hpp。",
+    "note": "下标从 0 开始，区间 [l,r)。cover_nodes 接受二次幂叶子容量，根编号为 1。",
     "example": "auto f = [](int i) { return i; };\nauto a = cp::BlockProduct<cp::SumMonoid<int>, 2>::build(6, f);\nassert(a.prod(1, 5, f) == 10);\nassert(cp::cover_nodes(4, 0, 4).front() == 1);\ncp::LinearUpdates<int> t(4);\nt.add(1, 4, 2, 3);\nassert(t.values()[3] == 8);",
     "related": [
       "ds/segtree"
     ],
-    "alias": "offline_sum_of_linear product_embedding segtree_range_covering_nodes"
+    "alias": "offline_sum_of_linear product_embedding segtree_range_covering_nodes",
+    "example_deps": [
+      "ds/monoid"
+    ]
   },
   {
     "id": "range_tree_monoid",
@@ -240,12 +243,15 @@
     "cost": "期望 O(log n)",
     "lead": "动态序列中同时支持区间修改、翻转与聚合。",
     "idea": "已有隐式 Treap 支持可持久化版本。",
-    "note": "下标从 0 开始，区间 [l,r)。作用需要与翻转相容。示例使用 ds/actions.hpp。",
+    "note": "下标从 0 开始，区间 [l,r)。作用需要与翻转相容。",
     "example": "using A = cp::AffineSumAction<long long>;\ncp::ImplicitTreap<A> t({A::leaf(2), A::leaf(4)});\nt.apply(0, 2, {1, 3});\nt.reverse(0, 2);\nassert(t.get(0).sum == 7);",
     "related": [
       "ds/treap"
     ],
-    "alias": "lazy_rbst"
+    "alias": "lazy_rbst",
+    "example_deps": [
+      "ds/actions"
+    ]
   },
   {
     "id": "integer_segments",

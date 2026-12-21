@@ -12,10 +12,8 @@ def write_json(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, separators=(',', ':')))
 
 
-def build_library(out, topics, items, catalog, notes, dp_rows):
+def build_library(out, topics, items, paths, notes, dp_rows):
     data = out/'library'
-    paths = {group+'/'+Path(file).stem:file for group,file,*_ in catalog}
-    assert len(paths) == len(catalog), 'Duplicate template key'
 
     records = {}
     def put(key, source='', **fields):
@@ -108,7 +106,9 @@ console.log(JSON.stringify(chapters));
     for key, row in supplements(topics):
         source = row['source']
         assert source in paths, source
-        put(key,source,**{k:row[k] for k in ('lead','idea','note','example','cost','wiki') if k in row})
+        deps = row.get('example_deps', [])
+        assert len(set(deps)) == len(deps) and source not in deps, key
+        put(key,source,exampleDeps=[paths[d] for d in deps],**{k:row[k] for k in ('lead','idea','note','example','cost','wiki') if k in row})
 
     enrich(topics,items,records,dp_rows,comb)
     for group in sorted({k.split('/')[0] for k in records}):

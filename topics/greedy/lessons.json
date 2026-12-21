@@ -37,12 +37,15 @@
     "cost": "随机化，约 O(mr²+r³)",
     "lead": "元素成对选取时，求能保持向量线性无关的最大对数。",
     "idea": "把每对向量编码为斜对称矩阵的低秩贡献，通过秩和逆矩阵更新筛出最大可选组。",
-    "note": "使用大素数域，存在随机误差。每对向量长度相同，返回按输入顺序的选择标记。示例使用 comb/modint.hpp。",
+    "note": "使用大素数域，存在随机误差。每对向量长度相同，返回按输入顺序的选择标记。",
     "example": "using T = cp::mint;\nstd::vector<std::pair<std::vector<T>, std::vector<T>>> a{{{1, 0}, {0, 1}}};\nassert(cp::linear_matroid_parity(a, 42)[0]);",
     "related": [
       "linear/pfaffian"
     ],
-    "alias": "linear_matroid_parity"
+    "alias": "linear_matroid_parity",
+    "example_deps": [
+      "comb/modint"
+    ]
   },
   {
     "id": "tree_pop_order",

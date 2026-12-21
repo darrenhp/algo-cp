@@ -16,6 +16,7 @@ def competition_code(text):
 
 def package(out, source, catalog, archive):
     entries = {group+'/'+Path(name).stem: group+'/'+name for group,name,*_ in catalog}
+    assert len(entries) == len(catalog), "Duplicate template key"
     files = {path.relative_to(source).as_posix(): competition_code(path.read_text())
              for path in sorted(source.rglob('*.hpp'))}
 

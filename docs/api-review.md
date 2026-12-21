@@ -53,3 +53,20 @@ if (ok) cout << value << '\n';
 静态子串查询使用 `RollingHash`，矩形用 `RollingHash2D`。动态单点更新可用 `DynamicHash`，或直接写 `auto t = cp::make_segtree<cp::StringHashMonoid>(s);`。聚合结果的 `forward` 和 `backward` 对应两个方向。`reverse(x)` 交换摘要方向。需要改变区间内的字符顺序时使用隐式 Treap 的 `reverse(l,r)`。
 
 各结构在同一次运行中共用横向底数。比较前检查长度或矩形形状，指纹相等有碰撞概率。整数按模数编码，差为模数倍数的值会映射到相同编码。需要精确答案时应再核实原序列。
+
+## 模板组合与示例依赖
+
+网页的源码面板列出模板本身引用的头文件。调用示例额外使用的类型在示例上方单独列出，点击文件名即可查看源码。手工组合时先准备依赖，再插入主模板和调用代码。示例中的断言由竞赛起始模板提供。
+
+例如 `StringHashMonoid` 可以单独做字符串拼接。要运行[树上路径哈希示例](https://darrenhp.github.io/algo-cp/#/string/path_hash)，还要准备 `graph/tree/hld.hpp` 和 `ds/segtree.hpp`。在补充讲解的 JSON 中使用 `"example_deps": ["graph/hld", "ds/segtree"]`，构建时按同一份模板清单解析路径。CI 从生成的网页数据读取示例和文件名，逐个编译，再运行组合测试。
+
+## 近期接口调整
+
+| 模板 | 调用与边界 |
+|---|---|
+| [区间取最值与加法](../include/ds/beats.hpp) | 单个值用 `B::leaf(x)`，连续相同值用 `B::repeat(x,count)`，更新用 `chmin`、`chmax`、`add`，区间为从 0 开始的 [l,r) |
+| [排列树](../include/ds/extra/permutation_tree.hpp) | 输入为 0 到 n−1 的非空排列。节点位置 [l,r)，值域 [from,to]，长度用 `size()` |
+| [斜率技巧](../include/ds/slope_trick.hpp) | `get_min()` 的最优区间 [lo,hi] 包含两端。`f.merge_destructive(g)` 将两函数相加并清空 g，要求 f 和 g 为不同对象 |
+| [位集 SCC](../include/graph/bitset_scc.hpp) | `BitsetSCC<N> s(g)` 自动构造转置图，已有转置图则用 `s(g,rev)`。点和分量从 0 编号，跨分量边指向更大编号 |
+| [图割](../include/graph/flow/submodular_optimization_via_graph_cut.hpp) | `make_int_var(vars,inf)` 用 k 个变量表示 [0,k] 内的整数，`impose` 指定代价，`work()` 返回结果，先判断 `solved` |
+| [增量 AC](../include/string/extra/incremental_matching.hpp) | `cp::IncrementalMatching ac;` 按字节精确匹配，非空模式从 0 编号。重复插入分别编号，重叠出现分别计数，无需显式构建 |

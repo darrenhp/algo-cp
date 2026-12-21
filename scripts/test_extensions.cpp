@@ -3,6 +3,12 @@
 #include <bits/stdc++.h>
 #include "ds/extra/fibonacci_heap.hpp"
 #include "ds/xor_basis.hpp"
+#include "ds/beats.hpp"
+#include "ds/slope_trick.hpp"
+#include "ds/extra/undo_monoid_unionfind.hpp"
+#include "ds/extra/range_tree_monoid.hpp"
+#include "ds/extra/moment_deque.hpp"
+#include "graph/flow/submodular_optimization_via_graph_cut.hpp"
 #include "ds/extra/gcd_beats.hpp"
 #include "ds/extra/hilbert.hpp"
 #include "ds/extra/permutation_tree.hpp"
@@ -43,16 +49,16 @@ void check_ranges() {
         ranges::shuffle(a, rng);
         cp::PermutationTree pt(a);
         for (auto &t : pt.nodes) {
-            assert(t.maxi - t.mini + 1 == t.sz());
-            for (int i = t.L; i < t.R; ++i)
-                assert(t.mini <= a[i] && a[i] <= t.maxi);
-            int at = t.L;
+            assert(t.to - t.from + 1 == t.size());
+            for (int i = t.l; i < t.r; ++i)
+                assert(t.from <= a[i] && a[i] <= t.to);
+            int at = t.l;
             for (int u : t.child) {
-                assert(pt.nodes[u].L == at);
-                at = pt.nodes[u].R;
+                assert(pt.nodes[u].l == at);
+                at = pt.nodes[u].r;
             }
             if (!t.child.empty())
-                assert(at == t.R);
+                assert(at == t.r);
         }
         using A = cp::GcdBeatsAction;
         auto seg = cp::make_beats<A>(a);
@@ -353,7 +359,7 @@ void strings() {
         iota(b.begin(), b.end(), 0);
         ranges::sort(b, {}, [&](int x) { return s.substr(x); });
         assert(a == b);
-        cp::IncrementalMatching<cp::TrieNodeFL, cp::c2i_0aA> ac(62);
+        cp::IncrementalMatching ac;
         vector<int> counts;
         for (int k = 0; k < 18; ++k) {
             string w = s.substr(pick(25), 1 + pick(6));
@@ -387,6 +393,7 @@ void graph_variants() {
                     }
                 }
         cp::BitsetSCC<8> s(out, in);
+        assert(cp::BitsetSCC<8>(out).cmp == s.cmp);
         for (int i = 0; i < n; ++i)
             out[i][i] = 1;
         for (int i = 0; i < n; ++i)
@@ -485,6 +492,104 @@ void check_numbers() {
         }
 }
 
+void check_interfaces() {
+    // 两种合并方向都要保留平移量和常数项。逐点用绝对值和核对结果。
+    for (int n = 0; n <= 8; ++n) {
+        cp::SlopeTrick<long long> f, g;
+        for (int i = 0; i < 8; ++i)
+            (i < n ? f : g).add_abs(i);
+        f.translate(3).add_const(-4);
+        g.translate(-1).add_const(6);
+        f.merge_destructive(g);
+        assert(g.get_min().min == 0 && g.size_l() == 0 && g.size_r() == 0);
+        for (int x = -5; x <= 15; ++x) {
+            long long expected = 2;
+            for (int i = 0; i < 8; ++i) expected += abs(x - i - (i < n ? 3 : -1));
+            auto copy = f;
+            assert(copy.get_destructive(x) == expected);
+        }
+    }
+
+    using Sum = cp::SumMonoid<long long>;
+    cp::UndoMonoidUnionFind<Sum> d({3, 5, 7});
+    assert(d.unite(0, 1));
+    int t = d.snapshot();
+    assert(!d.unite(1, 0) && d.snapshot() == t + 1);
+    d.apply(1, -3);
+    assert(d.unite(2, 0) && d.prod(1) == 12);
+    d.rollback(t);
+    assert(d.size(1) == 2 && d.prod(0) == 8 && d.prod(2) == 7);
+    d.undo();
+    assert(d.prod(0) == 3 && d.prod(1) == 5);
+
+    // 坐标可为负数，登记重复点和连续赋值都只保留一份贡献。
+    cp::RangeTreeMonoid<Sum> empty({});
+    assert(empty.prod(-1, 4, 0, 1) == 0);
+    vector<pair<int, int>> pts{{0, 0}, {0, 0}, {-4, 3}, {0, 3}, {-1, -2}, {5, -2}};
+    cp::RangeTreeMonoid<Sum> tree(pts);
+    map<pair<int, int>, long long> a;
+    cp::MomentDeque<long long> moments;
+    deque<long long> q;
+    for (int i = 0; i < 3000; ++i) {
+        auto p = pts[pick(pts.size())];
+        long long v = pick(100) - 50;
+        tree.set(p.first, p.second, a[p] = v);
+        int l = pick(13) - 6, r = l + pick(12), b = pick(9) - 4, e = b + pick(8);
+        long long sum = 0;
+        for (auto [pt, x] : a)
+            if (l <= pt.first && pt.first < r && b <= pt.second && pt.second < e)
+                sum += x;
+        assert(tree.prod(l, r, b, e) == sum);
+        switch (pick(q.empty() ? 2 : 4)) {
+        case 0:
+            moments.push_back(v);
+            q.push_back(v);
+            break;
+        case 1:
+            moments.push_front(v);
+            q.push_front(v);
+            break;
+        case 2:
+            moments.pop_back();
+            q.pop_back();
+            break;
+        case 3:
+            moments.pop_front();
+            q.pop_front();
+            break;
+        }
+        long long x = 0, y = 0, z = 0;
+        for (int j = 0; j < int(q.size()); ++j) {
+            x += q[j];
+            y += q[j] * j;
+            z += q[j] * j * j;
+        }
+        assert(moments.m0 == x && moments.m1 == y && moments.m2 == z);
+    }
+
+    using B = cp::ClampAddAction<>;
+    assert(B::repeat(-3, 0).sz == 0 && B::repeat(-3, 4).sum == -12);
+    cp::GraphCut<> cut;
+    auto u = cut.make_int_var({0, 1}, 100);
+    cut.impose(u, {7, -2, 3});
+    auto res = cut.work();
+    assert(res.solved && res.total_cost == -2 && !res.x.at(0) && res.x.at(1));
+    cp::IncrementalMatching suffix;
+    suffix.add("baa");
+    suffix.add("a");
+    assert((suffix.match("baa") == vector<int>{1, 2}));
+    cp::IncrementalMatching ac;
+    assert(ac.match("").empty());
+    string bytes{"\0\xff\0", 3};
+    ac.add(bytes);
+    ac.add(string_view(bytes).substr(0, 1));
+    ac.add(bytes);
+    assert((ac.match(bytes + bytes) == vector<int>{2, 4, 2}));
+    assert((ac.match("") == vector<int>{0, 0, 0}));
+    cp::BitsetSCC<4> s(vector<bitset<4>>{2, 5, 0});
+    assert(s.scc_num == 2 && s.cmp[0] == s.cmp[1] && s.cmp[1] < s.cmp[2]);
+}
+
 int main() {
     test_spaces();
     graph_variants();
@@ -497,5 +602,6 @@ int main() {
     matrices();
     numeric();
     strings();
+    check_interfaces();
     cout << "扩展模板随机对拍通过\n";
 }
