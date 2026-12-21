@@ -1,0 +1,48 @@
+name: Verify CP DP
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  library:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [g++, clang++]
+    env:
+      CXX: ${{ matrix.compiler }}
+    steps:
+      - uses: actions/checkout@v6
+      - run: tests/run.sh
+      - name: Verify pinned cross-library bundles
+        if: matrix.compiler == 'g++'
+        run: node tests/integration/check.js
+      - name: Differential test with address and undefined behavior sanitizers
+        if: matrix.compiler == 'clang++'
+        run: |
+          clang++ -std=c++17 -Isnippets -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all tests/stress/differential.cpp -o /tmp/check-dp
+          /tmp/check-dp "$GITHUB_RUN_NUMBER" 20
+  reading:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - run: npm install --no-save --ignore-scripts playwright@1.66.1
+      - run: node_modules/.bin/playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 5 --retry-connrefused --silent --fail http://127.0.0.1:8765/ -o /dev/null
+          node tests/browser.cjs
