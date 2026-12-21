@@ -1,0 +1,63 @@
+#pragma once
+#include "../monoid.hpp"
+
+// 可回滚并查集与连通块聚合 · 合并 O(log n)，撤销一步 O(1)
+// 每次合并保存两个根的父指针和新根原有的聚合值，按大小合并。
+// 要求交换幺半群。顶点从 0 开始，每次 unite 或 apply 都记一条历史。
+namespace cp {
+// 顶点从 0 开始。M 为交换幺半群。按大小合并，不压缩路径。
+template <class M> class UndoMonoidUnionFind {
+    using S = typename M::S;
+    struct Change {
+        int x, y, px, py;
+        S old;
+    };
+    std::vector<int> p;
+    std::vector<S> val;
+    std::vector<Change> history;
+    void save(int x, int y) { history.push_back({x, y, p[x], p[y], val[x]}); }
+
+  public:
+    explicit UndoMonoidUnionFind(std::vector<S> a) : p(a.size(), -1), val(std::move(a)) {}
+    int leader(int x) const {
+        while (p.at(x) >= 0)
+            x = p[x];
+        return x;
+    }
+    int size(int x) const { return -p[leader(x)]; }
+    S prod(int x) const { return val[leader(x)]; }
+    int snapshot() const { return history.size(); }
+    // 每次合并或追加都对应一次 undo，包括已连通的合并。
+    bool unite(int x, int y) {
+        x = leader(x);
+        y = leader(y);
+        if (p[x] > p[y])
+            std::swap(x, y);
+        save(x, y);
+        if (x == y)
+            return false;
+        val[x] = M::op(val[x], val[y]);
+        p[x] += p[y];
+        p[y] = x;
+        return true;
+    }
+    void apply(int x, S v) {
+        x = leader(x);
+        save(x, x);
+        val[x] = M::op(val[x], v);
+    }
+    void undo() {
+        assert(!history.empty());
+        auto [x, y, a, b, v] = history.back();
+        history.pop_back();
+        p[x] = a;
+        p[y] = b;
+        val[x] = v;
+    }
+    void rollback(int t) {
+        assert(0 <= t && t <= snapshot());
+        while (snapshot() > t)
+            undo();
+    }
+};
+} // namespace cp

@@ -125,4 +125,19 @@ struct Measured {
     }
 };
 
+// 二维点附带绝对误差。叉积符号不确定时，请用原始整数坐标重新判定。
+struct MeasuredPoint {
+    Measured x, y;
+    MeasuredPoint operator+(MeasuredPoint p) const { return {x+p.x, y+p.y}; }
+    MeasuredPoint operator-(MeasuredPoint p) const { return {x-p.x, y-p.y}; }
+    MeasuredPoint operator*(MeasuredPoint p) const { return {x*p.x-y*p.y, x*p.y+y*p.x}; }
+    MeasuredPoint conj() const { return {x, Measured(0)-y}; }
+    Measured dot(MeasuredPoint p) const { return x*p.x+y*p.y; }
+    Measured cross(MeasuredPoint p) const { return x*p.y-y*p.x; }
+    MeasuredPoint operator/(MeasuredPoint p) const {
+        auto z = *this * p.conj();
+        auto d = p.dot(p);
+        return {z.x/d, z.y/d};
+    }
+};
 }

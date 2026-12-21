@@ -1,0 +1,106 @@
+#pragma once
+
+// 整数根、幂和与整除分块 · 整数根 O(k log n)，快速幂 O(log n)
+// 试除候选根避免连乘溢出。二进制倍增同时维护底数幂和前缀幂和。另提供组合数对数、二次方程实根和区间异或。
+// interval_xor 与 quotient_ranges 使用闭区间 [from,to]。power_sum 的指数范围为 [0,n)。
+namespace cp {
+// n 非负，k 正，返回向下取整的 k 次根。乘法前比较商，避免溢出。
+inline std::uint64_t kth_root(std::uint64_t n, unsigned k) {
+    assert(k);
+    if (k == 1 || n < 2)
+        return n;
+    if (k >= 64)
+        return 1;
+    std::uint64_t a = 1, b = std::uint64_t(1) << ((std::bit_width(n) + k - 1) / k);
+    while (a + 1 < b) {
+        auto m = std::midpoint(a, b);
+        auto x = n;
+        for (unsigned i = 0; i < k && x; ++i)
+            x /= m;
+        (x ? a : b) = m;
+    }
+    return a;
+}
+inline std::uint64_t binary_gcd(std::uint64_t a, std::uint64_t b) {
+    if (!a || !b)
+        return a | b;
+    int k = std::countr_zero(a | b);
+    a >>= std::countr_zero(a);
+    while (b) {
+        b >>= std::countr_zero(b);
+        if (a > b)
+            std::swap(a, b);
+        b -= a;
+    }
+    return a << k;
+}
+// 闭区间 [from,to] 逐项异或。
+inline std::uint64_t interval_xor(std::uint64_t from, std::uint64_t to) {
+    assert(from <= to);
+    auto pref = [](std::uint64_t x) { return std::array<std::uint64_t, 4>{x, 1, x + 1, 0}[x % 4]; };
+    return pref(to) ^ (from ? pref(from - 1) : 0);
+}
+// 枚举 [1,n] 内商相同的极大闭区间，回调参数为 from、to、商。
+inline void quotient_ranges(long long n, auto visit) {
+    for (long long l = 1; l <= n;) {
+        auto q = n / l, r = n / q;
+        visit(l, r, q);
+        if (r == n)
+            break;
+        l = r + 1;
+    }
+}
+template <class T, class Op = std::multiplies<>>
+T power_op(T a, unsigned long long n, T one = T(1), Op op = {}) {
+    for (; n; n >>= 1) {
+        if (n & 1)
+            one = op(one, a);
+        if (n > 1)
+            a = op(a, a);
+    }
+    return one;
+}
+// 返回 a^n 和从 a^0 到 a^(n-1) 的和，不要求除法。
+template <class T> std::pair<T, T> power_sum(T a, unsigned long long n) {
+    T x = 1, s = 0, p = 1;
+    for (; n; n >>= 1) {
+        if (n & 1) {
+            s += x * p;
+            x *= a;
+        }
+        if (n > 1) {
+            p += a * p;
+            a *= a;
+        }
+    }
+    return {x, s};
+}
+inline long double log_binomial(long long n, long long k) {
+    assert(0 <= k && k <= n);
+    k = std::min(k, n - k);
+    if (k < 10000) {
+        long double s = 0;
+        for (int i = 1; i <= k; ++i)
+            s += std::log((n - k + i) / (long double)i);
+        return s;
+    }
+    return std::lgamma(n + 1.L) - std::lgamma(k + 1.L) - std::lgamma(n - k + 1.L);
+}
+// 返回不同实根的个数和排序后的根，恒等式返回 -1。
+inline std::tuple<int, long double, long double> quadratic_roots(long double a, long double b,
+                                                                 long double c) {
+    if (a == 0) {
+        if (b == 0)
+            return {c == 0 ? -1 : 0, 0, 0};
+        return {1, -c / b, -c / b};
+    }
+    auto d = std::fma(-4 * a, c, b * b);
+    if (d < 0)
+        return {0, 0, 0};
+    if (d == 0)
+        return {1, -b / (2 * a), -b / (2 * a)};
+    auto q = -(b + std::copysign(std::sqrt(d), b)) / 2;
+    auto x = q / a, y = c / q;
+    return {2, std::min(x, y), std::max(x, y)};
+}
+} // namespace cp

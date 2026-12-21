@@ -404,6 +404,22 @@ struct Measured {
     }
 };
 
+
+// 二维点附带绝对误差。叉积符号不确定时，请用原始整数坐标重新判定。
+struct MeasuredPoint {
+    Measured x, y;
+    MeasuredPoint operator+(MeasuredPoint p) const { return {x+p.x, y+p.y}; }
+    MeasuredPoint operator-(MeasuredPoint p) const { return {x-p.x, y-p.y}; }
+    MeasuredPoint operator*(MeasuredPoint p) const { return {x*p.x-y*p.y, x*p.y+y*p.x}; }
+    MeasuredPoint conj() const { return {x, Measured(0)-y}; }
+    Measured dot(MeasuredPoint p) const { return x*p.x+y*p.y; }
+    Measured cross(MeasuredPoint p) const { return x*p.y-y*p.x; }
+    MeasuredPoint operator/(MeasuredPoint p) const {
+        auto z = *this * p.conj();
+        auto d = p.dot(p);
+        return {z.x/d, z.y/d};
+    }
+};
 }
 // 简单多边形工具。顶点按边界顺序给出，首尾不重复。格点计数要求整数坐标。
 // 三角形构造、中心和判定。除构造函数外，涉及中心或角度的接口都假设三角形非退化。
