@@ -71,7 +71,7 @@
 .source .tok-num,.chapter .tok-num{color:#c5bafa}
 .jump-code{display:none}
 @media(max-width:1120px){.jump-code{display:inline-block;margin:10px 0 0}}
-:root{--topic-offset:60px}
+:root{--topic-offset:70px}
 #templates{scroll-margin-top:var(--topic-offset)}
 .directory,.reading .source,.category-panel{top:var(--topic-offset);max-height:calc(100dvh - var(--topic-offset) - 12px)}
 .reading .source pre{max-height:calc(100dvh - var(--topic-offset) - 76px)}
@@ -128,4 +128,4 @@
  .directory .toc{max-height:44dvh}
  .stats .summary{font-size:13px}
 }
-@media(max-width:690px){:root{--topic-offset:83px}}
+@media(max-width:960px){:root{--topic-offset:64px}}

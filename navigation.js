@@ -6,25 +6,32 @@
     const [,page,topic]=location.hash.split('/');
     return ['code','extra'].includes(page)?topic:page;
   }
-  const url=path=>path;
   const host=document.createElement('algo-navigation');
   const root=host.attachShadow({mode:'open'});
   const $=s=>root.querySelector(s);
   root.innerHTML=`<style>
-  :host{all:initial;display:block;position:sticky;top:-58px;z-index:80;color:#19352f;font:14px/1.5 system-ui,sans-serif;text-align:left;letter-spacing:normal}
+  :host{all:initial;display:block;position:sticky;top:0;z-index:80;color:#19352f;font:14px/1.5 system-ui,sans-serif;text-align:left;letter-spacing:normal}
   *{box-sizing:border-box}
   nav{background:#fff;border-bottom:1px solid #dce5df}
-  .bar{display:flex;align-items:center;gap:22px;max-width:1280px;width:94%;min-height:58px;margin:auto}
+  .bar{display:flex;align-items:center;gap:clamp(10px,2vw,30px);max-width:1360px;width:96%;height:58px;margin:auto}
   a,button{color:inherit;text-decoration:none;font:inherit;cursor:pointer;white-space:nowrap}
   button{background:none;border:0;padding:0}
   a:hover,button:hover{color:#008665}
   .brand{font-size:20px;font-weight:760;letter-spacing:-.7px}.brand b{padding:1px 6px;background:#08745b;border-radius:8px;color:white;margin-right:5px}
-  .find{color:#47645a;display:flex;gap:24px;align-items:center;padding:6px 11px;border:1px solid #cdded7;border-radius:9px;margin-left:auto;background:#f7faf8}
-  .topic,.cross{color:#067259;font-weight:600}.cross{background:#e0f4eb;border-radius:8px;padding:7px 10px}
+  .bar>*{flex:none}
+  .bar .strip{position:relative;flex:1;min-width:0;display:flex;align-items:stretch;overflow-x:auto;scrollbar-width:none;height:100%;overscroll-behavior-x:contain}
+  .strip::-webkit-scrollbar{display:none}
+  .strip a,.lab{display:flex;align-items:center;justify-content:center;color:#304f45;font-size:15px;font-weight:550}
+  .strip a{flex:1 0 auto;padding:0 12px;box-shadow:inset 0 -3px transparent}
+  .strip a:hover,.strip a[aria-current]{background:#eef8f2;color:#006448}
+  .strip a[aria-current]{box-shadow:inset 0 -3px #0a8869;font-weight:700}
+  .lab{gap:5px;color:#08745b}
+  .lab[aria-current]{text-decoration:underline;text-underline-offset:6px}
+  .find{display:flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid #cdded7;border-radius:9px;background:#f7faf8}
   kbd{font:12px system-ui;color:#60756d}
-  .float{position:fixed;bottom:18px;left:14px;padding:9px 14px;background:#124c40;color:white;border-radius:24px;box-shadow:0 2px 10px #0002;font-size:13px}
-  .float:hover{color:#fff;background:#08745b}
-  [hidden]{display:none!important}
+  .strip.left{mask-image:linear-gradient(to right,transparent,#000 16px)}
+  .strip.right{mask-image:linear-gradient(to left,transparent,#000 16px)}
+  .strip.left.right{mask-image:linear-gradient(to right,transparent,#000 16px,#000 calc(100% - 16px),transparent)}
   dialog{color:inherit;border:1px solid #c6dbd2;background:white;padding:0;box-shadow:0 20px 80px #092e2733;border-radius:16px;width:min(640px,94vw);max-height:82dvh;overscroll-behavior:contain;margin:8dvh auto auto}
   dialog::backdrop{background:#112e2966}
   .top{position:sticky;top:0;background:white;padding:16px;border-bottom:1px solid #e1eae6}
@@ -37,30 +44,25 @@
   h3{font-size:13px;color:#507266;margin:12px 6px 4px}
   .result{display:flex;gap:12px;align-items:baseline;white-space:normal;padding:9px;border-radius:7px;font-size:15px;overflow-wrap:anywhere}
   .result span{flex:none;width:58px;font-size:12px;color:#08745b}
-  @media(max-width:900px){.bar{gap:15px}.wide,kbd{display:none}.brand{font-size:17px}}
-  @media(max-width:570px){.bar{gap:10px;min-height:50px;font-size:13px}.brand b,.mid{display:none}.cross,.find{padding:5px 7px}.brand{font-size:16px}.topics a{padding:4px 6px}}
-  .subjects{border-top:1px solid #e7eee9;background:#fff}
-  .strip{width:94%;max-width:1280px;margin:auto;display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
-  .strip a{text-align:center;padding:11px 0;font-size:15px;font-weight:550;color:#35594f;border-bottom:3px solid transparent}
-  .strip a:hover{background:#f2f8f5;color:#07765a}
-  .strip a[aria-current]{color:#006448;border-color:#0a8869;background:#eaf7ef;font-weight:700}
-  @media(max-width:690px){
-    .strip{grid-template-columns:repeat(4,minmax(0,1fr));width:100%}
-    .strip a{padding:7px 0;font-size:13px;border-bottom-width:2px}
+  @media(max-width:1120px){
+    .bar{gap:10px}.strip a{padding:0 9px;font-size:14px}kbd{display:none}
+    .brand{font-size:18px}.find{padding:7px}
   }
-  @media(max-width:570px){:host{top:-50px}}
+  @media(max-width:960px){
+    .find span,.lab svg{display:none}
+    .strip a{padding:0 10px}.bar{height:52px;gap:8px}
+  }
+  @media(max-width:780px){
+    .brand span{display:none}.brand b{margin:0}.lab{font-size:14px}
+    .topics a{padding:4px 6px}
+  }
   </style>
   <nav aria-label="Algo CP 全站导航"><div class="bar">
-    <a class="brand" href="#/"><b>⌘</b> Algo CP</a>
-    <button class="topic">${names[section()]||'全部专题'} ▾</button>
-    <a class="wide" href="${url('#templates')}">模板库</a>
-    <a class="mid" href="${url('#/article')}">专题文章</a>
-    <a class="mid" href="${url('#/lab')}">实验室</a>
-    <a class="mid" href="#/saved">我的学习</a>
-    <button class="find">全站搜索 <kbd>Alt K</kbd></button>
-    <button class="cross" hidden></button>
-  </div><div class="subjects"><div class="strip" role="navigation" aria-label="切换专题"></div></div></nav>
-  <button hidden class="float">全站导航</button>
+    <a class="brand" href="#/" aria-label="Algo CP 首页"><b>⌘</b><span>Algo CP</span></a>
+    <div class="strip" aria-label="切换专题"></div>
+    <a class="lab" href="#/lab"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M8 3h8M10 3v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M7 15h10"/></svg>实验室</a>
+    <button class="find" aria-label="全站搜索" title="全站搜索 (Alt K)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><span>搜索</span><kbd>Alt K</kbd></button>
+  </div></nav>
   <dialog aria-label="跨专题导航">
     <div class="top"><div class="line"><input type="search" placeholder="搜索算法、模板名或题号" aria-label="全站搜索"><button class="close">关闭</button></div>
     <div class="topics"></div></div><div id="results"></div>
@@ -79,24 +81,33 @@
   function current(){
     return Object.values(items).find(item=>item.url===location.hash);
   }
+  const strip=$('.strip');
+  function edges(){
+    strip.classList.toggle('left',strip.scrollLeft>1);
+    strip.classList.toggle('right',strip.scrollLeft+strip.clientWidth<strip.scrollWidth-1);
+  }
   function update(){
-    $('.topic').textContent='导航 ▾';
-    for(const tab of $('.strip').children){
-      if(tab.dataset.group===section())tab.setAttribute('aria-current','page');
+    const active=section();
+    for(const tab of [...strip.children,$('.lab')]){
+      const group=tab.dataset.group||'lab';
+      if(group===active)tab.setAttribute('aria-current','page');
       else tab.removeAttribute('aria-current');
     }
-    const n=current()?.related.length||0;
-    $('.cross').hidden=!n;
-    $('.cross').textContent='关联 '+n+' ↗';
-    $('.float').textContent=n?'关联算法 · '+n:'全站导航';
+    const selected=strip.querySelector('[aria-current]');
+    if(selected){
+      strip.scrollLeft=selected.offsetLeft+(selected.offsetWidth-strip.clientWidth)/2;
+    }else strip.scrollLeft=0;
+    edges();
   }
+  strip.addEventListener('scroll',edges,{passive:true});
+  new ResizeObserver(update).observe(strip);
   function heading(text){
     const h=document.createElement('h3');h.textContent=text;results.append(h);
   }
   function result(key){
     const item=items[key], a=document.createElement('a'), tag=document.createElement('span');
     tag.textContent=names[key.split('/')[0]];
-    a.href=url(item.url);a.className='result';
+    a.href=item.url;a.className='result';
     a.append(tag,item.title);results.append(a);
   }
   const norm=s=>s.toLowerCase().replace(/[\s_.:-]/g,'');
@@ -124,7 +135,7 @@
   function open(){
     input.value='';render();dialog.showModal();input.focus();
   }
-  $('.topic').onclick=$('.find').onclick=$('.cross').onclick=$('.float').onclick=open;
+  $('.find').onclick=open;
   $('.close').onclick=()=>dialog.close();
   input.oninput=render;
   dialog.addEventListener('click',e=>{
@@ -142,6 +153,5 @@
     if(e.altKey&&e.code==='KeyK'){e.preventDefault();open()}
   });
   window.addEventListener('hashchange',()=>{dialog.close();update()});
-  new IntersectionObserver(([entry])=>{$('.float').hidden=entry.isIntersecting}).observe($('.bar'));
   update();
 })();
