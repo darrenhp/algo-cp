@@ -5,3 +5,5 @@ sync_repos.log
 *.bin
 /build/
 /dist/
+
+/scripts/__pycache__/

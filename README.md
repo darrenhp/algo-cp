@@ -30,3 +30,9 @@ python3 -m http.server 8000 --directory dist
 - 模板包按专题存放。原有命名空间和头文件布局保持兼容。VS Code 的 `snippets/main.cpp` 是起始模板，与各专题源码分开维护。
 - 运行 `CXX=g++-16 sh topics/geometry/tests/check.sh` 验证几何库。其余专题的测试方法见各目录 README。
 - 当前临时发布位置是 algo-cp-tools 的独立子目录。迁移到正式站点并核对旧链接之前请保留原发布仓库。
+
+### 全站导航与发布
+
+首页可切换四条跨专题学习路线。各专题用顶部「全站搜索」或 Alt + K 打开导航，带有关联的讲解可以直接跳到相关算法。索引由 `scripts/navigation.py` 在构建时生成。
+
+运行 `sh scripts/publish.sh` 将构建结果推送到本仓库的 `gh-pages` 分支。GitHub Pages 的来源应设为该分支的根目录。发布脚本不会更改仓库可见性。

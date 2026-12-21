@@ -2,3 +2,21 @@
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.hero{padding-top:26px}#diagram{display:none}.hero{flex-direction:column;align-items:stretch}.row{flex-wrap:wrap}.row span{flex-basis:100%}nav{gap:12px;font-size:13px}.logo{font-size:17px}.card{padding:15px}.card p{font-size:13px}.card span{font-size:11px}.tools{gap:12px}.title{gap:6px}#hull{align-self:center}}
 @media(max-width:430px){.logo b,kbd{display:none}.grid{gap:8px}nav{gap:9px}.card{padding:12px}.card span{float:none}.card svg{display:none}input{font-size:14px}}
 [hidden]{display:none!important}#related{margin-top:16px}
+.geo-links{display:flex;gap:24px;margin:20px 0 -18px;font-size:14px}
+.route{background:#103f37;color:#fff;width:47%;border-radius:18px;padding:18px 22px 12px;box-shadow:0 6px 18px #12382b0d}
+.switches{display:flex;gap:5px;justify-content:space-between}
+.switches button{font-size:13px;color:#baddd1;background:none;border:none;padding:6px 10px;white-space:nowrap}
+.switches button:hover{color:white;background:#29584c}
+.switches button[aria-pressed=true]{color:#153c30;background:#daf6da;font-weight:650}
+.route h2{margin:17px 0 10px;font-size:clamp(16px,1.55vw,19px);line-height:1.5}
+.route ol{margin:0;padding:0;list-style:none;counter-reset:step}
+.route li{counter-increment:step;position:relative}
+.route a{display:flex;gap:10px;align-items:center;color:#aad6c6;padding:9px 0;font-size:13px}
+.route a:before{content:counter(step);display:grid;place-items:center;border:1px solid #659a88;width:21px;height:21px;border-radius:50%;font:12px monospace;color:#d4f6b2;flex:none}
+.route li:not(:last-child):after{content:'';position:absolute;left:11px;bottom:-9px;height:18px;border-left:1px solid #659a88}
+.route a:hover{text-decoration:none}.route a:hover b{color:#daf6b1;text-decoration:underline}
+.route span{min-width:52px}.route b{font-size:14px;color:white;flex:1}.route em{font-style:normal;font-size:12px}
+#related{max-height:215px;overflow:auto}
+@media(max-width:1000px){.route em{display:none}.switches button{padding:5px 6px}.route{padding:15px}}
+@media(max-width:850px){.route{width:100%}.hero label{max-width:none}.hero{gap:16px;padding-bottom:0}.switches{justify-content:flex-start;gap:12px}.route a{padding:7px 0}.route li:not(:last-child):after{height:14px;bottom:-7px}.route h2{margin:12px 0 4px}}
+@media(max-width:480px){.switches{gap:2px;justify-content:space-between}.switches button{font-size:12px;padding:5px}.route{padding:12px}.hero p{font-size:14px}.route a{gap:7px}.route b{font-size:13px}}

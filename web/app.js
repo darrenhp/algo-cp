@@ -9,15 +9,33 @@ const topics = {
   game:['博弈论','SG 函数 · 策略 · 交互沙盒','M5 6H45V30H5ZM18 6V30M32 6V30M5 18H45M5 6L18 18M32 18L45 30']
 };
 const $=s=>document.querySelector(s);
-const dots=[[22,104],[65,39],[102,156],[146,82],[178,21],[216,140],[284,72],[281,180]];
-$('#diagram').innerHTML='<defs><pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1" fill="#aac8b9"/></pattern></defs><rect width="100%" height="100%" fill="url(#grid)"/>'+
-[[0,1],[0,2],[1,3],[2,3],[1,4],[3,4],[3,5],[2,5],[4,6],[5,6],[6,7],[5,7]].map(([i,j])=>'<path d="M'+dots[i]+'L'+dots[j]+'" stroke="#80aa99" stroke-width="1.6"/>').join('')+
-'<path d="M22 104L65 39L146 82L216 140L284 72" fill="none" stroke="#08745b" stroke-width="4"/>'+
-dots.map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="9" stroke="#16493e" stroke-width="2" fill="'+([0,6].includes(i)?'#efbc63':'white')+'"/>').join('');
+const {items,routes}=window.algoCP;
+$('#counts').textContent=Object.keys(topics).length+' 个专题 · '+catalog.length+' 份模板';
+function drawRoute(index){
+  const [,question,steps,labels]=routes[index];
+  $('.route h2').textContent=question;
+  $('.route ol').replaceChildren();
+  [...$('.switches').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
+  steps.forEach((key,i)=>{
+    const item=items[key],li=document.createElement('li'),a=document.createElement('a');
+    a.href=item.url;
+    const tag=document.createElement('span');
+    tag.textContent=topics[key.split('/')[0]]?.[0]||'专题文章';
+    const title=document.createElement('b');
+    title.textContent=item.title.replace('convex_hull.hpp','Andrew 凸包').split('（')[0];
+    const note=document.createElement('em');note.textContent=labels[i];
+    a.append(tag,title,note,'↗');li.append(a);$('.route ol').append(li);
+  });
+}
+routes.forEach(([title],i)=>{
+  const b=document.createElement('button');b.textContent=title;
+  b.onclick=()=>drawRoute(i);$('.switches').append(b);
+});
+drawRoute(0);
 const select=$('select'), input=$('input');
 for(const [key,[name]] of Object.entries(topics))select.add(new Option(name,key));
 for(const [key,name] of Object.entries({'rooted-tree':'图与树',array:'一维数组',geometry2d:'二维几何',geometry3d:'三维几何','number-theory':'数论',string:'字符串',calculator:'计算器'})){
-  const a=document.createElement('a');a.href='lab/#'+key;a.textContent=name+' ↗';$('.tools').append(a);
+  const a=document.createElement('a');a.href='lab/#'+key;a.textContent=name+' ↗';$('#links .tools').append(a);
 }
 select.value=new URLSearchParams(location.search).get('topic')||'';
 function normalize(s){return s.toLowerCase().replace(/[\s_-]/g,'')}
@@ -34,18 +52,20 @@ function render(){
   }
   $('#heading').textContent=q?'找到 '+hits.length+' 份模板':'算法专题';
   $('#links').hidden=!!q;
+  $('.route').hidden=!!q&&window.innerWidth<=850;
   const related=$('#related');
   related.replaceChildren();
   function add(title,path){
     const a=document.createElement('a');a.href=path;a.textContent=title;related.append(a);
   }
-  if(q&&!select.value){
-    lessons.forEach(([title,source,task],id)=>{
-      if(normalize([title,source,task].join(' ')).replaceAll(':','').includes(q.replaceAll(':','')))
-        add('DP · '+title+' '+(task||''),'dp/#library/'+id);
-    });
-    if(['slopetrick','cf713c','713c','斜率技巧'].includes(q))
-      add('专题 · Slope Trick 中文讲解','lab/article/maspypy/slopeTrick/slopeTrick讲解_中文.html');
+  if(q){
+    const term=q.replaceAll(':','');
+    for(const [key,item] of Object.entries(items)){
+      const group=key.split('/')[0];
+      if(select.value&&group!==select.value)continue;
+      if(normalize(item.title+' '+item.keywords).replaceAll(':','').includes(term))
+        add((topics[group]?.[0]||'拓展')+' · '+item.title,item.url);
+    }
   }
   related.hidden=!related.children.length;
   $('#templates h2').textContent='模板索引 · '+hits.length;

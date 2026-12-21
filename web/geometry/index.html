@@ -1,7 +1,6 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>计算几何 · Algo CP</title><link rel="stylesheet" href="../style.css">
-<header><nav><a class="logo" href="../"><b>⌘</b> Algo CP</a><a href="#modules">模块</a><a href="#examples">例题</a><a href="../lab/#geometry2d">几何实验室 ↗</a></nav></header>
-<main>
+<main><div class="geo-links"><a href="#modules">模块速查</a><a href="#examples">例题</a><a href="../lab/#geometry2d">几何实验室 ↗</a></div>
 <section class="hero"><div><small>GEOMETRY　 /　 C++17</small><h1>计算几何</h1>
 <p>在右侧或下方点图中添加散点，观察凸包如何变化。内部点不会改变边界，边上的共线中间点也会被舍去。</p>
 <p>Andrew 单调链先按坐标排序，再分别维护上下凸链。每个点在每条链上至多入栈、出栈各一次，排序决定了 O(n log n) 的总复杂度。</p>

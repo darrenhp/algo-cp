@@ -5,6 +5,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from navigation import build_navigation
 from zipfile import ZipFile, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,18 +26,15 @@ def copy(src, dst):
     else:
         shutil.copy2(src, dst)
 
-def add_home(path, back='../'):
-    html = path.read_text()
-    link = f'<a href="{back}" style="position:fixed;bottom:14px;left:12px;z-index:9999;background:#123c36;color:white;padding:6px 11px;border-radius:20px;font:13px system-ui;text-decoration:none;box-shadow:0 2px 10px #0002">← Algo CP</a>'
-    path.write_text(html.replace('</body>',link+'</body>'))
-
 for folder in ['css','js','index.html','article']:
     (out/'lab').mkdir(exist_ok=True)
     copy(ROOT/'playground'/folder,out/'lab'/folder)
-add_home(out/'lab/index.html')
-add_home(out/'lab/article/index.html','../../')
 tabs = out/'lab/js/app.js'
 tabs.write_text(tabs.read_text().replace('if (savedTab) {',"""var tab = location.hash.slice(1);
+    window.addEventListener('hashchange', function () {
+      const next = location.hash.slice(1);
+      if (Array.from(buttons).some(b => b.dataset.tab === next)) setActiveTab(next);
+    });
     if (tab && Array.from(buttons).some(b => b.dataset.tab === tab)) savedTab = tab;
     if (savedTab) {"""))
 
@@ -61,8 +59,6 @@ with ZipFile(out/'templates.zip','w',ZIP_DEFLATED) as archive:
         for sub in ['tests','verify','include','tools','examples']:
             if key in ['graph','ds','string'] and (root/sub).is_dir():
                 copy(root/sub,target/sub)
-        if key!='geometry':
-            add_home(target/'index.html')
         folder = {'game':'cpp','geometry':'geometry'}.get(key,'snippets')
         base = root/folder
         copy(base,target/folder)
@@ -110,11 +106,11 @@ console.log(JSON.stringify([basic,advanced,training].join('\\n').split('\\n').ma
   return [title,source,task];
 })));
 """,text=True)
-with (out/'catalog.js').open('a') as f:
-    f.write('const lessons='+lessons.strip()+';\n')
 for key, name, _, _, folder in catalog:
     assert (out/key/folder/name).is_file()
     if key=='geometry':
         assert (out/key/name).is_file()
 for key in ['dp','string']:
     (out/key/'snippets/index.html').write_text(f'<meta charset="utf-8"><meta http-equiv="refresh" content="0;url=../../?topic={key}#templates">')
+
+build_navigation(out, topics, json.loads(lessons), catalog)
