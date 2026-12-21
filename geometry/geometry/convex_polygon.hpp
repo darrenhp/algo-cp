@@ -2,7 +2,6 @@
 // 严格逆时针凸包的二分查询，要求至少三个点。构造 O(n)，定位、支撑点、交点和切线查询 O(log n)。
 // geo::ConvexPolygon<long long> poly(h);
 // int i = poly.support({1, 2});  // h[i] 最大化 x + 2y
-// if (poly.locate(q) == geo::Location::Outside) { auto [a,b] = poly.tangents(q); }
 #include "convex_hull.hpp"
 namespace geo {
 
@@ -113,4 +112,4 @@ template <class T> class ConvexPolygon {
     }
 };
 
-} // namespace geo
+}

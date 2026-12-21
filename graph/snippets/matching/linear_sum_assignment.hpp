@@ -1,6 +1,6 @@
 #ifndef CPG_COMBINATORIAL_OPT_LINEAR_SUM_ASSIGNMENT_HPP
 #define CPG_COMBINATORIAL_OPT_LINEAR_SUM_ASSIGNMENT_HPP
-// Adapted from hitonanode/cplib-cpp/combinatorial_opt/linear_sum_assignment.hpp
+// 参考并致谢 hitonanode/cplib-cpp/combinatorial_opt/linear_sum_assignment.hpp
 #include <algorithm>
 #include <cassert>
 #include <limits>
@@ -11,11 +11,13 @@
 #include <utility>
 #include <vector>
 
+// 矩形线性指派 · O(nm min(n,m))
+// 完整矩阵上求最小费用或最大收益，匹配较小侧所有点。
 namespace cp::linear_sum_assignment {
 template <class T> struct Result {
     T opt;
-    std::vector<int> mate; // column for each original row, -1 if unmatched
-    std::vector<T> f, g;   // minimum: f[i] + g[j] <= cost[i][j], equality on matches
+    std::vector<int> mate;
+    std::vector<T> f, g;
 };
 
 namespace detail {
@@ -28,7 +30,6 @@ template <class T> T narrow(Wide<T> x) {
     return T(x);
 }
 
-// Scratch space belongs to one solve, shared by all its augmentations.
 template <class T> struct Search {
     int m;
     std::vector<int> owner, from;
@@ -36,7 +37,6 @@ template <class T> struct Search {
     std::vector<char> used;
     explicit Search(int m) : m(m), owner(m, -1), from(m), dist(m), used(m) {}
 
-    // Among unvisited columns at equal distance prefer an unmatched one.
     int closest() const {
         auto available = [&](int j) { return !used[j] && from[j] >= 0; };
         auto columns = std::views::iota(0, m) | std::views::filter(available);
@@ -50,7 +50,6 @@ template <class T> struct Search {
         std::ranges::fill(from, -1);
         f[root] = 0;
 
-        // Dijkstra on columns. An absent cost forbids that edge.
         int u = root, v;
         T base = 0;
         while (true) {
@@ -69,7 +68,6 @@ template <class T> struct Search {
             base = dist[v];
         }
 
-        // Make the shortest path tight, then reverse its matching edges.
         f[root] = dist[v];
         for (int j = 0; j < m; ++j) if (used[j]) {
             T delta = dist[v] - dist[j];
@@ -86,12 +84,10 @@ template <class T> struct Search {
     }
 };
 
-// Jonker–Volgenant shortest augmenting paths. The smaller side supplies the rows.
 template <class T, class Cost> Result<T> minimize(int n, int m, Cost cost) {
     Result<T> r{0, std::vector<int>(n, -1), std::vector<T>(n), std::vector<T>(m)};
     Search<T> search(m);
     if (n == m) {
-        // Column reduction is valid only when every column must be used.
         for (int j = 0; j < m; ++j) {
             auto column = [&](int i) { return cost(i, j); };
             int u = std::ranges::min(std::views::iota(0, n), {}, column);
@@ -127,9 +123,8 @@ template <class T> Result<T> run(int n, int m, const std::vector<std::vector<T>>
     for (auto x : r.g) ans.g.push_back(value(x));
     return ans;
 }
-} // namespace detail
+}
 
-// O(n m min(n,m)) time, O(n+m) extra memory, no matrix copy.
 template <class T> Result<T> solve(int n, int m, const std::vector<std::vector<T>> &a) {
     return detail::run(n, m, a, false);
 }
@@ -142,31 +137,8 @@ template <class T> Result<T> maximize(int n, int m, const std::vector<std::vecto
 template <class T> Result<T> maximize(const std::vector<std::vector<T>> &a) {
     return maximize(a.size(), a.empty() ? 0 : a.front().size(), a);
 }
-} // namespace cp::linear_sum_assignment
+}
 namespace cp {
 namespace assignment = linear_sum_assignment;
-} // namespace cp
+}
 #endif
-/*
-MIT License
-
-Copyright (c) 2019 Ryotaro Sato
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/

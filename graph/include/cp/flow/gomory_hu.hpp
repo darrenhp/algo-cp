@@ -2,30 +2,10 @@
 #define CPG_GOMORY_HU
 #include "maxflow.hpp"
 
-/*
-MIT License
-
-Copyright (c) 2019 Ryotaro Sato
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/
+// 参考并致谢 hitonanode/cplib-cpp
 #include <tuple>
+// 最小割树 · n − 1 次最大流
+// 用一棵加权树表示无向图任意两点间的最小割值。
 namespace cp {
 struct GomoryHu {
     using W = long long;
@@ -36,13 +16,13 @@ struct GomoryHu {
     void add(int u, int v, W w) {
         if (u != v) edges.emplace_back(u, v, w);
     }
-    // Minimum edge weight on a tree path equals the pairwise min-cut.
+    // 树上两点间的最小边权等于原图中这两点的最小割。
     std::vector<std::tuple<int, int, W>> work() const {
         std::vector<int> p(n);
         std::vector<W> cost(n);
         for (int u = 1; u < n; u++) {
             int v = p[u];
-            mf_graph<W> f(n);
+            Dinic<W> f(n);
             for (auto [x, y, w] : edges) {
                 f.add_edge(x, y, w);
                 f.add_edge(y, x, w);
@@ -61,5 +41,5 @@ struct GomoryHu {
         return t;
     }
 };
-} // namespace cp
+}
 #endif

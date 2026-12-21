@@ -1,20 +1,23 @@
+#pragma once
+
 namespace cp {
 
-// 小波矩阵 · O(log n) 查询 · hitonanode/cplib-cpp/data_structure/wavelet_matrix.hpp
+// 小波矩阵 · O(log n) 查询
+// 参考并致谢 hitonanode/cplib-cpp/data_structure/wavelet_matrix.hpp
 // k 从 0 开始，kth_smallest(l,r,k) 返回 optional。range_freq(l,r,y) 统计 [l,r) 中严格小于 y 的项。
-// cp::wavelet_matrix<int> w(std::vector<int>{5, 1, 5, 2});
+// cp::WaveletMatrix<int> w(std::vector<int>{5, 1, 5, 2});
 // assert(w.kth_smallest(1, 4, 1) == 2 && w.range_freq(0, 4, 5) == 2);
-template <class Int> class wavelet_matrix {
+template <class Int> class WaveletMatrix {
 
-    class bit_vector {
+    class BitVector {
         static constexpr int WSIZE = 64;
         int n = 0;
         int cnt0 = 0;
         std::vector<uint64_t> bits;
-        std::vector<int> count_cumsum; // need build()
+        std::vector<int> count_cumsum;
 
       public:
-        bit_vector(int n_) : n(n_), cnt0(n_) {
+        BitVector(int n_) : n(n_), cnt0(n_) {
             assert(n >= 0);
             bits.assign((n + WSIZE - 1) / WSIZE, 0);
         }
@@ -45,19 +48,18 @@ template <class Int> class wavelet_matrix {
 
         int count1() const { return n - cnt0; }
 
-        // get i-th bit
         bool access(int i) const {
             assert(0 <= i and i < n);
             return bits[i / WSIZE] & (1ULL << (i % WSIZE));
         }
 
-        // count of 0s in [0, i)
+        // 前 i 位中 0 的个数
         int rank0(int i) const {
             assert(0 <= i and i <= n);
             return i - rank1(i);
         }
 
-        // count of 1s in [0, i)
+        // 前 i 位中 1 的个数
         int rank1(int i) const {
             assert(0 <= i and i <= n);
             if (i == n) return count1();
@@ -65,11 +67,10 @@ template <class Int> class wavelet_matrix {
                    std::popcount(bits[i / WSIZE] & ((1ULL << (i % WSIZE)) - 1));
         }
 
-        // get the position of i-th element after stable sort
         int sorted_pos(int i) const { return access(i) ? (rank1(i) + count0()) : rank0(i); }
 
-        template <class OStream> friend OStream &operator<<(OStream &os, const bit_vector &bv) {
-            os << "bit_vector[" << bv.n << "]: ";
+        template <class OStream> friend OStream &operator<<(OStream &os, const BitVector &bv) {
+            os << "BitVector[" << bv.n << "]: ";
             for (int i = 0; i < bv.n; ++i) {
                 os << (bv.bits[i / WSIZE] & (1ULL << (i % WSIZE)) ? '1' : '0');
             }
@@ -78,7 +79,7 @@ template <class Int> class wavelet_matrix {
         }
     };
 
-    std::vector<bit_vector> bits;
+    std::vector<BitVector> bits;
 
     std::vector<std::pair<Int, Int>> points;
     std::vector<Int> distinct_ys;
@@ -96,9 +97,9 @@ template <class Int> class wavelet_matrix {
     bool is_built() const { return !bits.empty(); }
 
   public:
-    wavelet_matrix() = default;
+    WaveletMatrix() = default;
 
-    wavelet_matrix(const std::vector<Int> &ys) {
+    WaveletMatrix(const std::vector<Int> &ys) {
         for (int x = 0; x < (int)ys.size(); ++x) {
             add_point(x, ys[x]);
         }
@@ -106,7 +107,7 @@ template <class Int> class wavelet_matrix {
     }
 
     void add_point(Int x, Int y) {
-        assert(bits.empty()); // confirm that build() is not called yet
+        assert(bits.empty());
         points.emplace_back(x, y);
         distinct_ys.emplace_back(y);
     }
@@ -121,7 +122,7 @@ template <class Int> class wavelet_matrix {
         int d = 1;
         while ((1 << d) < (int)distinct_ys.size())
             ++d;
-        bits.assign(d, bit_vector(N()));
+        bits.assign(d, BitVector(N()));
 
         std::vector<int> a;
         for (auto p : points)
@@ -145,7 +146,6 @@ template <class Int> class wavelet_matrix {
 
     int D() const { return bits.size(); }
 
-    // get v_i
     int index_access(int i) const {
         assert(0 <= i and i < N());
         assert(is_built());
@@ -164,7 +164,6 @@ template <class Int> class wavelet_matrix {
         return distinct_ys.at(index_access(i));
     }
 
-    // callback(d, i) means "update d-th segment's i-th element"
     void index_apply(int i, auto callback) const {
         assert(0 <= i and i < N());
         assert(is_built());
@@ -175,8 +174,6 @@ template <class Int> class wavelet_matrix {
         }
     }
 
-    // Update weight associated to point (x, y)
-    // callback(d, i) means "update d-th segment's i-th element"
     void apply(Int x, Int y, auto callback) const {
         const int i = std::lower_bound(points.cbegin(), points.cend(), std::make_pair(x, y)) -
                       points.cbegin();
@@ -215,13 +212,10 @@ template <class Int> class wavelet_matrix {
         }
     }
 
-    // Get product of weights associated to elements in [xl, xr) * [-inf, yr)
-    // callback(d, l, r) means "use d-th segment's [l, r) elements"
     void prod(Int xl, Int xr, Int yr, auto callback) const {
         index_prod(to_index_x(xl), to_index_x(xr), to_index_y(yr), callback);
     }
 
-    // Get k-th smallest v_i, i in [l, r) (0-indexed, duplicates are counted)]
     int index_kth_smallest(int l, int r, int k) const {
         assert(0 <= l and l <= r and r <= N());
         assert(0 <= k and k < r - l);
@@ -244,14 +238,13 @@ template <class Int> class wavelet_matrix {
         return ret;
     }
 
-    // Get k-th largest v_i, i in [l, r) (0-indexed, duplicates are counted)
     int index_kth_largest(int l, int r, int k) const {
         assert(0 <= l and l <= r and r <= N());
         assert(0 <= k and k < r - l);
         return index_kth_smallest(l, r, (r - l - 1) - k);
     }
 
-    // count i s.t. i in [l, r) and v_i < upper_bound
+    // 统计 [l,r) 中严格小于上界的元素个数。
     int index_range_freq(int l, int r, int upper_bound) const {
         assert(0 <= l and l <= r and r <= N());
         assert(is_built());
@@ -274,26 +267,26 @@ template <class Int> class wavelet_matrix {
         return ret;
     }
 
-    // Get k-th smallest y in [xl, xr) (0-indexed, duplicates are counted)
+    // 在 [xl,xr) 中查第 k 小的 y，从 0 开始，重复值分别计数。
     std::optional<Int> kth_smallest(Int xl, Int xr, int k) const {
         const int l = to_index_x(xl), r = to_index_x(xr);
         if (k < 0 or k >= r - l) return std::nullopt;
         return distinct_ys.at(index_kth_smallest(l, r, k));
     }
 
-    // Get k-th largest y in [xl, xr) (0-indexed, duplicates are counted)
+    // 在 [xl,xr) 中查第 k 大的 y，从 0 开始，重复值分别计数。
     std::optional<Int> kth_largest(Int xl, Int xr, int k) const {
         const int l = to_index_x(xl), r = to_index_x(xr);
         if (k < 0 or k >= r - l) return std::nullopt;
         return distinct_ys.at(index_kth_largest(l, r, k));
     }
 
-    // count points in [xl, xr) * [-inf, yr)
+    // 统计横坐标在 [xl,xr) 且纵坐标小于 yr 的点。
     int range_freq(Int xl, Int xr, Int yr) const {
         return index_range_freq(to_index_x(xl), to_index_x(xr), to_index_y(yr));
     }
 
-    // max v_i s.t. i in [l, r), v_i < upper_bound
+    // 查找 [l,r) 中严格小于上界的最大值。
     std::optional<int> index_prev_value(int l, int r, int upper_bound) const {
         assert(0 <= l and l <= r and r <= N());
         assert(is_built());
@@ -304,7 +297,7 @@ template <class Int> class wavelet_matrix {
         return index_kth_smallest(l, r, n - 1);
     }
 
-    // max y s.t. x in [xl, xr), y < yr
+    // 横坐标在 [xl,xr) 且小于 yr 的最大纵坐标。
     std::optional<Int> prev_value(Int xl, Int xr, Int yr) const {
         const int l = to_index_x(xl), r = to_index_x(xr), ub = to_index_y(yr);
         const auto idx = index_prev_value(l, r, ub);
@@ -312,7 +305,7 @@ template <class Int> class wavelet_matrix {
         return distinct_ys.at(*idx);
     }
 
-    // min v_i s.t. i in [l, r), v_i >= lower_bound
+    // 查找 [l,r) 中不小于下界的最小值。
     std::optional<int> index_next_value(int l, int r, int lower_bound) const {
         assert(0 <= l and l <= r and r <= N());
         assert(is_built());
@@ -322,7 +315,7 @@ template <class Int> class wavelet_matrix {
         return index_kth_smallest(l, r, n);
     }
 
-    // min y s.t. x in [xl, xr), y >= yl
+    // 横坐标在 [xl,xr) 且不小于 yl 的最小纵坐标。
     std::optional<Int> next_value(Int l, Int r, Int yl) const {
         const int xl = to_index_x(l), xr = to_index_x(r), yl_idx = to_index_y(yl);
         const auto idx = index_next_value(xl, xr, yl_idx);
@@ -330,37 +323,14 @@ template <class Int> class wavelet_matrix {
         return distinct_ys.at(*idx);
     }
 };
-/* Sample usage:
-wavelet_matrix<int> wm;
+/* 用法示例
+WaveletMatrix<int> wm;
 
 wm.build();
 vector tmp(wm.D(), BIT<T>(wm.N()));
-wm.apply(i, j, [&](int d, int idx) { tmp[d].add(idx, wx); });  // point add
+wm.apply(i, j, [&](int d, int idx) { tmp[d].add(idx, wx); });  // 单点加
 T ret{};
-wm.prod(l, r, u, [&](int d, int l0, int r0) { ret += tmp[d].sum(l0, r0); }); // range sum
-*/
-/*
-MIT License
-
-Copyright (c) 2019 Ryotaro Sato
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+wm.prod(l, r, u, [&](int d, int l0, int r0) { ret += tmp[d].sum(l0, r0); }); // 区间和
 */
 
-} // namespace cp
+}

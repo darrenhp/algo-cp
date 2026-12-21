@@ -2,8 +2,9 @@
 #define CPG_CACTUS
 #include "../detail/heavy_light.hpp"
 #include <climits>
+// 静态仙人掌与独立集 · 建树与独立集 O(n+m)，距离 O(log n)
+// 验证仙人掌，求带权最短距离与简单路径经过的环数。
 namespace cp {
-// Connected, loopless, nonnegative undirected cactus. Parallel pairs form 2-cycles.
 struct Cactus {
     using W = long long;
     explicit Cactus(int n) : g(n) {}
@@ -28,7 +29,6 @@ struct Cactus {
         offset.assign(n, 0);
         length.clear();
         rings.clear();
-        // Every back edge claims its tree path. A second claim invalidates the cactus.
         while (!stack.empty()) {
             int u = stack.back();
             if (next[u] == (int)g[u].size()) {
@@ -87,7 +87,6 @@ struct Cactus {
         if (a < (int)g.size())
             d -= 2 * dist_root[a];
         else {
-            // Enter and leave the LCA cycle at its two path children.
             int x = tree.up(u, tree.dep[u] - tree.dep[a] - 1),
                 y = tree.up(v, tree.dep[v] - tree.dep[a] - 1);
             d += around(a, offset[x] - offset[y]) - dist_root[x] - dist_root[y];
@@ -100,7 +99,6 @@ struct Cactus {
         W weight;
         std::vector<int> vertices;
     };
-    // Condition each cycle on its parent vertex. Its remaining vertices form a path.
     IndependentSet independent_set(const std::vector<W> &values) const {
         int n = g.size();
         assert(ready && (int)values.size() == n);
@@ -173,5 +171,5 @@ struct Cactus {
         return std::min(d, length[block - g.size()] - d);
     }
 };
-} // namespace cp
+}
 #endif

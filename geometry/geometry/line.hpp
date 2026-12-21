@@ -153,4 +153,4 @@ template <class T> Polygon<Real> Segment<T>::intersection(Segment<T> q) const {
 template <class T> Real Segment<T>::distance(Point2d<T> q) const { return geo::distance(*this, q); }
 template <class T> Real Segment<T>::distance(Segment<T> q) const { return geo::distance(*this, q); }
 template <class T> Real Segment<T>::length() const { return geo::distance(a, b); }
-} // namespace geo
+}

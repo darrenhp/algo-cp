@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 
 // 两个判定函数均接收长度 n 的 0/1 数组。顶点 n、n+1 是源和汇。
@@ -142,4 +144,4 @@ std::vector<int> matroidUnion(int n, int layers, const Independent &independent)
       ans[i % n] = i / n;
   return ans;
 }
-} // namespace cp
+}

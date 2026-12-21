@@ -1,8 +1,9 @@
 #ifndef CP_DP_GRID_PATHS_HPP
 #define CP_DP_GRID_PATHS_HPP
 
+// 网格路径与滚动数组 · nm
+// 只能向右、向下移动，按行处理依赖。
 namespace cp {
-// Right/down paths on a rectangular grid. '#' denotes a blocked cell.
 template <class T> T grid_paths(const std::vector<std::string> &grid) {
     if (grid.empty() || grid[0].empty()) return T{};
     std::vector<T> f(grid[0].size());
@@ -16,5 +17,5 @@ template <class T> T grid_paths(const std::vector<std::string> &grid) {
         }
     return f.back();
 }
-} // namespace cp
+}
 #endif

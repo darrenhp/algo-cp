@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 
 template <int N, int Sigma = 26, int Base = 'a'> struct BitsetMatch {
@@ -52,4 +54,4 @@ std::vector<int> hamming_ends(std::string_view text, std::string_view pattern, i
   return ans;
 }
 
-} // namespace cp
+}

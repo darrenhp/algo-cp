@@ -3,8 +3,9 @@
 #include "maxflow.hpp"
 #include <climits>
 #include <optional>
+// 最小点割 · 一次最大流，2n 个点
+// 按删除费用断开指定源汇，返回原图顶点编号。
 namespace cp {
-// Minimum cost of deleting internal vertices to block every path s -> t.
 struct VertexCut {
     using W = long long;
     struct Result {
@@ -32,7 +33,6 @@ struct VertexCut {
             assert(prices[u] >= 0);
             inf += prices[u];
         }
-        // Use the source's exit and the sink's entrance, bypassing their capacities.
         Dinic<Cap> f(2 * n);
         for (int u = 0; u < n; u++) if (u != s && u != t) f.arc(u, u + n, prices[u]);
         for (auto [u, v] : arcs) if (u != v && v != s && u != t) {
@@ -52,5 +52,5 @@ struct VertexCut {
     std::vector<W> cost;
     std::vector<std::pair<int, int>> arcs;
 };
-} // namespace cp
+}
 #endif

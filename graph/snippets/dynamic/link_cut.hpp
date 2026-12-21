@@ -1,86 +1,15 @@
 #ifndef CPG_LINK_CUT
 #define CPG_LINK_CUT
-#ifndef CPG_RANGE_ADD_SUM
-#define CPG_RANGE_ADD_SUM
-#include <algorithm>
-#include <climits>
-namespace cp {
-struct RangeAddSum {
-    using S = long long;
-    using F = long long;
-    static S identity() { return 0; }
-    static S merge(S a, S b) { return a + b; }
-    static S apply(F f, S a, int len) { return a + f * len; }
-    static F compose(F newer, F older) { return newer + older; }
-};
-struct RangeAssignSum : RangeAddSum {
-    static S apply(F f, S, int len) { return f * len; }
-    static F compose(F newer, F) { return newer; }
-};
-namespace detail {
-template <class Ops> auto path_initial() {
-    if constexpr (requires { Ops::initial(); })
-        return Ops::initial();
-    else
-        return Ops::identity();
-}
-template <class Ops> auto path_value(typename Ops::S x) {
-    if constexpr (requires { Ops::normalize(x); })
-        return Ops::normalize(x);
-    else
-        return x;
-}
-template <bool Maximum, bool Assign> struct RangeExtremum {
-    using S = long long;
-    using F = S;
-    static S initial() { return 0; }
-    static S identity() { return Maximum ? LLONG_MIN : LLONG_MAX; }
-    static S merge(S x, S y) { return Maximum ? std::max(x, y) : std::min(x, y); }
-    static S apply(F f, S x, int) { return Assign ? f : x + f; }
-    static F compose(F newer, F older) { return Assign ? newer : older + newer; }
-};
-} // namespace detail
-using RangeAddMax = detail::RangeExtremum<true, false>;
-using RangeAddMin = detail::RangeExtremum<false, false>;
-using RangeAssignMax = detail::RangeExtremum<true, true>;
-using RangeAssignMin = detail::RangeExtremum<false, true>;
-template <int Mod = 998244353> struct RangeAffineSum {
-    static_assert(Mod > 0);
-    using S = long long;
-    static S normalize(S x) {
-        x %= Mod;
-        return x < 0 ? x + Mod : x;
-    }
-    struct F {
-        S mul, add;
-        F(S a, S b) : mul(normalize(a)), add(normalize(b)) {}
-    };
-    static S identity() { return 0; }
-    static S merge(S a, S b) { return (a + b) % Mod; }
-    static S apply(F f, S x, int len) { return (f.mul * x + f.add * len) % Mod; }
-    static F compose(F f, F g) { return {f.mul * g.mul, f.mul * g.add + f.add}; }
-};
-} // namespace cp
-#endif
-#ifndef CPG_TREE_INPUT
-#define CPG_TREE_INPUT
-#include <iostream>
-namespace cp::detail {
-template <class Tree> void read_tree(Tree &t, int n, std::istream &in, int base) {
-    for (int i = 1; i < n; ++i) {
-        int u, v;
-        if (!(in >> u >> v)) return;
-        t.add(u - base, v - base);
-    }
-}
-} // namespace cp::detail
-#endif
+#include "../detail/range_add_sum.hpp"
+#include "../detail/tree_input.hpp"
 #include <cassert>
 #include <initializer_list>
 #include <optional>
 #include <type_traits>
 #include <utility>
 #include <vector>
+// 动态树 · 均摊 O(log n)
+// 动态连边、断边、路径聚合与懒标记。
 namespace cp {
 namespace detail {
 struct NoTag {};
@@ -90,8 +19,7 @@ template <class Ops, class = void> struct PathTag {
 template <class Ops> struct PathTag<Ops, std::void_t<typename Ops::F>> {
     using type = typename Ops::F;
 };
-} // namespace detail
-// Same Ops contract as LazyHLD. Omit F for a point-update monoid.
+}
 template <class Ops> struct PathLinkCut {
     using S = typename Ops::S;
     using W = S;
@@ -179,7 +107,6 @@ template <class Ops> struct PathLinkCut {
         }
     }
     void access(int x) {
-        // Detached right child keeps its path-parent pointer.
         for (int u = x, last = -1; u >= 0; last = u, u = t[u].p) {
             splay(u);
             t[u].ch[1] = last;
@@ -208,8 +135,6 @@ template <class Ops> struct PathLinkCut {
     }
     void work(int r = 0) { work(std::vector<W>(t.size(), detail::path_initial<Ops>()), r); }
     void work(std::initializer_list<W> a, int r = 0) { work(std::vector<W>(a), r); }
-    // Replace every vertex value without changing the represented forest.
-    // Every auxiliary root starts one traversal; path-parent links are not children.
     void work(const std::vector<W> &a, int r = 0) {
         assert(a.size() == t.size() && 0 <= r && r < (int)t.size());
         st.clear();
@@ -251,7 +176,6 @@ template <class Ops> struct PathLinkCut {
         access(u);
         return t[u].val;
     }
-    // A const read cannot splay. Accumulate unpushed tags along the auxiliary path.
     W get(int u) const {
         W x = t[u].val;
         while (!root(u)) {
@@ -311,5 +235,5 @@ template <class Ops> struct PathLinkCut {
     }
 };
 using LinkCut = PathLinkCut<RangeAddSum>;
-} // namespace cp
+}
 #endif

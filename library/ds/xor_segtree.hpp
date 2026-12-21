@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 // prod(l,r,mask) 按 i 递增聚合 a[i xor mask]，set 改原数组。n 与块长均为二次幂。
 // cp::XorSegTree<cp::SumMonoid<int>> t({1, 2, 3, 4});
@@ -48,4 +50,4 @@ template <class M> class XorSegTree {
     }
     S all_prod(int mask = 0) const { return prod(0, n, mask); }
 };
-} // namespace cp
+}

@@ -111,6 +111,36 @@ int main() {
         assert(wins == std::vector<int>({1}));
     }
 
+    // 枚举小型二分图和全部可行的边使用次数，对拍所有最优方案里必满载的点。
+    for (int mask = 0; mask < 16; ++mask) {
+        GraphPathGame game(4);
+        for (int j = 0; j < 4; ++j)
+            if (mask >> j & 1) game.add_edge(j/2, 2+j%2);
+        for (int id = 0; id < 81; ++id) {
+            std::vector<int> cap(4), used(4), need;
+            for (int i=0, x=id; i<4; ++i, x/=3) cap[i]=x%3;
+            int best = -1;
+            for (int code=0; code<81; ++code) {
+                std::fill(used.begin(),used.end(),0);
+                int sum = 0;
+                bool ok = true;
+                for (int j=0,x=code; j<4; ++j,x/=3) {
+                    int w=x%3;
+                    if (w && !(mask>>j&1)) ok=false;
+                    used[j/2]+=w;
+                    used[2+j%2]+=w;
+                    sum+=w;
+                }
+                for (int i=0;i<4;++i) if (used[i]>cap[i]) ok=false;
+                if (!ok || sum<best) continue;
+                if (sum>best) need={0,1,2,3};
+                best=sum;
+                std::erase_if(need,[&](int i){return !cap[i] || used[i]!=cap[i];});
+            }
+            assert(need == game.winning_starts(cap));
+        }
+    }
+
     // 5. Test GreenHackenbush (Fusion Principle: odd cycle = 1, even cycle = 0)
     {
         GreenHackenbush gh_tri(3);
@@ -211,7 +241,8 @@ int main() {
         auto [mu, lam] = detect_sg_period(sub);
         assert(lam == 7 && mu == 0);
 
-        // Stochastic cyclic game: p0 = 0.5 * 1 + 0.5 * p1, p1 = 0.5 * 0 + 0.5 * p0 -> p0 = 2/3, p1 = 1/3
+        assert(solve_linear_system({{1,1},{2,2}}, {3,6}).empty());
+        // 有环随机博弈， p0 = 0.5 * 1 + 0.5 * p1, p1 = 0.5 * 0 + 0.5 * p0 -> p0 = 2/3, p1 = 1/3
         auto sol = solve_linear_system({{1.0, -0.5}, {-0.5, 1.0}}, {0.5, 0.0});
         assert(std::abs(sol[0] - 2.0 / 3.0) < 1e-9 && std::abs(sol[1] - 1.0 / 3.0) < 1e-9);
     }
@@ -306,6 +337,9 @@ int main() {
 
         auto eqs = bimatrix_mixed_nash({{2, 0}, {0, 1}}, {{1, 0}, {0, 2}});
         assert(eqs.size() == 3);
+        CoalitionalGame single(1);
+        single.v[1] = 7;
+        assert(single.shapley_value() == std::vector<double>{7});
         CoalitionalGame cg(3);
         cg.v[0b011] = cg.v[0b101] = cg.v[0b111] = 1.0;
         assert(std::abs(cg.shapley_value()[0] - 2.0 / 3.0) < 1e-9);

@@ -2,8 +2,9 @@
 #define CPG_QUOTA_MATCHING
 #include "../flow/b-flow.hpp"
 #include <climits>
+// 二分图配额匹配 · 一次费用缩放 b-flow
+// 限制两侧各点的匹配次数，按输入边号返回最小费用方案。
 namespace cp {
-// Minimum cost bipartite b-matching. Parallel offers are independently selectable.
 struct QuotaMatching {
     using W = long long;
     struct Result {
@@ -53,5 +54,5 @@ struct QuotaMatching {
         return r;
     }
 };
-} // namespace cp
+}
 #endif

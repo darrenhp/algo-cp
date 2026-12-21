@@ -1,9 +1,9 @@
 #ifndef CP_DP_ALLOCATION_HPP
 #define CP_DP_ALLOCATION_HPP
 
+// 凸资源分配 ·  (n+k) log n
+// 总预算固定，各项目每多投一单位的代价不减。
 namespace cp {
-// Allocate k units among bins with capacities cap. delta(i,t) is the
-// nondecreasing marginal cost of the t-th unit (1-based) of bin i.
 template <class T, class Delta>
 std::pair<T, std::vector<int>> allocate_convex(const std::vector<int> &cap, int k, Delta delta) {
     using Item = std::pair<T, int>;
@@ -21,5 +21,5 @@ std::pair<T, std::vector<int>> allocate_convex(const std::vector<int> &cap, int 
     }
     return {sum, x};
 }
-} // namespace cp
+}
 #endif

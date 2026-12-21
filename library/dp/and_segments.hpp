@@ -1,9 +1,9 @@
 #ifndef CP_DP_AND_SEGMENTS_HPP
 #define CP_DP_AND_SEGMENTS_HPP
 
+// 按位拆分与末次零位置 · B(n+m)
+// 给出多条区间按位与约束，统计可行数组。
 namespace cp {
-// Count arrays of n unsigned B-bit values satisfying AND([l,r)) == x.
-// T supports ring operations. All intervals nonempty and zero based.
 template <class T>
 T and_segments(int n, int B, const std::vector<std::tuple<int, int, unsigned>> &rules) {
     assert(n >= 0 && 0 <= B && B <= 32);
@@ -21,7 +21,7 @@ T and_segments(int n, int B, const std::vector<std::tuple<int, int, unsigned>> &
                 limit[r] = std::max(limit[r], l + 1);
         }
         std::vector<T> f(n + 1);
-        T total = f[0] = 1; // 0 means no zero yet; other indices are 1-based
+        T total = f[0] = 1;
         int first = 0, active = 0;
         for (int i = 1; i <= n; ++i) {
             active += force[i - 1];
@@ -35,5 +35,5 @@ T and_segments(int n, int B, const std::vector<std::tuple<int, int, unsigned>> &
     }
     return ans;
 }
-} // namespace cp
+}
 #endif

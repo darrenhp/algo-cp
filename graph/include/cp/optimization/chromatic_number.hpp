@@ -1,14 +1,15 @@
 #ifndef CPG_EI_GRAPH_OTHERS_CHROMATIC_NUMBER_HPP
 #define CPG_EI_GRAPH_OTHERS_CHROMATIC_NUMBER_HPP
-// Adapted from ei1333/library/graph/others/chromatic-number.hpp (Unlicense)
+// 参考并致谢 ei1333/library/graph/others/chromatic-number.hpp
 #include <bit>
 #include <cassert>
 #include <cstdint>
 #include <numeric>
 #include <utility>
 #include <vector>
+// 最小染色数 · O(2ⁿ + n²H)，H 为非零分组数
+// 以独立集覆盖为模型，通过容斥判定可用颜色数。
 namespace cp {
-// Exact chromatic number of a simple undirected graph given its adjacency matrix.
 template <typename Matrix> int chromatic_number(const Matrix &g) {
     int n = g.size();
     if (!n) return 0;
@@ -17,7 +18,6 @@ template <typename Matrix> int chromatic_number(const Matrix &g) {
     for (int u = 0; u < n; ++u)
         for (int v = 0; v < n; ++v) if (g[u][v]) adj[u] |= 1 << v;
 
-    // Count independent sets of each induced subgraph, including the empty set.
     int total = 1 << n;
     std::vector<int> ind(total), cnt(total + 1);
     ind[0] = 1;
@@ -25,13 +25,10 @@ template <typename Matrix> int chromatic_number(const Matrix &g) {
         int u = std::countr_zero(unsigned(s)), rest = s & (s - 1);
         ind[s] = ind[rest] + ind[rest & ~adj[u]];
     }
-    // Group equal bases in the inclusion-exclusion sum for ordered k-covers.
     for (int s = 0; s < total; ++s) cnt[ind[s]] += std::popcount(unsigned(s)) % 2 ? -1 : 1;
     std::vector<std::pair<int, int>> hist;
     for (int i = 1; i <= ind.back(); ++i) if (cnt[i]) hist.emplace_back(i, cnt[i]);
 
-    // Each cover count is at most ind.back()^k. A product of pairwise coprime
-    // moduli larger than this bound makes the simultaneous zero test exact.
     int bits = std::bit_width(unsigned(ind.back() - 1)), best = n;
     std::vector<int> used;
     for (int mod = 2147483647; 30 * int(used.size()) < bits * (best - 1); mod -= 2) {
@@ -52,5 +49,5 @@ template <typename Matrix> int chromatic_number(const Matrix &g) {
     }
     return best;
 }
-} // namespace cp
+}
 #endif

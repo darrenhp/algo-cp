@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 // 行下标是起点，列下标是终点，op(L,R) 先 L 后 R。保留最低/最高值表示不可达。
 // using M = cp::MaxPlus<2>;
@@ -38,4 +40,4 @@ template <int N, class T, bool Maximize> struct TropicalMatrix {
 };
 template <int N, class T = long long> using MaxPlus = TropicalMatrix<N, T, true>;
 template <int N, class T = long long> using MinPlus = TropicalMatrix<N, T, false>;
-} // namespace cp
+}

@@ -5,7 +5,6 @@
 #include <numeric>
 #include <vector>
 
-// CUT begin
 namespace cp {
 
 // 差分树同时维护和与最大公约数，区间加与区间 GCD 均 O(log n)。
@@ -44,4 +43,4 @@ class RangeAddGCD {
     }
 };
 
-} // namespace cp
+}

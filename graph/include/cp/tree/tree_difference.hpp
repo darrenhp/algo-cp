@@ -2,9 +2,10 @@
 #define CPG_TREE_DIFFERENCE
 #include "../detail/heavy_light.hpp"
 
+// 树上差分 · O(log n) / 修改
+// 批量给路径加权，最后一次性还原各点或各边的值。
 namespace cp {
 
-// Batch path additions. Finish in O(n) without modifying the accumulated differences.
 struct TreeDifference : HLD {
     using W = long long;
     std::vector<W> diff;
@@ -34,5 +35,5 @@ struct TreeDifference : HLD {
         return a;
     }
 };
-} // namespace cp
+}
 #endif

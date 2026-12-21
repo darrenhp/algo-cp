@@ -6,8 +6,9 @@
 #include <utility>
 #include <vector>
 
+// Prüfer 编码与解码 · O(n log n)
+// 在有标号树和长度 n − 2 的序列间双向转换。
 namespace cp {
-// Labels [0,n). Always remove the smallest available leaf. n >= 2.
 struct Prufer {
     using Heap = std::priority_queue<int, std::vector<int>, std::greater<int>>;
     using Edges = std::vector<std::pair<int, int>>;
@@ -54,5 +55,5 @@ struct Prufer {
         return edges;
     }
 };
-} // namespace cp
+}
 #endif

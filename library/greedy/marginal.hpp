@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 
 // 每组收益非增，只能取前缀，共取 k 个。
@@ -41,4 +43,4 @@ inline long long team(std::vector<std::pair<long long, long long>> a, int k) {
   }
   return ans;
 }
-} // namespace cp
+}

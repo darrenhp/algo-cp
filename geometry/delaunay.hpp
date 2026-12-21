@@ -128,7 +128,7 @@ template <class T> int Point2d<T>::orient(Point2d<T> b, Point2d<T> c) const {
 template <class T> int Point2d<T>::ccw(Point2d<T> b, Point2d<T> c) const {
     return geo::ccw(*this, b, c);
 }
-} // namespace geo
+}
 namespace geo {
 
 template <class T> struct Point3d {
@@ -172,7 +172,7 @@ inline Real great_circle(Vec3 a, Vec3 b, Real radius = 1) {
     return radius * std::atan2(a.cross(b).norm(), a.dot(b));
 }
 
-} // namespace geo
+}
 #include <optional>
 namespace geo {
 
@@ -328,7 +328,7 @@ inline Real Triangle3d::area() const { return geo::area(*this); }
 inline std::optional<Vec3> Triangle3d::ray_triangle(Vec3 origin, Vec3 direction) const {
     return geo::ray_triangle(origin, direction, *this);
 }
-} // namespace geo
+}
 #include <array>
 #include <map>
 #include <numeric>
@@ -452,7 +452,7 @@ inline Sphere boundary_ball(const std::vector<Vec3> &p) {
     }
     return best;
 }
-} // namespace detail
+}
 // 随机增量法，空集返回空。每遇到球外点就固定它为边界点并重算此前的点，递归至多固定四点。
 inline std::optional<Sphere> minimum_enclosing_sphere(std::vector<Vec3> p, unsigned seed = 42) {
     if (p.empty())
@@ -474,7 +474,7 @@ inline std::optional<Sphere> minimum_enclosing_sphere(std::vector<Vec3> p, unsig
     return solve(solve, p.size());
 }
 
-} // namespace geo
+}
 // 凸包下标、最远点对与旋转卡壳。以下示例假设 p 是至少含两个点的散点集。
 // auto h = geo::convex_hull(p);
 // auto [i, j] = geo::furthest_pair_indices(p);  // 原数组下标
@@ -637,7 +637,7 @@ template <class T> Polygon<Real> Segment<T>::intersection(Segment<T> q) const {
 template <class T> Real Segment<T>::distance(Point2d<T> q) const { return geo::distance(*this, q); }
 template <class T> Real Segment<T>::distance(Segment<T> q) const { return geo::distance(*this, q); }
 template <class T> Real Segment<T>::length() const { return geo::distance(a, b); }
-} // namespace geo
+}
 namespace geo {
 enum class Location { Outside, Boundary, Inside };
 // 有符号二倍面积，逆时针为正。以首点为原点做三角形面积的代数和。
@@ -702,7 +702,7 @@ inline Polygon<Real> convex_intersection(Polygon<Real> region, const Polygon<Rea
     }
     return region;
 }
-} // namespace geo
+}
 namespace geo {
 // O(n log n) 排序去重，逆时针输出，起点为字典序最小点。
 // keep_collinear 保留边上的共线中间点。全共线时默认仅留两端，开启后按字典序返回。
@@ -767,7 +767,7 @@ template <class T> Wide<T> diameter2(const Polygon<T> &h) {
     }
     return best;
 }
-} // namespace geo
+}
 namespace geo {
 template <class T> Polygon<T> minkowski_sum(Polygon<T> a, Polygon<T> b) {
     if (a.empty() || b.empty())
@@ -804,7 +804,7 @@ template <class T> Polygon<T> minkowski_sum(Polygon<T> a, Polygon<T> b) {
     std::rotate(out.begin(), std::min_element(out.begin(), out.end()), out.end());
     return out;
 }
-} // namespace geo
+}
 // 分治求平面最近点对，O(n log n) 时间、O(n) 辅助空间。少于两点返回空，允许重复点。
 #include <optional>
 namespace geo {
@@ -845,7 +845,7 @@ template <class T> std::optional<std::pair<Point2d<T>, Point2d<T>>> closest_pair
     solve(solve, 0, p.size());
     return ans;
 }
-} // namespace geo
+}
 // 通用旋转卡壳。输入 h 必须是 convex_hull 默认生成的逆时针严格凸包。
 // 回调下标均对应 h，若需原始下标可配合 convex_hull_indices 使用。
 
@@ -923,7 +923,7 @@ template <class T> std::vector<std::pair<int, int>> antipodal_pairs(const Polygo
             }
     return out;
 }
-} // namespace geo
+}
 #include <map>
 namespace geo {
 
@@ -1034,7 +1034,7 @@ template <class T> std::pair<Real, Real> convex_distances(const Polygon<T> &a, P
     return {locate_convex(h, Point2d<T>{}) == Location::Outside ? lo : 0, hi};
 }
 
-} // namespace geo
+}
 // 补充直线的一般式、平分线和射线。射线从 a 出发经过 b，要求 a != b。
 namespace geo {
 
@@ -1118,7 +1118,7 @@ template <class T> Real Ray<T>::distance(Segment<T> q) const { return geo::dista
 template <class T> Real Ray<T>::distance(Ray<T> q) const { return geo::distance(*this, q); }
 template <class T> bool Ray<T>::intersects(Segment<T> q) const { return geo::intersects(*this, q); }
 template <class T> bool Ray<T>::intersects(Ray<T> q) const { return geo::intersects(*this, q); }
-} // namespace geo
+}
 namespace geo {
 
 // 提升到抛物面，取三维凸包下表面的投影，返回逆时针三角形下标。最坏 O(n² log n)。
@@ -1176,4 +1176,4 @@ inline std::vector<std::pair<int, int>> euclidean_mst(const Polygon<Real> &p) {
     return edges;
 }
 
-} // namespace geo
+}

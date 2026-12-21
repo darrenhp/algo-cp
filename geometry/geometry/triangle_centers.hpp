@@ -102,4 +102,4 @@ template <class T> Point Triangle<T>::orthocenter() const {
 template <class T> Point Triangle<T>::fermat_point() const {
     return geo::fermat_point(Triangle<Real>{Point(a), Point(b), Point(c)});
 }
-} // namespace geo
+}

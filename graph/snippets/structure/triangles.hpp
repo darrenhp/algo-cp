@@ -4,8 +4,9 @@
 #include <tuple>
 #include <utility>
 #include <vector>
+// 三元环枚举 · O(n + m√m)
+// 按度数定向，使每个三角形只被访问一次。
 namespace cp {
-// Simple undirected graph. Orient by (degree, id).
 struct Triangles {
     int n;
     std::vector<int> deg;
@@ -31,5 +32,5 @@ struct Triangles {
         }
     }
 };
-} // namespace cp
+}
 #endif

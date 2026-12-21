@@ -7,6 +7,8 @@
 #include <utility>
 #include <vector>
 
+// 巨大预算与边际成本阈值 · n log(C+1) log(U+2)
+// 总预算 k 太大，不能逐个弹堆。每个项目最多 C 份，边际成本整数值域跨度为 U。
 namespace cp {
 template <class Pred> int allocation_prefix(int cap, Pred take) {
     int l = 0, r = cap;
@@ -20,8 +22,6 @@ template <class Pred> int allocation_prefix(int cap, Pred take) {
     return l;
 }
 
-// Select k units among sorted integer marginal costs delta(i,1..cap[i]).
-// No access to delta(i,0). O(n log(max cap + 1) log(value range + 1)).
 template <class Delta> auto allocate_threshold(const std::vector<int> &cap, long long k, Delta &&delta) {
     using T = std::decay_t<decltype(delta(0, 1))>;
     static_assert(std::is_integral_v<T> && std::is_signed_v<T>);
@@ -65,9 +65,6 @@ template <class Delta> auto allocate_threshold(const std::vector<int> &cap, long
     return ans;
 }
 
-// Minimum units reaching target, or nullopt. gain(i,t) is cumulative, starts
-// at zero, and has nonnegative, nonincreasing integer differences. The common
-// type must hold each individual gain and target, but not their sum.
 template <class Target, class Gain>
 std::optional<std::vector<int>> allocate_at_least(const std::vector<int> &cap, Target goal, Gain &&gain) {
     using T = std::common_type_t<Target, decltype(gain(0, 0))>;
@@ -94,7 +91,6 @@ std::optional<std::vector<int>> allocate_at_least(const std::vector<int> &cap, T
         }
         return false;
     };
-    // The last feasible price is the value of the final unit selected.
     while (lo < hi) {
         T mid = hi - (hi - lo) / 2;
         if (enough(mid))
@@ -115,5 +111,5 @@ std::optional<std::vector<int>> allocate_at_least(const std::vector<int> &cap, T
     }
     return x;
 }
-} // namespace cp
+}
 #endif

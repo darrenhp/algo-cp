@@ -3,8 +3,9 @@
 #include "../detail/tree_input.hpp"
 #include <cassert>
 #include <vector>
+// 树上启发式合并 · O(n log n) 次增删
+// 复用重儿子的统计信息，离线回答所有子树查询。
 namespace cp {
-// Iterative sack technique. update(vertex, +/-1), answer(subtree_root).
 struct DSUOnTree {
     int n;
     std::vector<std::vector<int>> g;
@@ -62,5 +63,5 @@ struct DSUOnTree {
         }
     }
 };
-} // namespace cp
+}
 #endif

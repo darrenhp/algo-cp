@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 
 // 小规模找反例。传入 ok[mask] 表示该子集是否可行，长度为 2^n。
@@ -79,4 +81,4 @@ struct CoverageRank {
     return cnt;
   }
 };
-} // namespace cp
+}

@@ -18,16 +18,9 @@
 #include <utility>
 #include <vector>
 
+// 位置博弈与状态压缩。
 namespace cp {
 
-// -----------------------------------------------------------------------------
-// 1. DP of Games (Game-State Automaton Compression & Counting mod M)
-// -----------------------------------------------------------------------------
-
-/// Discovers the finite DFA of reachable inner game-DP states from `init_state`
-/// under symbol alphabet `[0, sigma)` (`State` must support `operator<`), then
-/// counts length-`N` sequences ending in an accepting state modulo `mod` either
-/// in `O(N * |Q| * sigma)` via DP or `O(|Q|^3 log N)` via matrix exponentiation.
 struct DPofGamesCounter {
     template <class State, class StepFn, class AcceptFn>
     static uint64_t count_linear(int N,
@@ -133,27 +126,18 @@ struct DPofGamesCounter {
     }
 };
 
-/// Result for counting length-N winning boards over {'A', 'B', '.'} in the
-/// Partizan 1-or-2 slice takeover game:
-/// - Left ('A') may advance +1 over {'A','.'} or +2 over 2 cells in {'A','.'};
-/// - Right ('B') may advance +1 over {'B','.'} or +2 over 2 cells in {'B','.'};
-/// - Reaching/exceeding end beats opponent (no valid move loses).
+// 左方可前进一格或两格，路径上只能有 A 或空格。
+// 右方可前进一格或两格，路径上只能有 B 或空格。
 struct ABDotCounts {
     uint64_t left_wins_first = 0;
     uint64_t right_wins_first = 0;
-    uint64_t p_positions = 0; // Neither first player can force a win
-    uint64_t l_strictly_better = 0; // Left wins first, Right loses first
+    uint64_t p_positions = 0;
+    uint64_t l_strictly_better = 0;
 };
 
-/// Counts exact length-N winning strings over `{'A', 'B', '.'}` using inner
-/// partizan DP state compression `(wL0, wR0, wL1, wR1, next_char)` in `O(log N)`
-/// (up to `N = 10^18` via matrix exponentiation) or linear DP.
 inline ABDotCounts dp_of_games_ab_dot(uint64_t N, uint64_t mod = 998244353ULL) {
-    // Prepended characters from right to left (index N -> 0):
-    // State = {wL0, wR0, wL1, wR1, ch0} where ch0 in {0:'A', 1:'B', 2:'.', 3:none}
-    // At boundary index i = N: wL_N = false, wR_N = false; wL_{N+1}, wR_{N+1} unused.
     using St = std::array<int, 5>;
-    St init{0, 0, 0, 0, 3}; // virtual position N has 0 moves for both players
+    St init{0, 0, 0, 0, 3};
 
     auto step = [](const St &s, int ch) -> St {
         bool okL1 = (ch != 1);
@@ -179,15 +163,9 @@ inline ABDotCounts dp_of_games_ab_dot(uint64_t N, uint64_t mod = 998244353ULL) {
     return res;
 }
 
-// -----------------------------------------------------------------------------
-// 2. Positional Games: Maker-Breaker, Erdos-Selfridge Potential & Exact Solver
-// -----------------------------------------------------------------------------
-
-/// Positional game (V, F) where Maker tries to completely occupy at least one
-/// hyperedge `S in F`, and Breaker tries to claim >= 1 vertex in every `S in F`.
 struct MakerBreakerSolver {
     int n_verts = 0;
-    std::vector<uint64_t> sets; // hyperedges stored as bitmasks (n_verts <= 60)
+    std::vector<uint64_t> sets;
 
     MakerBreakerSolver() = default;
     MakerBreakerSolver(int n, const std::vector<std::vector<int>> &winning_sets) {
@@ -208,7 +186,6 @@ struct MakerBreakerSolver {
         }
     }
 
-    /// Erdos-Selfridge potential: sum_{S in F, S cap B = empty} 2^{-|S \ M|}.
     double erdos_selfridge_potential(uint64_t maker_mask = 0, uint64_t breaker_mask = 0) const {
         double phi = 0.0;
         for (uint64_t s : sets) if (!(s & breaker_mask)) {
@@ -218,16 +195,11 @@ struct MakerBreakerSolver {
         return phi;
     }
 
-    /// Sufficient Erdos-Selfridge certificate proving Breaker wins effortlessly:
-    /// - `< 0.5` when Maker moves first (`max_deg <= all weights`),
-    /// - `< 1.0` when Breaker moves first.
     bool breaker_guaranteed_by_erdos_selfridge(bool maker_starts) const {
         double phi = erdos_selfridge_potential(0ULL, 0ULL);
         return maker_starts ? (phi < 0.5 - 1e-12) : (phi < 1.0 - 1e-12);
     }
 
-    /// Online Breaker potential strategy: claims unclaimed vertex maximizing
-    /// sum_{S ni v, S cap B = 0} 2^{-|S \ M|}, keeping Phi non-increasing per round.
     int choose_breaker_move(uint64_t maker_mask, uint64_t breaker_mask) const {
         uint64_t occ = maker_mask | breaker_mask;
         double best_gain = -1.0;
@@ -246,10 +218,7 @@ struct MakerBreakerSolver {
         return best_v;
     }
 
-    /// Greedy Pairing Strategy check (Hales-Jewett / Conway pairing):
-    /// returns pairs `{u, v}` (disjoint across all chosen pairs) hitting every hyperedge.
     std::pair<bool, std::vector<std::pair<int, int>>> find_disjoint_pairing() const {
-        // Assign one disjoint pair per edge (Backtracking for small F; fast for Tic-Tac-Toe / pairing games)
         int m = static_cast<int>(sets.size());
         std::vector<std::pair<int, int>> chosen(m, {-1, -1});
         auto bt = [&](this auto &&self, int idx, uint64_t used) -> bool {
@@ -270,8 +239,6 @@ struct MakerBreakerSolver {
         return {false, {}};
     }
 
-    /// Exact bitmask minimax solver for small boards (`n_verts <= 18`): returns true
-    /// iff Maker wins under optimal play when `maker_turn` moves first.
     bool maker_wins_exact(bool maker_starts, uint64_t init_m = 0ULL, uint64_t init_b = 0ULL) const {
         assert(n_verts <= 18);
         std::map<std::pair<uint64_t, uint64_t>, uint8_t> memo;
@@ -308,14 +275,6 @@ struct MakerBreakerSolver {
     }
 };
 
-// -----------------------------------------------------------------------------
-// 3. Data-Structure Nim (Segment Tree Range-XOR + O(log N) Winning Move Finder)
-//    & Dynamic/Pass-Allowed Nim
-// -----------------------------------------------------------------------------
-
-/// ACL-style lazy segment tree for Nim heaps under point updates & range XOR:
-/// supports `range_xor_apply(l, r, v)`, `range_xor_sum(l, r)`, `point_set`,
-/// and O(log N) `find_winning_move(l, r)` using tracked `(some_1, some_0)` masks.
 struct SegTreeNim {
     struct Node {
         uint64_t xor_sum = 0;
@@ -427,8 +386,6 @@ struct SegTreeNim {
         return ans;
     }
 
-    /// Returns `{heap_index, new_heap_value}` on subsegment `[l, r)` making
-    /// range XOR sum equal to 0, or `{-1, 0}` if already a P-position, in O(log N).
     std::pair<int, uint64_t> find_winning_move(int l, int r) {
         uint64_t X = range_xor_sum(l, r);
         if (X == 0) return {-1, 0ULL};
@@ -452,10 +409,7 @@ struct SegTreeNim {
     }
 };
 
-/// Solvers for Pass-Allowed Nim ("Nim with Pass Token"):
 struct PassNimSolver {
-    /// Closed-form O(|heaps|) solver when Player 1 has `p1` individual pass tokens
-    /// and Player 2 has `p2` pass tokens (passing permitted only while non-empty).
     static bool individual_pass_wins(const std::vector<uint64_t> &heaps,
                                      uint64_t p1,
                                      uint64_t p2) {
@@ -466,24 +420,21 @@ struct PassNimSolver {
             xr ^= h;
         }
         if (nz == 0) return false;
-        if (nz == 1) return true; // Take all in one move -> opponent cannot pass on empty
+        if (nz == 1) return true;
         if (p1 != p2) return p1 > p2;
         return xr != 0;
     }
 
-    /// Closed-form 2-heap / memoized solver for Shared-Pass Nim (`1` single shared
-    /// pass token available iff `pass_available = true`, non-empty board only).
     static bool shared_pass_wins(const std::vector<int> &heaps, bool pass_available) {
         auto nz = heaps | std::views::filter([](int h) { return h > 0; })
                         | std::ranges::to<std::vector>();
         int xr = std::ranges::fold_left(nz, 0, std::bit_xor<>{});
         if (nz.empty()) return false;
         if (!pass_available) return xr != 0;
-        if (xr == 0) return true; // Non-empty with XOR=0 wins immediately via Pass!
+        if (xr == 0) return true;
         if (nz.size() == 1) return true;
         if (nz.size() == 2) {
             int a = std::min(nz[0], nz[1]), b = std::max(nz[0], nz[1]);
-            // P-positions are precisely {(1,2), (3,4), (5,6), ...}
             return !((a & 1) && b == a + 1);
         }
 
@@ -493,7 +444,7 @@ struct PassNimSolver {
             while (!v.empty() && v[0] == 0) v.erase(v.begin());
             if (v.empty()) return false;
             int x = std::ranges::fold_left(v, 0, std::bit_xor<>{});
-            if (x == 0) return true; // Pass immediately wins!
+            if (x == 0) return true;
             if (v.size() == 1) return true;
             if (v.size() == 2) return !((v[0] & 1) && v[1] == v[0] + 1);
             if (auto it = memo.find(v); it != memo.end()) return it->second;
@@ -516,21 +467,6 @@ struct PassNimSolver {
     }
 };
 
-// -----------------------------------------------------------------------------
-// 4. Generic Negamax Alpha-Beta Search + Zobrist Transposition Table + ID
-// -----------------------------------------------------------------------------
-
-/// Bounded / exact minimax search engine using Negamax Alpha-Beta pruning,
-/// fixed-size Zobrist Transposition Table (`EXACT / LOWER / UPPER`), PV-move
-/// ordering, and Iterative Deepening with optional wall-clock timeout.
-///
-/// `Game` type must provide:
-/// - `using State = ...; using Move = ...;`
-/// - `bool is_terminal(const State &) const`
-/// - `Score evaluate(const State &) const` (score for current mover)
-/// - `std::vector<Move> legal_moves(const State &) const`
-/// - `State apply(const State &, const Move &) const`
-/// - `uint64_t hash(const State &) const`
 template <class Game, class Score = int>
 struct AlphaBetaSearcher {
     using State = typename Game::State;
@@ -668,11 +604,6 @@ struct AlphaBetaSearcher {
     }
 };
 
-// -----------------------------------------------------------------------------
-// 5. AGC016F Games on DAG (Complement Subset Bitmask DP counting SG(0) != SG(1))
-// -----------------------------------------------------------------------------
-
-/// Counts subgraphs of a DAG (`out[u]` = outgoing edge bitmask) where SG(0) != SG(1).
 inline int solve_agc016f(int n, int m, const std::vector<int> &out, long long mod = 1000000007LL) {
     assert(n >= 2 && static_cast<int>(out.size()) == n);
     std::vector<long long> pw2(m + 1, 1 % mod), dp(1 << n, 0);
@@ -697,4 +628,4 @@ inline int solve_agc016f(int n, int m, const std::vector<int> &out, long long mo
     return static_cast<int>((pw2[m] - dp[(1 << n) - 1] + mod) % mod);
 }
 
-} // namespace cp
+}

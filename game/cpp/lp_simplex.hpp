@@ -1,4 +1,5 @@
 #pragma once
+#include "stochastic_game.hpp"
 #include <algorithm>
 #include <cassert>
 #include <cmath>
@@ -8,67 +9,8 @@
 #include <utility>
 #include <vector>
 
+// 单纯形法。区分无可行解、无界与取得有限最优值三种情况。
 namespace cp {
-
-// -----------------------------------------------------------------------------
-// 1. Gaussian Elimination (Square Linear Systems & Partial-Pivot Solver)
-// -----------------------------------------------------------------------------
-
-/// Solves M * x = b via partial pivoting. Returns {false, {}} if near-singular.
-inline std::pair<bool, std::vector<double>> solve_square_linear(
-    std::vector<std::vector<double>> M, std::vector<double> b, double eps = 1e-11) {
-    int n = static_cast<int>(M.size());
-    if (n == 0) return {true, {}};
-    assert(static_cast<int>(b.size()) == n);
-    for (int col = 0; col < n; ++col) {
-        int piv = col;
-        for (int row = col + 1; row < n; ++row) {
-            if (std::abs(M[row][col]) > std::abs(M[piv][col])) piv = row;
-        }
-        if (std::abs(M[piv][col]) <= eps) return {false, {}};
-        std::swap(M[col], M[piv]);
-        std::swap(b[col], b[piv]);
-        double inv = 1.0 / M[col][col];
-        for (int j = col; j < n; ++j) M[col][j] *= inv;
-        b[col] *= inv;
-        for (int row = 0; row < n; ++row) if (row != col && std::abs(M[row][col]) > 1e-15) {
-            double f = M[row][col];
-            for (int j = col; j < n; ++j) M[row][j] -= f * M[col][j];
-            b[row] -= f * b[col];
-        }
-    }
-    return {true, std::move(b)};
-}
-
-/// Solves A * x = b with partial pivoting (skipping zero-pivot columns, suitable
-/// for stochastic / Markov expectation systems).
-inline std::vector<double> solve_linear_system(std::vector<std::vector<double>> A,
-                                               std::vector<double> b) {
-    int n = static_cast<int>(A.size());
-    assert(static_cast<int>(b.size()) == n);
-    for (int col = 0; col < n; ++col) {
-        int piv = col;
-        for (int row = col + 1; row < n; ++row) {
-            if (std::abs(A[row][col]) > std::abs(A[piv][col])) piv = row;
-        }
-        std::swap(A[col], A[piv]);
-        std::swap(b[col], b[piv]);
-        double diag = A[col][col];
-        if (std::abs(diag) < 1e-12) continue;
-        for (int j = col; j < n; ++j) A[col][j] /= diag;
-        b[col] /= diag;
-        for (int row = 0; row < n; ++row) if (row != col && std::abs(A[row][col]) >= 1e-12) {
-            double f = A[row][col];
-            for (int j = col; j < n; ++j) A[row][j] -= f * A[col][j];
-            b[row] -= f * b[col];
-        }
-    }
-    return b;
-}
-
-// -----------------------------------------------------------------------------
-// 2. Shared Two-Phase Simplex Engine (Hybrid Dantzig + Bland Anti-Cycling)
-// -----------------------------------------------------------------------------
 
 struct TwoPhaseSimplex {
     static void pivot(std::vector<std::vector<double>> &tab,
@@ -131,7 +73,7 @@ struct TwoPhaseSimplex {
                 }
                 if (row != -1) break;
             }
-            if (row == -1) return false; // Unbounded
+            if (row == -1) return false;
 
             pivot(tab, basis, row, col);
             if (tab[R][rhs_col] > last_rhs + 1e-11) {
@@ -177,7 +119,6 @@ struct TwoPhaseSimplex {
     }
 };
 
-/// Standard-form LP solver for x >= 0: supports <=, =, >= constraints and minimize/maximize.
 struct LinearProgram {
     enum class Sense { LE, EQ, GE };
 
@@ -190,7 +131,7 @@ struct LinearProgram {
     struct Result {
         bool feasible = false;
         bool bounded = true;
-        double objective = 0.0; // min c^T x (or max c^T x if maximize=true)
+        double objective = 0.0;
         std::vector<double> x;
     };
 
@@ -231,7 +172,7 @@ struct LinearProgram {
                 slk_col[i] = n_vars + n_slk++;
             } else if (cons[i].sense == Sense::EQ) {
                 art_col[i] = n_art++;
-            } else { // GE with b >= 0
+            } else {
                 slk_col[i] = n_vars + n_slk++;
                 if (cons[i].b > 1e-12) art_col[i] = n_art++;
             }
@@ -245,7 +186,6 @@ struct LinearProgram {
         for (int i = 0; i < R; ++i) {
             const auto &con = cons[i];
             if (con.sense == Sense::GE && con.b <= 1e-12) {
-                // -a^T x + s = 0 gives slack s basic immediately with RHS = 0
                 for (int j = 0; j < n_vars; ++j) tab[i][j] = -con.a[j];
                 tab[i][slk_col[i]] = 1.0;
                 basis[i] = slk_col[i];
@@ -293,4 +233,4 @@ struct LinearProgram {
     }
 };
 
-} // namespace cp
+}

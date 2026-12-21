@@ -5,9 +5,9 @@
 #include <cassert>
 #include <utility>
 #include <vector>
+// 边分治与树二叉化 · O(n log n) 加回调开销，空间 O(n)
+// 用平衡边划分两侧，让每对不同的原顶点恰好跨越一次切分。
 namespace cp {
-// Cross pairs occur in exactly one split. Distances from both lists add to the
-// original path length. Auxiliary vertices never appear in the callback.
 struct EdgeDecomposition {
     using W = long long;
     struct Point {
@@ -30,7 +30,6 @@ struct EdgeDecomposition {
         g[v].push_back({u, m, w});
         return m++;
     }
-    // Split high degree vertices into a chain of zero-length, zero-hop edges.
     void work(int root = 0) {
         assert(m == n - 1 && 0 <= root && root < n);
         tree.clear();
@@ -121,5 +120,5 @@ struct EdgeDecomposition {
     int m = 0;
     std::vector<std::vector<Arc>> g, tree;
 };
-} // namespace cp
+}
 #endif

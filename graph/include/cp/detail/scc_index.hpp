@@ -2,6 +2,7 @@
 #define CPG_SCC_INDEX
 #include <cassert>
 #include <vector>
+// 强连通分量的编号与端点访问。
 namespace cp::detail {
 template <class E> int endpoint(const E &e) {
     if constexpr (requires { e.to; })
@@ -9,12 +10,11 @@ template <class E> int endpoint(const E &e) {
     else
         return e;
 }
-// Iterative Kosaraju adapted from hitonanode/cplib-cpp/graph/strongly_connected_components.hpp.
+// 参考并致谢 hitonanode/cplib-cpp/graph/strongly_connected_components.hpp
 template <class Adj>
 int scc_ids(const Adj &to, const std::vector<std::vector<int>> &from, std::vector<int> &cmp,
             std::vector<int> &vs, std::vector<int> &used) {
     int V = to.size(), scc_num;
-    // Keep a cursor for every vertex, as a recursive DFS would.
     used.assign(V, false);
     vs.clear();
     std::vector<int> next(V), stack;
@@ -54,9 +54,9 @@ int scc_ids(const Adj &to, const std::vector<std::vector<int>> &from, std::vecto
 }
 
 struct SCCIndex {
-    int V; // # of Vertices
+    int V;
     std::vector<std::vector<int>> to, from;
-    std::vector<int> used; // Only true/false
+    std::vector<int> used;
     std::vector<int> vs, cmp;
     int scc_num = -1;
 
@@ -76,8 +76,6 @@ struct SCCIndex {
         from[to_].push_back(from_);
     }
 
-    // Detect strongly connected components and return # of them.
-    // Also, assign each vertex `v` the scc id `cmp[v]` (0-indexed)
     int FindStronglyConnectedComponents() {
         return scc_num = detail::scc_ids(to, from, cmp, vs, used);
     }
@@ -86,28 +84,5 @@ struct SCCIndex {
         return cmp[v];
     }
 };
-} // namespace cp::detail
+}
 #endif
-/*
-MIT License
-
-Copyright (c) 2019 Ryotaro Sato
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/

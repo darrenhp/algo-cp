@@ -6,13 +6,9 @@
 #include <utility>
 #include <vector>
 
+// 带权有向图博弈。一方最小化到达终点的代价，另一方最大化。
 namespace cp {
 
-// Weighted Two-Player Graph Game (Min-Max Dijkstra / Retrograde Analysis)
-// Useful for weighted pursuit-evasion / ABC261 Ex (Game on Graph):
-// - Alice (Min player) minimizes total edge weight until a sink (outdeg == 0).
-// - Bob (Max player) maximizes total edge weight, preferring infinite cycles (Draw) if possible.
-// solve() returns `dp` of size 2*n indexed by `(v << 1) | turn` (0=Min, 1=Max); INF if cycle forced.
 struct WeightedGraphGame {
     static constexpr long long INF = std::numeric_limits<long long>::max() / 4;
     struct Edge { int to; long long w; };
@@ -28,7 +24,6 @@ struct WeightedGraphGame {
         radj[v].push_back({u, w});
     }
 
-    // State id = (v << 1) | turn, where turn = 0 (Min) or 1 (Max)
     std::vector<long long> solve() const {
         const int S = 2 * n;
         std::vector<long long> dp(S, INF);
@@ -46,7 +41,7 @@ struct WeightedGraphGame {
                     dp[s] = 0;
                     pq.push({0, s});
                 } else if (t == 1) {
-                    dp[s] = 0; // Max player takes max over finite finalized transitions
+                    dp[s] = 0;
                 }
             }
         }
@@ -65,12 +60,12 @@ struct WeightedGraphGame {
                 int ps = (e.to << 1) | pt;
                 if (fixed[ps]) continue;
                 long long cand = d + e.w;
-                if (pt == 0) { // Min player: any single finalized transition gives an upper bound
+                if (pt == 0) {
                     if (cand < dp[ps]) {
                         dp[ps] = cand;
                         pq.push({cand, ps});
                     }
-                } else { // Max player: must wait for ALL outgoing transitions to be finalized
+                } else {
                     if (cand > dp[ps]) dp[ps] = cand;
                     if (--rem_out[ps] == 0) pq.push({dp[ps], ps});
                 }
@@ -83,4 +78,4 @@ struct WeightedGraphGame {
     static long long max_val(const std::vector<long long> &dp, int v) noexcept { return dp[(v << 1) | 1]; }
 };
 
-} // namespace cp
+}

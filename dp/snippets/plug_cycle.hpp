@@ -8,10 +8,10 @@
 #include <utility>
 #include <vector>
 
+// 插头 DP 与括号编码 · hw·S
+// 窄网格上要求一条覆盖全图的回路。
 namespace cp {
 namespace detail {
-// Count undirected Hamiltonian cycles, or paths with two prescribed ends.
-// Each live plug stores its mate + 1. A self-pair is attached to a path endpoint.
 template <class T>
 T grid_plugs(const std::vector<std::string> &a, bool path, std::pair<int, int> start,
              std::pair<int, int> goal) {
@@ -79,7 +79,6 @@ T grid_plugs(const std::vector<std::string> &a, bool path, std::pair<int, int> s
                     g[0] += ways;
             } else if (!end) {
                 if (x == w || (x == c && y == w)) {
-                    // Completing a cycle is forbidden in path mode.
                     if ((x == w) != path && i == finish && t == 0) g[0] += ways;
                 } else {
                     t = clear(clear(t, x), y);
@@ -91,16 +90,15 @@ T grid_plugs(const std::vector<std::string> &a, bool path, std::pair<int, int> s
     }
     return finish < 0 ? T{} : f[0];
 }
-} // namespace detail
+}
 
 template <class T> T grid_cycles(const std::vector<std::string> &grid) {
     return detail::grid_plugs<T>(grid, false, {}, {});
 }
-// Endpoints are zero-based (row,column) in the original grid. Only '.' cells are visited.
 template <class T>
 T grid_hamilton_paths(const std::vector<std::string> &grid, std::pair<int, int> start,
                       std::pair<int, int> goal) {
     return detail::grid_plugs<T>(grid, true, start, goal);
 }
-} // namespace cp
+}
 #endif

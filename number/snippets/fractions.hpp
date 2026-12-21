@@ -2,9 +2,8 @@
 #include <cassert>
 #include <vector>
 
-// CUT begin
+// 连分数要求分子非负、分母为正。farey 按升序访问 [0,1] 内分母不超过 n 的既约分数。
 namespace cp {
-// Canonical finite continued fraction of a nonnegative rational.
 inline std::vector<long long> continued_fraction(long long a, long long b) {
     assert(a >= 0 && b > 0);
     std::vector<long long> terms;
@@ -17,7 +16,6 @@ inline std::vector<long long> continued_fraction(long long a, long long b) {
     return terms;
 }
 
-// Increasing reduced fractions in [0,1], denominators at most n.
 template <class Visit> void farey(int n, Visit visit) {
     assert(n > 0);
     long long a = 0, b = 1, c = 1, d = n;
@@ -30,4 +28,4 @@ template <class Visit> void farey(int n, Visit visit) {
         c = x; d = y;
     }
 }
-} // namespace cp
+}

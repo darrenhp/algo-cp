@@ -7,10 +7,8 @@
 
 namespace cp {
 
-// Discrete Logarithm over GF(2^64)^x (Nimber64 multiplicative group)
-// Adapted from maspypy/library nt/nimber/nimber_log.hpp in ACL / hitonanode style.
-// Uses Pohlig-Hellman decomposition on 2^64 - 1 = 3 * 5 * 17 * 257 * 641 * 65537 * 6700417
-// paired with Baby-Step Giant-Step (BSGS) and CRT.
+// 尼姆数乘法群。原始来源与许可状态见 THIRD_PARTY_NOTICES.md。
+// 改编来源与致谢 maspypy/library/nt/nimber/nimber_log.hpp，风格参考 ACL 与 hitonanode。
 struct NimberLog {
     using ull = unsigned long long;
 
@@ -18,14 +16,12 @@ struct NimberLog {
     static constexpr uint32_t ROOT_32 = 2147483651U;
     static constexpr uint16_t ROOT_16 = 41899U;
 
-    // 16-bit Nimber discrete log base ROOT_16 (order 65535)
     static uint64_t log16(uint16_t x) {
         assert(x != 0);
         const auto &tbl = tables16();
         return tbl.log_root16[x];
     }
 
-    // 32-bit Nimber discrete log base ROOT_32 (order 2^32 - 1 = 65535 * 65537)
     static uint64_t log32(uint32_t x) {
         assert(x != 0);
         static constexpr ull MOD1 = 65535ULL;
@@ -50,7 +46,6 @@ struct NimberLog {
         return crt2(b, MOD1, a, MOD2);
     }
 
-    // 64-bit Nimber discrete log base ROOT_64 (order 2^64 - 1)
     static ull log64(Nimber64 x) {
         assert(x.v != 0);
         static constexpr ull MOD1 = 4294967295ULL; // 2^32 - 1
@@ -81,21 +76,17 @@ struct NimberLog {
         ull a = crt2(a2, P1, a1, P2);
         ull b = log32(static_cast<uint32_t>(x.pow(MOD2).v));
 
-        // Combine b (mod MOD1) and a (mod MOD2) where gcd(MOD1, MOD2) = 1.
-        // Since MOD2 - MOD1 = 2, inv(MOD2, MOD1) = (MOD1 + 1)/2 and inv(MOD1, MOD2) = (MOD2 - 1)/2.
         unsigned __int128 c1 = static_cast<unsigned __int128>(b) * MOD2 * ((MOD1 + 1) / 2);
         unsigned __int128 c2 = static_cast<unsigned __int128>(a) * MOD1 * ((MOD2 - 1) / 2);
         unsigned __int128 mod64 = static_cast<unsigned __int128>(MOD1) * MOD2;
         return static_cast<ull>((c1 + c2) % mod64);
     }
 
-    // Minimal non-negative n such that x^n == y in GF(2^64). Returns -1ULL if no solution.
     static ull discrete_log(Nimber64 x, Nimber64 y) {
         if (y.v == 1) return 0;
         if (x.v == 0) return (y.v == 0) ? 1 : ~0ULL;
         if (y.v == 0) return ~0ULL;
         ull lx = log64(x), ly = log64(y);
-        // Solve lx * n == ly (mod 2^64 - 1)
         ull mod = ~0ULL; // 2^64 - 1
         ull g = gcd_ull(lx, mod);
         if (ly % g != 0) return ~0ULL;
@@ -195,4 +186,4 @@ struct NimberLog {
     }
 };
 
-} // namespace cp
+}

@@ -1,9 +1,9 @@
 #include "tests/seed.hpp"
-#include "snippets/history_beats.hpp"
-#include "snippets/actions.hpp"
-#include "snippets/persistent_lazy_segtree.hpp"
-#include "snippets/range_add_gcd.hpp"
-#include "snippets/fractional_cascading.hpp"
+#include "ds/history_beats.hpp"
+#include "ds/actions.hpp"
+#include "ds/persistent_lazy_segtree.hpp"
+#include "ds/range_add_gcd.hpp"
+#include "ds/fractional_cascading.hpp"
 #include <random>
 #include <climits>
 using namespace std;

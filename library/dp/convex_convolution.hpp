@@ -1,9 +1,9 @@
 #ifndef CP_DP_CONVEX_CONVOLUTION_HPP
 #define CP_DP_CONVEX_CONVOLUTION_HPP
 
+// 凸序列 min-plus 卷积 · n+m
+// 两份按用量计费的表均有非降差分。
 namespace cp {
-// Finite discrete convex sequences, indexed from zero. Prefer b on ties
-// so arg[k] is the leftmost minimizer in a, as in minplus().
 template <class T>
 std::vector<T> convex_minplus(const std::vector<T> &a, const std::vector<T> &b,
                               std::vector<int> *arg = nullptr) {
@@ -22,5 +22,5 @@ std::vector<T> convex_minplus(const std::vector<T> &a, const std::vector<T> &b,
     }
     return c;
 }
-} // namespace cp
+}
 #endif

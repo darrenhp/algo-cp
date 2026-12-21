@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 
 // 可持久化 01-Trie，root[i] 表示前 i 个数
@@ -85,4 +87,4 @@ struct XorTrie {
   }
 };
 
-} // namespace cp
+}

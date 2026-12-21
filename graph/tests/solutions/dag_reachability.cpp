@@ -1,4 +1,4 @@
-#include "snippets/paths/dag_reachability.hpp"
+#include "graph/paths/dag_reachability.hpp"
 using namespace std;
 int main() {
     ios::sync_with_stdio(false);

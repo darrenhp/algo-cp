@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 
 // height[0]=0；对所有无序、不同起点的后缀对求 LCP 之和
@@ -19,4 +21,4 @@ inline long long lcp_sum(const std::vector<int> &height) {
   return res;
 }
 
-} // namespace cp
+}

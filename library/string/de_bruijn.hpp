@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 
 // 返回循环序列，符号为 0..k-1。输出大小为 k^n。
@@ -21,4 +23,4 @@ inline std::vector<int> de_bruijn(int k, int n) {
   return out;
 }
 
-} // namespace cp
+}

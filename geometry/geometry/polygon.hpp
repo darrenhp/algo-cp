@@ -65,4 +65,4 @@ inline Polygon<Real> convex_intersection(Polygon<Real> region, const Polygon<Rea
     }
     return region;
 }
-} // namespace geo
+}

@@ -4,20 +4,20 @@
 #include <functional>
 #include <vector>
 
-// CUT begin
 namespace cp {
 
-// 可持久化线段树 · O(log n) · hitonanode/cplib-cpp/segmenttree/persistent_segtree.hpp
+// 可持久化线段树 · O(log n)
+// 参考并致谢 hitonanode/cplib-cpp/segmenttree/persistent_segtree.hpp
 // get_root() 取初始根。set 返回新根，prod 在指定根上查询 [l,r)。根不能跨对象使用。
-// cp::persistent_segtree<int, [](int a, int b) { return a + b; },
-//                        []() {
-//                            return 0;
-//                        }>
-//     s(3);
+// cp::PersistentSegTree<int, [](int a, int b) { return a + b; },
+// []() {
+// return 0;
+// }>
+// s(3);
 // auto a = s.get_root();
 // auto b = s.set(a, 1, 7);
 // assert(s.prod(a, 0, 3) == 0 && s.prod(b, 0, 3) == 7);
-template <class S, auto op, auto e> struct persistent_segtree {
+template <class S, auto op, auto e> struct PersistentSegTree {
     static_assert(std::is_convertible_v<decltype(op), std::function<S(S, S)>>,
                   "op must work as S(S, S)");
     static_assert(std::is_convertible_v<decltype(e), std::function<S()>>, "e must work as S()");
@@ -26,8 +26,8 @@ template <class S, auto op, auto e> struct persistent_segtree {
         int id;
     };
 
-    explicit persistent_segtree(int n) : persistent_segtree(std::vector<S>(n, e())) {}
-    explicit persistent_segtree(const std::vector<S> &v) : _n(int(v.size())) {
+    explicit PersistentSegTree(int n) : PersistentSegTree(std::vector<S>(n, e())) {}
+    explicit PersistentSegTree(const std::vector<S> &v) : _n(int(v.size())) {
         size = std::bit_ceil((unsigned int)_n);
         lg = std::countr_zero((unsigned int)size);
         nodes.assign(2 * size, Node{e(), -1, -1});
@@ -158,28 +158,5 @@ template <class S, auto op, auto e> struct persistent_segtree {
         return int(nodes.size()) - 1;
     }
 };
-/*
-MIT License
 
-Copyright (c) 2019 Ryotaro Sato
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/
-
-} // namespace cp
+}

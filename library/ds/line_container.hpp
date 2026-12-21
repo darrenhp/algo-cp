@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 
 // 动态直线凸包 · 均摊 O(log n) · CP DS
@@ -60,4 +62,4 @@ class LineContainer {
     }
 };
 
-} // namespace cp
+}

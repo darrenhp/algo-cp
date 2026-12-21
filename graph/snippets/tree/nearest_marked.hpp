@@ -1,26 +1,15 @@
 #ifndef CPG_NEAREST
 #define CPG_NEAREST
-#ifndef CPG_TREE_INPUT
-#define CPG_TREE_INPUT
-#include <iostream>
-namespace cp::detail {
-template <class Tree> void read_tree(Tree &t, int n, std::istream &in, int base) {
-    for (int i = 1; i < n; ++i) {
-        int u, v;
-        if (!(in >> u >> v)) return;
-        t.add(u - base, v - base);
-    }
-}
-} // namespace cp::detail
-#endif
+#include "../detail/tree_input.hpp"
 #include <algorithm>
 #include <cassert>
 #include <climits>
 #include <set>
 #include <utility>
 #include <vector>
+// 动态点分治 · O(log² n) / 修改
+// 动态开关标记，查询到最近标记点的距离。
 namespace cp {
-// Centroid tree with toggles. Nonnegative edge lengths.
 struct NearestMarked {
     using W = long long;
     using Row = std::vector<std::pair<int, W>>;
@@ -39,7 +28,6 @@ struct NearestMarked {
         g[u].emplace_back(v, w);
         g[v].emplace_back(u, w);
     }
-    // Rebuild from scratch. All vertices start inactive.
     void work(int r = 0) {
         assert(0 <= r && r < n);
         blocked.assign(n, false);
@@ -105,5 +93,5 @@ struct NearestMarked {
         return res == LLONG_MAX ? -1 : res;
     }
 };
-} // namespace cp
+}
 #endif

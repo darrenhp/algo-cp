@@ -1,69 +1,22 @@
 #ifndef CPG_FLOW_MAXFLOW_PUSHRELABEL_HPP
 #define CPG_FLOW_MAXFLOW_PUSHRELABEL_HPP
-// hitonanode/cplib-cpp/flow/maxflow_pushrelabel.hpp
-#ifndef CPG_RESIDUAL
-#define CPG_RESIDUAL
+// 参考并致谢 hitonanode/cplib-cpp/flow/maxflow_pushrelabel.hpp
+#include "../detail/residual.hpp"
 #include <cassert>
+#include <limits>
 #include <utility>
 #include <vector>
-namespace cp::detail {
-// pos maps each input id to its forward residual arc, including parallel arcs and loops.
-template <class Cap, class Solver> struct ResidualOps {
-    struct FlowEdge {
-        int from, to;
-        Cap cap, flow;
-    };
-    FlowEdge get_edge(int id) const {
-        const auto &s = static_cast<const Solver &>(*this);
-        const auto &g = s.residual();
-        auto [u, i] = s.pos.at(id);
-        const auto &e = g[u][i];
-        Cap f = g[e.to][e.rev].cap;
-        return {u, e.to, e.cap + f, f};
-    }
-    std::vector<FlowEdge> edges() const {
-        std::vector<FlowEdge> out(static_cast<const Solver &>(*this).pos.size());
-        for (int i = 0; i < (int)out.size(); i++) out[i] = get_edge(i);
-        return out;
-    }
-    void clear_flow() {
-        auto &s = static_cast<Solver &>(*this);
-        auto &g = s.residual();
-        for (auto [u, i] : s.pos) {
-            auto &e = g[u][i], &r = g[e.to][e.rev];
-            e.cap += r.cap;
-            r.cap = 0;
-        }
-    }
-    // The reachable set is a minimum cut only after maximum flow.
-    std::vector<bool> min_cut(int source) const {
-        const auto &g = static_cast<const Solver &>(*this).residual();
-        assert(0 <= source && source < (int)g.size());
-        std::vector<bool> seen(g.size());
-        std::vector<int> q{source};
-        seen[source] = true;
-        for (int i = 0; i < (int)q.size(); i++) {
-            for (const auto &e : g[q[i]]) if (e.cap > 0 && !seen[e.to]) {
-                seen[e.to] = true;
-                q.push_back(e.to);
-            }
-        }
-        return seen;
-    }
-};
-} // namespace cp::detail
-#endif
-#include <limits>
 
-// Maxflow (push-relabel, highest-label)
-// Complexity: O(N^2 M^(1/2))
+// 复杂度 O(N^2 M^(1/2))
+// 最高标号预流推进 · O(V²√E)
+// 通过局部推流和重标号求最大流。
 namespace cp {
-template <class Cap, int GlobalRelabelFreq = 5, bool UseGapRelabeling = true>
-struct mf_pushrelabel
-    : cp::detail::ResidualOps<Cap, mf_pushrelabel<Cap, GlobalRelabelFreq, UseGapRelabeling>> {
+template <class Cap = long long, int GlobalRelabelFreq = 5, bool UseGapRelabeling = true>
+struct PushRelabel
+    : cp::detail::ResidualOps<Cap, PushRelabel<Cap, GlobalRelabelFreq, UseGapRelabeling>> {
     auto &residual() { return g; }
     const auto &residual() const { return g; }
-    struct pque_ {
+    struct BucketQueue {
         std::vector<std::pair<int, int>> even_, odd_;
         int se = 0, so = 0;
         void init(int n) { even_.resize(n), odd_.resize(n), se = so = 0; };
@@ -80,16 +33,16 @@ struct mf_pushrelabel
         }
     } pque;
     int _n;
-    struct _edge {
+    struct ResidualEdge {
         int to, rev;
         Cap cap;
     };
-    std::vector<std::vector<_edge>> g;
+    std::vector<std::vector<ResidualEdge>> g;
     std::vector<std::pair<int, int>> pos;
-    mf_pushrelabel(int n) : _n(n), g(n) {
+    PushRelabel(int n) : _n(n), g(n) {
         static_assert(GlobalRelabelFreq >= 0, "Global relabel parameter must be nonnegative.");
     }
-    void reset(int n) { *this = mf_pushrelabel(n); }
+    void reset(int n) { *this = PushRelabel(n); }
     int arc(int u, int v, Cap c) { return add_edge(u, v, c); }
     int add_edge(int from, int to, Cap cap) {
         assert(0 <= from and from < _n);
@@ -103,8 +56,8 @@ struct mf_pushrelabel
         return m;
     }
 
-    using edge = typename cp::detail::ResidualOps<
-        Cap, mf_pushrelabel<Cap, GlobalRelabelFreq, UseGapRelabeling>>::FlowEdge;
+    using Edge = typename cp::detail::ResidualOps<
+        Cap, PushRelabel<Cap, GlobalRelabelFreq, UseGapRelabeling>>::FlowEdge;
     std::vector<int> dist, dcnt;
     std::vector<Cap> excess;
     int gap = 0;
@@ -136,7 +89,7 @@ struct mf_pushrelabel
         }
     }
     void clear_flow() {
-        cp::detail::ResidualOps<Cap, mf_pushrelabel>::clear_flow();
+        cp::detail::ResidualOps<Cap, PushRelabel>::clear_flow();
         excess.clear();
     }
     Cap flow(int s, int t) { return flow(s, t, std::numeric_limits<Cap>::max(), true); }
@@ -205,7 +158,7 @@ struct mf_pushrelabel
         return;
     }
 
-    void _push(int i, _edge &e) {
+    void _push(int i, ResidualEdge &e) {
         Cap delta = e.cap < excess[i] ? e.cap : excess[i];
         excess[i] -= delta;
         e.cap -= delta;
@@ -216,30 +169,5 @@ struct mf_pushrelabel
         }
     }
 };
-template <class T = long long> using PushRelabel = mf_pushrelabel<T>;
-} // namespace cp
+}
 #endif
-
-/*
-MIT License
-
-Copyright (c) 2019 Ryotaro Sato
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/

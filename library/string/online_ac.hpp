@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 // AC 为 cp::AhoCorasick<Sigma,Base>。空桶不参与查询。
 // 一个桶内可同时保留增删事件；调用者保证净重数符合题意。
@@ -42,4 +44,4 @@ template <class AC> struct OnlineAC {
     return ans;
   }
 };
-} // namespace cp
+}

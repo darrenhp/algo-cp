@@ -138,4 +138,4 @@ inline int xorSegments(const std::vector<BitWord> &a, BitWord limit) {
     }
   return best;
 }
-} // namespace cp
+}

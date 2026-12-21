@@ -1,4 +1,4 @@
-#include "snippets/range_xor_basis.hpp"
+#include "ds/range_xor_basis.hpp"
 #include <iostream>
 int main() {
     std::ios::sync_with_stdio(false);

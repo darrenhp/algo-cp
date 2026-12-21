@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 // 支持 BorderTree 或 AC，配套 AC 按需建表。两种方向各建一个实例，不共用同一份树状数组。
 template <bool SubtreeUpdate, class T = long long> class FailIndex {
@@ -131,4 +133,4 @@ std::vector<int> version_counts(const AC &ac, const std::vector<int> &parent, co
     }
   }
 }
-} // namespace cp
+}

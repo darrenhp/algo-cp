@@ -50,4 +50,4 @@ template <class AC> struct OnlineAC {
     return ans;
   }
 };
-} // namespace cp
+}

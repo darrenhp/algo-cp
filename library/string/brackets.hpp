@@ -1,3 +1,6 @@
+#pragma once
+
+// 括号匹配 · O(n)
 namespace cp {
 
 struct Brackets {
@@ -14,4 +17,4 @@ struct Brackets {
   }
 };
 
-} // namespace cp
+}

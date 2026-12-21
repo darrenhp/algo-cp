@@ -1,4 +1,4 @@
-#include "snippets/tree/tree_mo.hpp"
+#include "graph/tree/tree_mo.hpp"
 using namespace std;
 int main() {
     ios::sync_with_stdio(false);

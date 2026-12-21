@@ -125,7 +125,7 @@ auto ans = cp::prefix_occurrences(bo, {
 assert(ans == std::vector<int>({3, 2, 0, 1}));
 assert(!bo.has_lifting());`,
   "SAM 与小波矩阵的区间查询": `cp::SAMIndex<> s("banana");
-cp::SAMRange<cp::WaveletMatrix> q(s);
+cp::SAMRange<cp::StringWaveletMatrix> q(s);
 assert(q.count(1, 4, 0, 6) == 2);
 assert(q.kth_occurrence(1, 4, 0, 6, 1) == 3);
 assert(q.kth_occurrence(1, 4, 2, 6, 0) == 3);
@@ -236,7 +236,7 @@ for (int r = 1; r <= a.n; ++r) {
   f[r] = f[r-1] + diff[r];
 }
 assert(f.back() == 4 && f.back() == cp::count_squares(ranges));`,
-  "AC 自动机与线性递推": `using R = cp::LinearRecurrence<>;
+  "AC 自动机与线性递推": `using R = cp::StringRecurrence<>;
 cp::AC<2> ac;
 int bad = ac.insert("bb");
 ac.build();
@@ -246,7 +246,7 @@ assert(c == std::vector<int>({1, 1}));
 assert(R::nth(a, c, 100) == 741707250);
 auto ans = R::nth(a, c, 1000000000000000000ULL);
 assert(ans == R::avoiding(ac, {bad}, 1000000000000000000ULL));`,
-  "自相关多项式与禁串计数": `using R = cp::LinearRecurrence<>;
+  "自相关多项式与禁串计数": `using R = cp::StringRecurrence<>;
 auto z = cp::z_function(std::string("aba"));
 assert(R::autocorrelation(z) == std::vector<int>({1, 0, 1}));
 auto [p, q] = R::avoiding_fraction(z, 2);
@@ -277,7 +277,7 @@ int a = t.build("ababa"), b = t.reverse(a, 0, 2);
 assert(t.prod(a, 0, 5)[0].second == 2);
 assert(t.prod(b, 0, 5)[0].second == 1);`,
   "短窗口 IPM": `auto a = cp::SA::with_rmq("aaaaaaa");
-cp::WaveletMatrix w(a.sa);
+cp::StringWaveletMatrix w(a.sa);
 auto [x, d, m] = w.ipm(a, 0, 4, 0, 7);
 int gap = 2, h = d ? 1 + (gap-1)/d : 1, mod = 1000000007;
 std::vector<int> f(m + 1, 1);
@@ -286,7 +286,7 @@ for (int i = 1; i <= m; ++i)
 assert((f[m] + mod - 1) % mod == 7);`,
   "子串最小周期查询": `auto a = cp::SA::sais("ababaaa");
 a.build_linear_rmq();
-cp::WaveletMatrix w(a.sa);
+cp::StringWaveletMatrix w(a.sa);
 std::vector<int> f(a.n+1, a.n+1);
 f[0] = 0;
 for (int r = 1; r <= a.n; ++r) {
@@ -315,7 +315,7 @@ for (int r = 2; r <= d.size(); ++r)
 assert(f.back() == 2);`,
   "Wavelet Matrix 区间定位": `auto a = cp::SA::sais("aaaaa");
 a.build_linear_rmq();
-cp::WaveletMatrix w(a.sa);
+cp::StringWaveletMatrix w(a.sa);
 int l = 0, r = 2, x = 0, R = a.n, ans = 0;
 while (x < R) {
   int p = w.first(a, l, r, x, R);
@@ -358,9 +358,9 @@ assert(a.id == 0 && a.count == 2);
 assert(b.id == 2 && b.count == 2);
 assert(c.id == 1 && c.count == 0);`,
   "最长重复包含链": `std::string s = "ababa";
-cp::suffix_automaton<> sam(s.size());
+cp::SuffixAutomaton<> sam(s.size());
 auto ids = sam.insert(s);
-cp::EndposIndex index(sam, ids, cp::endpos_tree(s.size()));
+cp::EndposIndex index(sam, ids, cp::EndposTree(s.size()));
 auto path = index.repetition_chain();
 std::vector<std::string> chain;
 for (auto [l, r] : path) chain.push_back(s.substr(l, r - l));
@@ -428,9 +428,9 @@ assert(tree.prod(a, 0, 2).pairs == 1);
 assert(tree.prod(b, 0, 2).pairs == 0);
 assert(tree.prod(c, 0, 6).pairs * 2 == 6);`,
   "区间字典序后继": `std::string s = "baa";
-cp::suffix_automaton<> sam(s.size());
+cp::SuffixAutomaton<> sam(s.size());
 auto ids = sam.insert(s);
-cp::RangeSuccessor idx(sam, ids, cp::endpos_tree(s.size()));
+cp::RangeSuccessor idx(sam, ids, cp::EndposTree(s.size()));
 int a = sam.go(0, 'a');
 assert(idx.count(a, 1, 0, 2) == 1);
 assert(idx.count(a, 1, 0, 3) == 2);
@@ -716,7 +716,7 @@ for (int r = 1; r <= int(s.size()); ++r) {
 }
 assert(f.back() == 7); // abab + ccc`,
   在线后缀自动机: `// 同时引入 sam.hpp，追加后必须重新沿字符边定位模式。
-cp::suffix_automaton<26, 'a', cp::sam_lct_hook> sam;
+cp::SuffixAutomaton<26, 'a', cp::SamLctHook> sam;
 int last = 0;
 auto append = [&](char ch) {
   last = sam.extend(last, ch - 'a');
@@ -939,7 +939,7 @@ t.insert("ab");
 std::vector<int> win(t.t.size());
 t.tree_dp(win, [](int v, int c, int u, int &parent, int child) { parent |= !child; });
 assert(!win[0]);`,
-  子序列自动机: `cp::subsequence_automaton<> a("aba");
+  子序列自动机: `cp::SubsequenceAutomaton<> a("aba");
 assert(a.distinct_count() == 6);
 assert(a.distinct_count(998244353, true) == 7);
 // 每条边代表选择一个字符。仅计含偶数个 a 的子序列，含空串。
@@ -959,9 +959,9 @@ f = dfa.layers("a?a?a", f, 0, [&](int, int, int, int u, int x, int &y) {
   if (u != dfa.size() - 1) y += x;
 });
 assert(std::accumulate(f.begin(), f.end(), 0) == 1);`,
-  后缀自动机: `cp::suffix_automaton<> sam;
+  后缀自动机: `cp::SuffixAutomaton<> sam;
 auto ids = sam.insert("ababa");
-cp::link_tree tree(sam);
+cp::LinkTree tree(sam);
 std::vector<long long> occ(sam.size());
 for (int v : ids) ++occ[v];
 tree.fold_up(occ, std::plus<long long>());
@@ -969,20 +969,20 @@ long long ans = 0;
 for (int v = 1; v < sam.size(); ++v)
   if (occ[v] >= 2) ans = std::max(ans, occ[v] * sam.len(v));
 assert(ans == 6);`,
-  "第 k 小子串": `cp::suffix_automaton<> sam;
+  "第 k 小子串": `cp::SuffixAutomaton<> sam;
 auto ids = sam.insert("aaa");
 std::vector<long long> ways(sam.size(), 1); ways[0] = 0; // 根不表示非空子串
 sam.dag_dp(ways, [](int v, int c, int u, long long &x, long long y) { x += y; });
 assert(ways[0] == 3);
-cp::substring_order ranked(sam, ids);
+cp::SubstringOrder ranked(sam, ids);
 assert(ranked.size() == 6 && ranked.kth(4) == "aa");`,
-  广义后缀自动机: `cp::suffix_automaton<> sam;
+  广义后缀自动机: `cp::SuffixAutomaton<> sam;
 auto a = sam.insert("aaa");
 auto b = sam.insert("ba");
 std::vector<unsigned long long> mask(sam.size());
 for (int v : a) mask[v] |= 1ULL;
 for (int v : b) mask[v] |= 2ULL;
-cp::link_tree tree(sam);
+cp::LinkTree tree(sam);
 tree.fold_up(mask, std::bit_or<>());
 int ans = 0;
 for (int v = 1; v < sam.size(); ++v)
@@ -1003,9 +1003,9 @@ for (std::string s : {"xab", "aby"}) {
   }
 }
 assert(std::ranges::max(best) == 2);`,
-  "SAM 子串定位与合并": `cp::suffix_automaton<> sam;
+  "SAM 子串定位与合并": `cp::SuffixAutomaton<> sam;
 auto ids = sam.insert("aaaa");
-cp::link_tree tree(sam);
+cp::LinkTree tree(sam);
 std::vector<int> lo(sam.size(), ids.size()), hi(sam.size(), -1);
 for (int i = 0; i < int(ids.size()); ++i) lo[ids[i]] = hi[ids[i]] = i;
 tree.fold_up(lo, [](int a, int b) { return std::min(a, b); });
@@ -1071,9 +1071,9 @@ for (int r = 1; r < sa.n; ++r) {
 }
 assert(ans == 14);`,
   反串与后缀树: `std::string s = "ababa";
-cp::suffix_automaton<> sam;
+cp::SuffixAutomaton<> sam;
 auto ids = sam.insert(s | std::views::reverse);
-cp::link_tree tree(sam);
+cp::LinkTree tree(sam);
 std::vector<long long> cnt(sam.size()), d(sam.size());
 for (int v : ids) ++cnt[v];
 tree.fold_up(cnt, std::plus<long long>());

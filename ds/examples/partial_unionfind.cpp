@@ -1,4 +1,4 @@
-#include "snippets/partial_unionfind.hpp"
+#include "ds/partial_unionfind.hpp"
 #include <iostream>
 int main() {
     std::ios::sync_with_stdio(false);

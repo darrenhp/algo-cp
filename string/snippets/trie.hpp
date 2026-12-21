@@ -74,4 +74,4 @@ template <int Sigma = 26, int Base = 'a'> struct Trie {
   }
 };
 
-} // namespace cp
+}

@@ -2,17 +2,15 @@
 #include <cassert>
 #include <vector>
 
-// CUT begin
 namespace cp {
 
 // 对偶线段树 · O(log n) · CP DS
 // apply(l,r,f) 作用于 [l,r)。compose(f,g) 先 g 后 f，get 不改树。
 // cp::DualSegTree<int, int, [](int f, int x) { return f < 0 ? x : f; },
-//                 [](int f, int g) { return f < 0 ? g : f; },
-//                 []() {
-//                     return -1;
-//                 }>
-//     t({1, 2, 3});
+// []() {
+// return -1;
+// }>
+// t({1, 2, 3});
 // t.apply(0, 3, 7);
 // t.apply(1, 2, 0);
 // assert(t.get(1) == 0 && t.get(2) == 7);
@@ -61,4 +59,4 @@ template <class T, class F, auto mapping, auto compose, auto id> class DualSegTr
     }
 };
 
-} // namespace cp
+}

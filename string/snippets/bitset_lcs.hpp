@@ -53,4 +53,4 @@ struct BitsetLCS {
     return f;
   }
 };
-} // namespace cp
+}

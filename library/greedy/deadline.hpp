@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 
 // 每个任务耗时 1，可不做，(最晚完成时刻,收益)
@@ -34,4 +36,4 @@ inline long long invest(std::vector<std::pair<long long, long long>> a, long lon
   }
   return funds;
 }
-} // namespace cp
+}

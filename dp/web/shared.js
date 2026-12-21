@@ -1,11 +1,4 @@
 const shared = (() => {
-  const versions = {
-    ds: "b8fdc086542af5913942f78623de338ac7990668",
-    graph: "fe3f31987567b557c8d6ce441a224d8a770f25fe",
-    comb: "060889a9bfb219e8be168233e4478ab1940fdbae",
-    game: "06029facec43e7d4aa68b840f555e9003a43e6af",
-    string: "a063ef03219296202e2ec0b0289088a53d1a8fd1",
-  };
   const sharedNames = [
     "comb/burnside",
     "comb/dp",
@@ -55,161 +48,41 @@ const shared = (() => {
     "string/sequence_dp",
     "string/eertree",
   ];
-  const cpp20 = new Set([
-    "ds/doubling",
-    "ds/dynamic_bitset",
-    "ds/fenwick_monoid",
-    "ds/lazy_segtree",
-    "ds/segtree",
-    "graph/tree/long_chain",
-  ]);
-  function standardFor(names, example) {
-    if (names.includes("strict_chain_2d")) return 23;
-    return Math.max(
-      example?.standard ?? 17,
-      names.some((n) => cpp20.has(n)) ? 20 : 17,
-    );
-  }
-  const license = `/*
-MIT License
-
-Copyright (c) 2019 Ryotaro Sato
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/`;
+  function standardFor() { return 23; }
+  // 只有显式使用组合器时才按依赖顺序拼接源码。
   function locate(name) {
-    if (!sharedNames.includes(name)) throw Error("未知模块 " + name);
-    const [repo, ...parts] = name.split("/");
-    const path =
-      (repo === "game" ? "cpp" : "snippets") + "/" + parts.join("/") + ".hpp";
-    if (name === "ds/monotone_queue")
-      return { repo, path, local: true, url: "../ds/" + path };
-    const ref = versions[repo];
-    return {
-      repo,
-      path,
-      ref,
-      url:
-        "https://raw.githubusercontent.com/darrenhp/algo-cp/" +
-        ref +
-        "/" +
-        path,
-    };
+    const target = ({"ds/doubling":"ds/binary_lifting","ds/fenwick_monoid":"ds/fenwick"})[name] || name;
+    if (!/^[\w-]+(?:\/[\w-]+)+$/.test(target)) throw Error("无效路径 " + name);
+    const [repo, ...parts] = target.split("/");
+    const path = parts.join("/") + ".hpp";
+    return {repo, path, url: "../"+repo+"/"+(repo==="game"?"cpp":"snippets")+"/"+path};
   }
-  // Only process the include guards used in the pinned standalone files.
-  // Keep the source's own conditional compilation and licensing comments.
-  // The HLD download also wraps C++20 TreeRanges and TreeSum. Keep only
-  // the self-contained HLD block, including its input and layout helpers.
-  function hldCore(raw) {
-    const lines = raw.replace(/\r/g, "").split("\n");
-    const start = lines.indexOf("#ifndef CPG_HLD");
-    if (start < 0) throw Error("未找到 CPG_HLD");
-    let depth = 0;
-    for (let i = start; i < lines.length; ++i) {
-      if (/^#if/.test(lines[i])) ++depth;
-      if (/^#endif/.test(lines[i]) && --depth === 0)
-        return lines.slice(start, i + 1).join("\n");
-    }
-    throw Error("CPG_HLD 未闭合");
+  async function online(name) {
+    const res = await fetch(locate(name).url);
+    if (!res.ok) throw Error("无法读取 " + name);
+    return res.text();
   }
-  function render(names, sources) {
-    const guards = new Set(),
-      includes = new Set();
-    const code = [];
-    for (const name of names) {
-      const { url } = locate(name);
-      const raw = sources.get(name);
-      if (!raw || /^\s*</.test(raw) || !raw.includes("#include"))
-        throw Error("无效头文件 " + name);
-      const lines = [];
-      let skip = 0;
-      const source = name === "graph/tree/hld" ? hldCore(raw) : raw;
-      for (const line of source.replace(/\r/g, "").split("\n")) {
-        if (skip) {
-          if (/^#if/.test(line)) ++skip;
-          if (/^#endif/.test(line)) --skip;
-          continue;
-        }
-        if (/^#pragma once/.test(line)) continue;
-        const match = line.match(/^#ifndef ((?:CP_|CPG_)\w+)$/);
-        if (match) {
-          if (guards.has(match[1])) {
-            skip = 1;
-            continue;
-          }
-          guards.add(match[1]);
-        }
-        if (/^#include <[^>]+>$/.test(line)) {
-          if (includes.has(line)) continue;
-          includes.add(line);
-        }
-        lines.push(line);
+  async function build(names, compact, readLocal, readOther, example) {
+    const files = new Map(), pending = new Set();
+    async function visit(name) {
+      const {repo,path} = locate(name);
+      const id = repo+"/"+path;
+      if (files.has(id)) return;
+      if (pending.has(id)) throw Error("循环依赖 " + id);
+      pending.add(id);
+      const text = await (repo==="dp" ? readLocal(path.slice(0,-4)) : readOther(name));
+      const local = /^\s*#include "([^"]+)"/gm;
+      for (const [,file] of text.matchAll(local)) {
+        const child = new URL(file, "https://local/"+id).pathname.slice(1,-4);
+        await visit(child);
       }
-      if (skip) throw Error("不完整的头文件 " + name);
-      code.push("// " + url + "\n" + lines.join("\n").trim());
+      const body = text.replace(local,"").replace(/^#pragma once$/gm,"");
+      files.set(id,compact ? body.replace(/^[ \t]*\/\/.*\n/gm,"").replace(/\n{3,}/g,"\n\n") : body);
+      pending.delete(id);
     }
-    if (names.some((n) => /^(ds|graph)\//.test(n))) code.push(license);
-    return code.join("\n\n") + "\n";
-  }
-  const cache = new Map();
-  function online(name) {
-    if (!cache.has(name)) {
-      const req = fetch(locate(name).url, {
-        signal: AbortSignal.timeout(20000),
-      })
-        .then((res) => {
-          if (!res.ok) throw Error(res.status);
-          return res.text();
-        })
-        .catch((err) => {
-          cache.delete(name);
-          throw Error(
-            name + " 读取失败，请检查 GitHub Raw 连接后重试。" + err.message,
-          );
-        });
-      cache.set(name, req);
-    }
-    return cache.get(name);
-  }
-  async function build(names, compact, readLocal, readOther, combine, example) {
-    const chosen = [...new Set(names)];
-    const local = chosen.filter((n) => !n.includes("/")),
-      external = chosen.filter((n) => n.includes("/"));
-    const result = local.length
-      ? combine(await Promise.all(local.map(readLocal)), compact)
-      : { names: [], code: "" };
-    if (external.length) {
-      const sources = new Map();
-      const queue = external.slice();
-      await Promise.all(
-        Array.from({ length: Math.min(5, queue.length) }, async () => {
-          while (queue.length) {
-            const name = queue.shift();
-            sources.set(name, await readOther(name));
-          }
-        }),
-      );
-      result.code += render(external, sources);
-      result.names.push(...external);
-    }
-    result.standard = standardFor(result.names, example);
-    return result;
+    for (const name of names) await visit(name.includes("/") ? name : "dp/"+name);
+    const keys = [...files.keys()].map(id=>id.replace(/^dp\//,"").slice(0,-4));
+    return {names:keys, code:[...files.values()].join("\n"), standard:23};
   }
   function partitionExample(task, title, metric, out) {
     const distinct = metric === "Distinct";
@@ -1189,6 +1062,6 @@ int main() {
       out: "3 4 3",
     },
   };
-  return { sharedNames, locate, cpp20, standardFor, recipes, build, online };
+  return { sharedNames, locate, standardFor, recipes, build, online };
 })();
 if (typeof module !== "undefined") module.exports = shared;

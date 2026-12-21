@@ -1,4 +1,4 @@
-#include "snippets/structure/dominator.hpp"
+#include "graph/structure/dominator.hpp"
 #include <algorithm>
 #include <iostream>
 using namespace std;

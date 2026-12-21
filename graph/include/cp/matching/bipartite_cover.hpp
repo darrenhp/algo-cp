@@ -1,6 +1,6 @@
 #ifndef CPG_EI_GRAPH_FLOW_BIPARTITE_FLOW_HPP
 #define CPG_EI_GRAPH_FLOW_BIPARTITE_FLOW_HPP
-// Adapted from ei1333/library/graph/flow/bipartite-flow.hpp (Unlicense)
+// 参考并致谢 ei1333/library/graph/flow/bipartite-flow.hpp
 #include "../detail/hopcroft_karp.hpp"
 #include <algorithm>
 #include <cassert>
@@ -9,6 +9,8 @@
 #include <queue>
 #include <utility>
 #include <vector>
+// 二分图覆盖与独立集 · 匹配后 O(V + E)
+// 从交替路还原最小点覆盖、最大独立集与边覆盖。
 namespace cp {
 struct BipartiteFlow {
     std::size_t n, m;
@@ -39,7 +41,6 @@ struct BipartiteFlow {
         matching_size();
         return pairs();
     }
-    // Endpoints retain the two independent input index spaces.
     std::vector<std::pair<int, int>> pairs() const {
         std::vector<std::pair<int, int>> ret;
         for (int i = 0; i < (int)n; i++) {
@@ -48,7 +49,7 @@ struct BipartiteFlow {
         return ret;
     }
 
-    /* http://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=3198 */
+    // 参考 http://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=3198
     bool erase_edge(int a, int b) {
         auto it = std::ranges::find(g[a], b);
         if (it == g[a].end()) return false;
@@ -59,7 +60,7 @@ struct BipartiteFlow {
         return true;
     }
 
-    /* http://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=0334 */
+    // 参考 http://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=0334
     std::vector<std::pair<int, int>> lex_max_matching() {
         int matching_size = this->matching_size();
         int dummy_size = (int)n - matching_size;
@@ -77,7 +78,6 @@ struct BipartiteFlow {
     }
 
     using Sides = std::pair<std::vector<int>, std::vector<int>>;
-    // If not left-perfect, X and N(X) certify Hall deficiency. Otherwise both are empty.
     Sides hall_witness() {
         matching_size();
         Sides ans;
@@ -100,7 +100,7 @@ struct BipartiteFlow {
         return a;
     }
 
-    /* https://atcoder.jp/contests/utpc2013/tasks/utpc2013_11 */
+    // 参考 https://atcoder.jp/contests/utpc2013/tasks/utpc2013_11
     std::vector<int> lex_min_vertex_cover(const std::vector<int> &ord) {
         assert(ord.size() == n + m);
         auto res = build_risidual_graph();
@@ -173,7 +173,6 @@ struct BipartiteFlow {
         return es;
     }
 
-    // left: [0,n), right: [n,n+m), S: n+m, T: n+m+1
     std::vector<std::vector<int>> build_risidual_graph() {
         matching_size();
         const std::size_t S = n + m;
@@ -238,5 +237,5 @@ struct BipartiteFlow {
         return pairs();
     }
 };
-} // namespace cp
+}
 #endif

@@ -124,7 +124,7 @@ template <class T> int Point2d<T>::orient(Point2d<T> b, Point2d<T> c) const {
 template <class T> int Point2d<T>::ccw(Point2d<T> b, Point2d<T> c) const {
     return geo::ccw(*this, b, c);
 }
-} // namespace geo
+}
 #include <optional>
 
 namespace geo {
@@ -277,7 +277,7 @@ template <class T> Polygon<Real> Segment<T>::intersection(Segment<T> q) const {
 template <class T> Real Segment<T>::distance(Point2d<T> q) const { return geo::distance(*this, q); }
 template <class T> Real Segment<T>::distance(Segment<T> q) const { return geo::distance(*this, q); }
 template <class T> Real Segment<T>::length() const { return geo::distance(a, b); }
-} // namespace geo
+}
 namespace geo {
 enum class CircleRelation { Separate, ExternalTouch, Cross, InternalTouch, Contained, Coincident };
 struct Circle {
@@ -394,7 +394,7 @@ inline std::optional<Polygon<Real>> Circle::intersection(Circle q) const {
 }
 inline Real Circle::overlap_area(Circle q) const { return geo::overlap_area(*this, q); }
 inline Polygon<Real> Circle::tangent_points(Point q) const { return geo::tangent_points(*this, q); }
-} // namespace geo
+}
 namespace geo {
 // 平移到 a 为原点，联立两条垂直平分线求外心。接近共线时结果对误差敏感。
 inline std::optional<Circle> circumcircle(Point a, Point b, Point c) {
@@ -413,7 +413,7 @@ inline std::optional<Circle> incircle(Point a, Point b, Point c) {
     return Circle{(a * x + b * y + c * z) / (x + y + z),
                   std::abs((b - a).det(c - a)) / (x + y + z)};
 }
-} // namespace geo
+}
 #include <random>
 
 namespace geo {
@@ -449,4 +449,4 @@ inline std::optional<Circle> minimum_enclosing_circle(Polygon<Real> p, unsigned 
     }
     return c;
 }
-} // namespace geo
+}

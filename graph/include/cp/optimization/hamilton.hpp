@@ -5,8 +5,9 @@
 #include <climits>
 #include <utility>
 #include <vector>
+// 哈密顿路与旅行商 · O(n² · 2ⁿ)
+// 在小图上寻找访问每个点一次的最短路径并还原方案。
 namespace cp {
-// Held-Karp. Supports negative edge weights. Use n <= 20 in practice.
 struct Hamilton {
     using W = long long;
     static constexpr W INF = LLONG_MAX / 4;
@@ -19,7 +20,6 @@ struct Hamilton {
         arc(u, v, cost);
         arc(v, u, cost);
     }
-    // t=-1: any endpoint. t=s: close the tour.
     std::pair<W, std::vector<int>> work(int s, int t = -1) const {
         if (n == 1) return {0, {s}};
         int all = (1 << n) - 1;
@@ -61,5 +61,5 @@ struct Hamilton {
         return {ans, path};
     }
 };
-} // namespace cp
+}
 #endif

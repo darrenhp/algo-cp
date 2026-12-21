@@ -1,9 +1,9 @@
 #ifndef CP_DP_INTERVAL_MERGE_HPP
 #define CP_DP_INTERVAL_MERGE_HPP
 
+// 区间合并与括号匹配 · n³
+// 最后一次操作把两个相邻区间合成一个。
 namespace cp {
-// Adjacent interval merging. Leaves cost zero, merge(l,k,r) joins [l,k) and [k,r).
-// Optional split table uses half-open indices. Leftmost ties.
 template <class T, class Merge>
 T interval_merge(int n, Merge merge, std::vector<std::vector<int>> *split = nullptr) {
     assert(n >= 0);
@@ -23,5 +23,5 @@ T interval_merge(int n, Merge merge, std::vector<std::vector<int>> *split = null
         }
     return dp[0][n];
 }
-} // namespace cp
+}
 #endif

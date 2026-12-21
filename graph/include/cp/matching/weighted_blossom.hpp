@@ -1,15 +1,17 @@
 #ifndef CPG_WEIGHTED_BLOSSOM
 #define CPG_WEIGHTED_BLOSSOM
-// Adapted from tko919/library/Graph/generalweightedmatching.hpp (CC0 1.0)
+// 参考并致谢 tko919/library/Graph/generalweightedmatching.hpp
 #include <algorithm>
 #include <cassert>
 #include <queue>
 #include <ranges>
 #include <utility>
 #include <vector>
+// 带权一般图最大匹配 · O(n³)
+// 用对偶变量和花收缩求一般图最大权匹配。
 namespace cp {
 
-// reference: http://www.cs.kent.edu/~dragan/GraphAn/p23-galil.pdf
+// 参考 http://www.cs.kent.edu/~dragan/GraphAn/p23-galil.pdf
 class GeneralWeightedMatching {
     using ll = long long;
     static constexpr ll INF = 1LL << 60;
@@ -242,8 +244,6 @@ class GeneralWeightedMatching {
         return ans;
     }
     std::vector<int> run() {
-        // G[1..n][1..n] is the input. Discard only the alternating forest
-        // and contracted blossoms, avoiding a second dense matrix.
         m = n;
         in = 0;
         mate.assign(2 * n + 1, 0);
@@ -262,8 +262,5 @@ class GeneralWeightedMatching {
     }
 };
 
-/**
- * @brief General Weighted Matching
- */
-} // namespace cp
+}
 #endif

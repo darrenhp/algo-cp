@@ -108,4 +108,4 @@ template <class T, class Callback> void rotating_swaps(const Polygon<T> &p, Call
     }
 }
 
-} // namespace geo
+}

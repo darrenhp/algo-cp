@@ -3,6 +3,7 @@
 #include "heavy_light.hpp"
 #include <algorithm>
 #include <cmath>
+// 树上莫队的路径区间转换。
 namespace cp::detail {
 template <class Add, class Erase, class Answer, class Change>
 void mo_paths(const HLD &t, const std::vector<std::pair<int, int>> &queries, Add &&insert,
@@ -60,5 +61,5 @@ void mo_paths(const HLD &t, const std::vector<std::pair<int, int>> &queries, Add
     }
     while (l < r) toggle(tour[l++]);
 }
-} // namespace cp::detail
+}
 #endif

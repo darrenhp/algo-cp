@@ -46,4 +46,4 @@ inline long long groups(std::vector<long long> a, int k) {
   }
   return ans;
 }
-} // namespace cp
+}

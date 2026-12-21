@@ -3,7 +3,6 @@
 #include <deque>
 #include <limits>
 
-// CUT begin
 namespace cp {
 
 // 单调斜率凸包 · 插入均摊 O(1) · CP DS
@@ -59,4 +58,4 @@ class MonotoneCHT {
     }
 };
 
-} // namespace cp
+}

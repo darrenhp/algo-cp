@@ -1,9 +1,8 @@
+#pragma once
+
+// 反常规则、有环博弈与八进制游戏。
 namespace cp {
 
-// 1. General Octal / Hexadecimal Take-and-Break Game Solver + Arithmetic Periodicity Detector.
-// Standard Winning Ways notation "d0.d1 d2 ...": digit d_k at index k (>= 1) is a bitmask where
-// bit j (1 << j) permits removing k counters and splitting the remainder into j non-empty heaps.
-// For example: Dawson's Chess = "0.137", Kayles = "0.77", Guiles = "0.6".
 struct OctalGameSolver {
     static int parse_digit(char ch) {
         if (ch >= '0' && ch <= '9') return ch - '0';
@@ -59,8 +58,8 @@ struct OctalGameSolver {
 
     struct PeriodResult {
         int preperiod = 0; // mu
-        int period = 0;    // lambda (0 if not detected within seq)
-        int saltus = 0;    // arithmetic step d: seq[n + lambda] = seq[n] + d for n >= mu
+        int period = 0;
+        int saltus = 0;
     };
 
     static PeriodResult detect_arithmetic_period(const std::vector<int> &seq) {
@@ -77,9 +76,7 @@ struct OctalGameSolver {
             if (ok) {
                 int mu = n - check_len;
                 while (mu - p >= 0 && seq[mu] - seq[mu - p] == d) --mu;
-                // First index where identity breaks + 1, so for all idx >= start:
                 int start = (mu - p < 0) ? 0 : (mu - p + 1);
-                // Re-verify forward from start
                 while (start + p < n && seq[start + p] - seq[start] != d) ++start;
                 return {start, p, d};
             }
@@ -97,14 +94,10 @@ struct OctalGameSolver {
     }
 };
 
-// 2. C.A.B. Smith's Generalized Sprague-Grundy Theory for Loopy Impartial Games
-// (Winning Ways Vol. 2 Ch. 12 & Ferguson Part I.3.4).
-// Finite vertices receive sg[u] >= 0; loopy vertices receive sg[u] = -1 (\infty)
-// along with finite_options[u] = set of finite SG values reachable in 1 step.
 struct SmithLoopySG {
     int n;
     std::vector<std::vector<int>> adj;
-    std::vector<int> sg; // -1 denotes infinity
+    std::vector<int> sg;
     std::vector<std::set<int>> finite_options;
 
     explicit SmithLoopySG(int n_ = 0) : n(n_), adj(n_) {}
@@ -118,7 +111,6 @@ struct SmithLoopySG {
 
         std::vector<int> finalized_mask_cnt(n, 0);
         for (int m = 0;; ++m) {
-            // Candidates: unassigned nodes whose finalized children cover all 0..m-1
             std::vector<bool> has_all(n, false);
             for (int u = 0; u < n; ++u) if (sg[u] == -1) {
                 std::vector<bool> seen(m, false);
@@ -149,8 +141,6 @@ struct SmithLoopySG {
                 q.pop();
                 sg[u] = m;
                 added_this_round.push_back(u);
-                // Any unassigned node p with edge p -> u now escapes to a value-m node,
-                // so p itself cannot be value m, and reduces unassigned dependencies of its predecessors!
                 for (int p : radj[u]) if (sg[p] == -1 && !in_final[p] && !escaped_to_m[p]) {
                     escaped_to_m[p] = true;
                     for (int pp : radj[p]) if (sg[pp] == -1 && !in_final[pp] && !escaped_to_m[pp]) {
@@ -170,8 +160,6 @@ struct SmithLoopySG {
         }
     }
 
-    // Outcome for single component or sum of loopy/finite impartial components:
-    // +1: First player wins, -1: Second player wins, 0: Infinite Draw.
     int outcome_single(int u) const {
         if (sg[u] > 0) return 1;
         if (sg[u] == 0) return -1;
@@ -186,25 +174,20 @@ struct SmithLoopySG {
             else { ++inf_cnt; inf_idx = u; }
         }
         if (inf_cnt == 0) return (xor_sum != 0) ? 1 : -1;
-        if (inf_cnt >= 2) return 0; // Two or more loopy components -> Draw in Smith theory
+        if (inf_cnt >= 2) return 0;
         return finite_options[inf_idx].count(xor_sum) ? 1 : 0;
     }
 };
 
-// 3. Plambeck-Siegel General Misere Quotient for finite heap Take-and-Break rules.
-// Correctly computes Misere play outcomes even when SJ theorem does not apply (splitting moves).
 struct MisereQuotientSolver {
     int max_heap;
-    std::vector<std::vector<std::vector<int>>> transitions; // transitions[h] = list of successor heap multisets
+    std::vector<std::vector<std::vector<int>>> transitions;
 
     template <class RuleFunc>
     MisereQuotientSolver(int max_heap_, RuleFunc rule) : max_heap(max_heap_), transitions(max_heap_ + 1) {
         for (int h = 1; h <= max_heap; ++h) transitions[h] = rule(h);
     }
 
-    // Exact Misere win check for small compound positions via normalized multiset memoization.
-    // Normal play outcome flipped at empty: empty multiset = First WINS (+1 / P under Misere -> loser is who can't move, so mover wins!).
-    // Wait: Under Misere play, player unable to move WINS! So empty position => next player wins (N-position, true).
     std::map<std::vector<int>, bool> memo;
 
     static void normalize_heaps(std::vector<int> &v) {
@@ -214,7 +197,7 @@ struct MisereQuotientSolver {
 
     bool first_wins_misere(std::vector<int> heaps) {
         normalize_heaps(heaps);
-        if (heaps.empty()) return true; // Unable to move => Misere win!
+        if (heaps.empty()) return true;
         if (auto it = memo.find(heaps); it != memo.end()) return it->second;
 
         for (int i = 0; i < static_cast<int>(heaps.size()); ++i) if (i <= 0 || heaps[i] != heaps[i - 1]) {
@@ -231,8 +214,6 @@ struct MisereQuotientSolver {
         return memo[heaps] = false;
     }
 
-    // Builds the Plambeck-Siegel indistinguishable monoid signature for heaps 1..limit
-    // against all test positions up to size sum <= test_cap.
     std::vector<int> quotient_classes(int limit, int test_cap = 6) {
         std::vector<std::vector<int>> contexts{{}};
         auto gen = [&](this auto &&self, std::vector<int> cur, int min_h, int rem) -> void {
@@ -261,13 +242,11 @@ struct MisereQuotientSolver {
         return cls;
     }
 
-    /// Finite commutative Misere Quotient Monoid `(Q, +, P_set)` built by incremental
-    /// Plambeck-Siegel congruence closure & bipartite context refinement.
     struct QuotientMonoid {
         bool closed = false;
-        std::vector<int> phi;                    // heap h in [0..limit] -> monoid element id
-        std::vector<std::vector<int>> mult;      // Cayley table mult[a][b]
-        std::vector<bool> is_p;                  // true iff element is a P-position (first loses)
+        std::vector<int> phi;
+        std::vector<std::vector<int>> mult;
+        std::vector<bool> is_p;
 
         bool first_wins_sum(const std::vector<int> &heaps) const {
             int q = 0;
@@ -348,7 +327,6 @@ struct MisereQuotientSolver {
                 return x;
             };
 
-            // 1. Build multiplication table & verify closure
             for (int a = 0; a < Q && !has_conflict; ++a) {
                 for (int b = a; b < Q && !has_conflict; ++b) {
                     auto comb = norm_comb(reps[a], reps[b]);
@@ -365,7 +343,6 @@ struct MisereQuotientSolver {
                     mult[a][b] = mult[b][a] = ab;
                 }
             }
-            // 2. Verify generator equivalence: {h} ~ reps[phi[h]] over all c in Q
             for (int h = 1; h <= limit && !has_conflict; ++h) {
                 const auto &rep_h = reps[phi[h]];
                 for (int c = 0; c < Q; ++c) {
@@ -377,7 +354,6 @@ struct MisereQuotientSolver {
                     }
                 }
             }
-            // 3. Verify monoid associativity / congruence: reps[a]+{h} ~ reps[mult[a][phi[h]]] over all c in Q
             for (int a = 0; a < Q && !has_conflict; ++a) {
                 for (int h = 1; h <= limit && !has_conflict; ++h) {
                     auto lhs = norm_comb(reps[a], {h});
@@ -391,7 +367,6 @@ struct MisereQuotientSolver {
                     }
                 }
             }
-            // 4. Verify full pair congruence: reps[a]+reps[b] ~ reps[mult[a][b]] over all c in Q
             for (int a = 0; a < Q && !has_conflict; ++a) {
                 for (int b = a; b < Q && !has_conflict; ++b) {
                     auto lhs = norm_comb(reps[a], reps[b]);
@@ -417,9 +392,6 @@ struct MisereQuotientSolver {
     }
 };
 
-// 4. Dots-and-Boxes & Nimstring Graph Solver (Winning Ways Vol. 3 Ch. 16).
-// Graph edges = strings (0..m-1); vertices (0..n-1) = coins/boxes.
-// Edges with endpoint -1 connect to ground (only contribute degree 1 to the other endpoint).
 struct NimstringSolver {
     int n_coins, m_edges;
     std::vector<std::pair<int, int>> edges;
@@ -431,12 +403,6 @@ struct NimstringSolver {
         ++m_edges;
     }
 
-    // Long-Chain Control Rule (Berlekamp's theorem, WW Ch. 16):
-    // For board with R*C boxes divided into regions containing C_long long chains (>= 3 boxes):
-    // Total turns = Dots + Double-Crosses. Assuming no player makes early loony errors,
-    // first player wins control of the final long chain when parity conditions match.
-    // Specifically, computes optimal Dots-and-Boxes score difference (First - Second) and
-    // Nimstring Normal-Play SG value via bitmask DP (supports m_edges <= 22).
     std::pair<int, int> solve_exact_dp() const {
         assert(m_edges <= 22);
         std::vector<int> edge_mask_of_coin(n_coins, 0);
@@ -451,7 +417,6 @@ struct NimstringSolver {
         std::vector<int> best_diff(1 << m_edges, -1e9);
         std::vector<bool> vis(1 << m_edges, false);
 
-        // Dots-and-Boxes: capture of >=1 coin grants immediate bonus turn to same player!
         auto dfs_diff = [&](this auto &&self, int taken_mask) -> int {
             if (taken_mask == full) return 0;
             if (vis[taken_mask]) return best_diff[taken_mask];
@@ -470,7 +435,6 @@ struct NimstringSolver {
             return best_diff[taken_mask] = best;
         };
 
-        // Nimstring: same move-continuation rule, last move wins (cannot move -> lose)
         std::vector<int> sg(1 << m_edges, -1);
         auto dfs_nimstring = [&](this auto &&self, int taken_mask) -> int {
             if (taken_mask == full) return 0;
@@ -483,24 +447,16 @@ struct NimstringSolver {
                 auto [u, v] = edges[e];
                 if (u >= 0 && (edge_mask_of_coin[u] & nxt) == edge_mask_of_coin[u]) ++captured;
                 if (v >= 0 && v != u && (edge_mask_of_coin[v] & nxt) == edge_mask_of_coin[v]) ++captured;
-                // In Nimstring, capturing grants same player another move (handled by looking for child winning states).
-                // For pure Nimstring SG when viewed as impartial normal-play game:
                 if (captured > 0) {
-                    // Equivalent: can reach any terminal continuation state achievable in this chain turn!
                     int sub_g = self(nxt);
                     if (sub_g == 0) {
-                        // Since current player keeps moving and forced into terminal win if all remaining taken?
-                        // Wait: in Nimstring, capturing a coin keeps turn, so mover wins iff SOME continuation wins!
                         child_vals.push_back(0);
                     }
-                    // More accurately: Nimstring allows passing through captured states directly; any state reachable when turn ends
                     child_vals.push_back(sub_g);
                 } else {
                     child_vals.push_back(self(nxt));
                 }
             }
-            // Wait: if captured > 0 gives turn again, SG recursion above should branch over turn-ending transitions!
-            // Recompute turn-ending transitions cleanly:
             std::set<int> turn_ends;
             auto expand = [&](this auto &&exp, int mask, bool moved) -> void {
                 if (mask == full) { if (moved) turn_ends.insert(mask); return; }
@@ -533,4 +489,4 @@ struct NimstringSolver {
     }
 };
 
-} // namespace cp
+}

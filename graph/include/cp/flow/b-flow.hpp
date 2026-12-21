@@ -1,21 +1,22 @@
 #ifndef CPG_FLOW_B_FLOW_HPP
 #define CPG_FLOW_B_FLOW_HPP
-// hitonanode/cplib-cpp/flow/b-flow.hpp
+// 参考并致谢 hitonanode/cplib-cpp/flow/b-flow.hpp
 #include "maxflow.hpp"
 #include <optional>
 
 #ifndef CPG_FLOW_MCF_COSTSCALING_HPP
 #define CPG_FLOW_MCF_COSTSCALING_HPP
-// hitonanode/cplib-cpp/flow/mcf_costscaling.hpp
+// 参考并致谢 hitonanode/cplib-cpp/flow/mcf_costscaling.hpp
 #include <cassert>
 #include <vector>
 
-// Cost scaling
-// https://people.orie.cornell.edu/dpw/orie633/
+// 参考 https://people.orie.cornell.edu/dpw/orie633/
+// 最小费用可行流 · 费用缩放
+// 统一处理供需、边流上下界以及负费用。
 namespace cp {
-template <class Cap, class Cost, int SCALING = 1, int REFINEMENT_ITER = 20> struct mcf_costscaling {
-    mcf_costscaling() = default;
-    mcf_costscaling(int n) : _n(n), to(n), b(n), p(n) {}
+template <class Cap, class Cost, int SCALING = 1, int REFINEMENT_ITER = 20> struct CostScalingFlow {
+    CostScalingFlow() = default;
+    CostScalingFlow(int n) : _n(n), to(n), b(n), p(n) {}
 
     int _n;
     std::vector<Cap> cap;
@@ -46,7 +47,6 @@ template <class Cap, class Cost, int SCALING = 1, int REFINEMENT_ITER = 20> stru
     void add_demand(int v, Cap demand) { add_supply(v, -demand); }
 
     template <typename RetCost = Cost> RetCost solve() {
-        // Even an all-zero cost network must route its supplies once.
         Cost eps = Cost(1) << SCALING;
         std::vector<int> que;
         for (const auto c : cost) {
@@ -75,7 +75,7 @@ template <class Cap, class Cost, int SCALING = 1, int REFINEMENT_ITER = 20> stru
                 }
                 return false;
             };
-            if (no_admissible_cycle()) continue; // Refine
+            if (no_admissible_cycle()) continue;
 
             for (int e = 0; e < int(cap.size()); e++) {
                 const int i = opposite[e ^ 1], j = opposite[e];
@@ -95,7 +95,7 @@ template <class Cap, class Cost, int SCALING = 1, int REFINEMENT_ITER = 20> stru
             std::vector<int> iters(_n);
             while (qh < int(que.size())) {
                 const int i = que[qh++];
-                for (; iters[i] < int(to[i].size()) and b[i]; ++iters[i]) { // Push
+                for (; iters[i] < int(to[i].size()) and b[i]; ++iters[i]) {
                     int e = to[i][iters[i]];
                     if (!cap[e]) continue;
                     int j = opposite[e];
@@ -109,7 +109,7 @@ template <class Cap, class Cost, int SCALING = 1, int REFINEMENT_ITER = 20> stru
                     cap[e ^ 1] += f;
                 }
 
-                if (b[i] > 0) { // Relabel
+                if (b[i] > 0) {
                     bool flg = false;
                     for (int e : to[i]) {
                         if (!cap[e]) continue;
@@ -149,33 +149,32 @@ template <class Cap, class Cost, int SCALING = 1, int REFINEMENT_ITER = 20> stru
         }
         return ret;
     }
-    struct edge {
+    struct Edge {
         int from, to;
         Cap cap, flow;
         Cost cost;
     };
-    edge get_edge(int e) const {
+    Edge get_edge(int e) const {
         int m = cap.size() / 2;
         assert(e >= 0 and e < m);
         return {opposite[e * 2 + 1], opposite[e * 2], cap[e * 2] + cap[e * 2 + 1], cap[e * 2 + 1],
                 cost[e * 2] / (_n + 1)};
     }
-    std::vector<edge> edges() const {
+    std::vector<Edge> edges() const {
         int m = cap.size() / 2;
-        std::vector<edge> result(m);
+        std::vector<Edge> result(m);
         for (int i = 0; i < m; i++) result[i] = get_edge(i);
         return result;
     }
 };
-} // namespace cp
+}
 #endif
 
 #include <algorithm>
 #include <vector>
 
-// CUT begin
 namespace cp {
-template <typename CAP, typename COST> struct B_Flow {
+template <typename CAP = long long, typename COST = long long> struct BFlow {
     struct Input {
         int u, v;
         CAP lo, hi;
@@ -185,8 +184,8 @@ template <typename CAP, typename COST> struct B_Flow {
     std::vector<Input> input;
     std::vector<CAP> supply, f;
     std::vector<COST> potential;
-    explicit B_Flow(int n = 0) : N(n), supply(n) {}
-    void reset(int n) { *this = B_Flow(n); }
+    explicit BFlow(int n = 0) : N(n), supply(n) {}
+    void reset(int n) { *this = BFlow(n); }
     void add_supply(int v, CAP x) { supply[v] += x; }
     void add_demand(int v, CAP x) { supply[v] -= x; }
     int arc(int u, int v, CAP lo, CAP hi, COST cost) {
@@ -197,7 +196,6 @@ template <typename CAP, typename COST> struct B_Flow {
     int add_edge(int u, int v, CAP lo, CAP hi, COST cost) { return arc(u, v, lo, hi, cost); }
     auto work() { return solve(); }
     std::pair<bool, COST> solve() { return solve_with(supply); }
-    // Extra demand for this solve only. Keep the original balances unchanged.
     std::optional<COST> exact(int s, int t, CAP k) {
         assert(s != t && 0 <= s && s < N && 0 <= t && t < N && k >= 0);
         auto b = supply;
@@ -212,10 +210,9 @@ template <typename CAP, typename COST> struct B_Flow {
     std::pair<bool, COST> solve_with(std::vector<CAP> b) {
         f.clear();
         potential.clear();
-        mf_graph<CAP> mf(N + 2);
-        mcf_costscaling<CAP, COST> mcf(N + 2);
+        Dinic<CAP> mf(N + 2);
+        CostScalingFlow<CAP, COST> mcf(N + 2);
         COST cost_bias = 0;
-        // Start at the cheaper bound. Deviations always have nonnegative cost.
         for (auto [u, v, lo, hi, c] : input) {
             if (lo > hi) return {false, 0};
             CAP base = c < 0 ? hi : lo;
@@ -252,30 +249,5 @@ template <typename CAP, typename COST> struct B_Flow {
         return {true, cost_bias + ret};
     }
 };
-template <class C = long long, class W = long long> using BFlow = B_Flow<C, W>;
-} // namespace cp
+}
 #endif
-
-/*
-MIT License
-
-Copyright (c) 2019 Ryotaro Sato
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/

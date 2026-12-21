@@ -54,4 +54,4 @@ struct KMP {
   }
 };
 
-} // namespace cp
+}

@@ -8,6 +8,8 @@
 #include <type_traits>
 #include <utility>
 #include <vector>
+// 动态树 · 均摊 O(log n)
+// 动态连边、断边、路径聚合与懒标记。
 namespace cp {
 namespace detail {
 struct NoTag {};
@@ -17,8 +19,7 @@ template <class Ops, class = void> struct PathTag {
 template <class Ops> struct PathTag<Ops, std::void_t<typename Ops::F>> {
     using type = typename Ops::F;
 };
-} // namespace detail
-// Same Ops contract as LazyHLD. Omit F for a point-update monoid.
+}
 template <class Ops> struct PathLinkCut {
     using S = typename Ops::S;
     using W = S;
@@ -106,7 +107,6 @@ template <class Ops> struct PathLinkCut {
         }
     }
     void access(int x) {
-        // Detached right child keeps its path-parent pointer.
         for (int u = x, last = -1; u >= 0; last = u, u = t[u].p) {
             splay(u);
             t[u].ch[1] = last;
@@ -135,8 +135,6 @@ template <class Ops> struct PathLinkCut {
     }
     void work(int r = 0) { work(std::vector<W>(t.size(), detail::path_initial<Ops>()), r); }
     void work(std::initializer_list<W> a, int r = 0) { work(std::vector<W>(a), r); }
-    // Replace every vertex value without changing the represented forest.
-    // Every auxiliary root starts one traversal; path-parent links are not children.
     void work(const std::vector<W> &a, int r = 0) {
         assert(a.size() == t.size() && 0 <= r && r < (int)t.size());
         st.clear();
@@ -178,7 +176,6 @@ template <class Ops> struct PathLinkCut {
         access(u);
         return t[u].val;
     }
-    // A const read cannot splay. Accumulate unpushed tags along the auxiliary path.
     W get(int u) const {
         W x = t[u].val;
         while (!root(u)) {
@@ -238,5 +235,5 @@ template <class Ops> struct PathLinkCut {
     }
 };
 using LinkCut = PathLinkCut<RangeAddSum>;
-} // namespace cp
+}
 #endif

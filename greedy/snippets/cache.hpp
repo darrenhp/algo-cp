@@ -31,4 +31,4 @@ inline int belady(const std::vector<int> &a, int k) {
   }
   return faults;
 }
-} // namespace cp
+}

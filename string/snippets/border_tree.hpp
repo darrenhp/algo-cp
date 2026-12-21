@@ -182,4 +182,4 @@ private:
     if (lifting) build_lifting();
   }
 };
-} // namespace cp
+}

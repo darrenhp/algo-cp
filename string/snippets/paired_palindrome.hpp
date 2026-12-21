@@ -57,4 +57,4 @@ template <class PAM> struct PairedPalindrome {
     return cuts;
   }
 };
-} // namespace cp
+}

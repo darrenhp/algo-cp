@@ -1,4 +1,4 @@
-#include "snippets/paths/shortest_path.hpp"
+#include "graph/paths/shortest_path.hpp"
 #include <iostream>
 using namespace std;
 int main() {

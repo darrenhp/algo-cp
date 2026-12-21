@@ -5,8 +5,9 @@
 #include <climits>
 #include <utility>
 #include <vector>
+// 部分可持久化并查集 · O(log n)
+// 支持在任意历史版本查询连通性和集合大小。
 namespace cp {
-// Only the latest version can be modified. Each unite creates one new version.
 struct PersistentDSU {
     int time = 0;
     std::vector<int> par, when;
@@ -36,5 +37,5 @@ struct PersistentDSU {
         return time;
     }
 };
-} // namespace cp
+}
 #endif

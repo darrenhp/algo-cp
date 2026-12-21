@@ -6,6 +6,8 @@
 #include <numeric>
 #include <utility>
 #include <vector>
+// 全局最小割 · O(n³)
+// 无向图不指定源汇，求最小割权和割的一侧。
 namespace cp {
 struct GlobalCut {
     using W = long long;
@@ -20,7 +22,6 @@ struct GlobalCut {
             a[v][u] += w;
         }
     }
-    // Stoer-Wagner: contract the last two vertices in each maximum adjacency order.
     std::pair<W, std::vector<int>> work() const {
         assert(n >= 2);
         auto b = a;
@@ -54,5 +55,5 @@ struct GlobalCut {
         return {ans, side};
     }
 };
-} // namespace cp
+}
 #endif

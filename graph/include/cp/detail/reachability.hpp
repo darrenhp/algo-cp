@@ -5,9 +5,9 @@
 #include <cstdint>
 #include <utility>
 #include <vector>
+// 对查询端点去重，逆序传播时直接读取后继的可达集合。
 namespace cp::detail {
 using ReachQueries = std::vector<std::pair<int, int>>;
-// Deduplicate query endpoints. Reverse propagation reads successors, so no reverse graph is needed.
 template <class Adj>
 std::vector<int> dag_batch(const Adj &g, const std::vector<int> &order,
                            const ReachQueries &queries) {
@@ -62,5 +62,5 @@ std::vector<int> dag_batch(const Adj &g, const std::vector<int> &order,
     }
     return ans;
 }
-} // namespace cp::detail
+}
 #endif

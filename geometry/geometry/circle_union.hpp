@@ -46,7 +46,7 @@ inline void add_arc(Events &e, Real mid, Real half, int &count) {
     e.emplace_back(a, 1);
     e.emplace_back(b, -1);
 }
-} // namespace detail
+}
 // 逐圆做极角扫描，用格林公式累加每段圆弧对对应层面积的贡献。O(n² log n)。
 inline std::vector<Real> circle_coverage(const std::vector<Circle> &disks) {
     std::vector<Real> area(disks.size() + 1);
@@ -117,4 +117,4 @@ inline int maximum_circle_cover(const Polygon<Real> &p, Real r) {
     return best;
 }
 
-} // namespace geo
+}

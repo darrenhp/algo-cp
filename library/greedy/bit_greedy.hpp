@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 
 using BitWord = unsigned long long;
@@ -133,4 +135,4 @@ inline int xorSegments(const std::vector<BitWord> &a, BitWord limit) {
     }
   return best;
 }
-} // namespace cp
+}

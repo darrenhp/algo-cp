@@ -120,7 +120,7 @@ template <class T> int Point2d<T>::orient(Point2d<T> b, Point2d<T> c) const {
 template <class T> int Point2d<T>::ccw(Point2d<T> b, Point2d<T> c) const {
     return geo::ccw(*this, b, c);
 }
-} // namespace geo
+}
 #include <numeric>
 #include <tuple>
 namespace geo {
@@ -220,4 +220,4 @@ inline std::vector<WeightedEdge> manhattan_mst(const Polygon<long long> &p) {
     return out;
 }
 
-} // namespace geo
+}

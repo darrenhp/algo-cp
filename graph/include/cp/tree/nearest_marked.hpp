@@ -7,8 +7,9 @@
 #include <set>
 #include <utility>
 #include <vector>
+// 动态点分治 · O(log² n) / 修改
+// 动态开关标记，查询到最近标记点的距离。
 namespace cp {
-// Centroid tree with toggles. Nonnegative edge lengths.
 struct NearestMarked {
     using W = long long;
     using Row = std::vector<std::pair<int, W>>;
@@ -27,7 +28,6 @@ struct NearestMarked {
         g[u].emplace_back(v, w);
         g[v].emplace_back(u, w);
     }
-    // Rebuild from scratch. All vertices start inactive.
     void work(int r = 0) {
         assert(0 <= r && r < n);
         blocked.assign(n, false);
@@ -93,5 +93,5 @@ struct NearestMarked {
         return res == LLONG_MAX ? -1 : res;
     }
 };
-} // namespace cp
+}
 #endif

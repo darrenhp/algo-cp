@@ -4,8 +4,9 @@
 #include <algorithm>
 #include <cassert>
 #include <vector>
+// 有向欧拉路径与回路计数 · O(n³ + m)
+// 结合向根树形图计数与每个顶点的出边排列，统计欧拉回路。
 namespace cp {
-// Directed matrix tree + BEST. Arcs are distinguishable, P is prime.
 template <int P = 998244353> struct EulerCount {
     static constexpr bool directed_only = true;
     using W = long long;
@@ -21,20 +22,17 @@ template <int P = 998244353> struct EulerCount {
         ++lap[u][u];
         --lap[u][v];
     }
-    // Number of trees oriented toward root. Optionally ignore isolated vertices.
     W trees(int root, bool skip_isolated = false) const {
         std::vector<int> vs;
         for (int i = 0; i < n; i++)
             if (i != root && (!skip_isolated || in[i] || out[i])) vs.push_back(i);
         return detail::principal_minor<P>(lap, vs);
     }
-    // Count linear edge sequences. For s != t the last-exit tree is rooted at t.
     W trail(int s, int t) const {
         if (s == t) return work(s, false);
         for (int v = 0; v < n; v++) if (out[v] - in[v] != (v == s) - (v == t)) return 0;
         return arrangements(t) * std::max(1, out[t]) % P;
     }
-    // One representative per cyclic rotation, or all choices of first edge at root.
     W work(int root, bool fixed_first = true) const {
         if (in != out) return 0;
         if (!out[root]) return std::ranges::all_of(out, [](int d) { return d == 0; });
@@ -50,5 +48,5 @@ template <int P = 998244353> struct EulerCount {
         return ans;
     }
 };
-} // namespace cp
+}
 #endif

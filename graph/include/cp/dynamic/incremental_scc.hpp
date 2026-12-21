@@ -1,6 +1,6 @@
 #ifndef CPG_GRAPH_INCREMENTAL_SCC_HPP
 #define CPG_GRAPH_INCREMENTAL_SCC_HPP
-// hitonanode/cplib-cpp/graph/incremental_scc.hpp
+// 参考并致谢 hitonanode/cplib-cpp/graph/incremental_scc.hpp
 #include <algorithm>
 #include <tuple>
 #include <utility>
@@ -8,11 +8,9 @@
 
 #include "../detail/scc_index.hpp"
 
-// edges[i] = (s, t) means that the edge (s, t) is added at i-th tick.
-// Return the earliest tick when the edge (s, t) is included in a cycle.
-// If the edge (s, t) is never included in a cycle or s == t, return M.
-// Complexity: O(M log M), where M = edges.size()
-// Verified: https://codeforces.com/contest/1989/submission/268026664
+// 参考 https://codeforces.com/contest/1989/submission/268026664
+// 增量强连通分量 · O(n + m log m)
+// 离线计算每条有向边首次进入环的时刻。
 namespace cp {
 inline std::vector<int> incremental_scc(const std::vector<std::pair<int, int>> &edges) {
     int N = 1;
@@ -71,29 +69,5 @@ inline std::vector<int> incremental_scc(const std::vector<std::pair<int, int>> &
 
     return ret;
 }
-} // namespace cp
+}
 #endif
-
-/*
-MIT License
-
-Copyright (c) 2019 Ryotaro Sato
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/

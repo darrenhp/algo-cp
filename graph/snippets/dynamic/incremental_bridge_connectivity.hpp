@@ -1,68 +1,21 @@
 #ifndef CPG_GRAPH_INCREMENTAL_BRIDGE_CONNECTIVITY_HPP
 #define CPG_GRAPH_INCREMENTAL_BRIDGE_CONNECTIVITY_HPP
-// hitonanode/cplib-cpp/graph/incremental_bridge_connectivity.hpp
-#ifndef CPG_EI_STRUCTURE_UNION_FIND_UNION_FIND_HPP
-#define CPG_EI_STRUCTURE_UNION_FIND_UNION_FIND_HPP
-// Adapted from ei1333/library/structure/union-find/union-find.hpp (Unlicense)
-#include <algorithm>
-#include <cstddef>
-#include <utility>
-#include <vector>
-namespace cp {
-struct UnionFind {
-    std::vector<int> data;
-
-    UnionFind() = default;
-
-    explicit UnionFind(std::size_t sz) : data(sz, -1) {}
-
-    bool unite(int x, int y) {
-        x = find(x);
-        y = find(y);
-        if (x == y) return false;
-        if (data[x] > data[y]) std::swap(x, y);
-        data[x] += data[y];
-        data[y] = x;
-        return true;
-    }
-
-    int find(int k) {
-        if (data[k] < 0) return (k);
-        return data[k] = find(data[k]);
-    }
-
-    int size(int k) { return -data[find(k)]; }
-
-    bool same(int x, int y) { return find(x) == find(y); }
-
-    std::vector<std::vector<int>> groups() {
-        int n = (int)data.size();
-        std::vector<std::vector<int>> ret(n);
-        for (int i = 0; i < n; i++) {
-            ret[find(i)].emplace_back(i);
-        }
-        ret.erase(std::remove_if(ret.begin(), ret.end(),
-                                 [&](const std::vector<int> &v) { return v.empty(); }),
-                  ret.end());
-        return ret;
-    }
-};
-} // namespace cp
-#endif
+// 参考并致谢 hitonanode/cplib-cpp/graph/incremental_bridge_connectivity.hpp
+#include "../detail/union_find.hpp"
 #include <cassert>
 #include <numeric>
 #include <unordered_set>
+#include <vector>
 
-// CUT begin
-// Incremental Bridge-Connectivity
-// two-edge-connected components
-// Reference: <https://scrapbox.io/data-structures/Incremental_Bridge-Connectivity>
-//            <https://ei1333.github.io/library/graph/connected-components/incremental-bridge-connectivity.cpp>
+// 参考 https://scrapbox.io/data-structures/Incremental_Bridge-Connectivity
+// 参考并致谢 https://ei1333.github.io/library/graph/connected-components/incremental-bridge-connectivity.cpp
+// 增量边双连通 · 仅加边
+// 在线维护桥总数并判断两点是否边双连通。
 namespace cp {
 struct IncrementalBridgeConnectivity {
     int V;
     int nb_bridge;
-    UnionFind con, bicon;
+    GraphUnionFind con, bicon;
     std::vector<int> bbf;
 
     int _bicon_par(int x) { return bbf[x] == -1 ? -1 : bicon.find(bbf[x]); }
@@ -117,29 +70,5 @@ struct IncrementalBridgeConnectivity {
     bool two_edge_connected(int x, int y) { return bicon.same(x, y); }
     int find(int x) { return bicon.find(x); }
 };
-} // namespace cp
+}
 #endif
-
-/*
-MIT License
-
-Copyright (c) 2019 Ryotaro Sato
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/

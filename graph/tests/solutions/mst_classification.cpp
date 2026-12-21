@@ -1,4 +1,4 @@
-#include "snippets/optimization/mst_classification.hpp"
+#include "graph/optimization/mst_classification.hpp"
 using namespace std;
 int main() {
     ios::sync_with_stdio(false);

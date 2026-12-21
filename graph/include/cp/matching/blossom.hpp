@@ -5,8 +5,9 @@
 #include <numeric>
 #include <utility>
 #include <vector>
+// 一般图最大匹配 · O(n³)
+// 收缩交替树中的奇环，寻找最大基数匹配。
 namespace cp {
-// Edmonds' alternating forest, maximum cardinality in an undirected graph.
 struct Blossom {
     int n;
     std::vector<std::vector<int>> g;
@@ -42,7 +43,6 @@ struct Blossom {
                 if (outer[v]) {
                     int b = lca(u, v);
                     std::vector<bool> inside(n);
-                    // Rewire both sides so a later augmentation can exit at any vertex.
                     auto mark = [&](int x, int y) {
                         while (base[x] != b) {
                             inside[base[x]] = inside[base[mate[x]]] = true;
@@ -91,5 +91,5 @@ struct Blossom {
         return ans;
     }
 };
-} // namespace cp
+}
 #endif

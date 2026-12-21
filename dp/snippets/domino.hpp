@@ -5,8 +5,9 @@
 #include <utility>
 #include <vector>
 
+// 轮廓线 DP · hw2ʷ
+// 用多米诺覆盖窄网格，跨越扫描线的占用情况决定未来。
 namespace cp {
-// '.' free, '#' blocked. Sweep the shorter dimension without copying the board.
 template <class T> T domino_tilings(const std::vector<std::string> &grid) {
     if (grid.empty()) return T(1);
     int h = grid.size(), w = grid[0].size();
@@ -36,5 +37,5 @@ template <class T> T domino_tilings(const std::vector<std::string> &grid) {
         }
     return f[0];
 }
-} // namespace cp
+}
 #endif

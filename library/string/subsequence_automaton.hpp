@@ -1,13 +1,15 @@
-namespace cp {
-template <int Sigma = 26, int Offset = 'a'> struct subsequence_automaton {
-public:
-  subsequence_automaton() : subsequence_automaton(std::string{}) {}
+#pragma once
 
-  template <std::size_t N> explicit subsequence_automaton(const char (&s)[N]) { build(s); }
-  explicit subsequence_automaton(std::string_view s) { build(s); }
+namespace cp {
+template <int Sigma = 26, int Offset = 'a'> struct SubsequenceAutomaton {
+public:
+  SubsequenceAutomaton() : SubsequenceAutomaton(std::string{}) {}
+
+  template <std::size_t N> explicit SubsequenceAutomaton(const char (&s)[N]) { build(s); }
+  explicit SubsequenceAutomaton(std::string_view s) { build(s); }
 
   // 针对任意整型/字符型 vector 的构造函数
-  template <class T> explicit subsequence_automaton(const std::vector<T> &s) { build(s); }
+  template <class T> explicit SubsequenceAutomaton(const std::vector<T> &s) { build(s); }
 
   static int symbol(char x) { return static_cast<unsigned char>(x); }
   template <class T> static int symbol(T x) { return static_cast<int>(x); }
@@ -90,6 +92,5 @@ private:
   std::vector<std::array<int, Sigma>> _nxt;
 };
 
-template <int Sigma = 26, int Base = 'a'> using SubsequenceAutomaton = subsequence_automaton<Sigma, Base>;
-template <int Sigma = 26, int Base = 'a'> using Subseq = subsequence_automaton<Sigma, Base>;
-} // namespace cp
+template <int Sigma = 26, int Base = 'a'> using Subseq = SubsequenceAutomaton<Sigma, Base>;
+}

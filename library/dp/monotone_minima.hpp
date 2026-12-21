@@ -1,9 +1,9 @@
 #ifndef CP_DP_MONOTONE_MINIMA_HPP
 #define CP_DP_MONOTONE_MINIMA_HPP
 
+// 分治优化与决策单调性 · kn log n
+// 分成 k 个非空段，上一层完全已知。
 namespace cp {
-// Leftmost row minima must be nondecreasing. All indices start at zero.
-// better(i,x,y) compares column x against y, always with x > y.
 template <class Better>
 std::vector<int> monotone_argmin(int rows, int cols, Better &&better) {
     assert(cols > 0 || !rows);
@@ -21,7 +21,6 @@ std::vector<int> monotone_argmin(int rows, int cols, Better &&better) {
     return opt;
 }
 
-// Cache the winning value so a moving interval visits each column only once per row.
 template <class Cost>
 std::vector<int> monotone_minima(int rows, int cols, Cost &&cost) {
     std::optional<std::decay_t<decltype(cost(0, 0))>> best;
@@ -34,5 +33,5 @@ std::vector<int> monotone_minima(int rows, int cols, Cost &&cost) {
         return true;
     });
 }
-} // namespace cp
+}
 #endif

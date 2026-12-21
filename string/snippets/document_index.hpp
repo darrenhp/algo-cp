@@ -9,7 +9,7 @@
 
 namespace cp {
 // 仅索引文档，不把查询源串加入广义 SAM。编号和区间均从零开始。
-template <class SAM = cp::suffix_automaton<>> class DocumentIndex {
+template <class SAM = cp::SuffixAutomaton<>> class DocumentIndex {
 public:
   struct Hit {
     int id = -1, count = 0;
@@ -27,9 +27,9 @@ private:
     assert(a.id == b.id);
     return {a.id, a.count + b.count};
   }
-  using Seg = cp::merge_segtree<Hit, better, empty, accumulate>;
+  using Seg = cp::MergeSegTree<Hit, better, empty, accumulate>;
   SAM sam;
-  cp::link_tree tree;
+  cp::LinkTree tree;
   Seg seg;
   std::vector<int> root;
   std::vector<typename SAM::Match> matches;
@@ -44,7 +44,7 @@ public:
       root.resize(sam.size());
       for (int v : ids) seg.add(root[v], i, Hit{i, 1});
     }
-    tree = cp::link_tree(sam);
+    tree = cp::LinkTree(sam);
     root.resize(sam.size());
     tree.fold_up(root, [&](int a, int b) { return seg.merge(a, b); });
   }
@@ -63,4 +63,4 @@ public:
     return best.count ? best : Hit{L, 0};
   }
 };
-} // namespace cp
+}

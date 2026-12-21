@@ -2,8 +2,9 @@
 #define CPG_DYNAMIC_MWIS
 #include "../detail/heavy_light.hpp"
 #include <initializer_list>
+// 动态树形 DP · O(log² n) / 修改
+// 在树上单点改权，动态维护最大权独立集。
 namespace cp {
-// Point updates on a static tree. Sum of absolute weights must stay below 2^59.
 struct DynamicMWIS : HLD {
     using W = long long;
     static constexpr W neg = -(1LL << 61);
@@ -50,7 +51,6 @@ struct DynamicMWIS : HLD {
         }
         for (int i = h - 1; i; i--) seg[i] = seg[i * 2] * seg[i * 2 + 1];
     }
-    // Each matrix maps heavy-child states to the parent's two DP states.
     Mat chain(int u) const {
         Mat a, b;
         for (int l = h + in[u], r = h + end[u]; l < r; l /= 2, r /= 2) {
@@ -81,5 +81,5 @@ struct DynamicMWIS : HLD {
         return answer();
     }
 };
-} // namespace cp
+}
 #endif

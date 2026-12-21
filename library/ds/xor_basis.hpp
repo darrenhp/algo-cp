@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 
 // 异或线性基 · O(B) · CP DS
@@ -60,4 +62,4 @@ template <int B = 64> class XorBasis {
     }
 };
 
-} // namespace cp
+}

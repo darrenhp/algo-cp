@@ -4,8 +4,9 @@
 #include "../detail/dijkstra.hpp"
 #include "../detail/path_result.hpp"
 #include "difference_constraints.hpp"
+// 负权稀疏图多源查询 · 预处理 O(nm+n)，每行 O(n+m log(m+2))
+// 一次判负环，按需计算任意源点的距离与路径。
 namespace cp {
-// Reweight once, then query selected rows. All intermediate and final labels are wide.
 struct Johnson {
     using W = long long;
     using Wide = __int128;
@@ -52,5 +53,5 @@ struct Johnson {
     std::vector<std::vector<int>> out;
     bool ready = false;
 };
-} // namespace cp
+}
 #endif

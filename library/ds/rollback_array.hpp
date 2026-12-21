@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 
 // 可撤销数组 · 单改 O(1) 均摊 · CP DS
@@ -31,4 +33,4 @@ template <class T> class RollbackArray {
     }
 };
 
-} // namespace cp
+}

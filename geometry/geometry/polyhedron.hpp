@@ -126,7 +126,7 @@ inline Sphere boundary_ball(const std::vector<Vec3> &p) {
     }
     return best;
 }
-} // namespace detail
+}
 // 随机增量法，空集返回空。每遇到球外点就固定它为边界点并重算此前的点，递归至多固定四点。
 inline std::optional<Sphere> minimum_enclosing_sphere(std::vector<Vec3> p, unsigned seed = 42) {
     if (p.empty())
@@ -148,4 +148,4 @@ inline std::optional<Sphere> minimum_enclosing_sphere(std::vector<Vec3> p, unsig
     return solve(solve, p.size());
 }
 
-} // namespace geo
+}

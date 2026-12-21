@@ -91,4 +91,4 @@ struct XorTrie {
   }
 };
 
-} // namespace cp
+}

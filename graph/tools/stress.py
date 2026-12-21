@@ -12,7 +12,7 @@ from shared import ROOT
 
 
 def run(args):
-    flags = [os.getenv("CXX", "clang++"), "-std=c++23", "-O1", "-I", str(ROOT)]
+    flags = [os.getenv("CXX", "clang++"), "-std=c++23", "-O1", "-I", str(ROOT), "-I", str(ROOT.parents[1]/"include")]
     if args.sanitize:
         flags.extend(
             [

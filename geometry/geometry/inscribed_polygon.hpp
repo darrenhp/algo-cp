@@ -22,7 +22,7 @@ template <class T, class Visit> void last_triangle(const Polygon<T> &h, int i, V
         visit(j, k, score(k));
     }
 }
-} // namespace detail
+}
 // O(n²) 枚举第一、第二个顶点，卡壳维护第三个顶点。不足三点返回空。
 template <class T> std::optional<InscribedPolygon<T>> maximum_area_triangle(const Polygon<T> &h) {
     std::optional<InscribedPolygon<T>> ans;
@@ -101,4 +101,4 @@ std::optional<InscribedPolygon<T>> maximum_area_polygon(const Polygon<T> &h, int
     }
     return ans;
 }
-} // namespace geo
+}

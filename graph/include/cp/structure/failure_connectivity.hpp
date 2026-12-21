@@ -5,8 +5,9 @@
 #include <utility>
 #include <vector>
 
+// 单点或单边失效连通性 · 预处理 O(n+m)，删点 O(log n)，删边 O(1)
+// 大量独立询问，避开一个点或一条边后能否到达。
 namespace cp {
-// Static undirected multigraph. Each query removes just one vertex or edge.
 struct FailureConnectivity {
     Lowlink graph;
     std::vector<int> component, end;
@@ -32,7 +33,6 @@ struct FailureConnectivity {
             if (in[u] > in[v]) std::swap(u, v);
             parent[v] = u;
         }
-        // Only children with no back edge above the parent split off after deletion.
         for (int v : at) {
             int p = parent[v];
             component[v] = p < 0 ? v : component[p];
@@ -67,5 +67,5 @@ struct FailureConnectivity {
         return inside(u, c) ? c : -1;
     }
 };
-} // namespace cp
+}
 #endif

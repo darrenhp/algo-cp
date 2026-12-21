@@ -3,8 +3,9 @@
 #include <cassert>
 #include <tuple>
 #include <vector>
+// 四元环计数 · O(n + m√m)
+// 统计简单无向图中不同的长度四环，允许有弦。
 namespace cp {
-// Simple undirected graph. Chords are allowed.
 struct FourCycles {
     int n;
     std::vector<std::vector<int>> g;
@@ -21,7 +22,6 @@ struct FourCycles {
         };
         long long ans = 0;
         std::vector<int> last(n, -1), count(n);
-        // u is the unique largest vertex. Pair two distinct paths u-v-w.
         for (int u = 0; u < n; u++)
             for (int v : g[u]) if (lower(v, u)) {
                 for (int w : g[v]) if (lower(w, u)) {
@@ -35,5 +35,5 @@ struct FourCycles {
         return ans;
     }
 };
-} // namespace cp
+}
 #endif

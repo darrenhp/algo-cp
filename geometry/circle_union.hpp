@@ -125,7 +125,7 @@ template <class T> int Point2d<T>::orient(Point2d<T> b, Point2d<T> c) const {
 template <class T> int Point2d<T>::ccw(Point2d<T> b, Point2d<T> c) const {
     return geo::ccw(*this, b, c);
 }
-} // namespace geo
+}
 #include <optional>
 
 namespace geo {
@@ -278,7 +278,7 @@ template <class T> Polygon<Real> Segment<T>::intersection(Segment<T> q) const {
 template <class T> Real Segment<T>::distance(Point2d<T> q) const { return geo::distance(*this, q); }
 template <class T> Real Segment<T>::distance(Segment<T> q) const { return geo::distance(*this, q); }
 template <class T> Real Segment<T>::length() const { return geo::distance(a, b); }
-} // namespace geo
+}
 namespace geo {
 enum class CircleRelation { Separate, ExternalTouch, Cross, InternalTouch, Contained, Coincident };
 struct Circle {
@@ -395,7 +395,7 @@ inline std::optional<Polygon<Real>> Circle::intersection(Circle q) const {
 }
 inline Real Circle::overlap_area(Circle q) const { return geo::overlap_area(*this, q); }
 inline Polygon<Real> Circle::tangent_points(Point q) const { return geo::tangent_points(*this, q); }
-} // namespace geo
+}
 #include <variant>
 namespace geo {
 
@@ -497,7 +497,7 @@ inline std::vector<Circle> apollonius(Circle a, Circle b, Circle c) {
     return out;
 }
 
-} // namespace geo
+}
 namespace geo {
 
 // 计算以圆心为首点、a 和 b 为另两点的三角形与圆盘的有向交面积。
@@ -541,7 +541,7 @@ inline void add_arc(Events &e, Real mid, Real half, int &count) {
     e.emplace_back(a, 1);
     e.emplace_back(b, -1);
 }
-} // namespace detail
+}
 // 逐圆做极角扫描，用格林公式累加每段圆弧对对应层面积的贡献。O(n² log n)。
 inline std::vector<Real> circle_coverage(const std::vector<Circle> &disks) {
     std::vector<Real> area(disks.size() + 1);
@@ -612,4 +612,4 @@ inline int maximum_circle_cover(const Polygon<Real> &p, Real r) {
     return best;
 }
 
-} // namespace geo
+}

@@ -1,4 +1,4 @@
-#include "snippets/core/graph.hpp"
+#include "graph/core/graph.hpp"
 #include <iostream>
 using namespace std;
 int main() {

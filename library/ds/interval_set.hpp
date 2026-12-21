@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 
 // 区间集合与动态 MEX · O(log n + s) · CP DS
@@ -51,4 +53,4 @@ class IntervalSet {
     }
 };
 
-} // namespace cp
+}

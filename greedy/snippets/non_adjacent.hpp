@@ -71,4 +71,4 @@ inline i64 plantCycle(const std::vector<i64> &a, int m) {
   return std::max(nonAdjacentSum({a.begin() + 1, a.end()}, m, -1),
                   nonAdjacentSum({a.begin(), a.end() - 1}, m, -1));
 }
-} // namespace cp
+}

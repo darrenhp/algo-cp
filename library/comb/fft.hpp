@@ -1,6 +1,6 @@
-#ifndef CP_COMB_FFT_HPP
-#define CP_COMB_FFT_HPP
+#pragma once
 
+// 实系数 FFT 与精度选择
 namespace cp {
 template <class Real = double> struct FFT {
     using C = std::complex<Real>;
@@ -40,5 +40,4 @@ template <class Real = double> struct FFT {
         return r;
     }
 };
-} // namespace cp
-#endif
+}

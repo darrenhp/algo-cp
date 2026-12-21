@@ -1,24 +1,13 @@
 #ifndef CPG_CONNECTED_KNAPSACK
 #define CPG_CONNECTED_KNAPSACK
-#ifndef CPG_TREE_INPUT
-#define CPG_TREE_INPUT
-#include <iostream>
-namespace cp::detail {
-template <class Tree> void read_tree(Tree &t, int n, std::istream &in, int base) {
-    for (int i = 1; i < n; ++i) {
-        int u, v;
-        if (!(in >> u >> v)) return;
-        t.add(u - base, v - base);
-    }
-}
-} // namespace cp::detail
-#endif
+#include "../detail/tree_input.hpp"
 #include <algorithm>
 #include <cassert>
 #include <climits>
 #include <vector>
+// 树上背包 · O(nk)
+// 在带点权的树中选恰好 k 个点，要求连通并包含根。
 namespace cp {
-// best[k] = maximum weight of a connected k-vertex set containing the root.
 struct ConnectedKnapsack {
     using W = long long;
     static constexpr W neg = LLONG_MIN / 4;
@@ -53,7 +42,6 @@ struct ConnectedKnapsack {
                 auto &b = dp[v];
                 int p = a.size() - 1, q = b.size() - 1;
                 a.resize(std::min(k, p + q) + 1, neg);
-                // Descending order prevents reusing the same child twice.
                 for (int x = p; x >= 1; x--)
                     for (int y = 1; y <= q && x + y <= k; y++)
                         a[x + y] = std::max(a[x + y], a[x] + b[y]);
@@ -63,5 +51,5 @@ struct ConnectedKnapsack {
         return dp[root];
     }
 };
-} // namespace cp
+}
 #endif

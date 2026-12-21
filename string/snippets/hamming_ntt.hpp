@@ -49,7 +49,7 @@ inline int transform_size(std::size_t need) {
   while (len < (int)need) len *= 2;
   return len;
 }
-} // namespace hamming_detail
+}
 
 // 输入系数已归一化到 [0,998244353)。保留末尾零，便于组合 Bostan–Mori。
 inline std::vector<int> convolution998(std::vector<int> a, std::vector<int> b) {
@@ -97,4 +97,4 @@ inline std::vector<int> hamming_distances(std::string_view text, std::string_vie
   for (int i = 0; i <= n - m; ++i) ans[i] = valid - sum[i + m - 1];
   return ans;
 }
-} // namespace cp
+}

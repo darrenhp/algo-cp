@@ -14,8 +14,9 @@
 #include <queue>
 #include <utility>
 #include <vector>
+// 通用图 · O((n + m) log(m+2))
+// 统一存图、路径还原、拓扑排序和最小生成森林。
 namespace cp {
-// 0-based. add = undirected, arc = directed. Both return the original edge id.
 struct Graph {
     using W = long long;
     static constexpr W INF = LLONG_MAX / 4;
@@ -32,7 +33,6 @@ struct Graph {
     std::vector<std::vector<Arc>> adj;
     explicit Graph(int n) : n(n), adj(n) {}
     void reset(int vertices) { *this = Graph(vertices); }
-    // Append m edges. Convert input labels to 0-based during extraction.
     void read(int m, bool weighted = false, bool directed = false, int base = 1,
               std::istream &in = std::cin) {
         if (directed) return read_arcs(m, weighted, base, in);
@@ -49,8 +49,6 @@ struct Graph {
     void read_tree(std::istream &in = std::cin, int base = 1) {
         read(n - 1, false, false, base, in);
     }
-    // Replay original edges once, in input order. The target owns its state.
-    // A two-argument target intentionally drops weights (e.g. SCC or Lowlink).
     template <class Target> Target directed() const
         requires requires(int n) { Target(n); } &&
                  (requires(Target &t, W w) { t.arc(0, 0, w); } || requires(Target &t) { t.arc(0, 0); })
@@ -65,7 +63,6 @@ struct Graph {
         }
         return t;
     }
-    // Some legacy add() methods insert a single arc. Never silently drop the reverse edge.
     template <class Target> Target undirected() const
         requires requires(int n) { Target(n); } && (!requires { requires Target::directed_only; }) &&
                  (requires(Target &t, W w) { t.add(0, 0, w); } || requires(Target &t) { t.add(0, 0); })
@@ -86,14 +83,12 @@ struct Graph {
         t.work(root);
         return t;
     }
-    // Initial values are indexed by vertex, independently of edge weights.
     template <class Tree, class S> Tree tree(const std::vector<S> &values, int root = 0) const {
         assert((int)edges.size() == n - 1 && (int)values.size() == n);
         auto t = undirected<Tree>();
         t.work(values, root);
         return t;
     }
-    // Use the input edge weights with an edge-mode TreeRanges specialization.
     template <class Tree> Tree edge_tree(int root = 0) const {
         assert(directed_count == 0 && (int)edges.size() == n - 1);
         Tree t(n, true);
@@ -128,7 +123,6 @@ struct Graph {
     Paths bfs01(int s) const { return bfs({s}, true); }
     Paths dijkstra(const std::vector<int> &sources) const { return search(adj, sources, false); }
     Paths dijkstra(int s) const { return dijkstra(std::vector<int>{s}); }
-    // One backward run. path(u) and edge_path(u) are in original u -> target order.
     Paths dijkstra_to(const std::vector<int> &targets) const {
         std::vector<std::vector<Arc>> incoming(n);
         for (int u = 0; u < n; u++)
@@ -156,9 +150,8 @@ struct Graph {
         for (int u = 0; u < n; ++u) if (!deg[u]) a.push_back(u);
         for (int i = 0; i < (int)a.size(); ++i)
             for (auto e : adj[a[i]]) if (!--deg[e.to]) a.push_back(e.to);
-        return a; // size < n iff cyclic
+        return a;
     }
-    // Undirected only. Returns a minimum spanning forest and original edge ids.
     std::pair<W, std::vector<int>> mst() const {
         assert(!directed_count);
         auto ids = detail::kruskal(n, edges, detail::weight_order(edges));
@@ -167,7 +160,6 @@ struct Graph {
         assert(LLONG_MIN <= sum && sum <= LLONG_MAX);
         return {W(sum), std::move(ids)};
     }
-    // Read the original undirected edge list in place. The result owns its data.
     template <class Algorithm> auto solve_undirected() const {
         assert(n > 0 && !directed_count);
         return Algorithm::solve(n, edges);
@@ -182,5 +174,5 @@ struct Graph {
         return g;
     }
 };
-} // namespace cp
+}
 #endif

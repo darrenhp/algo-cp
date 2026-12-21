@@ -1,9 +1,9 @@
 #ifndef CP_DP_DEPENDENCY_KNAPSACK_HPP
 #define CP_DP_DEPENDENCY_KNAPSACK_HPP
 
+// 依赖背包与 DFS 序 · nW
+// 选择节点必须选择全部祖先。
 namespace cp {
-// parent describes a forest (-1 for each root). Selecting u requires its parent.
-// Returns the maximum value for each capacity 0..W, including the empty solution.
 template <class T>
 std::vector<T> dependency_knapsack(int W, const std::vector<int> &parent, const std::vector<int> &weight,
                                    const std::vector<T> &value) {
@@ -33,5 +33,5 @@ std::vector<T> dependency_knapsack(int W, const std::vector<int> &parent, const 
     }
     return dp[0];
 }
-} // namespace cp
+}
 #endif

@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 
 using GwWeight = __int128;
@@ -114,4 +116,4 @@ inline long long garsiaWachs(const std::vector<long long> &a) {
   }
   return cost;
 }
-} // namespace cp
+}

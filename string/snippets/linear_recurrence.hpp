@@ -7,7 +7,7 @@
 
 namespace cp {
 // Mod 为质数，系数在 [0,Mod) 中。多项式按常数项在前存储。
-template <int Mod = 998244353> struct LinearRecurrence {
+template <int Mod = 998244353> struct StringRecurrence {
   using Poly = std::vector<int>;
   static int norm(long long x) { return (x % Mod + Mod) % Mod; }
   static int inv(int x) {
@@ -129,4 +129,4 @@ template <int Mod = 998244353> struct LinearRecurrence {
     return {std::move(c), std::move(q)};
   }
 };
-} // namespace cp
+}

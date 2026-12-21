@@ -1,6 +1,7 @@
 #ifndef CPG_ARC_INPUT
 #define CPG_ARC_INPUT
 #include <iostream>
+// 有向边的输入记录。
 namespace cp::detail {
 template <class W, class Graph>
 void read_arcs(Graph &g, int m, bool weighted, int base, std::istream &in) {
@@ -11,5 +12,5 @@ void read_arcs(Graph &g, int m, bool weighted, int base, std::istream &in) {
         g.arc(u - base, v - base, w);
     }
 }
-} // namespace cp::detail
+}
 #endif

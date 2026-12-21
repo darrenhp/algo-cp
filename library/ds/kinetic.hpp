@@ -1,6 +1,9 @@
+#pragma once
+
 namespace cp {
 
-// 动态锦标赛树 · 参考 darrenhp-ex/kinetic_tournament.hpp 与 CF blog 82094
+// 动态锦标赛树 · 参考
+// 参考并致谢 darrenhp-ex/kinetic_tournament.hpp
 // 按下标维护直线，整数时间从 0 单调前进。set 与非空 [l,r) 最小值 O(log n)。
 // cp::KineticMin t({{2, 0}, {-1, 6}});
 // t.advance(2);
@@ -77,4 +80,4 @@ class KineticMin {
     Wide get(int l, int r) const { return eval(argmin(l, r)); }
 };
 
-} // namespace cp
+}

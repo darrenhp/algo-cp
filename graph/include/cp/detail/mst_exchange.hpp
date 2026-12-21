@@ -3,12 +3,12 @@
 #include "kruskal.hpp"
 #include <climits>
 #include <optional>
+// 保存路径上最大值和严格次大值对应的输入边编号。
 namespace cp::detail {
 inline long long mst_cost(__int128 w) {
     assert(LLONG_MIN <= w && w <= LLONG_MAX);
     return (long long)w;
 }
-// Maximum and strictly second maximum on a tree path, stored as input edge ids.
 template <class E> struct MSTExchange {
     struct Top {
         int a = -1, b = -1;
@@ -88,5 +88,5 @@ template <class E> struct MSTExchange {
         return (__int128)cost + edges[take].w - edges[drop].w;
     }
 };
-} // namespace cp::detail
+}
 #endif

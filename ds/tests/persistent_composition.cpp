@@ -1,8 +1,8 @@
 #include "tests/seed.hpp"
-#include "snippets/persistent_lazy_segtree.hpp"
-#include "snippets/persistent_unionfind.hpp"
-#include "snippets/actions.hpp"
-#include "snippets/monoid.hpp"
+#include "ds/persistent_lazy_segtree.hpp"
+#include "ds/persistent_unionfind.hpp"
+#include "ds/actions.hpp"
+#include "ds/monoid.hpp"
 #include <random>
 #include <string>
 

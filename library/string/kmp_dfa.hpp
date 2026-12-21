@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 
 // 固定块的带权倍增。weight 接收读入字符后的状态，累加值须能用 Count 表示。
@@ -136,4 +138,4 @@ public:
     return ans;
   }
 };
-} // namespace cp
+}

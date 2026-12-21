@@ -1,7 +1,7 @@
 #include "seed.hpp"
-#include "snippets/core/graph.hpp"
-#include "snippets/paths/johnson.hpp"
-#include "snippets/paths/shortest_stats.hpp"
+#include "graph/core/graph.hpp"
+#include "graph/paths/johnson.hpp"
+#include "graph/paths/shortest_stats.hpp"
 #include <random>
 using namespace std;
 using namespace cp;

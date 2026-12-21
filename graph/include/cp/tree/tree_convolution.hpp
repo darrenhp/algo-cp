@@ -2,8 +2,9 @@
 #define CPG_TREE_CONVOLUTION
 #include "../detail/distance_split.hpp"
 #include <algorithm>
+// 树上距离卷积 · O(n log² n)
+// 对每个点 u 求所有点 v 的点权乘以距离系数之和。
 namespace cp {
-// ans[u] = sum_v value[v] * kernel[dist(u,v)] modulo 998244353.
 struct TreeConvolution : detail::DistanceSplit {
     using DistanceSplit::DistanceSplit;
     void reset(int n) { *this = TreeConvolution(n); }
@@ -28,8 +29,6 @@ struct TreeConvolution : detail::DistanceSplit {
                         c[i] = (c[i] + W(b[j]) * k[i + j]) % P;
                 b.swap(c);
             } else {
-                // Reverse the depth sums. Only coefficients h..2h are needed.
-                // A cyclic convolution of length > 2h wraps solely below h.
                 int m = 1;
                 while (m <= 2 * h) m *= 2;
                 std::ranges::reverse(b);
@@ -50,5 +49,5 @@ struct TreeConvolution : detail::DistanceSplit {
         return ans;
     }
 };
-} // namespace cp
+}
 #endif

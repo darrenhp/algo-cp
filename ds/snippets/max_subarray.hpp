@@ -5,7 +5,6 @@
 #include <cassert>
 #include <vector>
 
-// CUT begin
 namespace cp {
 
 // 动态最大子段和 · O(log n) · CP DS
@@ -27,4 +26,4 @@ class MaxSubarray {
     }
 };
 
-} // namespace cp
+}

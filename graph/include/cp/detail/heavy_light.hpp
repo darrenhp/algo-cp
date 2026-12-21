@@ -2,6 +2,7 @@
 #define CPG_HLD
 #include "chain_layout.hpp"
 #include <algorithm>
+// 重链剖分的预处理。
 namespace cp {
 struct HLD : detail::ChainLayout {
     using ChainLayout::ChainLayout;
@@ -19,14 +20,12 @@ struct HLD : detail::ChainLayout {
         if (dep[b] > dep[a]) a = b;
         return dep[c] > dep[a] ? c : a;
     }
-    // Emit at most two nonempty intervals in the original DFS order.
     template <class F> void rooted_subtree(int u, int root, F f, bool edges = false) const {
         auto emit = [&](int l, int r) {
             if (l < r) f(l, r);
         };
         if (u == root) return emit(edges, n);
         if (!is_ancestor(u, root)) return emit(in[u] + edges, in[u] + sz[u]);
-        // Omit the branch towards root, including its entering edge.
         int v = up(root, dep[root] - dep[u] - 1);
         emit(edges, in[v]);
         emit(in[v] + sz[v], n);
@@ -45,9 +44,7 @@ struct HLD : detail::ChainLayout {
         int w = lca(u, v), a = dep[u] - dep[w];
         return k <= a ? up(u, k) : up(v, a + dep[v] - dep[w] - k);
     }
-    // Calls f(l,r,reverse) in path order, [l,r). For edges, store at deeper vertex.
     template <class F> void path(int u, int v, F f, bool edges = false) const {
-        // Each jump across a light edge at least doubles subtree size.
         std::pair<int, int> tail[32];
         int count = 0;
         while (head[u] != head[v]) {
@@ -66,7 +63,6 @@ struct HLD : detail::ChainLayout {
             f(x, y, false);
         }
     }
-    // Returns (parent, child) on virtual tree, in DFS order. Root has parent -1.
     std::vector<std::pair<int, int>> virtual_tree(std::vector<int> a) const {
         auto order = [&](int u) { return in[u]; };
         std::ranges::sort(a, {}, order);
@@ -83,5 +79,5 @@ struct HLD : detail::ChainLayout {
         return res;
     }
 };
-} // namespace cp
+}
 #endif

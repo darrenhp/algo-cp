@@ -65,4 +65,4 @@ inline int allocate(std::vector<Interval> a, std::vector<long long> pts) {
   }
   return ans;
 }
-} // namespace cp
+}

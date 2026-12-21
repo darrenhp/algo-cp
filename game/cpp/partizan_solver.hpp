@@ -7,10 +7,9 @@
 #include <utility>
 #include <vector>
 
+// 非对称博弈求解。分别枚举左右玩家可走的后继。
 namespace cp {
 
-// Partisan game values of the form (a + *b), where a is a DyadicRational and *b is a nimber.
-// Covers all-small / number-plus-star games (e.g., Hackenbush, Push, Cherries).
 struct NumberAndStar {
     using D = DyadicRational<long long>;
     D a;
@@ -33,13 +32,11 @@ struct NumberAndStar {
     NumberAndStar operator-() const noexcept { return NumberAndStar(-a, b); }
     bool operator==(const NumberAndStar &rhs) const noexcept { return a == rhs.a && b == rhs.b; }
 
-    // Outcome class under normal play:
-    // returns {left_wins_when_left_starts, right_wins_when_right_starts}
     std::pair<bool, bool> outcome() const noexcept {
-        if (a > D(0)) return {true, false};  // Class L (Left wins regardless of turn)
-        if (a < D(0)) return {false, true};  // Class R (Right wins regardless of turn)
-        if (b == 0) return {false, false};   // Class P (Second player wins)
-        return {true, true};                 // Class N (First player wins)
+        if (a > D(0)) return {true, false};
+        if (a < D(0)) return {false, true};
+        if (b == 0) return {false, false};
+        return {true, true};
     }
 
     std::string to_string() const {
@@ -113,4 +110,4 @@ std::map<State, NumberAndStar> solve_partizan_game(
     return mp;
 }
 
-} // namespace cp
+}

@@ -116,4 +116,4 @@ inline Real intersection_length(const Polygon<Real> &p, Line<Real> line) {
     return sum;
 }
 
-} // namespace geo
+}

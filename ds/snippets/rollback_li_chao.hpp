@@ -5,7 +5,6 @@
 #include <utility>
 #include <vector>
 
-// CUT begin
 namespace cp {
 // 预登记查询坐标。默认最小值，RollbackLiChao<true> 取最大值。
 // cp::RollbackLiChao<> t({-1, 0, 2});
@@ -102,4 +101,4 @@ template <bool Maximize = false> class RollbackLiChao {
         return ans;
     }
 };
-} // namespace cp
+}

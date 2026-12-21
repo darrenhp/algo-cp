@@ -6,32 +6,32 @@
 #include <utility>
 #include <vector>
 
-// CUT begin
 namespace cp {
 
-// 线段树与树上二分 · O(log n) · hitonanode/cplib-cpp/segmenttree/acl_segtree.hpp
+// 线段树与树上二分 · O(log n)
+// 参考并致谢 hitonanode/cplib-cpp/segmenttree/acl_segtree.hpp
 // prod 查 [l,r)。谓词在单位元上为真，扩展区间时只能从真变假。
 // cp::SegTree<M> 可直接使用具有 S、op、e 的幺半群。
-// cp::segtree<int, [](int a, int b) { return (a > b ? a : b); },
-//             []() {
-//                 return -1;
-//             }>
-//     s(std::vector<int>{2, 7, 3});
+// cp::SegTreeBase<int, [](int a, int b) { return (a > b ? a : b); },
+// []() {
+// return -1;
+// }>
+// s(std::vector<int>{2, 7, 3});
 // s.set(0, 1);
 // assert(s.max_right(0, [](int v) { return v <= 3; }) == 1);
 
 #ifndef CP_DS_SEGTREE_HPP
 #define CP_DS_SEGTREE_HPP 1
 
-template <class S, auto op, auto e> struct segtree {
+template <class S, auto op, auto e> struct SegTreeBase {
     static_assert(std::is_convertible_v<decltype(op), std::function<S(S, S)>>,
                   "op must work as S(S, S)");
     static_assert(std::is_convertible_v<decltype(e), std::function<S()>>, "e must work as S()");
 
   public:
-    segtree() : segtree(0) {}
-    explicit segtree(int n) : segtree(std::vector<S>(n, e())) {}
-    explicit segtree(const std::vector<S> &v) : _n(int(v.size())) {
+    SegTreeBase() : SegTreeBase(0) {}
+    explicit SegTreeBase(int n) : SegTreeBase(std::vector<S>(n, e())) {}
+    explicit SegTreeBase(const std::vector<S> &v) : _n(int(v.size())) {
         size = (int)std::bit_ceil((unsigned int)(_n));
         log = std::countr_zero((unsigned int)size);
         d = std::vector<S>(2 * size, e());
@@ -137,8 +137,8 @@ template <class S, auto op, auto e> struct segtree {
 
 #endif // CP_DS_SEGTREE_HPP
 
-// Reference: https://atcoder.github.io/ac-library/production/document_ja/segtree.html
-/* usage:
+// 参考 https://atcoder.github.io/ac-library/production/document_ja/segtree.html
+/* 用法示例
 struct S {
     long long su;
     int nb;
@@ -146,35 +146,16 @@ struct S {
 S e() { return {0, 0}; }
 S op(S l, S r) { return {l.su + r.su, l.nb + r.nb}; }
 vector<S> seginit(100000, e());
-cp::segtree<S, op, e> segtree(seginit);
-*/
-/*
-MIT License
-
-Copyright (c) 2019 Ryotaro Sato
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+cp::SegTreeBase<S, op, e> SegTreeBase(seginit);
 */
 
-template <class M> using SegTree = segtree<typename M::S, M::op, M::e>;
+template <class M> using SegTree = SegTreeBase<typename M::S, M::op, M::e>;
 
-// 按输入顺序逐个生成叶节点，支持单遍输入和没有 size() 的视图。
+// 已有 vector<M::S> 时直接用 SegTree<M> tree(a)。需要转换时才逐个生成叶节点。
+// 例如引入 monoid.hpp 后，vector<int> a{5, 2, 9, 1} 可按以下方式建树。
+// auto t = cp::make_segtree<cp::MinMaxMonoid<int>>(a); // 每个 x 转为 {x, x}
+// auto [mn, mx] = t.prod(1, 3); // 查询下标 1 和 2，返回 2 和 9
+// auto sq = cp::make_segtree<cp::SumMonoid<long long>>(a, [](int x) { return 1LL*x*x; });
 template <class M, std::ranges::input_range Range, class Leaf>
 SegTree<M> make_segtree(Range &&a, Leaf leaf) {
     std::vector<typename M::S> v;
@@ -187,4 +168,4 @@ template <class M, std::ranges::input_range Range> SegTree<M> make_segtree(Range
     return make_segtree<M>(std::forward<Range>(a), M::leaf);
 }
 
-} // namespace cp
+}

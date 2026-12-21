@@ -1,21 +1,22 @@
 #ifndef CPG_GRAPH_MAXIMUM_INDEPENDENT_SET_HPP
 #define CPG_GRAPH_MAXIMUM_INDEPENDENT_SET_HPP
-// Adapted from hitonanode/cplib-cpp/graph/maximum_independent_set.hpp
+// 参考并致谢 hitonanode/cplib-cpp/graph/maximum_independent_set.hpp
 #include <bitset>
 #include <cassert>
 #include <vector>
 
+// 最大独立集 · 指数搜索
+// 用位集和分支剪枝精确求解小规模一般图。
 namespace cp {
-// Exact search on a simple graph. Duplicate edges are harmless, loops are ignored.
-template <int BS = 64> struct maximum_independent_set {
+template <int BS = 64> struct MaximumIndependentSet {
     using Mask = std::bitset<BS>;
     int V = 0, nret = 0;
     Mask ret;
     std::vector<Mask> conn;
 
-    explicit maximum_independent_set(int n = 0) { reset(n); }
-    maximum_independent_set(const std::vector<std::vector<int>> &g)
-        : maximum_independent_set(int(g.size())) {
+    explicit MaximumIndependentSet(int n = 0) { reset(n); }
+    MaximumIndependentSet(const std::vector<std::vector<int>> &g)
+        : MaximumIndependentSet(int(g.size())) {
         for (int u = 0; u < V; ++u)
             for (int v : g[u]) add(u, v);
         work();
@@ -48,7 +49,6 @@ template <int BS = 64> struct maximum_independent_set {
     }
 
   private:
-    // An independent set uses at most one vertex from each covering clique.
     bool can_improve(Mask left, int size) const {
         for (int u = 0; u < V; ++u) if (left[u]) {
             if (++size > nret) return true;
@@ -66,7 +66,6 @@ template <int BS = 64> struct maximum_independent_set {
             int pivot = -1, degree = -1;
             for (int u = 0; u < V; ++u) if (left[u]) {
                 int d = (left & conn[u]).count();
-                // A leaf can replace its only neighbor in an optimal solution.
                 if (d <= 1) {
                     chosen.set(u);
                     left.reset(u);
@@ -88,47 +87,20 @@ template <int BS = 64> struct maximum_independent_set {
             if (!can_improve(left, chosen.count())) return;
             left.reset(pivot);
             search(left & ~conn[pivot], Mask(chosen).set(pivot));
-            // Exclude the pivot in the next iteration.
         }
     }
 };
 
-// Compatibility adapter for callers using an integer result mask.
-struct maximum_independent_set_int_based {
+struct SmallIndependentSet {
     int V, nret;
     unsigned long long ret;
     std::vector<unsigned long long> conn;
-    maximum_independent_set_int_based(const std::vector<std::vector<int>> &g) : V(g.size()) {
-        maximum_independent_set<> solver(g);
+    SmallIndependentSet(const std::vector<std::vector<int>> &g) : V(g.size()) {
+        MaximumIndependentSet<> solver(g);
         nret = solver.nret;
         ret = solver.ret.to_ullong();
         for (const auto &row : solver.conn) conn.push_back(row.to_ullong());
     }
 };
-template <int N = 64> using MaximumIndependentSet = maximum_independent_set<N>;
-} // namespace cp
+}
 #endif
-
-/*
-MIT License
-
-Copyright (c) 2019 Ryotaro Sato
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/

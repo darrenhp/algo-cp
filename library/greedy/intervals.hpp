@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 
 using Interval = std::pair<long long, long long>;
@@ -58,4 +60,4 @@ inline int allocate(std::vector<Interval> a, std::vector<long long> pts) {
   }
   return ans;
 }
-} // namespace cp
+}

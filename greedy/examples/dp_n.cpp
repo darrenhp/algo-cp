@@ -1,4 +1,4 @@
-#include "../snippets/garsia_wachs.hpp"
+#include "../../../include/greedy/garsia_wachs.hpp"
 #include <iostream>
 #include <vector>
 using namespace std;

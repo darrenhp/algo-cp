@@ -37,4 +37,4 @@ inline std::optional<Circle> minimum_enclosing_circle(Polygon<Real> p, unsigned 
     }
     return c;
 }
-} // namespace geo
+}

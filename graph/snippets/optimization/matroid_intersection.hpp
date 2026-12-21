@@ -1,18 +1,14 @@
 #ifndef CPG_COMBINATORIAL_OPT_MATROID_INTERSECTION_HPP
 #define CPG_COMBINATORIAL_OPT_MATROID_INTERSECTION_HPP
-// hitonanode/cplib-cpp/combinatorial_opt/matroid_intersection.hpp
+// 参考并致谢 hitonanode/cplib-cpp/combinatorial_opt/matroid_intersection.hpp
 #include <type_traits>
 #include <utility>
 
 #include <cassert>
 #include <vector>
 
-// Find minimum weight augmenting path of matroid intersection.
-// m1, m2: matroids
-// I: independent set (will be updated if augmenting path is found)
-//
-// Return `true` iff augmenting path is found.
-// I must already have minimum weight at its size. Unweighted BFS, otherwise Bellman-Ford.
+// 带权拟阵交 · 交换图增广
+// 在两套独立性约束下求最大基数、最小权公共独立集。
 namespace cp {
 template <class Matroid1, class Matroid2, class T = int>
 bool matroid_intersection_augment(Matroid1 &m1, Matroid2 &m2, std::vector<bool> &I,
@@ -34,7 +30,6 @@ bool matroid_intersection_augment(Matroid1 &m1, Matroid2 &m2, std::vector<bool> 
         for (int f : a) if (f != e) adj[e].push_back(f);
         for (int f : b) if (f != e) adj[f].push_back(e);
     }
-    // Charge each vertex on entry. Break ties by hops without scaling weights.
     using W = std::conditional_t<std::is_integral_v<T>, __int128, T>;
     using Label = std::pair<W, int>;
     std::vector<Label> d(n + 2);
@@ -66,9 +61,7 @@ bool matroid_intersection_augment(Matroid1 &m1, Matroid2 &m2, std::vector<bool> 
     return true;
 }
 
-// Minimum weight matroid intersection solver
-// Algorithm based on http://dopal.cs.uec.ac.jp/okamotoy/lect/2015/matroid/
-// Complexity: O(Cn^2 + n^3) (C : circuit query, non-weighted)
+// 参考 http://dopal.cs.uec.ac.jp/okamotoy/lect/2015/matroid/
 template <class Matroid1, class Matroid2, class T = int>
 std::vector<bool> MatroidIntersection(Matroid1 matroid1, Matroid2 matroid2,
                                       std::vector<T> weights = {}) {
@@ -94,19 +87,21 @@ std::vector<bool> MatroidIntersection(Matroid1 matroid1, Matroid2 matroid2,
     }
     return I;
 }
-} // namespace cp
+}
 #endif
 #ifndef CPG_COMBINATORIAL_OPT_MATROIDS_GRAPHIC_MATROID_HPP
 #define CPG_COMBINATORIAL_OPT_MATROIDS_GRAPHIC_MATROID_HPP
-// hitonanode/cplib-cpp/combinatorial_opt/matroids/graphic_matroid.hpp
+// 参考并致谢 hitonanode/cplib-cpp/combinatorial_opt/matroids/graphic_matroid.hpp
+#include <cassert>
+#include <utility>
+#include <vector>
 
-// GraphicMatroid: subgraph of undirected graphs, without loops
 namespace cp {
 class GraphicMatroid {
     using Vertex = int;
     using Element = int;
     int M;
-    int V; // # of vertices of graph
+    int V;
     std::vector<std::vector<std::pair<Vertex, Element>>> to;
     std::vector<std::pair<Vertex, Vertex>> edges;
     std::vector<Element> backtrack;
@@ -174,13 +169,14 @@ class GraphicMatroid {
         return ret;
     }
 };
-} // namespace cp
+}
 #endif
 #ifndef CPG_COMBINATORIAL_OPT_MATROIDS_PARTITION_MATROID_HPP
 #define CPG_COMBINATORIAL_OPT_MATROIDS_PARTITION_MATROID_HPP
-// hitonanode/cplib-cpp/combinatorial_opt/matroids/partition_matroid.hpp
+// 参考并致谢 hitonanode/cplib-cpp/combinatorial_opt/matroids/partition_matroid.hpp
+#include <cassert>
+#include <vector>
 
-// Partition matroid (partitional matroid) : direct sum of uniform matroids
 namespace cp {
 class PartitionMatroid {
     using Element = int;
@@ -191,8 +187,6 @@ class PartitionMatroid {
     std::vector<std::vector<Element>> circuits;
 
   public:
-    // parts: partition of [0, 1, ..., M - 1]
-    // R: only R[i] elements from parts[i] can be chosen for each i.
     PartitionMatroid(int M, const std::vector<std::vector<int>> &parts_, const std::vector<int> &R_)
         : M(M), parts(parts_), belong(M, -1), R(R_) {
         assert(parts.size() == R.size());
@@ -232,29 +226,5 @@ class PartitionMatroid {
         return {};
     }
 };
-} // namespace cp
+}
 #endif
-
-/*
-MIT License
-
-Copyright (c) 2019 Ryotaro Sato
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/

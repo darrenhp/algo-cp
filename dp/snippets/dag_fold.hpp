@@ -4,9 +4,9 @@
 #include <optional>
 #include <vector>
 
+// 记忆化搜索与 DAG 递推 · V+E
+// 找每次转移严格减少的量，把子问题排成拓扑序。
 namespace cp {
-// Calls relax(u,v) in topological order. No callback is run on a cycle.
-// Keep the DP table in the caller; parallel arcs are visited separately.
 template <class Relax>
 std::optional<std::vector<int>> dag_fold(const std::vector<std::vector<int>> &g, Relax relax) {
     int n = g.size();
@@ -26,5 +26,5 @@ std::optional<std::vector<int>> dag_fold(const std::vector<std::vector<int>> &g,
         for (int v : g[u]) relax(u, v);
     return order;
 }
-} // namespace cp
+}
 #endif

@@ -1,13 +1,14 @@
+#pragma once
+
 namespace cp {
 
-// 二维 KD 树 · 最坏 O(n) 查询 · hitonanode/cplib-cpp/data_structure/kd_tree_2d.hpp
+// 二维 KD 树 · 最坏 O(n) 查询
+// 参考并致谢 hitonanode/cplib-cpp/data_structure/kd_tree_2d.hpp
 // get_rect(xmin,xmax,ymin,ymax) 用闭区间，传非空点集。输出顺序不保证有序。
-// cp::kd_tree<int> t({{0, 1}, {3, 2}, {5, 4}});
+// cp::KdTree<int> t({{0, 1}, {3, 2}, {5, 4}});
 // assert(t.get_rect(2, 3, 1, 2).size() == 1);
-// 2次元の kd-tree
-// 矩形内の全頂点取得が可能
-// Verified: abc234h https://atcoder.jp/contests/abc234/submissions/28456735
-template <class T> struct kd_tree {
+// 参考 https://atcoder.jp/contests/abc234/submissions/28456735
+template <class T> struct KdTree {
     std::vector<std::pair<T, T>> _ps;
     struct Node {
         T xmin, xmax, ymin, ymax;
@@ -42,22 +43,19 @@ template <class T> struct kd_tree {
         const int _node_id = _nodes.size();
         _nodes.push_back({xmin, xmax, ymin, ymax, ids, -1, -1});
 
-        // Decide which direction to split
         bool split_x = xmax - xmin > ymax - ymin;
-        if (nsplitx > 3) split_x = false; // 同じ方向に何度も連続で切らない
+        if (nsplitx > 3) split_x = false;
         if (nsplity > 3) split_x = true;
 
         if (r - l > 1) {
             int c = (l + r) / 2;
             if (split_x) {
-                // split x
                 std::nth_element(
                     _tmp.begin() + l, _tmp.begin() + c, _tmp.begin() + r,
                     [&](const Tpl &l, const Tpl &r) { return std::get<1>(l) < std::get<1>(r); });
                 _nodes[_node_id].lch = _build(l, c, nsplitx + 1, 0);
                 _nodes[_node_id].rch = _build(c, r, nsplitx + 1, 0);
             } else {
-                // split y
                 std::nth_element(
                     _tmp.begin() + l, _tmp.begin() + c, _tmp.begin() + r,
                     [&](const Tpl &l, const Tpl &r) { return std::get<2>(l) < std::get<2>(r); });
@@ -75,10 +73,10 @@ template <class T> struct kd_tree {
             _tmp[i] = std::make_tuple(i, vs[i].first, vs[i].second);
         _build(0, _tmp.size(), 0, 0);
     }
-    kd_tree(const std::vector<std::pair<T, T>> &vs) { _initialize(vs); }
+    KdTree(const std::vector<std::pair<T, T>> &vs) { _initialize(vs); }
 
     std::vector<int> get_rect(T xmin, T xmax, T ymin, T ymax) const {
-        // [xmin, xmax] * [ymin, ymax] に含まれる全点取得
+        // 枚举闭矩形 [xmin,xmax] × [ymin,ymax] 内的点。
         std::vector<int> ret;
         std::vector<int> _stack;
         if (_nodes.size()) _stack.push_back(0);
@@ -98,28 +96,5 @@ template <class T> struct kd_tree {
         return ret;
     }
 };
-/*
-MIT License
 
-Copyright (c) 2019 Ryotaro Sato
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/
-
-} // namespace cp
+}

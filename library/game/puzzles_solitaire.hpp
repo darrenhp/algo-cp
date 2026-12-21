@@ -1,10 +1,8 @@
+#pragma once
+
+// 单人棋局搜索与可达性判定。
 namespace cp {
 
-// 1. Shannon Switching Game Solver (Lehman 1964 / Edmonds Matroid Partition).
-// On undirected multigraph G = (V, E) with terminals (s, t):
-// - Cut deletes an unfixed edge; Connection fixes/protects an undeleted edge.
-// - Second-player Connection win <=> exists S containing {s, t} with 2 edge-disjoint spanning trees on G[S].
-// - First-player Connection win <=> adding virtual edge (s, t) produces a 2-tree subgraph containing {s, t}.
 struct ShannonSwitchingGame {
     int n;
     std::vector<std::pair<int, int>> edges;
@@ -12,18 +10,13 @@ struct ShannonSwitchingGame {
     explicit ShannonSwitchingGame(int n_) : n(n_) {}
     void add_edge(int u, int v) { edges.push_back({u, v}); }
 
-    // Checks whether edge-set E contains a vertex clump containing {s, t}
-    // spanned by two edge-disjoint spanning trees, tested by Edmonds 2-forest matroid partition
-    // failing to absorb a virtual probe edge (s, t).
     static bool can_pack_two_trees_with_probe(
         int n, const std::vector<std::pair<int, int>> &E, int s, int t) {
         if (s == t) return true;
         int m = static_cast<int>(E.size());
-        std::vector<int> owner(m, 0); // 0 = unused, 1 = Forest 1, 2 = Forest 2
+        std::vector<int> owner(m, 0);
 
         auto try_augment = [&](int probe_u, int probe_v, bool commit) -> bool {
-            // BFS in swap graph: state 0..m-1 = edges, augmented from edges incident to probe or cycle in F1/F2
-            // Build forest adjacency lists for f = 1, 2 and locate fundamental path between (a, b) in F_f.
             auto find_tree_path = [&](int f, int a, int b, std::vector<int> &path_edges) -> bool {
                 path_edges.clear();
                 std::vector<std::vector<std::pair<int, int>>> adj(n);
@@ -55,18 +48,15 @@ struct ShannonSwitchingGame {
                 return false;
             };
 
-            // Check direct insertion into F1 or F2
             std::vector<int> path1, path2;
             bool in1 = find_tree_path(1, probe_u, probe_v, path1);
             bool in2 = find_tree_path(2, probe_u, probe_v, path2);
             if (!in1) {
-                (void)commit; // caller sets owner for real edges
+                (void)commit;
                 return true;
             }
             if (!in2) return true;
 
-            // BFS over edges already in F1 union F2 trying to swap into complementary forest.
-            // parent[e] stores previous edge in swap chain (-2 for root cycle from probe).
             std::vector<int> parent(m, -1);
             std::vector<int> root_forest(m, 0);
             std::queue<int> q;
@@ -106,7 +96,6 @@ struct ShannonSwitchingGame {
 
         for (int e = 0; e < m; ++e) {
             std::vector<int> tmp;
-            // Try direct insert first
             auto try_direct = [&](int f) {
                 auto p = std::views::iota(0, n) | std::ranges::to<std::vector>();
                 auto find = [&](this auto &&self, int x) -> int { return p[x] == x ? x : p[x] = self(p[x]); };
@@ -119,11 +108,9 @@ struct ShannonSwitchingGame {
             if (try_direct(1)) { owner[e] = 1; continue; }
             if (try_direct(2)) { owner[e] = 2; continue; }
             if (try_augment(E[e].first, E[e].second, true)) {
-                // Determine which forest freed up by checking try_direct
                 owner[e] = try_direct(1) ? 1 : 2;
             }
         }
-        // Now probe virtual edge (s, t): if augmentation FAILS, {s, t} already lies in a 2-tree clump!
         return !try_augment(s, t, false);
     }
 
@@ -139,10 +126,8 @@ struct ShannonSwitchingGame {
     }
 };
 
-// 2. Peg Solitaire Solver & Pagoda Function Invariant Check (Winning Ways Vol. 4 Ch. 23).
-// General arbitrary board given as valid cell coordinates `cells` (<= 33 cells).
 struct PegSolitaireSolver {
-    struct Jump { int a, b, c; }; // peg at a jumps over b into empty c
+    struct Jump { int a, b, c; };
     int n_cells = 0;
     std::vector<Jump> jumps;
 
@@ -162,8 +147,6 @@ struct PegSolitaireSolver {
         }
     }
 
-    // Checks if a Pagoda weight vector p satisfies the monotonicity condition p[a] + p[b] >= p[c] for all jumps,
-    // and whether init_mask -> target_mask is ruled out (sum_init < sum_target => Impossible!).
     bool pagoda_allows(const std::vector<double> &p, uint64_t init_mask, uint64_t target_mask) const {
         for (const auto &jp : jumps) if (p[jp.a] + p[jp.b] + 1e-12 < p[jp.c]) return false;
         double s_init = 0.0, s_tgt = 0.0;
@@ -174,7 +157,6 @@ struct PegSolitaireSolver {
         return s_init + 1e-12 >= s_tgt;
     }
 
-    // Exact Bidirectional BFS solver returning minimum jump sequence from start_mask to goal_mask (empty if impossible).
     std::vector<Jump> solve(uint64_t start_mask, uint64_t goal_mask) const {
         if (start_mask == goal_mask) return {};
         std::map<uint64_t, std::pair<uint64_t, int>> par_f, par_b;
@@ -211,7 +193,6 @@ struct PegSolitaireSolver {
                 qb.pop();
                 for (int idx = 0; idx < static_cast<int>(jumps.size()); ++idx) {
                     const auto &jp = jumps[idx];
-                    // Reverse jump: a & b were 1, c was 0 => now a=0, b=0, c=1
                     if (!((m >> jp.a) & 1ULL) && !((m >> jp.b) & 1ULL) && ((m >> jp.c) & 1ULL)) {
                         uint64_t pm = m ^ (1ULL << jp.a) ^ (1ULL << jp.b) ^ (1ULL << jp.c);
                         if (!par_b.count(pm)) {
@@ -244,8 +225,6 @@ struct PegSolitaireSolver {
     }
 };
 
-// 3. Exact Cover / Polyomino & Soma Cube Packing Solver (Knuth Algorithm X / DLX)
-// Winning Ways Vol. 4 Ch. 24.
 struct ExactCoverDLX {
     int n_cols;
     std::vector<int> L, R, U, D, C, S, row_id;
@@ -265,7 +244,7 @@ struct ExactCoverDLX {
     void add_row(int r_id, const std::vector<int> &cols) {
         int first = -1;
         for (int c : cols) {
-            ++c; // 1-indexed columns
+            ++c;
             int nd = static_cast<int>(L.size());
             L.push_back(0); R.push_back(0); U.push_back(U[c]); D.push_back(c);
             C.push_back(c); S.push_back(0); row_id.push_back(r_id);
@@ -323,8 +302,6 @@ struct ExactCoverDLX {
     }
 };
 
-// 4. Conway's Game of Life Toroidal / Bounded Grid Stepper + Period / Still-Life Detector
-// Winning Ways Vol. 4 Ch. 25.
 struct GameOfLifeGrid {
     int h, w;
     bool toroidal;
@@ -359,7 +336,6 @@ struct GameOfLifeGrid {
         grid.swap(nxt);
     }
 
-    // Detects cycle {preperiod, period} using state map (supports oscillators, still lifes, spaceships on torus).
     std::pair<int, int> detect_cycle(int max_steps = 500) {
         std::map<std::vector<uint8_t>, int> seen; seen[grid] = 0;
         for (int t = 1; t <= max_steps; ++t) {
@@ -371,7 +347,6 @@ struct GameOfLifeGrid {
     }
 };
 
-// 5. Chomp on Poset / Rectangular Grid (Winning Ways Vol. 3 Ch. 18).
 struct ChompRectSolver {
     int rows, cols;
     std::map<std::vector<int>, bool> memo;
@@ -381,12 +356,11 @@ struct ChompRectSolver {
     bool first_wins(const std::vector<int> &heights) {
         bool any = false;
         for (int x : heights) if (x > 0) any = true;
-        if (!any) return true; // Opponent forced to eat (0, 0) / empty board => current mover wins
+        if (!any) return true;
         if (auto it = memo.find(heights); it != memo.end()) return it->second;
 
         for (int i = 0; i < rows; ++i) {
             for (int len = 0; len < heights[i]; ++len) if (i != 0 || len != 0) {
-// Poisoned corner (0, 0) loses immediately
                 std::vector<int> nxt = heights;
                 for (int j = i; j < rows; ++j) nxt[j] = std::min(nxt[j], len);
                 if (!first_wins(nxt)) return memo[heights] = true;
@@ -395,7 +369,6 @@ struct ChompRectSolver {
         return memo[heights] = false;
     }
 
-    // Finds all winning first moves (row, col) from full rectangle rows x cols.
     std::vector<std::pair<int, int>> winning_first_moves() {
         std::vector<int> full(rows, cols);
         std::vector<std::pair<int, int>> ans;
@@ -410,4 +383,4 @@ struct ChompRectSolver {
     }
 };
 
-} // namespace cp
+}

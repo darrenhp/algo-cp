@@ -60,4 +60,4 @@ std::vector<int> hamming_ends(std::string_view text, std::string_view pattern, i
   return ans;
 }
 
-} // namespace cp
+}

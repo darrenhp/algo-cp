@@ -14,6 +14,7 @@
 #include <ranges>
 #include <limits>
 
+// 静态模整数。求逆前保证当前元素与模数互素。
 namespace cp {
 namespace detail {
 template <class M> M parse_decimal(std::string_view s) {
@@ -51,7 +52,6 @@ template <class M> M signed_power(M a, long long k) {
     for (; n; n >>= 1, a *= a) if(n&1) r *= a;
     return r;
 }
-// One inversion of the total product. All entries must be units.
 template <class M> std::vector<M> batch_inverse(const std::vector<M> &a) {
     std::vector<M> r(a.size());
     M p = 1;
@@ -67,9 +67,8 @@ template <class M> std::vector<M> batch_inverse(const std::vector<M> &a) {
     }
     return r;
 }
-} // namespace detail
+}
 
-// Arithmetic works for any modulus. Combinatorics, sqrt and primitive_root require prime P.
 template <int P = 998244353> class ModInt {
     static_assert(P > 1);
     using M = ModInt;
@@ -111,12 +110,11 @@ public:
         if(v && v < int(f.size())) return f[v-1]*g[v];
         return try_inv().value();
     }
-    // Prime P, 0 <= l <= r < P. No factorial table growth.
     static std::vector<M> binomial_range(ll n, int l, int r) {
         if(l > r) return {};
         if(n < 0 || l < 0 || r >= P) throw std::invalid_argument("binomial_range: require n >= 0 and 0 <= l <= r < mod");
         std::vector<M> row(r-l+1);
-        int a = int(n%P); // Lucas: k has just one base-P digit.
+        int a = int(n%P);
         if(l > a) return row;
         r = std::min(r,a);
         if(a < int(f.size())) {
@@ -124,8 +122,6 @@ public:
             return row;
         }
         int w = r-l, start = std::min(l,a-r);
-        // Store numerator prefixes. Walk back from the last denominator
-        // so even a narrow middle interval needs no extra arrays.
         M num = 1, den = 1;
         for (int k = 1; k <= start; ++k) num *= a-k+1, den *= k;
         row[0] = num;
@@ -136,11 +132,9 @@ public:
         M inv = den.inv();
         for (int i = w; i > 0; --i) row[i] *= inv, inv *= start+i;
         row[0] *= inv;
-        // Only mirror the valid prefix. Entries beyond n % P stay zero.
         if(start != l) std::ranges::reverse(row | std::views::take(w+1));
         return row;
     }
-    // Tonelli-Shanks. Return the smaller root, if it exists.
     std::optional<M> sqrt() const {
         if constexpr (!is_prime()) throw std::invalid_argument("sqrt: prime modulus required");
         if(!v || P == 2) return *this;
@@ -176,14 +170,12 @@ public:
         }();
         return root;
     }
-    // Cache up to n inclusive. Each specialization owns its tables.
     static void reserve(int n) {
         if(n < 0 || n >= P) throw std::out_of_range("factorial: require 0 <= n < mod");
         if constexpr (!is_prime()) throw std::invalid_argument("factorial: prime modulus required");
         int l = int(f.size());
         if(n < l) return;
         n = int(std::min<ll>(P - 1, std::max<ll>(n, 2LL * l - 1)));
-        // Reserve both buffers before publishing a larger logical size.
         f.reserve(n+1); g.reserve(n+1);
         f.resize(n+1); g.resize(n+1);
         if(!l) f[0] = g[0] = 1, l = 1;
@@ -209,7 +201,6 @@ public:
         if(n <= 0) return n == 0 && k == 0;
         return k < 0 ? M(0) : choose(1LL*n-1+k,k);
     }
-    // Huge n, small k. Reuse cached factorials without growing the tables.
     static M C_large(ll n, ll k) {
         if(k < 0 || k > n) return 0;
         k = std::min(k, n - k);
@@ -232,7 +223,6 @@ public:
         }
         return r;
     }
-    // Use an existing table, a bounded new table, or short products per Lucas digit.
     static M choose(ll n, ll k, int limit = 1000000) {
         if constexpr (!is_prime()) throw std::invalid_argument("choose: prime modulus required");
         if(k < 0 || k > n) return 0;
@@ -256,7 +246,6 @@ public:
         }
         return r;
     }
-    // Exact count, including both ends of the row.
     static unsigned long long nonzero_count(ll n) {
         if(n < 0 || !is_prime()) throw std::invalid_argument("nonzero_count: require n >= 0 and prime");
         unsigned long long r = 1;
@@ -273,7 +262,6 @@ public:
         }
         return r;
     }
-    // Generalized upper argument in F_P. Distinct from C(-1,k)=0.
     static M generalized(M x, int k) {
         if(k < 0) return 0;
         if(!(k < P)) throw std::invalid_argument("generalized: invalid index");
@@ -296,13 +284,12 @@ public:
     }
 };
 using mint = ModInt<>;
-} // namespace cp
+}
 #endif
 #include <array>
 
+// 十二重计数法与分配问题
 namespace cp {
-// Rows: distinct/distinct, identical/distinct, distinct/identical,
-// identical/identical. Columns: unrestricted, injective, surjective.
 template <class M = mint> struct Twelvefold {
     using Row = std::array<M,3>;
     using Table = std::array<Row,4>;
@@ -328,7 +315,7 @@ template <class M = mint> struct Twelvefold {
         }};
     }
 };
-} // namespace cp
+}
 #endif
 
 using namespace cp;

@@ -32,4 +32,4 @@ template <int Sigma = 26, int Base = 'a'> struct RollbackKMP {
   }
   void pop() { rollback(size() - 1); }
 };
-} // namespace cp
+}

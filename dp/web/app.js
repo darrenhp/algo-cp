@@ -652,7 +652,7 @@ function code() {
         Object.keys(shared.recipes).length +
         " 个可运行示例",
     ) +
-    '<div class="flex"><a class="primary" style="padding:9px 16px;border-radius:8px" download href="cp-dp-snippets.zip">下载本地模板 ZIP ↓</a><a download href="cp-dp-examples.zip">下载 18 个独立程序 ↓</a>' +
+    '<div class="flex"><a class="primary" style="padding:9px 16px;border-radius:8px" download href="../templates.zip">下载本地模板 ZIP ↓</a><a download href="cp-dp-examples.zip">下载 18 个独立程序 ↓</a>' +
     link(
       "../dp/snippets",
       "snippets 目录",

@@ -253,4 +253,4 @@ public:
 };
 
 using SA = SuffixArray;
-} // namespace cp
+}

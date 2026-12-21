@@ -3,9 +3,10 @@
 #include "../detail/hopcroft_karp.hpp"
 #include <cassert>
 
+// DAG 最小路径覆盖 · 一次二分图匹配
+// 用最少的点不相交有向路径恰好覆盖每个顶点一次。
 namespace cp {
 
-// Vertex-disjoint path cover of a DAG, including singleton paths.
 struct DAGPathCover {
     int n;
     std::vector<std::pair<int, int>> edges;
@@ -30,5 +31,5 @@ struct DAGPathCover {
         return paths;
     }
 };
-} // namespace cp
+}
 #endif

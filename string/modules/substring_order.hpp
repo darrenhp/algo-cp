@@ -7,14 +7,14 @@ namespace cp {
 
 // 静态字典序索引。引用的 SAM 必须保持存活且不再修改。
 // 默认按不同子串计数；传入所有前缀编号时按出现次数计数。
-template <class SAM> struct substring_order {
+template <class SAM> struct SubstringOrder {
   const SAM &sam;
   std::vector<long long> weight, ways;
-  explicit substring_order(const SAM &a) : sam(a), weight(a.size(), 1) {
+  explicit SubstringOrder(const SAM &a) : sam(a), weight(a.size(), 1) {
     weight[0] = 0;
     build();
   }
-  substring_order(const SAM &a, const std::vector<int> &ids) : sam(a), weight(a.size()) {
+  SubstringOrder(const SAM &a, const std::vector<int> &ids) : sam(a), weight(a.size()) {
     auto cnt = a.counts(ids);
     weight.assign(cnt.begin(), cnt.end());
     weight[0] = 0;
@@ -55,5 +55,5 @@ private:
   }
 };
 
-} // namespace cp
+}
 #endif // CP_STRING_SUBSTRING_ORDER_HPP

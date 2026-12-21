@@ -1,9 +1,8 @@
 #ifndef CP_DP_OFFLINE_CHT_HPP
 #define CP_DP_OFFLINE_CHT_HPP
+// 离线区间直线最小值 · N log N
+// 查询只看一段直线，或每条直线只在一段查询中有效。多轮只改截距。
 namespace cp {
-// Fixed slopes, query coordinates and half-open ranges. Change only intercepts.
-// O((n+q) log(n+q)) construction, space and worst-case time per batch.
-// Slopes/intercepts are signed 64-bit. Cross products must fit signed __int128.
 class OfflineCHT {
     using V = std::vector<long long>;
     struct Bucket {
@@ -14,7 +13,6 @@ class OfflineCHT {
 
   public:
     enum Mode { QueryRanges, LineRanges };
-    // QueryRanges: one range of line IDs per query. LineRanges: vice versa.
     OfflineCHT(V slopes, V points, Mode mode, const std::vector<std::pair<int, int>> &ranges)
         : m(std::move(slopes)), x(std::move(points)) {
         int n = mode == QueryRanges ? m.size() : x.size();
@@ -43,8 +41,6 @@ class OfflineCHT {
         index(x, false, &Bucket::queries);
     }
 
-    // Ignore lines with id < first. Return -1 for an empty set.
-    // Ties prefer greater slope, then smaller id.
     std::vector<int> argmin(const V &b, int first = 0) const {
         assert(b.size() >= m.size());
         using W = __int128;
@@ -79,5 +75,5 @@ class OfflineCHT {
         return ans;
     }
 };
-} // namespace cp
+}
 #endif

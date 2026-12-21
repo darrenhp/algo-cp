@@ -4,7 +4,6 @@
 #include <iterator>
 #include <map>
 
-// CUT begin
 namespace cp {
 
 // 珂朵莉树与区间赋值 · O(log n + s) · CP DS
@@ -57,4 +56,4 @@ template <class T> class IntervalMap {
     }
 };
 
-} // namespace cp
+}

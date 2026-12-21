@@ -1,10 +1,9 @@
 #ifndef CP_DP_SPARSE_KNAPSACK_HPP
 #define CP_DP_SPARSE_KNAPSACK_HPP
 
+// 稀疏背包与 Pareto 前沿 · Σ Sᵢ
+// 容量很大，但有用的重量与收益组合较少。
 namespace cp {
-// 0/1 knapsack, weight <= capacity. Both weights and values of the retained
-// states strictly increase. Each update is linear in the old frontier size.
-// Optional traceback stores one signed predecessor index per retained state.
 template <class W, class T> class SparseKnapsack {
     using State = std::pair<W, T>;
     W capacity;
@@ -47,7 +46,6 @@ template <class W, class T> class SparseKnapsack {
         }
         f.swap(next);
     }
-    // Item IDs are zero-based in insertion order.
     std::vector<int> chosen(W limit) const {
         assert(trace);
         int p = index(limit);
@@ -61,5 +59,5 @@ template <class W, class T> class SparseKnapsack {
         return ids;
     }
 };
-} // namespace cp
+}
 #endif

@@ -7,10 +7,10 @@
 #include <tuple>
 #include <vector>
 
-// CUT begin
 namespace cp {
 
-// 扫描线与矩形面积并 · O(n log n) · hitonanode/cplib-cpp/data_structure/area_of_union_of_rectangles.hpp
+// 扫描线与矩形面积并 · O(n log n)
+// 参考并致谢 hitonanode/cplib-cpp/data_structure/area_of_union_of_rectangles.hpp
 // add_rectangle(xl,xr,yl,yr) 传正面积矩形，面积和乘积须在类型范围内。
 // cp::AreaOfUnionOfRectangles<long long> s;
 // s.add_rectangle(0, 2, 0, 2);
@@ -60,7 +60,7 @@ template <class T> class AreaOfUnionOfRectangles {
             for (int i = 0; i < (int)xs.size() - 1; ++i) {
                 inits.emplace_back(S{0, xs[i + 1] - xs[i], xs[i + 1] - xs[i]});
             }
-            return cp::lazy_segtree<S, op, e, F, mapping, composition, id>{inits};
+            return cp::LazySegTreeBase<S, op, e, F, mapping, composition, id>{inits};
         }();
 
         std::vector<std::tuple<T, int, int, bool>> updates;
@@ -86,28 +86,5 @@ template <class T> class AreaOfUnionOfRectangles {
         return res;
     }
 };
-/*
-MIT License
 
-Copyright (c) 2019 Ryotaro Sato
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/
-
-} // namespace cp
+}

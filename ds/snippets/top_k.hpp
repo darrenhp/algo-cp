@@ -4,7 +4,6 @@
 #include <optional>
 #include <set>
 
-// CUT begin
 namespace cp {
 
 // 前 k 小之和 · 增删单个副本 O(log n)，查询 O(1)。
@@ -82,4 +81,4 @@ template <class T, class Sum = long long> class SmallestSum {
     int size() const { return lo.size() + hi.size(); }
 };
 
-} // namespace cp
+}

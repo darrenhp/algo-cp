@@ -3,7 +3,6 @@
 #include <cassert>
 #include <vector>
 
-// CUT begin
 namespace cp {
 
 // 双树状数组 · O(log n) · CP DS
@@ -39,4 +38,4 @@ template <class T> class RangeBIT {
     }
 };
 
-} // namespace cp
+}

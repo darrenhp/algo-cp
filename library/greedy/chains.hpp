@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 
 // 多队列依次取队首。任务 (耗时>0,权重>=0)，最小化带权完成时间和。
@@ -43,4 +45,4 @@ chains(const std::vector<std::vector<std::pair<long long, long long>>> &queues) 
   }
   return res;
 }
-} // namespace cp
+}

@@ -1,10 +1,9 @@
 #ifndef CP_DP_DIGIT_DP_HPP
 #define CP_DP_DIGIT_DP_HPP
 
+// 数位 DP 与上下界 · 10nd
+// 统计不超过十进制长整数且数位和模 d 合法的数。
 namespace cp {
-// Count decimal integers in [lo,hi] by final state. No leading zeros.
-// step(state,digit) -> next state or -1 to reject. Zero consumes one digit 0.
-// WithSum=true additionally computes the sum of the numbers in each state.
 template <class T, bool WithSum = false, class Step>
 auto digit_dp(std::string lo, const std::string &hi, int states, int start, Step step) {
     assert(!lo.empty() && lo.size() <= hi.size() && 0 <= start && start < states);
@@ -15,7 +14,7 @@ auto digit_dp(std::string lo, const std::string &hi, int states, int start, Step
     };
     using Row = std::vector<std::array<Cell, 4>>;
     Row f(states + 1), g;
-    f[states][3].count = 1; // state 'states' means no significant digit yet
+    f[states][3].count = 1;
     for (int i = 0; i < int(hi.size()); ++i) {
         g.assign(states + 1, {});
         int a = lo[i] - '0', b = hi[i] - '0';
@@ -45,5 +44,5 @@ auto digit_dp(std::string lo, const std::string &hi, int states, int start, Step
         }
     return out;
 }
-} // namespace cp
+}
 #endif

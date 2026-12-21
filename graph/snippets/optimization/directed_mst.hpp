@@ -1,6 +1,6 @@
 #ifndef CPG_GRAPH_DIRECTED_MST_HPP
 #define CPG_GRAPH_DIRECTED_MST_HPP
-// hitonanode/cplib-cpp/graph/directed_mst.hpp
+// 参考并致谢 hitonanode/cplib-cpp/graph/directed_mst.hpp
 #include <algorithm>
 #include <cassert>
 #include <numeric>
@@ -8,17 +8,13 @@
 #include <utility>
 #include <vector>
 
-// CUT begin
-// Minimum spanning tree for directed graph (spanning arborescence)
-//
-// Complexity: O(nm) (Chu-Liu/Edmonds' algorithm)
-// Verify: https://judge.yosupo.jp/problem/directedmst
-// Reference:
-// [1] R. E. Tarjan, "Finding optimum branchings," Networks 7.1 (1977): 25-35.
-// - https://joisino.hatenablog.com/entry/2017/01/11/230141
+// 参考 https://judge.yosupo.jp/problem/directedmst
+// 参考 https://joisino.hatenablog.com/entry/2017/01/11/230141
+// 最小树形图 · O(nm) 保守界
+// 选取从指定根可达所有点的最小权有向树。
 namespace cp {
 template <typename Weight = long long> struct MinimumSpanningArborescence {
-    struct noswap_unionfind {
+    struct NoSwapUnionFind {
         std::vector<int> par;
         void initialize(int N) {
             par.resize(N);
@@ -35,20 +31,20 @@ template <typename Weight = long long> struct MinimumSpanningArborescence {
         bool same(int x, int y) { return find(x) == find(y); }
     } uf;
 
-    struct skew_heap {
-        struct node;
-        static std::vector<node> data;
+    struct SkewHeap {
+        struct Node;
+        static std::vector<Node> data;
         static unsigned len;
         using ptr = int;
-        struct node {
+        struct Node {
           private:
             Weight add, val;
             int id;
 
           public:
             ptr l, r;
-            node(Weight val, int id_) : add(0), val(val), id(id_), l(-1), r(-1) {}
-            node() = default;
+            Node(Weight val, int id_) : add(0), val(val), id(id_), l(-1), r(-1) {}
+            Node() = default;
             Weight weight() const noexcept { return add + val; }
             int getid() const noexcept { return id; }
             void push() {
@@ -75,20 +71,20 @@ template <typename Weight = long long> struct MinimumSpanningArborescence {
 
         ptr _new_node(Weight value, int id_) {
             if (len >= data.size()) data.resize(std::max<int>(1024, data.size() * 2));
-            data[len] = node(value, id_);
+            data[len] = Node(value, id_);
             return len++;
         }
 
       public:
-        skew_heap() : root(-1), sz(0) {}
+        SkewHeap() : root(-1), sz(0) {}
         void push(Weight value, int id_) {
             root = _meld(_new_node(value, id_), root);
             sz++;
         }
-        void merge(skew_heap &heap) {
+        void merge(SkewHeap &heap) {
             this->root = _meld(this->root, heap.root);
             if (heap.root != -1) this->sz += heap.sz;
-            heap = skew_heap();
+            heap = SkewHeap();
         }
         std::pair<Weight, int> top() const { return {data[root].weight(), data[root].getid()}; }
         void add_all(Weight w) {
@@ -109,10 +105,10 @@ template <typename Weight = long long> struct MinimumSpanningArborescence {
                                 int r) {
         assert(r >= 0 and r < N);
         std::vector<short> used(N);
-        std::vector<skew_heap> incoming_edges(N);
+        std::vector<SkewHeap> incoming_edges(N);
 
         ret = 0;
-        skew_heap::len = 0;
+        SkewHeap::len = 0;
         std::vector<int> from(N, r);
         std::vector<Weight> from_cost(N, 0);
         std::vector<int> used_eids;
@@ -135,7 +131,6 @@ template <typename Weight = long long> struct MinimumSpanningArborescence {
                 used[cur] = 1;
                 processing.push_back(cur);
                 if (incoming_edges[cur].empty()) {
-                    // No solution
                     return;
                 }
 
@@ -172,32 +167,8 @@ template <typename Weight = long long> struct MinimumSpanningArborescence {
     }
 };
 template <typename Weight>
-std::vector<typename MinimumSpanningArborescence<Weight>::skew_heap::node>
-    MinimumSpanningArborescence<Weight>::skew_heap::data = {};
-template <typename T> unsigned MinimumSpanningArborescence<T>::skew_heap::len = 0;
-} // namespace cp
+std::vector<typename MinimumSpanningArborescence<Weight>::SkewHeap::Node>
+    MinimumSpanningArborescence<Weight>::SkewHeap::data = {};
+template <typename T> unsigned MinimumSpanningArborescence<T>::SkewHeap::len = 0;
+}
 #endif
-
-/*
-MIT License
-
-Copyright (c) 2019 Ryotaro Sato
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/

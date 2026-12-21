@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 
 // capacity 是采购后、消耗前的上限。初始库存已付款，单价非负。
@@ -104,4 +106,4 @@ inline long long fuelCostLookahead(const std::vector<long long> &dist,
   }
   return cost;
 }
-} // namespace cp
+}

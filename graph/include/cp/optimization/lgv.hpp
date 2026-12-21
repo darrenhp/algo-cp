@@ -4,8 +4,9 @@
 #include <algorithm>
 #include <cassert>
 #include <vector>
+// 不相交路径计数 · O(k(n+m) + k³)
+// 在 DAG 上计算 k 组端点之间点不相交路径族的带符号和。
 namespace cp {
-// Signed sum of vertex-disjoint path systems on a DAG, modulo prime P.
 template <int P = 998244353> struct LGV {
     using W = long long;
     int n;
@@ -37,5 +38,5 @@ template <int P = 998244353> struct LGV {
         return detail::determinant<P>(matrix(from, to));
     }
 };
-} // namespace cp
+}
 #endif

@@ -1,116 +1,24 @@
 #ifndef CPG_FLOW_MAXFLOW_HPP
 #define CPG_FLOW_MAXFLOW_HPP
-// hitonanode/cplib-cpp/flow/maxflow.hpp
-#ifndef CPG_BLOCKING_FLOW
-#define CPG_BLOCKING_FLOW
+// 参考并致谢 hitonanode/cplib-cpp/flow/maxflow.hpp
+#include "../detail/blocking_flow.hpp"
+#include "../detail/residual.hpp"
 #include <algorithm>
-#include <vector>
-namespace cp::detail {
-// One blocking flow. Traverse admissible edges backwards from t.
-template <class Graph, class Cap>
-Cap blocking_flow(Graph &g, std::vector<int> &level, std::vector<int> &iter, int s, int t,
-                  Cap limit, Cap threshold) {
-    struct Frame {
-        int v;
-        Cap limit, sent;
-    };
-    std::vector<Frame> stack{{t, limit, 0}};
-    while (true) {
-        auto &cur = stack.back();
-        int v = cur.v;
-        int &i = iter[v];
-        if (v == s) cur.sent = cur.limit;
-        if (cur.sent < cur.limit) {
-            while (i < (int)g[v].size()) {
-                auto &e = g[v][i];
-                if (level[e.to] + 1 == level[v] && g[e.to][e.rev].cap >= threshold) break;
-                ++i;
-            }
-            if (i < (int)g[v].size()) {
-                auto &e = g[v][i];
-                Cap take = std::min(cur.limit - cur.sent, g[e.to][e.rev].cap);
-                stack.push_back({e.to, take, 0});
-                continue;
-            }
-            level[v] = (int)g.size();
-        }
-        Cap sent = cur.sent;
-        stack.pop_back();
-        if (stack.empty()) return sent;
-        auto &parent = stack.back();
-        auto &e = g[parent.v][iter[parent.v]];
-        e.cap += sent;
-        g[v][e.rev].cap -= sent;
-        parent.sent += sent;
-        if (parent.sent < parent.limit) ++iter[parent.v];
-    }
-}
-
-} // namespace cp::detail
-#endif
-#ifndef CPG_RESIDUAL
-#define CPG_RESIDUAL
 #include <cassert>
-#include <utility>
-namespace cp::detail {
-// pos maps each input id to its forward residual arc, including parallel arcs and loops.
-template <class Cap, class Solver> struct ResidualOps {
-    struct FlowEdge {
-        int from, to;
-        Cap cap, flow;
-    };
-    FlowEdge get_edge(int id) const {
-        const auto &s = static_cast<const Solver &>(*this);
-        const auto &g = s.residual();
-        auto [u, i] = s.pos.at(id);
-        const auto &e = g[u][i];
-        Cap f = g[e.to][e.rev].cap;
-        return {u, e.to, e.cap + f, f};
-    }
-    std::vector<FlowEdge> edges() const {
-        std::vector<FlowEdge> out(static_cast<const Solver &>(*this).pos.size());
-        for (int i = 0; i < (int)out.size(); i++) out[i] = get_edge(i);
-        return out;
-    }
-    void clear_flow() {
-        auto &s = static_cast<Solver &>(*this);
-        auto &g = s.residual();
-        for (auto [u, i] : s.pos) {
-            auto &e = g[u][i], &r = g[e.to][e.rev];
-            e.cap += r.cap;
-            r.cap = 0;
-        }
-    }
-    // The reachable set is a minimum cut only after maximum flow.
-    std::vector<bool> min_cut(int source) const {
-        const auto &g = static_cast<const Solver &>(*this).residual();
-        assert(0 <= source && source < (int)g.size());
-        std::vector<bool> seen(g.size());
-        std::vector<int> q{source};
-        seen[source] = true;
-        for (int i = 0; i < (int)q.size(); i++) {
-            for (const auto &e : g[q[i]]) if (e.cap > 0 && !seen[e.to]) {
-                seen[e.to] = true;
-                q.push_back(e.to);
-            }
-        }
-        return seen;
-    }
-};
-} // namespace cp::detail
-#endif
 #include <fstream>
 #include <limits>
 #include <string>
+#include <vector>
 
-// CUT begin
-// MaxFlow based on AtCoder Library. Reference:
-// <https://atcoder.github.io/ac-library/production/document_ja/maxflow.html>
+// 最大流接口参考并致谢 AtCoder Library。
+// 参考 https://atcoder.github.io/ac-library/production/document_ja/maxflow.html
+// 最大流与最小割 · O(V²E)
+// 在残量网络上分层增广，恢复最小割方案。
 namespace cp {
-template <class Cap> struct mf_graph : cp::detail::ResidualOps<Cap, mf_graph<Cap>> {
+template <class Cap = long long> struct Dinic : cp::detail::ResidualOps<Cap, Dinic<Cap>> {
     auto &residual() { return g; }
     const auto &residual() const { return g; }
-    struct simple_queue_int {
+    struct IntQueue {
         std::vector<int> payload;
         int pos = 0;
         void reserve(int n) { payload.reserve(n); }
@@ -125,10 +33,10 @@ template <class Cap> struct mf_graph : cp::detail::ResidualOps<Cap, mf_graph<Cap
         void pop() { pos++; }
     };
 
-    mf_graph() : _n(0) {}
-    mf_graph(int n) : _n(n), g(n) {}
+    Dinic() : _n(0) {}
+    Dinic(int n) : _n(n), g(n) {}
 
-    void reset(int n) { *this = mf_graph(n); }
+    void reset(int n) { *this = Dinic(n); }
     int arc(int u, int v, Cap cap) { return add_edge(u, v, cap); }
     int add_edge(int from, int to, Cap cap) {
         assert(0 <= from && from < _n);
@@ -139,12 +47,12 @@ template <class Cap> struct mf_graph : cp::detail::ResidualOps<Cap, mf_graph<Cap
         int from_id = int(g[from].size());
         int to_id = int(g[to].size());
         if (from == to) to_id++;
-        g[from].push_back(_edge{to, to_id, cap});
-        g[to].push_back(_edge{from, from_id, 0});
+        g[from].push_back(ResidualEdge{to, to_id, cap});
+        g[to].push_back(ResidualEdge{from, from_id, 0});
         return m;
     }
 
-    using edge = typename cp::detail::ResidualOps<Cap, mf_graph<Cap>>::FlowEdge;
+    using Edge = typename cp::detail::ResidualOps<Cap, Dinic<Cap>>::FlowEdge;
     void change_edge(int i, Cap new_cap, Cap new_flow) {
         int m = int(pos.size());
         assert(0 <= i && i < m);
@@ -156,7 +64,7 @@ template <class Cap> struct mf_graph : cp::detail::ResidualOps<Cap, mf_graph<Cap
     }
 
     std::vector<int> level, iter;
-    simple_queue_int que;
+    IntQueue que;
 
     void _bfs(int s, int t) {
         std::ranges::fill(level, -1);
@@ -210,37 +118,12 @@ template <class Cap> struct mf_graph : cp::detail::ResidualOps<Cap, mf_graph<Cap
     }
 
     int _n;
-    struct _edge {
+    struct ResidualEdge {
         int to, rev;
         Cap cap;
     };
     std::vector<std::pair<int, int>> pos;
-    std::vector<std::vector<_edge>> g;
+    std::vector<std::vector<ResidualEdge>> g;
 };
-template <class Cap = long long> using Dinic = mf_graph<Cap>;
-} // namespace cp
+}
 #endif
-
-/*
-MIT License
-
-Copyright (c) 2019 Ryotaro Sato
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/

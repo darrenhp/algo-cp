@@ -111,4 +111,4 @@ template <class T, class Cost> Real convex_triangulation_dp(const Polygon<T> &p,
     return dp[0][n - 1];
 }
 
-} // namespace geo
+}

@@ -1,113 +1,19 @@
 #ifndef CPG_EI_GRAPH_FLOW_DINIC_CAPACITY_SCALING_HPP
 #define CPG_EI_GRAPH_FLOW_DINIC_CAPACITY_SCALING_HPP
-#ifndef CPG_BLOCKING_FLOW
-#define CPG_BLOCKING_FLOW
-#include <algorithm>
-#include <vector>
-namespace cp::detail {
-// One blocking flow. Traverse admissible edges backwards from t.
-template <class Graph, class Cap>
-Cap blocking_flow(Graph &g, std::vector<int> &level, std::vector<int> &iter, int s, int t,
-                  Cap limit, Cap threshold) {
-    struct Frame {
-        int v;
-        Cap limit, sent;
-    };
-    std::vector<Frame> stack{{t, limit, 0}};
-    while (true) {
-        auto &cur = stack.back();
-        int v = cur.v;
-        int &i = iter[v];
-        if (v == s) cur.sent = cur.limit;
-        if (cur.sent < cur.limit) {
-            while (i < (int)g[v].size()) {
-                auto &e = g[v][i];
-                if (level[e.to] + 1 == level[v] && g[e.to][e.rev].cap >= threshold) break;
-                ++i;
-            }
-            if (i < (int)g[v].size()) {
-                auto &e = g[v][i];
-                Cap take = std::min(cur.limit - cur.sent, g[e.to][e.rev].cap);
-                stack.push_back({e.to, take, 0});
-                continue;
-            }
-            level[v] = (int)g.size();
-        }
-        Cap sent = cur.sent;
-        stack.pop_back();
-        if (stack.empty()) return sent;
-        auto &parent = stack.back();
-        auto &e = g[parent.v][iter[parent.v]];
-        e.cap += sent;
-        g[v][e.rev].cap -= sent;
-        parent.sent += sent;
-        if (parent.sent < parent.limit) ++iter[parent.v];
-    }
-}
-
-} // namespace cp::detail
-#endif
-#ifndef CPG_RESIDUAL
-#define CPG_RESIDUAL
+#include "../detail/blocking_flow.hpp"
+#include "../detail/residual.hpp"
 #include <cassert>
-#include <utility>
-namespace cp::detail {
-// pos maps each input id to its forward residual arc, including parallel arcs and loops.
-template <class Cap, class Solver> struct ResidualOps {
-    struct FlowEdge {
-        int from, to;
-        Cap cap, flow;
-    };
-    FlowEdge get_edge(int id) const {
-        const auto &s = static_cast<const Solver &>(*this);
-        const auto &g = s.residual();
-        auto [u, i] = s.pos.at(id);
-        const auto &e = g[u][i];
-        Cap f = g[e.to][e.rev].cap;
-        return {u, e.to, e.cap + f, f};
-    }
-    std::vector<FlowEdge> edges() const {
-        std::vector<FlowEdge> out(static_cast<const Solver &>(*this).pos.size());
-        for (int i = 0; i < (int)out.size(); i++) out[i] = get_edge(i);
-        return out;
-    }
-    void clear_flow() {
-        auto &s = static_cast<Solver &>(*this);
-        auto &g = s.residual();
-        for (auto [u, i] : s.pos) {
-            auto &e = g[u][i], &r = g[e.to][e.rev];
-            e.cap += r.cap;
-            r.cap = 0;
-        }
-    }
-    // The reachable set is a minimum cut only after maximum flow.
-    std::vector<bool> min_cut(int source) const {
-        const auto &g = static_cast<const Solver &>(*this).residual();
-        assert(0 <= source && source < (int)g.size());
-        std::vector<bool> seen(g.size());
-        std::vector<int> q{source};
-        seen[source] = true;
-        for (int i = 0; i < (int)q.size(); i++) {
-            for (const auto &e : g[q[i]]) if (e.cap > 0 && !seen[e.to]) {
-                seen[e.to] = true;
-                q.push_back(e.to);
-            }
-        }
-        return seen;
-    }
-};
-} // namespace cp::detail
-#endif
-// Adapted from ei1333/library/graph/flow/dinic-capacity-scaling.hpp (Unlicense)
+// 参考并致谢 ei1333/library/graph/flow/dinic-capacity-scaling.hpp
+#include <algorithm>
 #include <iostream>
 #include <limits>
 #include <queue>
 #include <type_traits>
+#include <vector>
+// 容量缩放最大流 · 按容量位数分层
+// 从大到小逐步放宽残量边的容量门槛。
 namespace cp {
-/**
- * @brief Dinic Capacity Scaling(最大流)
- *
- */
+
 template <typename flow_t = long long>
 struct DinicCapacityScaling : cp::detail::ResidualOps<flow_t, DinicCapacityScaling<flow_t>> {
     auto &residual() { return graph; }
@@ -117,7 +23,7 @@ struct DinicCapacityScaling : cp::detail::ResidualOps<flow_t, DinicCapacityScali
 
     const flow_t INF;
 
-    struct edge {
+    struct Edge {
         int to;
         flow_t cap;
         int rev;
@@ -125,7 +31,7 @@ struct DinicCapacityScaling : cp::detail::ResidualOps<flow_t, DinicCapacityScali
         int idx;
     };
 
-    std::vector<std::vector<edge>> graph;
+    std::vector<std::vector<Edge>> graph;
     std::vector<std::pair<int, int>> pos;
     std::vector<int> min_cost, iter;
     flow_t max_cap;
@@ -193,5 +99,5 @@ struct DinicCapacityScaling : cp::detail::ResidualOps<flow_t, DinicCapacityScali
         }
     }
 };
-} // namespace cp
+}
 #endif

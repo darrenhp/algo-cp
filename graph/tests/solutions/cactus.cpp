@@ -1,4 +1,4 @@
-#include "snippets/structure/cactus.hpp"
+#include "graph/structure/cactus.hpp"
 using namespace std;
 int main() {
     ios::sync_with_stdio(false);

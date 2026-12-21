@@ -1,4 +1,4 @@
-#include "snippets/dynamic/expiry_connectivity.hpp"
+#include "graph/dynamic/expiry_connectivity.hpp"
 #include <map>
 using namespace std;
 int main() {

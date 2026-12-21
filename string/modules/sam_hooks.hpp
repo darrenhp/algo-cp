@@ -8,7 +8,7 @@ namespace cp {
 
 // 每次拆点依次触发 new_node、clone_node 和两次 set_link。
 // 每个节点一个 T，clone 时整体复制 (经典的 "first_pos" 之类就是这种数据)
-template <class T> struct sam_node_array {
+template <class T> struct SamNodeArray {
   std::vector<T> a;
   void new_node(int) { a.emplace_back(); }
   void clone_node(int c, int q) { a[c] = a[q]; }
@@ -18,7 +18,7 @@ template <class T> struct sam_node_array {
 };
 
 // 把多个 Hook 串起来，事件依次转发。用 hook.get<I>() 取第 I 个。
-template <class... Hs> struct sam_hooks {
+template <class... Hs> struct SamHooks {
   std::tuple<Hs...> hs;
   void new_node(int v) {
     std::apply([&](auto &...h) { (h.new_node(v), ...); }, hs);
@@ -32,5 +32,5 @@ template <class... Hs> struct sam_hooks {
   template <std::size_t I> auto &get() { return std::get<I>(hs); }
 };
 
-} // namespace cp
+}
 #endif // CP_STRING_SAM_HOOKS_HPP

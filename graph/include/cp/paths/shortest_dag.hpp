@@ -10,8 +10,9 @@
 #include <queue>
 #include <utility>
 #include <vector>
+// 最短路必经点与边 · O((n+m) log(n+m))
+// 精确判断哪些点和输入边出现在所有最短路上。
 namespace cp {
-// Positive directed weights only. Criticality is determined without hashing or path counts.
 struct ShortestDAG {
     using W = long long;
     static constexpr W INF = LLONG_MAX / 4;
@@ -48,7 +49,6 @@ struct ShortestDAG {
         on_path.assign(edges.size(), false);
         mandatory_edge = on_path;
         mandatory.assign(n, false);
-        // Positive weights make settlement order topological for tight edges.
         std::vector<std::vector<int>> out(n);
         for (int i = 0; i < (int)edges.size(); i++) out[edges[i].u].push_back(i);
         std::vector<W> a(n, INF);
@@ -74,7 +74,6 @@ struct ShortestDAG {
         std::vector<int> rank(n), diff(n + 1);
         int count = 0;
         for (int u : ord) if (good[u]) rank[u] = count++;
-        // Every s-t path crosses each prefix cut exactly once.
         for (int i = 0; i < (int)edges.size(); i++) {
             auto [u, v, w] = edges[i];
             if (!on_path[i]) continue;
@@ -82,7 +81,6 @@ struct ShortestDAG {
             --diff[rank[v]];
         }
         std::partial_sum(diff.begin(), diff.end(), diff.begin());
-        // At vertex v, subtract the edges ending at v from the previous cut.
         std::vector<int> incoming(n);
         for (int i = 0; i < (int)edges.size(); i++) if (on_path[i]) {
             auto [u, v, w] = edges[i];
@@ -94,5 +92,5 @@ struct ShortestDAG {
         return a[t];
     }
 };
-} // namespace cp
+}
 #endif

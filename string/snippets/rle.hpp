@@ -27,4 +27,4 @@ inline std::vector<std::pair<char, int>> rle(std::string_view s) {
   return cp::rle_view(s) | std::ranges::to<std::vector>();
 }
 
-} // namespace cp
+}

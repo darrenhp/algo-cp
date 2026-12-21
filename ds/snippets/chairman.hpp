@@ -3,7 +3,6 @@
 #include <cassert>
 #include <vector>
 
-// CUT begin
 namespace cp {
 
 // 主席树与区间第 k 小 · O(log σ) 查询 · CP DS
@@ -80,4 +79,4 @@ template <class T> class Chairman {
     }
 };
 
-} // namespace cp
+}

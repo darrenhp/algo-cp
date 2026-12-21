@@ -1,4 +1,4 @@
-#include "snippets/tree/long_chain.hpp"
+#include "graph/tree/long_chain.hpp"
 using namespace std;
 int main() {
     ios::sync_with_stdio(false);

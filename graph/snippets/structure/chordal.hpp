@@ -5,8 +5,9 @@
 #include <queue>
 #include <utility>
 #include <vector>
+// 弦图识别与最优染色 · O((n+m) log(n+m+2))
+// 用最大势搜索构造完美消除序，验证并给出最优染色。
 namespace cp {
-// Maximum cardinality search on a simple undirected graph.
 struct Chordal {
     int n;
     std::vector<std::vector<int>> g;
@@ -43,7 +44,6 @@ struct Chordal {
             color[u] = c;
             omega = std::max(omega, c + 1);
         }
-        // Earlier neighbors must form a clique. Group checks by latest earlier neighbor.
         std::vector<std::vector<int>> children(n);
         for (int u : peo) {
             int p = -1;
@@ -68,5 +68,5 @@ struct Chordal {
         return true;
     }
 };
-} // namespace cp
+}
 #endif

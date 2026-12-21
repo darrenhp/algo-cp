@@ -5,6 +5,7 @@
 #include <utility>
 #include <vector>
 
+// 最小表示与 Lyndon 分解 · O(n)
 namespace cp {
 
 inline std::vector<std::pair<int, int>> lyndon(std::string_view s) {
@@ -39,4 +40,4 @@ inline int min_rotation(std::string_view s) {
   return std::min(i, j);
 }
 
-} // namespace cp
+}

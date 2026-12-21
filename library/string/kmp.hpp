@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 
 template <class S> std::vector<int> prefix_function(const S &s) {
@@ -48,4 +50,4 @@ struct KMP {
   }
 };
 
-} // namespace cp
+}

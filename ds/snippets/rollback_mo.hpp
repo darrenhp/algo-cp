@@ -4,7 +4,6 @@
 #include <cmath>
 #include <vector>
 
-// CUT begin
 namespace cp {
 
 // 回滚莫队 · 区间内相等元素最大距离，输入已离散至 [0,n)。
@@ -71,4 +70,4 @@ class RollbackMo {
     }
 };
 
-} // namespace cp
+}

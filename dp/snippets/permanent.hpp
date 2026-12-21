@@ -4,8 +4,9 @@
 #include <cstdint>
 #include <vector>
 
+// 二分图完美匹配计数 · n2ⁿ
+// 每位左侧成员必须分配唯一的右侧对象。
 namespace cp {
-// Permanent of a square matrix. A 0/1 matrix counts perfect matchings.
 template <class T> T permanent(const std::vector<std::vector<T>> &a) {
     int n = a.size();
     assert(n < 31);
@@ -22,8 +23,6 @@ template <class T> T permanent(const std::vector<std::vector<T>> &a) {
     return f.back();
 }
 
-// Ryser inclusion-exclusion in Gray order. O(n 2^n) time, O(n) extra space.
-// T must support subtraction and hold all intermediate products and sums.
 template <class T> T permanent_ryser(const std::vector<std::vector<T>> &a) {
     int n = a.size();
     assert(n < 64);
@@ -42,7 +41,6 @@ template <class T> T permanent_ryser(const std::vector<std::vector<T>> &a) {
                 row[k] -= a[k][j];
             product *= row[k];
         }
-        // The parity of the Gray mask flips on every step.
         if ((n ^ i) & 1)
             result -= product;
         else
@@ -50,5 +48,5 @@ template <class T> T permanent_ryser(const std::vector<std::vector<T>> &a) {
     }
     return result;
 }
-} // namespace cp
+}
 #endif

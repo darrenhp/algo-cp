@@ -1,16 +1,17 @@
+#pragma once
+
 namespace cp {
 
-// 分块求区间逆序对 · O(√n) 查询 · hitonanode/cplib-cpp/data_structure/static_range_inversion.hpp
+// 分块求区间逆序对 · O(√n) 查询
+// 参考并致谢 hitonanode/cplib-cpp/data_structure/static_range_inversion.hpp
 // get(l,r) 查询非空 [l,r)，相等不计。预处理时间与空间均为 O(n√n)。
 // cp::StaticRangeInversion<int> s({3, 1, 2, 2});
 // assert(s.get(0, 4) == 3);
-// Static Range Inversion Query (Online)
-// Complexity: O((N + Q)sqrt(N)) time, O(Nsqrt(N)) space (~128MB for N=1e5)
-// Reference: <https://stackoverflow.com/questions/21763392/counting-inversions-in-ranges>
+// 参考 https://stackoverflow.com/questions/21763392/counting-inversions-in-ranges
 template <typename T> struct StaticRangeInversion {
     const int N;
-    const int bs;    // bucket size
-    const int nb_bc; // # of buckets
+    const int bs;
+    const int nb_bc;
     std::vector<int> vals;
     std::vector<std::pair<int, int>> vals_sorted;
     std::vector<std::vector<int>> presuf;
@@ -116,28 +117,5 @@ template <typename T> struct StaticRangeInversion {
         return ret;
     }
 };
-/*
-MIT License
 
-Copyright (c) 2019 Ryotaro Sato
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/
-
-} // namespace cp
+}

@@ -27,4 +27,4 @@ template <class Index> struct BidirectionalLCE {
     return {i - lcs(i, j), j + lcp(i, j)};
   }
 };
-} // namespace cp
+}

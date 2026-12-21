@@ -1,50 +1,13 @@
 #ifndef CPG_PLANAR_DUAL
 #define CPG_PLANAR_DUAL
-#ifndef CPG_DIJKSTRA
-#define CPG_DIJKSTRA
-#include <cassert>
-#include <functional>
-#include <queue>
-#include <utility>
-#include <vector>
-namespace cp::detail {
-template <class W>
-using MinHeap = std::priority_queue<std::pair<W, int>, std::vector<std::pair<W, int>>,
-                                    std::greater<std::pair<W, int>>>;
-
-// d starts at infinity. Each settled vertex is scanned once. Updating parents
-// only on strict improvements prevents cycles even along zero-cost arcs.
-template <class W, class Heap = MinHeap<W>, class Scan>
-void heap_dijkstra(std::vector<W> &d, const std::vector<int> &sources, Scan scan, int target = -1) {
-    Heap q;
-    for (int s : sources) {
-        assert(0 <= s && s < (int)d.size());
-        if (d[s] == 0) continue;
-        d[s] = 0;
-        q.emplace(0, s);
-    }
-    while (!q.empty()) {
-        auto [du, u] = q.top();
-        q.pop();
-        if (d[u] != du) continue;
-        if (u == target) break;
-        scan(u, [&](int v, W w) {
-            assert(w >= 0);
-            if (d[v] <= du || w >= d[v] - du) return false;
-            d[v] = du + w;
-            q.emplace(d[v], v);
-            return true;
-        });
-    }
-}
-} // namespace cp::detail
-#endif
+#include "../detail/dijkstra.hpp"
 #include <algorithm>
 #include <climits>
 #include <optional>
 #include <span>
+// 平面图对偶与同面最小割
+// 从嵌入枚举面和对偶边，求同面两点间的最小割与原边方案。
 namespace cp {
-// Connected loopless undirected embedding. Half-edge 2*i follows the input direction.
 struct PlanarDual {
     using W = long long;
     using Point = std::pair<int, int>;
@@ -62,13 +25,11 @@ struct PlanarDual {
         cap.push_back(capacity);
         return int(cap.size()) - 1;
     }
-    // Cyclic incident edge ids in counterclockwise order at each vertex.
     bool work(const std::vector<std::vector<int>> &order) {
         ready = false;
         if (!n || (int)order.size() != n) return false;
         return build([&](int u) { return std::span(order[u]); });
     }
-    // Requires a crossing-free straight-line drawing with distinct incident rays.
     bool embed(const std::vector<Point> &p) {
         ready = false;
         if (!n || (int)p.size() != n) return false;
@@ -114,7 +75,6 @@ struct PlanarDual {
             } while (h != begin[f]);
         return a;
     }
-    // Split a shared face between two corners. A dual path crosses a primal cut.
     std::optional<Cut> min_cut(int s, int t) const {
         assert(ready && 0 <= s && s < n && 0 <= t && t < n && s != t);
         int a = -1, b = -1, extra = faces();
@@ -165,7 +125,6 @@ struct PlanarDual {
                 int h = 2 * id + (from[2 * id] != u);
                 if (from[h] != u || from[h ^ 1] == u || next[h ^ 1] != -1) return false;
                 if (first < 0) first = h;
-                // Turn clockwise from the incoming twin to keep the face on the left.
                 next[h ^ 1] = prev < 0 ? h : prev;
                 prev = h;
             }
@@ -212,5 +171,5 @@ struct PlanarDual {
     std::vector<W> cap;
     std::vector<int> from, next, face, begin;
 };
-} // namespace cp
+}
 #endif

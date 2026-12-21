@@ -61,4 +61,4 @@ inline long long overlap(const std::vector<long long> &a, const std::vector<long
   }
   return ans;
 }
-} // namespace cp
+}

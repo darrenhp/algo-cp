@@ -1,4 +1,4 @@
-#include "snippets/range_mod.hpp"
+#include "ds/range_mod.hpp"
 #include <iostream>
 
 int main() {

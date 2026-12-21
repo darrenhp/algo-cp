@@ -3,8 +3,9 @@
 #include <algorithm>
 #include <cassert>
 #include <vector>
+// 差分约束与负环还原 · O(nm + n)
+// 判断差值不等式组是否相容，定位冲突的原约束。
 namespace cp {
-// x[v]-x[u] <= w. All vertices start reachable from a virtual source.
 struct DifferenceConstraints {
     static constexpr bool directed_only = true;
     struct Edge {
@@ -50,5 +51,5 @@ struct DifferenceConstraints {
         return false;
     }
 };
-} // namespace cp
+}
 #endif

@@ -6,6 +6,8 @@
 #include <optional>
 #include <utility>
 
+// KM 带权二分图匹配 · O(nm min(n,m))
+// 求最大总权用 max_weight()，必须配满用 perfect()，尽量多配再比较总权用 max_cardinality()。三者共用同一张图，可独立调用。
 namespace cp {
 // 稠密二分图 KM。每次独立求解，时间 O(nm min(n,m))，空间 O(nm)。
 // 左右点分别从 0 编号。允许负权、零权和重边，无需手动补边或过滤负权。
@@ -145,5 +147,5 @@ struct KuhnMunkres {
     }
 };
 using KM = KuhnMunkres;
-} // namespace cp
+}
 #endif

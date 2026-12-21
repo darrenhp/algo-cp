@@ -1,11 +1,9 @@
 #ifndef CP_DP_TERMINAL_CUT_HPP
 #define CP_DP_TERMINAL_CUT_HPP
 
+// 带权树上关键点分离 · n
+// 允许删除普通点或切断边，要求各连通块至多包含一个关键点。
 namespace cp {
-// Separate all marked vertices. Delete unmarked vertices and/or edges.
-// parent[0]=-1, parent[i]<i. edge[i] prices (parent[i],i).
-// Negative prices forbid deletion. O(n). Return -1 if impossible.
-// Finite total costs must fit a signed long long.
 inline long long terminal_cut(const std::vector<int> &parent, const std::vector<int> &marked,
                               const std::vector<long long> &vertex, const std::vector<long long> &edge) {
     using W = __int128;
@@ -15,7 +13,6 @@ inline long long terminal_cut(const std::vector<int> &parent, const std::vector<
            edge.size() == parent.size());
     if (!n) return 0;
     assert(parent[0] == -1);
-    // zero/one count the terminals still reachable at a kept root.
     struct State {
         W zero, one, removed;
     };
@@ -35,5 +32,5 @@ inline long long terminal_cut(const std::vector<int> &parent, const std::vector<
     W ans = std::min({a.zero, a.one, a.removed});
     return ans == inf ? -1 : static_cast<long long>(ans);
 }
-} // namespace cp
+}
 #endif

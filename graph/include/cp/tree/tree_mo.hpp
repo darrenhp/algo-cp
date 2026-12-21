@@ -1,8 +1,9 @@
 #ifndef CPG_TREE_MO
 #define CPG_TREE_MO
 #include "../detail/mo_paths.hpp"
+// 树上莫队 · O(n√q + q log(nq+1) + n)，单次增删 O(1)
+// 离线维护静态树路径上的点集或边集，支持不同值计数等非区间合并问题。
 namespace cp {
-// Static paths. In edge mode an active vertex represents the edge to its parent.
 struct TreeMo : HLD {
     using HLD::HLD;
     using Queries = std::vector<std::pair<int, int>>;
@@ -18,5 +19,5 @@ struct TreeMo : HLD {
         detail::mo_paths(t, queries, insert, erase, answer, edges, {}, [](int, const auto &) {});
     }
 };
-} // namespace cp
+}
 #endif

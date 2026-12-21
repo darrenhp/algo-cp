@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 
 // fwd / rev 分别是原串和反串的 LCP 索引，提供 .lcp(i,j)
@@ -40,4 +42,4 @@ inline long long count_squares(const std::vector<std::array<int, 3>> &ranges) {
   return ans;
 }
 
-} // namespace cp
+}

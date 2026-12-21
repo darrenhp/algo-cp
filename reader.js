@@ -3,7 +3,7 @@
 const workspace=$('#workspace'),home=$('#home');
 const groups=Object.fromEntries(Object.entries(topics).map(([id,[name]])=>[id,name]));
 Object.assign(groups,{article:'专题文章',lab:'实验室'});
-const groupOf=key=>key.split('/')[0];
+const groupOf=key=>items[key]?.subject||key.split('/')[0];
 const entries=Object.entries(items);
 const links=new Map(entries.map(([key,item])=>[item.url,key]));
 const sources=new Map(catalog.map(([group,file,desc])=>[group+'/'+file.split('/').pop().slice(0,-4),{file,desc}]));
@@ -14,7 +14,7 @@ const cache=new Map();
 let generation=0;
 function load(file){
   if(!cache.has(file)){
-    cache.set(file,fetch('library/'+file).then(response=>{
+    cache.set(file,fetch('library/'+file+'?v=include2').then(response=>{
       if(!response.ok)throw Error('无法读取 '+file);
       return file.endsWith('.json')?response.json():response.text();
     }).catch(e=>{cache.delete(file);throw e}));
@@ -70,13 +70,19 @@ function taskLinks(tasks,group){
   });
   return '<h2>相关练习</h2><div class="chips">'+body.join(' ')+'</div>';
 }
+const {entries:headerNames,headers}=window.algoCP;
+function headerPath(source){return headerNames[source]||source}
 function codePanel(source){
-  return '<section class="source"><div class="sourcebar"><strong>'+esc(sources.get(source).file)+'</strong><button id="copy" disabled>复制</button><a download="'+esc(source.split('/').pop())+'.hpp" href="library/'+source+'.hpp">下载</a></div><pre tabindex="0">正在加载代码…</pre></section>';
+  const path=headerPath(source),info=headers[path];
+  const deps=info.direct.length?'<div class="includes"><details><summary>依赖 '+info.count+' 个文件 · 最深 '+info.depth+' 层</summary>'+
+    info.direct.map(name=>'<a href="#/header/'+esc(name)+'">'+esc(name)+'</a>').join('')+
+    '<a href="templates.zip" download>下载完整模板包 ↓</a></details></div>':'';
+  return '<section class="source"><div class="sourcebar"><strong>'+esc(path)+'</strong><button id="copy" disabled>复制</button><a href="THIRD_PARTY_NOTICES.md" target="_blank">许可</a><a download="'+esc(path.split('/').pop())+'" href="library/'+esc(path)+'">下载</a></div>'+deps+'<pre tabindex="0">正在加载代码…</pre></section>';
 }
 async function fillCode(source,token){
   const pre=$('.source pre');
   try{
-    const code=await load(source+'.hpp');
+    const code=await load(headerPath(source));
     if(generation!==token)return;
     pre.textContent=code;
     import('./game/js/utils.js').then(({highlightCpp})=>{
@@ -320,7 +326,7 @@ function lesson(key,row,token){
     (row.html?'<div class="chapter">'+row.html+'</div>':'')+
     section('适用条件与边界',row.note)+section('示例与提示',row.tip)+
     (row.example?'<h2>调用示例</h2><pre>'+esc(row.example)+'</pre>':'')+taskLinks(row.tasks,group)+
-    (row.wiki?'<p><a href="https://oi-wiki.org/math/number-theory/'+esc(row.wiki)+'/" target="_blank" rel="noopener">延伸阅读 · OI Wiki ↗</a></p>':'')+related(key)+
+    (row.wiki?'<p><a href="https://oi-wiki.org/'+(row.wiki.includes('/')?'':'math/number-theory/')+esc(row.wiki)+'/" target="_blank" rel="noopener">延伸阅读 · OI Wiki ↗</a></p>':'')+related(key)+
     '<div class="next">'+(previous?link(previous,'← '+items[previous].title):'')+(next?link(next,items[next].title+' →'):'')+'</div>';
   workspace.innerHTML='<div class="reading-top">'+crumb(group,'',item.category)+extension(group,key)+'</div>'+
     '<div class="reading '+(source?'with-code':'')+'">'+directory(group,key)+'<article class="paper">'+content+'</article>'+(source?codePanel(source):'')+'</div>';
@@ -366,6 +372,8 @@ async function route(){
   detachLab=undefined;
   const token=++generation;
   const hash=location.hash;
+  const moved=window.algoCP.aliases[hash];
+  if(moved){location.replace(moved);return}
   if(hash==='#/ds/window_min'||hash==='#/code/ds/window_min'){
     location.replace(hash.replace('window_min','monotone_queue'));
     return;
@@ -385,9 +393,16 @@ async function route(){
     if(group==='lab' && (item || !rest.length)){
       document.title=(item?.title||'实验室')+' · Algo CP';
       workspace.textContent='正在打开实验室…';
-      const lab=await import('./lab.js?v=number1');
+      const lab=await import('./lab.js?v=include2');
       if(token===generation)detachLab=lab.mount(workspace,rest[0]||'rooted-tree',items);
       return;
+    }
+    if(group==='header'){
+      const path=rest.join('/');
+      if(!Object.hasOwn(headers,path))throw Error('模板不存在');
+      document.title=path+' · Algo CP';
+      workspace.innerHTML='<div class="section-page">'+crumb(rest[0],path)+codePanel(path)+'</div>';
+      return fillCode(path,token);
     }
     if(group==='code'){
       const source=rest.join('/');
@@ -415,7 +430,7 @@ async function route(){
     if(['game/interactive-lab','game/problem-index','game/cpp-library'].includes(key))return tool(group,item.title,item.legacy);
     document.title=item.title+' · Algo CP';
     workspace.textContent='正在加载讲解…';
-    const data=await load(group+'.json');
+    const data=await load(key.split('/')[0]+'.json');
     if(token===generation)lesson(key,data[key],token);
   }catch(e){
     if(token===generation)workspace.innerHTML='<p>'+esc(e.message)+'　<a href="#/">返回首页</a></p>';

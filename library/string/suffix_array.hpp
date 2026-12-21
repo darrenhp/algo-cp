@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 
 struct SuffixArray {
@@ -242,4 +244,4 @@ public:
 };
 
 using SA = SuffixArray;
-} // namespace cp
+}

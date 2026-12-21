@@ -87,4 +87,4 @@ inline std::optional<Ellipse> enclosing_ellipse(const Polygon<Real> &p, int iter
     }
 }
 
-} // namespace geo
+}

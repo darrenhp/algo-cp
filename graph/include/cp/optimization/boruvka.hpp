@@ -2,21 +2,20 @@
 #define CPG_EI_GRAPH_MST_BORUVKA_HPP
 #include "../detail/union_find.hpp"
 #include <cassert>
-// Adapted from ei1333/library/graph/mst/boruvka.hpp (Unlicense)
+// 参考并致谢 ei1333/library/graph/mst/boruvka.hpp
 #include <algorithm>
 #include <cstddef>
 #include <limits>
 #include <utility>
 #include <vector>
+// 隐式图最小生成树 · O(log n) 轮
+// 每轮为各连通块批量寻找最便宜的出边。
 namespace cp {
-/**
- * @brief Boruvka(最小全域木)
- *
- */
+
 template <typename T> struct Boruvka {
   private:
     std::size_t V;
-    UnionFind uf;
+    GraphUnionFind uf;
     const T INF;
 
   public:
@@ -25,7 +24,7 @@ template <typename T> struct Boruvka {
 
     void reset(int n) {
         V = n;
-        uf = UnionFind(n);
+        uf = GraphUnionFind(n);
     }
     inline int find(int k) { return uf.find(k); }
 
@@ -47,5 +46,5 @@ template <typename T> struct Boruvka {
         return ret;
     }
 };
-} // namespace cp
+}
 #endif

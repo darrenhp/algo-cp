@@ -1,8 +1,9 @@
 #ifndef CPG_EDGE_LINK_CUT
 #define CPG_EDGE_LINK_CUT
 #include "link_cut.hpp"
+// 边权动态树 · 均摊 O(log n)
+// 按边号改权、删边，整条路径只聚合和更新边。
 namespace cp {
-// Original vertices have length zero. Only edge nodes contribute to a path tag.
 template <class Ops = RangeAddSum> struct EdgeLinkCut {
     using S = typename Ops::S;
     using F = typename detail::PathTag<Ops>::type;
@@ -10,7 +11,6 @@ template <class Ops = RangeAddSum> struct EdgeLinkCut {
     void reset(int n) { *this = EdgeLinkCut(n); }
     bool same(int u, int v) { return tree.same(u, v); }
     bool contains(int id) const { return 0 <= id && id < (int)edges.size() && edges[id].node >= 0; }
-    // Only successful links consume ids. Internal nodes can be reused after cut.
     int link(int u, int v, S w) {
         if (same(u, v)) return -1;
         int x;
@@ -86,5 +86,5 @@ template <class Ops = RangeAddSum> struct EdgeLinkCut {
         return edges[id].node;
     }
 };
-} // namespace cp
+}
 #endif

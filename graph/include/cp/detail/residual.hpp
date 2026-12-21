@@ -3,8 +3,8 @@
 #include <cassert>
 #include <utility>
 #include <vector>
+// 用输入边编号定位正向残量边，支持重边和自环。
 namespace cp::detail {
-// pos maps each input id to its forward residual arc, including parallel arcs and loops.
 template <class Cap, class Solver> struct ResidualOps {
     struct FlowEdge {
         int from, to;
@@ -32,7 +32,7 @@ template <class Cap, class Solver> struct ResidualOps {
             r.cap = 0;
         }
     }
-    // The reachable set is a minimum cut only after maximum flow.
+    // 只有达到最大流后，源点可达集才对应最小割。
     std::vector<bool> min_cut(int source) const {
         const auto &g = static_cast<const Solver &>(*this).residual();
         assert(0 <= source && source < (int)g.size());
@@ -48,5 +48,5 @@ template <class Cap, class Solver> struct ResidualOps {
         return seen;
     }
 };
-} // namespace cp::detail
+}
 #endif

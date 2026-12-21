@@ -85,4 +85,4 @@ inline Arrangement arrangement(const std::vector<Segment<Real>> &s) {
     return g;
 }
 
-} // namespace geo
+}

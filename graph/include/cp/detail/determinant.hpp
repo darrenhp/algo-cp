@@ -2,9 +2,9 @@
 #define CPG_DETERMINANT
 #include <utility>
 #include <vector>
+// 模素数的行列式。乘法前先把负数化到标准剩余系。
 namespace cp::detail {
 using CountMatrix = std::vector<std::vector<long long>>;
-// P is prime. Keep all entries normalized before products, including negative Laplacians.
 template <int P> long long determinant(CountMatrix a) {
     static_assert(P >= 2);
     int n = a.size();
@@ -39,5 +39,5 @@ template <int P> long long principal_minor(const CountMatrix &a, const std::vect
     }
     return determinant<P>(std::move(b));
 }
-} // namespace cp::detail
+}
 #endif

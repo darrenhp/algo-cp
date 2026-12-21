@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 
 // 每轮比较前两项，较大者留队首，较小者放队尾。查询轮次从 1 开始。
@@ -32,4 +34,4 @@ struct Duel {
     return {champion, tail[(t - 1 - first.size()) % tail.size()]};
   }
 };
-} // namespace cp
+}

@@ -78,6 +78,6 @@ async function bundle(names, load, compact = false) {
 async function fullSAM(load) {
   return "#ifndef CP_STRING_SAM_HPP\n#define CP_STRING_SAM_HPP 1\n" +
     "// 由 modules/ 生成。修改组件后运行 node tools/bundle.js --write-sam。\n" +
-    await bundle(["sam"], load) + "#endif // CP_STRING_SAM_HPP\n";
+    samParts.map(name => '#include "modules/'+name+'.hpp"\n').join("") + "#endif // CP_STRING_SAM_HPP\n";
 }
 if (typeof module !== "undefined") module.exports = { modulesCP, requirements, resolveParts, partPath, bundle, fullSAM };

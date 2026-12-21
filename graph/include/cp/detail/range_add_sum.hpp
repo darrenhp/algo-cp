@@ -2,6 +2,7 @@
 #define CPG_RANGE_ADD_SUM
 #include <algorithm>
 #include <climits>
+// 区间加与区间求和。
 namespace cp {
 struct RangeAddSum {
     using S = long long;
@@ -37,7 +38,7 @@ template <bool Maximum, bool Assign> struct RangeExtremum {
     static S apply(F f, S x, int) { return Assign ? f : x + f; }
     static F compose(F newer, F older) { return Assign ? newer : older + newer; }
 };
-} // namespace detail
+}
 using RangeAddMax = detail::RangeExtremum<true, false>;
 using RangeAddMin = detail::RangeExtremum<false, false>;
 using RangeAssignMax = detail::RangeExtremum<true, true>;
@@ -58,5 +59,5 @@ template <int Mod = 998244353> struct RangeAffineSum {
     static S apply(F f, S x, int len) { return (f.mul * x + f.add * len) % Mod; }
     static F compose(F f, F g) { return {f.mul * g.mul, f.mul * g.add + f.add}; }
 };
-} // namespace cp
+}
 #endif

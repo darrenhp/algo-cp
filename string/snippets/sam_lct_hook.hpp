@@ -2,21 +2,18 @@
 #define CP_STRING_SAM_LCT_HOOK_HPP 1
 
 // ============================================================================
-//  sam_lct_hook —— 用 LCT 在线维护后缀链接树 (配合 cp::suffix_automaton 的
-//  Hook)
-//
-//  功能: 路径加 (节点 -> 根)、单点查询。
-//  典型用途: 在线维护 |endpos(v)|:
-//      每追加一个前缀节点 last:   add_to_root(last, +1)
-//      任意时刻查询子串出现次数:  value(state_of_substring)
-//
-//  扩展方法: 想维护别的东西 (路径 max、子树信息、换根...) 就改这个 LCT，
-//  SAM 一侧完全不用动 —— 只要保证 new_node / clone_node / set_link
-//  三个事件被正确处理:
-//     new_node(v)           : 建一个孤立点
-//     clone_node(c, q)      : c 继承 q 的点权（初始 endpos 相同）
-//     set_link(v, old, nw)  : old != -1 时先 cut 旧父边，再 link(v, nw)
-//  这里的 LCT 不需要 makeroot (树是有根的)，所以没有翻转标记。
+// SamLctHook —— 用 LCT 在线维护后缀链接树 (配合 cp::SuffixAutomaton 的
+// 功能: 路径加 (节点 -> 根)、单点查询。
+// 典型用途: 在线维护 |endpos(v)|:
+// 每追加一个前缀节点 last:   add_to_root(last, +1)
+// 任意时刻查询子串出现次数:  value(state_of_substring)
+// 扩展方法: 想维护别的东西 (路径 max、子树信息、换根...) 就改这个 LCT，
+// SAM 一侧完全不用动 —— 只要保证 new_node / clone_node / set_link
+// 三个事件被正确处理:
+// new_node(v)           : 建一个孤立点
+// clone_node(c, q)      : c 继承 q 的点权（初始 endpos 相同）
+// set_link(v, old, nw)  : old != -1 时先 cut 旧父边，再 link(v, nw)
+// 这里的 LCT 不需要 makeroot (树是有根的)，所以没有翻转标记。
 // ============================================================================
 
 #include <cassert>
@@ -24,7 +21,7 @@
 
 namespace cp {
 
-struct sam_lct_hook {
+struct SamLctHook {
   struct Node {
     int ch[2] = {0, 0};
     int fa = 0;
@@ -33,7 +30,7 @@ struct sam_lct_hook {
   std::vector<Node> t; // 下标 = SAM 节点编号 + 1；t[0] 为空节点
   std::vector<int> stk;
 
-  sam_lct_hook() : t(1) {}
+  SamLctHook() : t(1) {}
 
   // ---- Hook 接口 ----------------------------------------------------------
   void new_node(int v) {
@@ -120,6 +117,6 @@ private:
   }
 };
 
-} // namespace cp
+}
 
 #endif // CP_STRING_SAM_LCT_HOOK_HPP

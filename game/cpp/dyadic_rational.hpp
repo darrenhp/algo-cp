@@ -5,10 +5,9 @@
 #include <string>
 #include <type_traits>
 
+// 二进有理数。用整数分子和二的幂表示分母，处理超实数博弈的左右界。
 namespace cp {
 
-// Dyadic Rational: x = integ + frac / 2^FracLen
-// Adapted in hitonanode / AtCoder Library style with O(1) bit-based simplest surreal number {l | r}
 template <class Int = long long, class Uint = unsigned long long>
 struct DyadicRational {
     static_assert(std::is_signed_v<Int>, "Int must be signed");
@@ -46,7 +45,6 @@ struct DyadicRational {
             ++tz;
         }
         int p = FracLen - tz;
-        // Exact numerator: integ * 2^p + f
         if (p < 62) {
             long long num = static_cast<long long>(integ) * (1LL << p) + static_cast<long long>(f);
             return std::to_string(num) + "/" + std::to_string(1LL << p);
@@ -105,7 +103,6 @@ struct DyadicRational {
         return from_parts(integ, frac ^ (Uint(3) << (d - 1)));
     }
 
-    // Conway's Simplicity Rule: simplest surreal number strictly between l and r (l < r)
     static DyadicRational simplest(DyadicRational l, DyadicRational r,
                                    bool include_l = false, bool include_r = false) {
         if (include_l && l != neg_inf()) l = l - from_parts(0, 2);
@@ -119,7 +116,6 @@ struct DyadicRational {
         if (lo <= hi && 0 <= lo) return DyadicRational(lo);
         if (lo <= hi && hi <= 0) return DyadicRational(hi);
 
-        // Both l and r lie in [l.integ, l.integ + 1]
         Uint fl = l.frac + 1;
         Uint fr = (r.frac == 0 ? denom - 1 : r.frac - 1);
         if (fl == fr) return from_parts(l.integ, fl);
@@ -129,4 +125,4 @@ struct DyadicRational {
     }
 };
 
-} // namespace cp
+}

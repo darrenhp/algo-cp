@@ -1,4 +1,4 @@
-#include "snippets/beats.hpp"
+#include "ds/beats.hpp"
 #include <iostream>
 int main() {
     std::ios::sync_with_stdio(false);

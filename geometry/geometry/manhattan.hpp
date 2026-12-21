@@ -100,4 +100,4 @@ inline std::vector<WeightedEdge> manhattan_mst(const Polygon<long long> &p) {
     return out;
 }
 
-} // namespace geo
+}

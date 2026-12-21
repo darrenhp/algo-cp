@@ -179,4 +179,4 @@ inline HalfplaneRegion halfplane_region(Planes v) {
         return {RegionType::Unbounded, p, {}};
     return {RegionType::Bounded, p, halfplane_intersection(v, true)};
 }
-} // namespace geo
+}

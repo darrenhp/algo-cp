@@ -132,4 +132,4 @@ inline i64 huffman(const std::vector<i64> &a, int d = 2) {
   }
   return ans;
 }
-} // namespace cp
+}

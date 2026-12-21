@@ -3,8 +3,8 @@
 #include <algorithm>
 #include <climits>
 #include <vector>
+// 还原路径时，即使缺少边标记也保留完整的顶点序列。
 namespace cp::detail {
-// A missing transition label never truncates the vertex path.
 template <class W = long long, W Inf = LLONG_MAX / 4> struct PathResult {
     static constexpr W INF = Inf;
     std::vector<W> dist;
@@ -28,5 +28,5 @@ template <class W = long long, W Inf = LLONG_MAX / 4> struct PathResult {
         return a;
     }
 };
-} // namespace cp::detail
+}
 #endif

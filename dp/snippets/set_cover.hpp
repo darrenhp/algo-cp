@@ -6,8 +6,9 @@
 #include <utility>
 #include <vector>
 
+// 集合覆盖与最小费用 · m2ⁿ
+// 需求种类少，每个方案一次满足若干种需求。
 namespace cp {
-// Minimum cost and original indices of a cover. Costs must be nonnegative.
 template <class T>
 std::optional<std::pair<T, std::vector<int>>> set_cover(int n,
                                                         const std::vector<std::pair<int, T>> &items) {
@@ -34,5 +35,5 @@ std::optional<std::pair<T, std::vector<int>>> set_cover(int n,
     for (int s = size - 1; s; s = prev[s]) selected.push_back(id[s]);
     return std::make_pair(dp.back(), selected);
 }
-} // namespace cp
+}
 #endif

@@ -3,6 +3,7 @@
 #include <climits>
 #include <stdexcept>
 #include <vector>
+// 带权点对的辅助计算。
 namespace cp::detail {
 struct WeightedPairs {
     long long weight;
@@ -20,5 +21,5 @@ struct WeightedPairs {
         match_r[v] = u;
     }
 };
-} // namespace cp::detail
+}
 #endif

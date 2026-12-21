@@ -1,4 +1,4 @@
-#include "snippets/paths/johnson.hpp"
+#include "graph/paths/johnson.hpp"
 using namespace std;
 int main() {
     ios::sync_with_stdio(false);

@@ -1,6 +1,8 @@
+#pragma once
+
 namespace cp {
 // 静态整数序列，区间半开，k 从 0 开始。每层每 64 位存一次前缀计数。
-struct WaveletMatrix {
+struct StringWaveletMatrix {
   struct Level {
     int zeros = 0;
     std::vector<std::uint64_t> bits;
@@ -14,7 +16,7 @@ struct WaveletMatrix {
   int n;
   std::vector<int> keys;
   std::vector<Level> levels;
-  explicit WaveletMatrix(std::vector<int> a) : n(a.size()), keys(a) {
+  explicit StringWaveletMatrix(std::vector<int> a) : n(a.size()), keys(a) {
     std::ranges::sort(keys);
     keys.erase(std::ranges::unique(keys).begin(), keys.end());
     for (int &x : a) x = code(x);
@@ -128,7 +130,7 @@ struct WaveletMatrix {
 
 // 两个方向的矩阵分别处理排名与起点。SA 按需建立 RMQ。
 struct MinSuffixIndex {
-  WaveletMatrix starts, ranks;
+  StringWaveletMatrix starts, ranks;
   template <class SA> explicit MinSuffixIndex(const SA &sa) : starts(sa.sa), ranks(sa.rank) {}
   // 返回 s[l,r) 的最小非空后缀的起点。空区间返回 r。
   template <class SA> int query(const SA &sa, int l, int r) const {
@@ -146,4 +148,4 @@ struct MinSuffixIndex {
     return best;
   }
 };
-} // namespace cp
+}

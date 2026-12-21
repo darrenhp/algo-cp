@@ -188,7 +188,7 @@ function catalog(mode) {
     esc(f.q || "") +
     '"><kbd>/</kbd></label>' +
     (code
-      ? '<a class="btn" href="cp-greedy-snippets.zip" download>↓ 全部模板</a>'
+      ? '<a class="btn" href="../templates.zip" download>↓ 全部模板</a>'
       : '<label class="toggle"><input type="checkbox" ' +
         (f.todo ? "checked" : "") +
         ">只看未掌握</label>") +

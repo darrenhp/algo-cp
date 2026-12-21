@@ -2,9 +2,8 @@
 #define CPG_TREE_RANGES
 #include "heavy_light.hpp"
 #include <initializer_list>
+// 将树上路径和子树转换为左闭右开区间。
 namespace cp {
-// One mapping from tree coordinates to half-open ranges, independent of storage.
-// Range::prod(l,r,reverse) must honor direction for noncommutative folds.
 template <class Range> struct TreeRanges : HLD {
     using S = typename Range::S;
     using W = S;
@@ -19,7 +18,6 @@ template <class Range> struct TreeRanges : HLD {
             work(std::vector<S>(n, Range::identity()), root);
     }
     void work(std::initializer_list<S> a, int root = 0) { work(std::vector<S>(a), root); }
-    // Values use original vertex ids. In edge mode the root slot is always empty.
     void work(const std::vector<S> &a, int root = 0) {
         assert((int)a.size() == n);
         HLD::work(root);
@@ -28,7 +26,6 @@ template <class Range> struct TreeRanges : HLD {
         for (int u : rev) b.push_back(edges && u == root ? Range::identity() : a[u]);
         data.build(b);
     }
-    // Root the tree first, then map each unordered edge to its deeper endpoint.
     template <class Edges> void work_edges(const Edges &input, int root = 0) {
         assert(edges && (int)input.size() == n - 1);
         HLD::work(root);
@@ -77,8 +74,7 @@ template <class Range> struct TreeRanges : HLD {
     }
 
   private:
-    // Lazy queries may push pending tags without changing the represented values.
     mutable Range data;
 };
-} // namespace cp
+}
 #endif

@@ -5,9 +5,9 @@
 #include <queue>
 #include <ranges>
 
+// 前 k 优矩形指派 · 每次 O(r c² + r log Q)
+// 按总费用从小到大枚举不同的行列匹配。相同费用的不同方案各输出一次。
 namespace cp {
-// Murty's algorithm. Enumerate distinct assignments in nondecreasing cost order.
-// A branch fixes a row prefix and forbids some columns in the next row.
 template <class T> class KBestAssignment {
     using W = assignment::detail::Wide<T>;
     using State = assignment::Result<W>;
@@ -22,7 +22,6 @@ template <class T> class KBestAssignment {
     std::vector<std::vector<T>> a;
     std::priority_queue<Node> queue;
 
-    // Dummies fill unused columns, but never participate in branching.
     void init() {
         auto r =
             assignment::detail::minimize<W>(rows, cols, [&](int i, int j) { return W(a[i][j]); });
@@ -41,7 +40,6 @@ template <class T> class KBestAssignment {
         for (int j : mate | std::views::take(row)) banned[j] = true;
         if (!std::ranges::contains(banned, 0)) return;
 
-        // All other matches remain tight. Repair the one removed edge.
         State r = parent.solution;
         assignment::detail::Search<W> search(cols);
         for (int i = 0; i < cols; ++i) if (i != row) search.owner[mate[i]] = i;
@@ -85,7 +83,6 @@ template <class T> class KBestAssignment {
             for (int j = 0; j < cols; ++j) a[i][j] = flip ? cost[j][i] : cost[i][j];
         init();
     }
-    // Legacy overload. Bans are tracked explicitly, so no penalty argument is needed.
     KBestAssignment(int n, int m, const std::vector<std::vector<T>> &cost, T)
         : KBestAssignment(n, m, cost) {}
     bool finished() const { return queue.empty(); }
@@ -98,5 +95,5 @@ template <class T> class KBestAssignment {
     }
 };
 template <class T> using best_assignments = KBestAssignment<T>;
-} // namespace cp
+}
 #endif

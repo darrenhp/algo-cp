@@ -4,8 +4,9 @@
 #include <cassert>
 #include <map>
 #include <vector>
+// 有根子树同构分类 · O(n log n)
+// 为一棵或多棵树的每个有根子树分配确定性的类型编号。
 namespace cp {
-// Exact canonical ids for rooted subtrees. Reuse the dictionary across trees.
 struct SubtreeTypes {
     std::map<std::vector<int>, int> types;
     void reset() { types.clear(); }
@@ -30,5 +31,5 @@ struct SubtreeTypes {
         return id;
     }
 };
-} // namespace cp
+}
 #endif

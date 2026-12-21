@@ -1,10 +1,8 @@
+#pragma once
+
+// 矩阵博弈的策略与博弈值计算。
 namespace cp {
 
-// -----------------------------------------------------------------------------
-// Problem Matrix Companion Library (All 25 Construction / Ad-Hoc / DP Classics)
-// -----------------------------------------------------------------------------
-
-/// CF794E Choosing Carrot: returns optimal final value for k = 0..n-1 pre-removals.
 inline std::vector<long long> cf794e_choosing_carrot(const std::vector<long long> &a) {
     int n = static_cast<int>(a.size());
     assert(n >= 1);
@@ -25,16 +23,11 @@ inline std::vector<long long> cf794e_choosing_carrot(const std::vector<long long
                 even_cur = 0;
                 for (int i = l; i <= r; ++i) even_cur = std::max(even_cur, best_even[i]);
             } else {
-                // Previous even m-2 covered [l-1 .. r+1]? No, shrink from outward inward
-                // Wait: compute both inward and outward cleanly in O(1) using m descending k!
                 (void)even_cur;
             }
         }
         (void)odd_cur;
     }
-    // Sweep k = 0..n-2 grouped by parity of m = n - k starting from m = n (k = 0) down or m small up:
-    // Notice as k increases by 2 (m drops by 2), interval [l .. l+k] strictly EXPANDS by 1 on BOTH sides!
-    // m even: m = n - k -> half = m/2 - 1, l = half, r = half + k = n - m/2 - 1.
     long long cur_e = std::numeric_limits<long long>::min();
     for (int k = (n % 2 == 0 ? 0 : 1); k <= n - 2; k += 2) {
         int m = n - k;
@@ -47,8 +40,6 @@ inline std::vector<long long> cf794e_choosing_carrot(const std::vector<long long
         }
         ans[k] = cur_e;
     }
-    // m odd >= 3: value on [p .. p+m-1] is max(min(a[p+(m-3)/2], a[p+(m-1)/2]), min(a[p+(m-1)/2], a[p+(m+1)/2]))
-    // Over 0 <= p <= k, index j of best_odd[j] runs from (m-3)/2 to (m-1)/2 + k!
     long long cur_o = std::numeric_limits<long long>::min();
     for (int k = (n % 2 == 1 ? 0 : 1); k <= n - 3; k += 2) {
         int m = n - k;
@@ -64,7 +55,6 @@ inline std::vector<long long> cf794e_choosing_carrot(const std::vector<long long
     return ans;
 }
 
-/// CF1451F Nullify The Matrix: First wins iff some anti-diagonal (r + c = d) has nonzero XOR.
 inline bool cf1451f_nullify_matrix(const std::vector<std::vector<long long>> &g) {
     if (g.empty() || g[0].empty()) return false;
     int n = static_cast<int>(g.size()), m = static_cast<int>(g[0].size());
@@ -76,7 +66,6 @@ inline bool cf1451f_nullify_matrix(const std::vector<std::vector<long long>> &g)
     return false;
 }
 
-/// CF1147C Thanos Nim (n even): First loses iff global minimum count > n / 2.
 inline bool cf1147c_thanos_nim(const std::vector<long long> &a) {
     int n = static_cast<int>(a.size());
     assert(n >= 2 && n % 2 == 0);
@@ -85,7 +74,6 @@ inline bool cf1147c_thanos_nim(const std::vector<long long> &a) {
     return cnt <= n / 2;
 }
 
-/// CF1537D Deleting Divisors: Alice wins iff n is even and (n is not 2^{odd}).
 inline bool cf1537d_deleting_divisors(long long n) {
     assert(n >= 1);
     if (n % 2 == 1) return false;
@@ -95,7 +83,6 @@ inline bool cf1537d_deleting_divisors(long long n) {
     return (k % 2 == 0);
 }
 
-/// CF2006A Iris and Game on the Tree (0-indexed, root 0): returns optimal Iris score.
 inline int cf2006a_tree_game(int n, const std::vector<std::pair<int, int>> &edges, const std::string &s) {
     assert(n >= 2 && static_cast<int>(s.size()) == n);
     std::vector<int> deg(n, 0);
@@ -115,7 +102,6 @@ inline int cf2006a_tree_game(int n, const std::vector<std::pair<int, int>> &edge
     return c0 + (int_q % 2 == 1 ? (cq + 1) / 2 : cq / 2);
 }
 
-/// CF1383B GameGame: returns +1 (Alice wins), 0 (Draw), -1 (Bob wins).
 inline int cf1383b_gamegame(const std::vector<uint32_t> &a) {
     uint32_t xr = std::ranges::fold_left(a, 0U, std::bit_xor<>{});
     if (xr == 0) return 0;
@@ -126,7 +112,6 @@ inline int cf1383b_gamegame(const std::vector<uint32_t> &a) {
     return (cnt0 % 2 == 1) ? +1 : -1;
 }
 
-/// AGC010D Decrementing: returns true iff First player wins.
 inline bool agc010d_decrementing(std::vector<long long> a) {
     while (true) {
         int even_cnt = 0, odd_gt1_idx = -1, odd_gt1_cnt = 0;
@@ -140,16 +125,13 @@ inline bool agc010d_decrementing(std::vector<long long> a) {
         --a[odd_gt1_idx];
         long long g = std::ranges::fold_left(a, 0LL, [](long long x, long long y) { return std::gcd(x, y); });
         for (long long &v : a) v /= g;
-        // Opponent plays on new normalized array -> negate result!
         return !agc010d_decrementing(std::move(a));
     }
 }
 
-/// AGC029D Grid game (0-indexed H x W grid, start (0,0), obstacles {r, c}):
-/// Returns number of moves Takahashi makes (1-based stopping row).
 inline int agc029d_grid_game(int H, int W, std::vector<std::pair<int, int>> obstacles) {
     std::ranges::sort(obstacles);
-    int cur_y = 0; // max col reachable after previous row (row r=0 -> can shift right at step>=1)
+    int cur_y = 0;
     int idx = 0, m = static_cast<int>(obstacles.size());
     for (int r = 1; r < H; ++r) {
         bool shift_blocked = false;
@@ -157,7 +139,7 @@ inline int agc029d_grid_game(int H, int W, std::vector<std::pair<int, int>> obst
         int k = idx;
         while (k < m && obstacles[k].first == r) {
             int c = obstacles[k].second;
-            if (c <= cur_y) return r; // Takahashi stopped at row r-1 -> total r states (1-indexed r)
+            if (c <= cur_y) return r;
             if (c == cur_y + 1) shift_blocked = true;
             ++k;
         }
@@ -167,7 +149,6 @@ inline int agc029d_grid_game(int H, int W, std::vector<std::pair<int, int>> obst
     return H;
 }
 
-/// AGC043C Giant Graph: returns maximum independent set weight mod 998244353.
 inline uint64_t agc043c_giant_graph(int n,
                                     const std::vector<std::pair<int, int>> &e1,
                                     const std::vector<std::pair<int, int>> &e2,
@@ -204,7 +185,6 @@ inline uint64_t agc043c_giant_graph(int n,
         }
         std::vector<uint64_t> sums(max_sg + 1, 0);
         for (int u = 0; u < n; ++u) {
-            // 1-based exponent x+y+z: vertex u gives BASE^(u+1)
             sums[sg[u]] = (sums[sg[u]] + pw[u + 1]) % MOD;
         }
         return sums;
@@ -224,7 +204,6 @@ inline uint64_t agc043c_giant_graph(int n,
     return ans;
 }
 
-/// ARC087E Prefix-free Game: Alice wins iff XOR over missing Trie subtrees of lowbit(L - depth) != 0.
 inline bool arc087e_prefix_free_game(const std::vector<std::string> &strings, uint64_t L) {
     struct Node {
         int ch[2] = {-1, -1};
@@ -257,8 +236,6 @@ inline bool arc087e_prefix_free_game(const std::vector<std::string> &strings, ui
     return xr != 0;
 }
 
-/// ARC168B Arbitrary Nim: returns -1 if Alice wins for arbitrarily large k,
-/// 0 if Bob always wins, or maximum finite k letting Alice win.
 inline long long arc168b_arbitrary_nim(std::vector<long long> a) {
     if (std::ranges::fold_left(a, 0LL, std::bit_xor<>{}) != 0) return -1;
     std::ranges::sort(a);
@@ -272,7 +249,6 @@ inline long long arc168b_arbitrary_nim(std::vector<long long> a) {
     return max_odd == 0 ? 0 : (max_odd - 1);
 }
 
-/// ABC201D Game in Momotetsu World: returns +1 (Takahashi), 0 (Draw), -1 (Aoki).
 inline int abc201d_momotetsu(const std::vector<std::string> &grid) {
     int H = static_cast<int>(grid.size()), W = static_cast<int>(grid[0].size());
     std::vector<std::vector<int>> dp(H, std::vector<int>(W, 0));
@@ -295,7 +271,6 @@ inline int abc201d_momotetsu(const std::vector<std::string> &grid) {
     return (dp[0][0] > 0) ? 1 : (dp[0][0] < 0 ? -1 : 0);
 }
 
-/// ABC278G Generalized Subtraction Game: returns {first_wins, 0-indexed start a, len b}.
 inline std::tuple<bool, int, int> abc278g_solve(int N, int L, int R) {
     assert(1 <= L && L <= R && R <= N);
     if (L < R) {
@@ -313,8 +288,7 @@ inline std::tuple<bool, int, int> abc278g_solve(int N, int L, int R) {
     return {false, -1, -1};
 }
 
-/// Luogu P1430: players may take any non-empty prefix OR suffix of current interval;
-/// returns First player's maximum guaranteed score.
+// 洛谷 P1430，每次取走当前区间的非空前缀或后缀。
 inline long long luogu_p1430_seq_dp(const std::vector<long long> &a) {
     int n = static_cast<int>(a.size());
     std::vector<long long> pref(n + 1, 0); for (int i = 0; i < n; ++i) pref[i + 1] = pref[i] + a[i];
@@ -335,13 +309,11 @@ inline long long luogu_p1430_seq_dp(const std::vector<long long> &a) {
     return dp[0][n - 1];
 }
 
-/// Luogu P2575: Each 20-cell row shifts occupied tokens right over blocks to next empty cell;
-/// equivalent to Staircase Nim over consecutive occupied blocks separated by empty slots from right.
+// 洛谷 P2575，每行 20 格，棋子向右跳到最近的空格。
 inline bool luogu_p2575_first_wins(const std::vector<std::vector<int>> &rows_0_indexed_tokens, int width = 20) {
     int xr = 0;
     for (const auto &toks : rows_0_indexed_tokens) {
         std::vector<int> has(width, 0); for (int c : toks) has[c] = 1;
-        // Traverse from right (width-1 down to 0): gaps of '0' increment staircase parity!
         int step_idx = 0, run = 0;
         for (int c = width - 1; c >= 0; --c) if (has[c] == 0) {
             if (run > 0 && (step_idx % 2 == 1)) xr ^= run;
@@ -355,7 +327,6 @@ inline bool luogu_p2575_first_wins(const std::vector<std::vector<int>> &rows_0_i
     return xr != 0;
 }
 
-/// Luogu P2734 (USACO3.3 A Game): two-ends single element take; returns {p1_score, p2_score}.
 inline std::pair<long long, long long> luogu_p2734_two_ends(const std::vector<long long> &a) {
     int n = static_cast<int>(a.size());
     long long tot = std::ranges::fold_left(a, 0LL, std::plus<>{});
@@ -372,7 +343,6 @@ inline std::pair<long long, long long> luogu_p2734_two_ends(const std::vector<lo
     return {p1, tot - p1};
 }
 
-/// Luogu P3480 (POI2009 KAM-Pebbles): sorted non-decreasing piles 0 <= a_0 <= ... <= a_{n-1}.
 inline bool luogu_p3480_kam_pebbles(const std::vector<long long> &a) {
     int n = static_cast<int>(a.size());
     long long xr = 0;
@@ -384,10 +354,7 @@ inline bool luogu_p3480_kam_pebbles(const std::vector<long long> &a) {
     return xr != 0;
 }
 
-/// Luogu P4096 ([HEOI2013] Eden's New Gambling Game) Adversarial Min-Cost Tree DP:
-/// Even-depth internal nodes are OR/Alice (choose best child -> min flip cost to win);
-/// Odd-depth internal nodes are AND/Bob (choose worst child -> sum flip cost of all children).
-/// Returns {min_leaves_to_buy, all_critical_0based_leaf_indices}.
+// 偶数深度由先手选择代价最小的子节点。
 inline std::pair<int, std::vector<int>> luogu_p4096_tree_game_dp(
     int n, const std::vector<std::pair<int, int>> &edges) {
     assert(n >= 1);
@@ -441,7 +408,6 @@ inline std::pair<int, std::vector<int>> luogu_p4096_tree_game_dp(
     return {dp[0], leaves};
 }
 
-/// HDU 1729 Stone Game: box capacity s, current stones c (move adds 1..c^2 stones); exact SG(s, c).
 inline long long hdu1729_sg(long long s, long long c) {
     assert(s >= 1 && 0 <= c && c <= s);
     if (c == 0 || c == s) return 0;
@@ -454,7 +420,6 @@ inline long long hdu1729_sg(long long s, long long c) {
     }
 }
 
-/// HDU 1730 Northcott Game: row pairs (white_pos, black_pos) -> XOR of |w - b| - 1.
 inline bool hdu1730_northcott(const std::vector<std::pair<long long, long long>> &rows) {
     return std::ranges::fold_left(
         rows | std::views::transform([](auto p) { return std::abs(p.first - p.second) - 1; }),
@@ -462,14 +427,12 @@ inline bool hdu1730_northcott(const std::vector<std::pair<long long, long long>>
         std::bit_xor<>{}) != 0;
 }
 
-/// HDU 2509 Be the Winner: Standard Anti-Nim SJ theorem.
 inline bool hdu2509_misere_nim(const std::vector<long long> &a) {
     long long xr = std::ranges::fold_left(a, 0LL, std::bit_xor<>{});
     bool gt1 = std::ranges::any_of(a, [](long long v) { return v > 1; });
     return gt1 ? (xr != 0) : (xr == 0);
 }
 
-/// POJ 1704 Georgia and Bob: tokens move left without overtaking; staircase gaps XOR.
 inline bool poj1704_georgia_bob(std::vector<long long> pos) {
     std::ranges::sort(pos);
     if (pos.size() % 2 == 1) pos.insert(pos.begin(), 0);
@@ -478,7 +441,6 @@ inline bool poj1704_georgia_bob(std::vector<long long> pos) {
     return xr != 0;
 }
 
-/// ARC105D Let's Play Nim: returns true iff Second player wins.
 inline bool arc105d_second_wins(std::vector<long long> a) {
     int n = static_cast<int>(a.size());
     if (n & 1) return true;
@@ -486,10 +448,8 @@ inline bool arc105d_second_wins(std::vector<long long> a) {
     return std::ranges::all_of(std::views::iota(0, n / 2), [&](int k) { return a[2 * k] == a[2 * k + 1]; });
 }
 
-/// CF1363C Game On Leaves: first player wins iff deg(x) <= 1 or n is even.
 inline bool cf1363c_first_wins(int n, int deg_x) { return deg_x <= 1 || n % 2 == 0; }
 
-/// CF812E Sagheer and Apple Tree: count single-swap pairs making leaf-even-distance XOR zero.
 inline long long cf812e_swaps(int n, const std::vector<int> &a, const std::vector<std::vector<int>> &ch) {
     std::vector<int> par(n, 0);
     auto dfs = [&](this auto &&self, int u) -> void {
@@ -507,4 +467,4 @@ inline long long cf812e_swaps(int n, const std::vector<int> &a, const std::vecto
     return ans;
 }
 
-} // namespace cp
+}

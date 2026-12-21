@@ -3,16 +3,15 @@
 #include <numeric>
 #include <vector>
 
-// CUT begin
 namespace cp {
 
 // 通用动态开点线段树 · O(log U) · CP DS
 // 构造和 prod 都用左闭右开区间。q 次修改至多分配 O(q log U) 个节点。
 // cp::DynamicSegTree<int, [](int a, int b) { return a + b; },
-//                    []() {
-//                        return 0;
-//                    }>
-//     t(-1000000000000LL, 1000000000000LL);
+// []() {
+// return 0;
+// }>
+// t(-1000000000000LL, 1000000000000LL);
 // t.set(-4, 7);
 // t.set(9, 3);
 // assert(t.prod(-4, 9) == 7 && t.get(9) == 3);
@@ -65,4 +64,4 @@ template <class T, auto op, auto e> class DynamicSegTree {
     }
 };
 
-} // namespace cp
+}

@@ -44,4 +44,4 @@ inline long long inventoryCost(const std::vector<long long> &price,
   }
   return cost;
 }
-} // namespace cp
+}

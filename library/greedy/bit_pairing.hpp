@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 
 // 重排 b，最大化所有 a[i] xor b[i] 的按位与。输入等长非空。
@@ -33,4 +35,4 @@ inline unsigned long long pairedAnd(std::vector<unsigned long long> a,
   }
   return ans;
 }
-} // namespace cp
+}

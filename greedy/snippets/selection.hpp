@@ -87,4 +87,4 @@ destroyPairs(std::vector<long long> a) {
   }
   return {};
 }
-} // namespace cp
+}

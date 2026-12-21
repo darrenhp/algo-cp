@@ -2,8 +2,9 @@
 #define CPG_INCREMENTAL_MST
 #include "../detail/exchange_forest.hpp"
 #include <climits>
+// 增量最小生成森林 · 每次加边均摊 O(log n)
+// 在线加入任意权值的无向边，维护最小生成森林及原始入选边号。
 namespace cp {
-// Insertion-only minimum spanning forest. Original ids include rejected edges.
 struct IncrementalMST {
     using W = long long;
     explicit IncrementalMST(int n) : f(n) {}
@@ -27,5 +28,5 @@ struct IncrementalMST {
   private:
     detail::ExchangeForest<false> f;
 };
-} // namespace cp
+}
 #endif

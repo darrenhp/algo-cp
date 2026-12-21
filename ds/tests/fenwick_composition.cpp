@@ -1,11 +1,11 @@
 #include "tests/seed.hpp"
 #include <array>
-#include "snippets/bit2d.hpp"
-#include "snippets/range_bit.hpp"
-#include "snippets/range_tree.hpp"
-#include "snippets/rectangle_add_sum.hpp"
-#include "snippets/monoid.hpp"
-#include "snippets/parallel_bs.hpp"
+#include "ds/bit2d.hpp"
+#include "ds/range_bit.hpp"
+#include "ds/range_tree.hpp"
+#include "ds/rectangle_add_sum.hpp"
+#include "ds/monoid.hpp"
+#include "ds/parallel_bs.hpp"
 #include <random>
 
 void zero_position() {
@@ -54,7 +54,7 @@ int main() {
         sum.reset();
         mx.reset();
         assert(sum.sum(n) == 0 && mx.prefix(n) == cp::MaxMonoid<int>::e());
-        cp::range_kth_smallest kth(v);
+        cp::RangeKthSmallest kth(v);
         if (n) kth.add_query(0, n, n - 1);
         auto ans = kth.solve();
         assert(ans == kth.solve());

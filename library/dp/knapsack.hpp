@@ -1,9 +1,9 @@
 #ifndef CP_DP_KNAPSACK_HPP
 #define CP_DP_KNAPSACK_HPP
 
+// 0/1 背包与完全背包 · nW
+// 每种物品用一次或不限次，求容量内最大价值。
 namespace cp {
-// Knapsack(W): capacity <= c. Knapsack(W, neg_inf): exact weight c.
-// Reserve neg_inf strictly below every feasible value. Weights must be positive.
 template <class T> struct Knapsack {
     std::vector<T> f;
     explicit Knapsack(int W) : f(W + 1) {}
@@ -19,7 +19,6 @@ template <class T> struct Knapsack {
         if (!count || w > W) return;
         if (count == 1) return once(w, v);
         if (count >= W/w) return unlimited(w, v);
-        // The transformed key can overflow even when every feasible value fits T.
         using Key = std::conditional_t<std::is_integral_v<T>, __int128, T>;
         for (int r = 0; r < w; ++r) {
             std::deque<std::pair<int,Key>> q;
@@ -34,7 +33,6 @@ template <class T> struct Knapsack {
             }
         }
     }
-    // At most one item from the group. Descending weights preserve the old layer.
     void group(const std::vector<std::pair<int,T>> &items) {
         for (int i = int(f.size())-1; i > 0; --i)
             for (auto [w, v] : items) {
@@ -54,5 +52,5 @@ private:
         }
     }
 };
-} // namespace cp
+}
 #endif

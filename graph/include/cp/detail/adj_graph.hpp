@@ -1,9 +1,10 @@
 #ifndef CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP
 #define CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP
-// Adapted from ei1333/library/graph/graph-template.hpp (Unlicense)
+// 参考并致谢 ei1333/library/graph/graph-template.hpp
 #include <cstddef>
 #include <iostream>
 #include <vector>
+// 邻接表与带编号的边。
 namespace cp {
 template <typename T = int> struct Edge {
     int from, to;
@@ -46,5 +47,5 @@ template <typename T = int> struct AdjGraph {
 };
 
 template <typename T = int> using Edges = std::vector<Edge<T>>;
-} // namespace cp
+}
 #endif

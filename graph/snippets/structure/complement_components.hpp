@@ -3,6 +3,8 @@
 #include <cassert>
 #include <list>
 #include <vector>
+// 补图连通块 · O(n + m)
+// 在线性时间内枚举原图补图的所有连通分量。
 namespace cp {
 struct ComplementComponents {
     int n;
@@ -38,5 +40,5 @@ struct ComplementComponents {
         return res;
     }
 };
-} // namespace cp
+}
 #endif

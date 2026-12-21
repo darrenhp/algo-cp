@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 // 分数级联归并树。只计数时不分配权值前缀和。
 // cp::FractionalCascading<int> t({4, 1, 4});
@@ -62,4 +64,4 @@ template <class T, class W = long long> class FractionalCascading {
     }
     int count(int l, int r, const T &x) const { return leq(l, r, x).first - less(l, r, x).first; }
 };
-} // namespace cp
+}

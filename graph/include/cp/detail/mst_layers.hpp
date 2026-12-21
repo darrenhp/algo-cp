@@ -1,14 +1,14 @@
 #ifndef CPG_MST_LAYERS
 #define CPG_MST_LAYERS
 #include "kruskal.hpp"
+// 先收缩更轻的边，再在当前权值层建立允许重边的局部图。
 namespace cp::detail {
-// Contract strictly cheaper edges. Each layer is a multigraph with local vertex ids.
 struct LayerEdge {
     int u, v, id;
 };
 template <class E, class F> bool mst_layers(int n, const std::vector<E> &edges, F visit) {
     auto order = weight_order(edges);
-    UnionFind uf(n);
+    GraphUnionFind uf(n);
     std::vector<int> local(n, -1), roots;
     std::vector<LayerEdge> layer;
     int components = n;
@@ -33,5 +33,5 @@ template <class E, class F> bool mst_layers(int n, const std::vector<E> &edges, 
     }
     return components == 1;
 }
-} // namespace cp::detail
+}
 #endif

@@ -90,4 +90,4 @@ BoxUnion<Wide<T>> rectangle_union(const std::vector<Box<T>> &boxes, int k = 1) {
     return ans;
 }
 
-} // namespace geo
+}

@@ -5,6 +5,7 @@
 #include <cassert>
 #include <utility>
 #include <vector>
+// 重链编号与区间映射。
 namespace cp::detail {
 struct ChainLayout {
     int n;
@@ -23,7 +24,6 @@ struct ChainLayout {
     bool is_ancestor(int u, int v) const { return in[u] <= in[v] && in[v] < in[u] + sz[u]; }
 
   protected:
-    // A supplied height array selects the deepest child instead of the largest subtree.
     void build_chains(int r, std::vector<int> *height = nullptr) {
         if (height) height->assign(n, 1);
         assert(r >= 0 && r < n);
@@ -67,5 +67,5 @@ struct ChainLayout {
         }
     }
 };
-} // namespace cp::detail
+}
 #endif

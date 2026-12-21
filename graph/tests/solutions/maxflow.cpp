@@ -1,4 +1,4 @@
-#include "snippets/flow/maxflow.hpp"
+#include "graph/flow/maxflow.hpp"
 #include <iostream>
 using namespace std;
 int main() {

@@ -81,7 +81,7 @@ struct ExactVector {
     CheckedInt det(ExactVector b) const { return x * b.y - y * b.x; }
     CheckedInt norm2() const { return x * x + y * y; }
 };
-} // namespace detail
+}
 // 先扩宽坐标再相减，返回值约定与 orient 相同。
 inline int exact_orient(IPoint a, IPoint b, IPoint c) {
     return sign(detail::ExactVector(b, a).det({c, a}).v);
@@ -127,4 +127,4 @@ struct Measured {
     }
 };
 
-} // namespace geo
+}

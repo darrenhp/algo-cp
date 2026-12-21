@@ -1,64 +1,18 @@
 #ifndef CPG_SHORTEST_DAG
 #define CPG_SHORTEST_DAG
-#ifndef CPG_ARC_INPUT
-#define CPG_ARC_INPUT
-#include <iostream>
-namespace cp::detail {
-template <class W, class Graph>
-void read_arcs(Graph &g, int m, bool weighted, int base, std::istream &in) {
-    for (int i = 0; i < m; i++) {
-        int u, v;
-        W w = 1;
-        if (!(in >> u >> v) || (weighted && !(in >> w))) return;
-        g.arc(u - base, v - base, w);
-    }
-}
-} // namespace cp::detail
-#endif
-#ifndef CPG_DIJKSTRA
-#define CPG_DIJKSTRA
+#include "../detail/arc_input.hpp"
+#include "../detail/dijkstra.hpp"
+#include <algorithm>
 #include <cassert>
+#include <climits>
 #include <functional>
+#include <numeric>
 #include <queue>
 #include <utility>
 #include <vector>
-namespace cp::detail {
-template <class W>
-using MinHeap = std::priority_queue<std::pair<W, int>, std::vector<std::pair<W, int>>,
-                                    std::greater<std::pair<W, int>>>;
-
-// d starts at infinity. Each settled vertex is scanned once. Updating parents
-// only on strict improvements prevents cycles even along zero-cost arcs.
-template <class W, class Heap = MinHeap<W>, class Scan>
-void heap_dijkstra(std::vector<W> &d, const std::vector<int> &sources, Scan scan, int target = -1) {
-    Heap q;
-    for (int s : sources) {
-        assert(0 <= s && s < (int)d.size());
-        if (d[s] == 0) continue;
-        d[s] = 0;
-        q.emplace(0, s);
-    }
-    while (!q.empty()) {
-        auto [du, u] = q.top();
-        q.pop();
-        if (d[u] != du) continue;
-        if (u == target) break;
-        scan(u, [&](int v, W w) {
-            assert(w >= 0);
-            if (d[v] <= du || w >= d[v] - du) return false;
-            d[v] = du + w;
-            q.emplace(d[v], v);
-            return true;
-        });
-    }
-}
-} // namespace cp::detail
-#endif
-#include <algorithm>
-#include <climits>
-#include <numeric>
+// 最短路必经点与边 · O((n+m) log(n+m))
+// 精确判断哪些点和输入边出现在所有最短路上。
 namespace cp {
-// Positive directed weights only. Criticality is determined without hashing or path counts.
 struct ShortestDAG {
     using W = long long;
     static constexpr W INF = LLONG_MAX / 4;
@@ -95,7 +49,6 @@ struct ShortestDAG {
         on_path.assign(edges.size(), false);
         mandatory_edge = on_path;
         mandatory.assign(n, false);
-        // Positive weights make settlement order topological for tight edges.
         std::vector<std::vector<int>> out(n);
         for (int i = 0; i < (int)edges.size(); i++) out[edges[i].u].push_back(i);
         std::vector<W> a(n, INF);
@@ -121,7 +74,6 @@ struct ShortestDAG {
         std::vector<int> rank(n), diff(n + 1);
         int count = 0;
         for (int u : ord) if (good[u]) rank[u] = count++;
-        // Every s-t path crosses each prefix cut exactly once.
         for (int i = 0; i < (int)edges.size(); i++) {
             auto [u, v, w] = edges[i];
             if (!on_path[i]) continue;
@@ -129,7 +81,6 @@ struct ShortestDAG {
             --diff[rank[v]];
         }
         std::partial_sum(diff.begin(), diff.end(), diff.begin());
-        // At vertex v, subtract the edges ending at v from the previous cut.
         std::vector<int> incoming(n);
         for (int i = 0; i < (int)edges.size(); i++) if (on_path[i]) {
             auto [u, v, w] = edges[i];
@@ -141,5 +92,5 @@ struct ShortestDAG {
         return a[t];
     }
 };
-} // namespace cp
+}
 #endif

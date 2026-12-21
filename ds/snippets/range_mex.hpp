@@ -6,7 +6,6 @@
 #include <utility>
 #include <vector>
 
-// CUT begin
 namespace cp {
 
 // 静态区间 MEX · O((n+q) log n) · CP DS
@@ -35,4 +34,4 @@ inline std::vector<int> range_mex(const std::vector<int> &a,
     return ans;
 }
 
-} // namespace cp
+}

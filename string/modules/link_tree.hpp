@@ -7,38 +7,37 @@
 
 namespace cp {
 
-//  只依赖 (parent 数组, 父在前的拓扑序)，因此对 PAM / AC 自动机的 fail
-//  树同样适用。 全程无递归 (链接树深度可达 n，递归 dfs 会爆栈)。
-//
-//  dfs 序按 "重儿子优先" 的先序给出，所以同时满足:
-//    * 子树 v   = tin 区间 [tin[v], tin[v]+sz[v])
-//    * 重链     = tin 上连续的一段，深度递增
-//  顶点 v 在序列中的位置 tin[v]，位置 i 上的顶点 vtx[i]。
+// 只依赖 (parent 数组, 父在前的拓扑序)，因此对 PAM / AC 自动机的 fail
+// 树同样适用。 全程无递归 (链接树深度可达 n，递归 dfs 会爆栈)。
+// dfs 序按 "重儿子优先" 的先序给出，所以同时满足:
+// * 子树 v   = tin 区间 [tin[v], tin[v]+sz[v])
+// * 重链     = tin 上连续的一段，深度递增
+// 顶点 v 在序列中的位置 tin[v]，位置 i 上的顶点 vtx[i]。
 // ============================================================================
-struct link_tree {
+struct LinkTree {
 public:
   std::vector<int> par, topo; // 父亲（根为 -1）、拓扑序（父在前）
   std::vector<int> dep, sz, tin, vtx, heavy, top;
 
-  link_tree() = default;
-  template <class AC> static link_tree from_ac(const AC &a) {
+  LinkTree() = default;
+  template <class AC> static LinkTree from_ac(const AC &a) {
     if constexpr (requires { a.built(); a.build(); }) a.build();
     assert((int)a.order.size() == a.size());
     std::vector<int> p(a.size(), -1);
     for (int v = 1; v < a.size(); ++v) p[v] = a.t[v].fail;
     return {std::move(p), a.order};
   }
-  template <class PAM> static link_tree from_pam(const PAM &a) {
+  template <class PAM> static LinkTree from_pam(const PAM &a) {
     std::vector<int> p(a.size(), -1);
     for (int v = 2; v < a.size(); ++v) p[v] = a.t[v].link;
     return from_parent(std::move(p));
   }
-  template <class Border> static link_tree from_border(const Border &a) {
+  template <class Border> static LinkTree from_border(const Border &a) {
     auto p = a.parent; p[0] = -1;
     return from_parent(std::move(p));
   }
   // 仅当父编号先于子编号时使用。森林中所有根的父亲均为 -1。
-  static link_tree from_parent(std::vector<int> p) {
+  static LinkTree from_parent(std::vector<int> p) {
     std::vector<int> ord(p.size());
     for (int v = 0; v < (int)p.size(); ++v) {
       assert(-1 <= p[v] && p[v] < v);
@@ -46,8 +45,8 @@ public:
     }
     return {std::move(p), std::move(ord)};
   }
-  template <class SAM> explicit link_tree(const SAM &sam) : link_tree(sam.links(), sam.order()) {}
-  link_tree(std::vector<int> parent, std::vector<int> topological)
+  template <class SAM> explicit LinkTree(const SAM &sam) : LinkTree(sam.links(), sam.order()) {}
+  LinkTree(std::vector<int> parent, std::vector<int> topological)
       : par(std::move(parent)), topo(std::move(topological)) {
     int n = (int)par.size();
     assert((int)topo.size() == n);
@@ -192,8 +191,7 @@ public:
 
   // ---- 树上 dp 通用骨架 ---------------------------------------------------
   // 自底向上: 按 "子在前" 依次执行  a[par] = op(a[par], a[v])
-  //   出现次数:  fold_up(cnt, plus);     endpos 合并: fold_up(rt, [&](int x,int
-  //   y){return seg.merge(x,y);})
+  // 出现次数:  fold_up(cnt, plus);     endpos 合并: fold_up(rt, [&](int x,int
   template <class T, class F> void fold_up(std::vector<T> &a, F op) const {
     assert((int)a.size() == size());
     for (int i = size() - 1; i >= 0; i--) {
@@ -211,7 +209,6 @@ public:
     }
   }
 };
-using LinkTree = link_tree;
 
-} // namespace cp
+}
 #endif // CP_STRING_LINK_TREE_HPP

@@ -65,4 +65,4 @@ inline long long balancedHeaps(const std::vector<long long> &a) {
   }
   return l;
 }
-} // namespace cp
+}

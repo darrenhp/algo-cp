@@ -15,18 +15,12 @@
 #include <utility>
 #include <vector>
 
+// 有环博弈、非对称博弈与删边博弈。
 namespace cp {
-
-// -----------------------------------------------------------------------------
-// 1. Blue-Red-Green Hackenbush Solver & Berlekamp LR-String Rule
-//    (Winning Ways Vol. 1 Ch. 6 & Vol. 2 / Vol. 3)
-// -----------------------------------------------------------------------------
 
 enum class HackenbushColor { BLUE, RED, GREEN };
 
-/// Exact Conway-value evaluator for finite Blue-Red-Green Hackenbush graphs
-/// (up to 60 edges). Left may chop BLUE or GREEN; Right may chop RED or GREEN;
-/// edges not connected to any ground vertex after a chop fall away immediately.
+// 至多 60 条边。左方可删蓝边或绿边，右方可删红边或绿边。
 struct MixedHackenbush {
     struct Edge {
         int u, v;
@@ -74,14 +68,12 @@ struct MixedHackenbush {
         }
     }
 
-    /// Evaluates exact canonical game ID in `arena`.
     int to_game(PartizanArena &arena) const {
         int m = static_cast<int>(edges.size());
         assert(m <= 60);
         uint64_t full = (1ULL << m) - 1ULL;
         std::map<uint64_t, int> memo;
 
-        // Keep only edges reachable from at least one ground vertex via mask
         auto prune_grounded = [&](uint64_t mask) -> uint64_t {
             if (mask == 0) return 0;
             std::vector<uint8_t> vis(n_verts, 0);
@@ -114,7 +106,6 @@ struct MixedHackenbush {
             mask = prune_grounded(mask);
             if (mask == 0) return arena.ZERO;
 
-            // Decompose into independent components connected only via non-ground vertices
             std::vector<std::vector<int>> inc(n_verts);
             std::vector<int> active;
             for (int i = 0; i < m; ++i) if ((mask >> i) & 1ULL) {
@@ -161,8 +152,6 @@ struct MixedHackenbush {
     }
 };
 
-/// O(|s|) Berlekamp Rule for a Blue-Red Hackenbush stalk anchored at index 0:
-/// chars in {'L','B'} for Blue (+1), {'R'} for Red (-1). Exact dyadic value.
 inline Rational berlekamp_lr_string(const std::string &s) {
     if (s.empty()) return Rational(0);
     auto sign_of = [](char c) -> int {
@@ -185,13 +174,7 @@ inline Rational berlekamp_lr_string(const std::string &s) {
     return ans;
 }
 
-// -----------------------------------------------------------------------------
-// 2. Conway Overheating (Winning Ways Vol. 1 Ch. 6)
-// -----------------------------------------------------------------------------
-
-/// Computes Conway's overheating operator `\int_s^X G`:
-/// - For integer `n`, returns `n * s` (preserving sum linearity);
-/// - For non-integer `G`, returns `{ X + overheat(G^L) | -X + overheat(G^R) }`.
+// 整数 n 对应 n 倍的 s。
 inline int overheat(PartizanArena &arena, int g, int X, int s) {
     std::map<int, int> memo;
     auto rec = [&](this auto &&self, int node) -> int {
@@ -217,10 +200,6 @@ inline int overheat(PartizanArena &arena, int g, int X, int s) {
     return rec(g);
 }
 
-// -----------------------------------------------------------------------------
-// 3. Partizan Coloring & Placement Games: Col & Snort (n <= 30)
-// -----------------------------------------------------------------------------
-
 namespace detail_lpth {
 
 inline int solve_col_or_snort(int n,
@@ -244,7 +223,6 @@ inline int solve_col_or_snort(int n,
         uint32_t active = can_L | can_R;
         if (active == 0) return arena.ZERO;
 
-        // Connected component splitting on active uncolored vertices
         uint32_t rem = active;
         std::vector<uint32_t> comps;
         while (rem) {
@@ -294,9 +272,8 @@ inline int solve_col_or_snort(int n,
     return rec(init_can_L, init_can_R);
 }
 
-} // namespace detail_lpth
+}
 
-/// Conway's Col map-coloring game: neighboring vertices cannot share a color.
 inline int build_col_game(int n,
                           const std::vector<std::pair<int, int>> &edges,
                           PartizanArena &arena) {
@@ -304,7 +281,6 @@ inline int build_col_game(int n,
     return detail_lpth::solve_col_or_snort(n, edges, arena, false, mask, mask);
 }
 
-/// Norton's Snort territory game: neighboring vertices cannot have opposite colors.
 inline int build_snort_game(int n,
                             const std::vector<std::pair<int, int>> &edges,
                             PartizanArena &arena) {
@@ -312,7 +288,6 @@ inline int build_snort_game(int n,
     return detail_lpth::solve_col_or_snort(n, edges, arena, true, mask, mask);
 }
 
-/// Solves a partially restricted Col or Snort state given legal uncolored vertex masks.
 inline int build_colored_restriction_game(int n,
                                           const std::vector<std::pair<int, int>> &edges,
                                           PartizanArena &arena,
@@ -322,19 +297,12 @@ inline int build_colored_restriction_game(int n,
     return detail_lpth::solve_col_or_snort(n, edges, arena, is_snort, can_L, can_R);
 }
 
-// -----------------------------------------------------------------------------
-// 4. Tartan Theorem / Turning Corners (Winning Ways Vol. 2 Ch. 14)
-// -----------------------------------------------------------------------------
-
-/// Grundy value of a single coin at 0-indexed coordinates `coords` in an
-/// n-dimensional Tartan coin-turning game: Nim-product over all coordinates.
 inline Nimber64 tartan_nim_value(const std::vector<uint64_t> &coords) {
     Nimber64 prod(1);
     for (uint64_t x : coords) prod *= Nimber64(x);
     return prod;
 }
 
-/// Computes the Nimber64 Grundy value of a 2D Turning Corners board (`0/1` cells).
 inline Nimber64 turning_corners_sg(const std::vector<std::vector<int>> &grid) {
     Nimber64 total(0);
     for (size_t r = 0; r < grid.size(); ++r) {
@@ -348,8 +316,6 @@ struct TartanMove {
     bool found = false;
 };
 
-/// Finds a winning 4-corner flip `(r0 < r1, c0 < c1)` turning a heads coin at
-/// `(r1, c1)` to tails and flipping `(r0, c0), (r0, c1), (r1, c0)` so total SG = 0.
 inline TartanMove turning_corners_winning_move(const std::vector<std::vector<int>> &grid) {
     Nimber64 target = turning_corners_sg(grid);
     if (target.val() == 0) return {};
@@ -368,10 +334,6 @@ inline TartanMove turning_corners_winning_move(const std::vector<std::vector<int
     return {};
 }
 
-// -----------------------------------------------------------------------------
-// 5. Loopy Partizan Games & Sidling Fixed-Point Solver (Winning Ways Ch. 11)
-// -----------------------------------------------------------------------------
-
 struct LoopyPartizanSolver {
     enum class Outcome { WIN_L, DRAW, WIN_R };
 
@@ -380,7 +342,6 @@ struct LoopyPartizanSolver {
         std::vector<Outcome> right_to_move;
     };
 
-    /// Computes exact minimax finite-step winning states under draw-on-repetition rules in O(V + E).
     static DrawGraphResult solve_draw_loopy(int n,
                                             const std::vector<std::vector<int>> &L_adj,
                                             const std::vector<std::vector<int>> &R_adj) {
@@ -392,8 +353,6 @@ struct LoopyPartizanSolver {
         }
 
         auto run_retro = [&](bool for_left) {
-            // state = (u << 1) | turn, turn 0 = L, turn 1 = R.
-            // When for_left=true, winner moves at turn 0, loser moves at turn 1.
             std::vector<uint8_t> win(2 * n, 0);
             std::vector<int> rem(n, 0);
             std::queue<int> q;
@@ -451,9 +410,7 @@ struct LoopyPartizanSolver {
         std::vector<uint8_t> left_wins_when_R;
     };
 
-    /// Conway-Bach Sidling Fixed-Point solver for FIXED loopy games:
-    /// - `l_wins_infinite = true`  -> on-side  G^+ (greatest fixed point: infinite play favors L);
-    /// - `l_wins_infinite = false` -> off-side G^- (least fixed point: infinite play favors R).
+    // 若无限对局判左方胜，则取最大不动点。
     static SurvivalResult solve_sidling(int n,
                                         const std::vector<std::vector<int>> &L_adj,
                                         const std::vector<std::vector<int>> &R_adj,
@@ -476,7 +433,6 @@ struct LoopyPartizanSolver {
         return {std::move(wL), std::move(wR)};
     }
 
-    /// Evaluates the disjoint sum G1 + G2 in draw-loopy play for all pairs `(u1, u2)`.
     static DrawGraphResult solve_sum_draw_loopy(
         int n1, const std::vector<std::vector<int>> &L1, const std::vector<std::vector<int>> &R1,
         int n2, const std::vector<std::vector<int>> &L2, const std::vector<std::vector<int>> &R2) {
@@ -495,13 +451,6 @@ struct LoopyPartizanSolver {
     }
 };
 
-// -----------------------------------------------------------------------------
-// 6. Sylver Coinage Finite Post-Coprime Solver (Winning Ways Vol. 3 Ch. 18)
-// -----------------------------------------------------------------------------
-
-/// Exact DP solver for Sylver Coinage states once `gcd(played_moves) == 1`.
-/// Naming a positive integer `x` closes the numerical semigroup; whoever is
-/// left with only `{1}` (and forced to name `1`) loses.
 struct SylverCoinageSolver {
     struct Result {
         bool first_wins = false;
@@ -514,7 +463,7 @@ struct SylverCoinageSolver {
         int g = 0;
         for (int x : moves) {
             assert(x >= 1);
-            if (x == 1) return {false, -1, 0}; // 1 already taken -> game over
+            if (x == 1) return {false, -1, 0};
             g = std::gcd(g, x);
         }
         assert(g == 1 && "gcd(moves) must be 1 for finite Frobenius gap region");
@@ -523,7 +472,6 @@ struct SylverCoinageSolver {
         detail_pt::sort_unique(sorted);
         int m0 = sorted[0];
 
-        // Shortest-path (Dijkstra / residue congruence) mod m0 to find exact max unrepresentable
         const int INF = 1e9;
         std::vector<int> min_rep(m0, INF); min_rep[0] = 0;
         using P = std::pair<int, int>;
@@ -548,16 +496,13 @@ struct SylverCoinageSolver {
         std::vector<int> holes; for (int x = 2; x <= frobenius; ++x) if (min_rep[x % m0] > x) holes.push_back(x);
         int H = static_cast<int>(holes.size());
         assert(H <= 62);
-        if (H == 0) return {false, 1, 0}; // Forced to name 1 and lose!
+        if (H == 0) return {false, 1, 0};
 
         std::vector<int> idx_of(frobenius + 1, -1); for (int i = 0; i < H; ++i) idx_of[holes[i]] = i;
 
         std::vector<uint8_t> reachable_base(frobenius + 1, 0);
         for (int x = 0; x <= frobenius; ++x) if (min_rep[x % m0] <= x) reachable_base[x] = 1;
 
-        // Precompute semigroup closure transition masks:
-        // choosing hole[i] closes all hole[j] >= hole[i] where (hole[j] - hole[i]) is representable
-        // (either already in S, or involving multiple copies k*hole[i] + s).
         std::vector<uint64_t> close_mask(H, 0);
         for (int i = 0; i < H; ++i) {
             int val = holes[i];
@@ -568,36 +513,22 @@ struct SylverCoinageSolver {
             close_mask[i] = cm;
         }
 
-        // Also update pairwise interactions dynamically for arbitrary remaining hole sets
         std::map<uint64_t, std::pair<bool, int>> memo;
         auto dfs = [&](this auto &&self, uint64_t mask) -> std::pair<bool, int> {
             if (mask == 0) return {false, 1};
             if (auto it = memo.find(mask); it != memo.end()) return it->second;
 
-            // Collect currently representable integers <= frobenius from present closure
-            // Since closing mask removes everything formed from S union {new_moves},
-            // we iteratively close S + all already-chosen holes.
             std::vector<int> present;
             for (int i = 0; i < H; ++i) if (!((mask >> i) & 1ULL)) present.push_back(holes[i]);
 
             for (int i = 0; i < H; ++i) if ((mask >> i) & 1ULL) {
                 int v = holes[i];
-                // Recompute reachable under base U (closed old holes + v) is equivalent to
-                // adding `v` to current semigroup! Wait: an old hole that was CLOSED might
-                // NOT have been added as an arbitrary generator unless it became representable.
-                // Actually, any legal move sequence uniquely determines exact semigroup generators,
-                // wait: closed holes ARE already representable in S! So S only gains `+ v`!
-                // Wait: what if `x = v + (something closed earlier)`? Anything closed earlier IS ALREADY in S!
-                // Wait: check by propagating S_current = integers in [0..frobenius] NOT remaining in `mask` (excluding 1)!
                 uint64_t next_mask = mask & ~close_mask[i];
-                // Wait: what if `holes[j] = k1 * holes[i] + closed_hole`? Since closed_hole was ALREADY in S,
-                // let's compute exact DP step using known representables `(S_curr) + val`:
                 if (mask != ((1ULL << H) - 1ULL)) {
                     std::vector<uint8_t> reach(frobenius + 1, 0); reach[0] = 1;
                     for (int a : sorted) {
                         for (int x = a; x <= frobenius; ++x) if (reach[x - a]) reach[x] = 1;
                     }
-                    // Also any `x >= 2` NOT in `mask` is in current semigroup!
                     std::vector<int> cur_sem = sorted;
                     for (int p = 0; p < H; ++p) if (!((mask >> p) & 1ULL)) cur_sem.push_back(holes[p]);
                     cur_sem.push_back(v);
@@ -618,12 +549,6 @@ struct SylverCoinageSolver {
     }
 };
 
-// -----------------------------------------------------------------------------
-// 7. Welter's Game & Misere Welter Abacus Strategy (Winning Ways Vol. 3 Ch. 15)
-// -----------------------------------------------------------------------------
-
-/// Computes Conway's exact Welter function `[a_0 | a_1 | ... | a_{k-1}]`
-/// via recursive congruence-pair mating (`O(k^2)`).
 inline uint64_t welter_function(std::vector<uint64_t> pos) {
     int k = static_cast<int>(pos.size());
     if (k == 0) return 0;
@@ -654,9 +579,6 @@ inline uint64_t welter_function(std::vector<uint64_t> pos) {
     return ans;
 }
 
-/// Checks whether a k-coin position is a fickle Conway Abacus Position:
-/// all coins lie in `[0, 2k - 1]` and each pair `{x, 2k - 1 - x}` (`0 <= x < k`)
-/// contains exactly one coin.
 inline bool is_welter_abacus(const std::vector<uint64_t> &pos) {
     int k = static_cast<int>(pos.size());
     if (k == 0) return true;
@@ -671,8 +593,6 @@ inline bool is_welter_abacus(const std::vector<uint64_t> &pos) {
     return true;
 }
 
-/// Evaluates the Welter function of `vals` reduced modulo `mask + 1` (power of 2)
-/// by collapsing duplicate congruence classes first (`(c / 2) % 2` pairs -> `mask`).
 inline uint64_t welter_mod_mask(std::vector<uint64_t> vals, uint64_t mask) {
     for (auto &v : vals) v &= mask;
     std::ranges::sort(vals);
@@ -689,8 +609,6 @@ inline uint64_t welter_mod_mask(std::vector<uint64_t> vals, uint64_t mask) {
     return (ans ^ welter_function(uniq)) & mask;
 }
 
-/// Computes a single-coin lowering move `{from_val, to_val}` achieving
-/// `welter_function(next) == target` via LSB congruence pruning (supports 62-bit heaps).
 inline std::pair<bool, std::pair<uint64_t, uint64_t>>
 welter_find_move_to(const std::vector<uint64_t> &pos, uint64_t target) {
     int k = static_cast<int>(pos.size());
@@ -736,12 +654,6 @@ welter_find_move_to(const std::vector<uint64_t> &pos, uint64_t target) {
     return {false, {0ULL, 0ULL}};
 }
 
-/// Complete Normal + Misere Welter solver using Conway's Abacus Theorem:
-/// - In normal play (`misere = false`), wins iff `welter_function(pos) != 0`.
-/// - In misere play (`misere = true`), Abacus positions behave identically to
-///   `*0` and `*1` (`Abacus(1)` is P-position, `Abacus(0)` is N-position); all
-///   non-Abacus positions are firm (`play normal move unless it enters Abacus,
-///   in which case move into Abacus(1)`).
 inline std::pair<bool, std::pair<uint64_t, uint64_t>>
 welter_winning_move(const std::vector<uint64_t> &pos, bool misere = false) {
     int k = static_cast<int>(pos.size());
@@ -749,21 +661,17 @@ welter_winning_move(const std::vector<uint64_t> &pos, bool misere = false) {
     std::ranges::sort(sorted);
     std::set<uint64_t> occ(sorted.begin(), sorted.end());
 
-    // Terminal check: can ANY coin decrease?
     bool has_move = false;
     for (int i = 0; i < k; ++i) if (sorted[i] != static_cast<uint64_t>(i)) { has_move = true; break; }
     if (!has_move) {
-        // No moves available: normal loses, misere wins
         return {misere, {0ULL, 0ULL}};
     }
 
     if (!misere) return welter_find_move_to(sorted, 0ULL);
 
-    // Check Misere Abacus state
     if (is_welter_abacus(sorted)) {
         uint64_t w = welter_function(sorted);
-        if (w == 1ULL) return {false, {0ULL, 0ULL}}; // Misere P-position!
-        // w == 0 and non-terminal -> there MUST be a move to Abacus(1)!
+        if (w == 1ULL) return {false, {0ULL, 0ULL}};
         uint64_t lim = 2ULL * static_cast<uint64_t>(k);
         for (int i = 0; i < k; ++i) {
             uint64_t partner = lim - 1ULL - sorted[i];
@@ -777,22 +685,18 @@ welter_winning_move(const std::vector<uint64_t> &pos, bool misere = false) {
         }
     }
 
-    // Non-Abacus (firm) position: first check if normal winning move avoids Abacus!
     auto [norm_ok, norm_mv] = welter_find_move_to(sorted, 0ULL);
     if (norm_ok) {
         auto next = sorted;
         for (auto &x : next) if (x == norm_mv.first) { x = norm_mv.second; break; }
         if (!is_welter_abacus(next)) return {true, norm_mv};
     }
-    // Otherwise normal move enters an Abacus position (necessarily Abacus(0)), so
-    // by Winning Ways Vol. 3 Ch. 15, move into Abacus(1) instead!
     auto [ab1_ok, ab1_mv] = welter_find_move_to(sorted, 1ULL);
     if (ab1_ok) {
         auto next = sorted;
         for (auto &x : next) if (x == ab1_mv.first) { x = ab1_mv.second; break; }
         if (is_welter_abacus(next)) return {true, ab1_mv};
     }
-    // General fallback check among all legal moves into Abacus(1)
     uint64_t lim = 2ULL * static_cast<uint64_t>(k);
     for (int i = 0; i < k; ++i) {
         for (uint64_t v = 0; v < std::min(sorted[i], lim); ++v) if (!(occ.count(v))) {
@@ -804,18 +708,10 @@ welter_winning_move(const std::vector<uint64_t> &pos, bool misere = false) {
     return {false, {0ULL, 0ULL}};
 }
 
-// -----------------------------------------------------------------------------
-// 8. Epstein's Put-or-Take-a-Square & Brussels Sprouts (Winning Ways Ch. 15/17)
-// -----------------------------------------------------------------------------
-
 enum class EpsteinOutcome { PROVEN_N, PROVEN_P, DRAW_CLOSED, DRAW_OPEN };
 
-/// Evaluates Epstein's Put-or-Take-a-Square (`n -> n +/- floor(sqrt(n))^2`)
-/// up to `bound` using sound three-valued retrograde propagation plus closed
-/// draw-component detection, returning outcomes for `0..max_n`.
 inline std::vector<EpsteinOutcome> epstein_put_take_square(int max_n, int bound = 200000) {
     assert(0 <= max_n && max_n <= bound);
-    // 1 = PROVEN_N, -1 = PROVEN_P, 0 = UNKNOWN
     std::vector<int8_t> st(bound + 1, 0); st[0] = -1;
 
     auto isqrt = [](int x) -> int {
@@ -831,7 +727,6 @@ inline std::vector<EpsteinOutcome> epstein_put_take_square(int max_n, int bound 
         sq_of[n] = s * s;
     }
 
-    // Queue-based retrograde + pass stabilization
     for (int pass = 0; pass < 40; ++pass) {
         bool changed = false;
         for (int n = 1; n <= bound; ++n) {
@@ -846,7 +741,6 @@ inline std::vector<EpsteinOutcome> epstein_put_take_square(int max_n, int bound 
         if (!changed) break;
     }
 
-    // Identify CLOSED draw vertices among UNKNOWNs whose UNKNOWN subgraph never leaves `bound`
     std::vector<uint8_t> reaches_overflow(bound + 1, 0);
     std::vector<std::vector<int>> rev_u(bound + 1);
     std::vector<int> q;
@@ -879,30 +773,18 @@ inline std::vector<EpsteinOutcome> epstein_put_take_square(int max_n, int bound 
     return out;
 }
 
-/// Conway-Paterson Euler-Characteristic Theorem for Brussels Sprouts with
-/// `n_crosses` initial crosses: every legal game terminates in `5n - 2` moves,
-/// so normal play wins iff `n` is odd and misere play wins iff `n` is even.
 inline bool brussels_sprouts_first_wins(long long n_crosses, bool misere = false) {
     assert(n_crosses >= 1);
-    bool odd_moves = ((n_crosses & 1LL) != 0); // 5n - 2 is odd iff n is odd
+    bool odd_moves = ((n_crosses & 1LL) != 0);
     return misere ? !odd_moves : odd_moves;
 }
 
-// -----------------------------------------------------------------------------
-// 9. Hare and Hounds (Winning Ways Vol. 3 Ch. 22)
-// -----------------------------------------------------------------------------
-
-/// Exact retrograde solver on the classic 11-vertex French Military / Hare-and-Hounds
-/// board: 3 Hounds (moving right or vertically, `x_next >= x_cur`) try to trap 1 Hare
-/// (moving along any incident edge). State space size = 11*10*9/6 * 11 * 2? Even smaller:
-/// total valid `(h0 < h1 < h2, hare, hounds_turn)` triples = 165 * 8 * 2 = 2,640 states!
 struct HareAndHoundsSolver {
     static constexpr int N_NODES = 11;
-    // Standard 11-node coordinates:
-    //  0:(0,1)
-    //  1:(1,0)  2:(1,1)  3:(1,2)
-    //  4:(2,0)  5:(2,1)  6:(2,2)
-    //  7:(3,0)  8:(3,1)  9:(3,2)
+    // 0:(0,1)
+    // 1:(1,0)  2:(1,1)  3:(1,2)
+    // 4:(2,0)  5:(2,1)  6:(2,2)
+    // 7:(3,0)  8:(3,1)  9:(3,2)
     // 10:(4,1)
     static constexpr std::array<int, N_NODES> NODE_X = {0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4};
     static constexpr std::array<int, N_NODES> NODE_Y = {1, 0, 1, 2, 0, 1, 2, 0, 1, 2, 1};
@@ -914,8 +796,6 @@ struct HareAndHoundsSolver {
     };
 
     std::vector<std::vector<int>> adj;
-    // State index = encode(h0, h1, h2, hare, turn)
-    // To keep encoding trivial and compact: total combinations C(11, 3) = 165 -> 165 * 11 * 2 = 3630 slots
     std::array<std::array<std::array<int, N_NODES>, N_NODES>, N_NODES> triple_id{};
     std::vector<std::array<int, 3>> id_to_triple;
     std::vector<uint8_t> hounds_win;
@@ -945,10 +825,8 @@ struct HareAndHoundsSolver {
         };
         for (int u = 0; u < N_NODES; ++u) {
             int x = NODE_X[u], y = NODE_Y[u];
-            // Horizontal right & vertical up
             if (x + 1 <= 4 && grid[x + 1][y] != -1) add_edge(u, grid[x + 1][y]);
             if (y + 1 <= 2 && grid[x][y + 1] != -1) add_edge(u, grid[x][y + 1]);
-            // Odd-parity `(x + y) % 2 == 1` diagonal links
             if ((x + y) & 1) {
                 for (int dy : {-1, 1}) if (x + 1 <= 4 && 0 <= y + dy && y + dy <= 2 && grid[x + 1][y + dy] != -1) {
                     add_edge(u, grid[x + 1][y + dy]);
@@ -984,7 +862,6 @@ struct HareAndHoundsSolver {
                     int s = ((tid * N_NODES) + hare) * 2 + t;
                     valid[s] = 1;
                     if (t == 1) {
-                        // Hounds turn: move one hound `hi` to unoccupied `nxt` with NODE_X[nxt] >= NODE_X[hi]
                         for (int idx = 0; idx < 3; ++idx) {
                             int u = h[idx];
                             for (int v : adj[u]) if (NODE_X[v] >= NODE_X[u]) {
@@ -997,7 +874,6 @@ struct HareAndHoundsSolver {
                             }
                         }
                     } else {
-                        // Hare turn: move to any adjacent unoccupied node
                         for (int v : adj[hare]) if (v != h[0] && v != h[1] && v != h[2]) {
                             int ns = encode(h, v, true);
                             children[s].push_back(ns);
@@ -1025,12 +901,10 @@ struct HareAndHoundsSolver {
             for (int p : parents[s]) if (valid[p] && !hounds_win[p]) {
                 bool p_hounds_turn = ((p & 1) == 1);
                 if (p_hounds_turn) {
-                    // Any winning child wins immediately for Hounds
                     hounds_win[p] = 1;
                     dist_to_trap[p] = dist_to_trap[s] + 1;
                     q.push(p);
                 } else {
-                    // Hare turn: Hare loses only when ALL exits reach Hounds-win
                     if (--outdeg[p] == 0) {
                         hounds_win[p] = 1;
                         dist_to_trap[p] = dist_to_trap[s] + 1;
@@ -1053,8 +927,6 @@ struct HareAndHoundsSolver {
         return dist_to_trap[s];
     }
 
-    /// Returns optimal next state (`{hounds_arr, hare_pos, next_turn}`), preferring
-    /// fastest trap for Hounds (if won) or non-losing / slowest loss for Hare.
     State best_move(const State &st) const {
         auto h = st.hounds;
         std::ranges::sort(h);
@@ -1094,4 +966,4 @@ struct HareAndHoundsSolver {
     }
 };
 
-} // namespace cp
+}

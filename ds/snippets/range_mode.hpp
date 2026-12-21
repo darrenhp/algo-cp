@@ -5,7 +5,6 @@
 #include <utility>
 #include <vector>
 
-// CUT begin
 namespace cp {
 // 静态非空区间众数，返回任意众数及其频数。构建 O(n sqrt(n))，单次 O(sqrt(n))。
 // cp::RangeMode<int> t({2, 3, 2, 1});
@@ -63,4 +62,4 @@ template <class T> class RangeMode {
         return {keys[x], count};
     }
 };
-} // namespace cp
+}

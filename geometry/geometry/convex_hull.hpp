@@ -65,4 +65,4 @@ template <class T> Wide<T> diameter2(const Polygon<T> &h) {
     }
     return best;
 }
-} // namespace geo
+}

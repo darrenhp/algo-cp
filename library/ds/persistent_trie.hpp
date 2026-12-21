@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 
 // 可持久化 01 Trie · 每次 O(B) 时间，追加分配 B+1 个节点。
@@ -75,4 +77,4 @@ template <int B = 32> class PersistentTrie {
     }
 };
 
-} // namespace cp
+}

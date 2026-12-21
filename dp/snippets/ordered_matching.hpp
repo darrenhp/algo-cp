@@ -5,17 +5,15 @@
 #include <optional>
 #include <vector>
 
+// 不交叉匹配与空座位 · n²
+// 把所有人搬到不同空位，移动代价是距离之和。
 namespace cp {
-// Match every row to a distinct column in strictly increasing order.
-// cost(i,j) uses zero-based indices. O(nm) time, O(n) rows plus O(log m) traceback stack.
-// With columns, use divide-and-conquer traceback. The cost must be repeatable.
 template <class T, class Cost>
 std::optional<T> ordered_matching(int n, int m, Cost cost, std::vector<int> *columns = nullptr) {
     assert(n >= 0 && m >= 0);
     if (columns) columns->clear();
     if (n > m) return std::nullopt;
     if (!n) return T{};
-    // f[i] is the optimum for the first i rows on this side of a column split.
     auto scan = [&](int a, int b, int l, int r, bool reverse) {
         std::vector<T> f(std::min(b - a, r - l) + 1);
         for (int j = 0; j < r - l; ++j) {
@@ -52,5 +50,5 @@ std::optional<T> ordered_matching(int n, int m, Cost cost, std::vector<int> *col
     };
     return solve(solve, 0, n, 0, m);
 }
-} // namespace cp
+}
 #endif

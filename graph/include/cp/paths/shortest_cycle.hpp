@@ -1,6 +1,6 @@
 #ifndef CPG_GRAPH_SHORTEST_CYCLE_HPP
 #define CPG_GRAPH_SHORTEST_CYCLE_HPP
-// hitonanode/cplib-cpp/graph/shortest_cycle.hpp
+// 参考并致谢 hitonanode/cplib-cpp/graph/shortest_cycle.hpp
 #include <algorithm>
 #include <cassert>
 #include <limits>
@@ -10,18 +10,18 @@
 #include <utility>
 #include <vector>
 
-// Shortest cycle detection of graphs
-// Verified:
-// - https://yukicoder.me/submissions/594507
-// - ABC308Ex https://atcoder.jp/contests/abc308/submissions/43580864
+// 参考 https://yukicoder.me/submissions/594507
+// 参考 https://atcoder.jp/contests/abc308/submissions/43580864
+// 过指定点的最小环 · O((n + m) log(m + 2))
+// 找经过根的最短非负权环并还原。
 namespace cp {
-template <bool DIRECTED, typename T> struct shortest_cycle {
+template <bool DIRECTED, typename T = long long> struct ShortestCycle {
     int V;
-    std::vector<std::vector<std::tuple<int, int, T>>> to; // (nxt, edge_idx, weight)
+    std::vector<std::vector<std::tuple<int, int, T>>> to;
     std::vector<std::tuple<int, int, T>> edges;
 
-    void reset(int vertices) { *this = shortest_cycle(vertices); }
-    shortest_cycle(int V = 0) : V(V), to(V) {}
+    void reset(int vertices) { *this = ShortestCycle(vertices); }
+    ShortestCycle(int V = 0) : V(V), to(V) {}
 
     void arc(int u, int v, T w = 1)
         requires DIRECTED
@@ -131,30 +131,5 @@ template <bool DIRECTED, typename T> struct shortest_cycle {
         return ret;
     }
 };
-template <bool Directed, class T = long long> using ShortestCycle = shortest_cycle<Directed, T>;
-} // namespace cp
+}
 #endif
-
-/*
-MIT License
-
-Copyright (c) 2019 Ryotaro Sato
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/

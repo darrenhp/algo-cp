@@ -1,28 +1,15 @@
 #ifndef CPG_TREE_CENTROID_DECOMPOSITION_HPP
 #define CPG_TREE_CENTROID_DECOMPOSITION_HPP
-// hitonanode/cplib-cpp/tree/centroid_decomposition.hpp
-#ifndef CPG_TREE_INPUT
-#define CPG_TREE_INPUT
-#include <iostream>
-namespace cp::detail {
-template <class Tree> void read_tree(Tree &t, int n, std::istream &in, int base) {
-    for (int i = 1; i < n; ++i) {
-        int u, v;
-        if (!(in >> u >> v)) return;
-        t.add(u - base, v - base);
-    }
-}
-} // namespace cp::detail
-#endif
+// 参考并致谢 hitonanode/cplib-cpp/tree/centroid_decomposition.hpp
+#include "../detail/tree_input.hpp"
 #include <algorithm>
 #include <cassert>
 #include <utility>
 #include <vector>
 
-// Centroid Decomposition
-// Verification: https://yukicoder.me/problems/no/2892
-// find_current_centroids(int r, int conn_size): Enumerate centroid(s) of the subtree which `r`
-// belongs to.
+// 参考 https://yukicoder.me/problems/no/2892
+// 点分治 · O(n log n) + 回调
+// 按重心递归分解，统计经过重心的路径。
 namespace cp {
 struct CentroidDecomposition {
     int V;
@@ -102,7 +89,6 @@ struct CentroidDecomposition {
         return {c1, c2};
     }
 
-    // Only the centroid recursion remains, with logarithmic depth.
     template <class F> void run(int r, F &&callback) {
         assert(0 <= r && r < V);
         std::ranges::fill(is_alive, 1);
@@ -126,29 +112,5 @@ struct CentroidDecomposition {
     }
 };
 using Centroid = CentroidDecomposition;
-} // namespace cp
+}
 #endif
-
-/*
-MIT License
-
-Copyright (c) 2019 Ryotaro Sato
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/

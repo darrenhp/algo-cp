@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 
 using i64 = long long;
@@ -125,4 +127,4 @@ inline i64 huffman(const std::vector<i64> &a, int d = 2) {
   }
   return ans;
 }
-} // namespace cp
+}

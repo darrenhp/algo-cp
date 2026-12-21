@@ -8,7 +8,6 @@
 #include <utility>
 #include <vector>
 
-// CUT begin
 namespace cp {
 // 每个有序段是一棵按 (key,初始编号) 排序的 Treap。降序时整对反向。
 // cp::SortableSegTree<M> t(keys, values);
@@ -146,4 +145,4 @@ template <class M, class Key = int> class SortableSegTree {
         return tree.prod(l, r);
     }
 };
-} // namespace cp
+}

@@ -5,7 +5,6 @@
 #include <optional>
 #include <utility>
 
-// CUT begin
 namespace cp {
 // composition(newer,older) 先旧后新。用足够宽的 T 避免中间值溢出。
 // using A = cp::AffineSumAction<long long>;
@@ -216,7 +215,6 @@ struct BitwiseBeatsAction {
     }
 };
 
-// Reuse affine tags for the first three moments. T must hold intermediate products.
 template <class T = long long> struct AffineMomentsAction : AffineSumAction<T> {
     using F = typename AffineSumAction<T>::F;
     struct S { T sum, square, cube; long long len; };
@@ -234,4 +232,4 @@ template <class T = long long> struct AffineMomentsAction : AffineSumAction<T> {
                 x.len};
     }
 };
-} // namespace cp
+}

@@ -3,7 +3,6 @@
 #include "actions.hpp"
 #include <vector>
 
-// CUT begin
 namespace cp {
 
 // 可持久化仿射变换与同下标区间复制，O(log n) 时间与新增空间。版本 0 为初始数组。
@@ -32,4 +31,4 @@ template <int MOD = 998244353> class PersistentAffine {
     int copy(int dst, int src, int l, int r) { return t.copy_range(dst, src, l, r); }
     int sum(int v, int l, int r) const { return t.prod(v, l, r).sum; }
 };
-} // namespace cp
+}

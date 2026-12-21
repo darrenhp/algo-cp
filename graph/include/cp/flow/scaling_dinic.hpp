@@ -3,18 +3,17 @@
 #include "../detail/blocking_flow.hpp"
 #include "../detail/residual.hpp"
 #include <cassert>
-// Adapted from ei1333/library/graph/flow/dinic-capacity-scaling.hpp (Unlicense)
+// 参考并致谢 ei1333/library/graph/flow/dinic-capacity-scaling.hpp
 #include <algorithm>
 #include <iostream>
 #include <limits>
 #include <queue>
 #include <type_traits>
 #include <vector>
+// 容量缩放最大流 · 按容量位数分层
+// 从大到小逐步放宽残量边的容量门槛。
 namespace cp {
-/**
- * @brief Dinic Capacity Scaling(最大流)
- *
- */
+
 template <typename flow_t = long long>
 struct DinicCapacityScaling : cp::detail::ResidualOps<flow_t, DinicCapacityScaling<flow_t>> {
     auto &residual() { return graph; }
@@ -24,7 +23,7 @@ struct DinicCapacityScaling : cp::detail::ResidualOps<flow_t, DinicCapacityScali
 
     const flow_t INF;
 
-    struct edge {
+    struct Edge {
         int to;
         flow_t cap;
         int rev;
@@ -32,7 +31,7 @@ struct DinicCapacityScaling : cp::detail::ResidualOps<flow_t, DinicCapacityScali
         int idx;
     };
 
-    std::vector<std::vector<edge>> graph;
+    std::vector<std::vector<Edge>> graph;
     std::vector<std::pair<int, int>> pos;
     std::vector<int> min_cost, iter;
     flow_t max_cap;
@@ -100,5 +99,5 @@ struct DinicCapacityScaling : cp::detail::ResidualOps<flow_t, DinicCapacityScali
         }
     }
 };
-} // namespace cp
+}
 #endif

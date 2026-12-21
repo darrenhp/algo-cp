@@ -5,13 +5,12 @@
 #include <queue>
 #include <utility>
 #include <vector>
+// 只在距离严格变小时更新前驱，避免零权边形成前驱环。
 namespace cp::detail {
 template <class W>
 using MinHeap = std::priority_queue<std::pair<W, int>, std::vector<std::pair<W, int>>,
                                     std::greater<std::pair<W, int>>>;
 
-// d starts at infinity. Each settled vertex is scanned once. Updating parents
-// only on strict improvements prevents cycles even along zero-cost arcs.
 template <class W, class Heap = MinHeap<W>, class Scan>
 void heap_dijkstra(std::vector<W> &d, const std::vector<int> &sources, Scan scan, int target = -1) {
     Heap q;
@@ -35,5 +34,5 @@ void heap_dijkstra(std::vector<W> &d, const std::vector<int> &sources, Scan scan
         });
     }
 }
-} // namespace cp::detail
+}
 #endif

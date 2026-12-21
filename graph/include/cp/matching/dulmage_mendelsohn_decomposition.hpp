@@ -1,6 +1,6 @@
 #ifndef CPG_GRAPH_DULMAGE_MENDELSOHN_DECOMPOSITION_HPP
 #define CPG_GRAPH_DULMAGE_MENDELSOHN_DECOMPOSITION_HPP
-// hitonanode/cplib-cpp/graph/dulmage_mendelsohn_decomposition.hpp
+// 参考并致谢 hitonanode/cplib-cpp/graph/dulmage_mendelsohn_decomposition.hpp
 #include "bipartite_matching.hpp"
 
 #include "../detail/scc_index.hpp"
@@ -10,16 +10,11 @@
 #include <vector>
 
 // Dulmage–Mendelsohn (DM) decomposition （DM 分解）
-// return: [(W+0, W-0), (W+1,W-1),...,(W+(k+1), W-(k+1))]
-//         : sequence of pair (left vetrices, right vertices)
-//         - |W+0| < |W-0| or both empty
-//         - |W+i| = |W-i| (i = 1, ..., k)
-//         - |W+(k+1)| > |W-(k+1)| or both empty
-//         - W is topologically sorted
-// Example:
+// - |W+i| = |W-i| (i = 1, ..., k)
 // (2, 2, [(0,0), (0,1), (1,0)]) => [([],[]),([0,],[1,]),([1,],[0,]),([],[]),]
-// Complexity: O(N + (N + M) sqrt(N))
-// Verified: https://yukicoder.me/problems/no/1615
+// 参考 https://yukicoder.me/problems/no/1615
+// 二分图 DM 分解 · O((V + E)√V)
+// 按最大匹配结构分块，分析交替路径和可替换边。
 namespace cp {
 inline std::vector<std::pair<std::vector<int>, std::vector<int>>>
 dulmage_mendelsohn(int L, int R, const std::vector<std::pair<int, int>> &edges) {
@@ -99,29 +94,5 @@ dulmage_mendelsohn(int L, int R, const std::vector<std::pair<int, int>> &edges) 
 
     return groups;
 }
-} // namespace cp
+}
 #endif
-
-/*
-MIT License
-
-Copyright (c) 2019 Ryotaro Sato
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/

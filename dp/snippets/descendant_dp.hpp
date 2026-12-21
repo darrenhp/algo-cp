@@ -4,10 +4,9 @@
 #include <utility>
 #include <vector>
 
+// 子树直线与启发式合并 · n log² n
+// 每个非叶节点可跳到后代 j，代价 aᵢbⱼ，最终到叶子。
 namespace cp {
-// order lists parents before children, parent[root]=-1.
-// query(v, bag, empty) sees strict descendants. insert(bag, v, dp[v])
-// must be order independent. O(n log n) inserts and n queries.
 template <class T, class Bag, class Query, class Insert>
 std::vector<T> descendant_dp(const std::vector<int> &parent, const std::vector<int> &order, Query query,
                              Insert insert) {
@@ -35,5 +34,5 @@ std::vector<T> descendant_dp(const std::vector<int> &parent, const std::vector<i
     }
     return dp;
 }
-} // namespace cp
+}
 #endif

@@ -1,25 +1,13 @@
 #ifndef CPG_EDGE_DECOMPOSITION
 #define CPG_EDGE_DECOMPOSITION
-#ifndef CPG_TREE_INPUT
-#define CPG_TREE_INPUT
-#include <iostream>
-namespace cp::detail {
-template <class Tree> void read_tree(Tree &t, int n, std::istream &in, int base) {
-    for (int i = 1; i < n; ++i) {
-        int u, v;
-        if (!(in >> u >> v)) return;
-        t.add(u - base, v - base);
-    }
-}
-} // namespace cp::detail
-#endif
+#include "../detail/tree_input.hpp"
 #include <algorithm>
 #include <cassert>
 #include <utility>
 #include <vector>
+// 边分治与树二叉化 · O(n log n) 加回调开销，空间 O(n)
+// 用平衡边划分两侧，让每对不同的原顶点恰好跨越一次切分。
 namespace cp {
-// Cross pairs occur in exactly one split. Distances from both lists add to the
-// original path length. Auxiliary vertices never appear in the callback.
 struct EdgeDecomposition {
     using W = long long;
     struct Point {
@@ -42,7 +30,6 @@ struct EdgeDecomposition {
         g[v].push_back({u, m, w});
         return m++;
     }
-    // Split high degree vertices into a chain of zero-length, zero-hop edges.
     void work(int root = 0) {
         assert(m == n - 1 && 0 <= root && root < n);
         tree.clear();
@@ -133,5 +120,5 @@ struct EdgeDecomposition {
     int m = 0;
     std::vector<std::vector<Arc>> g, tree;
 };
-} // namespace cp
+}
 #endif

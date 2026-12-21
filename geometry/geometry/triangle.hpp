@@ -19,4 +19,4 @@ inline std::optional<Circle> incircle(Point a, Point b, Point c) {
     return Circle{(a * x + b * y + c * z) / (x + y + z),
                   std::abs((b - a).det(c - a)) / (x + y + z)};
 }
-} // namespace geo
+}

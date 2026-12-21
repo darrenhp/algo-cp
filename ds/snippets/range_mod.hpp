@@ -5,7 +5,6 @@
 #include <cassert>
 #include <vector>
 
-// CUT begin
 namespace cp {
 
 // 非负数组，区间取模、区间和与单点赋值。每次真正取模至少将该数减半。
@@ -37,4 +36,4 @@ class RangeModulo {
     I sum(int l, int r) const { return t.prod(l, r).first; }
 };
 
-} // namespace cp
+}

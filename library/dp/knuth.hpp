@@ -1,8 +1,9 @@
 #ifndef CP_DP_KNUTH_HPP
 #define CP_DP_KNUTH_HPP
 
+// Knuth 区间优化 · n²
+// 合并代价只依赖两端，切口有双侧界。
 namespace cp {
-// Inclusive intervals. Require opt[l][r-1] <= opt[l][r] <= opt[l+1][r].
 template <class T> struct Knuth {
     std::vector<std::vector<T>> dp;
     std::vector<std::vector<int>> opt;
@@ -19,5 +20,5 @@ template <class T> struct Knuth {
         }
     }
 };
-} // namespace cp
+}
 #endif

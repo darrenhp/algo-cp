@@ -1,5 +1,5 @@
-#include "snippets/rollback_li_chao.hpp"
-#include "snippets/time_segment_tree.hpp"
+#include "ds/rollback_li_chao.hpp"
+#include "ds/time_segment_tree.hpp"
 #include <iostream>
 int main() {
     std::ios::sync_with_stdio(false);

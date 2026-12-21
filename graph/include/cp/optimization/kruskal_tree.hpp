@@ -6,6 +6,8 @@
 #include <numeric>
 #include <tuple>
 #include <vector>
+// Kruskal 重构树 · O(log n) / 查询
+// 求边权阈值下的连通块编号与大小。
 namespace cp {
 struct KruskalTree {
     using W = long long;
@@ -48,11 +50,10 @@ struct KruskalTree {
             for (int i = 0; i < (int)p.size(); i++) up[k][i] = up[k - 1][up[k - 1][i]];
         }
     }
-    // Component containing u after all edges of weight <= w have arrived.
     int component(int u, W w) const {
         for (int i = (int)up.size() - 1; i >= 0; --i) if (weight[up[i][u]] <= w) u = up[i][u];
         return u;
     }
 };
-} // namespace cp
+}
 #endif

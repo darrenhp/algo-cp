@@ -1,10 +1,10 @@
+#pragma once
+
+// 组合博弈的常用判定与搜索。
 namespace cp {
 
-// 1. Every-SG Solver (Simultaneous push across all active subgames):
-// Winning subgames try to maximize steps (odd outcome); losing subgames minimize steps (even outcome).
-// Reference: Jia Zhihao's IOI Camp paper / HDU 3595.
+// 参考并致谢贾志豪的集训队论文，例题 HDU 3595。
 struct EverySG {
-    // Returns {first_wins_subgame, optimal_step_count} for each DAG node given adjacency.
     static std::pair<std::vector<bool>, std::vector<int>> analyze_dag(
         int n, const std::vector<std::vector<int>> &adj) {
         std::vector<int> vis(n, 0), win(n, 0), step(n, 0);
@@ -36,7 +36,6 @@ struct EverySG {
     }
 };
 
-// 2. Dual Win/Lose Control DAG/Trie Solver + Multi-Round K-Game Outcome (CF455B paradigm).
 struct WinLoseDAGGame {
     struct State {
         bool can_force_win = false;
@@ -50,7 +49,7 @@ struct WinLoseDAGGame {
             if (vis[u]) return;
             vis[u] = true;
             if (adj[u].empty()) {
-                st[u] = {false, true}; // Cannot move: loses normal game, hence immediately satisfies "force lose"!
+                st[u] = {false, true};
                 return;
             }
             for (int v : adj[u]) {
@@ -63,23 +62,21 @@ struct WinLoseDAGGame {
         return st;
     }
 
-    // Winner after K games where the loser of game r starts game r + 1.
     static bool first_wins_k_rounds(State root, long long k) {
         if (k <= 0) return false;
-        if (!root.can_force_win) return false;       // Second always wins every single round
-        if (root.can_force_lose) return true;        // First intentionally loses rounds 1..K-1, then wins last!
-        return (k % 2) == 1;                         // Alternating winners every round
+        if (!root.can_force_win) return false;
+        if (root.can_force_lose) return true;
+        return (k % 2) == 1;
     }
 };
 
-// 3. 01-Trie with Lazy Global XOR Tag, Merge, and O(log V) Global MEX
-// Reference: Luogu P6665 [THUSC 2016] Alice & Bob / SPOJ COT3.
+// 参考题目 洛谷 P6665 与 SPOJ COT3。
 template <int MAX_BITS = 20>
 struct XorTrieSG {
     struct Node {
         int ch[2] = {-1, -1};
-        int cnt = 0;     // Number of distinct leaves in this subtree (up to 1 << depth)
-        int lazy = 0;    // Pending global XOR mask for this subtree
+        int cnt = 0;
+        int lazy = 0;
     };
     std::vector<Node> pool;
 
@@ -147,17 +144,13 @@ struct XorTrieSG {
     }
 };
 
-// 4. Two-Ended / Deque Stone Picking with Stack Peak Elimination (HNOI2010 P3210).
-// Array a[0..n-1] with zeros acting as boundaries (splitting into left stack, center deques, right stack).
-// Computes optimal score difference (First - Second).
 inline long long solve_deque_peaks_diff(const std::vector<long long> &a) {
     int n = static_cast<int>(a.size());
     std::vector<long long> free_vals;
-    long long end_penalty = 0; // Loss suffered by whoever is forced to move when only closed-stack pairs remain
+    long long end_penalty = 0;
 
     auto flush_segment = [&](const std::vector<long long> &seg, bool left_open, bool right_open) {
-        if (!left_open && !right_open) return; // Completely blocked from both sides => unplayable!
-        // Fuse local convex peaks x <= y >= z -> x + z - y
+        if (!left_open && !right_open) return;
         std::vector<long long> st;
         for (long long v : seg) {
             st.push_back(v);
@@ -173,13 +166,10 @@ inline long long solve_deque_peaks_diff(const std::vector<long long> &a) {
             }
         }
         int l = 0, r = static_cast<int>(st.size()) - 1;
-        // Closed on left (!left_open), open on right (right_open):
-        // Deepest closed elements st[l] >= st[l+1] will only be opened at the end with penalty (st[l] - st[l+1])
         while (!left_open && l + 1 <= r && st[l] >= st[l + 1]) {
             end_penalty += st[l] - st[l + 1];
             l += 2;
         }
-        // Closed on right (!right_open), open on left (left_open):
         while (!right_open && l + 1 <= r && st[r] >= st[r - 1]) {
             end_penalty += st[r] - st[r - 1];
             r -= 2;
@@ -206,8 +196,6 @@ inline long long solve_deque_peaks_diff(const std::vector<long long> &a) {
     return ans;
 }
 
-// 5. Threshold-Inversion Interval Game DP (AGC048D - Pocky Game).
-// Players remove >=1 stones from leftmost (First) vs rightmost (Second) non-empty pile.
 inline bool pocky_game_first_wins(const std::vector<long long> &a) {
     int n = static_cast<int>(a.size());
     std::vector<std::vector<long long>> f(n, std::vector<long long>(n, 1));
@@ -224,7 +212,6 @@ inline bool pocky_game_first_wins(const std::vector<long long> &a) {
     return a[0] >= f[0][n - 1];
 }
 
-// 6. Euclid's Game (P1290): Subtract k * min(a, b) from max(a, b) until 0 wins.
 inline bool euclid_game_first_wins(long long a, long long b) {
     bool first = true;
     while (true) {
@@ -236,8 +223,6 @@ inline bool euclid_game_first_wins(long long a, long long b) {
     }
 }
 
-// 7. Backward XOR Linear-Basis Game (AGC045A - Xor Battle).
-// role[i] = 0: Player 0 wants final XOR == 0; role[i] = 1: Player 1 wants XOR != 0.
 inline bool xor_basis_zero_wins(const std::vector<unsigned long long> &a, const std::vector<int> &role) {
     int n = static_cast<int>(a.size());
     std::vector<unsigned long long> basis(63, 0);
@@ -255,20 +240,17 @@ inline bool xor_basis_zero_wins(const std::vector<unsigned long long> &a, const 
         }
     };
     for (int i = n - 1; i >= 0; --i) {
-        if (role[i] == 1 && !in_span(a[i])) return false; // Player 1 escapes reachable zero space!
+        if (role[i] == 1 && !in_span(a[i])) return false;
         if (role[i] == 0) insert(a[i]);
     }
     return true;
 }
 
-// 8. Young Diagram Grid Walk Solver (AGC002E - Candy Piles Misere).
-// Each move: delete largest pile OR decrement all non-empty piles; last candy loses.
 inline bool candy_piles_first_wins(std::vector<long long> a) {
     std::sort(a.rbegin(), a.rend());
     int n = static_cast<int>(a.size());
     int i = 0;
     while (i + 1 < n && a[i + 1] > i + 1) ++i;
-    // Diagonal step ends at (i, a[i]) or frontier corner: check parity to upper and right boundaries!
     long long up = a[i] - (i + 1);
     int j = i;
     while (j + 1 < n && a[j + 1] >= i + 1) ++j;
@@ -276,7 +258,6 @@ inline bool candy_piles_first_wins(std::vector<long long> a) {
     return !((up % 2 == 0) && (right % 2 == 0));
 }
 
-// 9. Tree Radius & Diameter Bounding Game (CF1404B - Tree Tag).
 inline bool tree_tag_alice_wins(const std::vector<std::vector<int>> &adj,
                                 int a, int b, int da, int db) {
     int n = static_cast<int>(adj.size());
@@ -300,8 +281,6 @@ inline bool tree_tag_alice_wins(const std::vector<std::vector<int>> &adj,
     return diam <= 2 * da || db <= 2 * da;
 }
 
-// 10. Tree Coloring Matching Symmetry (AGC014D - Black and White Tree).
-// First (White) wins iff tree does NOT have a perfect matching.
 inline bool tree_has_perfect_matching(const std::vector<std::vector<int>> &adj) {
     int n = static_cast<int>(adj.size());
     if (n % 2 == 1) return false;
@@ -310,14 +289,12 @@ inline bool tree_has_perfect_matching(const std::vector<std::vector<int>> &adj) 
         int unmatched_children = 0;
         for (int v : adj[u]) if (v != p) unmatched_children += self(v, u);
         if (unmatched_children > 1) ok = false;
-        return unmatched_children == 0 ? 1 : 0; // Need parent match if 0 children matched with u
+        return unmatched_children == 0 ? 1 : 0;
     };
     if (dfs(0, -1) != 0) ok = false;
     return ok;
 }
 
-// 11. Tree Blocking Pursuit (CEOI 2017 Mousetrap / P4654) solver:
-// Minimum moves for Cat to trap Mouse starting at `mouse` and wanting to reach `trap`.
 inline int mousetrap_min_ops(const std::vector<std::vector<int>> &adj, int trap, int mouse) {
     int n = static_cast<int>(adj.size());
     if (trap == mouse) return 0;
@@ -366,15 +343,14 @@ inline int mousetrap_min_ops(const std::vector<std::vector<int>> &adj, int trap,
 }
 
 // 12. Monotone Staircase Contour Bitmask Minimax DP (P4363 - One Pair Chess / 一双木棋).
-// Board h x w (h + w <= 22); contour represented by (h+w)-bit mask with h zeros (Down) and w ones (Right).
 inline int contour_minimax_dp(const std::vector<std::vector<int>> &A,
                               const std::vector<std::vector<int>> &B) {
     int h = static_cast<int>(A.size());
     int w = static_cast<int>(A[0].size());
     int len = h + w;
     assert(len <= 22);
-    int init = ((1 << w) - 1) << h; // w ones followed by h zeros => empty cells = 0
-    int term = (1 << w) - 1;         // all cells filled
+    int init = ((1 << w) - 1) << h;
+    int term = (1 << w) - 1;
 
     std::vector<int> memo(1 << len, 0);
     std::vector<bool> vis(1 << len, false);
@@ -384,15 +360,13 @@ inline int contour_minimax_dp(const std::vector<std::vector<int>> &A,
         vis[mask] = true;
         bool is_first = (placed % 2 == 0);
         int best = is_first ? -1000000000 : 1000000000;
-        // Walk staircase from bottom-left (r = h, c = 0): 1 = step right (inc c), 0 = step up (dec r)
         int r = h, c = 0;
         for (int i = 0; i + 1 < len; ++i) {
             int cur = (mask >> i) & 1;
             int nxt = (mask >> (i + 1)) & 1;
-            // Corner "0 followed by 1" means going up then right at (r - 1, c) => valid empty corner cell (r - 1, c)!
             if (cur == 0 && nxt == 1) {
                 int cell_r = r - 1, cell_c = c;
-                int nmask = mask ^ (1 << i) ^ (1 << (i + 1)); // Swap 01 -> 10
+                int nmask = mask ^ (1 << i) ^ (1 << (i + 1));
                 int sub = self(nmask, placed + 1);
                 if (is_first) best = std::max(best, A[cell_r][cell_c] + sub);
                 else best = std::min(best, -B[cell_r][cell_c] + sub);
@@ -405,10 +379,6 @@ inline int contour_minimax_dp(const std::vector<std::vector<int>> &A,
     return dfs(init, 0);
 }
 
-// 13. Bitwise Digit DP Counting for k-Nim / Staircase-Nim Configurations (P2490 / P5363 paradigm).
-// Counts number of arrays (x_1, ..., x_m) of non-negative integers with sum_{i=1}^m x_i <= total_cap
-// such that EVERY binary bit position b has popcount(x_i bit b) divisible by (k + 1) (Moore's Nim_k P-position!).
-// Computes modulo MOD using combinatorics or DP up to small total_cap and m.
 template <long long MOD = 1000000007LL>
 inline long long count_moore_nim_p_states(int total_cap, int m, int k) {
     int max_b = 0;
@@ -419,7 +389,6 @@ inline long long count_moore_nim_p_states(int total_cap, int m, int k) {
         for (int j = 1; j <= i; ++j) comb[i][j] = (comb[i - 1][j - 1] + comb[i - 1][j]) % MOD;
     }
 
-    // dp[s] = ways to form exact sum s using bits 0..b-1 satisfying mod (k+1) == 0 at every bit.
     std::vector<long long> dp(total_cap + 1, 0); dp[0] = 1;
     for (int b = 0; b <= max_b; ++b) {
         int bit_val = 1 << b;
@@ -437,10 +406,9 @@ inline long long count_moore_nim_p_states(int total_cap, int m, int k) {
     return ans;
 }
 
-// 14. K-Player Multi-Agent Tree/DAG Tuple-Utility Game (Non-Zero-Sum Backward Induction).
 struct MultiPlayerDAGGame {
     int n_players, n_nodes;
-    std::vector<int> turn_player; // [0..n_players-1]
+    std::vector<int> turn_player;
     std::vector<std::vector<int>> adj;
     std::vector<std::vector<double>> terminal_payoff;
 
@@ -467,7 +435,6 @@ struct MultiPlayerDAGGame {
     }
 };
 
-// 15. CF1110G Tree-Tac-Toe: attach 3-leaf claw to initial 'W' vertices and classify White win vs Draw.
 inline bool cf1110g_white_wins(int n, const std::vector<std::pair<int, int>> &edges, const std::string &color) {
     int tot = n;
     int w_cnt = static_cast<int>(std::ranges::count(color, 'W'));
@@ -499,7 +466,6 @@ inline bool cf1110g_white_wins(int n, const std::vector<std::pair<int, int>> &ed
     return dist[deg3[1]] % 2 == 0;
 }
 
-// 16. Luogu P2599 [ZJOI2009] Take Stones: O(N^2) unique losing boundary threshold DP.
 inline bool p2599_first_wins(const std::vector<long long> &a) {
     int n = static_cast<int>(a.size());
     if (n <= 1) return n == 1 && a[0] > 0;
@@ -522,4 +488,4 @@ inline bool p2599_first_wins(const std::vector<long long> &a) {
     return a[0] != L[1][n - 1];
 }
 
-} // namespace cp
+}

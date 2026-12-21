@@ -94,4 +94,4 @@ struct SuffixTree {
     return ans;
   }
 };
-} // namespace cp
+}

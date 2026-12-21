@@ -4,9 +4,9 @@
 #include <cassert>
 #include <vector>
 
+// 树上直径限制与保留深度 · n(k+1)
+// 删若干边使每个连通块直径不超过 k，统计方案。
 namespace cp {
-// Count edge subsets of a tree whose components all have diameter <= k.
-// Vertices 0..n-1, parent[0]=-1 and 0 <= parent[i] < i. O(n(k+1)).
 template <class T> T diameter_cuts(const std::vector<int> &parent, int k) {
     int n = parent.size();
     if (!n) return T(1);
@@ -26,8 +26,8 @@ template <class T> T diameter_cuts(const std::vector<int> &parent, int k) {
         V c(std::min(k + 1, std::max(int(a.size()), int(b.size()) + 1)));
         for (int h = 0; h < int(c.size()); ++h) {
             if (h < int(a.size())) {
-                c[h] += a[h] * y.back();                           // cut the edge
-                c[h] += a[h] * sum(y, std::min(h - 1, k - h - 1)); // keep, old side wins ties
+                c[h] += a[h] * y.back();
+                c[h] += a[h] * sum(y, std::min(h - 1, k - h - 1));
             }
             if (h && h <= int(b.size())) c[h] += b[h - 1] * sum(x, std::min(h - 1, k - h));
         }
@@ -36,5 +36,5 @@ template <class T> T diameter_cuts(const std::vector<int> &parent, int k) {
     }
     return prefix(dp[0]).back();
 }
-} // namespace cp
+}
 #endif

@@ -1,22 +1,22 @@
 #ifndef CPG_GRAPH_BIPARTITE_MATCHING_HPP
 #define CPG_GRAPH_BIPARTITE_MATCHING_HPP
-// hitonanode/cplib-cpp/graph/bipartite_matching.hpp
+// 参考并致谢 hitonanode/cplib-cpp/graph/bipartite_matching.hpp
 #include "../detail/hopcroft_karp.hpp"
 #include <cassert>
 #include <iostream>
 #include <utility>
 #include <vector>
 
-// Bipartite matching of undirected bipartite graph (Hopcroft-Karp)
-// https://ei1333.github.io/luzhiled/snippets/graph/hopcroft-karp.html
-// Complexity: O((V + E)sqrtV)
-// int solve(): enumerate maximum number of matching / return -1 (if graph is not bipartite)
+// 参考并致谢 https://ei1333.github.io/luzhiled/snippets/graph/hopcroft-karp.html
+// 返回最大匹配数，输入非二分图时返回 -1。
+// 二分图最大匹配 · O((V + E)√V)
+// 自动二染色，分层寻找多条增广路。
 namespace cp {
 struct BipartiteMatching {
     int V = 0;
-    std::vector<std::vector<int>> to; // Adjacency list
-    std::vector<int> dist;            // dist[i] = (Distance from i'th node)
-    std::vector<int> match;           // match[i] = (Partner of i'th node) or -1 (No partner)
+    std::vector<std::vector<int>> to;
+    std::vector<int> dist;
+    std::vector<int> match;
     std::vector<int> color;
     BipartiteMatching() = default;
     BipartiteMatching(int V_) : V(V_), to(V_), match(V_, -1), color(V_, -1) {}
@@ -54,7 +54,6 @@ struct BipartiteMatching {
         return ans;
     }
     int solve() {
-        // New edges can join components with incompatible former colorings.
         match.assign(V, -1);
         dist.clear();
         color.assign(V, -1);
@@ -63,7 +62,6 @@ struct BipartiteMatching {
         }
         return cp::detail::hopcroft_karp(to, match, match, dist, color);
     }
-    // After a successful work(), take unreachable left and reachable right vertices.
     std::vector<int> min_vertex_cover() const {
         assert((int)dist.size() == V);
         std::vector<int> ans;
@@ -87,29 +85,5 @@ struct BipartiteMatching {
         return os << '}';
     }
 };
-} // namespace cp
+}
 #endif
-
-/*
-MIT License
-
-Copyright (c) 2019 Ryotaro Sato
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/

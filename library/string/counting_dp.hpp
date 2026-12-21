@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 // 按字母种类插入。Pascal 三角不要求 mod 是素数。
 inline int bounded_words(const std::vector<int> &freq, int k, int mod = 998244353) {
@@ -84,4 +86,4 @@ template <int Sigma = 26, int Base = 'a'> long long palindrome_permutations(std:
   }
   return ans;
 }
-} // namespace cp
+}

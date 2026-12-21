@@ -1,6 +1,6 @@
 #ifndef CPG_GRAPH_MINIMUM_STEINER_TREE_HPP
 #define CPG_GRAPH_MINIMUM_STEINER_TREE_HPP
-// hitonanode/cplib-cpp/graph/minimum_steiner_tree.hpp
+// 参考并致谢 hitonanode/cplib-cpp/graph/minimum_steiner_tree.hpp
 #include <algorithm>
 #include <cassert>
 #include <cmath>
@@ -11,10 +11,10 @@
 #include <utility>
 #include <vector>
 
-// Minimum Steiner tree of undirected connected graph
-// n vertices, m edges, k terminals
-// Complexity: O(3^k n + 2^k m log m)
-// Verify: https://judge.yosupo.jp/problem/minimum_steiner_tree
+// 复杂度 O(3^k n + 2^k m log m)
+// 参考 https://judge.yosupo.jp/problem/minimum_steiner_tree
+// 斯坦纳树 · O(3ᵏn + 2ᵏm log m)
+// 用少量终端点的子集 DP 连接指定顶点。
 namespace cp {
 template <class T>
 std::pair<T, std::vector<int>>
@@ -117,8 +117,7 @@ MinimumSteinerTreeDP(int n, const std::vector<std::tuple<int, int, T>> &edges,
     return {ans, used_edges};
 }
 
-// Complexity: O(m log m + 2^(n - k) m alpha(n))
-// Verify: https://yukicoder.me/problems/no/114
+// 参考 https://yukicoder.me/problems/no/114
 template <class T>
 std::pair<T, std::vector<int>>
 MinimumSteinerTreeDense(int n, const std::vector<std::tuple<int, int, T>> &edges,
@@ -191,7 +190,7 @@ MinimumSteinerTreeDense(int n, const std::vector<std::tuple<int, int, T>> &edges
         }
     }
 
-    if (best_ban_set == -1) return {T{}, {}}; // Infeasible
+    if (best_ban_set == -1) return {T{}, {}};
 
     solve(best_ban_set);
     std::set<std::tuple<int, int, T>> used_edges;
@@ -223,29 +222,5 @@ std::pair<T, std::vector<int>> MinimumSteinerTree(int n,
     return (use_dp() ? MinimumSteinerTreeDP<T>(n, edges, terminals)
                      : MinimumSteinerTreeDense<T>(n, edges, terminals));
 }
-} // namespace cp
+}
 #endif
-
-/*
-MIT License
-
-Copyright (c) 2019 Ryotaro Sato
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/

@@ -4,8 +4,9 @@
 #include <algorithm>
 #include <climits>
 #include <tuple>
+// 逐边删除后的最短路 · O((n+m) log(m+2))
+// 固定源汇，一次求出独立删除每条无向边后的距离与绕行方案。
 namespace cp {
-// One independent edge deletion per query. Undirected, nonnegative weights.
 struct ReplacementPaths {
     using W = long long;
     static constexpr W INF = LLONG_MAX;
@@ -55,7 +56,6 @@ struct ReplacementPaths {
         r.target = t;
         r.via.resize(m);
         r.dist.assign(m, INF);
-        // Break zero-weight ties by hop count. Every simple path has fewer than n edges.
         using D = __int128;
         constexpr D inf = D(1) << 120;
         auto cost = [&](W w) { return D(w) * n + 1; };
@@ -94,8 +94,6 @@ struct ReplacementPaths {
                 r.ne[route[i - 1]] = r.pe[v];
             }
         }
-        // pos is the attachment to the s-tree path. The t-tree attachment cannot
-        // lie earlier: otherwise swapping the two branches shortens one of them.
         for (int u : order) if (pos[u] < 0) pos[u] = pos[r.par[u]];
         std::vector<std::vector<std::pair<int, Arc>>> start(route.size());
         for (int u : order)
@@ -121,5 +119,5 @@ struct ReplacementPaths {
     int m = 0;
     std::vector<std::vector<Arc>> g;
 };
-} // namespace cp
+}
 #endif

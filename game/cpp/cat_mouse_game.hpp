@@ -3,13 +3,9 @@
 #include <cassert>
 #include <vector>
 
+// 猫鼠追逐。状态由鼠的位置、猫的位置和行动方组成，鼠进洞或被捕即结束。
 namespace cp {
 
-// Cat and Mouse Pursuit-Evasion Game on an arbitrary directed/undirected graph.
-// State encoding: id(mouse, cat, turn) where turn in {0 (Mouse), 1 (Cat)}.
-// - Hole is vertex 0 (configurable): Mouse reaching hole -> Mouse wins (even if Cat can reach later).
-// - Cat catching Mouse (cat == mouse) -> Cat wins.
-// - Cycles without capture or escape -> Draw.
 struct CatAndMouseGame {
     int n;
     int hole;
@@ -25,12 +21,10 @@ struct CatAndMouseGame {
                 for (int t = 0; t < 2; ++t) {
                     int s = state_id(m, c, t);
                     if (m == hole) {
-                        // Mouse turn: Win; Cat turn: Lose
                         forced[s] = (t == 0 ? GraphGame::Outcome::Win : GraphGame::Outcome::Lose);
                         continue;
                     }
                     if (m == c) {
-                        // Cat turn: Win; Mouse turn: Lose
                         forced[s] = (t == 1 ? GraphGame::Outcome::Win : GraphGame::Outcome::Lose);
                         continue;
                     }
@@ -49,7 +43,6 @@ struct CatAndMouseGame {
         return ((mouse * n + cat) << 1) | turn;
     }
 
-    // Returns: 1 if Mouse wins, 2 if Cat wins, 0 if Draw (from state (mouse, cat, turn))
     int result(int mouse, int cat, int turn = 0) const noexcept {
         auto out = game.outcome[state_id(mouse, cat, turn)];
         if (out == GraphGame::Outcome::Draw) return 0;
@@ -62,4 +55,4 @@ struct CatAndMouseGame {
     }
 };
 
-} // namespace cp
+}

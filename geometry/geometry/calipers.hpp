@@ -117,4 +117,4 @@ template <class T> std::pair<Real, Real> convex_distances(const Polygon<T> &a, P
     return {locate_convex(h, Point2d<T>{}) == Location::Outside ? lo : 0, hi};
 }
 
-} // namespace geo
+}

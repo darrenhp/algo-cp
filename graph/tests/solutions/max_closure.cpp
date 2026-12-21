@@ -1,4 +1,4 @@
-#include "snippets/flow/max_closure.hpp"
+#include "graph/flow/max_closure.hpp"
 #include <iostream>
 using namespace std;
 int main() {

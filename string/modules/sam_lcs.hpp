@@ -39,5 +39,5 @@ std::string longest_common_substring(const std::vector<std::string> &words) {
   }
   return it->substr(end[ans] + 1 - best[ans], best[ans]);
 }
-} // namespace cp
+}
 #endif

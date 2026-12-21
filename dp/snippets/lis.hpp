@@ -3,8 +3,9 @@
 #include <algorithm>
 #include <vector>
 
+// LIS 与路径还原 · n log n
+// 维护每个长度下最小的结尾，保留前驱下标。
 namespace cp {
-// Indices of one longest strictly increasing (or nondecreasing) subsequence.
 template <class Key>
 std::vector<int> lis_indices_by(int n, Key &&key, bool strict = true) {
     std::vector<int> tail, prev(n, -1);
@@ -27,5 +28,5 @@ template <class T>
 std::vector<int> lis_indices(const std::vector<T> &a, bool strict = true) {
     return lis_indices_by(a.size(), [&](int i) -> decltype(auto) { return a[i]; }, strict);
 }
-} // namespace cp
+}
 #endif

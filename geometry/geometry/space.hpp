@@ -157,4 +157,4 @@ inline Real Triangle3d::area() const { return geo::area(*this); }
 inline std::optional<Vec3> Triangle3d::ray_triangle(Vec3 origin, Vec3 direction) const {
     return geo::ray_triangle(origin, direction, *this);
 }
-} // namespace geo
+}

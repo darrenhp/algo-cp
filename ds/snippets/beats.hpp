@@ -8,23 +8,23 @@
 #include <type_traits>
 #include <vector>
 
-// CUT begin
 namespace cp {
 
-// 吉司机线段树 · 均摊 O(log² n) · hitonanode/cplib-cpp/segmenttree/trees/range-chmin-chmax-add-range-sum.hpp
+// 吉司机线段树 · 均摊 O(log² n)
+// 参考并致谢 hitonanode/cplib-cpp/segmenttree/trees/range-chmin-chmax-add-range-sum.hpp
 // 使用 [l,r)，INF 要超过所有实际极值且为偏移预留空间。时间界为均摊。
 // using B = cp::RangeChminChmaxAddRangeSum<long long, (1LL << 60)>;
-// B::segtree s(std::vector<B::S>{B::Gen(9), B::Gen(6), B::Gen(1)});
+// B::SegTreeBase s(std::vector<B::S>{B::Gen(9), B::Gen(6), B::Gen(1)});
 // s.apply(0, 3, B::Chmin(6));
 // s.apply(0, 2, B::Add(1));
 // assert(s.prod(0, 3).sum == 15);
 
 template <class S, auto op, auto e, class F, auto mapping, auto composition, auto id>
-class segtree_beats : public cp::lazy_segtree<S, op, e, F, mapping, composition, id> {
-    using Base = cp::lazy_segtree<S, op, e, F, mapping, composition, id>;
+class SegTreeBeats : public cp::LazySegTreeBase<S, op, e, F, mapping, composition, id> {
+    using Base = cp::LazySegTreeBase<S, op, e, F, mapping, composition, id>;
 
   public:
-    using Base::lazy_segtree;
+    using Base::LazySegTreeBase;
 
   private:
     void all_apply(int k, F f) override {
@@ -48,7 +48,7 @@ class segtree_beats : public cp::lazy_segtree<S, op, e, F, mapping, composition,
 // 规则与 LazySegTree 相同，额外要求 S::fail。失败时整段下传，再用 op 重建。
 template <class A>
 using Beats =
-    segtree_beats<typename A::S, A::op, A::e, typename A::F, A::mapping, A::composition, A::id>;
+    SegTreeBeats<typename A::S, A::op, A::e, typename A::F, A::mapping, A::composition, A::id>;
 
 template <class A, class T> Beats<A> make_beats(const std::vector<T> &values) {
     std::vector<typename A::S> leaves;
@@ -78,14 +78,14 @@ template <typename Num, Num INF> struct RangeChminChmaxAddRangeSum {
 
   private:
     static Num second_lowest(Num a, Num a2, Num c, Num c2) noexcept {
-        assert(a <= a2); // a < a2 or a == a2 == INF
-        assert(c <= c2); // c < c2 or c == c2 == -INF
+        assert(a <= a2);
+        assert(c <= c2);
         return a == c ? std::min(a2, c2) : a2 <= c ? a2 : c2 <= a ? c2 : std::max(a, c);
     }
 
     static Num second_highest(Num a, Num a2, Num b, Num b2) noexcept {
-        assert(a >= a2); // a > a2 or a == a2 == -INF
-        assert(b >= b2); // b > b2 or b == b2 == INF
+        assert(a >= a2);
+        assert(b >= b2);
         return a == b ? std::max(a2, b2) : a2 >= b ? a2 : b2 >= a ? b2 : std::min(a, b);
     }
 
@@ -126,7 +126,6 @@ template <typename Num, Num INF> struct RangeChminChmaxAddRangeSum {
     static S mapping(F f, S x) {
         if (x.sz == 0) return e();
 
-        // f の作用後 x の要素が 1 種類だけになるケース
         if (x.lo == x.hi or f.lb == f.ub or f.lb >= x.hi or f.ub <= x.lo) {
             return S(std::min(std::max(x.lo, f.lb), f.ub) + f.bias, x.sz);
         }
@@ -139,7 +138,6 @@ template <typename Num, Num INF> struct RangeChminChmaxAddRangeSum {
             return x;
         }
 
-        // lo と lo2, hi と hi2 が潰れないケース
         if (f.lb < x.lo2 and f.ub > x.hi2) {
             Num nxt_lo = std::max(x.lo, f.lb), nxt_hi = std::min(x.hi, f.ub);
             x.sum += (nxt_lo - x.lo) * x.nlo - (x.hi - nxt_hi) * x.nhi + f.bias * x.sz;
@@ -165,47 +163,24 @@ template <typename Num, Num INF> struct RangeChminChmaxAddRangeSum {
     static F chmin(Num x) { return Chmin(x); }
     static F chmax(Num x) { return Chmax(x); }
     static F add(Num x) { return Add(x); }
-    using segtree = Beats<RangeChminChmaxAddRangeSum>;
+    using SegTreeBase = Beats<RangeChminChmaxAddRangeSum>;
 };
 
 template <class T = long long, T INF = std::numeric_limits<T>::max() / 4>
 using ClampAddAction = RangeChminChmaxAddRangeSum<T, INF>;
-/* Usage:
+/* 用法示例
 using RCCARS = RangeChminChmaxAddRangeSum<long long, (1LL << 60)>;
 
 vector<RCCARS::S> init;
 for (long long a : A) init.push_back(RCCARS::Gen(a));
 
-RCCARS::segtree segtree(init);
+RCCARS::SegTreeBase SegTreeBase(init);
 
-segtree.apply(l, r, RCCARS::Chmin(b));
-segtree.apply(l, r, RCCARS::Chmax(b));
-segtree.apply(l, r, RCCARS::Add(b));
+SegTreeBase.apply(l, r, RCCARS::Chmin(b));
+SegTreeBase.apply(l, r, RCCARS::Chmax(b));
+SegTreeBase.apply(l, r, RCCARS::Add(b));
 
-long long ret = segtree.prod(l, r).sum;
-*/
-/*
-MIT License
-
-Copyright (c) 2019 Ryotaro Sato
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+long long ret = SegTreeBase.prod(l, r).sum;
 */
 
-} // namespace cp
+}

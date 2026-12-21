@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 // 每行保存当前模式的完整 DFA 转移，包括接受态。仅回退到当前路径上的前缀。
 template <int Sigma = 26, int Base = 'a'> struct RollbackKMP {
@@ -27,4 +29,4 @@ template <int Sigma = 26, int Base = 'a'> struct RollbackKMP {
   }
   void pop() { rollback(size() - 1); }
 };
-} // namespace cp
+}

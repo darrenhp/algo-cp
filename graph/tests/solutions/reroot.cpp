@@ -1,4 +1,4 @@
-#include "snippets/tree/reroot.hpp"
+#include "graph/tree/reroot.hpp"
 #include <iostream>
 using namespace std;
 int main() {

@@ -1,4 +1,4 @@
-#include "snippets/line_container.hpp"
+#include "ds/line_container.hpp"
 #include <iostream>
 int main() {
     std::ios::sync_with_stdio(false);

@@ -1,34 +1,21 @@
 #ifndef CPG_EI_STRUCTURE_OTHERS_SPARSE_TABLE_HPP
 #define CPG_EI_STRUCTURE_OTHERS_SPARSE_TABLE_HPP
-#ifndef CPG_TREE_INPUT
-#define CPG_TREE_INPUT
-#include <iostream>
-namespace cp::detail {
-template <class Tree> void read_tree(Tree &t, int n, std::istream &in, int base) {
-    for (int i = 1; i < n; ++i) {
-        int u, v;
-        if (!(in >> u >> v)) return;
-        t.add(u - base, v - base);
-    }
-}
-} // namespace cp::detail
-#endif
+#include "../detail/tree_input.hpp"
 #include <cassert>
-// Adapted from ei1333/library/structure/others/sparse-table.hpp (Unlicense)
+// 参考并致谢 ei1333/library/structure/others/sparse-table.hpp
 #include <vector>
+// 常数时间 LCA · O(1) / 查询
+// 利用欧拉序相邻深度差为 1 的性质，分块预处理最小值。
 namespace cp {
-/**
- * @brief Sparse-Table(スパーステーブル)
- *
- */
-template <typename T, typename F> struct SparseTable {
+
+template <typename T, typename F> struct LcaSparseTable {
     F f;
     std::vector<std::vector<T>> st;
     std::vector<int> lookup;
 
-    SparseTable() = default;
+    LcaSparseTable() = default;
 
-    explicit SparseTable(const std::vector<T> &v, const F &f) : f(f) {
+    explicit LcaSparseTable(const std::vector<T> &v, const F &f) : f(f) {
         const int n = (int)v.size();
         const int b = 32 - __builtin_clz(n);
         st.assign(b, std::vector<T>(n));
@@ -53,28 +40,27 @@ template <typename T, typename F> struct SparseTable {
 };
 
 template <typename T, typename F>
-SparseTable<T, F> get_sparse_table(const std::vector<T> &v, const F &f) {
-    return SparseTable<T, F>(v, f);
+LcaSparseTable<T, F> get_sparse_table(const std::vector<T> &v, const F &f) {
+    return LcaSparseTable<T, F>(v, f);
 }
-} // namespace cp
+}
 #endif
 #ifndef CPG_EI_STRUCTURE_OTHERS_PLUS_MINUS_ONE_RMQ_HPP
 #define CPG_EI_STRUCTURE_OTHERS_PLUS_MINUS_ONE_RMQ_HPP
-// Adapted from ei1333/library/structure/others/plus-minus-one-rmq.hpp (Unlicense)
+// 参考并致谢 ei1333/library/structure/others/plus-minus-one-rmq.hpp
 #include <algorithm>
 #include <functional>
 #include <utility>
+#include <vector>
 namespace cp {
-/**
- * @brief Plus-Minus-One-RMQ
- **/
+
 template <typename T> struct PlusMinusOneRMQ {
     using F = std::function<int(int, int)>;
 
     int backet = 1;
     std::vector<T> vs;
     std::vector<int> bidx, bbit;
-    SparseTable<int, F> st;
+    LcaSparseTable<int, F> st;
     std::vector<std::vector<std::vector<int>>> lookup;
 
     explicit PlusMinusOneRMQ() = default;
@@ -137,66 +123,19 @@ template <typename T> struct PlusMinusOneRMQ {
         }
     }
 };
-} // namespace cp
+}
 #endif
-#ifndef CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP
-#define CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP
-// Adapted from ei1333/library/graph/graph-template.hpp (Unlicense)
-#include <cstddef>
-namespace cp {
-template <typename T = int> struct Edge {
-    int from, to;
-    T cost;
-    int idx;
-
-    Edge() = default;
-
-    Edge(int from, int to, T cost = 1, int idx = -1) : from(from), to(to), cost(cost), idx(idx) {}
-
-    operator int() const { return to; }
-};
-
-template <typename T = int> struct AdjGraph {
-    std::vector<std::vector<Edge<T>>> g;
-    int es = 0;
-
-    AdjGraph() = default;
-
-    void reset(int vertices) { *this = AdjGraph(vertices); }
-    explicit AdjGraph(int n) : g(n), es(0) {}
-
-    std::size_t size() const { return g.size(); }
-
-    void add_directed_edge(int from, int to, T cost = 1) {
-        g[from].emplace_back(from, to, cost, es++);
-    }
-
-    void add_edge(int from, int to, T cost = 1) {
-        g[from].emplace_back(from, to, cost, es);
-        g[to].emplace_back(to, from, cost, es++);
-    }
-
-    void add(int u, int v, T w = 1) { add_edge(u, v, w); }
-    void arc(int u, int v, T w = 1) { add_directed_edge(u, v, w); }
-
-    inline std::vector<Edge<T>> &operator[](const int &k) { return g[k]; }
-
-    inline const std::vector<Edge<T>> &operator[](const int &k) const { return g[k]; }
-};
-
-template <typename T = int> using Edges = std::vector<Edge<T>>;
-} // namespace cp
-#endif
+#include "../detail/adj_graph.hpp"
 #ifndef CPG_EI_GRAPH_TREE_PMORMQ_LOWEST_COMMON_ANCESTOR_HPP
 #define CPG_EI_GRAPH_TREE_PMORMQ_LOWEST_COMMON_ANCESTOR_HPP
-// Adapted from ei1333/library/graph/tree/pmormq-lowest-common-ancestor.hpp (Unlicense)
+// 参考并致谢 ei1333/library/graph/tree/pmormq-lowest-common-ancestor.hpp
+#include <functional>
 #include <iterator>
 #include <numeric>
+#include <utility>
+#include <vector>
 namespace cp {
-/**
- * @brief PMORMQ-Lowest-Common-Ancestor(最小共通祖先)
- *
- **/
+
 template <typename T = int> struct PMORMQLowestCommonAncestor : AdjGraph<T> {
   public:
     using AdjGraph<T>::AdjGraph;
@@ -214,7 +153,6 @@ template <typename T = int> struct PMORMQLowestCommonAncestor : AdjGraph<T> {
         ord.reserve(g.size() * 2 - 1);
         dep.reserve(g.size() * 2 - 1);
         in.resize(g.size());
-        // Emit the parent again after each child to keep depth differences ±1.
         struct Frame {
             int u, parent, next = 0;
         };
@@ -249,5 +187,5 @@ template <typename T = int> struct PMORMQLowestCommonAncestor : AdjGraph<T> {
     std::vector<int> ord, dep, in;
     PlusMinusOneRMQ<int> st;
 };
-} // namespace cp
+}
 #endif

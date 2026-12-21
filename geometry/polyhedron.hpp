@@ -125,7 +125,7 @@ template <class T> int Point2d<T>::orient(Point2d<T> b, Point2d<T> c) const {
 template <class T> int Point2d<T>::ccw(Point2d<T> b, Point2d<T> c) const {
     return geo::ccw(*this, b, c);
 }
-} // namespace geo
+}
 namespace geo {
 
 template <class T> struct Point3d {
@@ -169,7 +169,7 @@ inline Real great_circle(Vec3 a, Vec3 b, Real radius = 1) {
     return radius * std::atan2(a.cross(b).norm(), a.dot(b));
 }
 
-} // namespace geo
+}
 #include <optional>
 namespace geo {
 
@@ -325,7 +325,7 @@ inline Real Triangle3d::area() const { return geo::area(*this); }
 inline std::optional<Vec3> Triangle3d::ray_triangle(Vec3 origin, Vec3 direction) const {
     return geo::ray_triangle(origin, direction, *this);
 }
-} // namespace geo
+}
 #include <array>
 #include <map>
 #include <numeric>
@@ -449,7 +449,7 @@ inline Sphere boundary_ball(const std::vector<Vec3> &p) {
     }
     return best;
 }
-} // namespace detail
+}
 // 随机增量法，空集返回空。每遇到球外点就固定它为边界点并重算此前的点，递归至多固定四点。
 inline std::optional<Sphere> minimum_enclosing_sphere(std::vector<Vec3> p, unsigned seed = 42) {
     if (p.empty())
@@ -471,4 +471,4 @@ inline std::optional<Sphere> minimum_enclosing_sphere(std::vector<Vec3> p, unsig
     return solve(solve, p.size());
 }
 
-} // namespace geo
+}

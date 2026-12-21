@@ -40,4 +40,4 @@ inline int prefix_splits(std::string_view text, std::string_view p, int mod = 99
   return f;
 }
 
-} // namespace cp
+}

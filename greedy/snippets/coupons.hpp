@@ -43,4 +43,4 @@ coupons(const std::vector<std::pair<long long, long long>> &a, int k) {
   }
   return ans;
 }
-} // namespace cp
+}

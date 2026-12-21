@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 
 template <int Sigma = 26, int Base = 'a'> struct Trie {
@@ -68,4 +70,4 @@ template <int Sigma = 26, int Base = 'a'> struct Trie {
   }
 };
 
-} // namespace cp
+}

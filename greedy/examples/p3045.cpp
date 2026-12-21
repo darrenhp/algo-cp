@@ -1,4 +1,4 @@
-#include "../snippets/coupons.hpp"
+#include "../../../include/greedy/coupons.hpp"
 #include <iostream>
 #include <vector>
 using namespace std;

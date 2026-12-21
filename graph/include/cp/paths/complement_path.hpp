@@ -2,15 +2,15 @@
 #define CPG_EI_GRAPH_SHORTEST_PATH_COMPLEMENT_SHOTEST_PATH_HPP
 #include "../detail/adj_graph.hpp"
 #include <cassert>
-// Adapted from ei1333/library/graph/shortest-path/complement-shotest-path.hpp (Unlicense)
+// 参考并致谢 ei1333/library/graph/shortest-path/complement-shotest-path.hpp
 #include <algorithm>
 #include <iterator>
 #include <queue>
 #include <vector>
+// 补图最短路 · 按高度点预处理
+// 不显式建立补图，回答无权补图的点对距离。
 namespace cp {
-/**
- * @brief Complement-Shortest-Path(補グラフ最短路)
- */
+
 template <typename T> struct ComplementShortestPath : AdjGraph<T> {
     using AdjGraph<T>::AdjGraph;
     void reset(int vertices) { *this = ComplementShortestPath(vertices); }
@@ -85,5 +85,5 @@ template <typename T> struct ComplementShortestPath : AdjGraph<T> {
         return dist;
     }
 };
-} // namespace cp
+}
 #endif

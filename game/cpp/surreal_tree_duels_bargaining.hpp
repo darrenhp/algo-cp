@@ -19,15 +19,9 @@
 #include <utility>
 #include <vector>
 
+// 超实数、树上博弈、决斗和议价。
 namespace cp {
 
-// -----------------------------------------------------------------------------
-// 1. Cutcake O(1) Formula & Seating Couples (Du 2018 + Winning Ways Ch. 2)
-// -----------------------------------------------------------------------------
-
-/// O(1) Conway exact integer value for h x w Cutcake:
-/// Left (Alice) slices horizontally into h1 + h2 = h; Right (Bob) slices vertically
-/// into w1 + w2 = w; 1x1 has value 0. Handles coordinates up to 10^18.
 inline long long cutcake_value(long long h, long long w) {
     assert(h >= 1 && w >= 1);
     auto bit_floor_pow = [](long long x) -> int {
@@ -40,13 +34,6 @@ inline long long cutcake_value(long long h, long long w) {
     return (h >> k) - 1;
 }
 
-/// Exact Partizan values for 2-cell Strip Col / Seating Couples (Du 2018 p.16-17 + gameTheory4.pdf p.33-34):
-/// Given segments of `n` empty seats bounded on both sides by `'L'`, `'R'`, or free edge `'-'`:
-///  - `lr_couples == false` (Du 2018 p.17 2-cell Col `LL`/`RR`, matching `R5R = {R3L+L0R, R2L+L1R | R1R+R2R} = 1/2`):
-///    Left places `LL`, Right places `RR`, forbidding identical symbols adjacent (`b != me`).
-///  - `lr_couples == true` (Winning Ways / gameTheory4.pdf p.33-34 Seating Couples):
-///    Left places `LR`, Right places `RL`; same symbols may sit adjacent while opposite external symbols
-///    (`L` next to `R`) are forbidden (`b == '-' || b == me`).
 struct SeatingCouplesSolver {
     PartizanArena arena;
     std::vector<int> LnL, LnR, RnL, RnR, free_n, Ln, Rn;
@@ -73,7 +60,6 @@ struct SeatingCouplesSolver {
                 char known = (a != '-') ? a : b;
                 return (known == 'L') ? Ln[len] : Rn[len];
             }
-            // Under reflect + swap(L<->R), '-'..R == L..'-' and '-'..L == R..'-'.
             if (b == '-') return (a == 'L') ? Ln[len] : Rn[len];
             return (b == 'R') ? Ln[len] : Rn[len];
         };
@@ -111,16 +97,9 @@ struct SeatingCouplesSolver {
     }
 };
 
-// -----------------------------------------------------------------------------
-// 2. O(N log^2 N) Blue-Red Hackenbush Tree Solver (Conway / Berlekamp / Du 2018)
-// -----------------------------------------------------------------------------
-
-/// Exact dyadic-rational structure `x = integer_part + sum_{pos} 2^(b+off) - sum_{neg} 2^(b+off)`
-/// supporting O(1) lazy bit-shift and O(|small| log N) amortized binary carry merging
-/// without 64-bit denominator overflow, allowing Blue-Red Hackenbush trees up to 10^5 nodes.
 struct DyadicSparseVal {
     long long int_part = 0;
-    long long offset = 0; // true exponent = stored_exp + offset (always < 0)
+    long long offset = 0;
     std::set<long long> pos_bits;
     std::set<long long> neg_bits;
 
@@ -159,16 +138,14 @@ struct DyadicSparseVal {
         return (mp > mn) ? +1 : -1;
     }
 
-    /// Returns -1 if x < 0, 0 if x == 0, +1 if x > 0.
     int sign() const {
         int fs = frac_sign();
         if (int_part > 0) return +1;
         if (int_part < -1) return -1;
-        if (int_part == -1) return -1; // -1 + F < 0 always since F < 1
-        return fs;                     // int_part == 0
+        if (int_part == -1) return -1;
+        return fs;
     }
 
-    /// Returns ceiling(-x) when x < 0.
     long long ceil_neg() const {
         assert(sign() < 0);
         int fs = frac_sign();
@@ -180,7 +157,6 @@ struct DyadicSparseVal {
         pos_bits.swap(neg_bits);
     }
 
-    /// Small-to-large merge `this += other` (consumes `other`).
     void add_consume(DyadicSparseVal &&other) {
         if (pos_bits.size() + neg_bits.size() < other.pos_bits.size() + other.neg_bits.size()) {
             std::swap(*this, other);
@@ -190,7 +166,6 @@ struct DyadicSparseVal {
         for (long long raw : other.neg_bits) add_power(false, raw + other.offset);
     }
 
-    /// Prepends a Blue edge (`L`) below current subtree: x -> f_L(x).
     void apply_blue_edge() {
         if (sign() >= 0) {
             int_part += 1;
@@ -215,7 +190,6 @@ struct DyadicSparseVal {
         }
     }
 
-    /// Prepends a Red edge (`R`) below current subtree: x -> -f_L(-x).
     void apply_red_edge() {
         negate_inplace();
         apply_blue_edge();
@@ -238,8 +212,6 @@ struct DyadicSparseVal {
     }
 };
 
-/// Solves an N-vertex grounded Blue-Red Hackenbush tree (`root = ground`) in
-/// O(N log^2 N) total time using Colon Principle + Small-to-Large Lazy Shifts.
 struct BlueRedTreeHackenbush {
     int n = 0;
     std::vector<std::vector<std::pair<int, char>>> adj;
@@ -254,8 +226,7 @@ struct BlueRedTreeHackenbush {
         adj[v].push_back({u, norm});
     }
 
-    /// Returns exact sparse surreal value (Left wins if >0, Right wins if <0, 2nd wins if ==0)
-    /// using iterative BFS + reverse-order accumulation (O(1) stack depth for N = 10^5 paths).
+    // 先广搜，再逆序累加，避免长链导致递归栈溢出。
     DyadicSparseVal evaluate(int ground = 0) const {
         std::vector<int> parent(n, -1);
         std::vector<char> pcol(n, 0);
@@ -284,13 +255,6 @@ struct BlueRedTreeHackenbush {
     }
 };
 
-// -----------------------------------------------------------------------------
-// 3. Ordinal Bracketed 01-String Hackenbush (Du 2018 p.28-29, omega / const / 1/omega)
-// -----------------------------------------------------------------------------
-
-/// Evaluates finite sums of parenthesized repeating binary Hackenbush strings
-/// (e.g. `u(v)w`, where characters `l_ch` favor Left and `r_ch` favor Right):
-/// Computes exact `(omega_coeff, const_rational, inv_omega_sign)` sum!
 struct OrdinalBracketHackenbush {
     struct Value {
         long long omega_num = 0;
@@ -331,7 +295,6 @@ struct OrdinalBracketHackenbush {
             return *this;
         }
 
-        /// Returns +1 (Left wins), -1 (Right wins), or 0 (Second player wins).
         int outcome() const {
             if (omega_num != 0) return (omega_num > 0) ? 1 : -1;
             if (c_num != 0) return (c_num > 0) ? 1 : -1;
@@ -340,7 +303,6 @@ struct OrdinalBracketHackenbush {
         }
     };
 
-    /// Unsigned big integer (base 10^9) so multi-string rational sums never overflow even at L=50.
     struct BigFrac {
         static constexpr uint32_t BASE = 1000000000U;
         using UInt = std::vector<uint32_t>;
@@ -373,7 +335,7 @@ struct OrdinalBracketHackenbush {
             if (c) r.push_back(static_cast<uint32_t>(c));
             return r;
         }
-        static UInt sub_abs(const UInt &a, const UInt &b) { // requires a >= b
+        static UInt sub_abs(const UInt &a, const UInt &b) {
             UInt r(a.size(), 0);
             int64_t brw = 0;
             for (size_t i = 0; i < a.size(); ++i) {
@@ -425,9 +387,7 @@ struct OrdinalBracketHackenbush {
         }
     };
 
-    /// Evaluates single bracketed string `s` (e.g. `"11(10)01"`, default l_ch='L'/'1', r_ch='R'/'0'
-    /// configurable). By Du 2018: an all-same infinite prefix produces +/-omega + tail(w);
-    /// otherwise `v` yields a geometric binary series and `w` contributes an O(1/omega) tail.
+    // 同色的无限前缀对应正或负的 ω，再加上有限后缀。
     static Value evaluate_string(const std::string &s, char l_ch = 'L', char r_ch = 'R') {
         Value res;
         auto sgn = [&](char ch) -> int {
@@ -438,7 +398,6 @@ struct OrdinalBracketHackenbush {
 
         auto lp = s.find('(');
         if (lp == std::string::npos) {
-            // Finite string: exact Berlekamp dyadic value
             if (s.empty()) return res;
             int s0 = sgn(s[0]);
             size_t k = 0;
@@ -463,56 +422,41 @@ struct OrdinalBracketHackenbush {
         std::string v = s.substr(lp + 1, rp - lp - 1);
         std::string w = s.substr(rp + 1);
 
-        // Check whether infinite `u v^omega` is purely one color -> +/- omega!
         std::string uv = u + v;
         int first_s = sgn(uv[0]);
         bool all_same = true;
         for (char ch : uv) if (sgn(ch) != first_s) { all_same = false; break; }
         if (all_same) {
             res.omega_num = first_s;
-            // Suffix w behaves as Berlekamp(w) added to +/-omega (finite const shift!)
             Value tail = evaluate_string(w, l_ch, r_ch);
             res.c_num = tail.c_num;
             res.c_den = tail.c_den;
             return res;
         }
 
-        // Otherwise switch occurs inside `u + v` at index `sw_idx`:
         int s0 = sgn(uv[0]);
         size_t sw_idx = 0;
         while (sw_idx < uv.size() && sgn(uv[sw_idx]) == s0) ++sw_idx;
         assert(sw_idx < uv.size());
 
-        // Compute finite prefix up to index max(|u| - 1, sw_idx):
-        // All characters at j > sw_idx belong to the binary fractional expansion:
-        // weight of character at index `j` (`j >= sw_idx + 1`) is 2^{-(j - sw_idx + 1)}.
-        //Wait: start by writing prefix + exact start index `rep_start = u.size()` of `v^omega`!
         size_t base_len = std::max(u.size(), sw_idx + 1);
         std::string finite_head = u;
         while (finite_head.size() < base_len) finite_head += v;
-        // Take exact integer/fractional part from `finite_head`:
         Value head_val = evaluate_string(finite_head, l_ch, r_ch);
         res.c_num = head_val.c_num;
         res.c_den = head_val.c_den;
 
-        // Remaining rotated repeating cycle `v_rot` starts at index `finite_head.size()`:
-        // rotation offset inside `v` is `(finite_head.size() - u.size()) % v.size()`.
         size_t L = v.size();
         size_t rot = (finite_head.size() - u.size()) % L;
         std::string v_rot = v.substr(rot) + v.substr(0, rot);
 
-        // First char of `v_rot` sits at 0-based index `finite_head.size()` (> sw_idx),
-        // so its fractional weight exponent is `-(finite_head.size() - sw_idx + 1)`.
         int shift0 = static_cast<int>(finite_head.size() - sw_idx + 1);
         __int128 sum_v = 0;
         for (size_t i = 0; i < L; ++i) sum_v = sum_v * 2 + sgn(v_rot[i]);
-        // Geometric series: sum_t (sum_v * 2^{-(shift0 + L - 1 + t*L)})
-        // = sum_v / ((2^L - 1) * 2^{shift0 - 1})
         assert(shift0 >= 2 && L <= 50 && shift0 + static_cast<int>(L) <= 110);
         __int128 geom_den = ((__int128(1) << L) - 1) << (shift0 - 1);
         Value::add_frac(res.c_num, res.c_den, sum_v, geom_den);
 
-        // Trailing w past `v^omega` contributes infinitesimal 1/omega signed fractional tail
         if (!w.empty()) {
             assert(w.size() <= 100);
             __int128 w_num = 0;
@@ -540,18 +484,11 @@ struct OrdinalBracketHackenbush {
     }
 };
 
-// -----------------------------------------------------------------------------
-// 4. Ferguson Games of Timing, Colonel Blotto, Correlated Eq, Bargaining, Voting
-// -----------------------------------------------------------------------------
-
 struct DuelSolution {
     double optimal_time = 0.5;
     double value = 0.0;
 };
 
-/// Ferguson Part II.5 Noisy Duel on [0, 1] with monotone increasing accuracy
-/// functions `p1(t), p2(t)` satisfying `p(0)=0, p(1)=1`:
-/// Optimal threshold satisfies `p1(t*) + p2(t*) = 1`, with value `2*p1(t*) - 1`.
 template <class Func1, class Func2>
 inline DuelSolution ferguson_noisy_duel(Func1 p1, Func2 p2) {
     double lo = 0.0, hi = 1.0;
@@ -564,8 +501,6 @@ inline DuelSolution ferguson_noisy_duel(Func1 p1, Func2 p2) {
     return {t, 2.0 * p1(t) - 1.0};
 }
 
-/// Discretizes a Silent Duel on [0, 1] into `n_grid` firing instants `{i/(n-1)}`:
-/// payoffs (+1, -1, 0), if miss opponent learns nothing and holds/fires later.
 inline MatrixGameSolution ferguson_silent_duel_discretized(
     int n_grid, std::function<double(double)> p1, std::function<double(double)> p2) {
     assert(n_grid >= 2);
@@ -577,13 +512,10 @@ inline MatrixGameSolution ferguson_silent_duel_discretized(
             double tj = static_cast<double>(j) / (n_grid - 1);
             double b = p2(tj);
             if (i < j) {
-                // P1 shoots first silently: hits w.p. a (+1), misses w.p. (1-a) and then P2 hits at tj -> -(1-a)*b + (1-a)*(1-b)*0?
-                // Silent vs 1 bullet: if P1 hits (+1); else P2 fires at tj -> hits w.p. b (-1); if both miss (0)
                 A[i][j] = a - (1.0 - a) * b;
             } else if (i > j) {
                 A[i][j] = -b + (1.0 - b) * a;
             } else {
-                // Simultaneous shots: a*(1-b) - (1-a)*b = a - b
                 A[i][j] = a - b;
             }
         }
@@ -591,8 +523,6 @@ inline MatrixGameSolution ferguson_silent_duel_discretized(
     return solve_matrix_game_full(A);
 }
 
-/// Exact Discrete Colonel Blotto zero-sum solver via `solve_matrix_game_full`:
-/// Enumerates all integer allocations summing to `s1` and `s2` across `B` weighted fields.
 struct BlottoSolution {
     double value = 0.0;
     std::vector<std::vector<int>> p1_allocs, p2_allocs;
@@ -636,9 +566,6 @@ inline BlottoSolution colonel_blotto_solve(int s1, int s2, const std::vector<dou
     return {sol.value, std::move(a1), std::move(a2), std::move(sol.p), std::move(sol.q)};
 }
 
-/// Correlated Equilibrium Solver (Aumann 1974 / Two-Phase Simplex LP):
-/// Finds a joint probability distribution `z[i][j] >= 0` (sum = 1) satisfying
-/// all incentive-compatibility constraints for P1 & P2 while maximizing `sum (w1*A + w2*B) z`.
 struct CorrelatedEquilibrium {
     std::vector<std::vector<double>> z;
     double payoff_p1 = 0.0;
@@ -675,7 +602,7 @@ inline CorrelatedEquilibrium solve_correlated_equilibrium(
     for (int i = 0; i < m; ++i)
         for (int j = 0; j < n; ++j) obj[i * n + j] = w1 * A[i][j] + w2 * B[i][j];
 
-    auto res = lp.solve(obj, /*maximize=*/true);
+    auto res = lp.solve(obj, /* 求最大值 */true);
     CorrelatedEquilibrium ce;
     ce.z.assign(m, std::vector<double>(n, 0.0));
     std::vector<double> sol_v = std::move(res.x);
@@ -691,19 +618,15 @@ inline CorrelatedEquilibrium solve_correlated_equilibrium(
     return ce;
 }
 
-/// Asymmetric Nash Bargaining Solution over convex hull of points `pts` with disagreement
-/// threat point `(d1, d2)`: maximizes `(u1 - d1)^alpha * (u2 - d2)^(1 - alpha)`.
 inline std::pair<double, double> nash_bargaining_solution(
     const std::vector<std::pair<double, double>> &pts,
     std::pair<double, double> threat,
     double alpha = 0.5) {
     assert(!pts.empty() && alpha >= 0.0 && alpha <= 1.0);
-    // Upper-right Pareto frontier convex hull
     std::vector<std::pair<double, double>> f = pts;
     std::ranges::sort(f, [](auto &a, auto &b) {
         return a.first != b.first ? a.first < b.first : a.second > b.second;
     });
-    // Keep convex upper frontier sorted by x ascending, y descending
     std::vector<std::pair<double, double>> pareto;
     auto cross = [](auto o, auto a, auto b) {
         return (a.first - o.first) * (b.second - o.second) -
@@ -753,18 +676,13 @@ inline std::pair<double, double> nash_bargaining_solution(
     return best;
 }
 
-/// Rubinstein Alternating-Offers Bargaining (infinite horizon with discounts `d1, d2 in (0, 1)`):
-/// Unique subgame-perfect equilibrium share of a size-1 pie for proposer (Player 1) is `(1 - d2) / (1 - d1*d2)`.
 inline std::pair<double, double> rubinstein_bargaining(double delta1, double delta2) {
     assert(delta1 >= 0.0 && delta1 < 1.0 && delta2 >= 0.0 && delta2 < 1.0);
     double s1 = (1.0 - delta2) / (1.0 - delta1 * delta2);
     return {s1, 1.0 - s1};
 }
 
-/// Checks whether pure/mixed strategy `p` is an Evolutionary Stable Strategy (ESS)
-/// in symmetric population game `u(i, j) = A[i][j]`:
-/// (1) Nash: p^T A p >= q^T A p for all q;
-/// (2) Stability: for all best responses q != p, p^T A q > q^T A q.
+// 纳什均衡要求对任意 q 都满足 pᵀAp ≥ qᵀAp。
 inline bool is_evolutionary_stable(const std::vector<std::vector<double>> &A,
                                    const std::vector<double> &p,
                                    double tol = 1e-8) {
@@ -781,9 +699,6 @@ inline bool is_evolutionary_stable(const std::vector<std::vector<double>> &A,
         if (Ap[i] > pAp + tol) return false;
         if (Ap[i] >= pAp - tol) br_indices.push_back(i);
     }
-    // Check negative-definiteness of A on tangent subspace of pure best responses
-    // For pure strategy / small support: ensure no pure q_i != p violates p^T A e_i > e_i^T A e_i
-    // and check pairwise convex deviations among BRs
     for (int i : br_indices) {
         if (std::abs(p[i] - 1.0) <= tol && static_cast<int>(br_indices.size()) == 1) return true;
         std::vector<double> q(n, 0.0); q[i] = 1.0;
@@ -794,8 +709,6 @@ inline bool is_evolutionary_stable(const std::vector<std::vector<double>> &A,
         for (int k = 0; k < n; ++k) pAq += p[k] * A[k][i];
         if (pAq <= A[i][i] + tol) return false;
     }
-    // Negative-definiteness of symmetric part S = 0.5 * (A + A^T) on tangent subspace
-    // {v : sum_{i in br} v_i = 0} via Cholesky factorization of -M when |br| >= 2.
     if (br_indices.size() >= 2) {
         int r = br_indices[0];
         int k = static_cast<int>(br_indices.size()) - 1;
@@ -805,7 +718,6 @@ inline bool is_evolutionary_stable(const std::vector<std::vector<double>> &A,
             int ia = br_indices[a + 1];
             for (int b = 0; b <= a; ++b) {
                 int ib = br_indices[b + 1];
-                // neg_m = -(S[ia][ib] - S[ia][r] - S[r][ib] + S[r][r])
                 double val = -(sym(ia, ib) - sym(ia, r) - sym(r, ib) + sym(r, r));
                 for (int c = 0; c < b; ++c) val -= L[a][c] * L[b][c];
                 if (a == b) {
@@ -820,11 +732,9 @@ inline bool is_evolutionary_stable(const std::vector<std::vector<double>> &A,
     return true;
 }
 
-/// Polynomial-time O(n^2 * sum_w) exact Shapley-Shubik & Banzhaf Power Indices
-/// for a Weighted Voting Game `[quota; w_0, w_1, ..., w_{n-1}]`.
 struct VotingPowerIndices {
     std::vector<double> shapley_shubik;
-    std::vector<double> banzhaf; // normalized Banzhaf summing to 1.0
+    std::vector<double> banzhaf;
 };
 
 inline VotingPowerIndices weighted_voting_power_indices(int quota, const std::vector<int> &weights) {
@@ -838,7 +748,6 @@ inline VotingPowerIndices weighted_voting_power_indices(int quota, const std::ve
     std::vector<double> ss(n, 0.0), bz_raw(n, 0.0);
     for (int skip = 0; skip < n; ++skip) {
         int wi = weights[skip];
-        // dp[c][w] = count of subsets of N \ {skip} with size c and weight sum w (w < quota)
         std::vector<std::vector<double>> dp(n, std::vector<double>(max_w + 1, 0.0));
         dp[0][0] = 1.0;
         for (int idx = 0; idx < n; ++idx) if (idx != skip) {
@@ -863,9 +772,6 @@ inline VotingPowerIndices weighted_voting_power_indices(int quota, const std::ve
     return {std::move(ss), std::move(bz)};
 }
 
-/// Top Trading Cycles (Shapley & Scarf 1974): finds the unique Core allocation
-/// for house-exchange markets where agent `i` initially owns house `i` and ranks
-/// `0..n-1` by strict preference order `prefs[i]`. Returns `assign[i] = house`.
 inline std::vector<int> top_trading_cycles(const std::vector<std::vector<int>> &prefs) {
     int n = static_cast<int>(prefs.size());
     std::vector<int> ptr(n, 0), owner_alive(n, 1), house_alive(n, 1), assign(n, -1);
@@ -876,7 +782,7 @@ inline std::vector<int> top_trading_cycles(const std::vector<std::vector<int>> &
             while (!house_alive[prefs[i][ptr[i]]]) ++ptr[i];
             next_agent[i] = prefs[i][ptr[i]];
         }
-        std::vector<int> state(n, 0); // 0=unvis, 1=stack, 2=done
+        std::vector<int> state(n, 0);
         for (int start = 0; start < n; ++start) if (owner_alive[start] && state[start] == 0) {
             int u = start;
             std::vector<int> path;
@@ -901,7 +807,6 @@ inline std::vector<int> top_trading_cycles(const std::vector<std::vector<int>> &
     return assign;
 }
 
-/// Gale-Shapley Deferred Acceptance Stable Matching (proposer-optimal).
 inline std::vector<int> gale_shapley_stable_matching(
     const std::vector<std::vector<int>> &proposer_prefs,
     const std::vector<std::vector<int>> &receiver_prefs) {
@@ -933,14 +838,6 @@ inline std::vector<int> gale_shapley_stable_matching(
     return match_p;
 }
 
-// -----------------------------------------------------------------------------
-// 5. Richman Bidding Games, Penney's Game & Conway's Soldiers
-// -----------------------------------------------------------------------------
-
-/// Richman Combinatorial Bidding Game on an arbitrary directed graph:
-/// Left wants to reach `TARGET_L` (Richman value 0); Right wants to reach `TARGET_R`
-/// (value 1). Players hold budgets totaling 1 and bid each turn for the right to move
-/// (or on a partizan graph `L_adj, R_adj`): R(u) = (min_{v in L(u)} R(v) + max_{w in R(u)} R(w)) / 2.
 struct RichmanBiddingGame {
     enum class Term { NONE, LEFT_WIN, RIGHT_WIN };
     int n = 0;
@@ -988,9 +885,6 @@ struct RichmanBiddingGame {
     }
 };
 
-/// Conway-Li Leading-Number Algorithm for Penney's Ante coin-tossing game:
-/// Computes exact probability that sequence `B` appears strictly before sequence `A`
-/// (fair coin tosses, equal or unequal lengths, assuming neither is a substring of the other).
 inline double penney_win_prob(const std::string &A, const std::string &B) {
     assert(!A.empty() && !B.empty() && A != B);
     if (B.find(A) != std::string::npos) return 0.0;
@@ -1007,18 +901,12 @@ inline double penney_win_prob(const std::string &A, const std::string &B) {
     return (cAA - cAB) / (cAA + cBB - cAB - cBA);
 }
 
-/// Optimal O(L) non-transitive Penney's Ante counter-string against opponent `A` (`|A| >= 3`):
-/// returns `(A[1] flipped) + A[0 .. L-2]`, guaranteeing P(counter > A) >= 2/3 (3/4 or 7/8 for L=3).
 inline std::string penney_optimal_counter(const std::string &A) {
     assert(A.size() >= 3);
     char flip = (A[1] == 'H') ? 'T' : 'H';
     return std::string(1, flip) + A.substr(0, A.size() - 1);
 }
 
-/// Conway's Soldiers potential certificate: for pegs jumping orthogonally over adjacent
-/// pegs onto cells at Manhattan distance `d = |x| + max(0, y - target_row)` from target
-/// `(0, target_row)`, returns exact golden-ratio potential sum_{pegs} phi^{-d} (`phi = (1+sqrt(5))/2`),
-/// where total <= 1 proves `target_row >= 5` can NEVER be reached in finite steps!
 inline double conway_soldiers_potential(const std::vector<std::pair<int, int>> &pegs, int target_row = 5) {
     const double phi_inv = (std::sqrt(5.0) - 1.0) * 0.5;
     double tot = 0.0;
@@ -1030,4 +918,4 @@ inline double conway_soldiers_potential(const std::vector<std::pair<int, int>> &
     return tot;
 }
 
-} // namespace cp
+}

@@ -2,7 +2,6 @@
 #include <cassert>
 #include <vector>
 
-// CUT begin
 namespace cp {
 
 // 离线删除。每个事件在 [l,r) 内有效，状态支持 snapshot() 和 rollback(s)。
@@ -47,4 +46,4 @@ template <class Event> class TimeSegmentTree {
     }
 };
 
-} // namespace cp
+}

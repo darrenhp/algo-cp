@@ -7,9 +7,10 @@
 #include <limits>
 #include <ranges>
 #include <set>
+// k 短简单路径 · 至多 O(kn) 次 Dijkstra
+// 按长度枚举顶点不重复的路径，支持有向边和无向边混用。
 namespace cp {
-// Yen. Original interface adapted from ei1333/library (Unlicense). A path is identified
-// by its edge ids, so parallel edges are distinct even on an undirected graph.
+// 参考并致谢 ei1333/library
 template <class T>
 std::vector<std::pair<T, std::vector<int>>> k_shortest_path(const AdjGraph<T> &g, int s, int t,
                                                             int k) {
@@ -61,7 +62,6 @@ std::vector<std::pair<T, std::vector<int>>> k_shortest_path(const AdjGraph<T> &g
         for (int id : ans.back().second) {
             ++step;
             int cnt = 0;
-            // Forbid the next edge of every answer sharing this prefix.
             for (int i : matching) {
                 int e = ans[i].second[prefix.size()];
                 ban[e] = step;
@@ -124,5 +124,5 @@ struct KShortestPath {
   private:
     AdjGraph<W> g;
 };
-} // namespace cp
+}
 #endif

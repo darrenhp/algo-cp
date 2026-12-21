@@ -4,8 +4,8 @@
 #include "scc_index.hpp"
 #include <algorithm>
 #include <numeric>
+// 缩点后的分量和去重后的有向无环图独立保存。
 namespace cp {
-// Owns the partition and a simple DAG, independent of later input mutations.
 struct Condensation {
     using Rows = std::vector<std::vector<int>>;
     int operator[](int u) const { return id[u]; }
@@ -74,5 +74,5 @@ struct Condensation {
     std::vector<int> id;
     Rows members, out;
 };
-} // namespace cp
+}
 #endif

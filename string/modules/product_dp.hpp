@@ -25,5 +25,5 @@ auto product_dp(const DAG &a, const DFA &b, Init init, Merge merge) {
   });
   return f;
 }
-} // namespace cp
+}
 #endif

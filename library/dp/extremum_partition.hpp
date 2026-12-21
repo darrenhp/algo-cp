@@ -1,9 +1,9 @@
 #ifndef CP_DP_EXTREMUM_PARTITION_HPP
 #define CP_DP_EXTREMUM_PARTITION_HPP
 
+// 单调栈划分转移区间 · n
+// 每段只看最小元素的位置，求划分后的最大总收益。
 namespace cp {
-// Best partition of each prefix. A block scores reward(index of its extremum).
-// Default: maximize, using the rightmost minimum. Both comparators are strict.
 template <class T, class Key, class Reward, class Extreme = std::less<>, class Better = std::greater<>>
 std::vector<T> extremum_partition(const std::vector<Key> &keys, Reward reward, Extreme extreme = {},
                                   Better better = {}) {
@@ -26,5 +26,5 @@ std::vector<T> extremum_partition(const std::vector<Key> &keys, Reward reward, E
     }
     return dp;
 }
-} // namespace cp
+}
 #endif

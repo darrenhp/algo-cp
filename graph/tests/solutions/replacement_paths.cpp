@@ -1,4 +1,4 @@
-#include "snippets/paths/replacement_paths.hpp"
+#include "graph/paths/replacement_paths.hpp"
 #include <iostream>
 using namespace std;
 int main() {

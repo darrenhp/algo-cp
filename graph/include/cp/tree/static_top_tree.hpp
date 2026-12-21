@@ -2,12 +2,14 @@
 #define CPG_EI_GRAPH_TREE_STATIC_TOP_TREE_HPP
 #include "../detail/adj_graph.hpp"
 #include <cassert>
-// Adapted from ei1333/library/graph/tree/static-top-tree.hpp (Unlicense)
+// 参考并致谢 ei1333/library/graph/tree/static-top-tree.hpp
 #include <cstddef>
 #include <stdexcept>
 #include <utility>
 #include <variant>
 #include <vector>
+// 静态 Top Tree · 树簇合并
+// 把固定树的动态 DP 拆成轻子树合并和重链合并。
 namespace cp {
 template <typename G> struct StaticTopTree {
     enum OpType { Vertex, AddVertex, AddEdge, Rake, Compress };
@@ -147,11 +149,11 @@ template <typename G> struct StaticTopTree {
         return merge_forCompress(chs);
     }
 };
-} // namespace cp
+}
 #endif
 #ifndef CPG_EI_GRAPH_TREE_STATIC_TOP_TREE_DP_HPP
 #define CPG_EI_GRAPH_TREE_STATIC_TOP_TREE_DP_HPP
-// Adapted from ei1333/library/graph/tree/static-top-tree-dp.hpp (Unlicense)
+// 参考并致谢 ei1333/library/graph/tree/static-top-tree-dp.hpp
 #include <variant>
 #include <vector>
 namespace cp {
@@ -212,5 +214,5 @@ template <typename TreeDPInfo, typename G> struct StaticTopTreeDP {
     }
 };
 
-} // namespace cp
+}
 #endif

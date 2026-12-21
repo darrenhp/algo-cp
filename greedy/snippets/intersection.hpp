@@ -149,4 +149,4 @@ std::vector<int> matroidUnion(int n, int layers, const Independent &independent)
       ans[i % n] = i / n;
   return ans;
 }
-} // namespace cp
+}

@@ -5,7 +5,6 @@
 #include <utility>
 #include <vector>
 
-// CUT begin
 namespace cp {
 
 // 静态区间不同值数 · O((n+q) log n) · CP DS
@@ -36,4 +35,4 @@ std::vector<int> range_distinct(const std::vector<T> &a,
     return ans;
 }
 
-} // namespace cp
+}

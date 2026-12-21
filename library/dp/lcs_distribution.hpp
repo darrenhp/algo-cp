@@ -1,9 +1,9 @@
 #ifndef CP_DP_LCS_DISTRIBUTION_HPP
 #define CP_DP_LCS_DISTRIBUTION_HPP
 
+// DP 套 DP · nσ2ᵐ
+// 统计有多少字符串与给定短串的 LCS 长度恰为 k。
 namespace cp {
-// Number of length-n strings for each LCS length against pattern.
-// The alphabet must consist of distinct bytes. A row is encoded by first differences.
 template <class T>
 std::vector<T> lcs_distribution(std::string_view pattern, std::string_view alphabet, int n) {
     int m = pattern.size(), sigma = alphabet.size();
@@ -28,5 +28,5 @@ std::vector<T> lcs_distribution(std::string_view pattern, std::string_view alpha
     for (int s = 0; s < size; ++s) ans[__builtin_popcount(s)] += f[s];
     return ans;
 }
-} // namespace cp
+}
 #endif

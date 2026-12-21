@@ -39,4 +39,4 @@ inline unsigned long long pairedAnd(std::vector<unsigned long long> a,
   }
   return ans;
 }
-} // namespace cp
+}

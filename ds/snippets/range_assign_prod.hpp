@@ -5,13 +5,10 @@
 #include <map>
 #include <vector>
 
-// CUT begin
 namespace cp {
 // 任意幺半群的区间覆盖与有序聚合。每段只在左端点存整段的积。
 // struct M {
-//     using S = int;
-//     static int op(int a, int b) { return a + b; }
-//     static int e() { return 0; }
+// using S = int;
 // };
 // cp::RangeAssignProd<M> s({1, 2, 3});
 // s.assign(0, 2, 4);
@@ -66,4 +63,4 @@ template <class M> class RangeAssignProd {
         return M::op(M::op(x, tree.prod(a->first, b->first)), y);
     }
 };
-} // namespace cp
+}

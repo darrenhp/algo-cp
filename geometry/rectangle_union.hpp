@@ -122,7 +122,7 @@ template <class T> int Point2d<T>::orient(Point2d<T> b, Point2d<T> c) const {
 template <class T> int Point2d<T>::ccw(Point2d<T> b, Point2d<T> c) const {
     return geo::ccw(*this, b, c);
 }
-} // namespace geo
+}
 namespace geo {
 
 template <class T> struct Box {
@@ -210,4 +210,4 @@ BoxUnion<Wide<T>> rectangle_union(const std::vector<Box<T>> &boxes, int k = 1) {
     return ans;
 }
 
-} // namespace geo
+}

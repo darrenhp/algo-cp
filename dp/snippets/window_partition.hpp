@@ -3,10 +3,9 @@
 #include <cassert>
 #include <functional>
 #include <vector>
+// 可移动区间与分治 · kn log n
+// 分段代价为区间内相等元素对数。
 namespace cp {
-// Exactly k nonempty segments. cost(l,r) may move a shared window to [l,r).
-// Leftmost optimal cuts must be nondecreasing within each layer.
-// O(kn log n) endpoint moves, O(n) memory (+ O(kn) for cuts).
 template <class T, class Cost, class Better = std::less<T>>
 T window_partition(int n, int k, Cost &&cost, std::vector<int> *cuts = nullptr, Better better = {}) {
     assert(1 <= k && k <= n);
@@ -37,5 +36,5 @@ T window_partition(int n, int k, Cost &&cost, std::vector<int> *cuts = nullptr, 
     }
     return dp[n];
 }
-} // namespace cp
+}
 #endif

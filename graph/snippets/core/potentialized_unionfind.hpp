@@ -1,13 +1,14 @@
 #ifndef CPG_UNIONFIND_POTENTIALIZED_UNIONFIND_HPP
 #define CPG_UNIONFIND_POTENTIALIZED_UNIONFIND_HPP
-// hitonanode/cplib-cpp/unionfind/potentialized_unionfind.hpp
+// 参考并致谢 hitonanode/cplib-cpp/unionfind/potentialized_unionfind.hpp
 #include <algorithm>
 #include <cassert>
 #include <numeric>
 #include <utility>
 #include <vector>
 
-// Potentialized UnionFind (Weighted UnionFind)
+// 带权并查集 · 均摊 O(α(n))
+// 维护形如 f[v] − f[u] = w 的差值约束。
 namespace cp {
 template <class S> struct PotentializedUnionFind {
     std::vector<int> par, sz;
@@ -23,8 +24,6 @@ template <class S> struct PotentializedUnionFind {
         return par[x];
     }
     bool unite(int s, int t, S rel_diff) {
-        // Relate s and t by f[t] = f[s] + rel_diff
-        // Return false iff contradiction happens.
         rel_diff = rel_diff + weight(s) + (-weight(t));
         if ((s = find(s)) == (t = find(t))) return rel_diff == 0;
         if (sz[s] < sz[t]) {
@@ -41,29 +40,5 @@ template <class S> struct PotentializedUnionFind {
     int count(int x) { return sz[find(x)]; }
     bool same(int s, int t) { return find(s) == find(t); }
 };
-} // namespace cp
+}
 #endif
-
-/*
-MIT License
-
-Copyright (c) 2019 Ryotaro Sato
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/

@@ -95,4 +95,4 @@ template <int Sigma = 26, int Base = 'a'> long long palindrome_permutations(std:
   }
   return ans;
 }
-} // namespace cp
+}

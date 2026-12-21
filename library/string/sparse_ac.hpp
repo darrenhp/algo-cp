@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 // 任意可排序符号。构造后冻结字典，按 fail 继承持久化转移表。
 template <class Symbol = int> class SparseAC {
@@ -101,4 +103,4 @@ public:
     return f;
   }
 };
-} // namespace cp
+}

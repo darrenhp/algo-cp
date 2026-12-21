@@ -1,19 +1,20 @@
 #ifndef CPG_TREE_AUXILIARY_TREE_HPP
 #define CPG_TREE_AUXILIARY_TREE_HPP
-// hitonanode/cplib-cpp/tree/auxiliary_tree.hpp
+// 参考并致谢 hitonanode/cplib-cpp/tree/auxiliary_tree.hpp
 #include <unordered_set>
 #include <vector>
 
 #ifndef CPG_DATA_STRUCTURE_FAST_SET_HPP
 #define CPG_DATA_STRUCTURE_FAST_SET_HPP
-// hitonanode/cplib-cpp/data_structure/fast_set.hpp
+// 参考并致谢 hitonanode/cplib-cpp/data_structure/fast_set.hpp
 #include <cassert>
 #include <cstdint>
+#include <vector>
 
-// Sorted set of integers [0, n)
-// Space complexity: (64 / 63) n + O(log n) bit
+// 动态虚树 · 动态维护
+// 增删关键点，同时维护必要的 LCA 和父子关系。
 namespace cp {
-class fast_set {
+class TreeFastSet {
     static constexpr int B = 64;
 
     int n;
@@ -24,8 +25,8 @@ class fast_set {
     static int bsr(uint64_t x) { return 63 - __builtin_clzll(x); }
 
   public:
-    // 0 以上 n_ 未満の整数が入れられる sorted set を作成
-    fast_set(int n_) : n(n_), cnt(0) {
+    // 维护值域为 [0,n_) 的有序整数集合。
+    TreeFastSet(int n_) : n(n_), cnt(0) {
         do {
             n_ = (n_ + B - 1) / B;
             _d.push_back(std::vector<uint64_t>(n_));
@@ -60,7 +61,7 @@ class fast_set {
         }
     }
 
-    // i 以上の最小要素 なければ default_val
+    // 返回不小于 i 的最小值，不存在时返回 default_val。
     int next(int i, const int default_val) const {
         assert(0 <= i and i <= n);
 
@@ -78,7 +79,7 @@ class fast_set {
     }
     int next(const int i) const { return next(i, n); }
 
-    // i 以下の最小要素 なければ default_val
+    // 返回不大于 i 的最大值，不存在时返回 default_val。
     int prev(int i, int default_val = -1) const {
         assert(-1 <= i and i < n);
 
@@ -93,9 +94,9 @@ class fast_set {
         return default_val;
     }
 
-    // return minimum element (if exists) or `n` (empty)
+    // 返回最小元素，空集返回 n。
     int min() const { return next(0); }
-    // return maximum element (if exists) or `-1` (empty)
+    // 返回最大元素，空集返回 -1。
     int max() const { return prev(n - 1); }
     int size() const { return cnt; }
     bool empty() const { return cnt == 0; }
@@ -116,17 +117,16 @@ class fast_set {
         rec(rec, _d.size() - 1, 0);
     }
 };
-} // namespace cp
+}
 #endif
 
 #ifndef CPG_SPARSE_TABLE_RMQ_SPARSE_TABLE_HPP
 #define CPG_SPARSE_TABLE_RMQ_SPARSE_TABLE_HPP
-// hitonanode/cplib-cpp/sparse_table/rmq_sparse_table.hpp
+// 参考并致谢 hitonanode/cplib-cpp/sparse_table/rmq_sparse_table.hpp
 #include <algorithm>
+#include <cassert>
+#include <vector>
 
-// CUT begin
-// Range Minimum Query for static sequence by sparse table
-// Complexity: $O(N \log N)$ for precalculation, $O(1)$ per query
 namespace cp {
 template <typename T> struct StaticRMQ {
     inline T func(const T &l, const T &r) const noexcept { return std::min<T>(l, r); }
@@ -147,40 +147,34 @@ template <typename T> struct StaticRMQ {
             }
         }
     }
-    T get(int l, int r) const { // [l, r), 0-indexed
+    T get(int l, int r) const {
         assert(l >= 0 and r <= N);
         if (l >= r) return defaultT;
         int d = lgx_table[r - l];
         return func(data[d][l], data[d][r - (1 << d)]);
     }
 };
-} // namespace cp
+}
 #endif
 
-// Data structure maintaining "compressed graph" of subsets of the vertices of a tree
-// Known as "auxiliary tree" and "virtual tree"
-// https://noshi91.github.io/algorithm-encyclopedia/auxiliary-tree
+// 参考 https://noshi91.github.io/algorithm-encyclopedia/auxiliary-tree
 namespace cp {
-class auxiliary_tree {
+class AuxiliaryTree {
 
     int n_ = 0;
     int root_ = -1;
 
-    // Each node is labeled by both v (given as input) and t (DFS preorder)
     std::vector<int> v2t; // v2t[v] = t
     std::vector<int> t2v; // t2v[t] = v
 
-    // To get LCA of two vertices in O(1) per query
     std::vector<int> _rmq_pos;
     StaticRMQ<std::pair<int, int>> _rmq;
 
-    // Auxiliary tree info
-    // Variables starting with '_' are labeled by t, not v
-    int _auxiliary_root = -1; // LCA of all currently activated vertices
-    fast_set _is_active;      // "t in _is_active" iff t is activated
-    fast_set _is_semiactive;  // "t in _is_semiactive" iff t is used in the current tree
-    std::vector<int> _parent; // _parent[t] = parent of t in the current tree
-    std::vector<std::unordered_set<int>> _child; // _child[t] = children of t in the current tree
+    int _auxiliary_root = -1;
+    TreeFastSet _is_active;
+    TreeFastSet _is_semiactive;
+    std::vector<int> _parent;
+    std::vector<std::unordered_set<int>> _child;
 
     int _get_lca(int t1, int t2) const {
         if (t1 > t2) std::swap(t1, t2);
@@ -227,12 +221,12 @@ class auxiliary_tree {
         return ret;
     }
 
-    auxiliary_tree() = delete;
+    AuxiliaryTree() = delete;
 
-    auxiliary_tree(const std::vector<std::vector<int>> &to, int root)
+    AuxiliaryTree(const std::vector<std::vector<int>> &to, int root)
         : n_(to.size()), root_(root), v2t(n_, -1), _rmq_pos(n_, -1), _is_active(n_),
           _is_semiactive(n_), _parent(n_, -1), _child(n_) {
-        std::vector<std::pair<int, int>> dfspath; // (depth, t[v])
+        std::vector<std::pair<int, int>> dfspath;
         t2v.reserve(n_);
 
         assert(0 <= root && root < n_);
@@ -258,7 +252,7 @@ class auxiliary_tree {
     }
 
     void reset(const std::vector<std::vector<int>> &to, int root = 0) {
-        *this = auxiliary_tree(to, root);
+        *this = AuxiliaryTree(to, root);
     }
     void clear() {
         _auxiliary_root = -1;
@@ -274,17 +268,13 @@ class auxiliary_tree {
 
         if (_is_semiactive.contains(t)) {
 
-            // Already semiactive. Nothing to do.
-
         } else if (_auxiliary_root == -1) {
 
-            // Add one vertex to empty set.
             _auxiliary_root = t;
 
         } else if (const int next_root = _get_lca(_auxiliary_root, t);
                    next_root != _auxiliary_root) {
 
-            // New node is outside the current tree. Update root.
             if (next_root != t) {
                 _is_semiactive.insert(next_root);
                 _add_edge(next_root, t);
@@ -295,18 +285,15 @@ class auxiliary_tree {
         } else if (const int tnxt = _is_semiactive.next(t, n_);
                    tnxt < n_ and _get_lca(t, tnxt) == t) {
 
-            // New node lies on the path of the current tree. Insert new node.
             const int tpar = _parent.at(tnxt);
             assert(tpar >= 0);
 
-            // tpar->tnxt => tpar->t->tnxt
             _erase_edge(tpar, tnxt);
             _add_edge(tpar, t);
             _add_edge(t, tnxt);
 
         } else {
 
-            // New node is "under" the current tree.
             const int tprv = _is_semiactive.prev(t, -1);
             assert(tprv >= 0);
             const int tprvlca = _get_lca(t, tprv), tnxtlca = tnxt < n_ ? _get_lca(t, tnxt) : n_;
@@ -318,7 +305,6 @@ class auxiliary_tree {
                 const int tc = _is_semiactive.next(tlca, n_);
                 const int tpar = _parent.at(tc);
                 assert(tpar >= 0);
-                // tpar->tc => tpar->tlca->tc
                 _is_semiactive.insert(tlca);
                 _erase_edge(tpar, tc);
                 _add_edge(tpar, tlca);
@@ -341,23 +327,17 @@ class auxiliary_tree {
 
         if (num_children > 1) { // (1)
 
-            // Nothing to do (just deactivate it). Still semiactivated.
-
         } else if (num_children == 1) {
 
-            // Delete this vertex from the current tree.
             const int tchild = *_child.at(t).begin();
 
             if (_parent.at(t) == -1) {
 
-                // Root changes.
-                // t->tchild => tchild
                 _auxiliary_root = tchild;
                 _erase_edge(t, tchild);
 
             } else {
 
-                // tpar->t->tchild => tpar->tchild
                 const int tpar = _parent.at(t);
                 _erase_edge(tpar, t);
                 _erase_edge(t, tchild);
@@ -368,7 +348,6 @@ class auxiliary_tree {
 
         } else if (num_children == 0 and _parent.at(t) == -1) {
 
-            // Erase the only vertex in the current tree.
             _auxiliary_root = -1;
             _is_semiactive.erase(t);
 
@@ -381,16 +360,13 @@ class auxiliary_tree {
 
             if (!_is_active.contains(tpar) and _child.at(tpar).size() == 2) {
 
-                // In only this case, parent of t is also erased.
                 const int t2 =
                     t ^ (*_child.at(tpar).begin()) ^ (*std::next(_child.at(tpar).begin()));
                 if (tparpar == -1) {
-                    // t<-tpar->t2 => t2
                     _auxiliary_root = t2;
                     _is_semiactive.erase(tpar);
                     _erase_edge(tpar, t2);
                 } else {
-                    // tparpar->tpar->t2 => tparpar->t2
                     _is_semiactive.erase(tpar);
                     _erase_edge(tparpar, tpar);
                     _erase_edge(tpar, t2);
@@ -404,30 +380,5 @@ class auxiliary_tree {
         _is_active.erase(t);
     }
 };
-using AuxiliaryTree = auxiliary_tree;
-} // namespace cp
+}
 #endif
-
-/*
-MIT License
-
-Copyright (c) 2019 Ryotaro Sato
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/

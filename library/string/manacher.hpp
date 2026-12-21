@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 
 struct Manacher {
@@ -39,4 +41,4 @@ struct Manacher {
   }
 };
 
-} // namespace cp
+}

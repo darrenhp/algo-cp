@@ -8,16 +8,15 @@
 #include <utility>
 #include <vector>
 
+// 零和博弈与最优混合策略。
 namespace cp {
 
 struct MatrixGameSolution {
     double value = 0.0;
-    std::vector<double> p; // Row player optimal mixed strategy (length m)
-    std::vector<double> q; // Col player optimal mixed strategy (length n)
+    std::vector<double> p;
+    std::vector<double> q;
 };
 
-// Iterated Elimination of Strictly Dominated Strategies (for 2-player zero-sum matrix A).
-// Also returns surviving original row and column indices.
 struct DominanceResult {
     std::vector<int> rows, cols;
     std::vector<std::vector<double>> A_reduced;
@@ -33,7 +32,6 @@ inline DominanceResult reduce_dominated_zero_sum(const std::vector<std::vector<d
     bool changed = true;
     while (changed) {
         changed = false;
-        // Row i weakly/strictly dominated by row k if A[i][j] <= A[k][j] for all active j
         for (int i = 0; i < static_cast<int>(rows.size()); ++i) {
             bool dom = false;
             for (int k = 0; k < static_cast<int>(rows.size()); ++k) if (i != k) {
@@ -48,7 +46,6 @@ inline DominanceResult reduce_dominated_zero_sum(const std::vector<std::vector<d
             if (dom) { rows.erase(rows.begin() + i); changed = true; break; }
         }
         if (changed) continue;
-        // Col j dominated by col k if A[r][j] >= A[r][k] for all active r (Col minimizes A)
         for (int j = 0; j < static_cast<int>(cols.size()); ++j) {
             bool dom = false;
             for (int k = 0; k < static_cast<int>(cols.size()); ++k) if (j != k) {
@@ -71,13 +68,11 @@ inline DominanceResult reduce_dominated_zero_sum(const std::vector<std::vector<d
     return {rows, cols, red};
 }
 
-// Ferguson Part II.4.5 Exchange-Pivot Simplex returning BOTH value V and optimal mixed strategies (p, q).
 inline MatrixGameSolution solve_matrix_game_full(const std::vector<std::vector<double>> &A_in) {
     int orig_m = static_cast<int>(A_in.size());
     int orig_n = static_cast<int>(A_in[0].size());
     assert(orig_m > 0 && orig_n > 0);
 
-    // Quick saddle point check on original matrix
     for (int i = 0; i < orig_m; ++i) {
         double rmin = std::ranges::min(A_in[i]);
         for (int j = 0; j < orig_n; ++j) if (std::abs(A_in[i][j] - rmin) < 1e-11) {
@@ -103,9 +98,6 @@ inline MatrixGameSolution solve_matrix_game_full(const std::vector<std::vector<d
         for (double v : row) min_val = std::min(min_val, v);
     double shift = (min_val <= 1.0) ? (1.0 - min_val) : 0.0;
 
-    // Exchange-basis Simplex tableau (m + 1) x (n + 1):
-    // Non-basic variables (columns 0..n-1): initially y_0..y_{n-1} (ids 0..n-1)
-    // Basic variables (rows 0..m-1): initially slacks s_0..s_{m-1} (ids n..n+m-1)
     std::vector<std::vector<double>> tab(m + 1, std::vector<double>(n + 1, 0.0));
     for (int i = 0; i < m; ++i) {
         for (int j = 0; j < n; ++j) tab[i][j] = A[i][j] + shift;
@@ -119,7 +111,6 @@ inline MatrixGameSolution solve_matrix_game_full(const std::vector<std::vector<d
     constexpr double EPS = 1e-10;
     for (int iter = 0; iter < 5000; ++iter) {
         int col = -1;
-        // Bland's rule / smallest negative cost
         for (int j = 0; j < n; ++j) {
             if (tab[m][j] < -EPS && (col == -1 || tab[m][j] < tab[m][col] - 1e-12)) col = j;
         }
@@ -172,15 +163,12 @@ inline MatrixGameSolution solve_matrix_game_full(const std::vector<std::vector<d
     return sol;
 }
 
-// Ferguson Part II.2.4: Fast O(n log n) Lower-Envelope solver for 2 x n matrix games.
-// Player I plays row 0 with prob p, row 1 with prob (1 - p); seeks max_p min_j (p*r0[j] + (1-p)*r1[j]).
 inline MatrixGameSolution solve_2xn_envelope(const std::vector<double> &r0,
                                              const std::vector<double> &r1) {
     int n = static_cast<int>(r0.size());
     assert(static_cast<int>(r1.size()) == n && n >= 1);
-    // f_j(p) = (r0[j] - r1[j]) * p + r1[j] on p in [0, 1].
-    // Ternary search works in O(n log(1/eps)) cleanly and avoids collinear envelope corner cases;
-    // then solve active 2x2 or 1-column equality for exact value!
+    // 在 [0,1] 上，f_j(p) = (r0[j] - r1[j]) * p + r1[j]。
+    // 三分搜索避免了包络线上共线点的特殊处理。
     double lo = 0.0, hi = 1.0;
     auto eval = [&](double p) {
         double ans = std::numeric_limits<double>::infinity();
@@ -200,7 +188,6 @@ inline MatrixGameSolution solve_2xn_envelope(const std::vector<double> &r0,
     sol.p = {p_opt, 1.0 - p_opt};
     sol.q.assign(n, 0.0);
 
-    // Recover q from active lines at p_opt (either boundary p=0/1 or two opposing slopes)
     std::vector<int> pos_j, neg_j, zero_j;
     for (int j = 0; j < n; ++j) {
         double v = p_opt * r0[j] + (1.0 - p_opt) * r1[j];
@@ -229,7 +216,6 @@ inline MatrixGameSolution solve_2xn_envelope(const std::vector<double> &r0,
     return sol;
 }
 
-// Ferguson Part II.4.7: Brown-Robinson Fictitious Play iterative solver.
 inline MatrixGameSolution fictitious_play(const std::vector<std::vector<double>> &A, int iters = 20000) {
     int m = static_cast<int>(A.size());
     int n = static_cast<int>(A[0].size());
@@ -263,13 +249,11 @@ inline MatrixGameSolution fictitious_play(const std::vector<std::vector<double>>
     return sol;
 }
 
-// Ferguson Part II.6 & Appendix 2: Shapley Stochastic Zero-Sum Game (contraction Bellman operator).
-// State k has immediate reward r[k][i][j] and transition probability P[k][i][j][nxt] (sum <= 1 - s).
 struct ShapleyStochasticGame {
     struct State {
         int m, n;
         std::vector<std::vector<double>> reward;
-        std::vector<std::vector<std::vector<double>>> trans; // [i][j][next_state]
+        std::vector<std::vector<std::vector<double>>> trans;
     };
 
     int n_states;
@@ -312,8 +296,6 @@ struct ShapleyStochasticGame {
     }
 };
 
-// Ferguson Part II.7.3: Concave-Convex Continuous Zero-Sum Game on [xL, xR] x [yL, yR].
-// When A(x, y) is concave in x and convex in y, pure minimax value equals max_x min_y A(x, y).
 template <class Payoff>
 inline std::pair<double, std::pair<double, double>> solve_concave_convex_game(
     double xL, double xR, double yL, double yR, Payoff A, int outer_it = 70, int inner_it = 70) {
@@ -341,8 +323,6 @@ inline std::pair<double, std::pair<double, double>> solve_concave_convex_game(
     return {val, {x_opt, y_opt}};
 }
 
-// Ferguson Part II.5: Extensive-Form Game Tree (Chance + Information Sets) ->
-// Strategic Form Matrix reduction (exact expected payoff matrix for behavioral / mixed analysis).
 struct ExtensiveZeroSumTree {
     enum class NodeType { TERMINAL, CHANCE, PLAYER1, PLAYER2 };
     struct Edge { int action_idx, to; double prob; };
@@ -354,7 +334,7 @@ struct ExtensiveZeroSumTree {
     };
 
     std::vector<Node> nodes;
-    std::vector<int> p1_choices; // number of actions in info set s
+    std::vector<int> p1_choices;
     std::vector<int> p2_choices;
 
     int add_terminal(double payoff) {
@@ -425,4 +405,4 @@ struct ExtensiveZeroSumTree {
     }
 };
 
-} // namespace cp
+}

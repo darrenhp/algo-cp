@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 
 // 排序分块 · O(√n log n) · CP DS
@@ -53,4 +55,4 @@ template <class T> class SortedBlocks {
     }
 };
 
-} // namespace cp
+}

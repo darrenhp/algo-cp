@@ -18,6 +18,7 @@
 #include <ranges>
 #include <limits>
 
+// 静态模整数。求逆前保证当前元素与模数互素。
 namespace cp {
 namespace detail {
 template <class M> M parse_decimal(std::string_view s) {
@@ -55,7 +56,6 @@ template <class M> M signed_power(M a, long long k) {
     for (; n; n >>= 1, a *= a) if(n&1) r *= a;
     return r;
 }
-// One inversion of the total product. All entries must be units.
 template <class M> std::vector<M> batch_inverse(const std::vector<M> &a) {
     std::vector<M> r(a.size());
     M p = 1;
@@ -71,9 +71,8 @@ template <class M> std::vector<M> batch_inverse(const std::vector<M> &a) {
     }
     return r;
 }
-} // namespace detail
+}
 
-// Arithmetic works for any modulus. Combinatorics, sqrt and primitive_root require prime P.
 template <int P = 998244353> class ModInt {
     static_assert(P > 1);
     using M = ModInt;
@@ -115,12 +114,11 @@ public:
         if(v && v < int(f.size())) return f[v-1]*g[v];
         return try_inv().value();
     }
-    // Prime P, 0 <= l <= r < P. No factorial table growth.
     static std::vector<M> binomial_range(ll n, int l, int r) {
         if(l > r) return {};
         if(n < 0 || l < 0 || r >= P) throw std::invalid_argument("binomial_range: require n >= 0 and 0 <= l <= r < mod");
         std::vector<M> row(r-l+1);
-        int a = int(n%P); // Lucas: k has just one base-P digit.
+        int a = int(n%P);
         if(l > a) return row;
         r = std::min(r,a);
         if(a < int(f.size())) {
@@ -128,8 +126,6 @@ public:
             return row;
         }
         int w = r-l, start = std::min(l,a-r);
-        // Store numerator prefixes. Walk back from the last denominator
-        // so even a narrow middle interval needs no extra arrays.
         M num = 1, den = 1;
         for (int k = 1; k <= start; ++k) num *= a-k+1, den *= k;
         row[0] = num;
@@ -140,11 +136,9 @@ public:
         M inv = den.inv();
         for (int i = w; i > 0; --i) row[i] *= inv, inv *= start+i;
         row[0] *= inv;
-        // Only mirror the valid prefix. Entries beyond n % P stay zero.
         if(start != l) std::ranges::reverse(row | std::views::take(w+1));
         return row;
     }
-    // Tonelli-Shanks. Return the smaller root, if it exists.
     std::optional<M> sqrt() const {
         if constexpr (!is_prime()) throw std::invalid_argument("sqrt: prime modulus required");
         if(!v || P == 2) return *this;
@@ -180,14 +174,12 @@ public:
         }();
         return root;
     }
-    // Cache up to n inclusive. Each specialization owns its tables.
     static void reserve(int n) {
         if(n < 0 || n >= P) throw std::out_of_range("factorial: require 0 <= n < mod");
         if constexpr (!is_prime()) throw std::invalid_argument("factorial: prime modulus required");
         int l = int(f.size());
         if(n < l) return;
         n = int(std::min<ll>(P - 1, std::max<ll>(n, 2LL * l - 1)));
-        // Reserve both buffers before publishing a larger logical size.
         f.reserve(n+1); g.reserve(n+1);
         f.resize(n+1); g.resize(n+1);
         if(!l) f[0] = g[0] = 1, l = 1;
@@ -213,7 +205,6 @@ public:
         if(n <= 0) return n == 0 && k == 0;
         return k < 0 ? M(0) : choose(1LL*n-1+k,k);
     }
-    // Huge n, small k. Reuse cached factorials without growing the tables.
     static M C_large(ll n, ll k) {
         if(k < 0 || k > n) return 0;
         k = std::min(k, n - k);
@@ -236,7 +227,6 @@ public:
         }
         return r;
     }
-    // Use an existing table, a bounded new table, or short products per Lucas digit.
     static M choose(ll n, ll k, int limit = 1000000) {
         if constexpr (!is_prime()) throw std::invalid_argument("choose: prime modulus required");
         if(k < 0 || k > n) return 0;
@@ -260,7 +250,6 @@ public:
         }
         return r;
     }
-    // Exact count, including both ends of the row.
     static unsigned long long nonzero_count(ll n) {
         if(n < 0 || !is_prime()) throw std::invalid_argument("nonzero_count: require n >= 0 and prime");
         unsigned long long r = 1;
@@ -277,7 +266,6 @@ public:
         }
         return r;
     }
-    // Generalized upper argument in F_P. Distinct from C(-1,k)=0.
     static M generalized(M x, int k) {
         if(k < 0) return 0;
         if(!(k < P)) throw std::invalid_argument("generalized: invalid index");
@@ -300,12 +288,13 @@ public:
     }
 };
 using mint = ModInt<>;
-} // namespace cp
+}
 #endif
 #include <stdexcept>
 #include <limits>
 #include <utility>
 
+// 子集变换与位运算卷积
 namespace cp {
 template <class M = mint> struct Sets {
     using V = std::vector<M>;
@@ -317,7 +306,6 @@ template <class M = mint> struct Sets {
             throw std::invalid_argument("Sets: expected 2^k entries, 0 <= k <= 30");
         return std::countr_zero(n);
     }
-    // OR sums over subsets, AND over supersets. Blocks avoid a branch per mask.
     template <class T> static void sums(std::vector<T> &a, bool upper, bool inverse) {
         bits(a.size());
         int n = int(a.size());
@@ -363,7 +351,6 @@ template <class M = mint> struct Sets {
         transform(a,op,true);
         return a;
     }
-    // Frequency of each mask -> counts of nonempty indexed subsets by exact OR or AND.
     static V selections(std::vector<long long> freq, Op op = OR) {
         if(op == XOR) throw std::invalid_argument("selections: use OR or AND");
         long long total = 0;
@@ -378,7 +365,6 @@ template <class M = mint> struct Sets {
         transform(r,op,true);
         return r;
     }
-    // r[j][s] sums a[t] for t contained in s and |t|=j.
     static Layers ranked_zeta(const V &a) {
         int k = bits(a.size()), n = int(a.size());
         Layers r(k+1); for (auto &row : r) row.resize(n);
@@ -386,8 +372,6 @@ template <class M = mint> struct Sets {
         for (auto &row : r) subset_zeta(row);
         return r;
     }
-    // Rank j lives at off[s]+j until multiplication. Afterwards that
-    // slot holds degree |s|+j, the only degrees needed by supersets.
     class Workspace {
         friend struct Sets;
         std::vector<std::size_t> off;
@@ -423,7 +407,6 @@ template <class M = mint> struct Sets {
         for (int s = 0; s < n; ++s) {
             int m = std::popcount(unsigned(s));
             M *u = x.data()+off[s], *v = y.data()+off[s];
-            // Degree m+i reads only slots >= i, so overwrite in ascending order.
             for (int i = 0; i <= std::min(m,k-m); ++i) {
                 M sum = 0;
                 for (int j = i; j <= m; ++j) sum += u[j]*v[m+i-j];
@@ -447,7 +430,6 @@ template <class M = mint> struct Sets {
         return subset(a,b,work);
     }
     static V subset_compact(const V &a, const V &b) { return subset(a,b); }
-    // Split by highest bit: exp(a + t*b) = exp(a) * (1+t*b), t^2=0.
     static V exp(const V &a) {
         bits(a.size());
         if(a[0] != 0) throw std::invalid_argument("Sets::exp needs a[0]=0");
@@ -470,7 +452,6 @@ template <class M = mint> struct Sets {
         }
         return r;
     }
-    // d[j] = f^(j)(a[0]). Each new variable consumes one derivative.
     static V from_derivatives(const V &a, const V &d) {
         int k = bits(a.size());
         if(int(d.size()) <= k) throw std::invalid_argument("Sets: missing derivatives");
@@ -500,7 +481,6 @@ template <class M = mint> struct Sets {
         }
         return from_derivatives(a,d);
     }
-    // Ordinary polynomial f in ascending order evaluated on a set series a.
     static V compose(const V &f, const V &a) {
         int k = bits(a.size());
         V d(k+1);
@@ -511,7 +491,6 @@ template <class M = mint> struct Sets {
         return from_derivatives(a,d);
     }
 private:
-    // Transpose of from_derivatives: coefficient of each formal derivative.
     static V derivative_weights(const V &a, V w) {
         Layers weights(1); weights[0] = std::move(w);
         for (int h = int(a.size())/2; h; h /= 2) {
@@ -519,7 +498,6 @@ private:
             Layers next(weights.size()+1,V(h));
             for (int j = 0; j < int(weights.size()); ++j) {
                 const V &v = weights[j];
-                // Complementing all low bits transposes multiplication by b.
                 V z = subset(V(v.rbegin(),v.rbegin()+h),b);
                 for (int i = 0; i < h; ++i) {
                     next[j][i] += v[i];
@@ -532,14 +510,12 @@ private:
         return r;
     }
 public:
-    // Unordered partitions of the full set by block count, without division by j!.
     static V partitions(const V &a) {
         bits(a.size());
         if(a[0] != 0) throw std::invalid_argument("partitions: blocks must be nonempty");
         V w(a.size()); w.back() = 1;
         return derivative_weights(a,std::move(w));
     }
-    // Transpose of compose: r[i] = dot(w,a^i) for 0 <= i < m.
     static V project(const V &a, const V &w, int m) {
         int k = bits(a.size());
         if(w.size()!=a.size() || m < 0) throw std::invalid_argument("Sets::project: invalid size");
@@ -555,7 +531,6 @@ public:
     }
 };
 
-// One coefficient per subset of k labeled elements. Multiplication is disjoint union.
 template <class M = mint> class SetFPS {
     using S = Sets<M>;
     using V = std::vector<M>;
@@ -608,12 +583,11 @@ public:
     SetFPS exp() const { return from_coeffs(S::exp(a)); }
     SetFPS log() const { return from_coeffs(S::log(a)); }
     SetFPS pow(long long m) const { return from_coeffs(S::pow(a,m)); }
-    // Evaluate an ordinary polynomial on this set series.
     SetFPS compose(const V &f) const { return from_coeffs(S::compose(f,a)); }
     V project(const V &weights, int m) const { return S::project(a,weights,m); }
     V partitions() const { return S::partitions(a); }
 };
-} // namespace cp
+}
 #endif
 #ifndef CP_COMB_FPS_HPP
 #define CP_COMB_FPS_HPP
@@ -622,6 +596,7 @@ public:
 #include <bit>
 #include <stdexcept>
 
+// 数论变换。变换长度取二的幂，并且必须整除模数减一。
 namespace cp {
 namespace detail {
 inline std::vector<int> crt_convolution(std::vector<int> a, std::vector<int> b, int mod);
@@ -629,18 +604,13 @@ inline std::vector<int> crt_convolution(std::vector<int> a, std::vector<int> b, 
 
 template <class M = mint> struct NTT {
     using V = std::vector<M>;
-    // Direct transforms need a prime field and an n-th root of unity.
     static bool supports(std::size_t n) {
         static constexpr bool prime = detail::prime(M::mod());
         return prime && std::has_single_bit(n) && (M::mod()-1)%n == 0;
     }
-    // Forward DIF emits bit-reversed frequencies. Inverse DIT consumes
-    // them in that order, avoiding permutations inside convolutions.
     static void butterfly(V &a, bool inverse = false) {
         if(!supports(a.size())) throw std::invalid_argument("NTT: unsupported modulus or transform length");
         int n = int(a.size());
-        // Stage h uses roots[h+j] = omega_(2h)^j. Inversion uses the
-        // same forward transform, with frequency indices negated.
         static thread_local V roots{0,1};
         while (int(roots.size()) < n) {
             int h = int(roots.size());
@@ -676,7 +646,6 @@ template <class M = mint> struct NTT {
         M scale = M(n).inv();
         for (M &x : a) x *= scale;
     }
-    // Public point values are always in natural frequency order.
     static void transform(V &a, bool inverse = false) {
         if(!supports(a.size())) throw std::invalid_argument("NTT: unsupported modulus or transform length");
         if(!inverse) butterfly(a);
@@ -689,7 +658,6 @@ template <class M = mint> struct NTT {
         }
         if(inverse) butterfly(a,true);
     }
-    // Natural-order n-point evaluations -> 2n, assuming degree < n.
     static V doubling(const V &values) {
         if(!supports(2*values.size())) throw std::invalid_argument("doubling: unsupported length");
         int n = int(values.size());
@@ -700,7 +668,6 @@ template <class M = mint> struct NTT {
         for (int i = 0; i < n; ++i) out[2*i] = values[i], out[2*i+1] = odd[i];
         return out;
     }
-    // Fixed left operand. Cache a transform only when the modulus supports it.
     class Kernel {
         V data;
         int len, cap;
@@ -741,14 +708,12 @@ private:
         butterfly(a,true);
     }
 public:
-    // Coefficients min(lenA,lenB)-1 through max(lenA,lenB)-1 of A*B.
     static V middle_product(V a, V b) {
         if(a.empty() || b.empty()) return {};
         if(a.size() > b.size()) a.swap(b);
         if(b.size() > (1u<<30)) throw std::length_error("NTT: result too long");
         int l = int(a.size())-1, r = int(b.size()), n = 1;
         while (n < r) n *= 2;
-        // Wraparound stops at degree l-1.
         if(l >= 24 && supports(n)) cyclic_product(a,b,n);
         else a = multiply(std::move(a),std::move(b));
         return V(a.begin()+l,a.begin()+r);
@@ -788,7 +753,6 @@ template <int P> inline std::vector<int> residue(const std::vector<int> &a, cons
     std::vector<int> ans; for (M x : c) ans.push_back(x.val());
     return ans;
 }
-// Nonnegative residues, padded length <= 2^24. Reconstruct in mixed radix.
 inline std::vector<int> crt_convolution(std::vector<int> a, std::vector<int> b, int mod) {
     if(mod <= 0) throw std::invalid_argument("CRT: modulus must be positive");
     if(a.empty() || b.empty()) return {};
@@ -812,16 +776,16 @@ inline std::vector<int> crt_convolution(std::vector<int> a, std::vector<int> b, 
     }
     return x;
 }
-} // namespace detail
-} // namespace cp
+}
+}
 #endif
 #include <utility>
 #include <tuple>
 #include <initializer_list>
 #include <stdexcept>
 
+// 系数从低次到高次排列。精度 n 表示对 x^n 取模，尾部的零也计入精度。
 namespace cp {
-// Coefficients in ascending order. Precision n means modulo x^n.
 template <class M = mint> struct FPS : std::vector<M> {
     using V = std::vector<M>;
     using V::V;
@@ -842,7 +806,7 @@ template <class M = mint> struct FPS : std::vector<M> {
         return r;
     }
     FPS rev() const { return FPS(this->rbegin(), this->rend()); }
-    // Keep trailing zeroes as precision until trim() is explicitly requested.
+    // 显式调用 trim() 前保留尾零，以免丢失精度。
     int deg() const {
         int d = len()-1;
         while (d >= 0 && !(*this)[d]) --d;
@@ -896,7 +860,7 @@ template <class M = mint> struct FPS : std::vector<M> {
         r.resize(n);
         return FPS(std::move(r));
     }
-    // Balanced multiplication modulo x^n, empty product = 1.
+    // 平衡合并乘积并截断到 n 项，空积为 1。
     static FPS product(std::vector<FPS> factors, int n) {
         if(n < 0) throw std::invalid_argument("product: negative precision");
         if(factors.empty()) return FPS{1}.pre(n);
@@ -954,8 +918,6 @@ template <class M = mint> struct FPS : std::vector<M> {
                 g = g.mul_pre(FPS{2}-mul_pre(g,m),m);
                 continue;
             }
-            // Cyclic wraparound only affects [0,k). Keep the high half
-            // of A*g, reuse the spectrum of g for the Newton correction.
             if(k == 32) {
                 int cap = 2*k;
                 while (cap < n && cap < (1<<29) && NTT<M>::supports(2*cap)) cap *= 2;
@@ -980,8 +942,6 @@ template <class M = mint> struct FPS : std::vector<M> {
         return pre(n).diff().mul_pre(inv(n-1),n-1).integral();
     }
 private:
-    // G' = F'G (exp) or FG' = alpha F'G (power). After normalization
-    // each nonzero term j contributes (weight - i*scale)*G[i-j].
     template <bool Exp> FPS sparse_series(int n, M alpha, M constant) const {
         if(n > M::mod()) return {};
         struct Term { int j; M weight, scale; };
@@ -1016,8 +976,6 @@ public:
         g = {1};
         while (g.len() < n) {
             int k = g.len(), m = std::min(n,2*k), h = m-k;
-            // G*F'-G' starts at k-1, beyond the degree of G'. Only
-            // h coefficients of 1/G are needed to recover F-log G.
             FPS error = NTT<M>::middle_product(g,pre(m).diff());
             error = error.mul_pre(g.inv(h),h);
             for (int j = 0; j < h; ++j) error[j] /= M(k+j);
@@ -1054,7 +1012,6 @@ public:
         if(g.empty()) g = {*c};
         while (g.len() < n-i) {
             int k = g.len(), h = std::min(k,n-i-k);
-            // (U-G^2)/(2G) starts at degree k.
             FPS residual = g*g;
             for (int j = 0; j < h; ++j) residual[j] = (u.at_or_zero(k+j)-residual.at_or_zero(k+j))*half;
             FPS high = residual.mul_pre(g.inv(h),h);
@@ -1068,7 +1025,6 @@ public:
         if(!d.len()) throw std::invalid_argument("divmod: zero polynomial");
         int n = a.len() - d.len() + 1;
         if(n <= 0) return {{}, a};
-        // Euclid typically removes only one or two leading terms.
         if(std::min(n,d.len()) <= 24) {
             FPS q(n); M inv = d.back().inv();
             for (int i = n-1; i >= 0; --i) {
@@ -1083,7 +1039,7 @@ public:
         return {q, r};
     }
 private:
-    // Rows represent two consecutive remainders in the original basis.
+    // 两行分别表示相邻两个余式在原基下的系数。
     struct Reduction {
         FPS x{1}, y, u, v{1};
         void step(const FPS &q) {
@@ -1099,8 +1055,6 @@ private:
             return {x*b.x+y*b.u, x*b.y+y*b.v, u*b.x+v*b.u, u*b.y+v*b.v};
         }
     };
-    // Trimmed inputs, deg a > deg b. Stop at the first pair with
-    // deg c >= m > deg d, where m = ceil(deg a / 2).
     static Reduction half_gcd(const FPS &a, const FPS &b) {
         int m = a.len()/2;
         if(b.len() <= m) return {};
@@ -1120,14 +1074,11 @@ private:
         auto [q,t] = c.divmod(d);
         r.step(q);
         if(t.len() <= m) return r;
-        // Shift so halving deg(d)-shift lands exactly at m-shift.
         int shift = 2*m-(d.len()-1);
         return half_gcd(d>>shift,t>>shift)*r;
     }
     template <bool Extended> static std::tuple<FPS,FPS,FPS> euclid(FPS a, FPS b) {
         a.trim(); b.trim();
-        // Finish the smaller problem first. Lift just its final Bezout
-        // row, instead of updating two long rows at every small division.
         Reduction basis;
         constexpr int cutoff = Extended ? 1024 : 8192;
         if(!b.empty() && std::max(a.len(),b.len()) > cutoff) {
@@ -1162,7 +1113,7 @@ private:
         return {std::move(a),std::move(basis.x),std::move(basis.y)};
     }
 public:
-    // Field coefficients. The gcd is monic, and gcd(0,0) is empty.
+    // 系数须构成域。最大公因式首一化，两个零多项式返回空。
     FPS gcd(FPS b) const { return std::get<0>(euclid<false>(*this,std::move(b))); }
     std::tuple<FPS,FPS,FPS> xgcd(FPS b) const { return euclid<true>(*this,std::move(b)); }
     FPS pow_mod(long long k, const FPS &d) const {
@@ -1180,7 +1131,6 @@ public:
         if(g.deg() != 0) return std::nullopt;
         return x.divmod(d).second;
     }
-    // [d-1/d] Pade approximant from exactly 2d coefficients, Q(0)=1.
     std::optional<std::pair<FPS,FPS>> pade() const {
         if(!len() || len()%2) throw std::invalid_argument("pade: expected 2d coefficients, d > 0");
         FPS a(len()+1), b = *this; a.back() = 1; b.trim();
@@ -1204,7 +1154,6 @@ public:
         return r;
     }
 };
-// Reuse the product tree when several polynomials share the same points.
 template <class M = mint> struct ProductTree {
     using F = FPS<M>;
     using V = std::vector<M>;
@@ -1220,7 +1169,6 @@ public:
     F eval(const F &a) const {
         F y(n);
         if(!n) return y;
-        // Keep only the current path of remainders, then use Horner near the leaves.
         auto visit = [&](auto &&self, int i, const F &f) -> void {
             if(i >= n) {
                 y[i-n] = f.eval(-tree[i][0]);
@@ -1263,11 +1211,11 @@ template <class M> FPS<M> FPS<M>::interpolate(const V &xs, const V &ys) {
     return ProductTree<M>(xs).interpolate(ys);
 }
 using Poly = FPS<>;
-} // namespace cp
+}
 #endif
 
+// 固定底图上的连通生成子图
 namespace cp {
-// Simple undirected graph. Arrays indexed by k count objects of size k.
 template <class M = mint> class Subgraphs {
     using F = FPS<M>;
     using S = SetFPS<M>;
@@ -1297,7 +1245,6 @@ public:
         for (unsigned s = 0; s < (1u<<n); ++s) r[std::popcount(s)] += a[s];
         return r;
     }
-    // Matching counts by number of edges, no alternating signs.
     F matchings() const {
         std::vector<M> perfect(1<<n); perfect[0] = 1;
         F r(n/2+1); r[0] = 1;
@@ -1325,7 +1272,6 @@ public:
         }
         return r;
     }
-    // Each induced vertex set has 2^(internal edge count) spanning subgraphs.
     S connected() const {
         S all(n); all[0] = 1;
         std::vector<M> powers(n+1,1);
@@ -1338,7 +1284,7 @@ public:
     }
     F components() const { return connected().partitions(); }
 };
-} // namespace cp
+}
 #endif
 
 using namespace cp;

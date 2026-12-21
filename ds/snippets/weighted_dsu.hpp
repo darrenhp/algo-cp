@@ -3,7 +3,6 @@
 #include <optional>
 #include <vector>
 
-// CUT begin
 namespace cp {
 
 // 带权并查集 · 合并与查询均摊 O(α(n))，T 需支持加减与相等比较。
@@ -46,4 +45,4 @@ template <class T> class WeightedDSU {
     }
 };
 
-} // namespace cp
+}

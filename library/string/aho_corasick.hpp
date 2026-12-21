@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 
 template <int Sigma = 26, int Base = 'a'> struct AhoCorasick {
@@ -124,4 +126,4 @@ template <int Sigma = 26, int Base = 'a'> struct AhoCorasick {
 };
 
 template <int Sigma = 26, int Base = 'a'> using AC = AhoCorasick<Sigma, Base>;
-} // namespace cp
+}

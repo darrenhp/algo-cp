@@ -4,11 +4,9 @@
 #include <iostream>
 #include <vector>
 
+// 尼姆数运算。加法为按位异或，乘法使用尼姆积。
 namespace cp {
 
-// Nimber (GF(2^64)) in AtCoder Library / hitonanode style
-// Addition: bitwise XOR
-// Multiplication: Nim product over F_{2^64}
 struct Nimber64 {
     using ull = unsigned long long;
     ull v;
@@ -57,17 +55,13 @@ struct Nimber64 {
         return res;
     }
 
-    // In GF(2^64), multiplicative group order is 2^64 - 1, so x^{-1} = x^{2^64 - 2}
     Nimber64 inv() const noexcept { return pow(~0ULL - 1); }
 
     Nimber64 operator/(const Nimber64 &rhs) const noexcept { return *this * rhs.inv(); }
     Nimber64 &operator/=(const Nimber64 &rhs) noexcept { return *this = *this / rhs; }
 
-    // In characteristic 2, Frobenius automorphism x -> x^2 has inverse x^{2^63}
     Nimber64 sqrt() const noexcept { return pow(1ULL << 63); }
 
-    // Solve x^2 + x = a over GF(2^64). Exists iff trace(a) == 0 (top bit of a is 0).
-    // Returns both solutions {x, x ^ 1}, or empty vector if no solution.
     static std::vector<Nimber64> solve_quadratic_monic(Nimber64 a) {
         if ((a.v >> 63) & 1) return {};
         const auto &q = quad_table();
@@ -115,7 +109,6 @@ struct Nimber64 {
         return tbl;
     }
 
-    // Precompute linear bijection f: {a : topbit(a)==0} -> {2k} with f(x)^2 + f(x) = a
     static const std::array<std::array<ull, 65536>, 4> &quad_table() {
         static const std::array<std::array<ull, 65536>, 4> q = []() {
             std::array<std::array<ull, 65536>, 4> res{};
@@ -135,7 +128,6 @@ struct Nimber64 {
                     }
                 }
             }
-            // Eliminate upper bits so basis_x[b] has only bit b
             for (int b = 0; b < 63; ++b) {
                 for (int c = b + 1; c < 63; ++c) if ((basis_x[c] >> b) & 1) {
                     basis_x[c] ^= basis_x[b];
@@ -153,4 +145,4 @@ struct Nimber64 {
     }
 };
 
-} // namespace cp
+}

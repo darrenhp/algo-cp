@@ -4,6 +4,8 @@
 #include <cassert>
 #include <numeric>
 #include <vector>
+// 支配树 · O((n + m) log n)
+// 求从固定起点到目标的所有路径必经点。
 namespace cp {
 struct Dominator {
     static constexpr bool directed_only = true;
@@ -48,7 +50,6 @@ struct Dominator {
         }
         return a;
     }
-    // Lengauer-Tarjan. idom[root]=root, unreachable vertices get -1.
     std::vector<int> work(int root) const {
         std::vector<int> ord, dfn(n, -1), par(n, -1), ptr(n), st{root};
         while (!st.empty()) {
@@ -104,5 +105,5 @@ struct Dominator {
         return idom;
     }
 };
-} // namespace cp
+}
 #endif

@@ -1,66 +1,19 @@
 #ifndef CPG_K_SHORTEST_WALK
 #define CPG_K_SHORTEST_WALK
-#ifndef CPG_ARC_INPUT
-#define CPG_ARC_INPUT
-#include <iostream>
-namespace cp::detail {
-template <class W, class Graph>
-void read_arcs(Graph &g, int m, bool weighted, int base, std::istream &in) {
-    for (int i = 0; i < m; i++) {
-        int u, v;
-        W w = 1;
-        if (!(in >> u >> v) || (weighted && !(in >> w))) return;
-        g.arc(u - base, v - base, w);
-    }
-}
-} // namespace cp::detail
-#endif
-#ifndef CPG_DIJKSTRA
-#define CPG_DIJKSTRA
+#include "../detail/arc_input.hpp"
+#include "../detail/dijkstra.hpp"
+#include <algorithm>
 #include <cassert>
+#include <climits>
 #include <functional>
 #include <queue>
+#include <tuple>
 #include <utility>
 #include <vector>
-namespace cp::detail {
-template <class W>
-using MinHeap = std::priority_queue<std::pair<W, int>, std::vector<std::pair<W, int>>,
-                                    std::greater<std::pair<W, int>>>;
 
-// d starts at infinity. Each settled vertex is scanned once. Updating parents
-// only on strict improvements prevents cycles even along zero-cost arcs.
-template <class W, class Heap = MinHeap<W>, class Scan>
-void heap_dijkstra(std::vector<W> &d, const std::vector<int> &sources, Scan scan, int target = -1) {
-    Heap q;
-    for (int s : sources) {
-        assert(0 <= s && s < (int)d.size());
-        if (d[s] == 0) continue;
-        d[s] = 0;
-        q.emplace(0, s);
-    }
-    while (!q.empty()) {
-        auto [du, u] = q.top();
-        q.pop();
-        if (d[u] != du) continue;
-        if (u == target) break;
-        scan(u, [&](int v, W w) {
-            assert(w >= 0);
-            if (d[v] <= du || w >= d[v] - du) return false;
-            d[v] = du + w;
-            q.emplace(d[v], v);
-            return true;
-        });
-    }
-}
-} // namespace cp::detail
-#endif
-#include <algorithm>
-#include <climits>
-#include <tuple>
-
+// 可重复经过顶点的 k 短路 · O((n+m) log(m+2) + k log(k+1))
+// 枚举非负权有向图前 k 短游走，可按排名还原路线。
 namespace cp {
-// Eppstein with persistent leftist heaps. Walks may repeat vertices and edges.
-// Each parallel edge counts separately. All requested lengths must be < INF.
 struct KShortestWalk {
     static constexpr bool directed_only = true;
     using W = long long;
@@ -157,7 +110,6 @@ struct KShortestWalk {
             int id, l, r, rank;
         };
         std::vector<Node> heap{{0, 0, 0, 0, 0}};
-        // Nodes created for this vertex are private until root[u] is published.
         int fresh = 1;
         auto meld = [&](auto &&self, int a, int b) -> int {
             if (!a || !b) return a ? a : b;
@@ -173,7 +125,6 @@ struct KShortestWalk {
             heap.push_back(x);
             return (int)heap.size() - 1;
         };
-        // root[u] contains all deviations along the shortest tree path u -> t.
         std::vector<int> root(n);
         for (int u : order) {
             fresh = heap.size();
@@ -201,7 +152,6 @@ struct KShortestWalk {
                 trace->prev.push_back(prefix);
                 trace->last.push_back({e.u, e.v, x.id});
             }
-            // Replace the last deviation or append another one.
             offer(len - x.delta, x.l, prefix);
             offer(len - x.delta, x.r, prefix);
             offer(len, root[e.v], int(ans.size()) - 1);
@@ -209,5 +159,5 @@ struct KShortestWalk {
         return ans;
     }
 };
-} // namespace cp
+}
 #endif

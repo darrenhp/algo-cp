@@ -14,6 +14,7 @@
 #include <ranges>
 #include <limits>
 
+// 静态模整数。求逆前保证当前元素与模数互素。
 namespace cp {
 namespace detail {
 template <class M> M parse_decimal(std::string_view s) {
@@ -51,7 +52,6 @@ template <class M> M signed_power(M a, long long k) {
     for (; n; n >>= 1, a *= a) if(n&1) r *= a;
     return r;
 }
-// One inversion of the total product. All entries must be units.
 template <class M> std::vector<M> batch_inverse(const std::vector<M> &a) {
     std::vector<M> r(a.size());
     M p = 1;
@@ -67,9 +67,8 @@ template <class M> std::vector<M> batch_inverse(const std::vector<M> &a) {
     }
     return r;
 }
-} // namespace detail
+}
 
-// Arithmetic works for any modulus. Combinatorics, sqrt and primitive_root require prime P.
 template <int P = 998244353> class ModInt {
     static_assert(P > 1);
     using M = ModInt;
@@ -111,12 +110,11 @@ public:
         if(v && v < int(f.size())) return f[v-1]*g[v];
         return try_inv().value();
     }
-    // Prime P, 0 <= l <= r < P. No factorial table growth.
     static std::vector<M> binomial_range(ll n, int l, int r) {
         if(l > r) return {};
         if(n < 0 || l < 0 || r >= P) throw std::invalid_argument("binomial_range: require n >= 0 and 0 <= l <= r < mod");
         std::vector<M> row(r-l+1);
-        int a = int(n%P); // Lucas: k has just one base-P digit.
+        int a = int(n%P);
         if(l > a) return row;
         r = std::min(r,a);
         if(a < int(f.size())) {
@@ -124,8 +122,6 @@ public:
             return row;
         }
         int w = r-l, start = std::min(l,a-r);
-        // Store numerator prefixes. Walk back from the last denominator
-        // so even a narrow middle interval needs no extra arrays.
         M num = 1, den = 1;
         for (int k = 1; k <= start; ++k) num *= a-k+1, den *= k;
         row[0] = num;
@@ -136,11 +132,9 @@ public:
         M inv = den.inv();
         for (int i = w; i > 0; --i) row[i] *= inv, inv *= start+i;
         row[0] *= inv;
-        // Only mirror the valid prefix. Entries beyond n % P stay zero.
         if(start != l) std::ranges::reverse(row | std::views::take(w+1));
         return row;
     }
-    // Tonelli-Shanks. Return the smaller root, if it exists.
     std::optional<M> sqrt() const {
         if constexpr (!is_prime()) throw std::invalid_argument("sqrt: prime modulus required");
         if(!v || P == 2) return *this;
@@ -176,14 +170,12 @@ public:
         }();
         return root;
     }
-    // Cache up to n inclusive. Each specialization owns its tables.
     static void reserve(int n) {
         if(n < 0 || n >= P) throw std::out_of_range("factorial: require 0 <= n < mod");
         if constexpr (!is_prime()) throw std::invalid_argument("factorial: prime modulus required");
         int l = int(f.size());
         if(n < l) return;
         n = int(std::min<ll>(P - 1, std::max<ll>(n, 2LL * l - 1)));
-        // Reserve both buffers before publishing a larger logical size.
         f.reserve(n+1); g.reserve(n+1);
         f.resize(n+1); g.resize(n+1);
         if(!l) f[0] = g[0] = 1, l = 1;
@@ -209,7 +201,6 @@ public:
         if(n <= 0) return n == 0 && k == 0;
         return k < 0 ? M(0) : choose(1LL*n-1+k,k);
     }
-    // Huge n, small k. Reuse cached factorials without growing the tables.
     static M C_large(ll n, ll k) {
         if(k < 0 || k > n) return 0;
         k = std::min(k, n - k);
@@ -232,7 +223,6 @@ public:
         }
         return r;
     }
-    // Use an existing table, a bounded new table, or short products per Lucas digit.
     static M choose(ll n, ll k, int limit = 1000000) {
         if constexpr (!is_prime()) throw std::invalid_argument("choose: prime modulus required");
         if(k < 0 || k > n) return 0;
@@ -256,7 +246,6 @@ public:
         }
         return r;
     }
-    // Exact count, including both ends of the row.
     static unsigned long long nonzero_count(ll n) {
         if(n < 0 || !is_prime()) throw std::invalid_argument("nonzero_count: require n >= 0 and prime");
         unsigned long long r = 1;
@@ -273,7 +262,6 @@ public:
         }
         return r;
     }
-    // Generalized upper argument in F_P. Distinct from C(-1,k)=0.
     static M generalized(M x, int k) {
         if(k < 0) return 0;
         if(!(k < P)) throw std::invalid_argument("generalized: invalid index");
@@ -296,11 +284,12 @@ public:
     }
 };
 using mint = ModInt<>;
-} // namespace cp
+}
 #endif
 #include <utility>
 #include <stdexcept>
 
+// Prüfer 序列与 Cayley 公式
 namespace cp {
 template <class M = mint> struct Trees {
     using Matrix = std::vector<std::vector<M>>;
@@ -314,7 +303,6 @@ public:
         assert(0 <= r && r < n);
         minor.assign(n-1,std::vector<M>(n-1));
     }
-    // Outgoing Laplacian: each non-root chooses one arc toward the root.
     void arc(int i, int j, M w = 1) {
         assert(0 <= i && i <= int(minor.size()) && 0 <= j && j <= int(minor.size()));
         if(i == root || i == j) return;
@@ -341,7 +329,6 @@ public:
         return ans;
     }
     M count() const { return det(minor); }
-    // Weighted sum over trees using this specific undirected edge.
     M through(int i, int j, M weight = 1) const {
         Trees without = *this;
         without.edge(i,j,-weight);
@@ -357,7 +344,6 @@ public:
         }
         return sum == int(d.size()) - 2 ? M::multinomial(d) : M(0);
     }
-    // det(A+xB). Normalize the leading matrix one row at a time.
     static std::vector<M> pencil(Matrix a, Matrix b) {
         int n = int(a.size()), shift = 0;
         assert(int(b.size()) == n);
@@ -373,7 +359,6 @@ public:
                 int col = i;
                 while (col < n && !b[i][col]) ++col;
                 if(col == n) {
-                    // Multiplying this constant row by x adds one known factor.
                     if(++shift > n) return std::vector<M>(n+1);
                     a[i].swap(b[i]);
                     continue;
@@ -392,7 +377,6 @@ public:
         for (int i = n-1; i >= 0; --i)
             for (int j = 0; j < i; ++j)
                 for (int l = 0; l < n; ++l) a[j][l] -= b[j][i]*a[i][l];
-        // Similarity reductions preserve det(xI+A). Zero below the subdiagonal.
         for (int i = 1; i < n; ++i) {
             int p = i;
             while (p < n && !a[p][i-1]) ++p;
@@ -408,7 +392,6 @@ public:
                 for (auto &row : a) row[i] += t*row[j];
             }
         }
-        // Expand the last column of each leading principal minor.
         Matrix f(n+1); f[0] = {scale};
         for (int i = 0; i < n; ++i) {
             f[i+1].resize(i+2);
@@ -432,8 +415,6 @@ public:
     }
 };
 
-// Keep the full Laplacian by deleting a dummy isolated vertex.
-// Every non-root chooses one outgoing arc toward its component root.
 template <class M = mint> class RootedForests {
     using T = Trees<M>;
     using Matrix = typename T::Matrix;
@@ -446,7 +427,6 @@ public:
     explicit RootedForests(int size) : lap(size+1), n(size) {}
     void arc(int i, int j, M w = 1) { check(i); check(j); lap.arc(i,j,w); }
     void edge(int i, int j, M w = 1) { check(i); check(j); lap.edge(i,j,w); }
-    // Raw (unsigned) complementary minor. Row and column sets are unordered.
     M minor(const std::vector<int> &rows, const std::vector<int> &cols) const {
         if(rows.size() != cols.size()) throw std::invalid_argument("minor: unequal deletion counts");
         auto keep = [&](const std::vector<int> &drop) {
@@ -468,7 +448,6 @@ public:
         return T::det(std::move(a));
     }
     M fixed(const std::vector<int> &roots) const { return minor(roots,roots); }
-    // Coefficient k counts forests with k chosen roots, including root weights.
     std::vector<M> distribution(const std::vector<M> &weights = {}) const {
         if(!weights.empty() && int(weights.size()) != n) throw std::invalid_argument("RootedForests: weights");
         Matrix b(n,std::vector<M>(n));
@@ -476,7 +455,7 @@ public:
         return T::pencil(lap.minor,std::move(b));
     }
 };
-} // namespace cp
+}
 #endif
 
 using namespace cp;

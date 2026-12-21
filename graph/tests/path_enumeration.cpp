@@ -1,8 +1,8 @@
 #include "seed.hpp"
-#include "snippets/core/graph.hpp"
-#include "snippets/paths/k_shortest_path.hpp"
-#include "snippets/paths/k_shortest_walk.hpp"
-#include "snippets/paths/replacement_paths.hpp"
+#include "graph/core/graph.hpp"
+#include "graph/paths/k_shortest_path.hpp"
+#include "graph/paths/k_shortest_walk.hpp"
+#include "graph/paths/replacement_paths.hpp"
 #include <random>
 using namespace std;
 using W = long long;

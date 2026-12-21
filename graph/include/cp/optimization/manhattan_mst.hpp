@@ -1,6 +1,6 @@
 #ifndef CPG_GRAPH_MANHATTAN_MST_HPP
 #define CPG_GRAPH_MANHATTAN_MST_HPP
-// hitonanode/cplib-cpp/graph/manhattan_mst.hpp
+// 参考并致谢 hitonanode/cplib-cpp/graph/manhattan_mst.hpp
 #include <algorithm>
 #include <cassert>
 #include <map>
@@ -8,13 +8,9 @@
 #include <tuple>
 #include <vector>
 
-// CUT begin
-// Manhattan MST: 二次元平面上の頂点たちのマンハッタン距離による minimum spanning tree の O(N)
-// 本の候補辺を列挙 Complexity: O(N log N) output: [(weight_uv, u, v), ...] Verified:
-// https://judge.yosupo.jp/problem/manhattanmst, https://www.codechef.com/problems/HKRMAN Reference:
-// [1] H. Zhou, N. Shenoy, W. Nicholls,
-//     "Efficient minimum spanning tree construction without Delaunay triangulation,"
-//     Information Processing Letters, 81(5), 271-276, 2002.
+// 参考 https://judge.yosupo.jp/problem/manhattanmst,
+// 曼哈顿最小生成树 · O(n log n)
+// 通过平面扫描筛出线性数量的候选边。
 namespace cp {
 template <typename T>
 std::vector<std::tuple<T, int, int>> manhattan_mst(std::vector<T> xs, std::vector<T> ys) {
@@ -42,29 +38,5 @@ std::vector<std::tuple<T, int, int>> manhattan_mst(std::vector<T> xs, std::vecto
     std::ranges::sort(ret);
     return ret;
 }
-} // namespace cp
+}
 #endif
-
-/*
-MIT License
-
-Copyright (c) 2019 Ryotaro Sato
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/

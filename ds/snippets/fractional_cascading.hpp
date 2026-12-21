@@ -70,4 +70,4 @@ template <class T, class W = long long> class FractionalCascading {
     }
     int count(int l, int r, const T &x) const { return leq(l, r, x).first - less(l, r, x).first; }
 };
-} // namespace cp
+}

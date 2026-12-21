@@ -4,9 +4,8 @@
 #include <utility>
 #include <vector>
 
+// 从合法匹配出发，按层增广。结束后保留交错路的可达标记。
 namespace cp::detail {
-// left and right can alias when the partitions use disjoint vertex numbers.
-// Keep a valid initial matching. On exit d marks alternating reachability.
 inline int hopcroft_karp(const std::vector<std::vector<int>> &g, std::vector<int> &left,
                          std::vector<int> &right, std::vector<int> &d,
                          const std::vector<int> &color = {}) {
@@ -53,7 +52,6 @@ inline int hopcroft_karp(const std::vector<std::vector<int>> &g, std::vector<int
                     continue;
                 }
                 if (d[u] != last) continue;
-                // The previous match of each left vertex leads back to its parent.
                 for (auto it = path.rbegin(); it != path.rend(); ++it) {
                     right[v] = *it;
                     std::swap(left[*it], v);
@@ -65,5 +63,5 @@ inline int hopcroft_karp(const std::vector<std::vector<int>> &g, std::vector<int
         }
     }
 }
-} // namespace cp::detail
+}
 #endif

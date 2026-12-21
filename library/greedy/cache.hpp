@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 
 // 空缓存，缺页必须装入，容量 k，所有页等大。
@@ -25,4 +27,4 @@ inline int belady(const std::vector<int> &a, int k) {
   }
   return faults;
 }
-} // namespace cp
+}

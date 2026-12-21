@@ -6,19 +6,19 @@
 #include <type_traits>
 #include <vector>
 
-// CUT begin
 namespace cp {
 
-// 可并左偏堆 · O(log n) · darrenhp-ex/meldable_heap.hpp
+// 可并左偏堆 · O(log n)
+// 参考并致谢 darrenhp-ex/meldable_heap.hpp
 // 根编号 0 为空，默认大根堆。第二模板参数为 true 时保留旧版本，否则合并消耗输入。
-// cp::Meldable_Heap<int, true> h;
+// cp::MeldableHeap<int, true> h;
 // int a = h.push(0, 3);
 // int b = h.push(0, 8);
 // int c = h.meld(a, b);
 // assert(h.top(c) == 8 && h.size(a) == 1);
 // 可合并堆 (左偏堆, Meldable Heap / Leftist Heap)
 // - 基于 dist 维护左偏性质, O(log N) 合并/插入/弹出
-template <typename VAL, bool PERSISTENT, typename Comp = std::less<VAL>> struct Meldable_Heap {
+template <typename VAL, bool PERSISTENT, typename Comp = std::less<VAL>> struct MeldableHeap {
     struct Node {
         int l, r;            // 左右儿子索引, 0 为空
         VAL x;               // 节点值
@@ -81,12 +81,12 @@ template <typename VAL, bool PERSISTENT, typename Comp = std::less<VAL>> struct 
 };
 
 // 通用懒标记可合并堆
-// - 仿 ACL lazy_segtree 设计: 通过 MAP + mapping/composition/id 支持保序懒标记
+// - 仿 ACL LazySegTreeBase 设计: 通过 MAP + mapping/composition/id 支持保序懒标记
 // - 节点存实际值 x, lazy 待下传到子树; push 后再比较/合并
 // - 全体操作通过 apply 完成, meld 时自动维护懒标记
 template <typename VAL, bool PERSISTENT, typename Comp, typename MAP, VAL (*mapping)(MAP, VAL),
           MAP (*composition)(MAP, MAP), MAP (*id)()>
-struct Lazy_Meldable_Heap {
+struct LazyMeldableHeap {
     struct Node {
         int l, r;
         VAL x;    // 当前实际值 (已应用所有祖先懒标记)
@@ -181,7 +181,7 @@ struct Lazy_Meldable_Heap {
  * API 说明
  * ========
  *
- * 1. Meldable_Heap<VAL, PERSISTENT, Comp = std::less<VAL>>
+ * 1. MeldableHeap<VAL, PERSISTENT, Comp = std::less<VAL>>
  *    - int new_node(x)           创建包含 x 的单节点堆, 返回根索引 (从 1 开始)
  *    - int meld(a, b)            合并堆 a 和 b, 返回新根
  *    - int push(a, x)            向堆 a 插入 x, 等价于 meld(a, new_node(x))
@@ -194,8 +194,8 @@ struct Lazy_Meldable_Heap {
  *    约定: 堆根索引用 int 表示, 0 代表空堆。pool[0] 为 dummy 节点。
  *    非持久化模式下 meld/pop 会破坏传入的堆结构, 调用方需自行用返回值更新根索引。
  *
- * 2. Lazy_Meldable_Heap<VAL, PERSISTENT, Comp, MAP, mapping, composition, id>
- *    所有 Meldable_Heap 接口 +
+ * 2. LazyMeldableHeap<VAL, PERSISTENT, Comp, MAP, mapping, composition, id>
+ *    所有 MeldableHeap 接口 +
  *    - int apply(a, f)           对堆 a 全体应用映射 f (持久化时返回新根)
  *
  *    模板参数:
@@ -216,7 +216,7 @@ struct Lazy_Meldable_Heap {
  *    int id() { return 0; }
  *
  *    // 仿射变换: x → x * mul + add (支持加法和乘法)
- *    using MAP = pair<long long, long long>;  // {mul, add}
+ *    using MAP = pair<long long, long long>;
  *    long long mapping(MAP f, long long x) { return x * f.first + f.second; }
  *    MAP composition(MAP g, MAP f) {
  *        return {f.first * g.first, f.second * g.first + g.second};
@@ -226,7 +226,7 @@ struct Lazy_Meldable_Heap {
  * 4. 使用示例
  *
  *    // 加法懒标记小根堆
- *    using AddHeap = Lazy_Meldable_Heap<int, false, std::greater<int>,
+ *    using AddHeap = LazyMeldableHeap<int, false, std::greater<int>,
  *                                        int, mapping_add, composition_add, id_add>;
  *    AddHeap ah;
  *    int h = ah.push(0, 5);
@@ -235,7 +235,7 @@ struct Lazy_Meldable_Heap {
  *    int v = ah.top(h);            // v = 2
  *
  *    // 仿射懒标记大根堆 (支持乘法和加法)
- *    using AffineHeap = Lazy_Meldable_Heap<long long, false, std::less<long long>,
+ *    using AffineHeap = LazyMeldableHeap<long long, false, std::less<long long>,
  *                                           MAP, mapping_affine,
  *                                           composition_affine, id_affine>;
  *    AffineHeap mh;
@@ -243,4 +243,4 @@ struct Lazy_Meldable_Heap {
  *    r = mh.apply(r, {2, 3});      // x → 2x + 3, 堆顶 = 23
  */
 
-} // namespace cp
+}

@@ -39,4 +39,4 @@ struct Duel {
     return {champion, tail[(t - 1 - first.size()) % tail.size()]};
   }
 };
-} // namespace cp
+}

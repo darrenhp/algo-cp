@@ -4,11 +4,9 @@
 #include <cassert>
 #include <utility>
 #include <vector>
+// 带空位的 LIS 与压缩还原 · (n+m) log(n+m)+k(n+m)
+// k 个空位从 m 个候选中各取一个，候选不可重复使用。要求输出使严格 LIS 最长的完整序列。
 namespace cp {
-// Fill all occurrences of hole in a, using each pool entry at most once.
-// Maximize STRICT LIS and return the indices of one optimal subsequence.
-// k holes, n positions, m candidates. O(n log n + m log m + k(n+m)).
-// O(n+m) words and O(kn) bits. The pool may have duplicate values.
 template <class T> std::vector<int> fill_lis(std::vector<T> &a, std::vector<T> pool, T hole) {
     int n = a.size(), m = pool.size();
     std::sort(pool.begin(), pool.end());
@@ -27,7 +25,6 @@ template <class T> std::vector<int> fill_lis(std::vector<T> &a, std::vector<T> p
         }
         int len = tail.size(), p = m;
         auto &mark = changed.emplace_back(len + 1);
-        // Descending lengths keep all predecessor tails in the previous layer.
         for (int j = len; j >= 0; --j) {
             while (p && (!j || tail[j - 1] < pool[p - 1])) --p;
             if (p == m || (j < len && !(pool[p] < tail[j]))) continue;
@@ -53,8 +50,6 @@ template <class T> std::vector<int> fill_lis(std::vector<T> &a, std::vector<T> p
                 unused.push_back(i);
                 continue;
             }
-            // The largest candidate below the next selected value is at least
-            // as good for the earlier prefix as the improving tail was.
             while (p && !path.empty() && !(pool[p - 1] < a[path.back()])) --p;
             assert(p > 0);
             taken[--p] = true;
@@ -72,5 +67,5 @@ template <class T> std::vector<int> fill_lis(std::vector<T> &a, std::vector<T> p
     std::reverse(path.begin(), path.end());
     return path;
 }
-} // namespace cp
+}
 #endif

@@ -6,9 +6,9 @@
 #include <utility>
 #include <vector>
 
+// 带权区间调度与方案还原 · n log n
+// 每个项目独占一段时间，选择互不重叠的项目最大化收益。
 namespace cp {
-// Half-open intervals [l,r), l < r. Empty schedule allowed.
-// Return total weight and the selected original indices in chronological order.
 template <class X, class T> struct Job { X l, r; T weight; };
 
 template <class X, class T>
@@ -35,5 +35,5 @@ std::pair<T, std::vector<int>> weighted_intervals(const std::vector<Job<X,T>> &j
     std::reverse(chosen.begin(), chosen.end());
     return {dp.back(), chosen};
 }
-} // namespace cp
+}
 #endif

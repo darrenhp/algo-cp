@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 // Index 可用 cp::SA。左右扩展均不包含额外的分隔符。
 template <class Index> struct BidirectionalLCE {
@@ -21,4 +23,4 @@ template <class Index> struct BidirectionalLCE {
     return {i - lcs(i, j), j + lcp(i, j)};
   }
 };
-} // namespace cp
+}

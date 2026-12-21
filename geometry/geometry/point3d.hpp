@@ -44,4 +44,4 @@ inline Real great_circle(Vec3 a, Vec3 b, Real radius = 1) {
     return radius * std::atan2(a.cross(b).norm(), a.dot(b));
 }
 
-} // namespace geo
+}

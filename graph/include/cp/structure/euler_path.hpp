@@ -5,8 +5,9 @@
 #include <optional>
 #include <utility>
 #include <vector>
+// 欧拉路径与方案还原 · O(n + m)
+// 支持有向或无向图的开放路径、闭合回路与指定起点。
 namespace cp {
-// Hierholzer. Choose an endpoint automatically unless a start vertex is supplied.
 template <bool Directed = false> struct EulerPath {
     static constexpr bool directed_only = Directed;
     struct Result {
@@ -74,5 +75,5 @@ template <bool Directed = false> struct EulerPath {
         return a;
     }
 };
-} // namespace cp
+}
 #endif

@@ -5,13 +5,13 @@
 #include <utility>
 #include <vector>
 
+// 在线 Monge 最短路 · n log n
+// 同一层里 dp[i] 立即成为后续候选。
 namespace cp {
-// dp[i] = min_{j<i} dp[j]+cost(j,i), dp[0]=0.
-// For a<b, cost(b,i)-cost(a,i) must be nonincreasing for i>b.
 template <class T, class Cost>
 std::vector<T> monge_dp(int n, Cost cost) {
     std::vector<T> dp(n + 1);
-    std::deque<std::pair<int, int>> q; // (candidate, first winning position)
+    std::deque<std::pair<int, int>> q;
     auto eval = [&](int j, int i) { return dp[j] + cost(j, i); };
     for (int j = 0; j < n; ++j) {
         int l = j + 1, r = n + 1;
@@ -35,5 +35,5 @@ std::vector<T> monge_dp(int n, Cost cost) {
     }
     return dp;
 }
-} // namespace cp
+}
 #endif

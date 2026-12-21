@@ -146,4 +146,4 @@ template <class DFA, class Weight> auto indexed_string(DFA dfa, Weight weight) {
   };
   return PersistentString<Table, decltype(lift), decltype(join)>(id, std::move(lift), join);
 }
-} // namespace cp
+}

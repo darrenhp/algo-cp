@@ -5,8 +5,9 @@
 #include <utility>
 #include <vector>
 
+// 交换状态与答案 · nΣv
+// 容量巨大但总价值小，改存达到价值所需的最小重量。
 namespace cp {
-// 0/1 items (weight,value). Both are nonnegative integers.
 template <class W> int value_knapsack(W capacity, const std::vector<std::pair<W, int>> &items) {
     assert(capacity >= W{});
     int sum = 0;
@@ -29,5 +30,5 @@ template <class W> int value_knapsack(W capacity, const std::vector<std::pair<W,
     }
     return best;
 }
-} // namespace cp
+}
 #endif

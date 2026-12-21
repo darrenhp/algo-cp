@@ -1,12 +1,12 @@
 #include "seed.hpp"
-#include "snippets/core/graph.hpp"
-#include "snippets/dynamic/dynamic_mwis.hpp"
-#include "snippets/dynamic/link_cut.hpp"
-#include "snippets/paths/shortest_dag.hpp"
-#include "snippets/paths/shortest_path.hpp"
-#include "snippets/tree/hld.hpp"
-#include "snippets/tree/lazy_hld.hpp"
-#include "snippets/tree/reroot.hpp"
+#include "graph/core/graph.hpp"
+#include "graph/dynamic/dynamic_mwis.hpp"
+#include "graph/dynamic/link_cut.hpp"
+#include "graph/paths/shortest_dag.hpp"
+#include "graph/paths/shortest_path.hpp"
+#include "graph/tree/hld.hpp"
+#include "graph/tree/lazy_hld.hpp"
+#include "graph/tree/reroot.hpp"
 #include <random>
 using namespace std;
 using namespace cp;

@@ -1,9 +1,9 @@
 #ifndef CP_DP_MONGE_CHECK_HPP
 #define CP_DP_MONGE_CHECK_HPP
 
+// 四边形不等式反例定位 · n²
+// 想用 Monge 优化，先对小实例找出第一处违反不等式的四个区间。
 namespace cp {
-// Check the complete DAG on 0..n. Return the top-left corner of a violating
-// adjacent square, or nullopt. Only evaluates cost(j,i) for j < i.
 template <class Cost>
 std::optional<std::pair<int,int>> monge_violation(int n, Cost &&cost) {
     for (int j = 0; j+2 < n; ++j)
@@ -12,5 +12,5 @@ std::optional<std::pair<int,int>> monge_violation(int n, Cost &&cost) {
                 return std::pair<int,int>{j,i};
     return std::nullopt;
 }
-} // namespace cp
+}
 #endif

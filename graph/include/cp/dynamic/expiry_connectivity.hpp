@@ -1,8 +1,9 @@
 #ifndef CPG_EXPIRY_CONNECTIVITY
 #define CPG_EXPIRY_CONNECTIVITY
 #include "../detail/exchange_forest.hpp"
+// 按删除时间维护动态连通性 · O(q + m log(n+1))，每次判连通均摊 O(log n)
+// 已知所有边的生效区间，按时间扫描维护分量数与连通性。
 namespace cp {
-// Same [l,r) timeline as OfflineConnectivity. No segment tree or rollback stack.
 struct ExpiryConnectivity {
     using Forest = detail::ExchangeForest<true>;
     struct View {
@@ -20,7 +21,6 @@ struct ExpiryConnectivity {
         Forest f(n);
         std::vector<std::vector<int>> stop(start.size() + 1);
         for (int i = 0; i < (int)start.size(); i++) {
-            // Across the cut of an expiring tree edge, every other edge expires no later.
             for (int id : stop[i]) f.detach(id);
             for (auto [u, v, r] : start[i]) stop[r].push_back(f.insert(u, v, r));
             const View view{f, f.components};
@@ -35,5 +35,5 @@ struct ExpiryConnectivity {
     int n;
     std::vector<std::vector<Event>> start;
 };
-} // namespace cp
+}
 #endif

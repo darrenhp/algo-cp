@@ -14,6 +14,7 @@
 #include <ranges>
 #include <limits>
 
+// 静态模整数。求逆前保证当前元素与模数互素。
 namespace cp {
 namespace detail {
 template <class M> M parse_decimal(std::string_view s) {
@@ -51,7 +52,6 @@ template <class M> M signed_power(M a, long long k) {
     for (; n; n >>= 1, a *= a) if(n&1) r *= a;
     return r;
 }
-// One inversion of the total product. All entries must be units.
 template <class M> std::vector<M> batch_inverse(const std::vector<M> &a) {
     std::vector<M> r(a.size());
     M p = 1;
@@ -67,9 +67,8 @@ template <class M> std::vector<M> batch_inverse(const std::vector<M> &a) {
     }
     return r;
 }
-} // namespace detail
+}
 
-// Arithmetic works for any modulus. Combinatorics, sqrt and primitive_root require prime P.
 template <int P = 998244353> class ModInt {
     static_assert(P > 1);
     using M = ModInt;
@@ -111,12 +110,11 @@ public:
         if(v && v < int(f.size())) return f[v-1]*g[v];
         return try_inv().value();
     }
-    // Prime P, 0 <= l <= r < P. No factorial table growth.
     static std::vector<M> binomial_range(ll n, int l, int r) {
         if(l > r) return {};
         if(n < 0 || l < 0 || r >= P) throw std::invalid_argument("binomial_range: require n >= 0 and 0 <= l <= r < mod");
         std::vector<M> row(r-l+1);
-        int a = int(n%P); // Lucas: k has just one base-P digit.
+        int a = int(n%P);
         if(l > a) return row;
         r = std::min(r,a);
         if(a < int(f.size())) {
@@ -124,8 +122,6 @@ public:
             return row;
         }
         int w = r-l, start = std::min(l,a-r);
-        // Store numerator prefixes. Walk back from the last denominator
-        // so even a narrow middle interval needs no extra arrays.
         M num = 1, den = 1;
         for (int k = 1; k <= start; ++k) num *= a-k+1, den *= k;
         row[0] = num;
@@ -136,11 +132,9 @@ public:
         M inv = den.inv();
         for (int i = w; i > 0; --i) row[i] *= inv, inv *= start+i;
         row[0] *= inv;
-        // Only mirror the valid prefix. Entries beyond n % P stay zero.
         if(start != l) std::ranges::reverse(row | std::views::take(w+1));
         return row;
     }
-    // Tonelli-Shanks. Return the smaller root, if it exists.
     std::optional<M> sqrt() const {
         if constexpr (!is_prime()) throw std::invalid_argument("sqrt: prime modulus required");
         if(!v || P == 2) return *this;
@@ -176,14 +170,12 @@ public:
         }();
         return root;
     }
-    // Cache up to n inclusive. Each specialization owns its tables.
     static void reserve(int n) {
         if(n < 0 || n >= P) throw std::out_of_range("factorial: require 0 <= n < mod");
         if constexpr (!is_prime()) throw std::invalid_argument("factorial: prime modulus required");
         int l = int(f.size());
         if(n < l) return;
         n = int(std::min<ll>(P - 1, std::max<ll>(n, 2LL * l - 1)));
-        // Reserve both buffers before publishing a larger logical size.
         f.reserve(n+1); g.reserve(n+1);
         f.resize(n+1); g.resize(n+1);
         if(!l) f[0] = g[0] = 1, l = 1;
@@ -209,7 +201,6 @@ public:
         if(n <= 0) return n == 0 && k == 0;
         return k < 0 ? M(0) : choose(1LL*n-1+k,k);
     }
-    // Huge n, small k. Reuse cached factorials without growing the tables.
     static M C_large(ll n, ll k) {
         if(k < 0 || k > n) return 0;
         k = std::min(k, n - k);
@@ -232,7 +223,6 @@ public:
         }
         return r;
     }
-    // Use an existing table, a bounded new table, or short products per Lucas digit.
     static M choose(ll n, ll k, int limit = 1000000) {
         if constexpr (!is_prime()) throw std::invalid_argument("choose: prime modulus required");
         if(k < 0 || k > n) return 0;
@@ -256,7 +246,6 @@ public:
         }
         return r;
     }
-    // Exact count, including both ends of the row.
     static unsigned long long nonzero_count(ll n) {
         if(n < 0 || !is_prime()) throw std::invalid_argument("nonzero_count: require n >= 0 and prime");
         unsigned long long r = 1;
@@ -273,7 +262,6 @@ public:
         }
         return r;
     }
-    // Generalized upper argument in F_P. Distinct from C(-1,k)=0.
     static M generalized(M x, int k) {
         if(k < 0) return 0;
         if(!(k < P)) throw std::invalid_argument("generalized: invalid index");
@@ -296,20 +284,18 @@ public:
     }
 };
 using mint = ModInt<>;
-} // namespace cp
+}
 #endif
 #include <cmath>
 
+// Min_25 的素数权值前缀和
 namespace cp {
-// Prefix sums on the distinct quotients floor(n/i), plus 0.
-// The table is indexed in increasing order of its arguments.
 template <class M = mint> class Min25 {
     using ll = long long;
     ll n, root;
     int end;
     std::vector<int> primes;
     int index(ll x) const { return x <= root ? int(x) : end-int(n/x); }
-    // Smallest represented argument >= x (1 <= x <= n).
     int lower_index(ll x) const { return index(n/(n/x)); }
     ll value(int i) const { return i <= root ? i : n/(end-i); }
 
@@ -331,8 +317,6 @@ public:
         assert(int(t.size()) == end && 0 <= x && x <= n && value(index(x)) == x);
         return t[index(x)];
     }
-    // prefix(x) = sum_{1<=i<=x} h(i) for a completely multiplicative h.
-    // Return G(x) = sum_{p<=x, prime} h(p).
     template <class Prefix> Table sieve(Prefix prefix) const {
         Table g(end);
         for (int i = 1; i < end; ++i) g[i] = prefix(value(i))-M(1);
@@ -343,7 +327,6 @@ public:
         }
         return g;
     }
-    // Common case f(p)=a+b*p. Combine AFTER sieving the two basis functions.
     Table affine(M a, M b) const {
         Table g = sieve([](ll x) { return M(x); });
         for (M &v : g) v *= a;
@@ -355,15 +338,11 @@ public:
         }
         return g;
     }
-    // Start with prime sums, reinsert composites by decreasing least prime.
-    // power(p,e,q) returns f(q) for q=p^e. Assumes f(1)=1.
     template <class Power> Table extend(Table g, Power power) const {
         assert(int(g.size()) == end);
         for (ll p : primes | std::views::reverse) {
             M base = g[p];
             int lo = lower_index(p*p);
-            // g[x/p^e]-base excludes 1 and every prime <=p.
-            // The separate term f(p^(e+1)) counts pure powers once.
             int e = 1;
             std::vector<M> powers;
             for (ll q = p; ; q *= p, ++e) {
@@ -388,7 +367,7 @@ public:
         return sum(2,0,[](ll,int e,ll) { return M(e+1); });
     }
 };
-} // namespace cp
+}
 #endif
 
 using namespace cp;

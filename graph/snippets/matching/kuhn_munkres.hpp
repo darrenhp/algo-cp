@@ -1,34 +1,13 @@
 #ifndef CPG_KUHN_MUNKRES
 #define CPG_KUHN_MUNKRES
-#ifndef CPG_WEIGHTED_PAIRS
-#define CPG_WEIGHTED_PAIRS
-#include <climits>
-#include <stdexcept>
-#include <vector>
-namespace cp::detail {
-struct WeightedPairs {
-    long long weight;
-    std::vector<int> ids, match_l, match_r;
-    int size() const { return int(ids.size()); }
-    static long long narrow(__int128 x) {
-        if (x < LLONG_MIN || x > LLONG_MAX) throw std::overflow_error("matching weight");
-        return (long long)x;
-    }
-    WeightedPairs(int n, int m, __int128 w = 0)
-        : weight(narrow(w)), match_l(n, -1), match_r(m, -1) {}
-    void select(int u, int v, int id) {
-        ids.push_back(id);
-        match_l[u] = v;
-        match_r[v] = u;
-    }
-};
-} // namespace cp::detail
-#endif
+#include "../detail/weighted_pairs.hpp"
 #include <algorithm>
 #include <cassert>
 #include <optional>
 #include <utility>
 
+// KM 带权二分图匹配 · O(nm min(n,m))
+// 求最大总权用 max_weight()，必须配满用 perfect()，尽量多配再比较总权用 max_cardinality()。三者共用同一张图，可独立调用。
 namespace cp {
 // 稠密二分图 KM。每次独立求解，时间 O(nm min(n,m))，空间 O(nm)。
 // 左右点分别从 0 编号。允许负权、零权和重边，无需手动补边或过滤负权。
@@ -168,5 +147,5 @@ struct KuhnMunkres {
     }
 };
 using KM = KuhnMunkres;
-} // namespace cp
+}
 #endif

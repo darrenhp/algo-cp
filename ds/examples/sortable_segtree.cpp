@@ -1,5 +1,5 @@
-#include "snippets/sortable_segtree.hpp"
-#include "snippets/monoid.hpp"
+#include "ds/sortable_segtree.hpp"
+#include "ds/monoid.hpp"
 #include <iostream>
 int main() {
     std::ios::sync_with_stdio(false);

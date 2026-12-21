@@ -40,4 +40,4 @@ template <class T> std::optional<std::pair<Point2d<T>, Point2d<T>>> closest_pair
     solve(solve, 0, p.size());
     return ans;
 }
-} // namespace geo
+}

@@ -4,9 +4,9 @@
 #include <cassert>
 #include <utility>
 #include <vector>
+// 区间不同数与上次出现 · kn log n
+// 恰分 k 段，使各段不同数之和最大。
 namespace cp {
-// Arbitrary integer labels. O(n log n) preprocessing, O(1) per endpoint step.
-// Minimize Pairs or Span, maximize Distinct with window_partition.
 class OccurrenceCost {
   public:
     enum Metric { Pairs, Distinct, Span };
@@ -16,7 +16,6 @@ class OccurrenceCost {
     std::vector<int> a, prev, next, count;
     int l = 0, r = 0;
     long long value = 0;
-    // Contribution relative to the other elements, after removal or before insertion.
     int delta(int i, bool left) const {
         int c = count[a[i]];
         if (metric == Pairs) return c;
@@ -57,5 +56,5 @@ class OccurrenceCost {
         return value;
     }
 };
-} // namespace cp
+}
 #endif

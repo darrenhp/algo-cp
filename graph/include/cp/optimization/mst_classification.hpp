@@ -2,11 +2,12 @@
 #define CPG_MST_CLASSIFICATION
 #include "../detail/mst_layers.hpp"
 #include "../structure/lowlink.hpp"
+// 最小生成树边分类 · O(n + m log(m+2))
+// 一次求出每条输入边是必选、可选还是不可能入选。
 namespace cp {
 struct MSTClassification : detail::MSTInput {
     using MSTInput::MSTInput;
     enum Role { Never, Optional, Required };
-    // Also works for minimum spanning forests of disconnected graphs.
     template <class E> static std::vector<Role> solve(int n, const std::vector<E> &edges) {
         std::vector<Role> ans(edges.size(), Never);
         detail::mst_layers(n, edges, [&](int k, const auto &layer) {
@@ -24,5 +25,5 @@ struct MSTClassification : detail::MSTInput {
     }
     auto work() const { return solve(n, edges); }
 };
-} // namespace cp
+}
 #endif

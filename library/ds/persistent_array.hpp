@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 
 // 可持久化数组 · O(log n) · CP DS
@@ -64,4 +66,4 @@ template <class T> class PersistentArray {
         return values[p];
     }
 };
-} // namespace cp
+}

@@ -1,4 +1,5 @@
 #pragma once
+#include <bit>
 #include "lp_simplex.hpp"
 #include "zero_sum_complete.hpp"
 #include <algorithm>
@@ -10,11 +11,9 @@
 #include <utility>
 #include <vector>
 
+// 非零和博弈与合作博弈。
 namespace cp {
 
-// General-Sum Bimatrix Games (A for Player 1, B for Player 2) - Ferguson Part III.
-
-// 1. Iterated Elimination of Strictly Dominated Strategies (IESDS) for Bimatrix (A, B).
 struct BimatrixIESDS {
     std::vector<int> rows, cols;
     std::vector<std::vector<double>> A, B;
@@ -62,7 +61,6 @@ inline BimatrixIESDS bimatrix_iesds(const std::vector<std::vector<double>> &A_in
     return {rows, cols, Ar, Br};
 }
 
-// 2. Safety Levels (Maximin guaranteed payoff for Player I & II) - Ferguson Part III.1.5.
 inline std::pair<double, double> bimatrix_safety_levels(
     const std::vector<std::vector<double>> &A,
     const std::vector<std::vector<double>> &B) {
@@ -75,7 +73,6 @@ inline std::pair<double, double> bimatrix_safety_levels(
     return {v1, v2};
 }
 
-// 3. All Pure Strategy Nash Equilibria (PSE) - Ferguson Part III.2.3.
 inline std::vector<std::pair<int, int>> bimatrix_all_pse(
     const std::vector<std::vector<double>> &A,
     const std::vector<std::vector<double>> &B) {
@@ -100,8 +97,6 @@ struct NashEquilibrium {
     double u1 = 0.0, u2 = 0.0;
 };
 
-// 4. Support Enumeration for Mixed-Strategy Nash Equilibria in Bimatrix Games (m, n <= 12).
-// Finds all non-degenerate square-support mixed equilibria plus pure equilibria.
 inline std::vector<NashEquilibrium> bimatrix_mixed_nash(
     const std::vector<std::vector<double>> &A,
     const std::vector<std::vector<double>> &B) {
@@ -129,8 +124,6 @@ inline std::vector<NashEquilibrium> bimatrix_mixed_nash(
         auto subsJ = gen_subsets(n, k);
         for (const auto &I : subsI) {
             for (const auto &J : subsJ) {
-                // Indifference for Player 2 over J: sum_{i in I} p_i B[i][j] = v2, sum p_i = 1
-                // Indifference for Player 1 over I: sum_{j in J} A[i][j] q_j = v1, sum q_j = 1
                 std::vector<std::vector<double>> MA(k + 1, std::vector<double>(k + 1, 0.0));
                 std::vector<std::vector<double>> MB(k + 1, std::vector<double>(k + 1, 0.0));
                 std::vector<double> rA(k + 1, 0.0), rB(k + 1, 0.0);
@@ -178,14 +171,12 @@ inline std::vector<NashEquilibrium> bimatrix_mixed_nash(
     return out;
 }
 
-// 5. General-Sum Extensive-Form Game Tree (Subgame Perfect Equilibrium backward induction)
-// Ferguson Part III.1.2.
 struct ExtensiveGeneralSumTree {
     enum class Type { TERMINAL, CHANCE, P1, P2 };
     struct Node {
         Type type;
         double u1 = 0.0, u2 = 0.0;
-        std::vector<std::pair<double, int>> children; // {prob or unused, child_id}
+        std::vector<std::pair<double, int>> children;
     };
     std::vector<Node> nodes;
 
@@ -236,12 +227,9 @@ struct ExtensiveGeneralSumTree {
     }
 };
 
-// 6. Duopoly Models (Cournot, Bertrand, Stackelberg) - Ferguson Part III.3.
-// Linear demand P(Q) = max(0, alpha - beta * Q) with marginal costs c1, c2.
 struct DuopolyOutcome { double q1, q2, profit1, profit2; };
 
 inline DuopolyOutcome solve_cournot(double alpha, double beta, double c1, double c2) {
-    // q1 = (alpha - 2*c1 + c2)/(3*beta), q2 = (alpha - 2*c2 + c1)/(3*beta)
     double q1 = std::max(0.0, (alpha - 2.0 * c1 + c2) / (3.0 * beta));
     double q2 = std::max(0.0, (alpha - 2.0 * c2 + c1) / (3.0 * beta));
     double p = std::max(0.0, alpha - beta * (q1 + q2));
@@ -249,14 +237,12 @@ inline DuopolyOutcome solve_cournot(double alpha, double beta, double c1, double
 }
 
 inline DuopolyOutcome solve_stackelberg(double alpha, double beta, double c1, double c2) {
-    // Leader (Firm 1) maximizes profit anticipating Follower best-response q2(q1) = max(0, (alpha - c2 - beta*q1)/(2*beta))
     double q1 = std::max(0.0, (alpha - 2.0 * c1 + c2) / (2.0 * beta));
     double q2 = std::max(0.0, (alpha - c2 - beta * q1) / (2.0 * beta));
     double p = std::max(0.0, alpha - beta * (q1 + q2));
     return {q1, q2, (p - c1) * q1, (p - c2) * q2};
 }
 
-// Differentiated Bertrand competition: demand_i = a - b * p_i + d * p_j (b > d > 0).
 inline std::pair<double, double> solve_bertrand_differentiated(
     double a, double b, double d, double c1, double c2) {
     double denom = 4.0 * b * b - d * d;
@@ -265,11 +251,9 @@ inline std::pair<double, double> solve_bertrand_differentiated(
     return {p1, p2};
 }
 
-// Nash Bargaining Solution (NTU over convex hull of points or TU over Pareto sum max) - Ferguson III.4.
 inline std::pair<double, double> nash_bargaining_ntu(
     const std::vector<std::pair<double, double>> &feasible_vertices,
     std::pair<double, double> threat) {
-    // Grid / convex-combination maximization of (u1 - d1)*(u2 - d2) over boundary segments of Pareto hull.
     auto prod = [&](double x, double y) {
         if (x < threat.first || y < threat.second) return -1e30;
         return (x - threat.first) * (y - threat.second);
@@ -293,31 +277,27 @@ inline std::pair<double, double> nash_bargaining_ntu(
     return best_pt;
 }
 
-// 7. Many-Person Coalitional TU Games: Characteristic Function, Core, Shapley Value, Nucleolus
-// Ferguson Part IV.1-4.
 struct CoalitionalGame {
     int n;
-    std::vector<double> v; // v[mask], mask in [0, 2^n), v[0] = 0
+    std::vector<double> v;
 
     explicit CoalitionalGame(int n_) : n(n_), v(1 << n_, 0.0) {
         assert(n >= 1 && n <= 20);
     }
 
-    // Shapley Value in O(n * 2^n):
-    // phi_i = sum_{S subset N \ {i}} |S|!(n-1-|S|)!/n! * (v(S union {i}) - v(S))
     std::vector<double> shapley_value() const {
         std::vector<double> fact(n + 1, 1.0); for (int i = 1; i <= n; ++i) fact[i] = fact[i - 1] * i;
         std::vector<double> phi(n, 0.0);
         int full = (1 << n) - 1;
-        for (int mask = 0; mask <= full; ++mask) {
-            int sz = __builtin_popcount(static_cast<unsigned>(mask));
+        // 全体联盟没有可加入的玩家，跳过它以免访问负数阶乘。
+        for (int mask = 0; mask < full; ++mask) {
+            int sz = std::popcount(static_cast<unsigned>(mask));
             double w = fact[sz] * fact[n - 1 - sz] / fact[n];
             for (int i = 0; i < n; ++i) if (!((mask >> i) & 1)) phi[i] += w * (v[mask | (1 << i)] - v[mask]);
         }
         return phi;
     }
 
-    // Shapley-Shubik Power Index for Weighted Voting Games [quota; w_0, ..., w_{n-1}].
     static std::vector<double> shapley_shubik_index(const std::vector<long long> &weights, long long quota) {
         int n = static_cast<int>(weights.size());
         CoalitionalGame g(n);
@@ -342,14 +322,8 @@ struct CoalitionalGame {
         return true;
     }
 
-    // Core Point & Nucleolus Finder for Essential TU Games (n <= 10) via Simplex Dual Phase / Subgradient LP:
-    // Minimizes maximum excess max_S (v(S) - x(S)) over imputations {x : sum x_i = v(N), x_i >= v({i})}
-    // using the two-player zero-sum matrix interpretation of Mask/Excess or dual Simplex!
+    // 可把双方选择建模为零和矩阵博弈。
     std::pair<bool, std::vector<double>> least_core_or_nucleolus_init() const {
-        // Minimize eps s.t. sum_{i in S} x_i + eps >= v(S) and sum_{i in N} x_i = v(N).
-        // Substitute x_i = v({i}) + (v(N) - sum v({j})) * p_i (p in Simplex Delta_n):
-        // Then excess v(S) - x(S) = (v(S) - sum_{i in S} v({i})) - R * sum_{i in S} p_i.
-        // Minimizing max_{S != 0, N} (v(S) - x(S)) over p in Delta_n is LITERALLY A 2-PLAYER ZERO-SUM MATRIX GAME!
         int full = (1 << n) - 1;
         double base = 0.0;
         for (int i = 0; i < n; ++i) base += v[1 << i];
@@ -360,10 +334,6 @@ struct CoalitionalGame {
             return {is_in_core(x), x};
         }
 
-        // Player II (minimizing row? Let rows = coalitions S (maximizing excess), cols = players i in Delta_n!):
-        // Wait: Row chooses S to MAXIMIZE excess(S, i) = (v(S) - sum_{k in S} v({k})) - R * [i in S].
-        // Col chooses p in Delta_n to MINIMIZE max_S p-weighted excess!
-        // Note solve_matrix_game_full returns Row max, Col min => Col vector `q` IS our optimal p!!
         std::vector<std::vector<double>> M;
         for (int mask = 1; mask < full; ++mask) {
             double c = v[mask];
@@ -376,13 +346,9 @@ struct CoalitionalGame {
         return {sol.value <= 1e-7, x};
     }
 
-    // Sequential Maschler Lexicographic Nucleolus via projected coordinate refinement over active tight bounds:
-    // Minimizes the sorted excess vector (e(S_1), e(S_2), ...) lexicographically over the imputation simplex!
     std::vector<double> nucleolus(int outer_rounds = 60) const {
         auto [ok, x] = least_core_or_nucleolus_init();
         int full = (1 << n) - 1;
-        // Start from least-core point (already optimal for max excess!), then iteratively flatten next ties
-        // via small feasibility-preserving pairwise transfers (i -> j) minimizing lexicographical excess vector.
         auto sorted_excess = [&](const std::vector<double> &pt) {
             std::vector<double> ex; ex.reserve(full - 1);
             for (int mask = 1; mask < full; ++mask) {
@@ -422,4 +388,4 @@ struct CoalitionalGame {
     }
 };
 
-} // namespace cp
+}

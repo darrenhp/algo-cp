@@ -1,10 +1,10 @@
 // Isolate the shared controls from each reader's styles and keyboard shortcuts.
 (()=>{
   const {items,routes}=window.algoCP;
-  const names={ds:'数据结构',graph:'图论',dp:'动态规划',string:'字符串',number:'数论',comb:'组合数学',greedy:'贪心',game:'博弈论',geometry:'计算几何',article:'专题文章',lab:'实验室'};
+  const names={ds:'数据结构',graph:'图论',dp:'动态规划',string:'字符串',number:'数论',comb:'组合数学',poly:'多项式与生成函数',linear:'线性代数',probability:'概率论与期望',greedy:'贪心',game:'博弈论',misc:'其他',geometry:'计算几何',article:'专题文章',lab:'实验室'};
   function section(){
     const [,page,topic]=location.hash.split('/');
-    return ['code','extra'].includes(page)?topic:page;
+    return ['code','extra','header'].includes(page)?topic:page;
   }
   const host=document.createElement('algo-navigation');
   const root=host.attachShadow({mode:'open'});
@@ -25,6 +25,11 @@
   .strip a{flex:1 0 auto;padding:0 12px;box-shadow:inset 0 -3px transparent}
   .strip a:hover,.strip a[aria-current]{background:#eef8f2;color:#006448}
   .strip a[aria-current]{box-shadow:inset 0 -3px #0a8869;font-weight:700}
+  .math-toggle{flex:1 0 auto;font-weight:600;color:#254d40;padding:0 11px;font-size:15px}
+  .math-toggle[aria-current],.math-toggle:hover{color:#08745b;background:#eef8f2;box-shadow:inset 0 -3px #08745b}
+  .math-menu{position:fixed;top:55px;min-width:200px;background:white;padding:6px;border:1px solid #d8e3dc;border-radius:12px;box-shadow:0 10px 25px #15362d14}
+  .math-menu a{display:block;padding:10px 14px;border-radius:8px}
+  .math-menu a:hover,.math-menu a[aria-current]{background:#e8f5ee;color:#08745b}
   .lab{gap:5px;color:#08745b}
   .lab[aria-current]{text-decoration:underline;text-underline-offset:6px}
   .find{display:flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid #cdded7;border-radius:9px;background:#f7faf8}
@@ -63,18 +68,50 @@
     <a class="lab" href="#/lab"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M8 3h8M10 3v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M7 15h10"/></svg>实验室</a>
     <button class="find" aria-label="全站搜索" title="全站搜索 (Alt K)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><span>搜索</span><kbd>Alt K</kbd></button>
   </div></nav>
+  <div class="math-menu" id="math-menu" hidden></div>
   <dialog aria-label="跨专题导航">
     <div class="top"><div class="line"><input type="search" placeholder="搜索算法、模板名或题号" aria-label="全站搜索"><button class="close">关闭</button></div>
     <div class="topics"></div></div><div id="results"></div>
   </dialog>`;
   document.body.prepend(host);
   const dialog=$('dialog'), input=$('input'), results=$('#results');
+  const math=new Set(['number','comb','poly','linear','probability']);
+  const menu=$('.math-menu'),toggle=document.createElement('button');
+  toggle.className='math-toggle';
+  toggle.setAttribute('aria-controls','math-menu');
+  function showMath(on){
+    menu.hidden=!on;
+    toggle.setAttribute('aria-expanded',on);
+    if(on)menu.style.left=Math.max(6,Math.min(toggle.getBoundingClientRect().left,innerWidth-menu.offsetWidth-6))+'px';
+  }
+  toggle.onclick=()=>showMath(menu.hidden);
+  toggle.onkeydown=e=>{
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+      e.preventDefault();showMath(true);
+      (e.key==='ArrowDown'?menu.firstElementChild:menu.lastElementChild).focus();
+    }
+  };
+  menu.onkeydown=e=>{
+    if(e.key==='Tab'){showMath(false);toggle.focus();return}
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+      e.preventDefault();
+      const links=[...menu.children],i=links.indexOf(root.activeElement);
+      links[(i+(e.key==='ArrowDown'?1:-1)+links.length)%links.length].focus();
+    }
+  };
+  document.addEventListener('pointerdown',e=>{if(!e.composedPath().includes(toggle)&&!e.composedPath().includes(menu))showMath(false)});
+  root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){showMath(false);toggle.focus()}});
+  menu.onclick=()=>showMath(false);
   for(const [key,title] of Object.entries({...names,templates:'模板库',saved:'我的学习'})){
     const a=document.createElement('a');
     a.href=key==='templates'?'#templates':'#/'+key;
     a.textContent=title;
     if(Object.hasOwn(window.algoCP.sections,key)){
-      const tab=a.cloneNode(true);tab.dataset.group=key;$('.strip').append(tab);
+      const tab=a.cloneNode(true);tab.dataset.group=key;
+      if(math.has(key)){
+        if(!toggle.isConnected)$('.strip').append(toggle);
+        menu.append(tab);
+      }else $('.strip').append(tab);
     }
     $('.topics').append(a);
   }
@@ -88,7 +125,10 @@
   }
   function update(){
     const active=section();
-    for(const tab of [...strip.children,$('.lab')]){
+    showMath(false);
+    toggle.textContent=(math.has(active)?names[active]:'数学')+' ▾';
+    toggle.dataset.group=math.has(active)?active:'math';
+    for(const tab of [...strip.children,...menu.children,$('.lab')]){
       const group=tab.dataset.group||'lab';
       if(group===active)tab.setAttribute('aria-current','page');
       else tab.removeAttribute('aria-current');
@@ -106,12 +146,12 @@
   }
   function result(key){
     const item=items[key], a=document.createElement('a'), tag=document.createElement('span');
-    tag.textContent=names[key.split('/')[0]];
+    tag.textContent=names[item.subject||key.split('/')[0]];
     a.href=item.url;a.className='result';
     a.append(tag,item.title);results.append(a);
   }
   const norm=s=>s.toLowerCase().replace(/[\s_.:-]/g,'');
-  const entries=Object.entries(items).map(([key,item])=>[key,norm(item.title),norm([names[key.split('/')[0]],item.keywords,key].join(' '))]);
+  const entries=Object.entries(items).map(([key,item])=>[key,norm(item.title),norm([names[item.subject||key.split('/')[0]],item.keywords,key].join(' '))]);
   function render(){
     results.replaceChildren();
     const q=norm(input.value).replace(/hpp$/,'');

@@ -1,6 +1,6 @@
 #ifndef CPG_FLOW_MINCOSTFLOW_NONEGATIVELOOP_HPP
 #define CPG_FLOW_MINCOSTFLOW_NONEGATIVELOOP_HPP
-// hitonanode/cplib-cpp/flow/mincostflow_nonegativeloop.hpp
+// 参考并致谢 hitonanode/cplib-cpp/flow/mincostflow_nonegativeloop.hpp
 #include <algorithm>
 #include <cassert>
 #include <limits>
@@ -9,18 +9,17 @@
 #include <stdexcept>
 #include <vector>
 
-// CUT begin
-// Minimum cost flow WITH NO NEGATIVE CYCLE (just negative cost edge is allowed)
-// Verified:
-// - SRM 770 Div1 Medium https://community.topcoder.com/stat?c=problem_statement&pm=15702
-// - CodeChef LTIME98 Ancient Magic https://www.codechef.com/problems/ANCT
+// 参考 https://community.topcoder.com/stat?c=problem_statement&pm=15702
+// 参考 https://www.codechef.com/problems/ANCT
+// 最小费用流 · 按增广次数计
+// 允许负费用边，在无负环网络上求指定流量。
 namespace cp {
 template <class Cap, class Cost, Cost INF_COST = std::numeric_limits<Cost>::max() / 2>
 struct MinCostFlow {
-    template <class E> struct csr {
+    template <class E> struct Csr {
         std::vector<int> start;
         std::vector<E> elist;
-        explicit csr(int n, const std::vector<std::pair<int, E>> &edges)
+        explicit Csr(int n, const std::vector<std::pair<int, E>> &edges)
             : start(n + 1), elist(edges.size()) {
             for (auto e : edges) {
                 start[e.first + 1]++;
@@ -55,20 +54,19 @@ struct MinCostFlow {
         return m;
     }
 
-    struct edge {
+    struct Edge {
         int from, to;
         Cap cap, flow;
         Cost cost;
     };
 
-    edge get_edge(int i) {
+    Edge get_edge(int i) {
         int m = int(_edges.size());
         assert(0 <= i && i < m);
         return _edges[i];
     }
-    std::vector<edge> edges() { return _edges; }
+    std::vector<Edge> edges() { return _edges; }
 
-    // Unlike incremental flow(), exact always solves from zero.
     std::optional<Cost> exact(int s, int t, Cap k) {
         assert(k >= 0);
         clear_flow();
@@ -94,7 +92,7 @@ struct MinCostFlow {
 
         auto g = [&]() {
             std::vector<int> degree(_n), redge_idx(m);
-            std::vector<std::pair<int, _edge>> elist;
+            std::vector<std::pair<int, ResidualEdge>> elist;
             elist.reserve(2 * m);
             for (int i = 0; i < m; i++) {
                 auto e = _edges[i];
@@ -103,7 +101,7 @@ struct MinCostFlow {
                 elist.push_back({e.from, {e.to, -1, e.cap - e.flow, e.cost}});
                 elist.push_back({e.to, {e.from, -1, e.flow, -e.cost}});
             }
-            auto _g = csr<_edge>(_n, elist);
+            auto _g = Csr<ResidualEdge>(_n, elist);
             for (int i = 0; i < m; i++) {
                 auto e = _edges[i];
                 edge_idx[i] += _g.start[e.from];
@@ -126,23 +124,17 @@ struct MinCostFlow {
 
   private:
     int _n;
-    std::vector<edge> _edges;
+    std::vector<Edge> _edges;
 
-    // inside edge
-    struct _edge {
+    struct ResidualEdge {
         int to, rev;
         Cap cap;
         Cost cost;
     };
 
-    std::vector<std::pair<Cap, Cost>> slope(csr<_edge> &g, int s, int t, Cap flow_limit) {
-        // variants (C = maxcost):
-        // -(n-1)C <= dual[s] <= dual[i] <= dual[t] = 0
-        // reduced cost (= e.cost + dual[e.from] - dual[e.to]) >= 0 for all edge
+    std::vector<std::pair<Cap, Cost>> slope(Csr<ResidualEdge> &g, int s, int t, Cap flow_limit) {
 
-        // dual_dist[i] = (dual[i], dist[i])
         std::vector<std::pair<Cost, Cost>> dual_dist(_n);
-        // A previous flow() may have enabled negative-cost reverse edges.
         if (std::ranges::any_of(g.elist, [](const auto &e) { return e.cap > 0 && e.cost < 0; })) {
             auto check_dag = [&]() {
                 std::vector<int> deg_in(_n);
@@ -157,7 +149,7 @@ struct MinCostFlow {
                     if (!deg_in[i]) st.push_back(i);
                 }
                 for (int n = 0; n < _n; n++) {
-                    if (int(st.size()) == n) return false; // Not DAG
+                    if (int(st.size()) == n) return false;
                     int now = st[n];
                     for (int i = g.start[now]; i < g.start[now + 1]; i++) {
                         const auto &e = g.elist[i];
@@ -171,8 +163,6 @@ struct MinCostFlow {
                 return true;
             }();
             if (!check_dag) {
-                // Retain the fast DAG path. Otherwise initialize from a virtual
-                // source with zero-cost arcs to all vertices.
                 for (auto &d : dual_dist) d.first = 0;
                 for (int pass = 0; pass < _n; ++pass) {
                     bool changed = false;
@@ -211,7 +201,6 @@ struct MinCostFlow {
             que_min.clear();
             que.clear();
 
-            // que[0..heap_r) was heapified
             unsigned heap_r = 0;
 
             dual_dist[s].second = 0;
@@ -234,15 +223,10 @@ struct MinCostFlow {
                 if (vis[v]) continue;
                 vis[v] = true;
                 if (v == t) break;
-                // dist[v] = shortest(s, v) + dual[s] - dual[v]
-                // dist[v] >= 0 (all reduced cost are positive)
-                // dist[v] <= (n-1)C
                 Cost dual_v = dual_dist[v].first, dist_v = dual_dist[v].second;
                 for (int i = g.start[v]; i < g.start[v + 1]; i++) {
                     auto e = g.elist[i];
                     if (!e.cap) continue;
-                    // |-dual[e.to] + dual[v]| <= (n-1)C
-                    // cost <= C - -(n-1)C + 0 = nC
                     Cost cost = e.cost - dual_dist[e.to].first + dual_v;
                     if (dual_dist[e.to].second - dist_v > cost) {
                         Cost dist_to = dist_v + cost;
@@ -260,11 +244,6 @@ struct MinCostFlow {
 
             for (int v = 0; v < _n; v++) {
                 if (!vis[v]) continue;
-                // dual[v] = dual[v] - dist[t] + dist[v]
-                //         = dual[v] - (shortest(s, t) + dual[s] - dual[t]) +
-                //         (shortest(s, v) + dual[s] - dual[v]) = - shortest(s,
-                //         t) + dual[t] + shortest(s, v) = shortest(s, v) -
-                //         shortest(s, t) >= 0 - (n-1)C
                 dual_dist[v].first -= dual_dist[t].second - dual_dist[v].second;
             }
             return true;
@@ -298,29 +277,5 @@ struct MinCostFlow {
     }
 };
 template <class Cap = long long, class Cost = long long> using CostFlow = MinCostFlow<Cap, Cost>;
-} // namespace cp
+}
 #endif
-
-/*
-MIT License
-
-Copyright (c) 2019 Ryotaro Sato
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/

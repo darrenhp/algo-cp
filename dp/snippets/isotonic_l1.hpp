@@ -6,8 +6,9 @@
 #include <queue>
 #include <vector>
 
+// 绝对误差保序回归 · n log n
+// 把序列改成非降，最小化修改量绝对值总和。
 namespace cp {
-// A nondecreasing x minimizing the sum of absolute deviations from a.
 template <class T>
 std::vector<T> isotonic_l1(const std::vector<T> &a) {
     std::priority_queue<T> q;
@@ -22,8 +23,6 @@ std::vector<T> isotonic_l1(const std::vector<T> &a) {
     return x;
 }
 
-// Nondecreasing fit minimizing sum below[i]*(a[i]-x[i])_+ + above[i]*(x[i]-a[i])_+.
-// Positive integer rates. The heap stores breakpoint multiplicities, not individual units.
 template <class T, class W>
 std::vector<T> isotonic_asymmetric(const std::vector<T> &a, const std::vector<W> &below,
                                    const std::vector<W> &above) {
@@ -34,7 +33,6 @@ std::vector<T> isotonic_asymmetric(const std::vector<T> &a, const std::vector<W>
     for (int i = 0; i < int(a.size()); ++i) {
         assert(below[i] > 0 && above[i] > 0);
         W left = above[i];
-        // Move at most above[i] units of larger breakpoints down to a[i].
         while (left && !heap.empty() && a[i] < heap.top().first) {
             auto p = heap.top();
             heap.pop();
@@ -43,7 +41,6 @@ std::vector<T> isotonic_asymmetric(const std::vector<T> &a, const std::vector<W>
             p.second -= take;
             if (p.second) heap.push(p);
         }
-        // Keep the two masses separate so their sum need not fit W.
         if (left < above[i]) heap.emplace(a[i], above[i]-left);
         heap.emplace(a[i], below[i]);
         x.push_back(heap.top().first);
@@ -56,5 +53,5 @@ template <class T, class W>
 std::vector<T> isotonic_l1(const std::vector<T> &a, const std::vector<W> &weight) {
     return isotonic_asymmetric(a, weight, weight);
 }
-} // namespace cp
+}
 #endif

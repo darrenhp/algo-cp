@@ -1,129 +1,7 @@
-namespace cp {
+#pragma once
+#include "dyadic_rational.hpp"
 
-// Dyadic Rational: x = integ + frac / 2^FracLen
-// Adapted in hitonanode / AtCoder Library style with O(1) bit-based simplest surreal number {l | r}
-template <class Int = long long, class Uint = unsigned long long>
-struct DyadicRational {
-    static_assert(std::is_signed_v<Int>, "Int must be signed");
-    static_assert(std::is_unsigned_v<Uint>, "Uint must be unsigned");
-
-    Int integ;
-    Uint frac;
-
-    static constexpr int FracLen = std::numeric_limits<Uint>::digits - 1;
-    static constexpr Uint denom = Uint(1) << FracLen;
-
-    constexpr DyadicRational(Int x = 0) noexcept : integ(x), frac(0) {}
-
-    static constexpr DyadicRational from_parts(Int i, Uint f) noexcept {
-        DyadicRational res(i);
-        res.frac = f;
-        return res;
-    }
-
-    static constexpr DyadicRational inf() noexcept {
-        return DyadicRational(std::numeric_limits<Int>::max() / 4);
-    }
-    static constexpr DyadicRational neg_inf() noexcept {
-        return DyadicRational(std::numeric_limits<Int>::min() / 4);
-    }
-
-    double to_double() const noexcept { return static_cast<double>(integ) + static_cast<double>(frac) / denom; }
-
-    std::string to_string() const {
-        if (frac == 0) return std::to_string(integ);
-        int tz = 0;
-        Uint f = frac;
-        while ((f & 1) == 0) {
-            f >>= 1;
-            ++tz;
-        }
-        int p = FracLen - tz;
-        // Exact numerator: integ * 2^p + f
-        if (p < 62) {
-            long long num = static_cast<long long>(integ) * (1LL << p) + static_cast<long long>(f);
-            return std::to_string(num) + "/" + std::to_string(1LL << p);
-        }
-        return std::to_string(to_double());
-    }
-
-    constexpr bool operator==(const DyadicRational &r) const noexcept { return integ == r.integ && frac == r.frac; }
-    constexpr bool operator!=(const DyadicRational &r) const noexcept { return !(*this == r); }
-    constexpr bool operator<(const DyadicRational &r) const noexcept {
-        return integ != r.integ ? integ < r.integ : frac < r.frac;
-    }
-    constexpr bool operator<=(const DyadicRational &r) const noexcept { return (*this < r) || (*this == r); }
-    constexpr bool operator>(const DyadicRational &r) const noexcept { return r < *this; }
-    constexpr bool operator>=(const DyadicRational &r) const noexcept { return r <= *this; }
-
-    constexpr DyadicRational operator+(const DyadicRational &r) const noexcept {
-        Int i = integ + r.integ;
-        Uint f = frac + r.frac;
-        if (f >= denom) {
-            ++i;
-            f -= denom;
-        }
-        return from_parts(i, f);
-    }
-
-    constexpr DyadicRational operator-(const DyadicRational &r) const noexcept {
-        Int i = integ - r.integ;
-        Uint f = frac - r.frac;
-        if (frac < r.frac) {
-            --i;
-            f += denom;
-        }
-        return from_parts(i, f);
-    }
-
-    constexpr DyadicRational operator-() const noexcept { return DyadicRational(0) - *this; }
-    constexpr DyadicRational &operator+=(const DyadicRational &r) noexcept { return *this = *this + r; }
-    constexpr DyadicRational &operator-=(const DyadicRational &r) noexcept { return *this = *this - r; }
-
-    DyadicRational right_child() const noexcept {
-        if (frac == 0) {
-            if (integ >= 0) return DyadicRational(integ + 1);
-            return from_parts(integ, Uint(1) << (FracLen - 1));
-        }
-        int d = std::countr_zero(frac);
-        return from_parts(integ, frac ^ (Uint(1) << (d - 1)));
-    }
-
-    DyadicRational left_child() const noexcept {
-        if (frac == 0) {
-            if (integ <= 0) return DyadicRational(integ - 1);
-            return from_parts(integ - 1, Uint(1) << (FracLen - 1));
-        }
-        int d = std::countr_zero(frac);
-        return from_parts(integ, frac ^ (Uint(3) << (d - 1)));
-    }
-
-    // Conway's Simplicity Rule: simplest surreal number strictly between l and r (l < r)
-    static DyadicRational simplest(DyadicRational l, DyadicRational r,
-                                   bool include_l = false, bool include_r = false) {
-        if (include_l && l != neg_inf()) l = l - from_parts(0, 2);
-        if (include_r && r != inf()) r = r + from_parts(0, 2);
-        assert(l < r);
-        if (r.integ < 0) return -simplest(-r, -l);
-
-        Int lo = l.integ + 1;
-        Int hi = (r.frac == 0 ? r.integ - 1 : r.integ);
-        if (lo <= 0 && 0 <= hi) return DyadicRational(0);
-        if (lo <= hi && 0 <= lo) return DyadicRational(lo);
-        if (lo <= hi && hi <= 0) return DyadicRational(hi);
-
-        // Both l and r lie in [l.integ, l.integ + 1]
-        Uint fl = l.frac + 1;
-        Uint fr = (r.frac == 0 ? denom - 1 : r.frac - 1);
-        if (fl == fr) return from_parts(l.integ, fl);
-        int k = (std::numeric_limits<Uint>::digits - 1) - std::countl_zero(static_cast<Uint>(fl ^ fr));
-        fr &= ~((Uint(1) << k) - 1);
-        return from_parts(l.integ, fr);
-    }
-};
-
-} // namespace cp
-
+// 非对称博弈的温度与冷热分析。
 namespace cp {
 
 namespace detail_pt {
@@ -132,9 +10,8 @@ inline void sort_unique(Vec &v) {
     std::ranges::sort(v);
     v.erase(std::ranges::unique(v).begin(), v.end());
 }
-} // namespace detail_pt
+}
 
-// Exact rational arithmetic for thermographs, cooling, heating, and atomic weights.
 struct Rational {
     long long num;
     long long den;
@@ -196,8 +73,6 @@ struct Rational {
     }
 };
 
-// Piecewise-linear trajectory f(t) on t in [0, +inf):
-// f(t) = seg[i].val + seg[i].slope * (t - seg[i].t) for t in [seg[i].t, seg[i+1].t).
 struct PLBoundary {
     struct Piece {
         Rational t, val, slope;
@@ -239,7 +114,6 @@ struct PLBoundary {
             return F.seg[idx].slope;
         };
 
-        // Collect all intersection t's on each interval [ts[k], ts[k+1]] (and tail)
         std::vector<Rational> events = ts;
         for (int k = 0; k < static_cast<int>(ts.size()); ++k) {
             Rational t0 = ts[k];
@@ -286,13 +160,9 @@ struct Thermograph {
     PLBoundary left_wall;
     PLBoundary right_wall;
     Rational mean;
-    Rational temperature; // -1 denotes a pure number (cold at all temperatures)
+    Rational temperature;
 };
 
-// Arena-backed full Combinatorial Game Theory solver for short Partizan games.
-// Supports arbitrary {L | R}, partial order comparison, canonical form reduction
-// (dominated options & reversible moves), addition, Thermography, Cooling, Heating,
-// Thermostrat optimal component choice, and All-Small Norton Atomic Weights.
 class PartizanArena {
 public:
     struct Node {
@@ -366,7 +236,6 @@ public:
         return from_rational_dyadic(to_rational(d));
     }
 
-    // Constructs dyadic rational num / 2^k cleanly.
     int dyadic(long long num, int k = 0) {
         while (k > 0 && (num % 2 == 0)) {
             num /= 2;
@@ -397,7 +266,6 @@ public:
         return nim_ids[m];
     }
 
-    // Conway's partial order G <= H: (no G^L >= H) and (no H^R <= G)
     bool leq(int g, int h) {
         if (g == h) return true;
         auto key = std::make_pair(g, h);
@@ -465,7 +333,6 @@ public:
         return res;
     }
 
-    // Reduces {L | R} to Conway canonical form (eliminating dominated & reversible options).
     int make_canonical(std::vector<int> L, std::vector<int> R) {
         for (int &x : L) x = canonicalize(x);
         for (int &x : R) x = canonicalize(x);
@@ -519,7 +386,6 @@ public:
         return canon_cache[g] = c;
     }
 
-    // Detects if canonical game g is a pure number and extracts its rational value.
     std::pair<bool, Rational> as_number(int g) {
         g = canonicalize(g);
         if (g == ZERO) return {true, Rational(0)};
@@ -545,8 +411,7 @@ public:
             return {true, Rational(k)};
         }
         if (lval >= rval) return {false, Rational(0)};
-        // Conway Simplicity Rule: if an integer lies strictly in (lval, rval), pick closest to 0;
-        // otherwise pick unique q / 2^p with smallest p >= 1 strictly inside (lval, rval).
+        // 若开区间内有整数，选取最接近零的一个。
         if (lval < Rational(0) && Rational(0) < rval) return {true, Rational(0)};
         auto floor_div = [](long long a, long long b) {
             return a >= 0 ? a / b : -((-a + b - 1) / b);
@@ -572,7 +437,6 @@ public:
         return {is_num && r.den == 1, r.num};
     }
 
-    // Computes exact Thermograph (Left wall, Right wall, Mean value, Temperature).
     Thermograph thermograph(int g) {
         g = canonicalize(g);
         if (auto [is_num, val] = as_number(g); is_num) {
@@ -594,7 +458,6 @@ public:
             R_raw = (i == 0) ? cand : PLBoundary::min_envelope(R_raw, cand);
         }
 
-        // Find smallest t >= 0 where L_raw(t) <= R_raw(t)
         std::vector<Rational> ts; for (const auto &p : L_raw.seg) ts.push_back(p.t);
         for (const auto &p : R_raw.seg) ts.push_back(p.t);
         detail_pt::sort_unique(ts);
@@ -649,8 +512,6 @@ public:
         return {cap_at_freeze(L_raw), cap_at_freeze(R_raw), mean_val, t_freeze};
     }
 
-    // Conway Cooling: G_t = {G^L_t - t | G^R_t + t} for t <= t(G), or mast(G) for t > t(G).
-    // Requires dyadic temperature t.
     int cool(int g, Rational t) {
         g = canonicalize(g);
         if (as_number(g).first) return g;
@@ -662,7 +523,6 @@ public:
         return make_canonical(std::move(L), std::move(R));
     }
 
-    // Norton Heating (inverse of Cooling): \int^t G = { \int^t G^L + t | \int^t G^R - t } unless number.
     int heat(int g, Rational t) {
         g = canonicalize(g);
         if (as_number(g).first) return g;
@@ -672,8 +532,6 @@ public:
         return make_canonical(std::move(L), std::move(R));
     }
 
-    // Thermostrat move selector on a sum G_0 + G_1 + ... + G_{k-1} for Left (for_left = true) or Right.
-    // Returns {component_idx, next_component_game_id} (or {-1, -1} if all components are numbers).
     std::pair<int, int> thermostrat_move(const std::vector<int> &comps, bool for_left) {
         int m = static_cast<int>(comps.size());
         std::vector<Thermograph> ths; ths.reserve(m);
@@ -686,7 +544,7 @@ public:
             for (const auto &p : tg.left_wall.seg) cand_ts.push_back(p.t);
             for (const auto &p : tg.right_wall.seg) cand_ts.push_back(p.t);
         }
-        if (max_t < Rational(0)) return {-1, -1}; // All pure numbers: no active move
+        if (max_t < Rational(0)) return {-1, -1};
 
         detail_pt::sort_unique(cand_ts);
 
@@ -734,12 +592,10 @@ public:
         return {best_comp, chosen};
     }
 
-    // Conway's Atomic Weight Calculus (Winning Ways Vol. 1 Ch. 8) for All-Small games.
     int atomic_weight(int g) {
         g = canonicalize(g);
         if (g == ZERO) return ZERO;
 
-        // Collect all subpositions to select a safe remote star *M not present in g.
         std::set<int> vis;
         auto collect = [&](this auto &&self, int u) -> void {
             if (!vis.insert(u).second) return;
@@ -762,7 +618,6 @@ public:
         if (!is_int) return g0;
 
         if (gt(g, far_star)) {
-            // Largest integer strictly not >= all D + 2 (i.e. exists d in D+2 with not (n >= d))
             long long hi = int_v + 64, lo = int_v - 64;
             for (long long n = hi; n >= lo; --n) {
                 int ng = integer(n);
@@ -771,7 +626,6 @@ public:
                 if (!ge_all) return ng;
             }
         } else if (lt(g, far_star)) {
-            // Least integer strictly not <= all A - 2
             long long lo = int_v - 64, hi = int_v + 64;
             for (long long n = lo; n <= hi; ++n) {
                 int ng = integer(n);
@@ -783,7 +637,6 @@ public:
         return g0;
     }
 
-    // Convenience canonical builder for small board games (Domineering, Toads-and-Frogs, Snort, Col).
     int domineering(int h, int w) {
         std::map<uint64_t, int> memo;
         auto solve = [&](this auto &&self, uint64_t mask) -> int {
@@ -793,14 +646,12 @@ public:
                 for (int c = 0; c < w; ++c) {
                     int b0 = r * w + c;
                     if ((mask >> b0) & 1ULL) continue;
-                    // Left places vertical domino: (r, c) & (r+1, c)
                     if (r + 1 < h) {
                         int b1 = (r + 1) * w + c;
                         if (!((mask >> b1) & 1ULL)) {
                             L.push_back(self(mask | (1ULL << b0) | (1ULL << b1)));
                         }
                     }
-                    // Right places horizontal domino: (r, c) & (r, c+1)
                     if (c + 1 < w) {
                         int b1 = r * w + (c + 1);
                         if (!((mask >> b1) & 1ULL)) {
@@ -843,4 +694,4 @@ public:
     }
 };
 
-} // namespace cp
+}

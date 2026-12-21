@@ -102,4 +102,4 @@ inline std::vector<Circle> apollonius(Circle a, Circle b, Circle c) {
     return out;
 }
 
-} // namespace geo
+}

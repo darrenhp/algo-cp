@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 
 // 两列各选 k 个，至少 required 个下标相同。支持负数。
@@ -54,4 +56,4 @@ inline long long overlap(const std::vector<long long> &a, const std::vector<long
   }
   return ans;
 }
-} // namespace cp
+}

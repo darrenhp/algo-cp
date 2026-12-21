@@ -25,4 +25,4 @@ inline std::vector<int> de_bruijn(int k, int n) {
   return out;
 }
 
-} // namespace cp
+}

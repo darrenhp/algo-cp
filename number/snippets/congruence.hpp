@@ -3,9 +3,8 @@
 #include <optional>
 #include <stdexcept>
 
-// CUT begin
+// 维护 x ≡ residue (mod period)。add 追加 ax ≡ b (mod m)，无解时保持原状态。
 namespace cp {
-// ax + by = gcd(a,b). Wide intermediates also handle LLONG_MIN.
 struct Bezout {
     __int128 gcd, x, y;
 };
@@ -20,11 +19,9 @@ inline Bezout ext_gcd(long long a, long long b) {
     return u.gcd < 0 ? Bezout{-u.gcd, -u.x, -u.y} : u;
 }
 
-// All solutions are x = residue + k * period. Default accepts every integer.
 struct Congruence {
     long long residue = 0, period = 1;
 
-    // Intersect with a*x = b (mod m). Failure leaves the current solution intact.
     bool add(long long a, long long b, long long m) {
         if (m <= 0) throw std::invalid_argument("nonpositive modulus");
         using I = __int128;
@@ -45,4 +42,4 @@ inline std::optional<long long> mod_inverse(long long a, long long m) {
     if (!c.add(a, 1, m)) return std::nullopt;
     return c.residue;
 }
-} // namespace cp
+}

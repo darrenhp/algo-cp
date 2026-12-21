@@ -4,9 +4,9 @@
 #include <functional>
 #include <vector>
 
+// 热带矩阵与固定步数路径 · n³ log k
+// 必须恰好走 k 条边，边权可为负。
 namespace cp {
-// Minimum cost for exactly k edges. For maximum pass negative infinity and greater.
-// Reserve inf for missing paths. All finite path sums must fit T.
 template <class T, class Better = std::less<>>
 std::vector<std::vector<T>> tropical_power(std::vector<std::vector<T>> a, long long k, T inf,
                                            Better better = {}) {
@@ -35,5 +35,5 @@ std::vector<std::vector<T>> tropical_power(std::vector<std::vector<T>> a, long l
     }
     return identity;
 }
-} // namespace cp
+}
 #endif

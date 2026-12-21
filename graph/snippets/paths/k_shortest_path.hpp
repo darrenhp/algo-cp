@@ -1,114 +1,16 @@
 #ifndef CPG_K_SHORTEST_PATH
 #define CPG_K_SHORTEST_PATH
-#ifndef CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP
-#define CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP
-// Adapted from ei1333/library/graph/graph-template.hpp (Unlicense)
-#include <cstddef>
-#include <iostream>
-#include <vector>
-namespace cp {
-template <typename T = int> struct Edge {
-    int from, to;
-    T cost;
-    int idx;
-
-    Edge() = default;
-
-    Edge(int from, int to, T cost = 1, int idx = -1) : from(from), to(to), cost(cost), idx(idx) {}
-
-    operator int() const { return to; }
-};
-
-template <typename T = int> struct AdjGraph {
-    std::vector<std::vector<Edge<T>>> g;
-    int es = 0;
-
-    AdjGraph() = default;
-
-    void reset(int vertices) { *this = AdjGraph(vertices); }
-    explicit AdjGraph(int n) : g(n), es(0) {}
-
-    std::size_t size() const { return g.size(); }
-
-    void add_directed_edge(int from, int to, T cost = 1) {
-        g[from].emplace_back(from, to, cost, es++);
-    }
-
-    void add_edge(int from, int to, T cost = 1) {
-        g[from].emplace_back(from, to, cost, es);
-        g[to].emplace_back(to, from, cost, es++);
-    }
-
-    void add(int u, int v, T w = 1) { add_edge(u, v, w); }
-    void arc(int u, int v, T w = 1) { add_directed_edge(u, v, w); }
-
-    inline std::vector<Edge<T>> &operator[](const int &k) { return g[k]; }
-
-    inline const std::vector<Edge<T>> &operator[](const int &k) const { return g[k]; }
-};
-
-template <typename T = int> using Edges = std::vector<Edge<T>>;
-} // namespace cp
-#endif
-#ifndef CPG_ARC_INPUT
-#define CPG_ARC_INPUT
-namespace cp::detail {
-template <class W, class Graph>
-void read_arcs(Graph &g, int m, bool weighted, int base, std::istream &in) {
-    for (int i = 0; i < m; i++) {
-        int u, v;
-        W w = 1;
-        if (!(in >> u >> v) || (weighted && !(in >> w))) return;
-        g.arc(u - base, v - base, w);
-    }
-}
-} // namespace cp::detail
-#endif
-#ifndef CPG_DIJKSTRA
-#define CPG_DIJKSTRA
-#include <cassert>
-#include <functional>
-#include <queue>
-#include <utility>
-namespace cp::detail {
-template <class W>
-using MinHeap = std::priority_queue<std::pair<W, int>, std::vector<std::pair<W, int>>,
-                                    std::greater<std::pair<W, int>>>;
-
-// d starts at infinity. Each settled vertex is scanned once. Updating parents
-// only on strict improvements prevents cycles even along zero-cost arcs.
-template <class W, class Heap = MinHeap<W>, class Scan>
-void heap_dijkstra(std::vector<W> &d, const std::vector<int> &sources, Scan scan, int target = -1) {
-    Heap q;
-    for (int s : sources) {
-        assert(0 <= s && s < (int)d.size());
-        if (d[s] == 0) continue;
-        d[s] = 0;
-        q.emplace(0, s);
-    }
-    while (!q.empty()) {
-        auto [du, u] = q.top();
-        q.pop();
-        if (d[u] != du) continue;
-        if (u == target) break;
-        scan(u, [&](int v, W w) {
-            assert(w >= 0);
-            if (d[v] <= du || w >= d[v] - du) return false;
-            d[v] = du + w;
-            q.emplace(d[v], v);
-            return true;
-        });
-    }
-}
-} // namespace cp::detail
-#endif
+#include "../detail/adj_graph.hpp"
+#include "../detail/arc_input.hpp"
+#include "../detail/dijkstra.hpp"
 #include <algorithm>
 #include <limits>
 #include <ranges>
 #include <set>
+// k 短简单路径 · 至多 O(kn) 次 Dijkstra
+// 按长度枚举顶点不重复的路径，支持有向边和无向边混用。
 namespace cp {
-// Yen. Original interface adapted from ei1333/library (Unlicense). A path is identified
-// by its edge ids, so parallel edges are distinct even on an undirected graph.
+// 参考并致谢 ei1333/library
 template <class T>
 std::vector<std::pair<T, std::vector<int>>> k_shortest_path(const AdjGraph<T> &g, int s, int t,
                                                             int k) {
@@ -160,7 +62,6 @@ std::vector<std::pair<T, std::vector<int>>> k_shortest_path(const AdjGraph<T> &g
         for (int id : ans.back().second) {
             ++step;
             int cnt = 0;
-            // Forbid the next edge of every answer sharing this prefix.
             for (int i : matching) {
                 int e = ans[i].second[prefix.size()];
                 ban[e] = step;
@@ -223,5 +124,5 @@ struct KShortestPath {
   private:
     AdjGraph<W> g;
 };
-} // namespace cp
+}
 #endif

@@ -5,6 +5,7 @@
 #include <cassert>
 #include <iostream>
 #include <numeric>
+// 按权值合并连通块，记录选中的边。
 namespace cp::detail {
 template <class E> std::vector<int> weight_order(const std::vector<E> &edges) {
     std::vector<int> ids(edges.size());
@@ -16,7 +17,7 @@ template <class E> std::vector<int> weight_order(const std::vector<E> &edges) {
 }
 template <class E>
 std::vector<int> kruskal(int n, const std::vector<E> &edges, const std::vector<int> &order) {
-    UnionFind uf(n);
+    GraphUnionFind uf(n);
     std::vector<int> ids;
     for (int i : order) if (uf.unite(edges[i].u, edges[i].v)) ids.push_back(i);
     return ids;
@@ -49,5 +50,5 @@ struct MSTInput {
         return (int)edges.size() - 1;
     }
 };
-} // namespace cp::detail
+}
 #endif

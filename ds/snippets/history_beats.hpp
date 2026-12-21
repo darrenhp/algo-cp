@@ -95,4 +95,4 @@ class HistoryBeats {
         return t.prod(l, r).hist;
     }
 };
-} // namespace cp
+}

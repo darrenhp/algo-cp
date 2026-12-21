@@ -6,7 +6,7 @@ const coreGuide = {
   linear_recurrence: [
     ["怎样复用同一条递推？", "先用 avoiding_prefix(ac,ends) 生成初始项，再用 berlekamp_massey(a) 求系数 c。每次 nth(a,c,n) 允许 64 位无符号下标。只查一次可直接用 avoiding(ac,ends,n)。"],
     ["怎样从 Z 数组转成生成函数？", "对非空模式用 avoiding_fraction(z,sigma) 取得分子与分母。coefficient(p,q,n) 求第 n 项，要求 q[0] 非零。空模式返回零生成函数。"],
-    ["如何更换模数和卷积？", "LinearRecurrence<Mod> 默认使用质数 998244353，输入元素需已归一化。nth 和 coefficient 的第四个参数可传卷积函数，模数为 998244353 时可引入 hamming_ntt.hpp，调用 R::nth(a,c,n,cp::convolution998)。其他卷积也要保持模数一致并保留末尾零。"],
+    ["如何更换模数和卷积？", "StringRecurrence<Mod> 默认使用质数 998244353，输入元素需已归一化。nth 和 coefficient 的第四个参数可传卷积函数，模数为 998244353 时可引入 hamming_ntt.hpp，调用 R::nth(a,c,n,cp::convolution998)。其他卷积也要保持模数一致并保留末尾零。"],
   ],
   deque_eertree: [
     ["何时可以 pop_front 或 pop_back？", "只要 size() 非零，可从任意一端删除。longest_prefix 与 longest_suffix 返回长度，prefix_count 与 suffix_count 返回非空回文边界的数量，空串均返回 0。"],
@@ -14,7 +14,7 @@ const coreGuide = {
   ],
   rollback_sam: [
     ["如何复用现有 SAM 算法？", "用 index() 取得当前版本只读核心。size() 是文本长度，index().states() 是状态数。回退后已截去的状态编号不可再用。"],
-    ["如何处理整数序列？", "用 RollbackSAM<cp::sparse_suffix_automaton> 和 push_code(x) 追加非负整数。稀疏表需计入映射查找和副本复制成本。checkpoint 只记录当前深度。"],
+    ["如何处理整数序列？", "用 RollbackSAM<cp::SparseSuffixAutomaton> 和 push_code(x) 追加非负整数。稀疏表需计入映射查找和副本复制成本。checkpoint 只记录当前深度。"],
   ],
   bidirectional_lce: [
     ["lcp(i,j) 和 lcs(i,j)", "i 和 j 都是切点，范围为 0 到 n。向右从 i、j 开始，向左从 i−1、j−1 开始。这里的 lcs 指最长公共后缀。"],
@@ -61,7 +61,7 @@ const coreGuide = {
     ["只需要 SAM 核心？", "cp::SAM<> sam(s) 直接建表，build(s) 清空后重建。需要保留前缀编号时用空构造再 insert(s)。fold_up、fold_down 直接沿后缀链接传播，for_each_desc 按长度降序访问，for_each_edge 枚举实际转移。"],
     ["如何组合树和自动机？", "cp::LinkTree tree(sam) 提供 jump、subtree、lca 和重链路径分解，也能用 from_ac、from_pam、from_border 构造。cp::product_dp 左侧接受 SAM 或子序列自动机，右侧可用同字母表的 AC、KMP DFA、SAM 或子序列自动机。空间是两边状态数的乘积。"],
     ["多串最长公共子串", "cp::longest_common_substring(words) 在最短串上建 SAM，返回任一最长公共子串。固定字母表时总时间与输入总长成正比。空集合或含空串时返回空串。"],
-    ["固定数组还是稀疏转移？", "小写字母用 suffix_automaton<>，单步查询 O(1)。稀疏非负整数用 sparse_suffix_automaton，按有序 map 存边，单步 O(log(出度 + 2))。第 k 小整数序列用 kth_codes，选边时会顺序扫描出边。"],
+    ["固定数组还是稀疏转移？", "小写字母用 SuffixAutomaton<>，单步查询 O(1)。稀疏非负整数用 sparse_suffix_automaton，按有序 map 存边，单步 O(log(出度 + 2))。第 k 小整数序列用 kth_codes，选边时会顺序扫描出边。"],
     ["怎样避免保存整段匹配结果？", "scan(chunk, visit, state) 回调 visit(v, len)，返回的状态包含节点与实际匹配长度。两者都要传给下一块。整数流可逐个调用 advance(state, c)。"],
     ["计数走哪张图？", "出现次数用 counts(ids)，把每次 insert 返回的前缀编号拼起来，沿后缀链接向上累加。不同子串数直接用 distinct()。自定义字典序统计走 dag_dp，先算后继再更新当前点。"],
   ],
@@ -199,7 +199,7 @@ const coreGuide = {
   ],
   range_successor: [
     ["两种结束位置索引", "EndposIndex 提供 first_end(v)、count(v,d,L,R) 和 repetition_chain()。RangeSuccessor 在此基础上支持字典序后继，需要按编号有序的稠密字母表。两者都在单个静态文本上建立。"],
-    ["先插入再冻结", "只向 SAM 插入一次完整文本，保存前缀编号 ids，再传入空的 cp::endpos_tree(n)。索引引用原 SAM，使用期间不要销毁或修改它。位置树的合并版本共享节点，不能再做原地单点修改。"],
+    ["先插入再冻结", "只向 SAM 插入一次完整文本，保存前缀编号 ids，再传入空的 cp::EndposTree(n)。索引引用原 SAM，使用期间不要销毁或修改它。位置树的合并版本共享节点，不能再做原地单点修改。"],
     ["查询接口", "next(L,R,x) 返回严格后继，空串表示无解。count(v,d,L,R) 要求 link[v] 的最大长度小于 d 且 d 不超过 len[v]。下标均从零开始，R 不包含在区间内。完整评测程序见仓库 verify/cf1037h.cpp。"],
   ],
   fail_index: [
@@ -211,8 +211,8 @@ const coreGuide = {
     ["如何添加自己的免费转移？", "Eertree::partition_dp 的 lift 可以接收第三个参数 const vector<T>& dp，用已处理的前缀补充其他转移。例如交错串免费跳过一对字符时读取 dp[i−2]。组内仍须使用统一代价，不能逐个段长定价。"],
   ],
   document_index: [
-    ["DocumentIndex 的输入和生命周期", "传入 vector<string> 即可建索引。默认使用小写字母，可传入自定义的 cp::suffix_automaton 类型。scan 会替换源串的匹配记录，原文档索引保持不变。"],
-    ["query(l,r,L,R) 与自定义合并", "前两个参数选择源串子串，后两个选择非空文档区间，返回 {id,count}。cp::merge_segtree 的第四个模板参数 combine_leaf 负责同一位置的累加。省略时沿用区间合并函数，已有计数树的调用不变。"],
+    ["DocumentIndex 的输入和生命周期", "传入 vector<string> 即可建索引。默认使用小写字母，可传入自定义的 cp::SuffixAutomaton 类型。scan 会替换源串的匹配记录，原文档索引保持不变。"],
+    ["query(l,r,L,R) 与自定义合并", "前两个参数选择源串子串，后两个选择非空文档区间，返回 {id,count}。cp::MergeSegTree 的第四个模板参数 combine_leaf 负责同一位置的累加。省略时沿用区间合并函数，已有计数树的调用不变。"],
   ],
 };
 

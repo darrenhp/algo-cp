@@ -93,4 +93,4 @@ template <class SAM, class Seg> struct RangeSuccessor : EndposIndex<SAM, Seg> {
     return {};
   }
 };
-} // namespace cp
+}

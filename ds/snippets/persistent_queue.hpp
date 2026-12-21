@@ -4,24 +4,24 @@
 #include <utility>
 #include <vector>
 
-// CUT begin
 namespace cp {
 
-// 可持久化队列 · O(D) · hitonanode/cplib-cpp/data_structure/persistent_queue.hpp
+// 可持久化队列 · O(D)
+// 参考并致谢 hitonanode/cplib-cpp/data_structure/persistent_queue.hpp
 // 版本 0 为空。D 是倍增最高位，只限制单个版本长度 ≤ 2^(D+1)。
-// cp::persistent_queue<int> q;
+// cp::PersistentQueue<int> q;
 // int a = q.push(0, 3);
 // int b = q.push(a, 7);
 // auto [c, x] = q.pop(b);
 // assert(x == 3 && q.front(c) == 7 && q.front(a) == 3);
-template <typename T, int D = 20> struct persistent_queue {
+template <typename T, int D = 20> struct PersistentQueue {
     static_assert(0 <= D && D <= 30);
     int now = 0;
     std::vector<T> data;
     std::vector<std::array<int, D + 1>> par;
     std::vector<int> back_id, size;
 
-    persistent_queue() : data(1), par(1), back_id(1, 0), size(1, 0) {}
+    PersistentQueue() : data(1), par(1), back_id(1, 0), size(1, 0) {}
 
     bool empty(int t) const {
         assert(0 <= t && t <= now);
@@ -69,28 +69,5 @@ template <typename T, int D = 20> struct persistent_queue {
         return ++now;
     }
 };
-/*
-MIT License
 
-Copyright (c) 2019 Ryotaro Sato
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/
-
-} // namespace cp
+}

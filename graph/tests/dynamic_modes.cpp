@@ -1,10 +1,10 @@
 #include "seed.hpp"
-#include "snippets/core/graph.hpp"
-#include "snippets/dynamic/expiry_connectivity.hpp"
-#include "snippets/dynamic/incremental_mst.hpp"
-#include "snippets/dynamic/offline_connectivity.hpp"
-#include "snippets/tree/lazy_hld.hpp"
-#include "snippets/tree/tree_mo_updates.hpp"
+#include "graph/core/graph.hpp"
+#include "graph/dynamic/expiry_connectivity.hpp"
+#include "graph/dynamic/incremental_mst.hpp"
+#include "graph/dynamic/offline_connectivity.hpp"
+#include "graph/tree/lazy_hld.hpp"
+#include "graph/tree/tree_mo_updates.hpp"
 #include <algorithm>
 #include <random>
 #include <string>

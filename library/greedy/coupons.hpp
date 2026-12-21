@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 
 // (原价,券价)，0 <= 券价 <= 原价。返回买 0..n 件的最低总价。
@@ -36,4 +38,4 @@ coupons(const std::vector<std::pair<long long, long long>> &a, int k) {
   }
   return ans;
 }
-} // namespace cp
+}

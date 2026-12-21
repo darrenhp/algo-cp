@@ -16,14 +16,9 @@
 #include <utility>
 #include <vector>
 
+// 组合博弈与策略计算补充。
 namespace cp {
 
-// -----------------------------------------------------------------------------
-// 1. ONAG Ch. 14: Compound Impartial Sums — Remoteness & Suspense
-// -----------------------------------------------------------------------------
-
-/// Computes Steinhaus Remoteness (Conjunctive early-stop sum) and Suspense
-/// (Continued Conjunctive / Every-SG sum) under both Normal & Misere rules on finite DAGs.
 struct CompoundGameEngine {
     int n = 0;
     std::vector<std::vector<int>> adj;
@@ -51,7 +46,7 @@ struct CompoundGameEngine {
 
         auto eval_dp = [&](bool misere, bool continued) {
             std::vector<int> dp(n, 0);
-            int good_child_par = misere ? 1 : 0; // Normal wants child even (so +1=odd wins); Misere wants child odd (so +1=even wins)
+            int good_child_par = misere ? 1 : 0;
             for (int i = n - 1; i >= 0; --i) {
                 int u = order[i];
                 if (adj[u].empty()) {
@@ -78,7 +73,6 @@ struct CompoundGameEngine {
         susp_mis = eval_dp(true, true);
     }
 
-    /// Conjunctive Normal (move in ALL active components; ends when ANY hits terminal, last wins):
     bool conjunctive_normal_wins(const std::vector<int> &comps) const {
         if (comps.empty()) return false;
         int mn = rem_norm[comps[0]];
@@ -86,7 +80,6 @@ struct CompoundGameEngine {
         return (mn & 1) == 1;
     }
 
-    /// Conjunctive Misere (move in ALL active components; first player hitting a terminal LOSES):
     bool conjunctive_misere_wins(const std::vector<int> &comps) const {
         if (comps.empty()) return true;
         int mn = rem_mis[comps[0]];
@@ -94,32 +87,24 @@ struct CompoundGameEngine {
         return (mn & 1) == 0;
     }
 
-    /// Continued Conjunctive Normal (Every-SG: move in ALL active components until all finish):
     bool continued_normal_wins(const std::vector<int> &comps) const {
         int mx = 0;
         for (int u : comps) mx = std::max(mx, susp_norm[u]);
         return (mx & 1) == 1;
     }
 
-    /// Continued Conjunctive Misere (move in ALL active components until all finish; last mover loses):
     bool continued_misere_wins(const std::vector<int> &comps) const {
         int mx = 0;
         for (int u : comps) mx = std::max(mx, susp_mis[u]);
         return (mx & 1) == 0;
     }
 
-    /// Selective Normal (move in >= 1 active component; First wins iff ANY component is N):
     bool selective_normal_wins(const std::vector<int> &comps) const {
         for (int u : comps) if ((rem_norm[u] & 1) == 1) return true;
         return false;
     }
 };
 
-// -----------------------------------------------------------------------------
-// 2. ONAG Ch. 15: Tiny (+_x) & Miny (-_x) Construction & Hierarchy Comparator
-// -----------------------------------------------------------------------------
-
-/// Constructs Tiny +_x = {0 | {0 | -x}} or Miny -_x = {{x | 0} | 0} inside PartizanArena.
 inline int make_tiny(PartizanArena &arena, int x_id) {
     int neg_x = arena.neg(x_id);
     int r_child = arena.make_canonical({arena.ZERO}, {neg_x});
@@ -130,11 +115,6 @@ inline int make_miny(PartizanArena &arena, int x_id) {
     return arena.neg(make_tiny(arena, x_id));
 }
 
-/// Exact outcome for an arbitrary sum of signed Tiny/Miny terms `+(coeff * +_x)`:
-/// By ONAG Ch. 15, for positive rationals 0 < x < y, +_x dominates every finite integer
-/// multiple k * +_y! Therefore outcome depends ONLY on the sign of the smallest subscript `x`.
-/// Input pairs: `{Rational x (must be > 0), long long signed_coeff (+ for Tiny, - for Miny)}`.
-/// Returns +1 (Left wins), -1 (Right wins), or 0 (Second wins).
 inline int tiny_miny_sum_outcome(std::vector<std::pair<Rational, long long>> terms) {
     std::ranges::sort(terms, {}, &std::pair<Rational, long long>::first);
     for (size_t i = 0; i < terms.size();) {
@@ -151,12 +131,6 @@ inline int tiny_miny_sum_outcome(std::vector<std::pair<Rational, long long>> ter
     return 0;
 }
 
-// -----------------------------------------------------------------------------
-// 3. Winning Ways Vol. 3 Ch. 14: Mock Turtles & Acrostic Twins
-// -----------------------------------------------------------------------------
-
-/// Mock Turtles (flip up to 3 coins, rightmost H -> T) at 0-based position n:
-/// SG(n) equals the (n+1)-th Odious integer (binary popcount is odd), i.e., 2n or 2n+1.
 inline unsigned long long mock_turtles_sg(unsigned long long n) {
     unsigned long long twice = 2ULL * n;
     return (__builtin_popcountll(twice) & 1) ? twice : (twice + 1ULL);
@@ -168,25 +142,16 @@ inline bool mock_turtles_first_wins(const std::vector<unsigned long long> &heads
     return xr != 0;
 }
 
-/// Acrostic Twins (WW Vol. 3 Ch. 14): flip 2 coins in the SAME row (0 <= c' < c)
-/// or SAME col (0 <= r' < r). Equivalent to 2D Turning Corners without rectangular
-/// mixing -> SG(r, c) = r XOR c!
 inline unsigned long long acrostic_twins_sg(unsigned long long r, unsigned long long c) {
     return r ^ c;
 }
 
-// -----------------------------------------------------------------------------
-// 4. Winning Ways Vol. 3 Ch. 19–22: Fox & Geese, Magic 15, Lewthwaite's Game
-// -----------------------------------------------------------------------------
-
-/// Retrograde solver for Fox and Geese on even checkerboard N x N (default N=6: 3 Geese vs 1 Fox;
-/// also works for N=4: 2 Geese vs 1 Fox). Geese occupy top row and move diagonally forward only;
-/// Fox moves diagonally in all 4 directions and wins if all Geese have no forward move left
-/// (or reaches top edge / loop survival). Evaluates optimal initial Fox start & turn.
+// 在偶数阶棋盘上逆推狐狸与鹅的胜负。
+// 鹅从顶行出发，只能沿对角线向前移动。
 struct FoxAndGeeseSolver {
     int N = 6;
     int num_geese = 3;
-    std::vector<std::pair<int, int>> sq; // dark squares (r + c) odd
+    std::vector<std::pair<int, int>> sq;
     std::vector<std::vector<int>> id_at;
     std::vector<std::vector<int>> goose_adj, fox_adj;
 
@@ -217,8 +182,6 @@ struct FoxAndGeeseSolver {
         }
     }
 
-    /// Returns true if Geese (moving first or second based on `geese_move_first`) force Fox entrapment
-    /// from initial setup (Geese on row 0, Fox on `(r_fox, c_fox)` on dark square).
     bool geese_win(int fox_r, int fox_c, bool geese_move_first = false) const {
         assert(id_at[fox_r][fox_c] != -1);
         int M = static_cast<int>(sq.size());
@@ -242,12 +205,7 @@ struct FoxAndGeeseSolver {
         }
         int T = static_cast<int>(tuples.size());
         int tot = T * M;
-        // Win for Geese = +1, Win/Draw for Fox = -1 (since Geese always strictly increase sum of rows!)
-        // Wait: Notice sum of Goose rows is strictly bounded! Any loop only occurs if Geese had NO forward moves,
-        // meaning Geese ALREADY lost immediately! Wait no: Fox could move indefinitely IF Geese NEVER run out?
-        // No! Fox and Geese STRICTLY ALTERNATE! Every Goose move increases sum(r_geese), so a full game can last
-        // AT MOST 2 * (num_geese * (N - 1)) plies! It is a FINITE DAG!!
-        std::vector<int> memo(tot * 2, -1); // -1 unvis, 1 geese win, 0 fox win
+        std::vector<int> memo(tot * 2, -1);
         auto occ = [&](const std::array<int, 3> &tp, int x) {
             return std::ranges::contains(tp | std::views::take(num_geese), x);
         };
@@ -269,17 +227,15 @@ struct FoxAndGeeseSolver {
                 for (int nf : fox_adj[f]) if (!occ(tp, nf)) {
                     if (self(tid, nf, 1) == 0) return memo[key] = 0;
                 }
-                return memo[key] = 1; // Fox trapped (no legal move -> Geese win!)
+                return memo[key] = 1;
             }
         };
         std::array<int, 3> init_tp{};
-        for (int i = 0; i < num_geese; ++i) init_tp[i] = i; // dark squares on row 0 are indices 0..num_geese-1
+        for (int i = 0; i < num_geese; ++i) init_tp[i] = i;
         return dfs(t_id[init_tp], id_at[fox_r][fox_c], geese_move_first ? 1 : 0) == 1;
     }
 };
 
-/// Magic Fifteen (equivalent to 3x3 Tic-Tac-Toe via Lo Shu Magic Square {8,1,6; 3,5,7; 4,9,2}).
-/// Given 9-bit masks for digits (d-1) held by P1 and P2, returns {outcome(+1/0/-1), best_digit(1..9)}.
 inline std::pair<int, int> magic_fifteen_eval(int p1_mask, int p2_mask, bool p1_turn) {
     static constexpr int LINES[8] = {
         (1<<7)|(1<<0)|(1<<5), // 8+1+6=15
@@ -312,23 +268,8 @@ inline std::pair<int, int> magic_fifteen_eval(int p1_mask, int p2_mask, bool p1_
     return {best_val, best_d};
 }
 
-/// Lewthwaite's Game on an n x n sliding grid with single empty center/boundary `(hole_r, hole_c)`:
-/// First moves an adjacent orthogonal piece into hole; equivalent to bipartite vertex-path game on grid!
-/// By Conway/WW pairing theorem: if `n * n` is odd and hole is on the MAJORITY color (e.g., center of 5x5),
-/// remaining grid has a perfect domino matching -> Second player ALWAYS wins!
-/// Returns true iff First wins from arbitrary initial `(hole_r, hole_c)` via Hopcroft/Kuhn matching.
 inline bool lewthwaite_first_wins(int n, int hole_r, int hole_c) {
     assert(n >= 1 && 0 <= hole_r && hole_r < n && 0 <= hole_c && hole_c < n);
-    // For general grid: hole parity splits vertices into color A (even r+c) and B (odd r+c).
-    // Grid with 1 hole has perfect matching iff N is odd and hole is on majority color (even r+c)!
-    // Wait: on ANY grid path game, starting at `h`, First wins iff `h` is forced in EVERY max matching
-    // of the FULL grid! On even*even or odd*odd grid: check if N is even (full grid has perfect matching -> Second wins?
-    // WAIT: on 2x2 grid (4 vertices), remove 1 hole leaves 3 vertices! Starting at neighbor of hole -> First moves 1 -> leaves 2?
-    // Wait: on 2x2: (0,0)=hole, (0,1)->(0,0), now (0,1) is hole -> Second moves (1,1)->(0,1) -> First moves (1,0)->(1,1) -> First WINS!).
-    // General exact rule: run Kuhn on grid minus hole vs full grid!
-    // Check directly whether removing `hole` reduces max matching of FULL grid!
-    // Actually on ANY grid G: First wins iff `hole` is NOT an optional unmatched vertex in FULL grid,
-    // i.e., `max_matching(G) > max_matching(G \ {hole})`!
     int N2 = n * n;
     auto run_matching = [&](int skip_id) {
         std::vector<std::vector<int>> adj(N2);
@@ -368,12 +309,6 @@ inline bool lewthwaite_first_wins(int n, int hole_r, int hole_c) {
     return run_matching(-1) > run_matching(hole_r * n + hole_c);
 }
 
-// -----------------------------------------------------------------------------
-// 5. Ferguson Part II & III: Latin Square, TU Cooperative Threats & All-In Endgame
-// -----------------------------------------------------------------------------
-
-/// Ferguson Part II §2.5 Latin Square Game: checks if every row & col is a permutation
-/// of sorted row 0; if true returns exact uniform Nash equilibrium in O(n^2), else falls back to LP.
 inline MatrixGameSolution latin_square_zero_sum_solve(const std::vector<std::vector<double>> &A) {
     int n = static_cast<int>(A.size());
     if (n == 0 || static_cast<int>(A[0].size()) != n) return solve_matrix_game_full(A);
@@ -395,9 +330,6 @@ inline MatrixGameSolution latin_square_zero_sum_solve(const std::vector<std::vec
     return {sum / n, std::vector<double>(n, 1.0 / n), std::vector<double>(n, 1.0 / n)};
 }
 
-/// Ferguson Part III §4.2 Transferable Utility (TU) Cooperative Bimatrix Solution:
-/// Finds joint max sum sigma = max(A_ij + B_ij), solves zero-sum threat game (A - B)
-/// with value delta and strategies (p*, q*), disagreement point D*, cooperative TU payoff phi*.
 struct TUCoopSolution {
     double sigma = 0.0;
     double delta = 0.0;
@@ -438,9 +370,6 @@ inline TUCoopSolution tu_cooperative_nash_solution(
     return {sigma, th.value, best_cell, {d1, d2}, {phi1, phi2}, side};
 }
 
-/// Ferguson Part III §4.3 Shapley Lambda-Transfer NTU Bargaining Solution:
-/// Finds scale lambda > 0 so the TU solution on (lambda * A, B) lands inside the
-/// feasible NTU convex hull of payoffs {(A_ij, B_ij)}, computing (phi1, phi2) and lambda*.
 inline std::tuple<double, double, double> ntu_lambda_transfer_solution(
     const std::vector<std::vector<double>> &A,
     const std::vector<std::vector<double>> &B) {
@@ -450,7 +379,6 @@ inline std::tuple<double, double, double> ntu_lambda_transfer_solution(
         for (int j = 0; j < n; ++j)
             pts.push_back({A[i][j], B[i][j]});
 
-    // Build closed convex hull CCW via Andrew's monotone chain
     std::ranges::sort(pts);
     pts.erase(std::ranges::unique(pts, [](auto &x, auto &y) {
         return std::abs(x.first - y.first) < 1e-11 && std::abs(x.second - y.second) < 1e-11;
@@ -471,7 +399,6 @@ inline std::tuple<double, double, double> ntu_lambda_transfer_solution(
     }
     if (hull.size() > 1) hull.pop_back();
 
-    // Signed distance / half-plane feasibility check: inside iff all CCW edges have cross >= -tol
     auto in_hull = [&](double x, double y) -> bool {
         if (hull.size() == 1) return std::abs(x - hull[0].first) < 1e-6 && std::abs(y - hull[0].second) < 1e-6;
         if (hull.size() == 2) {
@@ -500,14 +427,9 @@ inline std::tuple<double, double, double> ntu_lambda_transfer_solution(
         return {tu.phi.first / lam, tu.phi.second};
     };
 
-    // Pareto-exact solver for lambda > 0:
-    // Since lambda * phi1(lam) + phi2(lam) = sigma(lam), any feasible (phi1, phi2) in `hull`
-    // MUST lie on the upper-right Pareto frontier: either an interior point of a sloped Pareto edge
-    // (where lambda equals -dy/dx of that edge) or a Pareto vertex V_k in [lam_lo, lam_hi].
     std::vector<std::pair<double, double>> pareto;
     {
         auto upper = pts;
-        // Sort by x ascending, y ascending so at tied x only highest y survives upper hull.
         std::ranges::sort(upper, [](auto &a, auto &b) {
             if (std::abs(a.first - b.first) > 1e-11) return a.first < b.first;
             return a.second < b.second;
@@ -517,7 +439,6 @@ inline std::tuple<double, double, double> ntu_lambda_transfer_solution(
             while (uh.size() >= 2 && cross(uh[uh.size() - 2], uh.back(), p) >= -1e-11) uh.pop_back();
             uh.push_back(p);
         }
-        // Keep strictly Pareto upper-right suffix (strictly decreasing y and strictly increasing x)
         double max_y = -1e100;
         for (const auto &pt : uh | std::views::reverse) if (pt.second > max_y + 1e-11) {
             pareto.push_back(pt);
@@ -526,7 +447,6 @@ inline std::tuple<double, double, double> ntu_lambda_transfer_solution(
         std::ranges::reverse(pareto);
     }
 
-    // 1. Test every exact Pareto edge normal slope lambda = (y_k - y_{k+1}) / (x_{k+1} - x_k)
     std::vector<double> edge_lams;
     for (size_t k = 0; k + 1 < pareto.size(); ++k) {
         double dx = pareto[k + 1].first - pareto[k].first;
@@ -539,7 +459,6 @@ inline std::tuple<double, double, double> ntu_lambda_transfer_solution(
         }
     }
 
-    // 2. Test every Pareto vertex bracket [lam_lo, lam_hi] by sign change / bisection of u1(lam) - V_k.x
     for (size_t k = 0; k < pareto.size(); ++k) {
         double l_lo = (k == 0) ? 1e-6 : edge_lams[k - 1];
         double l_hi = (k + 1 == pareto.size()) ? 1e6 : edge_lams[k];
@@ -570,7 +489,6 @@ inline std::tuple<double, double, double> ntu_lambda_transfer_solution(
         }
     }
 
-    // 3. Fallback log sweep in case of flat horizontal/vertical boundary ties
     for (int s = -60; s <= 60; ++s) {
         double lam = std::pow(1.2, s);
         auto [u1, u2] = eval_lambda(lam);
@@ -580,9 +498,6 @@ inline std::tuple<double, double, double> ntu_lambda_transfer_solution(
     return {u1, u2, 1.0};
 }
 
-/// Ferguson Part III §4.4 End-Game with an All-In Player:
-/// Main pot A, bet B, win probability p for Player I (Player III all-in, passive).
-/// Evaluates both the Honest/Fold equilibrium and repeated Shapley lambda-Transfer NTU values.
 struct AllInEndgameSolution {
     std::pair<double, double> honest_equilibrium_payoffs{0.0, 0.0};
     double max_harmless_bluff_prob = 0.0;
@@ -607,4 +522,4 @@ inline AllInEndgameSolution ferguson_all_in_endgame(double pot_A, double bet_B, 
     return {{p1_h, p2_h}, x_lim, u1, u2};
 }
 
-} // namespace cp
+}

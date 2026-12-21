@@ -46,4 +46,4 @@ inline long long count_squares(const std::vector<std::array<int, 3>> &ranges) {
   return ans;
 }
 
-} // namespace cp
+}

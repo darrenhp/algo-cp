@@ -6,6 +6,7 @@
 #include <string_view>
 #include <vector>
 
+// 滚动哈希 · O(n) · O(1)
 namespace cp {
 
 struct RollingHash {
@@ -55,4 +56,4 @@ struct RollingHash {
 };
 
 using RH = RollingHash;
-} // namespace cp
+}

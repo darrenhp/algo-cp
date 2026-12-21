@@ -74,4 +74,4 @@ std::vector<HullTangent> common_tangents(const Polygon<T> &a, const Polygon<T> &
     }
     return out;
 }
-} // namespace geo
+}

@@ -127,4 +127,4 @@ inline Real convex_union_area(const std::vector<Polygon<Real>> &polys) {
     }
     return std::abs(sum) / 2;
 }
-} // namespace geo
+}

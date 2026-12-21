@@ -3,9 +3,9 @@
 #include "../detail/range_add_sum.hpp"
 #include "../detail/tree_ranges.hpp"
 #include <optional>
+// 通用懒标记树链剖分 · O(log² n) / 路径
+// 自定义区间聚合、懒标记和合成，保留路径方向。
 namespace cp {
-// Ops provides S, F, identity(), merge(a,b), apply(tag,value,length), compose(newer,older).
-// Store both orientations. Tags must distribute over merge in both directions.
 namespace detail {
 template <class Ops> struct LazyRanges {
     using S = typename Ops::S;
@@ -79,7 +79,7 @@ template <class Ops> struct LazyRanges {
         return join(query(i * 2, l, m, a, b), query(i * 2 + 1, m, r, a, b));
     }
 };
-} // namespace detail
+}
 template <class Ops> using LazyHLD = TreeRanges<detail::LazyRanges<Ops>>;
-} // namespace cp
+}
 #endif

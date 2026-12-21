@@ -6,30 +6,27 @@
 #include <numeric>
 #include <vector>
 
-// CUT begin
 namespace cp {
 
 // 整体二分求排名 · O((n+q) log² n) ·
-// hitonanode/cplib-cpp/data_structure/range_kth_smallest_offline.hpp k 从 0 开始，区间 [l,r)。solve
+// 参考并致谢 hitonanode/cplib-cpp/data_structure/range_kth_smallest_offline.hpp
 // 返回原数组下标，需再取值。
 // std::vector<int> a{4, 1, 2};
-// cp::range_kth_smallest s(a);
+// cp::RangeKthSmallest s(a);
 // s.add_query(0, 3, 1);
 // assert(a[s.solve()[0]] == 2);
-// Offline solver to find k-th smallest elements in continuous subsequences
-// - Problem statement: <https://judge.yosupo.jp/problem/range_kth_smallest>
-// - Complexity: O((N + Q) log² N)
-struct range_kth_smallest {
+// 参考 https://judge.yosupo.jp/problem/range_kth_smallest
+// 复杂度 O((N + Q) log² N)
+struct RangeKthSmallest {
     int N;
     std::vector<int> idx;
     std::vector<int> QL, QR, QK;
-    template <typename T> range_kth_smallest(const std::vector<T> &A) : N(A.size()) {
+    template <typename T> RangeKthSmallest(const std::vector<T> &A) : N(A.size()) {
         idx.resize(N);
         std::ranges::iota(idx, 0);
         std::ranges::sort(idx, [&](int l, int r) { return A[l] < A[r]; });
     }
 
-    // Add a query to find (k + 1)-th smallest value in [l, r)
     void add_query(int l, int r, int k) {
         assert(l >= 0 and l <= r and r <= N);
         assert(0 <= k && k < r - l);
@@ -38,7 +35,6 @@ struct range_kth_smallest {
         QK.push_back(k);
     }
 
-    // Solve all queries: ret[q] = (position of the K[q]-th smallest element in [L[q], R[q]))
     std::vector<int> _ret_arg;
     std::vector<int> solve() {
         Fenwick<int> bit(N);
@@ -51,28 +47,5 @@ struct range_kth_smallest {
         return _ret_arg;
     }
 };
-/*
-MIT License
 
-Copyright (c) 2019 Ryotaro Sato
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/
-
-} // namespace cp
+}

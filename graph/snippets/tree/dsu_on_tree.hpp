@@ -1,22 +1,11 @@
 #ifndef CPG_DSU_ON_TREE
 #define CPG_DSU_ON_TREE
-#ifndef CPG_TREE_INPUT
-#define CPG_TREE_INPUT
-#include <iostream>
-namespace cp::detail {
-template <class Tree> void read_tree(Tree &t, int n, std::istream &in, int base) {
-    for (int i = 1; i < n; ++i) {
-        int u, v;
-        if (!(in >> u >> v)) return;
-        t.add(u - base, v - base);
-    }
-}
-} // namespace cp::detail
-#endif
+#include "../detail/tree_input.hpp"
 #include <cassert>
 #include <vector>
+// 树上启发式合并 · O(n log n) 次增删
+// 复用重儿子的统计信息，离线回答所有子树查询。
 namespace cp {
-// Iterative sack technique. update(vertex, +/-1), answer(subtree_root).
 struct DSUOnTree {
     int n;
     std::vector<std::vector<int>> g;
@@ -74,5 +63,5 @@ struct DSUOnTree {
         }
     }
 };
-} // namespace cp
+}
 #endif

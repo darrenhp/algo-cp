@@ -1,7 +1,7 @@
 #ifndef CPG_EI_GRAPH_OTHERS_TREE_DECOMPOSITION_WIDTH_2_HPP
 #define CPG_EI_GRAPH_OTHERS_TREE_DECOMPOSITION_WIDTH_2_HPP
 #include <cassert>
-// Adapted from ei1333/library/graph/others/tree-decomposition-width-2.hpp (Unlicense)
+// 参考并致谢 ei1333/library/graph/others/tree-decomposition-width-2.hpp
 #include <algorithm>
 #include <iterator>
 #include <queue>
@@ -9,12 +9,10 @@
 #include <stack>
 #include <utility>
 #include <vector>
+// 树宽二分解 · 消元与补边
+// 检测图的树宽是否至多 2，并构造分解。
 namespace cp {
-/**
- * @brief Tree Decomposition Width 2(木幅2の木分解)
- * @see https://ei1333.hateblo.jp/entry/2020/02/12/150319
- *
- */
+// 参考并致谢 https://ei1333.hateblo.jp/entry/2020/02/12/150319
 struct DecompNode {
     std::vector<int> bag, child;
 
@@ -35,7 +33,6 @@ struct TreeDecompositionWidth2 {
 
     auto work() const { return build(); }
     std::vector<DecompNode> build() const {
-        // Elimination inserts fill edges. Keep them local to this solve.
         auto g = this->g;
         const int N = (int)g.size();
 
@@ -117,7 +114,6 @@ inline void to_nice(std::vector<DecompNode> &g, int root = 0) {
         int idx = st.top();
         st.pop();
 
-        // join
         while (g[idx].child.size() > 2) {
             DecompNode r;
             r.child.resize(2);
@@ -142,7 +138,6 @@ inline void to_nice(std::vector<DecompNode> &g, int root = 0) {
             }
         }
 
-        // introduce / forget
         if (g[idx].child.size() == 1) {
             int &ch = g[idx].child[0];
 
@@ -165,7 +160,6 @@ inline void to_nice(std::vector<DecompNode> &g, int root = 0) {
             }
         }
 
-        // leaf
         if (g[idx].child.empty()) {
             if (g[idx].bag.size() > 1) {
                 DecompNode r;
@@ -181,5 +175,5 @@ inline void to_nice(std::vector<DecompNode> &g, int root = 0) {
         }
     }
 }
-} // namespace cp
+}
 #endif

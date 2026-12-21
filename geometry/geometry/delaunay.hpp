@@ -62,4 +62,4 @@ inline std::vector<std::pair<int, int>> euclidean_mst(const Polygon<Real> &p) {
     return edges;
 }
 
-} // namespace geo
+}

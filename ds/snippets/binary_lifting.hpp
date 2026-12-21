@@ -8,13 +8,12 @@
 #include <utility>
 #include <vector>
 
-// CUT begin
 namespace cp {
 namespace detail {
 struct NoWeight {
     using S = int;
 };
-} // namespace detail
+}
 
 // 每点一个后继，-1 表示终止。跳转、聚合、环信息分别按需建立。
 // cp::BinaryLifting t({1, 2, 1, -1});
@@ -235,4 +234,4 @@ auto make_binary_lifting(const std::vector<int> &to, const std::vector<T> &w, Op
     };
     return BinaryLifting<Rule>(to, w, {std::move(op), std::move(unit)});
 }
-} // namespace cp
+}

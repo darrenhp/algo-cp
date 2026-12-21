@@ -15,26 +15,26 @@
 
 namespace cp {
 
-struct sam_no_hook {
+struct SamNoHook {
   void new_node(int) {}
   void clone_node(int, int) {}
   void set_link(int, int, int) {}
 };
 
-template <int SIGMA = 26, int OFFSET = 'a', class Hook = sam_no_hook> struct suffix_automaton {
+template <int SIGMA = 26, int OFFSET = 'a', class Hook = SamNoHook> struct SuffixAutomaton {
 public:
   static constexpr int sigma = SIGMA;
   static constexpr int offset = OFFSET;
   Hook hook; // 在线事件钩子，默认什么都不做
 
-  suffix_automaton() { clear(); }
-  explicit suffix_automaton(std::string_view s) { build(s); }
+  SuffixAutomaton() { clear(); }
+  explicit SuffixAutomaton(std::string_view s) { build(s); }
   void build(std::string_view s) {
     clear(); reserve(s.size());
     int p = 0;
     for (char ch : s) p = extend(p, code(ch));
   }
-  explicit suffix_automaton(int total_len) {
+  explicit SuffixAutomaton(int total_len) {
     clear();
     reserve(total_len);
   }
@@ -141,9 +141,9 @@ public:
 
   // ---- 通用工具 -----------------------------------------------------------
   // 所有节点按 len 升序 (根在最前)，O(n) 计数排序。
-  //   * 升序 = 链接树的 "父在前"  (自顶向下 dp)
-  //   * 降序 = 链接树的 "子在前"  (自底向上 dp)；同时也是转移 DAG 的逆拓扑序
-  //   (后继在前)
+  // * 升序 = 链接树的 "父在前"  (自顶向下 dp)
+  // * 降序 = 链接树的 "子在前"  (自底向上 dp)；同时也是转移 DAG 的逆拓扑序
+  // (后继在前)
   // 只读视图在改变状态集合后失效。需要独立副本时用 order()。
   const std::vector<int> &order_view() const {
     if (ord.size() == len_.size()) return ord;
@@ -236,7 +236,7 @@ public:
   }
 
 private:
-  static constexpr bool plain = std::is_same_v<Hook, sam_no_hook>;
+  static constexpr bool plain = std::is_same_v<Hook, SamNoHook>;
   using Row = std::conditional_t<SIGMA == 0, std::map<int, int>, std::array<int, SIGMA>>;
   std::vector<Row> nxt_;
   std::vector<int> len_, link_;
@@ -273,11 +273,9 @@ private:
   }
 };
 
-using sparse_suffix_automaton = suffix_automaton<0, 0>;
-template <int Sigma = 26, int Base = 'a', class Hook = sam_no_hook>
-using SuffixAutomaton = suffix_automaton<Sigma, Base, Hook>;
-template <int Sigma = 26, int Base = 'a', class Hook = sam_no_hook>
-using SAM = suffix_automaton<Sigma, Base, Hook>;
+using SparseSuffixAutomaton = SuffixAutomaton<0, 0>;
+template <int Sigma = 26, int Base = 'a', class Hook = SamNoHook>
+using SAM = SuffixAutomaton<Sigma, Base, Hook>;
 
-} // namespace cp
+}
 #endif // CP_STRING_SAM_CORE_HPP

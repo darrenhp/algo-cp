@@ -2,8 +2,9 @@
 #define CPG_FUNCTIONAL_GRAPH
 #include <cassert>
 #include <vector>
+// 函数图与基环树 · O(log n) / 查询
+// 分解环和入树，支持超大步数跳转和最短到达步数。
 namespace cp {
-// Directed graph with exactly one outgoing edge per vertex.
 struct FunctionalGraph {
     int n;
     std::vector<int> id, entry, depth, pos;
@@ -46,7 +47,6 @@ struct FunctionalGraph {
         for (int j = 0; k; k >>= 1, j++) if (k & 1) u = up[j][u];
         return u;
     }
-    // Minimum number of steps from u to v, or -1.
     int distance(int u, int v) const {
         if (id[u] != id[v] || depth[u] < depth[v]) return -1;
         if (depth[v]) {
@@ -57,5 +57,5 @@ struct FunctionalGraph {
         return depth[u] + (pos[v] - pos[entry[u]] + len) % len;
     }
 };
-} // namespace cp
+}
 #endif

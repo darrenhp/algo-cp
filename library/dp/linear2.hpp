@@ -1,7 +1,8 @@
 #ifndef CP_DP_LINEAR2_HPP
 #define CP_DP_LINEAR2_HPP
+// 区间翻转与线性状态机 · log n 每次
+// A 将第一个分量加上第二个，B 则相反。支持区间交换 A 和 B，查询区间操作结果。
 namespace cp {
-// Column vectors. f*g applies g first. Use a modular type for large powers.
 template <class T> struct Linear2 {
     T a{1}, b{}, c{}, d{1};
     using Point = std::pair<T, T>;
@@ -20,7 +21,6 @@ template <class T> struct Linear2 {
     }
 };
 
-// cp_ds LazySegTree action: range transform, sum of column vectors.
 template <class T> struct LinearSum2 {
     using F = Linear2<T>;
     using S = typename F::Point;
@@ -31,7 +31,6 @@ template <class T> struct LinearSum2 {
     static S mapping(F f, S x) { return f(x); }
 };
 
-// Sequence product left to right. Toggle swaps both input and output axes.
 template <class T> struct FlipProduct2 {
     using S = Linear2<T>;
     using F = bool;
@@ -41,5 +40,5 @@ template <class T> struct FlipProduct2 {
     static F composition(F f, F g) { return f != g; }
     static S mapping(F f, S x) { return f ? S{x.d, x.c, x.b, x.a} : x; }
 };
-} // namespace cp
+}
 #endif

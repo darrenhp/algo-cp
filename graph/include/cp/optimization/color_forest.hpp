@@ -2,8 +2,9 @@
 #define CPG_COLOR_FOREST
 #include "matroid_intersection.hpp"
 #include <climits>
+// 颜色配额最小权森林 · 至多 n 轮交换图增广
+// 每色有选边上限，先最大化森林边数，再最小化总权值。
 namespace cp {
-// Maximum cardinality first, then minimum cost subject to per-color upper bounds.
 struct ColorForest {
     using W = long long;
     struct Result {
@@ -50,5 +51,5 @@ struct ColorForest {
     std::vector<std::pair<int, int>> edges;
     std::vector<__int128> weights;
 };
-} // namespace cp
+}
 #endif

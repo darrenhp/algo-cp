@@ -1,17 +1,18 @@
 #ifndef CPG_EI_STRUCTURE_UNION_FIND_UNION_FIND_HPP
 #define CPG_EI_STRUCTURE_UNION_FIND_UNION_FIND_HPP
-// Adapted from ei1333/library/structure/union-find/union-find.hpp (Unlicense)
+// 参考并致谢 ei1333/library/structure/union-find/union-find.hpp
 #include <algorithm>
 #include <cstddef>
 #include <utility>
 #include <vector>
+// 并查集维护连通块。
 namespace cp {
-struct UnionFind {
+struct GraphUnionFind {
     std::vector<int> data;
 
-    UnionFind() = default;
+    GraphUnionFind() = default;
 
-    explicit UnionFind(std::size_t sz) : data(sz, -1) {}
+    explicit GraphUnionFind(std::size_t sz) : data(sz, -1) {}
 
     bool unite(int x, int y) {
         x = find(x);
@@ -44,5 +45,5 @@ struct UnionFind {
         return ret;
     }
 };
-} // namespace cp
+}
 #endif

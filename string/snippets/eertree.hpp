@@ -159,4 +159,4 @@ public:
 };
 
 template <int Sigma = 26, int Base = 'a', class Symbol = char> using PAM = Eertree<Sigma, Base, Symbol>;
-} // namespace cp
+}

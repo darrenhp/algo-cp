@@ -12,13 +12,13 @@
 #include <utility>
 #include <vector>
 
+// 序列形式、互补问题与递归博弈。
 namespace cp {
 
 namespace detail_slr {
 
 using cp::solve_square_linear;
 
-// Evaluates exact minimax gap max_i (Aq)_i - min_j (p^T A)_j around value V.
 inline bool verify_zero_sum_solution(const std::vector<std::vector<double>> &A,
                                      double V,
                                      const std::vector<double> &p,
@@ -39,26 +39,14 @@ inline bool verify_zero_sum_solution(const std::vector<std::vector<double>> &A,
     return true;
 }
 
-} // namespace detail_slr
+}
 
-// -----------------------------------------------------------------------------
-// 1. Sequence Form Solver for Zero-Sum Extensive-Form Games with Perfect Recall
-//    (Koller-Megiddo-von Stengel Sequence Form / Ferguson Part II.5.8)
-// -----------------------------------------------------------------------------
-
-/// Return type for SequenceFormGame::solve: game value and behavioral strategies
-/// indexed by [info_set][action] for Player 1 and Player 2.
 struct SequenceFormSolution {
     double value = 0.0;
     std::vector<std::vector<double>> behavioral_p1;
     std::vector<std::vector<double>> behavioral_p2;
 };
 
-/// Polynomial-size LP solver for two-player zero-sum extensive-form games with
-/// Perfect Recall. Builds realization-plan constraints E x = e, F y = f and
-/// sequence payoff matrix A_seq, then solves the primal-dual LP via Two-Phase
-/// Simplex (hybrid Dantzig + Bland anti-cycling) to recover both players'
-/// behavioral strategies in a single solve.
 struct SequenceFormGame {
     enum class NodeType { TERMINAL, CHANCE, PLAYER1, PLAYER2 };
 
@@ -76,8 +64,8 @@ struct SequenceFormGame {
     };
 
     struct SequenceFormData {
-        int m1 = 1, m2 = 1; // number of sequences (including empty seq 0)
-        int r1 = 1, r2 = 1; // number of realization-plan constraints
+        int m1 = 1, m2 = 1;
+        int r1 = 1, r2 = 1;
         std::vector<std::vector<double>> E, F, A_seq;
         std::vector<double> e, f;
         std::vector<int> p1_infoset_order, p2_infoset_order;
@@ -89,14 +77,12 @@ struct SequenceFormGame {
     std::vector<int> p1_choices;
     std::vector<int> p2_choices;
 
-    /// Adds a terminal leaf node with payoff to Player 1 (Player 2 gets -payoff).
     int add_terminal(double payoff) {
         int id = static_cast<int>(nodes.size());
         nodes.push_back({NodeType::TERMINAL, -1, payoff, {}});
         return id;
     }
 
-    /// Adds a chance node given {probability, child_node_id} branches.
     int add_chance(std::vector<std::pair<double, int>> branches) {
         assert(!branches.empty());
         int id = static_cast<int>(nodes.size());
@@ -109,8 +95,6 @@ struct SequenceFormGame {
         return id;
     }
 
-    /// Adds a decision node for Player 1 (is_p1=true) or Player 2 (is_p1=false)
-    /// belonging to `info_set` with ordered child nodes corresponding to actions.
     int add_decision(bool is_p1, int info_set, std::vector<int> child_ids) {
         assert(info_set >= 0 && !child_ids.empty());
         auto &choices = is_p1 ? p1_choices : p2_choices;
@@ -128,7 +112,6 @@ struct SequenceFormGame {
         return id;
     }
 
-    /// Builds E, e, F, f, and A_seq from `root`, verifying Perfect Recall.
     SequenceFormData build_sequence_form(int root) const {
         assert(root >= 0 && root < static_cast<int>(nodes.size()));
         SequenceFormData sf;
@@ -214,17 +197,11 @@ struct SequenceFormGame {
         return sf;
     }
 
-    /// Solves the zero-sum extensive-form game rooted at `root` using Two-Phase
-    /// Simplex on the Sequence Form LP:
-    ///   min (-q_0)  s.t.  E x = e,  -A_seq^T x + F^T (q^+ - q^-) + s = 0,  x,q+,q-,s >= 0.
-    /// Optimal realization plan x* is read from primal basic vars; optimal y* is
-    /// read directly from the dual shadow prices (reduced costs of slack s).
     SequenceFormSolution solve(int root = 0) const {
         SequenceFormData sf = build_sequence_form(root);
         const int M1 = sf.m1, M2 = sf.m2, R1 = sf.r1, R2 = sf.r2;
         const int R = R1 + M2;
 
-        // Column offsets: [x (M1)] [q+ (R2)] [q- (R2)] [s (M2)] [art (R1)] [rhs (1)]
         const int col_x = 0;
         const int col_qp = M1;
         const int col_qm = M1 + R2;
@@ -234,14 +211,12 @@ struct SequenceFormGame {
 
         std::vector<std::vector<double>> tab(R + 1, std::vector<double>(rhs_col + 1, 0.0));
 
-        // Top R1 rows: E x + art = e
         for (int i = 0; i < R1; ++i) {
             for (int j = 0; j < M1; ++j) tab[i][col_x + j] = sf.E[i][j];
             tab[i][col_art + i] = 1.0;
             tab[i][rhs_col] = sf.e[i];
         }
 
-        // Bottom M2 rows: -A_seq^T x + F^T q+ - F^T q- + s = 0
         for (int i = 0; i < M2; ++i) {
             int row = R1 + i;
             for (int j = 0; j < M1; ++j) tab[row][col_x + j] = -sf.A_seq[j][i];
@@ -256,7 +231,6 @@ struct SequenceFormGame {
         std::vector<int> basis(R); for (int i = 0; i < R1; ++i) basis[i] = col_art + i;
         for (int i = 0; i < M2; ++i) basis[R1 + i] = col_s + i;
 
-        // Phase I: minimize sum of artificial variables on rows 0..R1-1
         for (int i = 0; i < R1; ++i) tab[R][col_art + i] = 1.0;
         for (int i = 0; i < R1; ++i) {
             for (int j = 0; j <= rhs_col; ++j) tab[R][j] -= tab[i][j];
@@ -266,7 +240,6 @@ struct SequenceFormGame {
 
         TwoPhaseSimplex::drive_out_artificial(tab, basis, col_art);
 
-        // Phase II: minimize -q_0 = -q_0^+ + q_0^- (so tab[R][rhs_col] = max q_0 = V)
         std::vector<double> cost(col_art, 0.0);
         cost[col_qp] = -1.0;
         cost[col_qm] = 1.0;
@@ -309,14 +282,6 @@ struct SequenceFormGame {
     }
 };
 
-// -----------------------------------------------------------------------------
-// 2. Lemke-Howson Complementary Pivot Algorithm for General m x n Bimatrix Games
-// -----------------------------------------------------------------------------
-
-/// Computes at least one mixed-strategy Nash equilibrium for a general m x n
-/// bimatrix game (A, B) via the Lemke-Howson complementary pivot algorithm on
-/// best-response polytopes P and Q with lexicographic perturbation tie-breaking
-/// and automatic restarts across dropped labels 0..m+n-1.
 inline NashEquilibrium lemke_howson_nash(const std::vector<std::vector<double>> &A,
                                          const std::vector<std::vector<double>> &B) {
     int m = static_cast<int>(A.size());
@@ -326,7 +291,6 @@ inline NashEquilibrium lemke_howson_nash(const std::vector<std::vector<double>> 
 
     if (m == 1 && n == 1) return {{1.0}, {1.0}, A[0][0], B[0][0]};
 
-    // Shift and scale A, B into [1.0, 2.0] (positive affine transform preserves NE)
     double min_A = A[0][0], max_A = A[0][0];
     double min_B = B[0][0], max_B = B[0][0];
     for (int i = 0; i < m; ++i) {
@@ -422,7 +386,6 @@ inline NashEquilibrium lemke_howson_nash(const std::vector<std::vector<double>> 
     double best_regret = std::numeric_limits<double>::infinity();
 
     for (int k0 = 0; k0 < L; ++k0) {
-        // Tableau TP for P = {x >= 0, Bp^T x + s = 1}: n rows, labels x (0..m-1), s (m..m+n-1)
         std::vector<std::vector<double>> TP(n, std::vector<double>(rhs_col + 1, 0.0));
         std::vector<int> basis_P(n);
         for (int j = 0; j < n; ++j) {
@@ -432,7 +395,6 @@ inline NashEquilibrium lemke_howson_nash(const std::vector<std::vector<double>> 
             basis_P[j] = m + j;
         }
 
-        // Tableau TQ for Q = {y >= 0, r + Ap y = 1}: m rows, labels r (0..m-1), y (m..m+n-1)
         std::vector<std::vector<double>> TQ(m, std::vector<double>(rhs_col + 1, 0.0));
         std::vector<int> basis_Q(m);
         for (int i = 0; i < m; ++i) {
@@ -485,21 +447,13 @@ inline NashEquilibrium lemke_howson_nash(const std::vector<std::vector<double>> 
     }
 
     if (std::isfinite(best_regret)) return best_sol;
-    // Last-resort degenerate fallback if all entries are ill-conditioned
     auto ms = solve_matrix_game_full(A);
     double u1 = 0.0, u2 = 0.0;
     eval_regret(ms.p, ms.q, u1, u2);
     return {ms.p, ms.q, u1, u2};
 }
 
-// -----------------------------------------------------------------------------
-// 3. Closed-Form & Group-Symmetry Matrix Game Helpers (Ferguson II.2.5 & II.3)
-// -----------------------------------------------------------------------------
-
-/// Exact closed-form solver for non-singular completely-mixed square matrix games:
-///   V = 1 / (1^T A^-1 1),  p^T = V * 1^T A^-1,  q = V * A^-1 1.
-/// Falls back to `solve_matrix_game_full(A)` if A is non-square, singular,
-/// 1^T A^-1 1 == 0, or any boundary constraint (p >= 0, q >= 0) is violated.
+// V = 1 / (1^T A^-1 1),  p^T = V * 1^T A^-1,  q = V * A^-1 1.
 inline MatrixGameSolution solve_nonsingular_matrix_game(
     const std::vector<std::vector<double>> &A) {
     int m = static_cast<int>(A.size());
@@ -541,11 +495,6 @@ inline MatrixGameSolution solve_nonsingular_matrix_game(
     return {V, std::move(p), std::move(q)};
 }
 
-/// O(n) exact closed-form solver for diagonal matrix games A = diag(d_0..d_{n-1})
-/// (Ferguson Part II.2.5):
-/// - If any d_k == 0: saddle value 0 with p = e_k, q = e_k.
-/// - If d_i > 0 and d_j < 0: saddle value 0 at (i, j) with p = e_i, q = e_j.
-/// - If all d_i > 0 or all d_i < 0: V = 1 / sum(1 / d_i), p_i = q_i = V / d_i.
 inline MatrixGameSolution solve_diagonal_matrix_game(const std::vector<double> &diag) {
     int n = static_cast<int>(diag.size());
     assert(n > 0);
@@ -586,9 +535,6 @@ inline MatrixGameSolution solve_diagonal_matrix_game(const std::vector<double> &
     return {V, strat, strat};
 }
 
-/// O(n^2) forward/back-substitution solver for upper or lower triangular matrix
-/// games when completely mixed; falls back to `solve_matrix_game_full(A)` if
-/// non-triangular, singular on diagonal, or boundary-constrained.
 inline MatrixGameSolution solve_triangular_game(const std::vector<std::vector<double>> &A) {
     int m = static_cast<int>(A.size());
     assert(m > 0);
@@ -608,7 +554,6 @@ inline MatrixGameSolution solve_triangular_game(const std::vector<std::vector<do
 
     std::vector<double> x(n, 0.0), y(n, 0.0);
     if (upper) {
-        // Solve A x = 1 (back) and A^T y = 1 (forward)
         for (int i = n - 1; i >= 0; --i) {
             double rhs = 1.0;
             for (int j = i + 1; j < n; ++j) rhs -= A[i][j] * x[j];
@@ -620,7 +565,6 @@ inline MatrixGameSolution solve_triangular_game(const std::vector<std::vector<do
             y[j] = rhs / A[j][j];
         }
     } else {
-        // Solve A x = 1 (forward) and A^T y = 1 (back)
         for (int i = 0; i < n; ++i) {
             double rhs = 1.0;
             for (int j = 0; j < i; ++j) rhs -= A[i][j] * x[j];
@@ -654,8 +598,6 @@ inline MatrixGameSolution solve_triangular_game(const std::vector<std::vector<do
     return {V, std::move(p), std::move(q)};
 }
 
-/// Ferguson Part II.3 Group Symmetry Reduction: collapses row orbits `p1_orbits`
-/// and column orbits `p2_orbits` by uniform averaging over each orbit pair.
 inline std::vector<std::vector<double>> reduce_by_symmetry_orbits(
     const std::vector<std::vector<double>> &A,
     const std::vector<std::vector<int>> &p1_orbits,
@@ -686,8 +628,6 @@ inline std::vector<std::vector<double>> reduce_by_symmetry_orbits(
     return A_red;
 }
 
-/// Solves a group-symmetric matrix game via `reduce_by_symmetry_orbits` and
-/// lifts the reduced equilibrium back to invariant strategies over A.
 inline MatrixGameSolution solve_by_symmetry_orbits(
     const std::vector<std::vector<double>> &A,
     const std::vector<std::vector<int>> &p1_orbits,
@@ -711,30 +651,17 @@ inline MatrixGameSolution solve_by_symmetry_orbits(
     return sol;
 }
 
-// -----------------------------------------------------------------------------
-// 4. Everett Recursive Matrix Games (Ferguson Part II.6.3)
-// -----------------------------------------------------------------------------
-
-/// Return type for EverettRecursiveGame::solve: state values and stationary
-/// eps-optimal mixed strategies per state for Player 1 and Player 2.
 struct EverettSolution {
     std::vector<double> values;
     std::vector<std::vector<double>> eps_optimal_p;
     std::vector<std::vector<double>> eps_optimal_q;
 };
 
-/// Solves zero-stop / zero-immediate-reward Everett Recursive Matrix Games:
-///   v_k = Val(M_k(v)),   M_k(v)_{ij} = r_{k,i,j} + sum_{s'} P_{k,i,j,s'} v_{s'}
-/// where sum_{s'} P_{k,i,j,s'} <= 1 (no strict contraction required) and non-stopping
-/// infinite plays yield 0. Uses Everett's positive-part / negative-part fixed-point
-/// decomposition with monotone coordinate bisection & guarded policy-evaluation jumps
-/// for exact values, plus Hoffman-Karp discounted homotopy for stationary eps-optimal
-/// strategies verified against exact zero-stop absorbing MDP best responses.
 struct EverettRecursiveGame {
     struct State {
         int m = 0, n = 0;
         std::vector<std::vector<double>> reward;
-        std::vector<std::vector<std::vector<double>>> trans; // [i][j][next_state]
+        std::vector<std::vector<std::vector<double>>> trans;
     };
 
     int n_states = 0;
@@ -799,7 +726,6 @@ struct EverettRecursiveGame {
             return c;
         };
 
-        // Solves linear policy jump (I - P) v_lin = r at current minimax policies
         auto policy_jump = [&](const std::vector<double> &v_cur)
             -> std::pair<bool, std::vector<double>> {
             std::vector<std::vector<double>> IminusP(n_states, std::vector<double>(n_states, 0.0));
@@ -820,11 +746,9 @@ struct EverettRecursiveGame {
             return detail_slr::solve_square_linear(std::move(IminusP), std::move(r_pol), 1e-12);
         };
 
-        // Positive-part least fixed point: w = max(0, T(w + u)) for fixed u <= 0
         auto solve_pos_part = [&](const std::vector<double> &u) {
             std::vector<double> w(n_states, 0.0);
             for (int it = 0; it < max_iter; ++it) {
-                // 1) Coordinate-wise monotone bisection keeping w <= w*
                 for (int k = 0; k < n_states; ++k) {
                     auto v = add_vec(w, u);
                     double cur = std::max(0.0, eval_state(k, v).value);
@@ -845,7 +769,6 @@ struct EverettRecursiveGame {
                     }
                 }
 
-                // 2) Guarded policy-evaluation jump (breaks coupled multi-state tangencies)
                 auto [ok, v_lin] = policy_jump(add_vec(w, u));
                 if (ok) {
                     std::vector<double> d(n_states, 0.0);
@@ -884,7 +807,6 @@ struct EverettRecursiveGame {
                     }
                 }
 
-                // 3) Check residual
                 auto tv = eval_T(add_vec(w, u));
                 double diff = 0.0;
                 for (int k = 0; k < n_states; ++k) {
@@ -895,7 +817,6 @@ struct EverettRecursiveGame {
             return w;
         };
 
-        // Negative-part greatest fixed point: u = min(0, T(w + u)) for fixed w >= 0
         auto solve_neg_part = [&](const std::vector<double> &w) {
             std::vector<double> u(n_states, 0.0);
             for (int it = 0; it < max_iter; ++it) {
@@ -967,7 +888,6 @@ struct EverettRecursiveGame {
             return u;
         };
 
-        // Outer alternating positive-part / negative-part fixed-point iteration
         std::vector<double> w(n_states, 0.0), u(n_states, 0.0), v(n_states, 0.0);
         for (int outer = 0; outer < 40; ++outer) {
             w = solve_pos_part(u);
@@ -979,7 +899,6 @@ struct EverettRecursiveGame {
             if (diff < tol) break;
         }
 
-        // Hoffman-Karp discounted homotopy solver to obtain stationary eps-optimal strategies
         auto hoffman_karp_beta = [&](double beta, std::vector<double> v_init)
             -> std::pair<std::vector<std::vector<double>>, std::vector<std::vector<double>>> {
             std::vector<double> vb = std::move(v_init);
@@ -992,7 +911,6 @@ struct EverettRecursiveGame {
 
             std::vector<int> q_pure(n_states, 0);
             for (int hk = 0; hk < 80; ++hk) {
-                // Player 2 1-player discounted MDP policy iteration for fixed p
                 for (int k = 0; k < n_states; ++k) {
                     const auto &st = states[k];
                     double best_val = std::numeric_limits<double>::infinity();
@@ -1076,11 +994,7 @@ struct EverettRecursiveGame {
             return {std::move(p), std::move(q)};
         };
 
-        // Evaluate exact un-discounted zero-stop MDP value against fixed P1 or P2 strategy
         auto eval_mdp_zero_stop = [&](const std::vector<std::vector<double>> &strat, bool is_p1) {
-            // For P1 fixed: P2 minimizes; for P2 fixed: P1 maximizes.
-            // Use exact stopping-reachability linear solve inside Policy Iteration,
-            // falling back to value iteration + zero-stop damping if cycles occur.
             std::vector<double> val(n_states, 0.0);
             std::vector<int> act(n_states, 0);
 
@@ -1195,7 +1109,6 @@ struct EverettRecursiveGame {
                         }
                     }
                     if (best_a != act[k]) {
-                        // Accept only if actual zero-stop chain improves
                         auto cand_act = act;
                         cand_act[k] = best_a;
                         auto cand_val = solve_fixed_act(cand_act);
@@ -1237,22 +1150,13 @@ struct EverettRecursiveGame {
     }
 };
 
-// -----------------------------------------------------------------------------
-// 5. Continuous Uniform[0,1] Poker (Ferguson Part II.7.5) & Discretized Solver
-// -----------------------------------------------------------------------------
-
-/// Analytic continuous solution for Uniform[0,1] Poker models (ante 1 each,
-/// pot 2, bet size `beta > 0`).
 struct UniformPokerSolution {
     double value = 0.0;
-    double p2_call_threshold = 0.0;  // b: P2 calls iff Y >= b
-    double p1_bluff_threshold = 0.0; // a: P1 bluffs on [0, a]
-    double p1_value_threshold = 0.0; // c: P1 value-bets on [c, 1]
+    double p2_call_threshold = 0.0;
+    double p1_bluff_threshold = 0.0;
+    double p1_value_threshold = 0.0;
 };
 
-/// Ferguson Part II.7.5 analytic solution for Uniform[0,1] *la relance*
-/// (Fold or Bet beta by Player I; Fold or Call by Player II):
-///   b = beta / (beta + 2),  bluff threshold a = b - b^2,  value = -b^2.
 inline UniformPokerSolution solve_uniform_poker_check_bet(double beta) {
     assert(beta > 0.0);
     double b = beta / (beta + 2.0);
@@ -1261,10 +1165,6 @@ inline UniformPokerSolution solve_uniform_poker_check_bet(double beta) {
     return {value, b, a, b};
 }
 
-/// Ferguson Part II.7.5 analytic solution for Uniform[0,1] Check-or-Bet Poker
-/// (Check for showdown +/-1 or Bet beta by Player I; Fold or Call by Player II):
-///   a = beta / ((beta + 1)(beta + 4)),  b = beta*(beta + 3) / ((beta + 1)(beta + 4)),
-///   c = (1 + b) / 2,  value = a.
 inline UniformPokerSolution solve_uniform_poker_check_or_bet(double beta) {
     assert(beta > 0.0);
     double denom = (beta + 1.0) * (beta + 4.0);
@@ -1274,10 +1174,6 @@ inline UniformPokerSolution solve_uniform_poker_check_or_bet(double beta) {
     return {a, b, a, c};
 }
 
-/// Discretizes continuous Uniform[0,1] poker (la relance, check-or-bet, or
-/// two-action check-raise-fold continuous model) into `n_buckets` equal hand
-/// intervals with exact interval-averaged showdown payoffs, solves via
-/// `SequenceFormGame`, and evaluates continuous/discretized equilibrium checks.
 struct ContinuousPokerDiscretized {
     enum class Model { LA_RELANCE, CHECK_OR_BET, CHECK_RAISE_FOLD };
 
@@ -1347,12 +1243,6 @@ struct ContinuousPokerDiscretized {
                 p1_deal.push_back({inv_n, p1_node});
             }
         } else {
-            // CHECK_RAISE_FOLD:
-            // P1: Check (0) or Bet beta (1)
-            //   After Bet: P2 Fold (0) or Call (1) [info set j]
-            //   After Check: P2 Check (0) or Bet beta (1) [info set n_buckets + j]
-            //     After P2 Bet: P1 Fold (0), Call (1), or Raise +raise_size (2) [info set n_buckets + i]
-            //       After P1 Raise: P2 Fold (0) or Call (1) [info set 2*n_buckets + j]
             int t_p2_fold_bet = g.add_terminal(1.0);
             int t_p1_fold_chkbet = g.add_terminal(-1.0);
             int t_p2_fold_raise = g.add_terminal(1.0 + beta);
@@ -1388,14 +1278,12 @@ struct ContinuousPokerDiscretized {
         SequenceFormGame g = build_tree(root);
         auto sol = g.solve(root);
 
-        // Compute best-response exploitability across all buckets using dynamic programming on the tree
         double max_p1_br = best_response_value(g, root, sol.behavioral_p2, true);
         double min_p2_br = best_response_value(g, root, sol.behavioral_p1, false);
         double exploit = std::max(max_p1_br - sol.value, sol.value - min_p2_br);
         return {sol.value, std::move(sol), std::max(0.0, exploit)};
     }
 
-    /// Computes exact best-response value against fixed opponent behavioral strategy.
     static double best_response_value(const SequenceFormGame &g,
                                       int root,
                                       const std::vector<std::vector<double>> &opp_behav,
@@ -1405,7 +1293,6 @@ struct ContinuousPokerDiscretized {
         std::vector<std::vector<double>> action_ev(self_choices.size());
         for (size_t h = 0; h < self_choices.size(); ++h) action_ev[h].assign(self_choices[h], 0.0);
 
-        // Accumulate expected payoff of every (info_set, action) subtree weighted by opp * chance
         auto accum = [&](this auto &&self, int u, double reach) -> double {
             const auto &nd = nodes[u];
             if (nd.type == SequenceFormGame::NodeType::TERMINAL) return reach * nd.payoff;
@@ -1422,15 +1309,12 @@ struct ContinuousPokerDiscretized {
                 }
                 return tot;
             }
-            // Wait: in multi-stage games we propagate bottom-up in info-set DAG;
-            // here we only use single-player tree DP per info-set order if sequential.
+            // 多阶段博弈中按信息集的逆拓扑序传播。
             return 0.0;
         };
         (void)accum;
 
-        // General Perfect-Recall best response via reverse topological order over self info sets
         auto sf = g.build_sequence_form(root);
-        // Expected opp*chance payoff matrix v_self = A_seq * y_opp (or x_opp^T * A_seq)
         const auto &opp_order = p1_best_responding ? sf.p2_infoset_order : sf.p1_infoset_order;
         const auto &opp_parent = p1_best_responding ? sf.p2_parent_seq : sf.p1_parent_seq;
         const auto &opp_base = p1_best_responding ? sf.p2_seq_base : sf.p1_seq_base;
@@ -1472,8 +1356,6 @@ struct ContinuousPokerDiscretized {
         return dp[0];
     }
 
-    /// Numerical Riemann-integral equilibrium verification for Ferguson II.7.5
-    /// Uniform[0,1] *la relance*: returns max pointwise exploitability over [0,1].
     static double verify_la_relance_integral(double beta,
                                              const UniformPokerSolution &sol,
                                              int grid = 1000) {
@@ -1485,7 +1367,6 @@ struct ContinuousPokerDiscretized {
         auto p1_bets = [&](double x) { return x <= a || x >= c; };
         auto p2_calls = [&](double y) { return y >= b; };
 
-        // Integrate true expected value of (p1, p2)
         double val_est = 0.0;
         double max_p1_gain = 0.0;
         for (int ix = 0; ix < grid; ++ix) {
@@ -1523,7 +1404,6 @@ struct ContinuousPokerDiscretized {
         return std::max({std::abs(val_est - sol.value), max_p1_gain, max_p2_gain});
     }
 
-    /// Numerical Riemann-integral equilibrium verification for Uniform[0,1] Check-or-Bet.
     static double verify_check_or_bet_integral(double beta,
                                                const UniformPokerSolution &sol,
                                                int grid = 1000) {
@@ -1574,4 +1454,4 @@ struct ContinuousPokerDiscretized {
     }
 };
 
-} // namespace cp
+}

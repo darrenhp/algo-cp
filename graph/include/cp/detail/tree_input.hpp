@@ -1,6 +1,7 @@
 #ifndef CPG_TREE_INPUT
 #define CPG_TREE_INPUT
 #include <iostream>
+// 树边的输入记录。
 namespace cp::detail {
 template <class Tree> void read_tree(Tree &t, int n, std::istream &in, int base) {
     for (int i = 1; i < n; ++i) {
@@ -9,5 +10,5 @@ template <class Tree> void read_tree(Tree &t, int n, std::istream &in, int base)
         t.add(u - base, v - base);
     }
 }
-} // namespace cp::detail
+}
 #endif

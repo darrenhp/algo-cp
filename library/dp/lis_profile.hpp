@@ -1,11 +1,11 @@
 #ifndef CP_DP_LIS_PROFILE_HPP
 #define CP_DP_LIS_PROFILE_HPP
+// LIS 中的必选位置 · n log n
+// 一个位置是否出现在所有最长严格上升子序列中？
 namespace cp {
-// Lengths ending/starting at each position, and all single-site substitutions.
-// Each query is independent of the others. O((n+q) log(n+1)) time, O(n+q) space.
 struct LISProfile {
     int length = 0;
-    std::vector<int> left, right, kind, answers; // kind: 0 never, 1 sometimes, 2 always
+    std::vector<int> left, right, kind, answers;
 };
 template <class T>
 LISProfile lis_profile(const std::vector<T> &a, const std::vector<std::pair<int, T>> &queries = {},
@@ -32,7 +32,6 @@ LISProfile lis_profile(const std::vector<T> &a, const std::vector<std::pair<int,
         };
         for (int t = 0; t < n; ++t) {
             int i = rev ? n - 1 - t : t;
-            // Query before inserting the original a[i].
             for (int j = head[i]; j >= 0; j = next[j]) out.answers[j] += pos(queries[j].second);
             int p = pos(a[i]);
             lens[i] = p + 1;
@@ -57,5 +56,5 @@ LISProfile lis_profile(const std::vector<T> &a, const std::vector<std::pair<int,
     }
     return out;
 }
-} // namespace cp
+}
 #endif

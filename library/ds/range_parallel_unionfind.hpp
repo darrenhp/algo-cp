@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 // unite(a,b,len) 逐对合并 a+i 与 b+i，返回合并成功的点对数。
 // cp::RangeParallelUnionFind d(6);
@@ -53,4 +55,4 @@ class RangeParallelUnionFind {
         return unite(a, b, len, [](int, int) {});
     }
 };
-} // namespace cp
+}

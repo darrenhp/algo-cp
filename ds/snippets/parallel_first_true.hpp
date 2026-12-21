@@ -2,7 +2,6 @@
 #include <cassert>
 #include <vector>
 
-// CUT begin
 namespace cp {
 
 // 对每个询问求最小满足前缀长度 t ∈ [0,m]，无解为 m+1。
@@ -10,7 +9,7 @@ namespace cp {
 // check(q) 对前缀长度单调不降，不改变逻辑状态。额外空间 O(m+q)。
 // int sum = 0, a[] = {2, 3}, need[] = {0, 3, 6};
 // auto ans = cp::parallel_first_true(
-//     2, 3, [&] { sum = 0; }, [&](int i) { sum += a[i]; }, [&](int j) { return sum >= need[j]; });
+// 2, 3, [&] { sum = 0; }, [&](int i) { sum += a[i]; }, [&](int j) { return sum >= need[j]; });
 // assert((ans == std::vector<int>{0, 2, 3}));
 template <class Reset, class Apply, class Check>
 std::vector<int> parallel_first_true(int m, int q, Reset reset, Apply apply, Check check) {
@@ -40,4 +39,4 @@ std::vector<int> parallel_first_true(int m, int q, Reset reset, Apply apply, Che
     }
 }
 
-} // namespace cp
+}

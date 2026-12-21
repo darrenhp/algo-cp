@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 
 // 每场胜、平、负的得分分别为 1、0、-1。两队人数相等。
@@ -59,4 +61,4 @@ inline long long balancedHeaps(const std::vector<long long> &a) {
   }
   return l;
 }
-} // namespace cp
+}

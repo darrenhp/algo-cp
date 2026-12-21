@@ -2,8 +2,9 @@
 #define CPG_WEIGHTED_BIPARTITE_MATCHING
 #include "../detail/weighted_pairs.hpp"
 #include "../flow/mincostflow_nonegativeloop.hpp"
+// 带权二分图最大匹配 · O((K+1)(V+E) log(V+E))
+// 允许缺边和负权，支持自由选择匹配数、优先最大匹配数、恰好 k 对和全部规模的最优值。
 namespace cp {
-// Sparse bipartite matching. Only added edges are allowed, including parallel edges.
 struct WeightedBipartiteMatching {
     using W = long long;
     using Result = detail::WeightedPairs;
@@ -14,9 +15,7 @@ struct WeightedBipartiteMatching {
         edges.push_back({u, v, w});
         return int(edges.size()) - 1;
     }
-    // Maximum weight, with no lower bound on cardinality.
     Result work() const { return solve(std::min(n, m), true); }
-    // Maximum cardinality first, then maximum weight.
     Result max_cardinality() const { return solve(std::min(n, m), false); }
     std::optional<Result> work(int k) const {
         if (k < 0 || k > std::min(n, m)) return std::nullopt;
@@ -25,7 +24,6 @@ struct WeightedBipartiteMatching {
         if (!cost) return std::nullopt;
         return recover(g, *cost);
     }
-    // Entry k is the best weight using exactly k edges, starting with 0.
     std::vector<W> weights() const {
         auto points = network().slope(n + m, n + m + 1);
         std::vector<W> ans{0};
@@ -58,7 +56,7 @@ struct WeightedBipartiteMatching {
     Result solve(int k, bool optional) const {
         auto g = network();
         int s = n + m, t = s + 1;
-        if (optional) g.arc(s, t, k, 0); // Skip any number of pairs at zero cost.
+        if (optional) g.arc(s, t, k, 0);
         Wide cost = g.flow(s, t, k).second;
         return recover(g, cost);
     }
@@ -70,5 +68,5 @@ struct WeightedBipartiteMatching {
         return r;
     }
 };
-} // namespace cp
+}
 #endif

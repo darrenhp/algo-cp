@@ -1,8 +1,9 @@
 #ifndef CPG_WEIGHTED_BIPARTITE_COVER
 #define CPG_WEIGHTED_BIPARTITE_COVER
 #include "max_closure.hpp"
+// 二分图最小权点覆盖 · 一次最大流
+// 同时还原最小权点覆盖和最大权独立集。
 namespace cp {
-// Each side is independently 0-based, including both returned certificates.
 struct WeightedBipartiteCover {
     using W = long long;
     using Sides = std::pair<std::vector<int>, std::vector<int>>;
@@ -19,7 +20,6 @@ struct WeightedBipartiteCover {
     }
     Result work(const std::vector<W> &left, const std::vector<W> &right) const {
         assert((int)left.size() == n && (int)right.size() == m);
-        // A selected left vertex is outside the cover and forces all neighbors in.
         MaxClosure g(n + m);
         __int128 a = 0, b = 0;
         for (int i = 0; i < n; i++) {
@@ -47,5 +47,5 @@ struct WeightedBipartiteCover {
   private:
     std::vector<std::pair<int, int>> edges;
 };
-} // namespace cp
+}
 #endif

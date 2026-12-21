@@ -4,9 +4,9 @@
 #include <functional>
 #include <vector>
 
+// 集合划分与锚点枚举 · 3ⁿ
+// 每一组的代价只依赖组内成员。
 namespace cp {
-// cost[mask] for one nonempty block. Return optima for all subsets.
-// Optionally reconstruct the full set as disjoint nonempty masks.
 template <class T, class Better>
 std::vector<T> partition_opt(const std::vector<T> &cost, Better better, std::vector<int> *blocks = nullptr) {
     int n = cost.size();
@@ -39,5 +39,5 @@ template <class T>
 std::vector<T> partition_max(const std::vector<T> &cost, std::vector<int> *blocks = nullptr) {
     return partition_opt(cost, std::greater<>{}, blocks);
 }
-} // namespace cp
+}
 #endif

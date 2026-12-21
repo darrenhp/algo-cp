@@ -3,8 +3,9 @@
 #include "../detail/dijkstra.hpp"
 #include "../detail/path_result.hpp"
 #include <deque>
+// 隐式图与分层最短路 · 堆 O((n+m) log(n+m+2))，稠密 O(n²)
+// 按需枚举状态转移，不存分层图的边。
 namespace cp {
-// expand(u,emit) enumerates transitions with emit(v,weight,id). Labels are optional.
 struct ImplicitGraph {
     using W = long long;
     using Paths = detail::PathResult<>;
@@ -61,7 +62,6 @@ struct ImplicitGraph {
     template <class F> Paths bfs01(int s, F &&expand) const {
         return bfs01(std::vector<int>{s}, expand);
     }
-    // O(n^2) calls, O(n) space. cost(u,v) returns INF for missing arcs.
     template <class F> Paths dense(int s, F &&cost) const {
         assert(0 <= s && s < n);
         Paths p(n);
@@ -85,5 +85,5 @@ struct ImplicitGraph {
         return p;
     }
 };
-} // namespace cp
+}
 #endif

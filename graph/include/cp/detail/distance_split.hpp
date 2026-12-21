@@ -5,8 +5,8 @@
 #include <cassert>
 #include <tuple>
 #include <vector>
+// 按重心划分距离，同一子树内部的贡献在本层抵消。
 namespace cp::detail {
-// Signed groups of (vertex, depth). Pairs from one branch cancel at this level.
 struct DistanceSplit {
     using W = long long;
     static constexpr int P = 998244353, Q = 469762049;
@@ -106,5 +106,5 @@ struct DistanceSplit {
         }
     }
 };
-} // namespace cp::detail
+}
 #endif

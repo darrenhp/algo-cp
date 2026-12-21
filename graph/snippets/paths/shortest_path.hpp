@@ -1,70 +1,25 @@
 #ifndef CPG_GRAPH_SHORTEST_PATH_HPP
 #define CPG_GRAPH_SHORTEST_PATH_HPP
-// hitonanode/cplib-cpp/graph/shortest_path.hpp
-#ifndef CPG_ARC_INPUT
-#define CPG_ARC_INPUT
-#include <iostream>
-namespace cp::detail {
-template <class W, class Graph>
-void read_arcs(Graph &g, int m, bool weighted, int base, std::istream &in) {
-    for (int i = 0; i < m; i++) {
-        int u, v;
-        W w = 1;
-        if (!(in >> u >> v) || (weighted && !(in >> w))) return;
-        g.arc(u - base, v - base, w);
-    }
-}
-} // namespace cp::detail
-#endif
-#ifndef CPG_DIJKSTRA
-#define CPG_DIJKSTRA
-#include <cassert>
-#include <functional>
-#include <queue>
-#include <utility>
-#include <vector>
-namespace cp::detail {
-template <class W>
-using MinHeap = std::priority_queue<std::pair<W, int>, std::vector<std::pair<W, int>>,
-                                    std::greater<std::pair<W, int>>>;
-
-// d starts at infinity. Each settled vertex is scanned once. Updating parents
-// only on strict improvements prevents cycles even along zero-cost arcs.
-template <class W, class Heap = MinHeap<W>, class Scan>
-void heap_dijkstra(std::vector<W> &d, const std::vector<int> &sources, Scan scan, int target = -1) {
-    Heap q;
-    for (int s : sources) {
-        assert(0 <= s && s < (int)d.size());
-        if (d[s] == 0) continue;
-        d[s] = 0;
-        q.emplace(0, s);
-    }
-    while (!q.empty()) {
-        auto [du, u] = q.top();
-        q.pop();
-        if (d[u] != du) continue;
-        if (u == target) break;
-        scan(u, [&](int v, W w) {
-            assert(w >= 0);
-            if (d[v] <= du || w >= d[v] - du) return false;
-            d[v] = du + w;
-            q.emplace(d[v], v);
-            return true;
-        });
-    }
-}
-} // namespace cp::detail
-#endif
+// 参考并致谢 hitonanode/cplib-cpp/graph/shortest_path.hpp
+#include "../detail/arc_input.hpp"
+#include "../detail/dijkstra.hpp"
 #include <algorithm>
+#include <cassert>
 #include <deque>
 #include <fstream>
+#include <functional>
 #include <limits>
+#include <queue>
 #include <string>
 #include <tuple>
+#include <utility>
+#include <vector>
 
+// 多策略最短路 · 依算法而定
+// 根据边权范围和稠密度切换单源最短路算法。
 namespace cp {
-template <typename T, T INF = std::numeric_limits<T>::max() / 2, int INVALID = -1>
-struct shortest_path {
+template <typename T = long long, T INF = std::numeric_limits<T>::max() / 2, int INVALID = -1>
+struct ShortestPath {
     int V, E;
     bool single_positive_weight;
     T wmin, wmax;
@@ -92,14 +47,13 @@ struct shortest_path {
         }
     }
 
-    void reset(int vertices) { *this = shortest_path(vertices); }
-    shortest_path(int V = 0) : V(V), E(0), single_positive_weight(true), wmin(0), wmax(0) {}
+    void reset(int vertices) { *this = ShortestPath(vertices); }
+    ShortestPath(int V = 0) : V(V), E(0), single_positive_weight(true), wmin(0), wmax(0) {}
     void read_arcs(int m, bool weighted = true, int base = 1, std::istream &in = std::cin) {
         cp::detail::read_arcs<T>(*this, m, weighted, base, in);
     }
     int arc(int u, int v, T w = 1) { return add_edge(u, v, w); }
     int add(int u, int v, T w = 1) { return add_bi_edge(u, v, w); }
-    // false means a negative cycle is reachable from s; discard the labels.
     bool work(int s, int t = INVALID) {
         if (wmin < 0) return bellman_ford(s, V);
         solve(s, t);
@@ -159,9 +113,7 @@ struct shortest_path {
     std::vector<T> dist;
     std::vector<int> prev, pe;
 
-    // Dijkstra algorithm
-    // - Requirement: wmin >= 0
-    // - Complexity: O(E log E)
+    // 复杂度 O(E log E)
     using Pque = cp::detail::MinHeap<T>;
     template <class Heap = Pque> void dijkstra(int s, int t = INVALID) {
         init();
@@ -176,9 +128,7 @@ struct shortest_path {
             t);
     }
 
-    // Dijkstra algorithm
-    // - Requirement: wmin >= 0
-    // - Complexity: O(V^2 + E)
+    // 复杂度 O(V^2 + E)
     void dijkstra_vquad(int s, int t = INVALID) {
         assert(0 <= s and s < V);
         init();
@@ -199,9 +149,7 @@ struct shortest_path {
         }
     }
 
-    // Bellman-Ford algorithm
-    // - Requirement: no negative loop
-    // - Complexity: O(VE)
+    // 复杂度 O(VE)
     bool bellman_ford(int s, int nb_loop) {
         assert(0 <= s and s < V);
         init();
@@ -217,9 +165,7 @@ struct shortest_path {
         return false;
     }
 
-    // Bellman-ford algorithm using deque
-    // - Requirement: no negative loop
-    // - Complexity: O(VE)
+    // 复杂度 O(VE)
     void spfa(int s) {
         assert(0 <= s and s < V);
         init();
@@ -238,7 +184,7 @@ struct shortest_path {
                 if (relax(now, nx)) {
                     T dnx = dist[nxt];
                     if (!in_queue[nxt]) {
-                        if (q.size() and dnx < dist[q.front()]) { // Small label first optimization
+                        if (q.size() and dnx < dist[q.front()]) {
                             q.push_front(nxt);
                         } else {
                             q.push_back(nxt);
@@ -250,9 +196,7 @@ struct shortest_path {
         }
     }
 
-    // 01-BFS
-    // - Requirement: all weights must be 0 or w (positive constant).
-    // - Complexity: O(V + E)
+    // 复杂度 O(V + E)
     void zero_one_bfs(int s, int t = INVALID) {
         assert(0 <= s and s < V);
         init();
@@ -276,9 +220,6 @@ struct shortest_path {
         }
     }
 
-    // Dial's algorithm
-    // - Requirement: wmin >= 0
-    // - Complexity: O(wmax * V + E)
     void dial(int s, int t = INVALID) {
         assert(0 <= s and s < V);
         init();
@@ -313,14 +254,11 @@ struct shortest_path {
         }
     }
 
-    // Solver for DAG
-    // - Requirement: graph is DAG
-    // - Complexity: O(V + E)
+    // 复杂度 O(V + E)
     bool dag_solver(int s) {
         assert(0 <= s and s < V);
         init();
         dist[s] = 0;
-        // Kahn order on the reachable subgraph only, including cycles back to s.
         std::vector<int> indeg(V), q{s};
         std::vector<bool> seen(V);
         seen[s] = true;
@@ -349,15 +287,13 @@ struct shortest_path {
         return (int)q.size() == count;
     }
 
-    // Retrieve a sequence of vertex ids that represents shortest path [s, ..., goal]
-    // If not reachable to goal, return {}
     std::vector<int> retrieve_path(int goal) const {
         assert(int(prev.size()) == V);
         assert(0 <= goal and goal < V);
         if (dist[goal] == INF) return {};
         std::vector<int> ret{goal};
         while (prev[goal] != INVALID) {
-            if ((int)ret.size() >= V) return {}; // reachable negative cycle
+            if ((int)ret.size() >= V) return {};
             goal = prev[goal];
             ret.push_back(goal);
         }
@@ -383,9 +319,7 @@ struct shortest_path {
         }
     }
 
-    // Warshall-Floyd algorithm
-    // - Requirement: no negative loop
-    // - Complexity: O(E + V^3)
+    // 复杂度 O(E + V^3)
     std::vector<std::vector<T>> floyd_warshall() {
         build_();
         std::vector<std::vector<T>> dist2d(V, std::vector<T>(V, INF));
@@ -403,7 +337,7 @@ struct shortest_path {
         return dist2d;
     }
 
-    void to_dot(std::string filename = "shortest_path") const {
+    void to_dot(std::string filename = "ShortestPath") const {
         std::ofstream ss(filename + ".DOT");
         ss << "digraph{\n";
         for (const auto &[u, v, w] : edges) ss << u << "->" << v << " [label=" << w << "];\n";
@@ -412,30 +346,5 @@ struct shortest_path {
         return;
     }
 };
-template <class T = long long> using ShortestPath = shortest_path<T>;
-} // namespace cp
+}
 #endif
-
-/*
-MIT License
-
-Copyright (c) 2019 Ryotaro Sato
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/

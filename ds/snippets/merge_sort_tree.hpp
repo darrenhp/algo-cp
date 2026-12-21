@@ -3,21 +3,19 @@
 #include <cassert>
 #include <vector>
 
-// CUT begin
 namespace cp {
 
-// 归并树 · O(log² n) · hitonanode/cplib-cpp/segmenttree/merge_sort_tree.hpp
+// 归并树 · O(log² n)
+// 参考并致谢 hitonanode/cplib-cpp/segmenttree/merge_sort_tree.hpp
 // 从 0 开始，区间 [l,r)。cntLess 严格小于，cntLesseq 包含相等项。
-// cp::merge_sort_tree<int> s({3, 1, 3, 2});
+// cp::MergeSortTree<int> s({3, 1, 3, 2});
 // assert(s.cntLess(0, 4, 3) == 2 && s.cntLesseq(0, 3, 3) == 3);
-// Count elements in $[A_\mathrm{begin}, ..., A_{\mathrm{end}-1}]$ which satisfy $A_i < \mathrm{query}$
-// Complexity: $O(N \log N)$ for initialization, $O(\log^2 N)$ for each query
-// Verified: https://codeforces.com/contest/1288/submission/68865506
-template <typename T> struct merge_sort_tree {
+// 参考 https://codeforces.com/contest/1288/submission/68865506
+template <typename T> struct MergeSortTree {
     int N;
     std::vector<std::vector<T>> x;
-    merge_sort_tree() = default;
-    merge_sort_tree(const std::vector<T> &vec) : N(vec.size()) {
+    MergeSortTree() = default;
+    MergeSortTree(const std::vector<T> &vec) : N(vec.size()) {
         x.resize(N * 2);
         for (int i = 0; i < N; i++)
             x[N + i] = {vec[i]};
@@ -71,35 +69,12 @@ template <typename T> struct merge_sort_tree {
         return tot - cntLess(begin, end, query);
     }
 
-    template <class OStream> friend OStream &operator<<(OStream &os, const merge_sort_tree &clt) {
+    template <class OStream> friend OStream &operator<<(OStream &os, const MergeSortTree &clt) {
         os << '[';
         for (int i = 0; i < clt.N; i++)
             os << clt.x[clt.N + i][0] << ',';
         return os << ']';
     }
 };
-/*
-MIT License
 
-Copyright (c) 2019 Ryotaro Sato
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/
-
-} // namespace cp
+}

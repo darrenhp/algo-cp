@@ -13,20 +13,14 @@
 #include <utility>
 #include <vector>
 
+// 代数博弈与策略搜索。
 namespace cp {
-
-// -----------------------------------------------------------------------------
-// 1. Nimber Linear Algebra over GF(2^64): Rank, Determinant & Solver (GDOI2022)
-// -----------------------------------------------------------------------------
 
 struct NimberLinAlg {
     int rank = 0;
     Nimber64 det{1};
 };
 
-/// Computes rank and determinant of an n x m (det when n == m) matrix over GF(2^64).
-/// In characteristic 2 (+1 == -1), row swaps preserve determinant sign, so permanent == det.
-/// Solves GDOI2022 multi-tuple Tartan matrix games in O(n^3) Nimber operations.
 inline NimberLinAlg nimber_matrix_rank_det(std::vector<std::vector<Nimber64>> A) {
     int n = static_cast<int>(A.size());
     if (n == 0) return {0, Nimber64(1)};
@@ -57,7 +51,6 @@ inline NimberLinAlg nimber_matrix_rank_det(std::vector<std::vector<Nimber64>> A)
     return {r, det};
 }
 
-/// Solves A * x = b over GF(2^64). Returns std::nullopt if inconsistent.
 inline std::optional<std::vector<Nimber64>> nimber_solve_linear(
     std::vector<std::vector<Nimber64>> A, std::vector<Nimber64> b) {
     int n = static_cast<int>(A.size());
@@ -91,14 +84,7 @@ inline std::optional<std::vector<Nimber64>> nimber_solve_linear(
     return x;
 }
 
-// -----------------------------------------------------------------------------
-// 2. Complement DAG SG in O(N + M) & Range Mex (NC 15916)
-// -----------------------------------------------------------------------------
-
 struct ComplementDAGSG {
-    /// Vertices 0..n-1 with directed edges (u -> v) for EVERY 0 <= v < u except
-    /// pairs listed in `forbidden_edges` (each (u, v) with u > v).
-    /// Computes exact Sprague-Grundy values sg[0..n-1] in O(N + M) time.
     static std::vector<int> compute(int n, const std::vector<std::pair<int, int>> &forbidden_edges) {
         assert(n >= 0);
         std::vector<std::vector<int>> forb(n);
@@ -127,9 +113,6 @@ struct ComplementDAGSG {
         return sg;
     }
 
-    /// Full solver for NC 15916: computes SG values on complement DAG, then evaluates
-    /// off-board tokens allowed to enter intervals `[l, r]` (0-indexed inclusive) via
-    /// offline right-endpoint sweep + segment tree in O((N + M) + K log N).
     static bool solve_ranges(int n,
                              const std::vector<std::pair<int, int>> &forbidden_edges,
                              const std::vector<std::pair<int, int>> &ranges) {
@@ -168,20 +151,12 @@ struct ComplementDAGSG {
     }
 };
 
-// -----------------------------------------------------------------------------
-// 3. DAG Layer-XOR Invariant & Winning Move Construction (CF1149E)
-// -----------------------------------------------------------------------------
-
 struct DAGLayerMove {
     bool first_wins = false;
     int chosen_u = -1;
     std::vector<uint64_t> new_h;
 };
 
-/// Solves Election Promises (CF1149E): Given a DAG on n vertices with non-negative node
-/// values h[u], a move picks u with h[u] > 0, strictly reduces h[u], and arbitrarily changes
-/// h[v] >= 0 for out-neighbors v. Partitioning vertices by color(u) = mex{color(v)} yields
-/// independent XOR invariants X_c = XOR_{color[u]==c} h[u]. Returns winning decision & move.
 inline DAGLayerMove dag_layer_xor_invariant(int n,
                                             const std::vector<std::vector<int>> &adj,
                                             const std::vector<uint64_t> &h) {
@@ -198,7 +173,7 @@ inline DAGLayerMove dag_layer_xor_invariant(int n,
         order.push_back(u);
         for (int v : adj[u]) if (--indeg[v] == 0) q.push(v);
     }
-    assert(static_cast<int>(order.size()) == n); // Must be a DAG
+    assert(static_cast<int>(order.size()) == n);
 
     std::vector<int> color(n, 0), mark(n + 1, -1);
     int max_c = 0;
@@ -239,13 +214,6 @@ inline DAGLayerMove dag_layer_xor_invariant(int n,
     return {true, chosen, std::move(nxt)};
 }
 
-// -----------------------------------------------------------------------------
-// 4. All-Roots O(N) Tree Green Hackenbush Rerooting (AGC017D)
-// -----------------------------------------------------------------------------
-
-/// Computes Sprague-Grundy values sg[r] when edge-deletion Hackenbush (AGC017D)
-/// is played on an n-vertex tree rooted at EACH r in 0..n-1 in O(n) total time.
-/// Uses iterative BFS traversal (zero stack-overflow risk on 10^5 paths).
 inline std::vector<int> tree_hackenbush_all_roots(
     int n, const std::vector<std::pair<int, int>> &edges) {
     assert(n >= 1 && static_cast<int>(edges.size()) == n - 1);
@@ -289,13 +257,6 @@ inline std::vector<int> tree_hackenbush_all_roots(
     return ans;
 }
 
-// -----------------------------------------------------------------------------
-// 5. HDU 6173 Boring Game & CF1527B2 Palindrome Game (Hard)
-// -----------------------------------------------------------------------------
-
-/// 2D prefix XOR of lowbit(x) tensor lowbit(y) via O(M log M) sweep line (HDU 6173).
-/// Each rectangle in `rects` is inclusive [x1, x2, y1, y2] with 1 <= x1 <= x2, 1 <= y1 <= y2.
-/// Returns true iff First player wins on initial union of heads-up rectangles.
 inline bool boring_game_rectangle_xor(const std::vector<std::array<long long, 4>> &rects) {
     if (rects.empty()) return false;
     auto pref_lowbit_xor = [](long long R) -> uint64_t {
@@ -398,8 +359,6 @@ inline bool boring_game_rectangle_xor(const std::vector<std::array<long long, 4>
     return total.val() != 0;
 }
 
-/// Exact O(|s|) solver for CF1527B2 Palindrome Game (Hard Version):
-/// Returns +1 (Alice wins), 0 (Draw), or -1 (Bob wins).
 inline int palindrome_game_winner(const std::string &s) {
     int n = static_cast<int>(s.size());
     int zeros = 0, asym = 0;
@@ -420,14 +379,9 @@ inline int palindrome_game_winner(const std::string &s) {
     return +1;
 }
 
-// -----------------------------------------------------------------------------
-// 6. Ulam-Renyi Liar Binary Search (Spencer Chip Potential)
-// -----------------------------------------------------------------------------
-
 struct UlamLiarSearcher {
     using u128 = __int128;
 
-    /// Returns chip weight sum_{j=0}^{lies} binom(rem_queries, j) (capped at 2^rem).
     static u128 chip_weight(int rem_queries, int lies) {
         if (lies < 0) return 0;
         if (rem_queries == 0) return 1;
@@ -440,7 +394,6 @@ struct UlamLiarSearcher {
         return sum;
     }
 
-    /// Spencer binomial Hamming volume lower bound: smallest q with N * binom(q, <= max_lies) <= 2^q.
     static int spencer_volume_bound(uint64_t N, int max_lies) {
         assert(N >= 1 && max_lies >= 0 && max_lies <= 40);
         if (N == 1) return 0;
@@ -452,8 +405,6 @@ struct UlamLiarSearcher {
         return 120;
     }
 
-    /// Computes exact achievable minimum query count q for finding x in {0..N-1}
-    /// with at most `max_lies` adversarial lies under `choose_balanced_split`.
     static int min_queries(uint64_t N, int max_lies) {
         assert(N >= 1 && max_lies >= 0 && max_lies <= 40);
         if (N == 1) return 0;
@@ -491,9 +442,6 @@ struct UlamLiarSearcher {
         return q;
     }
 
-    /// Given current candidate counts cnt[b] (number of survivors with remaining lie
-    /// budget b in 0..K) and `rem_queries`, returns partitioned YES counts y[b] such
-    /// that both YES-response and NO-response branches stay balanced for remaining queries.
     static std::vector<uint64_t> choose_balanced_split(
         const std::vector<uint64_t> &cnt, int rem_queries) {
         assert(rem_queries >= 1);
@@ -502,7 +450,6 @@ struct UlamLiarSearcher {
         uint64_t alive = 0;
         for (uint64_t c : cnt) alive += c;
         if (alive == 2) {
-            // Optimal 2-survivor split: isolate one survivor in YES regardless of tie
             for (int b = K; b >= 0; --b) if (cnt[b] > 0) {
                 y[b] = 1;
                 break;
@@ -513,8 +460,6 @@ struct UlamLiarSearcher {
         for (int b = K; b >= 0; --b) if (cnt[b] != 0) {
             u128 w_keep = chip_weight(rem_queries - 1, b);
             u128 w_drop = chip_weight(rem_queries - 1, b - 1);
-            // Put k items in YES (adds k*w_keep + (cnt-k)*w_drop to yes_pot; k*w_drop + (cnt-k)*w_keep to no_pot)
-            // Ideal continuous k solves yes_pot(k) == no_pot(k)
             u128 base_y = yes_pot + static_cast<u128>(cnt[b]) * w_drop;
             u128 base_n = no_pot + static_cast<u128>(cnt[b]) * w_keep;
             u128 dw = w_keep - w_drop;
@@ -529,7 +474,6 @@ struct UlamLiarSearcher {
                 }
             }
             if (take > cnt[b]) take = cnt[b];
-            // Adjust by +-1 if needed to ensure max(yes_pot, no_pot) stays bounded
             auto y_after = [&](uint64_t t) {
                 return yes_pot + static_cast<u128>(t) * w_keep + static_cast<u128>(cnt[b] - t) * w_drop;
             };
@@ -556,14 +500,10 @@ struct UlamLiarSearcher {
     }
 };
 
-// -----------------------------------------------------------------------------
-// 7. General k-Cops and Robber Retrograde Solver (k in {1, 2})
-// -----------------------------------------------------------------------------
-
 struct GeneralCopsAndRobbers {
     int n = 0;
-    int k = 1; // number of cops (1 or 2)
-    std::vector<std::vector<int>> adj; // includes stay-in-place self-loop
+    int k = 1;
+    std::vector<std::vector<int>> adj;
 
     explicit GeneralCopsAndRobbers(int n_, int k_cops = 1)
         : n(n_), k(k_cops), adj(n_) {
@@ -579,10 +519,8 @@ struct GeneralCopsAndRobbers {
     }
 
     struct Result {
-        bool cops_can_guarantee = false; // exists initial cop placement winning vs all robber starts
+        bool cops_can_guarantee = false;
         std::vector<int> best_cop_start;
-        // dist[side][cop_tuple_id * n + robber]: turns to capture if cops win from robber/cop turn, -1 if draw
-        // side 0 = cops to move, side 1 = robber to move
         std::vector<int> cop_dist;
         std::vector<int> robber_dist;
     };
@@ -684,4 +622,4 @@ struct GeneralCopsAndRobbers {
     }
 };
 
-} // namespace cp
+}

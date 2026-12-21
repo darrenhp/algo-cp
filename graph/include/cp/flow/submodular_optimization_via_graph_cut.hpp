@@ -1,6 +1,6 @@
 #ifndef CPG_FLOW_SUBMODULAR_OPTIMIZATION_VIA_GRAPH_CUT_HPP
 #define CPG_FLOW_SUBMODULAR_OPTIMIZATION_VIA_GRAPH_CUT_HPP
-// hitonanode/cplib-cpp/flow/submodular_optimization_via_graph_cut.hpp
+// 参考并致谢 hitonanode/cplib-cpp/flow/submodular_optimization_via_graph_cut.hpp
 #include <algorithm>
 #include <array>
 #include <cassert>
@@ -11,6 +11,8 @@
 
 #include "maxflow.hpp"
 
+// 图割建模 · 归约到最大流
+// 将布尔选择、联动惩罚和部分高阶代价转成割。
 namespace cp {
 template <class VarName = int, class Cost = long long> class SubmodularOptimizationViaGraphCut {
     struct Bipartite {
@@ -105,16 +107,13 @@ template <class VarName = int, class Cost = long long> class SubmodularOptimizat
         ImposeIfDifferent(x, y, w);
     }
     void penalize_same(const VarName &x, const VarName &y, Cost w) { ImposeIfSame(x, y, w); }
-    // Impose constant `cost`
     void Impose(Cost cost) { f0 += cost; }
 
-    // Impose `cost` when `x == tf`
     void Impose(const VarName &x, bool tf, Cost cost) {
         const int idx = RegisterOrGetIndex(x);
         unary[idx][(int)tf] += cost;
     }
 
-    // Impose `cost` when `x1 == tf1 and x2 == tf2`
     void Impose(const VarName &x1, bool tf1, const VarName &x2, bool tf2, Cost cost) {
         int idx1 = RegisterOrGetIndex(x1);
         int idx2 = RegisterOrGetIndex(x2);
@@ -126,8 +125,6 @@ template <class VarName = int, class Cost = long long> class SubmodularOptimizat
         binary[std::make_tuple(idx1, idx2)][(tf1 << 1) | tf2] += cost;
     }
 
-    // Impose `cost` when `x1 == tf1, x2 == tf2 and x3 == tf3`
-    // !!Not verified enough!!
     void Impose(const VarName &x1, bool tf1, const VarName &x2, bool tf2, const VarName &x3,
                 bool tf3, Cost cost) {
         int idx1 = RegisterOrGetIndex(x1);
@@ -149,12 +146,7 @@ template <class VarName = int, class Cost = long long> class SubmodularOptimizat
         ternary[std::make_tuple(idx1, idx2, idx3)][(tf1 << 2) | (tf2 << 1) | tf3] += cost;
     }
 
-    // IntVar [0, k) is represented by (k - 1) variables:
-    // TTTT...T => 0
-    // FTTT...T => 1
-    // FFTT...T => 2
     // ...
-    // FFFF...F => vars.size() (= k - 1)
     struct IntVar {
         std::vector<VarName> vars;
 
@@ -174,7 +166,7 @@ template <class VarName = int, class Cost = long long> class SubmodularOptimizat
         return IntVar{vars};
     }
 
-    // https://noshi91.hatenablog.com/entry/2021/06/29/044225
+    // 参考 https://noshi91.hatenablog.com/entry/2021/06/29/044225
     void Impose(const IntVar &iv, const std::vector<Cost> &costs) {
         assert(iv.size() + 1 == (int)costs.size());
 
@@ -183,10 +175,7 @@ template <class VarName = int, class Cost = long long> class SubmodularOptimizat
         for (int i = k - 2; i >= 0; --i) Impose(iv.at(i), true, costs.at(i) - costs.at(i + 1));
     }
 
-    // If `iv1 >= min1 and iv2 <= max2` satisfy, impose `cost`
     void ImposeLbUb(const IntVar &iv1, int min1, const IntVar &iv2, int max2, Cost cost) {
-        // iv >= t <=> iv[t - 1] == false or t <= 0
-        // iv <= t <=> iv[t] == true or t >= iv.size()
         if ((int)iv1.size() < min1 or max2 < 0) return;
         if (min1 <= 0 and max2 >= (int)iv2.size()) {
             Impose(cost);
@@ -217,7 +206,6 @@ template <class VarName = int, class Cost = long long> class SubmodularOptimizat
         }
         Impose(vx, tmp);
 
-        // cost is now like:
         // 00...000
         // **...**0
         // ...
@@ -239,24 +227,20 @@ template <class VarName = int, class Cost = long long> class SubmodularOptimizat
         }
     }
 
-    // Impose `penalty` when `(x1 == tf1) => (x2 == tf2)` is NOT satisfied
     void Then(const VarName &x1, bool tf1, const VarName &x2, bool tf2, Cost penalty) {
         Impose(x1, tf1, x2, !tf2, penalty);
     }
 
-    // Impose `cost` when `x1 != x2`
     void ImposeIfDifferent(const VarName &x1, const VarName &x2, Cost cost) {
         Impose(x1, true, x2, false, cost);
         Impose(x1, false, x2, true, cost);
     }
 
-    // Impose `cost` when `x1 == x2`
     void ImposeIfSame(const VarName &x1, const VarName &x2, Cost cost) {
         Impose(x1, true, x2, true, cost);
         Impose(x1, false, x2, false, cost);
     }
 
-    // Impose `penalty` when NOT all of `x == tf` in `consts` are satisfied
     void ImposeIfNotAll(const std::vector<std::pair<VarName, bool>> &consts, Cost penalty) {
         if (consts.empty()) return;
 
@@ -297,7 +281,6 @@ template <class VarName = int, class Cost = long long> class SubmodularOptimizat
             const int m = GetSubmodularFlips<8>(f);
             if (!m) return Result{false};
 
-            // I believe these constraints are necessary and sufficient (based on LP solver results)
             if (!(m & ((1 << 0b000) | (1 << 0b011) | (1 << 0b100) | (1 << 0b111))))
                 bp.Diff(idx2, idx3);
             if (!(m & ((1 << 0b001) | (1 << 0b010) | (1 << 0b101) | (1 << 0b110))))
@@ -415,7 +398,7 @@ template <class VarName = int, class Cost = long long> class SubmodularOptimizat
 
         const int v_false = nvar + actual_require_all.size();
         const int v_true = v_false + 1;
-        mf_graph<Cost> mf(v_true + 1);
+        Dinic<Cost> mf(v_true + 1);
 
         for (int idx = 0; idx < nvar; ++idx) {
             const Cost cost = actual_unary.at(idx);
@@ -463,29 +446,5 @@ template <class VarName = int, class Cost = long long> class SubmodularOptimizat
 };
 template <class Key = int, class W = long long>
 using GraphCut = SubmodularOptimizationViaGraphCut<Key, W>;
-} // namespace cp
+}
 #endif
-
-/*
-MIT License
-
-Copyright (c) 2019 Ryotaro Sato
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/

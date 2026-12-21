@@ -49,4 +49,4 @@ struct PalindromeCounts {
     return f[l][r - l];
   }
 };
-} // namespace cp
+}

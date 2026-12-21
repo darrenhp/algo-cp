@@ -7,10 +7,10 @@
 
 namespace cp {
 
-struct binary_lifting {
+struct LinkTreeLifting {
 public:
-  binary_lifting() : LOG(0) {}
-  explicit binary_lifting(const link_tree &t) {
+  LinkTreeLifting() : LOG(0) {}
+  explicit LinkTreeLifting(const LinkTree &t) {
     int n = t.size(), mx = 0;
     for (int d : t.dep) mx = std::max(mx, d);
     LOG = 1;
@@ -30,7 +30,7 @@ public:
       if (k >> j & 1) v = up[j][v];
     return v;
   }
-  // 同 link_tree::top_most
+  // 同 LinkTree::top_most
   template <class Pred> int top_most(int v, Pred pred) const {
     assert(pred(v));
     for (int j = LOG - 1; j >= 0; j--) {
@@ -47,7 +47,6 @@ private:
   int LOG;
   std::vector<std::vector<int>> up;
 };
-using BinaryLifting = binary_lifting;
 
-} // namespace cp
+}
 #endif // CP_STRING_BINARY_LIFTING_HPP

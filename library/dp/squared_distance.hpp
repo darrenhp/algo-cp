@@ -1,8 +1,9 @@
 #ifndef CP_DP_SQUARED_DISTANCE_HPP
 #define CP_DP_SQUARED_DISTANCE_HPP
 
+// 平方距离变换与分层最短路 · k(n+m) log n
+// 普通道路可走任意次，最多 k 次飞行，飞行代价是编号差的平方。
 namespace cp {
-// g[i] = min_j f[j] + (i-j)^2. Finite signed 64-bit costs. GCC / Clang.
 inline std::vector<long long> squared_distance(const std::vector<long long> &f) {
     using Wide = __int128;
     struct Arc { int site; Wide start; };
@@ -14,7 +15,7 @@ inline std::vector<long long> squared_distance(const std::vector<long long> &f) 
             int k = hull.back().site;
             Wide a = Wide(f[j]) - f[k] + Wide(j)*j - Wide(k)*k;
             Wide b = 2 * Wide(j-k);
-            start = a / b + (a % b > 0); // ceil, including negative numerators
+            start = a / b + (a % b > 0);
             if (start > hull.back().start) break;
             hull.pop_back();
         }
@@ -28,5 +29,5 @@ inline std::vector<long long> squared_distance(const std::vector<long long> &f) 
     }
     return g;
 }
-} // namespace cp
+}
 #endif

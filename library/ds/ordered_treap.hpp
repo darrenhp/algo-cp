@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 namespace detail {
 // 两种有序树只在写入时区别对待节点。持久化时只复制发生变化的路径。
@@ -134,7 +136,7 @@ template <class T, class Compare, bool Persistent> class OrderedTree {
         return pool[ans].x;
     }
 };
-} // namespace detail
+}
 
 // 相等键共享节点，删完后槽位可复用。k 从 0 开始，顺序由 Compare 决定。
 // cp::OrderedTreap<int> t;
@@ -164,4 +166,4 @@ template <class T, class Compare = std::less<T>> class OrderedTreap {
     std::optional<T> lower_bound(const T &x) const { return tree.bound(root, x, false); }
     std::optional<T> upper_bound(const T &x) const { return tree.bound(root, x, true); }
 };
-} // namespace cp
+}

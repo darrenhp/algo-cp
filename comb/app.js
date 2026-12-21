@@ -157,7 +157,7 @@ int main() {
     std::cout &lt;&lt; mint::C(10, 3) &lt;&lt; '\\n';
 }</code></pre>
     <h2>配置 Compro Snippet from File</h2>
-    <p>下载并解压<a href="cp-comb-snippets.zip" download>独立模板压缩包</a>，或克隆仓库。把下面的路径替换为 snippets 文件夹的绝对路径，合并到 VS Code 的 settings.json 中。</p>
+    <p>下载并解压<a href="../templates.zip" download>独立模板压缩包</a>，或克隆仓库。把下面的路径替换为 snippets 文件夹的绝对路径，合并到 VS Code 的 settings.json 中。</p>
     <pre><code>{
   "compro-snippet-from-file.snippetDirectory": "/path/to/cp_comb/snippets",
   "compro-snippet-from-file.snippetExtensions": ["hpp"]
@@ -177,7 +177,7 @@ a[1] = 2; a[2] = 3; a[3] = 5;
 auto all = a.exp();           // all[3] = 11
 auto by_k = a.partitions();   // 0, 5, 6
 auto ordered = a * a;         // ordered[3] = 12</code></pre>
-    <div class="template-browser"><div class="module-tools"><div class="heading"><h2>模板目录</h2><a class="primary" href="cp-comb-snippets.zip" download>下载全部独立模板</a></div>
+    <div class="template-browser"><div class="module-tools"><div class="heading"><h2>模板目录</h2><a class="primary" href="../templates.zip" download>下载全部独立模板</a></div>
     <label class="search">${icons.search}<input type="search" aria-label="搜索模板接口" placeholder="输入文件名、类名、函数名或中文专题"></label>
     <section id="bundle"></section></div><div id="module-list"></div></div>
     <h2>参考资料</h2><p>接口风格参考 <a href="https://hitonanode.github.io/cplib-cpp/">hitonanode / cplib-cpp</a>，专题划分参考 <a href="https://maspypy.github.io/library/">maspypy / library</a>。Min_25 筛可结合 <a href="https://oi-wiki.org/math/number-theory/min-25/">OI Wiki</a> 阅读。可在 <a href="https://judge.yosupo.jp/">Library Checker</a> 练习。</p>

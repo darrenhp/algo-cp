@@ -2,7 +2,6 @@
 #include "actions.hpp"
 #include "treap.hpp"
 
-// CUT begin
 namespace cp {
 // 默认模 998244353。apply(l,r,a,b) 对每一项执行 ax+b。
 // cp::LazyTreap<> t({2, 3});
@@ -35,4 +34,4 @@ template <int MOD = 998244353> class LazyTreap {
     void move_range(int l, int r, int k) { tree.move_range(l, r, k); }
     I sum(int l, int r) const { return tree.prod(l, r).sum; }
 };
-} // namespace cp
+}

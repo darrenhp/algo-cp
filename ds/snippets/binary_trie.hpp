@@ -5,10 +5,10 @@
 #include <limits>
 #include <vector>
 
-// CUT begin
 namespace cp {
 
-// 01 字典树 · O(B) · hitonanode/cplib-cpp/data_structure/binary_trie.hpp
+// 01 字典树 · O(B)
+// 参考并致谢 hitonanode/cplib-cpp/data_structure/binary_trie.hpp
 // B 默认取非负值的有效位数，键非负且小于 2^B。erase 删除该键全部副本。
 // erase_one(x) 仅删一个副本，size() 包含重复键。
 // cp::BinaryTrie<int> t(8);
@@ -36,8 +36,6 @@ template <class Int, class Count = int> struct BinaryTrie {
         _new_node(-1);
     }
 
-    // Return index of x.
-    // Create nodes to locate x if needed.
     int _get_create_index(Int x) {
         assert(fits(x));
         int now = 0;
@@ -56,8 +54,6 @@ template <class Int, class Count = int> struct BinaryTrie {
         return now;
     }
 
-    // Return node index of x.
-    // Return -1 if x is not in trie.
     int _get_index(Int x) const {
         assert(fits(x));
         int now = 0;
@@ -68,7 +64,6 @@ template <class Int, class Count = int> struct BinaryTrie {
         return now;
     }
 
-    // insert x
     void insert(Int x, Count c = Count(1)) {
         int now = _get_create_index(x);
         deg[now] += c;
@@ -87,7 +82,6 @@ template <class Int, class Count = int> struct BinaryTrie {
             --subtree_sum[p];
         return true;
     }
-    // delete x if exists
     void erase(Int x) {
         int now = _get_index(x);
         if (now >= 0 and deg[now] != 0) {
@@ -131,7 +125,6 @@ template <class Int, class Count = int> struct BinaryTrie {
     // 兼容旧接口，空树时返回转换为 Int 的 -1。
     Int xor_min(Int x) const { return size() ? min_xor(x) : Int(-1); }
 
-    // Count elements y such that x ^ y < thres
     template <class Limit> Count count_less_xor(Int x, Limit limit) const {
         assert(fits(x));
         if (limit <= 0) return Count();
@@ -158,28 +151,5 @@ template <class Int, class Count = int> struct BinaryTrie {
         return ret;
     }
 };
-/*
-MIT License
 
-Copyright (c) 2019 Ryotaro Sato
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/
-
-} // namespace cp
+}

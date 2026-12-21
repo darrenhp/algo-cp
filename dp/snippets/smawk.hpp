@@ -4,9 +4,9 @@
 #include <numeric>
 #include <vector>
 
+// SMAWK 全单调矩阵 · n+m
+// 隐式矩阵可常数时间查值，任意子矩阵的最左行最小值下标不降。
 namespace cp {
-// Every submatrix must have nondecreasing leftmost row minima.
-// better(i,x,y) compares column x against y, always with x > y.
 template <class Better>
 std::vector<int> smawk_argmin(int n, int m, Better &&better) {
     assert(m > 0 || !n);
@@ -46,5 +46,5 @@ template <class Cost>
 std::vector<int> smawk(int n, int m, Cost &&cost) {
     return smawk_argmin(n, m, [&](int i, int x, int y) { return cost(i, x) < cost(i, y); });
 }
-} // namespace cp
+}
 #endif

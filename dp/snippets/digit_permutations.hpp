@@ -5,8 +5,9 @@
 #include <string>
 #include <vector>
 
+// 排列数位与重复元素 · n·m·2ⁿ
+// 重排十进制数字，统计能被 m 整除的不同正整数。
 namespace cp {
-// Count distinct permutations by remainder. Leading zero is forbidden.
 template <class T> std::vector<T> digit_permutations(std::string s, int mod) {
     int n = s.size();
     assert(mod > 0 && n > 0 && n < 31);
@@ -25,5 +26,5 @@ template <class T> std::vector<T> digit_permutations(std::string s, int mod) {
     }
     return {f.end() - mod, f.end()};
 }
-} // namespace cp
+}
 #endif

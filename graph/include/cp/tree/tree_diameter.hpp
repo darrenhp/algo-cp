@@ -3,15 +3,14 @@
 #include "../detail/adj_graph.hpp"
 #include "../detail/tree_input.hpp"
 #include <cassert>
-// Adapted from ei1333/library/graph/tree/tree-diameter.hpp (Unlicense)
+// 参考并致谢 ei1333/library/graph/tree/tree-diameter.hpp
 #include <algorithm>
 #include <utility>
 #include <vector>
+// 带权树直径 · O(n)
+// 两次遍历找出最长路径，并返回路径边。
 namespace cp {
-/**
- * @brief Tree-Diameter(木の直径)
- *
- */
+
 template <typename T = int> struct TreeDiameter : AdjGraph<T> {
   public:
     using AdjGraph<T>::AdjGraph;
@@ -27,7 +26,6 @@ template <typename T = int> struct TreeDiameter : AdjGraph<T> {
         path.clear();
         auto [unused, from] = farthest(0);
         auto [length, to] = farthest(from);
-        // parent_edge[v] indexes the forward edge from its parent to v.
         for (int v = to; v != from;) {
             auto [u, i] = parent_edge[v];
             path.push_back(g[u][i]);
@@ -59,5 +57,5 @@ template <typename T = int> struct TreeDiameter : AdjGraph<T> {
         return best;
     }
 };
-} // namespace cp
+}
 #endif

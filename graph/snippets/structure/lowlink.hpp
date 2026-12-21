@@ -1,36 +1,37 @@
 #ifndef CPG_GRAPH_LOWLINK_HPP
 #define CPG_GRAPH_LOWLINK_HPP
-// hitonanode/cplib-cpp/graph/lowlink.hpp
+// 参考并致谢 hitonanode/cplib-cpp/graph/lowlink.hpp
 #include <algorithm>
 #include <cassert>
 #include <queue>
 #include <utility>
 #include <vector>
 
+// 割点、桥与双连通分量 · O(n + m)
+// 一次 DFS 分析删点或删边后的连通性。
 namespace cp {
-struct lowlink {
-    int V; // # of vertices
-    int E; // # of edges
+struct Lowlink {
+    int V;
+    int E;
     int k;
     std::vector<std::vector<std::pair<int, int>>> to;
     std::vector<std::pair<int, int>> edges;
-    std::vector<int> root_ids; // DFS forestの構築で根になった頂点
+    std::vector<int> root_ids;
 
-    std::vector<int> is_bridge;       // Whether edge i is bridge or not, size = E
-    std::vector<int> is_articulation; // whether vertex i is articulation point or not, size = V
+    std::vector<int> is_bridge;
+    std::vector<int> is_articulation;
 
-    // lowlink
-    std::vector<int> order;           // visiting order of DFS tree, size = V
-    std::vector<int> lowlink_;        // size = V
-    std::vector<int> is_dfstree_edge; // size = E
+    std::vector<int> order;
+    std::vector<int> lowlink_;
+    std::vector<int> is_dfstree_edge;
 
     int tecc_num;             // 二重辺連結成分数
-    std::vector<int> tecc_id; // 各頂点が何個目の二重辺連結成分か
+    std::vector<int> tecc_id;
 
     int tvcc_num;             // 二重頂点連結成分数
-    std::vector<int> tvcc_id; // 各辺が何個目の二重頂点連結成分か
+    std::vector<int> tvcc_id;
 
-    lowlink(int V)
+    Lowlink(int V)
         : V(V), E(0), k(0), to(V), is_articulation(V, 0), order(V, -1), lowlink_(V, -1),
           tecc_num(0), tvcc_num(0) {}
 
@@ -51,7 +52,7 @@ struct lowlink {
     }
 
     int built_edges = -1;
-    void reset(int n) { *this = lowlink(n); }
+    void reset(int n) { *this = Lowlink(n); }
     void work() { build(); }
     void build() {
         if (built_edges == E) return;
@@ -63,7 +64,6 @@ struct lowlink {
         is_bridge.assign(E, 0);
         is_dfstree_edge.assign(E, 0);
         tvcc_id.assign(E, -1);
-        // Skip the incoming edge by id. A parallel edge to the parent is a back edge.
         struct Frame {
             int u, parent_edge, next = 0, children = 0;
         };
@@ -79,7 +79,6 @@ struct lowlink {
                 if (cur.next < (int)to[u].size()) {
                     auto [v, id] = to[u][cur.next++];
                     if (id == pe) continue;
-                    // Each loop forms its own edge block and is never a bridge.
                     if (u == v) {
                         if (tvcc_id[id] < 0) tvcc_id[id] = tvcc_num++;
                     } else if (order[v] < 0) {
@@ -114,8 +113,7 @@ struct lowlink {
         built_edges = E;
     }
 
-    // Find two-edge-connected components and classify all vertices
-    // Complexity: O(V + E)
+    // 复杂度 O(V + E)
     void label_edge_components() {
         build();
         if ((int)tecc_id.size() == V) return;
@@ -144,7 +142,6 @@ struct lowlink {
     struct Bridge {
         int u, v, id;
     };
-    // Endpoints are compressed component numbers. id stays in input order.
     std::vector<Bridge> bridge_forest() {
         label_edge_components();
         std::vector<Bridge> ans;
@@ -161,8 +158,6 @@ struct lowlink {
         return ret;
     }
 
-    // Find biconnected components and enumerate vertices for each component.
-    // Scan vertices in order, so a block only needs its last vertex to deduplicate.
     std::vector<std::vector<int>> biconnected_components_by_vertices() {
         build();
         std::vector<std::vector<int>> ret(tvcc_num);
@@ -176,8 +171,7 @@ struct lowlink {
         return ret;
     }
 
-    // Find biconnected components and classify all edges
-    // Complexity: O(V + E)
+    // 复杂度 O(V + E)
     std::vector<std::vector<int>> biconnected_components_by_edges() {
         build();
         std::vector<std::vector<int>> ret(tvcc_num);
@@ -185,30 +179,5 @@ struct lowlink {
         return ret;
     }
 };
-using Lowlink = lowlink;
-} // namespace cp
+}
 #endif
-
-/*
-MIT License
-
-Copyright (c) 2019 Ryotaro Sato
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/

@@ -3,6 +3,8 @@
 #include <cassert>
 #include <utility>
 #include <vector>
+// 离线动态连通性 · O(m log q log n + q)
+// 按时间拆分边的生命周期，支持加边和删边。
 namespace cp {
 struct RollbackDSU {
     std::vector<int> p;
@@ -68,5 +70,5 @@ struct OfflineConnectivity {
         visit(visit, 1);
     }
 };
-} // namespace cp
+}
 #endif

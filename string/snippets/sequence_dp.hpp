@@ -76,4 +76,4 @@ inline int bounded_edit_distance(std::string_view a, std::string_view b, int k) 
   return f[m - n + k + 1];
 }
 
-} // namespace cp
+}

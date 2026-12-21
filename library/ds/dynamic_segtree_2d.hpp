@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 // 单点覆盖/合并，矩形聚合。M 必须可交换。x 在指定区间，y 为任意 int。
 // cp::DynamicSegTree2D<cp::SumMonoid<long long>> t(-10, 10);
@@ -92,4 +94,4 @@ template <class M> class DynamicSegTree2D {
         return prod(x, x + 1, y, I(y) + 1);
     }
 };
-} // namespace cp
+}

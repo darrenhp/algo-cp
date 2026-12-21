@@ -5,9 +5,9 @@
 #include <string>
 #include <vector>
 
+// 双向同步的回文路径 · n²(n+m)
+// 统计网格左上到右下的回文路径，设 n≤m。
 namespace cp {
-// Count palindromic paths from top-left to bottom-right, moving down/right.
-// All cells are characters. O((h+w)*h*h) time, O(h*h) space.
 template <class T> T palindrome_paths(const std::vector<std::string> &a) {
     if (a.empty() || a[0].empty()) return T{};
     int h = a.size(), w = a[0].size(), d = h + w - 2;
@@ -32,5 +32,5 @@ template <class T> T palindrome_paths(const std::vector<std::string> &a) {
     }
     return ans;
 }
-} // namespace cp
+}
 #endif

@@ -51,7 +51,6 @@ public:
   }
 };
 
-
 template <int Sigma = 26, int Base = 'a'> struct KmpDfa {
   std::vector<std::array<int, Sigma>> go;
   int states() const { return size(); }
@@ -147,4 +146,4 @@ public:
     return ans;
   }
 };
-} // namespace cp
+}

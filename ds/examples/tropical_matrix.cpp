@@ -1,5 +1,5 @@
-#include "snippets/tropical_matrix.hpp"
-#include "snippets/segtree.hpp"
+#include "ds/tropical_matrix.hpp"
+#include "ds/segtree.hpp"
 #include <iostream>
 #include <string>
 using M = cp::MinPlus<5, int>;

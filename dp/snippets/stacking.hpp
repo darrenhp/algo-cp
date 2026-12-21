@@ -5,8 +5,9 @@
 #include <tuple>
 #include <vector>
 
+// 排序与交换论证 · n log n+nW
+// 可重排物品且可行性依赖上方总重量。
 namespace cp {
-// Blocks (weight, maximum weight above, value), in any order. Empty allowed.
 template <class T> T best_stack(std::vector<std::tuple<int, int, T>> blocks) {
     auto limit = [](const auto &b) { return (long long)std::get<0>(b) + std::get<1>(b); };
     std::sort(blocks.begin(), blocks.end(),
@@ -16,8 +17,6 @@ template <class T> T best_stack(std::vector<std::tuple<int, int, T>> blocks) {
         assert(w >= 0 && s >= 0);
         cap = std::max(cap, s);
     }
-    // f[c] is best value with total weight at most c. Only capacities
-    // queried by a future supporting block must be retained.
     std::vector<T> f(cap + 1);
     T ans{};
     for (auto [w, s, v] : blocks) {
@@ -26,5 +25,5 @@ template <class T> T best_stack(std::vector<std::tuple<int, int, T>> blocks) {
     }
     return ans;
 }
-} // namespace cp
+}
 #endif

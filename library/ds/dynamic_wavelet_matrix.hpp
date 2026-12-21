@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 // 动态序列。下标与 k 从 0 开始，区间 [l,r)。支持有符号整数的完整值域。
 // cp::DynamicWaveletMatrix<int> w({3, -1, 3});
@@ -217,4 +219,4 @@ template <class T = int> class DynamicWaveletMatrix {
         return ans;
     }
 };
-} // namespace cp
+}

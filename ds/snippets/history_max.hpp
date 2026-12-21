@@ -5,7 +5,6 @@
 #include <limits>
 #include <vector>
 
-// CUT begin
 namespace cp {
 
 // 历史最大值线段树 · O(log n) · CP DS
@@ -75,4 +74,4 @@ class HistoryMax {
     }
 };
 
-} // namespace cp
+}

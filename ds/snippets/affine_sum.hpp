@@ -4,7 +4,6 @@
 #include <cassert>
 #include <vector>
 
-// CUT begin
 namespace cp {
 
 // 区间仿射与求和 · O(log n) · CP DS
@@ -26,4 +25,4 @@ template <int MOD = 998244353> class AffineSum {
     T sum(int l, int r) { return t.prod(l, r).sum; }
 };
 
-} // namespace cp
+}

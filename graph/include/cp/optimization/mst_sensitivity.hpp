@@ -2,6 +2,8 @@
 #define CPG_MST_SENSITIVITY
 #include "../detail/mst_exchange.hpp"
 #include <algorithm>
+// 强制选边与禁边的最小生成树 · O(m log(m+2) + n log(n+1))
+// 一次计算每条边必须选或禁止选时的最小代价，并还原换边方案。
 namespace cp {
 struct MSTSensitivity : detail::MSTInput {
     using MSTInput::MSTInput;
@@ -9,7 +11,6 @@ struct MSTSensitivity : detail::MSTInput {
         W cost;
         std::vector<int> ids;
         std::vector<std::optional<W>> force, ban;
-        // For each input edge, the edge to swap with it, or -1 if impossible.
         std::vector<int> partner;
     };
     template <class E> static std::optional<Result> solve(int n, const std::vector<E> &edges) {
@@ -20,8 +21,6 @@ struct MSTSensitivity : detail::MSTInput {
         ans.ban.resize(edges.size());
         ans.partner.assign(edges.size(), -1);
         for (int i : ans.ids) ans.force[i] = t.cost;
-        // Process non-tree edges cheapest first. Contract each tree edge as soon
-        // as its cheapest replacement is found, even across subsequent paths.
         std::vector<int> skip(n);
         std::ranges::iota(skip, 0);
         auto find = [&](int u) {
@@ -49,5 +48,5 @@ struct MSTSensitivity : detail::MSTInput {
     }
     auto work() const { return solve(n, edges); }
 };
-} // namespace cp
+}
 #endif

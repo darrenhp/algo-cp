@@ -4,7 +4,6 @@
 #include <utility>
 #include <vector>
 
-// CUT begin
 namespace cp {
 
 // 坐标离散化 · O(log n) 查询 · CP DS
@@ -34,4 +33,4 @@ template <class T> struct Compress {
     }
 };
 
-} // namespace cp
+}

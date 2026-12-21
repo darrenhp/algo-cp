@@ -14,22 +14,9 @@
 #include <utility>
 #include <vector>
 
+// 博弈树搜索与反事实遗憾最小化。按信息集维护动作权重。
 namespace cp {
 
-// -----------------------------------------------------------------------------
-// 1. Depth-First Proof-Number Search (df-pn, Nagai 2002) in Negamax Form
-// -----------------------------------------------------------------------------
-
-/// Exact two-player game-tree theorem prover (far faster than alpha-beta on
-/// deeply unbalanced forced-win / forced-loss trees like Chomp, Hex, or Nim).
-///
-/// `Game` policy requirements:
-/// - `using State = ...; using Move = ...;`
-/// - `bool is_terminal(const State &) const`
-/// - `bool current_player_won(const State &) const` (called when `is_terminal` is true)
-/// - `std::vector<Move> legal_moves(const State &) const`
-/// - `State apply(const State &, const Move &) const`
-/// - `uint64_t hash(const State &) const`
 template <class Game>
 struct ProofNumberSearch {
     using State = typename Game::State;
@@ -74,7 +61,6 @@ struct ProofNumberSearch {
 
     void store(const State &s, TTEntry e) { tt[game.hash(s)] = e; }
 
-    // Negamax df-pn: pn = proof number that current mover at `s` wins; dn = disproof number.
     void mid(const State &s, uint64_t th_pn, uint64_t th_dn) {
         if (game.is_terminal(s)) {
             store(s, game.current_player_won(s) ? TTEntry{0ULL, INF_PN} : TTEntry{INF_PN, 0ULL});
@@ -161,14 +147,6 @@ struct ProofNumberSearch {
     }
 };
 
-// -----------------------------------------------------------------------------
-// 2. CFR+ (Counterfactual Regret Minimization Plus) over SequenceFormGame
-// -----------------------------------------------------------------------------
-
-/// Scalable iterative Nash Equilibrium solver for large two-player zero-sum
-/// extensive-form games with Perfect Recall (`SequenceFormGame` trees).
-/// Uses alternating player passes, positive regret flooring R^+ = max(0, R + delta),
-/// and linear iteration weighting `t` (Tammelin 2014).
 struct CFRPlusSolver {
     static SequenceFormSolution solve(const SequenceFormGame &game, int root = 0, int iters = 2000) {
         assert(iters >= 1);
@@ -298,13 +276,6 @@ struct CFRPlusSolver {
     }
 };
 
-// -----------------------------------------------------------------------------
-// 3. UCT Monte Carlo Tree Search (MCTSSearcher<Game>)
-// -----------------------------------------------------------------------------
-
-/// Generic UCT Monte Carlo Tree Search for two-player alternating zero-sum games.
-/// `Game` interface matches `AlphaBetaSearcher`: `State`, `Move`, `is_terminal`,
-/// `evaluate(s)` (current-mover perspective, normalized/scaled or bounded), `legal_moves(s)`, `apply(s, mv)`.
 template <class Game>
 struct MCTSSearcher {
     using State = typename Game::State;
@@ -315,7 +286,7 @@ struct MCTSSearcher {
         int parent = -1;
         Move move_from_parent{};
         int visits = 0;
-        double value_sum = 0.0; // total reward from perspective of player who JUST moved into `state`
+        double value_sum = 0.0;
         bool expanded = false;
         std::vector<Move> untried;
         std::vector<int> children;
@@ -343,7 +314,7 @@ struct MCTSSearcher {
             ++ply;
         }
         double val = static_cast<double>(game.evaluate(s)) / score_scale;
-        return (ply & 1) ? -val : val; // relative to player to move at rollout start
+        return (ply & 1) ? -val : val;
     }
 
     std::pair<Move, bool> search(const State &root, int iterations = 2000) {
@@ -358,7 +329,6 @@ struct MCTSSearcher {
 
         for (int it = 0; it < iterations; ++it) {
             int cur = 0;
-            // Selection
             while (!game.is_terminal(tree[cur].state) && tree[cur].untried.empty() && !tree[cur].children.empty()) {
                 double log_n = std::log(static_cast<double>(std::max(1, tree[cur].visits)));
                 int best_c = tree[cur].children[0];
@@ -371,7 +341,6 @@ struct MCTSSearcher {
                 cur = best_c;
             }
 
-            // Expansion
             if (!game.is_terminal(tree[cur].state) && !tree[cur].untried.empty()) {
                 std::uniform_int_distribution<size_t> dist(0, tree[cur].untried.size() - 1);
                 size_t pick = dist(rng);
@@ -387,9 +356,7 @@ struct MCTSSearcher {
                 cur = child_id;
             }
 
-            // Simulation: value from perspective of player to move at `tree[cur].state`
             double v_mover = rollout_from_mover(tree[cur].state);
-            // Backpropagate: `tree[cur].value_sum` tracks utility for player who moved INTO `cur` (-v_mover).
             double v_incoming = -v_mover;
             while (cur != -1) {
                 tree[cur].visits += 1;
@@ -405,13 +372,6 @@ struct MCTSSearcher {
     }
 };
 
-// -----------------------------------------------------------------------------
-// 4. 2D Rectangular Grid Split Sprague-Grundy Solver & CF138D World of Darkraft
-// -----------------------------------------------------------------------------
-
-/// Memoized SG solver on 2D sub-rectangles `[r1, r2) x [c1, c2)` (`0 <= r1 <= r2 <= H`,
-/// `0 <= c1 <= c2 <= W`). `SplitRule(r1, r2, c1, c2)` invokes `emit(xor_subrects)` or
-/// returns reachable splits; `solve_rect_split` handles arbitrary 4-way/2-way cuts.
 struct RectSplitSG {
     int H = 0, W = 0;
     std::vector<int> dp;
@@ -441,18 +401,12 @@ struct RectSplitSG {
     }
 };
 
-/// Solves CF138D World of Darkraft: grid of `'L'` (slash `/`), `'R'` (backslash `\`),
-/// `'X'` (cross splitting into 4 sub-rectangles). Rotates `(i + j)` parity into two
-/// independent diagonal coordinate boards and returns true iff First player wins.
 inline bool cf138d_first_wins(const std::vector<std::string> &grid) {
     int n = static_cast<int>(grid.size());
     if (n == 0) return false;
     int m = static_cast<int>(grid[0].size());
     int total_xor = 0;
     for (int par = 0; par < 2; ++par) {
-        // Map cells with (r + c) % 2 == par to rotated box [0..H) x [0..W):
-        // u = (r + c - par) / 2 in [0 .. (n+m-2)/2], v = (r - c + (m - 1) - (m - 1 - par))...
-        // Using shifted (u, v) in [0..n+m): u = (r + c) / 2, v = (r - c + m) / 2 (same parity shift).
         int off = m + 1;
         int dim = (n + m) / 2 + off + 2;
         int max_u = 0, max_v = 0;
@@ -473,13 +427,10 @@ inline bool cf138d_first_wins(const std::vector<std::string> &grid) {
         int g = solver.eval(0, max_u, 0, max_v, [&](int u1, int u2, int v1, int v2, auto emit) {
             for (auto [u, v, ch] : pts) if (u1 <= u && u < u2 && v1 <= v && v < v2) {
                 if (ch == 'L') {
-                    // Slash r+c = const -> cuts along u = const
                     emit({{u1, u, v1, v2}, {u + 1, u2, v1, v2}});
                 } else if (ch == 'R') {
-                    // Backslash r-c = const -> cuts along v = const
                     emit({{u1, u2, v1, v}, {u1, u2, v + 1, v2}});
                 } else {
-                    // Cross 'X' -> 4 quadrants
                     emit({{u1, u, v1, v}, {u1, u, v + 1, v2}, {u + 1, u2, v1, v}, {u + 1, u2, v + 1, v2}});
                 }
             }
@@ -489,4 +440,4 @@ inline bool cf138d_first_wins(const std::vector<std::string> &grid) {
     return total_xor != 0;
 }
 
-} // namespace cp
+}

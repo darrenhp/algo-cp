@@ -1,8 +1,8 @@
 #include "seed.hpp"
-#include "snippets/dynamic/link_cut.hpp"
-#include "snippets/flow/vertex_cut.hpp"
-#include "snippets/flow/weighted_bipartite_cover.hpp"
-#include "snippets/tree/lazy_hld.hpp"
+#include "graph/dynamic/link_cut.hpp"
+#include "graph/flow/vertex_cut.hpp"
+#include "graph/flow/weighted_bipartite_cover.hpp"
+#include "graph/tree/lazy_hld.hpp"
 #include <numeric>
 #include <random>
 using namespace std;

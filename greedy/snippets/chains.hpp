@@ -48,4 +48,4 @@ chains(const std::vector<std::vector<std::pair<long long, long long>>> &queues) 
   }
   return res;
 }
-} // namespace cp
+}

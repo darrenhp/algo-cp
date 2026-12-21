@@ -21,7 +21,7 @@ template <int Sigma = 26, int Base = 'a'> class SAMIndex {
     std::vector<int> ids;
     std::vector<Stat> stat;
     std::optional<LinkTree> tree;
-    std::optional<substring_order<Core>> lex;
+    std::optional<SubstringOrder<Core>> lex;
     long long distinct;
     explicit Data(std::string_view s) : sam((int)s.size()), ids(sam.insert(s)), distinct(sam.distinct()) {}
   };
@@ -78,7 +78,7 @@ public:
 };
 
 // 将真实前缀按 link 树先序排列，子树内的结束位置形成一个连续区间。
-// Matrix 传 cp::WaveletMatrix。区间半开，模式非空，k 从 0 开始。
+// Matrix 传 cp::StringWaveletMatrix。区间半开，模式非空，k 从 0 开始。
 template <class Matrix, int Sigma = 26, int Base = 'a'> class SAMRange {
   SAMIndex<Sigma, Base> index;
   std::vector<int> pref;
@@ -120,5 +120,5 @@ public:
     return end < R ? end - (r - l) + 1 : -1;
   }
 };
-} // namespace cp
+}
 #endif

@@ -1,6 +1,6 @@
 #ifndef CPG_EI_GRAPH_OTHERS_BIPARTITE_GRAPH_EDGE_COLORING_HPP
 #define CPG_EI_GRAPH_OTHERS_BIPARTITE_GRAPH_EDGE_COLORING_HPP
-// Adapted from ei1333/library/graph/others/bipartite-graph-edge-coloring.hpp (Unlicense)
+// 参考并致谢 ei1333/library/graph/others/bipartite-graph-edge-coloring.hpp
 #include "../detail/hopcroft_karp.hpp"
 #include "../detail/union_find.hpp"
 #include "../structure/eulerian_trail.hpp"
@@ -12,12 +12,10 @@
 #include <utility>
 #include <valarray>
 #include <vector>
+// 二分图边染色 · 正则化与递归拆分
+// 用最大度种颜色为二分多重图的边染色。
 namespace cp {
-/**
- * @brief Bipartite AdjGraph Edge Coloring(二部グラフの辺彩色)
- *
- * @see https://ei1333.hateblo.jp/entry/2020/08/25/015955
- */
+// 参考并致谢 https://ei1333.hateblo.jp/entry/2020/08/25/015955
 struct BipartiteEdgeColoring {
   private:
     std::vector<std::vector<int>> ans;
@@ -30,13 +28,13 @@ struct BipartiteEdgeColoring {
     };
     RegularGraph g;
 
-    static UnionFind contract(std::valarray<int> &deg, int k) {
+    static GraphUnionFind contract(std::valarray<int> &deg, int k) {
         using pi = std::pair<int, int>;
         std::priority_queue<pi, std::vector<pi>, std::greater<>> que;
         for (int i = 0; i < (int)deg.size(); i++) {
             que.emplace(deg[i], i);
         }
-        UnionFind uf(deg.size());
+        GraphUnionFind uf(deg.size());
         while (que.size() > 1) {
             auto p = que.top();
             que.pop();
@@ -59,8 +57,8 @@ struct BipartiteEdgeColoring {
 
         int k = std::max(deg[0].max(), deg[1].max());
 
-        /* step 1 */
-        UnionFind uf[2];
+        /* 第 1 步 */
+        GraphUnionFind uf[2];
         uf[0] = contract(deg[0], k);
         uf[1] = contract(deg[1], k);
 
@@ -71,12 +69,12 @@ struct BipartiteEdgeColoring {
         for (int i = 0; i < L; i++) if (uf[0].find(i) == i) id[0][i] = ptr[0]++;
         for (int i = 0; i < R; i++) if (uf[1].find(i) == i) id[1][i] = ptr[1]++;
 
-        /* step 2 */
+        /* 第 2 步 */
         int N = std::max(ptr[0], ptr[1]);
         deg[0] = std::valarray<int>(N);
         deg[1] = std::valarray<int>(N);
 
-        /* step 3 */
+        /* 第 3 步 */
         std::vector<int> C, D;
         C.reserve(N * k);
         D.reserve(N * k);
@@ -150,7 +148,6 @@ struct BipartiteEdgeColoring {
     }
 
     auto work() { return build(); }
-    // Color of each input edge, numbered from zero.
     std::vector<int> colors() {
         auto groups = work();
         std::vector<int> result(A.size());
@@ -173,5 +170,5 @@ struct BipartiteEdgeColoring {
         return res;
     }
 };
-} // namespace cp
+}
 #endif

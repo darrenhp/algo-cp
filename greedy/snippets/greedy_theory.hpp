@@ -85,4 +85,4 @@ struct CoverageRank {
     return cnt;
   }
 };
-} // namespace cp
+}

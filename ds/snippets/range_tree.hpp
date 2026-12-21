@@ -5,10 +5,10 @@
 #include <utility>
 #include <vector>
 
-// CUT begin
 namespace cp {
 
-// 树套树与矩形点权和 · O(log² n) · hitonanode/cplib-cpp/segmenttree/rangetree_bit.hpp
+// 树套树与矩形点权和 · O(log² n)
+// 参考并致谢 hitonanode/cplib-cpp/segmenttree/rangetree_bit.hpp
 // 先 add_point 登记所有更新坐标，再 build。sum(xl,xr,yl,yr) 两维均为左闭右开。
 // cp::RangeTree<long long> t;
 // t.add_point(1, 2);
@@ -16,7 +16,7 @@ namespace cp {
 // t.add(1, 2, 7);
 // assert(t.sum(0, 2, 0, 3) == 7);
 template <class S, void (*opadd)(S &, S), void (*opsub)(S &, S), S (*e)(), class Coordinate>
-class rangetree_bit {
+class RangeTreeBit {
     using C = Coordinate;
     using Point = std::pair<C, C>;
     static S combine(S a, S b) {
@@ -42,8 +42,8 @@ class rangetree_bit {
     }
 
   public:
-    rangetree_bit() = default;
-    explicit rangetree_bit(const std::vector<Point> &input) : points(input) { build(); }
+    RangeTreeBit() = default;
+    explicit RangeTreeBit(const std::vector<Point> &input) : points(input) { build(); }
     void add_point(C x, C y) {
         points.emplace_back(x, y);
         ready = false;
@@ -103,33 +103,10 @@ template <class T> void range_sub(T &a, T b) {
 template <class T> T range_zero() {
     return {};
 }
-} // namespace detail
+}
 
 template <class T = long long, class C = int>
 using RangeTree =
-    rangetree_bit<T, detail::range_add<T>, detail::range_sub<T>, detail::range_zero<T>, C>;
-/*
-MIT License
+    RangeTreeBit<T, detail::range_add<T>, detail::range_sub<T>, detail::range_zero<T>, C>;
 
-Copyright (c) 2019 Ryotaro Sato
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/
-
-} // namespace cp
+}

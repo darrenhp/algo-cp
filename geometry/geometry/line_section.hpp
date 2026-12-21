@@ -34,4 +34,4 @@ Real intersection_length(const Polygon<T> &p, Line<T> line) {
     }
     return len * d.norm();
 }
-} // namespace geo
+}

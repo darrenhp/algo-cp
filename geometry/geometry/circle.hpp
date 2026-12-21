@@ -117,4 +117,4 @@ inline std::optional<Polygon<Real>> Circle::intersection(Circle q) const {
 }
 inline Real Circle::overlap_area(Circle q) const { return geo::overlap_area(*this, q); }
 inline Polygon<Real> Circle::tangent_points(Point q) const { return geo::tangent_points(*this, q); }
-} // namespace geo
+}

@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 // 用原串的后缀排名构造标准 Lyndon 森林，不需要哨兵。孩子编号小于父节点。
 struct LyndonTree {
@@ -37,4 +39,4 @@ struct LyndonTree {
     return f;
   }
 };
-} // namespace cp
+}

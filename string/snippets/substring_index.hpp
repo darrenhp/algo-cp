@@ -54,4 +54,4 @@ struct SubstringIndex {
     return ans;
   }
 };
-} // namespace cp
+}

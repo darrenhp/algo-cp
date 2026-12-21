@@ -5,7 +5,6 @@
 #include <cassert>
 #include <vector>
 
-// CUT begin
 namespace cp {
 
 // 带修区间第 k 小 · 离线整体二分，O((n+q) log σ log n) 时间、O(n+q) 空间。
@@ -92,4 +91,4 @@ template <class T> class DynamicKth {
     }
 };
 
-} // namespace cp
+}

@@ -1,8 +1,9 @@
 #ifndef CP_DP_KEYBOARD_LAYOUT_HPP
 #define CP_DP_KEYBOARD_LAYOUT_HPP
 
+// 键盘排列与割贡献 · m2ᵐ+n
+// 排列字母使相邻输入字符的键位距离总和最小。
 namespace cp {
-// Minimum sum of distances of consecutive keystrokes. Contiguous alphabet.
 inline std::pair<long long, std::vector<int>> keyboard_layout(std::string_view text, int m,
                                                               char first = 'a') {
     assert(0 <= m && m < 31);
@@ -31,5 +32,5 @@ inline std::pair<long long, std::vector<int>> keyboard_layout(std::string_view t
     std::reverse(order.begin(), order.end());
     return {dp.back(), order};
 }
-} // namespace cp
+}
 #endif

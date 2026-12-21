@@ -1,24 +1,24 @@
 #include "tests/seed.hpp"
-#include "snippets/binary_lifting.hpp"
-#include "snippets/monoid.hpp"
-#include "snippets/dual_segtree.hpp"
-#include "snippets/dynamic_bitset.hpp"
-#include "snippets/dynamic_segtree.hpp"
-#include "snippets/fenwick.hpp"
-#include "snippets/interval_set.hpp"
-#include "snippets/lazy_segtree.hpp"
-#include "snippets/lazy_treap.hpp"
-#include "snippets/line_container.hpp"
-#include "snippets/monotone_cht.hpp"
-#include "snippets/ordered_treap.hpp"
-#include "snippets/persistent_array.hpp"
-#include "snippets/persistent_lazy_segtree.hpp"
-#include "snippets/range_distinct.hpp"
-#include "snippets/range_mex.hpp"
-#include "snippets/range_xor_basis.hpp"
-#include "snippets/rollback_array.hpp"
-#include "snippets/rollback_xor_basis.hpp"
-#include "snippets/xor_basis.hpp"
+#include "ds/binary_lifting.hpp"
+#include "ds/monoid.hpp"
+#include "ds/dual_segtree.hpp"
+#include "ds/dynamic_bitset.hpp"
+#include "ds/dynamic_segtree.hpp"
+#include "ds/fenwick.hpp"
+#include "ds/interval_set.hpp"
+#include "ds/lazy_segtree.hpp"
+#include "ds/lazy_treap.hpp"
+#include "ds/line_container.hpp"
+#include "ds/monotone_cht.hpp"
+#include "ds/ordered_treap.hpp"
+#include "ds/persistent_array.hpp"
+#include "ds/persistent_lazy_segtree.hpp"
+#include "ds/range_distinct.hpp"
+#include "ds/range_mex.hpp"
+#include "ds/range_xor_basis.hpp"
+#include "ds/rollback_array.hpp"
+#include "ds/rollback_xor_basis.hpp"
+#include "ds/xor_basis.hpp"
 #include <numeric>
 #include <random>
 #include <set>
@@ -109,7 +109,7 @@ F identity_f() {
 }
 void check_ranges(int n) {
     vector<ll> a(n);
-    cp::lazy_segtree<S, combine, empty_node, F, apply_node, compose, identity_f> t(
+    cp::LazySegTreeBase<S, combine, empty_node, F, apply_node, compose, identity_f> t(
         vector<S>(n, {0, 1}));
     DualSegTree<ll, F, apply_value, compose, identity_f> dual(a);
     DynamicSegTree<ll, [](ll x, ll y) { return x + y; },

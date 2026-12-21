@@ -1,18 +1,18 @@
+#pragma once
+
 namespace cp {
 
-// 通用懒线段树 · O(log n) · hitonanode/cplib-cpp/segmenttree/acl_lazysegtree.hpp
+// 通用懒线段树 · O(log n)
+// 参考并致谢 hitonanode/cplib-cpp/segmenttree/acl_lazysegtree.hpp
 // prod 和 apply 用 [l,r)。composition(f,g) 先执行 g 再执行 f，id 返回恒等标记。二分谓词对 e() 成立且随扩展单调。
 // cp::LazySegTree<A> 可直接传入含 S、F、op、e、mapping、composition、id 的作用规则。
 // struct S {
-//     long long sum, len;
+// long long sum, len;
 // };
-// using Tree = cp::lazy_segtree<S, [](S a, S b) { return S{a.sum + b.sum, a.len + b.len}; },
-//                               []() { return S{0, 0}; }, long long,
-//                               [](long long d, S x) { return S{x.sum + d * x.len, x.len}; },
-//                               [](long long f, long long g) { return f + g; },
-//                               []() {
-//                                   return 0LL;
-//                               }>;
+// using Tree = cp::LazySegTreeBase<S, [](S a, S b) { return S{a.sum + b.sum, a.len + b.len}; },
+// []() {
+// return 0LL;
+// }>;
 // Tree t(std::vector<S>(4, {0, 1}));
 // t.apply(1, 4, 3);
 // assert(t.prod(0, 3).sum == 6);
@@ -22,7 +22,7 @@ namespace cp {
 #define CP_DS_LAZYSEGTREE_HPP 1
 
 template <class S, auto op, auto e, class F, auto mapping, auto composition, auto id>
-struct lazy_segtree {
+struct LazySegTreeBase {
     static_assert(std::is_convertible_v<decltype(op), std::function<S(S, S)>>,
                   "op must work as S(S, S)");
     static_assert(std::is_convertible_v<decltype(e), std::function<S()>>, "e must work as S()");
@@ -33,9 +33,9 @@ struct lazy_segtree {
     static_assert(std::is_convertible_v<decltype(id), std::function<F()>>, "id must work as F()");
 
   public:
-    lazy_segtree() : lazy_segtree(0) {}
-    explicit lazy_segtree(int n) : lazy_segtree(std::vector<S>(n, e())) {}
-    explicit lazy_segtree(const std::vector<S> &v) : _n(int(v.size())) {
+    LazySegTreeBase() : LazySegTreeBase(0) {}
+    explicit LazySegTreeBase(int n) : LazySegTreeBase(std::vector<S>(n, e())) {}
+    explicit LazySegTreeBase(const std::vector<S> &v) : _n(int(v.size())) {
         size = (int)std::bit_ceil((unsigned int)(_n));
         log = std::countr_zero((unsigned int)size);
         d = std::vector<S>(2 * size, e());
@@ -209,33 +209,10 @@ struct lazy_segtree {
 };
 
 #endif // CP_DS_LAZYSEGTREE_HPP
-/*
-MIT License
-
-Copyright (c) 2019 Ryotaro Sato
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/
 
 template <class A>
 using LazySegTree =
-    lazy_segtree<typename A::S, A::op, A::e, typename A::F, A::mapping, A::composition, A::id>;
+    LazySegTreeBase<typename A::S, A::op, A::e, typename A::F, A::mapping, A::composition, A::id>;
 
 // 按输入顺序逐个生成叶节点，支持单遍输入和没有 size() 的视图。
 template <class M, std::ranges::input_range Range, class Leaf>
@@ -250,4 +227,4 @@ template <class M, std::ranges::input_range Range> LazySegTree<M> make_lazy_segt
     return make_lazy_segtree<M>(std::forward<Range>(a), M::leaf);
 }
 
-} // namespace cp
+}

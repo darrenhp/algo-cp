@@ -77,4 +77,4 @@ template <class T> std::vector<std::pair<int, int>> antipodal_pairs(const Polygo
             }
     return out;
 }
-} // namespace geo
+}

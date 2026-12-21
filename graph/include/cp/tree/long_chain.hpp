@@ -3,17 +3,18 @@
 #include "../detail/chain_layout.hpp"
 #include <algorithm>
 #include <bit>
+// 长链剖分与深度统计 · 建链与深度统计 O(n)，祖先表 O(n log n)，查询 O(1)
+// 按最长向下路径划分链，求 k 级祖先和每棵子树的众数深度。
 namespace cp {
 struct LongChain : detail::ChainLayout {
     using ChainLayout::ChainLayout;
-    std::vector<int> height; // Number of vertices on a longest downward path.
+    std::vector<int> height;
     void reset(int vertices) { *this = LongChain(vertices); }
     void work(int root = 0) {
         build_chains(root, &height);
         jump_table.clear();
         ladder.clear();
     }
-    // Only ancestor queries need the O(n log n) jump table.
     void prepare_up() const {
         if (!jump_table.empty()) return;
         ladder.assign(n, -1);
@@ -38,8 +39,6 @@ struct LongChain : detail::ChainLayout {
         int offset = dep[u] - k - dep[h];
         return offset >= 0 ? rev[in[h] + offset] : ladder[in[h] - offset];
     }
-    // Most frequent relative depth in every subtree, breaking ties towards the root.
-    // The longest child's histogram already begins one slot after its parent's.
     std::vector<int> dominant_depths() const {
         std::vector<int> cnt(n), ans(n);
         for (int i = n - 1; i >= 0; i--) {
@@ -61,5 +60,5 @@ struct LongChain : detail::ChainLayout {
     mutable std::vector<std::vector<int>> jump_table;
     mutable std::vector<int> ladder;
 };
-} // namespace cp
+}
 #endif

@@ -24,4 +24,4 @@ inline long long lcp_sum(const std::vector<int> &height) {
   return res;
 }
 
-} // namespace cp
+}

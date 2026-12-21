@@ -1,7 +1,9 @@
 #ifndef CPG_TWO_SAT
 #define CPG_TWO_SAT
-// Adapted from hitonanode/cplib-cpp/graph/strongly_connected_components.hpp.
+// 参考并致谢 hitonanode/cplib-cpp/graph/strongly_connected_components.hpp
 #include "../detail/scc_solver.hpp"
+// 2-SAT 与至多选一 · O(n + m + 所有分组长度之和)
+// 处理布尔子句、蕴含、相等、不同与分组互斥。
 namespace cp {
 struct SATSolver : DirectedGraphSCC {
     int nb_sat_vars, conflict = -1;
@@ -21,8 +23,6 @@ struct SATSolver : DirectedGraphSCC {
         clause(x, true, y, true);
         clause(x, false, y, false);
     }
-    // A prefix flag means some preceding variable is true. Only forward implications
-    // are needed; a satisfying assignment can always choose the exact prefix OR.
     void at_most_one(const std::vector<int> &vars) {
         int k = vars.size();
         if (k < 2) return;
@@ -71,29 +71,5 @@ struct SATSolver : DirectedGraphSCC {
     }
 };
 using TwoSat = SATSolver;
-} // namespace cp
+}
 #endif
-
-/*
-MIT License
-
-Copyright (c) 2019 Ryotaro Sato
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/

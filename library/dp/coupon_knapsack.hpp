@@ -1,10 +1,9 @@
 #ifndef CP_DP_COUPON_KNAPSACK_HPP
 #define CP_DP_COUPON_KNAPSACK_HPP
 
+// 树上优惠券的依赖方向 · n²
+// 子节点享受折扣要求父节点也用了券，原价购买没有前提。
 namespace cp {
-// parent[0]=-1, parent[i]<i. A coupon requires the parent's coupon.
-// Full price is always allowed. Return exact-count minima for 0..n.
-// O(n^2) time, O(n) live storage. All intermediate sums must fit T.
 template <class T>
 std::vector<T> coupon_knapsack(const std::vector<int> &parent, const std::vector<T> &price,
                                const std::vector<T> &discount) {
@@ -12,7 +11,6 @@ std::vector<T> coupon_knapsack(const std::vector<int> &parent, const std::vector
     assert(price.size() == parent.size() && discount.size() == parent.size());
     if (!n) return {T{}};
     assert(parent[0] == -1);
-    // plain[i]: no coupon at this root. used[i-1]: coupon used, i>=1.
     struct State {
         std::vector<T> plain, used;
     };
@@ -40,5 +38,5 @@ std::vector<T> coupon_knapsack(const std::vector<int> &parent, const std::vector
     allow_coupon(dp[0]);
     return std::move(dp[0].plain);
 }
-} // namespace cp
+}
 #endif

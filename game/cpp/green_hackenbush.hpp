@@ -7,10 +7,9 @@
 #include <utility>
 #include <vector>
 
+// 绿色删边博弈。断开根的部分随边一起移除。
 namespace cp {
 
-// Green Hackenbush on Rooted Trees (Colon Principle) and General Rooted Graphs (Fusion Principle).
-// Ground is vertex 0 (or any set of grounded vertices merged into vertex 0).
 struct GreenHackenbush {
     int n;
     struct RawEdge { int u, v; };
@@ -23,12 +22,7 @@ struct GreenHackenbush {
         edges.push_back({u, v});
     }
 
-    // Computes SG value using Tarjan Edge-Biconnected Components (Fusion Principle):
-    // 1. Contract every 2-edge-connected component (cycle block) into one vertex.
-    // 2. Each contracted edge inside a component becomes a self-loop of SG value 1;
-    //    thus odd edge-count in component contributes XOR 1, even contributes 0.
-    // 3. The contracted graph is a forest rooted at comp[0] (ground).
-    //    Apply Colon Principle: sg(u) = (self_loops[u] & 1) ^ XOR_{child v} (sg(v) + 1).
+    // 连通块内收缩的每条边都变为 SG 值为 1 的自环。
     int grundy(const std::vector<int> &grounds) const {
         if (n == 0 || grounds.empty()) return 0;
         auto remap = std::views::iota(0, n) | std::ranges::to<std::vector>();
@@ -78,7 +72,7 @@ struct GreenHackenbush {
         std::vector<std::vector<int>> tree(comp_cnt);
         for (const auto &e : edges) {
             int cu = comp[remap[e.u]], cv = comp[remap[e.v]];
-            if (cu == -1 || cv == -1) continue; // disconnected from ground
+            if (cu == -1 || cv == -1) continue;
             if (cu == cv) {
                 loop_parity[cu] ^= 1;
             } else {
@@ -104,4 +98,4 @@ struct GreenHackenbush {
     }
 };
 
-} // namespace cp
+}

@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 
 // (重量>0,价值>=0)，可分割
@@ -40,4 +42,4 @@ inline long long groups(std::vector<long long> a, int k) {
   }
   return ans;
 }
-} // namespace cp
+}

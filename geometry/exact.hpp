@@ -123,7 +123,7 @@ template <class T> int Point2d<T>::orient(Point2d<T> b, Point2d<T> c) const {
 template <class T> int Point2d<T>::ccw(Point2d<T> b, Point2d<T> c) const {
     return geo::ccw(*this, b, c);
 }
-} // namespace geo
+}
 #include <optional>
 
 namespace geo {
@@ -276,7 +276,7 @@ template <class T> Polygon<Real> Segment<T>::intersection(Segment<T> q) const {
 template <class T> Real Segment<T>::distance(Point2d<T> q) const { return geo::distance(*this, q); }
 template <class T> Real Segment<T>::distance(Segment<T> q) const { return geo::distance(*this, q); }
 template <class T> Real Segment<T>::length() const { return geo::distance(a, b); }
-} // namespace geo
+}
 #include <stdexcept>
 #include <limits>
 namespace geo {
@@ -355,7 +355,7 @@ struct ExactVector {
     CheckedInt det(ExactVector b) const { return x * b.y - y * b.x; }
     CheckedInt norm2() const { return x * x + y * y; }
 };
-} // namespace detail
+}
 // 先扩宽坐标再相减，返回值约定与 orient 相同。
 inline int exact_orient(IPoint a, IPoint b, IPoint c) {
     return sign(detail::ExactVector(b, a).det({c, a}).v);
@@ -401,4 +401,4 @@ struct Measured {
     }
 };
 
-} // namespace geo
+}

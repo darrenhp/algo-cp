@@ -1,112 +1,20 @@
 #ifndef CPG_EI_GRAPH_TREE_OFFLINE_LCA_HPP
 #define CPG_EI_GRAPH_TREE_OFFLINE_LCA_HPP
-#ifndef CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP
-#define CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP
-// Adapted from ei1333/library/graph/graph-template.hpp (Unlicense)
-#include <cstddef>
-#include <iostream>
-#include <vector>
-namespace cp {
-template <typename T = int> struct Edge {
-    int from, to;
-    T cost;
-    int idx;
-
-    Edge() = default;
-
-    Edge(int from, int to, T cost = 1, int idx = -1) : from(from), to(to), cost(cost), idx(idx) {}
-
-    operator int() const { return to; }
-};
-
-template <typename T = int> struct AdjGraph {
-    std::vector<std::vector<Edge<T>>> g;
-    int es = 0;
-
-    AdjGraph() = default;
-
-    void reset(int vertices) { *this = AdjGraph(vertices); }
-    explicit AdjGraph(int n) : g(n), es(0) {}
-
-    std::size_t size() const { return g.size(); }
-
-    void add_directed_edge(int from, int to, T cost = 1) {
-        g[from].emplace_back(from, to, cost, es++);
-    }
-
-    void add_edge(int from, int to, T cost = 1) {
-        g[from].emplace_back(from, to, cost, es);
-        g[to].emplace_back(to, from, cost, es++);
-    }
-
-    void add(int u, int v, T w = 1) { add_edge(u, v, w); }
-    void arc(int u, int v, T w = 1) { add_directed_edge(u, v, w); }
-
-    inline std::vector<Edge<T>> &operator[](const int &k) { return g[k]; }
-
-    inline const std::vector<Edge<T>> &operator[](const int &k) const { return g[k]; }
-};
-
-template <typename T = int> using Edges = std::vector<Edge<T>>;
-} // namespace cp
-#endif
-#ifndef CPG_EI_STRUCTURE_UNION_FIND_UNION_FIND_HPP
-#define CPG_EI_STRUCTURE_UNION_FIND_UNION_FIND_HPP
-// Adapted from ei1333/library/structure/union-find/union-find.hpp (Unlicense)
-#include <algorithm>
-#include <utility>
-namespace cp {
-struct UnionFind {
-    std::vector<int> data;
-
-    UnionFind() = default;
-
-    explicit UnionFind(std::size_t sz) : data(sz, -1) {}
-
-    bool unite(int x, int y) {
-        x = find(x);
-        y = find(y);
-        if (x == y) return false;
-        if (data[x] > data[y]) std::swap(x, y);
-        data[x] += data[y];
-        data[y] = x;
-        return true;
-    }
-
-    int find(int k) {
-        if (data[k] < 0) return (k);
-        return data[k] = find(data[k]);
-    }
-
-    int size(int k) { return -data[find(k)]; }
-
-    bool same(int x, int y) { return find(x) == find(y); }
-
-    std::vector<std::vector<int>> groups() {
-        int n = (int)data.size();
-        std::vector<std::vector<int>> ret(n);
-        for (int i = 0; i < n; i++) {
-            ret[find(i)].emplace_back(i);
-        }
-        ret.erase(std::remove_if(ret.begin(), ret.end(),
-                                 [&](const std::vector<int> &v) { return v.empty(); }),
-                  ret.end());
-        return ret;
-    }
-};
-} // namespace cp
-#endif
+#include "../detail/adj_graph.hpp"
+#include "../detail/union_find.hpp"
 #include <cassert>
-// Adapted from ei1333/library/graph/tree/offline-lca.hpp (Unlicense)
+// 参考并致谢 ei1333/library/graph/tree/offline-lca.hpp
+#include <utility>
+#include <vector>
+// 离线最近公共祖先 · O((n+q) α(n))
+// 批量收集询问，在 DFS 回溯时合并子树。
 namespace cp {
-/**
- * @brief Offline LCA(オフライン最小共通祖先)
- **/
+
 template <typename T>
 std::vector<int> offline_lca(const AdjGraph<T> &g, std::vector<std::pair<int, int>> &qs,
                              int root = 0) {
     int n = (int)g.size();
-    UnionFind uf(n);
+    GraphUnionFind uf(n);
     std::vector<int> st(n), mark(n), ptr(n), ans(qs.size(), -1);
     int top = 0;
     st[top] = root;
@@ -153,5 +61,5 @@ std::vector<int> offline_lca(const AdjGraph<T> &g, std::vector<std::pair<int, in
     }
     return ans;
 }
-} // namespace cp
+}
 #endif

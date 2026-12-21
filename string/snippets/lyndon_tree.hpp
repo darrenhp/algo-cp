@@ -42,4 +42,4 @@ struct LyndonTree {
     return f;
   }
 };
-} // namespace cp
+}

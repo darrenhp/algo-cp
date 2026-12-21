@@ -1,8 +1,9 @@
 #ifndef CPG_TREE_MO_UPDATES
 #define CPG_TREE_MO_UPDATES
 #include "../detail/mo_paths.hpp"
+// 带修改树上莫队 · n 与操作数同阶、常数增删时 O(n^(5/3))
+// 树结构固定，离线处理单点改值与路径上的频率统计。
 namespace cp {
-// Record changes and paths in input order. Replay on a private copy of the initial labels.
 template <class T = int> struct TreeMoUpdates : HLD {
     using HLD::HLD;
     void reset(int n) { *this = TreeMoUpdates(n); }
@@ -27,7 +28,6 @@ template <class T = int> struct TreeMoUpdates : HLD {
         auto change = [&](int i, const auto &active) {
             auto &[u, x] = edits[i];
             if (active[u]) del(u);
-            // Swapping makes redoing and undoing the same operation.
             T old = values[u];
             values[u] = x;
             x = std::move(old);
@@ -41,5 +41,5 @@ template <class T = int> struct TreeMoUpdates : HLD {
     std::vector<std::pair<int, int>> queries;
     std::vector<int> time;
 };
-} // namespace cp
+}
 #endif

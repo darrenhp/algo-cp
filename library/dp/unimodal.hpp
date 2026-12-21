@@ -1,9 +1,9 @@
 #ifndef CP_DP_UNIMODAL_HPP
 #define CP_DP_UNIMODAL_HPP
 
+// 离散单峰与相邻比较 · log n
+// 整数函数严格下降后达到一段最低平台，再严格上升。
 namespace cp {
-// Integer interval [l,r], strictly decreasing then flat then strictly increasing.
-// Returns the leftmost minimizer.
 template <class F>
 long long argmin_unimodal(long long l, long long r, F f) {
     assert(l <= r);
@@ -14,5 +14,5 @@ long long argmin_unimodal(long long l, long long r, F f) {
     }
     return l;
 }
-} // namespace cp
+}
 #endif

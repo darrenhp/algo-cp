@@ -6,7 +6,6 @@
 #include <cassert>
 #include <vector>
 
-// CUT begin
 namespace cp {
 // 离线矩形加、矩形和，参数 (xl,xr,yl,yr) 左闭右开。所有查询看到全部修改。
 // cp::RectangleAddSum<> t;
@@ -53,4 +52,4 @@ template <class T = long long> class RectangleAddSum {
         return ans;
     }
 };
-} // namespace cp
+}

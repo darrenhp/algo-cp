@@ -2,8 +2,8 @@
 #define CPG_BLOCKING_FLOW
 #include <algorithm>
 #include <vector>
+// 从汇点沿分层图反向寻找增广路，计算一轮阻塞流。
 namespace cp::detail {
-// One blocking flow. Traverse admissible edges backwards from t.
 template <class Graph, class Cap>
 Cap blocking_flow(Graph &g, std::vector<int> &level, std::vector<int> &iter, int s, int t,
                   Cap limit, Cap threshold) {
@@ -43,5 +43,5 @@ Cap blocking_flow(Graph &g, std::vector<int> &level, std::vector<int> &iter, int
     }
 }
 
-} // namespace cp::detail
+}
 #endif

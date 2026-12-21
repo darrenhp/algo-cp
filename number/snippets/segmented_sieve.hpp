@@ -4,9 +4,8 @@
 #include <cassert>
 #include <vector>
 
-// CUT begin
+// 筛闭区间 [l,r]。返回值的下标 i 对应整数 l+i，0 和 1 均标记为非素数。
 namespace cp {
-// Closed interval [l,r]. flags[i] corresponds to l+i.
 inline std::vector<bool> segmented_sieve(long long l, long long r) {
     assert(0 <= l && l <= r);
     std::vector<bool> flags(r - l + 1ULL, true);
@@ -23,4 +22,4 @@ inline std::vector<bool> segmented_sieve(long long l, long long r) {
     }
     return flags;
 }
-} // namespace cp
+}

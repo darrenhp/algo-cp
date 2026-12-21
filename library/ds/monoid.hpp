@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 // M::op(left,right) 按区间从左到右合并；M::e() 表示空段。
 // using M = cp::AffineMonoid<>;
@@ -70,7 +72,6 @@ template <class L, class R> struct ProductMonoid {
     static S e() { return {L::e(), R::e()}; }
     static S op(S a, S b) { return {L::op(a.first, b.first), R::op(a.second, b.second)}; }
 };
-// Unmatched parentheses after canceling every adjacent () pair.
 struct BracketMonoid {
     struct S {
         int open, close;
@@ -101,6 +102,6 @@ template <class M> struct PlainAction {
     static F composition(F, F) { return {}; }
     static S mapping(F, S x) { return x; }
 };
-} // namespace detail
+}
 
-} // namespace cp
+}

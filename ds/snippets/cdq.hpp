@@ -6,7 +6,6 @@
 #include <cassert>
 #include <vector>
 
-// CUT begin
 namespace cp {
 
 // CDQ 分治与三维偏序 · O(n log² n) · CP DS
@@ -58,4 +57,4 @@ inline std::vector<int> dominance(const std::vector<std::array<int, 3>> &a) {
     return ids;
 }
 
-} // namespace cp
+}

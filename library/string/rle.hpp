@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 
 // 按连续相等元素分组，保留原元素类型。传入左值时视图引用原序列。
@@ -18,4 +20,4 @@ inline std::vector<std::pair<char, int>> rle(std::string_view s) {
   return cp::rle_view(s) | std::ranges::to<std::vector>();
 }
 
-} // namespace cp
+}

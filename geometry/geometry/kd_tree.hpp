@@ -50,4 +50,4 @@ template <class T> class KDTree {
     }
 };
 
-} // namespace geo
+}

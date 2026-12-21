@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 
 template <class S> std::vector<int> z_function(const S &s) {
@@ -34,4 +36,4 @@ inline int prefix_splits(std::string_view text, std::string_view p, int mod = 99
   return f;
 }
 
-} // namespace cp
+}

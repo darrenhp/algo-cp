@@ -83,4 +83,4 @@ template <class T> Real Ray<T>::distance(Segment<T> q) const { return geo::dista
 template <class T> Real Ray<T>::distance(Ray<T> q) const { return geo::distance(*this, q); }
 template <class T> bool Ray<T>::intersects(Segment<T> q) const { return geo::intersects(*this, q); }
 template <class T> bool Ray<T>::intersects(Ray<T> q) const { return geo::intersects(*this, q); }
-} // namespace geo
+}

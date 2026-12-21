@@ -112,4 +112,4 @@ inline long long fuelCostLookahead(const std::vector<long long> &dist,
   }
   return cost;
 }
-} // namespace cp
+}

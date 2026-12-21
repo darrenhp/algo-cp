@@ -6,10 +6,9 @@
 #include <utility>
 #include <vector>
 
+// 博弈方案计数与异或卷积。
 namespace cp {
 
-// Fast Walsh-Hadamard Transform (XOR Convolution) for Game Counting:
-// Counts number of ways to pick independent subgames achieving each total SG value.
 template <long long MOD = 998244353LL>
 inline void fwt_xor(std::vector<long long> &a, bool invert) {
     int n = static_cast<int>(a.size());
@@ -25,7 +24,6 @@ inline void fwt_xor(std::vector<long long> &a, bool invert) {
         }
     }
     if (invert) {
-        // Modular inverse of n
         auto mod_pow = [](long long base, long long exp) {
             long long res = 1;
             base %= MOD;
@@ -41,9 +39,6 @@ inline void fwt_xor(std::vector<long long> &a, bool invert) {
     }
 }
 
-// Detect eventual periodicity (preperiod, period) of an SG sequence using KMP / reverse matching.
-// Returns {mu, lambda} such that for all i >= mu, seq[i] == seq[i + lambda].
-// Assumes periodic behavior has settled within the second half of `seq`.
 inline std::pair<int, int> detect_sg_period(const std::vector<int> &seq) {
     int n = static_cast<int>(seq.size());
     int check_len = std::max(8, n / 4);
@@ -58,4 +53,4 @@ inline std::pair<int, int> detect_sg_period(const std::vector<int> &seq) {
     return {n, 0};
 }
 
-} // namespace cp
+}

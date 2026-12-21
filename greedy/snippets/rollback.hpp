@@ -71,4 +71,4 @@ inline int refuel(i64 goal, i64 reach, std::vector<std::pair<i64, i64>> stations
   }
   return ans;
 }
-} // namespace cp
+}

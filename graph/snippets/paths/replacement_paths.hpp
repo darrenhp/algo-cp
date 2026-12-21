@@ -1,49 +1,12 @@
 #ifndef CPG_REPLACEMENT_PATHS
 #define CPG_REPLACEMENT_PATHS
-#ifndef CPG_DIJKSTRA
-#define CPG_DIJKSTRA
-#include <cassert>
-#include <functional>
-#include <queue>
-#include <utility>
-#include <vector>
-namespace cp::detail {
-template <class W>
-using MinHeap = std::priority_queue<std::pair<W, int>, std::vector<std::pair<W, int>>,
-                                    std::greater<std::pair<W, int>>>;
-
-// d starts at infinity. Each settled vertex is scanned once. Updating parents
-// only on strict improvements prevents cycles even along zero-cost arcs.
-template <class W, class Heap = MinHeap<W>, class Scan>
-void heap_dijkstra(std::vector<W> &d, const std::vector<int> &sources, Scan scan, int target = -1) {
-    Heap q;
-    for (int s : sources) {
-        assert(0 <= s && s < (int)d.size());
-        if (d[s] == 0) continue;
-        d[s] = 0;
-        q.emplace(0, s);
-    }
-    while (!q.empty()) {
-        auto [du, u] = q.top();
-        q.pop();
-        if (d[u] != du) continue;
-        if (u == target) break;
-        scan(u, [&](int v, W w) {
-            assert(w >= 0);
-            if (d[v] <= du || w >= d[v] - du) return false;
-            d[v] = du + w;
-            q.emplace(d[v], v);
-            return true;
-        });
-    }
-}
-} // namespace cp::detail
-#endif
+#include "../detail/dijkstra.hpp"
 #include <algorithm>
 #include <climits>
 #include <tuple>
+// 逐边删除后的最短路 · O((n+m) log(m+2))
+// 固定源汇，一次求出独立删除每条无向边后的距离与绕行方案。
 namespace cp {
-// One independent edge deletion per query. Undirected, nonnegative weights.
 struct ReplacementPaths {
     using W = long long;
     static constexpr W INF = LLONG_MAX;
@@ -93,7 +56,6 @@ struct ReplacementPaths {
         r.target = t;
         r.via.resize(m);
         r.dist.assign(m, INF);
-        // Break zero-weight ties by hop count. Every simple path has fewer than n edges.
         using D = __int128;
         constexpr D inf = D(1) << 120;
         auto cost = [&](W w) { return D(w) * n + 1; };
@@ -132,8 +94,6 @@ struct ReplacementPaths {
                 r.ne[route[i - 1]] = r.pe[v];
             }
         }
-        // pos is the attachment to the s-tree path. The t-tree attachment cannot
-        // lie earlier: otherwise swapping the two branches shortens one of them.
         for (int u : order) if (pos[u] < 0) pos[u] = pos[r.par[u]];
         std::vector<std::vector<std::pair<int, Arc>>> start(route.size());
         for (int u : order)
@@ -159,5 +119,5 @@ struct ReplacementPaths {
     int m = 0;
     std::vector<std::vector<Arc>> g;
 };
-} // namespace cp
+}
 #endif

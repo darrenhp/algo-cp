@@ -9,7 +9,6 @@
 #include <utility>
 #include <vector>
 
-// CUT begin
 namespace cp {
 // 按位置分裂。Rule 可以是幺半群，也可以是与翻转可交换的逐元素作用。
 // prod_reverse 逆序聚合，move_range 的目标位置按剪下后的序列计。
@@ -241,4 +240,4 @@ class SequenceTreap : public ImplicitTreap<SumMonoid<long long>> {
 // t.reverse(0, 2);
 // assert(old.get(0).sum == 1 && t.get(0).sum == 2);
 template <class A> using PersistentSequence = ImplicitTreap<A, true>;
-} // namespace cp
+}

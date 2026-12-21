@@ -137,4 +137,4 @@ std::vector<int> version_counts(const AC &ac, const std::vector<int> &parent, co
     }
   }
 }
-} // namespace cp
+}

@@ -5,7 +5,6 @@
 #include <numeric>
 #include <vector>
 
-// CUT begin
 namespace cp {
 // 与 LazySegTree<A> 共用作用规则。稀疏构造额外要求 A::initial(l,r)。
 // 版本从 0 开始，查询不改写共享节点。所有区间都使用 [l,r)。
@@ -169,4 +168,4 @@ template <class T> class PersistentLazySegTree {
 
 // 无区间标记的稀疏版本。空子树表示单位元，空标记不占独立存储。
 template <class M> using PersistentDynamicSegTree = PersistentLazySegTree<detail::PlainAction<M>>;
-} // namespace cp
+}

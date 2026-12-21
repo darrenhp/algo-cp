@@ -1,10 +1,9 @@
 #ifndef CP_DP_LARSCH_HPP
 #define CP_DP_LARSCH_HPP
 
+// 在线 Monge 与 LARSCH · n
+// 同层依赖使静态行最小值算法提前读取了未知的 dp。
 namespace cp {
-// For i=1..n, minimize value(j,i) over 0 <= j < i, then commit(i,j).
-// Leftmost ties. The triangular matrix must be totally monotone.
-// Column j is queried only after commit(j,...); column 0 starts ready.
 template <class Value, class Commit>
 void larsch(int n, Value &&value, Commit &&commit) {
     struct Level {
@@ -17,7 +16,6 @@ void larsch(int n, Value &&value, Commit &&commit) {
     auto &root = levels[0].col;
     root.resize(n);
     std::iota(root.begin(), root.end(), 0);
-    // At depth d, local row r represents endpoint (r+1)*2^d.
     auto query = [&](auto &self, int d, int r) -> int {
         auto &s = levels[d];
         auto better = [&](int x, int y, int row) {
@@ -29,7 +27,6 @@ void larsch(int n, Value &&value, Commit &&commit) {
         int end = r;
         if (r + 1 < s.size) {
             auto &t = levels[d + 1];
-            // Odd rows see two new columns per step. Freeze answered positions.
             for (int k = r ? r - 1 : 0; k <= r; ++k) {
                 while (int(t.col.size()) > r / 2 &&
                        better(s.col[k], t.col.back(), 2 * int(t.col.size()) - 1)) {
@@ -51,7 +48,6 @@ void larsch(int n, Value &&value, Commit &&commit) {
     for (int i = 1; i <= n; ++i) commit(i, query(query, 0, i - 1));
 }
 
-// dp[0]=0. Optionally export the predecessor at each endpoint.
 template <class T, class Cost>
 std::vector<T> larsch_dp(int n, Cost &&cost, std::vector<int> *parent = nullptr) {
     std::vector<T> dp(n + 1);
@@ -63,5 +59,5 @@ std::vector<T> larsch_dp(int n, Cost &&cost, std::vector<int> *parent = nullptr)
     });
     return dp;
 }
-} // namespace cp
+}
 #endif

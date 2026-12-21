@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 // PAM 为字符型 Eertree。交错串 [2l,2r) 回文等价于 a[l,r) == reverse(b[l,r))。
 template <class PAM> struct PairedPalindrome {
@@ -48,4 +50,4 @@ template <class PAM> struct PairedPalindrome {
     return cuts;
   }
 };
-} // namespace cp
+}

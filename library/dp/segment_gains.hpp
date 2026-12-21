@@ -1,9 +1,9 @@
 #ifndef CP_DP_SEGMENT_GAINS_HPP
 #define CP_DP_SEGMENT_GAINS_HPP
 
+// 不交子段和与最小损失合并 · n log n
+// 对所有 k 同时求至多 k 个互不相交子段的最大和。
 namespace cp {
-// ans[k]: maximum sum of at most k disjoint subarrays, k=0..n.
-// Signed T. Run sums, magnitudes and total must fit.
 template <class T>
 std::vector<T> segment_gains(const std::vector<T> &a) {
     std::vector<T> v{T{}};
@@ -37,7 +37,7 @@ std::vector<T> segment_gains(const std::vector<T> &a) {
         if (x) l[i] = l[x], l[x] = -1;
         if (y <= n) r[i] = r[y], l[y] = -1;
         int u = l[i], w = r[i];
-        if (!x || y > n) { // drop an outer positive run and its adjacent gap
+        if (!x || y > n) {
             r[u] = w;
             l[w] = u;
         } else {
@@ -48,5 +48,5 @@ std::vector<T> segment_gains(const std::vector<T> &a) {
     }
     return ans;
 }
-} // namespace cp
+}
 #endif

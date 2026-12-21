@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 // 配合 sam.hpp 使用。SAM 必须只插入一条文本，构造索引后不可再修改。
 // 以模板参数传入 SAM 和位置线段树，避免绑定全局对象。
@@ -85,4 +87,4 @@ template <class SAM, class Seg> struct RangeSuccessor : EndposIndex<SAM, Seg> {
     return {};
   }
 };
-} // namespace cp
+}

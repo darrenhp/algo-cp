@@ -1,4 +1,4 @@
-#include "snippets/matching/edge_coloring.hpp"
+#include "graph/matching/edge_coloring.hpp"
 #include <iostream>
 using namespace std;
 int main() {

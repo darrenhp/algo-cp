@@ -1,7 +1,6 @@
 #pragma once
 #include "ordered_treap.hpp"
 
-// CUT begin
 namespace cp {
 // 版本 0 是空集。删除不存在的键仍返回新版本号，复用原根。
 // cp::PersistentTreap<int> t;
@@ -36,4 +35,4 @@ template <class T, class Compare = std::less<T>> class PersistentTreap {
         return tree.bound(roots.at(v), x, true);
     }
 };
-} // namespace cp
+}

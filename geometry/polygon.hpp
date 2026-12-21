@@ -121,7 +121,7 @@ template <class T> int Point2d<T>::orient(Point2d<T> b, Point2d<T> c) const {
 template <class T> int Point2d<T>::ccw(Point2d<T> b, Point2d<T> c) const {
     return geo::ccw(*this, b, c);
 }
-} // namespace geo
+}
 #include <optional>
 
 namespace geo {
@@ -274,7 +274,7 @@ template <class T> Polygon<Real> Segment<T>::intersection(Segment<T> q) const {
 template <class T> Real Segment<T>::distance(Point2d<T> q) const { return geo::distance(*this, q); }
 template <class T> Real Segment<T>::distance(Segment<T> q) const { return geo::distance(*this, q); }
 template <class T> Real Segment<T>::length() const { return geo::distance(a, b); }
-} // namespace geo
+}
 namespace geo {
 enum class Location { Outside, Boundary, Inside };
 // 有符号二倍面积，逆时针为正。以首点为原点做三角形面积的代数和。
@@ -339,4 +339,4 @@ inline Polygon<Real> convex_intersection(Polygon<Real> region, const Polygon<Rea
     }
     return region;
 }
-} // namespace geo
+}

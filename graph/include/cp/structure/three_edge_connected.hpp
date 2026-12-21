@@ -3,16 +3,17 @@
 #include "../detail/adj_graph.hpp"
 #include "../detail/union_find.hpp"
 #include <cassert>
-// Adapted from ei1333/library/graph/connected-components/incremental-bridge-connectivity.hpp
-// (Unlicense)
+// 参考并致谢 ei1333/library/graph/connected-components/incremental-bridge-connectivity.hpp
 #include <cstddef>
 #include <unordered_set>
 #include <utility>
 #include <vector>
+// 三边连通分量 · DFS 与并查集
+// 找出任意删去两条边仍然连通的点集。
 namespace cp {
 struct BridgeTracker {
   private:
-    UnionFind cc, bcc;
+    GraphUnionFind cc, bcc;
     std::vector<int> bbf;
     std::size_t bridge;
 
@@ -75,12 +76,11 @@ struct BridgeTracker {
         }
     }
 };
-} // namespace cp
+}
 #endif
 #ifndef CPG_EI_GRAPH_CONNECTED_COMPONENTS_THREE_EDGE_CONNECTED_COMPONENTS_HPP
 #define CPG_EI_GRAPH_CONNECTED_COMPONENTS_THREE_EDGE_CONNECTED_COMPONENTS_HPP
-// Adapted from ei1333/library/graph/connected-components/three-edge-connected-components.hpp
-// (Unlicense)
+// 参考并致谢 ei1333/library/graph/connected-components/three-edge-connected-components.hpp
 #include <cstddef>
 #include <vector>
 namespace cp {
@@ -94,7 +94,7 @@ template <typename T = int> struct ThreeEdgeConnectedComponents : AdjGraph<T> {
     auto work() { return build(); }
     void build() {
         group.clear();
-        uf = UnionFind(g.size());
+        uf = GraphUnionFind(g.size());
         bcc = BridgeTracker(g.size());
         used.assign(g.size(), 0);
         in.assign(g.size(), 0);
@@ -129,7 +129,7 @@ template <typename T = int> struct ThreeEdgeConnectedComponents : AdjGraph<T> {
   private:
     std::vector<int> used, in, out, low, deg;
     BridgeTracker bcc;
-    UnionFind uf;
+    GraphUnionFind uf;
 
     void absorb(std::vector<int> &path, int v, int w = -1) {
         while (!path.empty()) {
@@ -178,5 +178,5 @@ template <typename T = int> struct ThreeEdgeConnectedComponents : AdjGraph<T> {
         path.push_back(idx);
     }
 };
-} // namespace cp
+}
 #endif

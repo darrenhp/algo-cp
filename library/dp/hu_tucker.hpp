@@ -1,14 +1,13 @@
 #ifndef CP_DP_HU_TUCKER_HPP
 #define CP_DP_HU_TUCKER_HPP
 
+// Hu–Tucker 相邻合并 · n log n
+// 相邻石子堆只能按原顺序合并，费用为两堆的总重，且权重非负。
 namespace cp {
-// Minimum cost to merge adjacent nonnegative weights, paying each merged sum.
-// Cost only: the compatible pairs need not form a legal adjacent merge order.
 template <class T> T hu_tucker(const std::vector<T> &a) {
     int n = a.size();
     if (n < 2) return T{};
     for (T x : a) assert(x >= T{});
-    // Gaps between surviving leaves store compatible internal weights.
     struct Node {
         T w;
         int l, r, rank;
@@ -24,7 +23,6 @@ template <class T> T hu_tucker(const std::vector<T> &a) {
         return x;
     };
     std::vector<int> left(n + 2), right(n + 2), root(n + 2), version(n + 2);
-    // Candidates: (cost, gap, version, consumed leaf mask).
     using Candidate = std::tuple<T, int, int, int>;
     std::priority_queue<Candidate, std::vector<Candidate>, std::greater<>> q;
     auto refresh = [&](int i) {
@@ -84,5 +82,5 @@ template <class T> T hu_tucker(const std::vector<T> &a) {
     }
     return ans;
 }
-} // namespace cp
+}
 #endif

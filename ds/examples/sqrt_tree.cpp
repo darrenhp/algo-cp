@@ -1,5 +1,5 @@
-#include "snippets/sqrt_tree.hpp"
-#include "snippets/monoid.hpp"
+#include "ds/sqrt_tree.hpp"
+#include "ds/monoid.hpp"
 #include <iostream>
 int main() {
     std::ios::sync_with_stdio(false);

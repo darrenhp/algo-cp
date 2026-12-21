@@ -3,10 +3,9 @@
 #include <cassert>
 #include <utility>
 
+// WQS 二分 · Aliens trick · T log P
+// 恰好选 k 次引入了一维过大的计数。
 namespace cp {
-// F is integer discrete convex on consecutive counts, k feasible.
-// solve(p) = {min_x F(x)+p*x, smallest minimizing x}.
-// [lo,hi] contains a supporting penalty at k and solve(hi).second <= k.
 template <class Solve>
 auto aliens_search(int k, long long lo, long long hi, Solve &&solve) {
     assert(lo <= hi);
@@ -19,12 +18,12 @@ auto aliens_search(int k, long long lo, long long hi, Solve &&solve) {
         else lo = mid + 1;
     }
     using T = decltype(best.first - lo * k);
-    return std::make_pair(T(best.first - __int128(lo) * k), lo); // {F(k), supporting penalty}
+    return std::make_pair(T(best.first - __int128(lo) * k), lo);
 }
 
 template <class Solve>
 long long aliens(int k, long long lo, long long hi, Solve &&solve) {
     return aliens_search(k, lo, hi, solve).first;
 }
-} // namespace cp
+}
 #endif

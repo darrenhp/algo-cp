@@ -79,4 +79,4 @@ inline i64 snowJump(const std::vector<i64> &a) {
   }
   return cost + pending;
 }
-} // namespace cp
+}

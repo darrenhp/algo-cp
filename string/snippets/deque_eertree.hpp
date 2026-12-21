@@ -4,7 +4,6 @@
 #include <deque>
 
 namespace cp {
-// Wang, Yang, Zhu: Double-Ended Palindromic Trees, §5.2.
 // 按操作端向内编号，front/back 共用同一套更新。0 为虚根，1 为空串。
 template <int Sigma = 26, int Base = 'a'> class DequeEertree {
   struct Node {
@@ -77,4 +76,4 @@ public:
   void pop_front() { pop(0); }
   void pop_back() { pop(1); }
 };
-} // namespace cp
+}

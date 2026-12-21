@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 
 // 带位置区间线性基 · O(B) 每次 · CP DS
@@ -47,4 +49,4 @@ template <int B = 64> class RangeXorBasis {
     }
 };
 
-} // namespace cp
+}

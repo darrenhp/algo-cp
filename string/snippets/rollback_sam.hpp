@@ -3,7 +3,7 @@
 #include <vector>
 
 namespace cp {
-// Core 用 cp::SAM<> 或 cp::sparse_suffix_automaton。仅记录旧节点被覆盖的字段。
+// Core 用 cp::SAM<> 或 cp::SparseSuffixAutomaton。仅记录旧节点被覆盖的字段。
 template <class Core> class RollbackSAM {
   static_assert(Core::plain, "external hooks cannot be rolled back");
   struct Change { int v, c, old; };
@@ -58,4 +58,4 @@ public:
     while (size() > k) pop();
   }
 };
-} // namespace cp
+}

@@ -1,8 +1,9 @@
 #ifndef CP_DP_INDEPENDENT_PATH_HPP
 #define CP_DP_INDEPENDENT_PATH_HPP
 
+// 不相邻选取与状态机 · n
+// 今天的合法操作只取决于昨天是否选中。
 namespace cp {
-// Maximum weight non-adjacent subsequence, empty allowed. Returns original indices.
 template <class T> std::pair<T, std::vector<int>> independent_path(const std::vector<T> &a) {
     int n = a.size();
     std::vector<T> dp(n + 2);
@@ -17,5 +18,5 @@ template <class T> std::pair<T, std::vector<int>> independent_path(const std::ve
     std::reverse(ans.begin(), ans.end());
     return {dp.back(), ans};
 }
-} // namespace cp
+}
 #endif

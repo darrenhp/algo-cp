@@ -38,4 +38,4 @@ template <class T> Polygon<T> minkowski_sum(Polygon<T> a, Polygon<T> b) {
     std::rotate(out.begin(), std::min_element(out.begin(), out.end()), out.end());
     return out;
 }
-} // namespace geo
+}

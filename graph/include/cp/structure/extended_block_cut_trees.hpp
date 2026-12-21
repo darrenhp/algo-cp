@@ -1,28 +1,27 @@
 #ifndef CPG_GRAPH_EXTENDED_BLOCK_CUT_TREES_HPP
 #define CPG_GRAPH_EXTENDED_BLOCK_CUT_TREES_HPP
-// hitonanode/cplib-cpp/graph/extended_block_cut_trees.hpp
+// 参考并致谢 hitonanode/cplib-cpp/graph/extended_block_cut_trees.hpp
 #include "lowlink.hpp"
 #include <cassert>
 #include <utility>
 #include <vector>
 
-// Construct block cut tree (or forest) from a given graph
-// Complexity: O(N + M), N = |vertices|, M = |edges|
+// 圆方树 · O(n + m)
+// 用方点表示点双分量，将割点问题转成树上路径。
 namespace cp {
-struct extended_block_cut_trees {
+struct BlockCutTree {
     int N, B = 0;
-    // [0,N) original vertices, [N,N+B) blocks. Self-loops have block -1.
     std::vector<std::vector<int>> to;
     std::vector<int> block_of;
     cp::Lowlink graph;
-    explicit extended_block_cut_trees(int n) : N(n), graph(n) {}
-    extended_block_cut_trees(int n, const std::vector<std::pair<int, int>> &edges)
-        : extended_block_cut_trees(n) {
+    explicit BlockCutTree(int n) : N(n), graph(n) {}
+    BlockCutTree(int n, const std::vector<std::pair<int, int>> &edges)
+        : BlockCutTree(n) {
         for (auto [u, v] : edges) add(u, v);
         work();
     }
-    explicit extended_block_cut_trees(cp::Lowlink g) : N(g.V), graph(std::move(g)) { work(); }
-    void reset(int n) { *this = extended_block_cut_trees(n); }
+    explicit BlockCutTree(cp::Lowlink g) : N(g.V), graph(std::move(g)) { work(); }
+    void reset(int n) { *this = BlockCutTree(n); }
     int add(int u, int v) { return graph.add(u, v); }
     void work() {
         graph.work();
@@ -42,7 +41,6 @@ struct extended_block_cut_trees {
                 auto &vs = to[N + b];
                 if (vs.empty() || vs.back() != u) add_edge(u, b);
             }
-            // Preserve singleton components, including vertices incident only to loops.
             if (to[u].empty()) {
                 to.emplace_back();
                 add_edge(u, B++);
@@ -71,7 +69,6 @@ struct extended_block_cut_trees {
         return std::vector<std::vector<int>>(to.begin() + N, to.end());
     }
 
-    // first < N (vertices), second >= N (blocks)
     std::vector<std::pair<int, int>> get_edges() const {
         std::vector<std::pair<int, int>> edges;
         for (int i = 0; i < N; ++i) {
@@ -88,30 +85,5 @@ struct extended_block_cut_trees {
         to[N + block].push_back(vertex);
     }
 };
-using BlockCutTree = extended_block_cut_trees;
-} // namespace cp
+}
 #endif
-
-/*
-MIT License
-
-Copyright (c) 2019 Ryotaro Sato
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/

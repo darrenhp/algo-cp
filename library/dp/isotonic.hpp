@@ -1,8 +1,9 @@
 #ifndef CP_DP_ISOTONIC_HPP
 #define CP_DP_ISOTONIC_HPP
 
+// 保序回归 · PAVA · n
+// 每次把连续一段替换为平均数，求字典序最小结果。
 namespace cp {
-// Weighted least squares subject to x[i] <= x[i+1]. Empty weights mean unit weights.
 inline std::vector<long double> isotonic_l2(const std::vector<long double> &a,
                                              const std::vector<long double> &weight = {}) {
     assert(weight.empty() || weight.size() == a.size());
@@ -28,5 +29,5 @@ inline std::vector<long double> isotonic_l2(const std::vector<long double> &a,
     for (auto b : st) x.insert(x.end(), b.count, b.sum / b.mass);
     return x;
 }
-} // namespace cp
+}
 #endif

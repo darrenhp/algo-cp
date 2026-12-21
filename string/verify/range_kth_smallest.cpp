@@ -7,7 +7,7 @@ int main() {
   std::cin >> n >> q;
   std::vector<int> a(n);
   for (int &x : a) std::cin >> x;
-  cp::WaveletMatrix w(a);
+  cp::StringWaveletMatrix w(a);
   while (q--) {
     int l, r, x;
     std::cin >> l >> r >> x;

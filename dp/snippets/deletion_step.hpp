@@ -4,10 +4,9 @@
 #include <cassert>
 #include <limits>
 
+// 动态禁用子序列 · log n 每次
+// 单点修改字符串，每次求最少再替换几位，才能不包含 abc 子序列。
 namespace cp {
-// A single symbol of a deterministic automaton, with optional deletion.
-// Rows are source states. next(s) returns -1 to forbid keeping the symbol.
-// Use cp_ds MinPlus<N,T>::op to concatenate the returned matrices.
 template <int N, class T = int, class Next> auto deletion_step(Next next, T price = T(1)) {
     static_assert(N > 0);
     assert(price >= T{} && price < std::numeric_limits<T>::max());
@@ -21,5 +20,5 @@ template <int N, class T = int, class Next> auto deletion_step(Next next, T pric
     }
     return m;
 }
-} // namespace cp
+}
 #endif

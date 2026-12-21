@@ -298,72 +298,8 @@ struct NumberAndStar {
 
       ${renderCodeBlock("cpp/cat_mouse_game.hpp & cpp/graph_game.hpp (ACL / maspypy style)", `
 #pragma once
-#include <algorithm>
-#include <cassert>
-#include <limits>
-#include <queue>
-#include <vector>
-
+#include "graph_game.hpp"
 namespace cp {
-
-struct GraphGame {
-    enum class Outcome : int { Draw = 0, Win = 1, Lose = -1 };
-
-    int n;
-    std::vector<std::vector<int>> adj, radj;
-    std::vector<Outcome> outcome;
-    std::vector<int> end_turn, best_strategy;
-
-    explicit GraphGame(int n_ = 0) : n(n_), adj(n_), radj(n_) {}
-    void add_edge(int u, int v) {
-        assert(0 <= u && u < n && 0 <= v && v < n);
-        adj[u].push_back(v);
-        radj[v].push_back(u);
-    }
-
-    void solve(const std::vector<Outcome> &forced = {}) {
-        std::vector<int> outdeg(n);
-        outcome.assign(n, Outcome::Draw);
-        end_turn.assign(n, std::numeric_limits<int>::max() / 2);
-        best_strategy.assign(n, -1);
-
-        std::queue<int> que;
-        for (int v = 0; v < n; ++v) {
-            outdeg[v] = static_cast<int>(adj[v].size());
-            if (!forced.empty() && forced[v] != Outcome::Draw) {
-                outcome[v] = forced[v];
-                end_turn[v] = 0;
-                que.push(v);
-            } else if (outdeg[v] == 0) {
-                outcome[v] = Outcome::Lose;
-                end_turn[v] = 0;
-                que.push(v);
-            }
-        }
-        while (!que.empty()) {
-            int v = que.front();
-            que.pop();
-            for (int p : radj[v]) if (outcome[p] == Outcome::Draw) {
-                if (outcome[v] == Outcome::Lose) {
-                    outcome[p] = Outcome::Win;
-                    end_turn[p] = end_turn[v] + 1;
-                    best_strategy[p] = v;
-                    que.push(p);
-                } else if (--outdeg[p] == 0) {
-                    outcome[p] = Outcome::Lose;
-                    int mx = -1;
-                    for (int to : adj[p]) if (end_turn[to] + 1 > mx) {
-                        mx = end_turn[to] + 1;
-                        best_strategy[p] = to;
-                    }
-                    end_turn[p] = mx;
-                    que.push(p);
-                }
-            }
-        }
-    }
-};
-
 struct CatAndMouseGame {
     int n, hole;
     bool cat_can_enter_hole;
@@ -752,23 +688,23 @@ inline double solve_zero_sum_matrix_game(const std::vector<std::vector<double>> 
     num: "27",
     title: "C++23 模板库总览（ACL / hitonanode 风格）",
     badge: "完整可编译库",
-    summary: "本仓库 cpp/ 目录下全部 30 个经 clang++ -std=c++23 -Wall -Wextra -Werror 编译并通过单元测试的博弈论头文件索引。",
+    summary: "include/game/ 下的博弈论模板与调用示例。",
     keywords: ["C++23", "ranges", "ACL", "hitonanode", "maspypy", "头文件", "模板", "编译验证"],
     html: () => `
       <div class="chapter-meta">
         <span class="badge level-adv">已通过 clang++ -std=c++23 -Werror 实测</span>
-        <span class="badge">目录：<code>/cpp/</code> · 共 30 头文件 + 测试</span>
+        <span class="badge">目录：<code>include/game/</code> · 共 30 头文件 + 测试</span>
       </div>
       <h1 id="main-heading" tabindex="-1">ACL / hitonanode 风格 C++23 博弈论模板库</h1>
       <p>
-        本站所有代码均已整理为独立头文件存放于仓库 <code>cpp/</code> 目录中，遵循 <strong>AtCoder Library (ACL)</strong> 与 <strong>hitonanode/cplib-cpp</strong> 命名规范（无宏污染、标准库 <code>std::ranges</code> / <code>std::views</code>、deducing <code>this</code> 与 <code>constexpr</code> 友好），涵盖 <em>ONAG</em>、<em>Winning Ways</em> 全四卷、<em>Thomas S. Ferguson</em> 四部分及 CF/AtCoder/洛谷全部 90 道高阶竞赛与原著经典题型，并由 <code>cpp/test_all.cpp</code> 全部编译验证通过。点击下方任意文件名即可<strong>弹窗查看完整源码与一键复制</strong>。
+        本站所有代码均已整理为独立头文件存放于仓库 <code>include/game/</code> 目录中，遵循 <strong>AtCoder Library (ACL)</strong> 与 <strong>hitonanode/cplib-cpp</strong> 命名规范（无宏污染、标准库 <code>std::ranges</code> / <code>std::views</code>、deducing <code>this</code> 与 <code>constexpr</code> 友好），涵盖 <em>ONAG</em>、<em>Winning Ways</em> 全四卷、<em>Thomas S. Ferguson</em> 四部分及 CF/AtCoder/洛谷全部 90 道高阶竞赛与原著经典题型，并由 <code>cpp/test_all.cpp</code> 全部编译验证通过。点击下方任意文件名即可<strong>弹窗查看完整源码与一键复制</strong>。
       </p>
       <div class="download-banner">
         <div>
           <strong>完整源码压缩包下载</strong>
-          <p>包含全部 30 个 C++23 头文件与 <code>test_all.cpp</code> 单元测试（<code>cp_game_cpp.zip</code>）</p>
+          <p>包含博弈论模板、跨专题依赖和第三方许可说明。</p>
         </div>
-        <a class="btn primary" href="./assets/cp_game_cpp.zip" download="cp_game_cpp.zip">⬇ 打包下载全部 C++23 代码 (.zip)</a>
+        <a class="btn primary" href="../templates.zip" download="templates.zip">⬇ 打包下载全部 C++23 代码 (.zip)</a>
       </div>
 
       ${[
@@ -825,7 +761,7 @@ inline double solve_zero_sum_matrix_game(const std::vector<std::vector<double>> 
             ["cpp/cp_matrix_solutions.hpp", "真题矩阵 25 道构造/不变量/DP 经典题完整题解（CF/AtCoder/洛谷）", "$O(N)$ / DP"],
             ["cpp/onag_ww_ferguson_epilogue.hpp", "Remoteness/Suspense、Tiny/Miny、Mock Turtles、Fox&Geese、TU/NTU 与 All-In 终局", "$O(V+E)$ / 二分"],
             ["cpp/advanced_search_cfr.hpp", "df-pn 证明数搜索、SequenceFormGame 上的 CFR+、UCT MCTS 与 2D 矩形分割 SG (CF138D)", "df-pn / CFR+ / $O(H^2W^2)$"],
-            ["cpp/test_all.cpp", "全部 30 个头文件的单元测试套件（已过 -Wall -Wextra -Werror）", "本地实测套件"]
+            ["cpp/test_all.cpp", "全部 30 个头文件的单元测试套件", "本地实测套件"]
           ]
         }
       ].map((grp) => `
@@ -846,7 +782,7 @@ inline double solve_zero_sum_matrix_game(const std::vector<std::vector<double>> 
       `).join("")}
 
       <p>
-        本地一键编译验证命令：<code>clang++ -std=c++23 -O2 -Wall -Wextra -Werror cpp/test_all.cpp -o /tmp/test_all &amp;&amp; /tmp/test_all</code>
+        本地一键编译验证命令：<code>g++ -std=c++23 -O2 -Iinclude/game topics/game/tests/test_all.cpp -o /tmp/test_all &amp;&amp; /tmp/test_all</code>
       </p>
     `
   }

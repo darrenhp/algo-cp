@@ -3,7 +3,6 @@
 #include <utility>
 #include <vector>
 
-// CUT begin
 namespace cp {
 
 // 全可持久化并查集。版本 0 为空图，unite 从任意版本派生新版本。
@@ -42,4 +41,4 @@ struct PersistentUnionFind {
         return next;
     }
 };
-} // namespace cp
+}

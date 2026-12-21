@@ -1,9 +1,8 @@
 #ifndef CPG_EXCHANGE_FOREST
 #define CPG_EXCHANGE_FOREST
 #include "../dynamic/link_cut.hpp"
+// 维护当前最优森林，路径上记录优先级最低的边，平局优先保留较早的输入。
 namespace cp::detail {
-// Keep the preferred forest. The path aggregate is its least preferred edge.
-// Break ties by earlier input id. Vertex values never win against a real edge.
 template <bool Maximize> struct ExchangeForest {
     using W = long long;
     struct Key {
@@ -39,7 +38,6 @@ template <bool Maximize> struct ExchangeForest {
         return tree.prod_path(u, v).id;
     }
     bool contains(int id) const { return edges[id].node >= 0; }
-    // Only safe when the removed edge cannot have a surviving replacement.
     void detach(int id) {
         auto &e = edges[id];
         if (e.node < 0) return;
@@ -70,5 +68,5 @@ template <bool Maximize> struct ExchangeForest {
         return id;
     }
 };
-} // namespace cp::detail
+}
 #endif

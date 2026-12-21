@@ -1,6 +1,8 @@
+#pragma once
+
+// 威佐夫博弈与斐波那契取石。
 namespace cp {
 
-// Precision-safe Wythoff P-state check for 64-bit integers.
 inline bool is_wythoff_losing(long long a, long long b) {
     if (a > b) std::swap(a, b);
     long long k = b - a;
@@ -15,7 +17,6 @@ inline bool is_wythoff_losing(long long a, long long b) {
     return false;
 }
 
-// k-Wythoff: simultaneous removal allowed when |dx - dy| < K (exact 128-bit integer check).
 inline bool is_k_wythoff_losing(long long a, long long b, long long K) {
     assert(K >= 1);
     if (a < 0 || b < 0) return false;
@@ -38,7 +39,6 @@ inline bool is_k_wythoff_losing(long long a, long long b, long long K) {
     return l_u * l_u < prod;
 }
 
-// Fibonacci Nim: returns smallest winning first move, or 0 if losing (n is Fibonacci)
 inline long long fibonacci_nim_winning_move(long long n) {
     long long f1 = 1, f2 = 2;
     while (f2 <= n) {
@@ -60,4 +60,4 @@ inline long long fibonacci_nim_winning_move(long long n) {
     return (last_taken == orig) ? 0 : last_taken;
 }
 
-} // namespace cp
+}

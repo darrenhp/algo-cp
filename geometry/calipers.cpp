@@ -132,7 +132,7 @@ template <class T> int Point2d<T>::orient(Point2d<T> b, Point2d<T> c) const {
 template <class T> int Point2d<T>::ccw(Point2d<T> b, Point2d<T> c) const {
     return geo::ccw(*this, b, c);
 }
-} // namespace geo
+}
 #include <optional>
 
 namespace geo {
@@ -285,7 +285,7 @@ template <class T> Polygon<Real> Segment<T>::intersection(Segment<T> q) const {
 template <class T> Real Segment<T>::distance(Point2d<T> q) const { return geo::distance(*this, q); }
 template <class T> Real Segment<T>::distance(Segment<T> q) const { return geo::distance(*this, q); }
 template <class T> Real Segment<T>::length() const { return geo::distance(a, b); }
-} // namespace geo
+}
 namespace geo {
 enum class Location { Outside, Boundary, Inside };
 // 有符号二倍面积，逆时针为正。以首点为原点做三角形面积的代数和。
@@ -350,7 +350,7 @@ inline Polygon<Real> convex_intersection(Polygon<Real> region, const Polygon<Rea
     }
     return region;
 }
-} // namespace geo
+}
 namespace geo {
 // O(n log n) 排序去重，逆时针输出，起点为字典序最小点。
 // keep_collinear 保留边上的共线中间点。全共线时默认仅留两端，开启后按字典序返回。
@@ -415,7 +415,7 @@ template <class T> Wide<T> diameter2(const Polygon<T> &h) {
     }
     return best;
 }
-} // namespace geo
+}
 namespace geo {
 template <class T> Polygon<T> minkowski_sum(Polygon<T> a, Polygon<T> b) {
     if (a.empty() || b.empty())
@@ -452,7 +452,7 @@ template <class T> Polygon<T> minkowski_sum(Polygon<T> a, Polygon<T> b) {
     std::rotate(out.begin(), std::min_element(out.begin(), out.end()), out.end());
     return out;
 }
-} // namespace geo
+}
 // 分治求平面最近点对，O(n log n) 时间、O(n) 辅助空间。少于两点返回空，允许重复点。
 #include <optional>
 namespace geo {
@@ -493,7 +493,7 @@ template <class T> std::optional<std::pair<Point2d<T>, Point2d<T>>> closest_pair
     solve(solve, 0, p.size());
     return ans;
 }
-} // namespace geo
+}
 // 通用旋转卡壳。输入 h 必须是 convex_hull 默认生成的逆时针严格凸包。
 // 回调下标均对应 h，若需原始下标可配合 convex_hull_indices 使用。
 
@@ -571,7 +571,7 @@ template <class T> std::vector<std::pair<int, int>> antipodal_pairs(const Polygo
             }
     return out;
 }
-} // namespace geo
+}
 #include <map>
 namespace geo {
 
@@ -682,7 +682,7 @@ template <class T> std::pair<Real, Real> convex_distances(const Polygon<T> &a, P
     return {locate_convex(h, Point2d<T>{}) == Location::Outside ? lo : 0, hi};
 }
 
-} // namespace geo
+}
 // 在严格逆时针凸包 h 中选顶点，最大化内接多边形面积。返回逆时针下标和二倍面积。
 // 例如 if (auto t = geo::maximum_area_triangle(h)) std::cout << geo::Real(t->area2)/2;
 // 若希望保留整数精度，可直接使用 t->area2 进行比较。
@@ -705,7 +705,7 @@ template <class T, class Visit> void last_triangle(const Polygon<T> &h, int i, V
         visit(j, k, score(k));
     }
 }
-} // namespace detail
+}
 // O(n²) 枚举第一、第二个顶点，卡壳维护第三个顶点。不足三点返回空。
 template <class T> std::optional<InscribedPolygon<T>> maximum_area_triangle(const Polygon<T> &h) {
     std::optional<InscribedPolygon<T>> ans;
@@ -784,12 +784,11 @@ std::optional<InscribedPolygon<T>> maximum_area_polygon(const Polygon<T> &h, int
     }
     return ans;
 }
-} // namespace geo
+}
 // 凸包的支撑线应用。输入均为 convex_hull 默认生成的严格逆时针凸包。
 // 严格逆时针凸包的二分查询，要求至少三个点。构造 O(n)，定位、支撑点、交点和切线查询 O(log n)。
 // geo::ConvexPolygon<long long> poly(h);
 // int i = poly.support({1, 2});  // h[i] 最大化 x + 2y
-// if (poly.locate(q) == geo::Location::Outside) { auto [a,b] = poly.tangents(q); }
 namespace geo {
 
 template <class T> class ConvexPolygon {
@@ -899,7 +898,7 @@ template <class T> class ConvexPolygon {
     }
 };
 
-} // namespace geo
+}
 #include <array>
 namespace geo {
 // 最小面积外接平行四边形。返回四个逆时针浮点顶点，面积可直接用 area(box)。
@@ -972,7 +971,7 @@ std::vector<HullTangent> common_tangents(const Polygon<T> &a, const Polygon<T> &
     }
     return out;
 }
-} // namespace geo
+}
 #include <iomanip>
 
 int main() {

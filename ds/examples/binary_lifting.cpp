@@ -1,4 +1,4 @@
-#include "snippets/binary_lifting.hpp"
+#include "ds/binary_lifting.hpp"
 #include <iostream>
 int main() {
     std::ios::sync_with_stdio(false);

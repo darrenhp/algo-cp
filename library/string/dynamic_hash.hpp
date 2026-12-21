@@ -1,3 +1,5 @@
+#pragma once
+
 namespace cp {
 
 struct DynamicHash {
@@ -61,4 +63,4 @@ struct DynamicHash {
 };
 
 using DRH = DynamicHash;
-} // namespace cp
+}

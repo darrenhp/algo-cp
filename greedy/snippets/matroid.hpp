@@ -75,7 +75,7 @@ template <class Independent> auto dualMatroid(int n, Independent independent) {
   };
 }
 
-struct PartitionMatroid {
+struct GreedyPartitionMatroid {
   std::vector<int> group, cap; // 组号从 0 开始
 
   bool operator()(const std::vector<char> &s) const {
@@ -124,4 +124,4 @@ struct LaminarMatroid {
     return true;
   }
 };
-} // namespace cp
+}

@@ -1,6 +1,8 @@
 #ifndef CPG_TREE_SUM
 #define CPG_TREE_SUM
 #include "../detail/tree_ranges.hpp"
+// 重链剖分 · O(log² n)
+// 把路径拆成有序区间，支持路径与子树加和。
 namespace cp {
 namespace detail {
 struct FenwickRanges {
@@ -9,7 +11,6 @@ struct FenwickRanges {
     std::vector<S> b, c;
     static S identity() { return 0; }
     static S merge(S x, S y) { return x + y; }
-    // Build the Fenwick trees of differences and weighted differences in linear time.
     void build(const std::vector<S> &a) {
         int n = a.size();
         b.assign(n + 1, 0);
@@ -43,7 +44,7 @@ struct FenwickRanges {
     S prod(int l, int r, bool) const { return pref(r) - pref(l); }
     void set(int i, S x) { apply(i, i + 1, x - prod(i, i + 1, false)); }
 };
-} // namespace detail
+}
 using TreeSum = TreeRanges<detail::FenwickRanges>;
-} // namespace cp
+}
 #endif

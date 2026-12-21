@@ -1,4 +1,4 @@
-#include "snippets/persistent_queue.hpp"
+#include "ds/persistent_queue.hpp"
 #include <iostream>
 
 int main() {
@@ -6,7 +6,7 @@ int main() {
     std::cin.tie(nullptr);
     int q;
     std::cin >> q;
-    cp::persistent_queue<int> queue;
+    cp::PersistentQueue<int> queue;
     while (q--) {
         int op, t;
         std::cin >> op >> t;

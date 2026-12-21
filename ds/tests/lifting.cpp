@@ -1,5 +1,5 @@
-#include "snippets/binary_lifting.hpp"
-#include "snippets/monoid.hpp"
+#include "ds/binary_lifting.hpp"
+#include "ds/monoid.hpp"
 #include <algorithm>
 #include <cassert>
 #include <cstdint>

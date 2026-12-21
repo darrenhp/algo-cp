@@ -5,7 +5,6 @@
 #include <string>
 #include <vector>
 
-// CUT begin
 namespace cp {
 
 // 二进制区间覆盖、翻转、最长同色段和计数，均为 O(log n)。
@@ -73,4 +72,4 @@ class BinaryRuns {
         return t.prod(l, r).best[bit];
     }
 };
-} // namespace cp
+}

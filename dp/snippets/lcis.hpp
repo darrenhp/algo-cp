@@ -4,8 +4,9 @@
 #include <utility>
 #include <vector>
 
+// 最长公共上升子序列 · nm
+// 两个序列同时取子序列，并要求严格递增。
 namespace cp {
-// Return matching index pairs of one longest common strictly increasing subsequence.
 template <class T>
 std::vector<std::pair<int, int>> lcis(const std::vector<T> &a, const std::vector<T> &b) {
     struct Link {
@@ -32,5 +33,5 @@ std::vector<std::pair<int, int>> lcis(const std::vector<T> &a, const std::vector
     std::reverse(ans.begin(), ans.end());
     return ans;
 }
-} // namespace cp
+}
 #endif

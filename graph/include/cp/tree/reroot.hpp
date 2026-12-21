@@ -5,6 +5,8 @@
 #include <initializer_list>
 #include <utility>
 #include <vector>
+// 换根 DP · O(n)
+// 一次计算所有根的答案，支持点权与边长。
 namespace cp {
 struct Reroot {
     using W = long long;
@@ -23,8 +25,6 @@ struct Reroot {
         g[u].push_back({v, w});
         g[v].push_back({u, w});
     }
-    // merge is associative with identity e. finish(acc,u) includes u.
-    // lift(value,from,to,weight) sends a finished subtree across one edge.
     template <class T, class Merge, class Finish, class Lift>
     std::vector<T> work(T e, Merge merge, Finish finish, Lift lift, int root = 0) const {
         std::vector<int> par(n, -2), ord{root};
@@ -75,7 +75,6 @@ struct TreeDist : Reroot {
         weight = a;
         return work(r);
     }
-    // ans[u] = sum_v weight[v] * dist(u,v)
     const std::vector<W> &work(int root = 0) {
         using P = std::pair<W, W>;
         auto a = Reroot::work(
@@ -94,5 +93,5 @@ struct TreeDist : Reroot {
         return ans;
     }
 };
-} // namespace cp
+}
 #endif

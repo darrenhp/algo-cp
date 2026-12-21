@@ -1,65 +1,16 @@
 #ifndef CPG_EI_GRAPH_TREE_CENTROID_HPP
 #define CPG_EI_GRAPH_TREE_CENTROID_HPP
-#ifndef CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP
-#define CPG_EI_GRAPH_GRAPH_TEMPLATE_HPP
-// Adapted from ei1333/library/graph/graph-template.hpp (Unlicense)
-#include <cstddef>
-#include <iostream>
-#include <vector>
-namespace cp {
-template <typename T = int> struct Edge {
-    int from, to;
-    T cost;
-    int idx;
-
-    Edge() = default;
-
-    Edge(int from, int to, T cost = 1, int idx = -1) : from(from), to(to), cost(cost), idx(idx) {}
-
-    operator int() const { return to; }
-};
-
-template <typename T = int> struct AdjGraph {
-    std::vector<std::vector<Edge<T>>> g;
-    int es = 0;
-
-    AdjGraph() = default;
-
-    void reset(int vertices) { *this = AdjGraph(vertices); }
-    explicit AdjGraph(int n) : g(n), es(0) {}
-
-    std::size_t size() const { return g.size(); }
-
-    void add_directed_edge(int from, int to, T cost = 1) {
-        g[from].emplace_back(from, to, cost, es++);
-    }
-
-    void add_edge(int from, int to, T cost = 1) {
-        g[from].emplace_back(from, to, cost, es);
-        g[to].emplace_back(to, from, cost, es++);
-    }
-
-    void add(int u, int v, T w = 1) { add_edge(u, v, w); }
-    void arc(int u, int v, T w = 1) { add_directed_edge(u, v, w); }
-
-    inline std::vector<Edge<T>> &operator[](const int &k) { return g[k]; }
-
-    inline const std::vector<Edge<T>> &operator[](const int &k) const { return g[k]; }
-};
-
-template <typename T = int> using Edges = std::vector<Edge<T>>;
-} // namespace cp
-#endif
+#include "../detail/adj_graph.hpp"
 #include <cassert>
-// Adapted from ei1333/library/graph/tree/centroid.hpp (Unlicense)
+// 参考并致谢 ei1333/library/graph/tree/centroid.hpp
 #include <algorithm>
 #include <stack>
 #include <utility>
+#include <vector>
+// 无根树同构 · 按层归类
+// 对齐重心后，按儿子类型的有序列表判定同构。
 namespace cp {
-/**
- * @brief Centroid(木の重心)
- *
- */
+
 template <typename T> std::vector<int> centroid(const AdjGraph<T> &g) {
     const int N = (int)g.size();
 
@@ -92,17 +43,20 @@ template <typename T> std::vector<int> centroid(const AdjGraph<T> &g) {
 
     return ret;
 }
-} // namespace cp
+}
 #endif
 #ifndef CPG_EI_GRAPH_TREE_TREE_ISOMORPHISM_HPP
 #define CPG_EI_GRAPH_TREE_TREE_ISOMORPHISM_HPP
-// Adapted from ei1333/library/graph/tree/tree-isomorphism.hpp (Unlicense)
+// 参考并致谢 ei1333/library/graph/tree/tree-isomorphism.hpp
+#include <algorithm>
+#include <cassert>
 #include <iterator>
 #include <map>
+#include <stack>
+#include <utility>
+#include <vector>
 namespace cp {
-/**
- * @brief Tree-Isomorphism(木の同型性判定)
- */
+
 template <typename T> bool tree_isomorphism(const AdjGraph<T> &a, const AdjGraph<T> &b) {
     if (a.size() != b.size()) return false;
 
@@ -170,5 +124,5 @@ template <typename T> bool tree_isomorphism(const AdjGraph<T> &a, const AdjGraph
     auto a2 = get_uku(a, p[1]);
     return solve(a2, b1);
 }
-} // namespace cp
+}
 #endif

@@ -2,8 +2,9 @@
 #define CPG_SHORTEST_STATS
 #include "../detail/arc_input.hpp"
 #include "implicit_graph.hpp"
+// 最短路计数与边数范围 · O(n+m log(m+2))
+// 统计非负权图的最短走法，识别零权环造成的无穷多解。
 namespace cp {
-// Count shortest walks by edge sequence. Zero-cost cycles can make the count infinite.
 template <int Mod = 1000000007> struct ShortestStats {
     static_assert(Mod > 0);
     using W = long long;
@@ -31,13 +32,11 @@ template <int Mod = 1000000007> struct ShortestStats {
         detail::read_arcs<W>(*this, m, weighted, base, in);
     }
     auto work(int s) const { return solve(*this, s); }
-    // Accept cp::Graph directly without copying arcs. Undirected edges count in both directions.
     template <class G> static Result solve(const G &g, int s) {
         Result a(ImplicitGraph(g.n).dijkstra(s, [&](int u, auto emit) {
             for (auto e : g.adj[u]) emit(e.to, e.w, e.id);
         }));
         auto tight = [&](int u, auto e) { return a.reachable(e.to) && a[e.to] - a[u] == e.w; };
-        // BFS on tight arcs gives minimum hops even inside zero-weight SCCs.
         std::vector<int> deg(g.n), q{s};
         a.min_edges[s] = 0;
         for (int i = 0; i < (int)q.size(); i++) {
@@ -53,7 +52,6 @@ template <int Mod = 1000000007> struct ShortestStats {
                 }
             }
         }
-        // Kahn leaves exactly the vertices reachable from a tight cycle.
         q.clear();
         a.ways[s] = 1 % Mod;
         a.max_edges[s] = 0;
@@ -74,5 +72,5 @@ template <int Mod = 1000000007> struct ShortestStats {
         return a;
     }
 };
-} // namespace cp
+}
 #endif

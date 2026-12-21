@@ -41,4 +41,4 @@ inline long long invest(std::vector<std::pair<long long, long long>> a, long lon
   }
   return funds;
 }
-} // namespace cp
+}

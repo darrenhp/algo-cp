@@ -11,9 +11,9 @@
 #include <utility>
 #include <vector>
 
+// 可重复经过顶点的 k 短路 · O((n+m) log(m+2) + k log(k+1))
+// 枚举非负权有向图前 k 短游走，可按排名还原路线。
 namespace cp {
-// Eppstein with persistent leftist heaps. Walks may repeat vertices and edges.
-// Each parallel edge counts separately. All requested lengths must be < INF.
 struct KShortestWalk {
     static constexpr bool directed_only = true;
     using W = long long;
@@ -110,7 +110,6 @@ struct KShortestWalk {
             int id, l, r, rank;
         };
         std::vector<Node> heap{{0, 0, 0, 0, 0}};
-        // Nodes created for this vertex are private until root[u] is published.
         int fresh = 1;
         auto meld = [&](auto &&self, int a, int b) -> int {
             if (!a || !b) return a ? a : b;
@@ -126,7 +125,6 @@ struct KShortestWalk {
             heap.push_back(x);
             return (int)heap.size() - 1;
         };
-        // root[u] contains all deviations along the shortest tree path u -> t.
         std::vector<int> root(n);
         for (int u : order) {
             fresh = heap.size();
@@ -154,7 +152,6 @@ struct KShortestWalk {
                 trace->prev.push_back(prefix);
                 trace->last.push_back({e.u, e.v, x.id});
             }
-            // Replace the last deviation or append another one.
             offer(len - x.delta, x.l, prefix);
             offer(len - x.delta, x.r, prefix);
             offer(len, root[e.v], int(ans.size()) - 1);
@@ -162,5 +159,5 @@ struct KShortestWalk {
         return ans;
     }
 };
-} // namespace cp
+}
 #endif
