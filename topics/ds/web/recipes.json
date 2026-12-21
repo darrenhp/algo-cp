@@ -1,0 +1,264 @@
+[
+  {
+    "title": "函数复合 · 单点修改",
+    "headers": [
+      "monoid",
+      "segtree"
+    ],
+    "body": "int main() {\n    using M = cp::AffineMonoid<>;\n    cp::SegTree<M> t({{2, 1}, {3, 4}});\n    assert(t.prod(0, 2)(5) == 37);\n    t.set(1, {1, 0});\n    assert(t.prod(0, 2)(5) == 11);\n}\n"
+  },
+  {
+    "title": "函数复合 · 猫树静态查询",
+    "headers": [
+      "monoid",
+      "disjoint_sparse_table"
+    ],
+    "body": "int main() {\n    using M = cp::AffineMonoid<>;\n    cp::DisjointSparseTable<M> t({{2, 1}, {3, 4}});\n    assert(t.prod(0, 2)(5) == 37);\n    assert(t.prod(1, 2)(5) == 19);\n}\n"
+  },
+  {
+    "title": "函数复合 · 区间覆盖",
+    "headers": [
+      "monoid",
+      "range_assign_prod"
+    ],
+    "body": "int main() {\n    using M = cp::AffineMonoid<>;\n    cp::RangeAssignProd<M> t({{2, 1}, {3, 4}});\n    assert(t.prod(0, 2)(5) == 37);\n    t.assign(0, 2, {1, 2});\n    assert(t.prod(0, 2)(5) == 9);\n}\n"
+  },
+  {
+    "title": "函数复合 · 滑动窗口",
+    "headers": [
+      "monoid",
+      "swag"
+    ],
+    "body": "int main() {\n    cp::Swag<cp::AffineMonoid<>> q;\n    q.push({2, 1});\n    q.push({3, 4});\n    assert(q.fold_all()(5) == 37);\n    q.pop();\n    assert(q.fold_all()(5) == 19);\n}\n"
+  },
+  {
+    "title": "同时维护前缀和与最大值",
+    "headers": [
+      "monoid",
+      "fenwick"
+    ],
+    "body": "int main() {\n    using M = cp::ProductMonoid<cp::SumMonoid<long long>, cp::MaxMonoid<int>>;\n    cp::MonoidBIT<M> t(3);\n    t.apply(0, {2, 2});\n    t.apply(1, {5, 5});\n    auto [sum, mx] = t.prefix(2);\n    assert(sum == 7 && mx == 5);\n}\n"
+  },
+  {
+    "title": "加乘覆盖 · 普通懒线段树",
+    "headers": [
+      "actions",
+      "lazy_segtree"
+    ],
+    "body": "int main() {\n    using A = cp::AffineSumAction<>;\n    cp::LazySegTree<A> t(std::vector<A::S>(4, A::leaf(0)));\n    t.apply(0, 3, A::assign(4));\n    t.apply(1, 4, A::add(2));\n    t.apply(0, 2, A::multiply(3));\n    assert(t.prod(0, 4).sum == 38);\n}\n"
+  },
+  {
+    "title": "加乘覆盖 · 可撤销修改",
+    "headers": [
+      "actions",
+      "rollback_lazy_segtree"
+    ],
+    "body": "int main() {\n    using A = cp::AffineSumAction<>;\n    cp::RollbackLazySegTree<A> t(std::vector<A::S>(4, A::leaf(0)));\n    t.apply(0, 3, A::assign(4));\n    auto snap = t.snapshot();\n    t.apply(1, 4, A::add(2));\n    t.apply(0, 2, A::multiply(3));\n    assert(t.prod(0, 4).sum == 38);\n    t.rollback(snap);\n    assert(t.all_prod().sum == 12);\n}\n"
+  },
+  {
+    "title": "离线加边与撤销",
+    "headers": [
+      "time_segment_tree",
+      "undo_unionfind"
+    ],
+    "body": "int main() {\n    cp::UndoUnionFind d(3);\n    cp::TimeSegmentTree<int> time(4);\n    time.add(0, 3, 1);\n    time.add(1, 2, 2);\n    time.run(\n        d, [](auto &s, int v) { s.unite(0, v); },\n        [](const auto &s, int i) { assert(s.same(1, 2) == (i == 1)); });\n    assert(!d.same(0, 1));\n}\n"
+  },
+  {
+    "title": "限时区间加与求和",
+    "headers": [
+      "time_segment_tree",
+      "actions",
+      "rollback_lazy_segtree"
+    ],
+    "body": "int main() {\n    using A = cp::AffineSumAction<>;\n    cp::RollbackLazySegTree<A> t(std::vector<A::S>(3, A::leaf(1)));\n    cp::TimeSegmentTree<int> time(4);\n    time.add(0, 3, 2);\n    time.add(1, 2, 5);\n    time.run(\n        t, [](auto &s, int x) { s.apply(1, 3, A::add(x)); },\n        [](const auto &s, int i) {\n            assert(s.all_prod().sum == (i == 1 ? 17 : i == 3 ? 3 : 7));\n        });\n    assert(t.snapshot() == 0);\n}\n"
+  },
+  {
+    "title": "函数复合 · 区间排序",
+    "headers": [
+      "monoid",
+      "sortable_segtree"
+    ],
+    "body": "int main() {\n    using M = cp::AffineMonoid<>;\n    cp::SortableSegTree<M> t({2, 1}, {{2, 1}, {3, 4}});\n    t.sort(0, 2);\n    assert(t.prod(0, 2)(5) == 39);\n    t.sort(0, 2, true);\n    assert(t.prod(0, 2)(5) == 37);\n}\n"
+  },
+  {
+    "title": "大坐标 · 区间加与求和",
+    "headers": [
+      "actions",
+      "dynamic_lazy_segtree"
+    ],
+    "body": "int main() {\n    using A = cp::AffineSumAction<>;\n    cp::DynamicLazySegTree<A> t(0, 1000000000000LL);\n    t.apply(1, 4, A::add(7));\n    assert(t.prod(0, 3).sum == 14);\n}\n"
+  },
+  {
+    "title": "限时势差约束 · 检测矛盾",
+    "headers": [
+      "time_segment_tree",
+      "rollback_weighted_dsu"
+    ],
+    "body": "int main() {\n    cp::TimeSegmentTree<int> time(3);\n    time.add(0, 2, 1);\n    time.add(1, 3, 2);\n    cp::RollbackWeightedDSU<> d(2);\n    time.run(\n        d, [](auto &s, int v) { s.merge(0, 1, v); },\n        [](const auto &s, int i) { assert(s.valid() == (i != 1)); });\n    assert(d.snapshot() == 0);\n}\n"
+  },
+  {
+    "title": "动态 DP · 不选相邻元素的最大和",
+    "headers": [
+      "tropical_matrix",
+      "segtree"
+    ],
+    "body": "int main() {\n    using M = cp::MaxPlus<2>;\n    auto leaf = [](int w) {\n        auto a = M::zero();\n        a[0][0] = a[1][0] = 0;\n        a[0][1] = w;\n        return a;\n    };\n    cp::SegTree<M> t({leaf(3), leaf(5), leaf(4)});\n    auto best = [&] {\n        auto a = t.all_prod();\n        return a[0][0] > a[0][1] ? a[0][0] : a[0][1];\n    };\n    assert(best() == 7);\n    t.set(1, leaf(9));\n    assert(best() == 9);\n}\n"
+  },
+  {
+    "title": "静态区间 · 非空最大子段和",
+    "headers": [
+      "monoid",
+      "sqrt_tree"
+    ],
+    "body": "int main() {\n    using M = cp::MaxSubarrayMonoid<>;\n    cp::SqrtTree<M> t({M::leaf(-3), M::leaf(-1), M::leaf(4)});\n    assert(t.prod(0, 2).best == -1 && t.prod(1, 3).best == 4);\n}\n"
+  },
+  {
+    "title": "历史序列 · 重排函数链",
+    "headers": [
+      "monoid",
+      "weight_balanced_tree"
+    ],
+    "body": "int main() {\n    using M = cp::AffineMonoid<>;\n    cp::WeightBalancedTree<M> t;\n    int p = t.build({{2, 1}, {3, 4}});\n    auto [a, b] = t.split(p, 1);\n    int q = t.concat(b, a);\n    assert(t.prod(p, 0, 2)(5) == 37 && t.prod(q, 0, 2)(5) == 39);\n}\n"
+  },
+  {
+    "title": "在线点权 · 矩形 GCD",
+    "headers": [
+      "monoid",
+      "dynamic_segtree_2d"
+    ],
+    "body": "int main() {\n    cp::DynamicSegTree2D<cp::GcdMonoid<int>> t(-100, 100);\n    t.set(-1, 2, 12);\n    t.set(1, 2, 18);\n    assert(t.prod(-2, 2, 0, 3) == 6);\n}\n"
+  },
+  {
+    "title": "等差数列 · 按绝对下标更新",
+    "headers": [
+      "actions",
+      "dynamic_lazy_segtree"
+    ],
+    "body": "int main() {\n    using A = cp::IndexedAffineAction<>;\n    cp::DynamicLazySegTree<A> t(0, 1000000);\n    t.apply(3, 7, A::progression(3, 5, 2));\n    assert(t.prod(3, 7).sum == 5 + 7 + 9 + 11);\n}\n"
+  },
+  {
+    "title": "区间覆盖 · 零覆盖长度",
+    "headers": [
+      "actions",
+      "lazy_segtree"
+    ],
+    "body": "int main() {\n    using A = cp::AddMinCountAction<>;\n    cp::LazySegTree<A> t(std::vector<A::S>(8, A::leaf(0)));\n    t.apply(2, 6, 1);\n    t.apply(4, 7, 1);\n    auto s = t.all_prod();\n    assert(s.min == 0 && s.count == 3);\n}\n"
+  },
+  {
+    "title": "历史序列 · 翻转与逆序对",
+    "headers": [
+      "actions",
+      "treap"
+    ],
+    "body": "int main() {\n    using A = cp::FlipInversions;\n    cp::PersistentSequence<A> a({A::leaf(1), A::leaf(1), A::leaf(0)});\n    auto b = a;\n    b.reverse(0, 3);\n    auto c = b;\n    c.apply(0, 3, true);\n    assert(a.all_prod().inv == 2 && b.all_prod().inv == 0 && c.all_prod().inv == 2);\n}\n"
+  },
+  {
+    "title": "区间仿射 · 同时维护最小与最大值",
+    "headers": [
+      "monoid",
+      "actions",
+      "lazy_segtree"
+    ],
+    "body": "int main() {\n    using A = cp::AffineMinMaxAction<cp::MinMaxMonoid<long long>>;\n    cp::LazySegTree<A> t({A::leaf(-2), A::leaf(3)});\n    t.apply(0, 2, A::multiply(-3));\n    assert(t.all_prod() == A::S(-9, 6));\n}\n"
+  },
+  {
+    "title": "区间赋值 · 非空最大子段和",
+    "headers": [
+      "monoid",
+      "actions",
+      "lazy_segtree"
+    ],
+    "body": "int main() {\n    using M = cp::MaxSubarrayMonoid<>;\n    using A = cp::AssignAction<M>;\n    cp::LazySegTree<A> t(std::vector<A::S>(4, A::leaf(M::leaf(2))));\n    t.apply(0, 3, M::leaf(-1));\n    assert(t.all_prod().value.best == 2);\n}\n"
+  },
+  {
+    "title": "异或下标 · 函数复合",
+    "headers": [
+      "monoid",
+      "xor_segtree"
+    ],
+    "body": "int main() {\n    using M = cp::AffineMonoid<>;\n    cp::XorSegTree<M> t({{2, 1}, {3, 4}});\n    assert(t.all_prod(0)(5) == 37 && t.all_prod(1)(5) == 39);\n}\n"
+  },
+  {
+    "title": "限时直线 · 最大值",
+    "headers": [
+      "time_segment_tree",
+      "rollback_li_chao"
+    ],
+    "body": "int main() {\n    cp::TimeSegmentTree<int> time(3);\n    time.add(0, 2, 4);\n    time.add(1, 3, 7);\n    cp::RollbackLiChao<true> hull({2});\n    time.run(\n        hull, [](auto &t, int b) { t.add_line(1, b); },\n        [](const auto &t, int i) { assert(t.get(2) == (i == 0 ? 6 : 9)); });\n    assert(!hull.get(2));\n}\n"
+  },
+  {
+    "title": "按位与、或与区间和",
+    "headers": [
+      "beats",
+      "actions"
+    ],
+    "body": "int main() {\n    using A = cp::BitwiseBeatsAction;\n    auto t = cp::make_beats<A>(std::vector<unsigned>{1, 2, 7});\n    t.apply(0, 3, A::bit_and(3));\n    t.apply(1, 3, A::bit_or(4));\n    assert(t.prod(0, 3).sum == 14);\n}\n"
+  },
+  {
+    "title": "稀疏坐标跨版本复制",
+    "headers": [
+      "persistent_lazy_segtree",
+      "monoid"
+    ],
+    "body": "int main() {\n    cp::PersistentDynamicSegTree<cp::SumMonoid<int>> t(-100, 100);\n    int a = t.set(0, -5, 3), b = t.set(0, 8, 7);\n    int c = t.copy_range(a, b, 0, 10);\n    assert(t.prod(c, -5, 9) == 10 && t.get(a, 8) == 0);\n}\n"
+  },
+  {
+    "title": "稀疏矩形加与矩形和 · 按时间交错",
+    "headers": [
+      "range_tree",
+      "rectangle_moment"
+    ],
+    "body": "int main() {\n    using M = cp::RectangleMoment<>;\n    cp::RangeTree<M> t;\n    cp::rectangle_corners(1, 4, 2, 6, 1, [&](int x, int y, int) { t.add_point(x, y); });\n    t.build();\n    auto sum = [&](int l, int r, int d, int u) {\n        long long ans = 0;\n        cp::rectangle_corners(l, r, d, u, 1, [&](int x, int y, int sign) {\n            ans += sign * t.prefix(x, y).eval(x, y);\n        });\n        return ans;\n    };\n    assert(sum(0, 3, 0, 4) == 0);\n    cp::rectangle_corners(1, 4, 2, 6, 3,\n                          [&](int x, int y, int w) { t.add(x, y, M::point(x, y, w)); });\n    assert(sum(0, 3, 0, 4) == 12);\n}\n"
+  },
+  {
+    "title": "区间加与 GCD · 直接操作差分",
+    "headers": [
+      "segtree",
+      "monoid"
+    ],
+    "topics": [
+      "range_add_gcd"
+    ],
+    "body": "int main() {\n    using M = cp::ProductMonoid<cp::SumMonoid<int>, cp::GcdMonoid<int>>;\n    // 原数组 [6,9,15] 的差分为 [6,3,6]，第二项存绝对值。\n    cp::SegTree<M> t({{6, 6}, {3, 3}, {6, 6}});\n    auto change = [&](int i, int d) {\n        int v = t.get(i).first + d;\n        t.set(i, {v, std::gcd(v, 0)});\n    };\n    // 给 [0,2) 加 3，只修改左右两个边界的差分。\n    change(0, 3);\n    change(2, -3);\n    auto gcd = [&](int l, int r) {\n        return l == r ? 0 : std::gcd(t.prod(0, l + 1).first, t.prod(l + 1, r).second);\n    };\n    assert(gcd(0, 3) == 3 && gcd(1, 2) == 12);\n}\n"
+  },
+  {
+    "title": "稀疏版本 · 等差数列加与跨版本复制",
+    "headers": [
+      "persistent_lazy_segtree",
+      "actions"
+    ],
+    "body": "int main() {\n    using A = cp::IndexedAffineAction<long long>;\n    cp::PersistentLazySegTree<A> t(-1000000, 1000000);\n    int a = t.apply(0, -2, 2, A::progression(-2, 3, 2)); // 3,5,7,9\n    int b = t.apply(0, -2, 2, {0, 0, 1});                // 1,1,1,1\n    int c = t.copy_range(b, a, -1, 1);                   // 1,5,7,1\n    assert(t.prod(c, -2, 2).sum == 14 && t.prod(a, -2, 2).sum == 24);\n    int d = t.set(c, 0, A::leaf(0, 4));\n    assert(t.get(d, 0).sum == 4 && t.get(c, 0).sum == 7);\n}\n"
+  },
+  {
+    "title": "二进制连续段 · 从旧版本分叉翻转",
+    "headers": [
+      "persistent_lazy_segtree",
+      "binary_runs"
+    ],
+    "body": "int main() {\n    using A = cp::BinaryRunsAction;\n    std::vector<A::S> a;\n    for (char c : std::string(\"00110\"))\n        a.push_back(A::leaf(c));\n    cp::PersistentLazySegTree<A> t(a);\n    int v = t.apply(0, 0, 2, {{1, 0}});\n    int w = t.copy_range(v, 0, 0, 1);\n    assert(t.prod(v, 0, 5).best[1] == 4);\n    assert(t.prod(w, 0, 5).best[1] == 3 && t.prod(0, 0, 5).best[1] == 2);\n}\n"
+  },
+  {
+    "title": "动态二进制序列 · 移动、取反与双向逆序对",
+    "headers": [
+      "treap",
+      "actions"
+    ],
+    "body": "int main() {\n    using A = cp::FlipInversions;\n    cp::ImplicitTreap<A> t({A::leaf(1), A::leaf(0), A::leaf(1), A::leaf(0)});\n    t.move_range(1, 3, 0); // 0110\n    t.apply(0, 2, true);   // 1010\n    assert(t.prod(0, 4).inv == 3);\n    assert(t.prod_reverse(0, 4).inv == 1);\n    t.reverse(0, 4);\n    assert(t.get(0).ones == 0);\n}\n"
+  },
+  {
+    "title": "带权倍增 · 沿路径按顺序复合仿射变换",
+    "headers": [
+      "binary_lifting",
+      "monoid"
+    ],
+    "body": "int main() {\n    using M = cp::AffineMonoid<>;\n    cp::BinaryLifting<M> t({1, 2, -1}, {{2, 1}, {3, 4}, {1, 5}});\n    auto [v, f] = t.jump_prod(0, 2);\n    assert(v == 2 && f(5) == 37);\n    auto [end, g] = t.jump_prod(0, 100);\n    assert(end == -1 && g(5) == 42);\n}\n"
+  },
+  {
+    "title": "C++23 · 过滤记录后直接构建懒线段树",
+    "headers": [
+      "lazy_segtree",
+      "actions"
+    ],
+    "body": "int main() {\n    struct Record {\n        int value;\n        bool active;\n    };\n    std::vector<Record> rows{{3, true}, {8, false}, {5, true}};\n    auto values =\n        rows | std::views::filter(&Record::active) | std::views::transform(&Record::value);\n    using A = cp::AffineSumAction<>;\n    auto t = cp::make_lazy_segtree<A>(values);\n    t.apply(0, 2, A::add(1));\n    assert(t.prod(0, 2).sum == 10);\n}\n"
+  }
+]

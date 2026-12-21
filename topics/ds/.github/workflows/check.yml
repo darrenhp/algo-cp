@@ -1,0 +1,40 @@
+name: Check CP DS
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        compiler: [g++, clang++]
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 tools/build.py --test
+        env:
+          CXX: ${{ matrix.compiler }}
+      - run: |
+          python3 tools/build.py --check-archive
+          python3 tools/build.py
+          git diff --exit-code docs/index.html
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/format"
+          "$RUNNER_TEMP/format/bin/pip" install clang-format==23.1.8 tree-sitter==0.27.0 tree-sitter-cpp==0.23.4
+          export PATH="$RUNNER_TEMP/format/bin:$PATH"
+          python3 tools/format_cpp.py --check
+          python3 tools/check_control_flow.py
+      - run: npm install --no-save --ignore-scripts playwright@1.63.0
+      - run: npx playwright install --with-deps chromium --only-shell
+      - run: node tests/browser.cjs
+  publish:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [verify, browser]
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml

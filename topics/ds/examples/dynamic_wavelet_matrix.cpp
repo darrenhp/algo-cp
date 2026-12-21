@@ -1,0 +1,17 @@
+#include "snippets/dynamic_wavelet_matrix.hpp"
+#include <iostream>
+int main() {
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+    int n, q;
+    std::cin >> n >> q;
+    std::vector<int> a(n);
+    for (int &x : a)
+        std::cin >> x;
+    cp::DynamicWaveletMatrix<int> t(a);
+    while (q--) {
+        int l, r, k;
+        std::cin >> l >> r >> k;
+        std::cout << *t.kth_smallest(l, r, k) << '\n';
+    }
+}
