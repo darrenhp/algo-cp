@@ -1,9 +1,9 @@
-.cph/*
-tpl/*
-.cph-ng/*
-sync_repos.log
-*.bin
+# Local builds and generated site
 /build/
 /dist/
+*.bin
 
-/scripts/__pycache__/
+# Tool caches
+__pycache__/
+*.pyc
+.DS_Store

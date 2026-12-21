@@ -1,13 +1,6 @@
-# algo-cp
+# Algo CP
 
-算法竞赛工作区。用 VS Code 打开仓库根目录。
-
-- C++23 编译器使用 Homebrew 的 `g++-16`。LLDB 调试前先将程序编译到 `build/Debug/outDebug`。
-- CPH 和 CPH-NG 的起始模板为 `snippets/main.cpp`。Compro Snippet from File 从 `snippets/` 读取代码。
-- 如果移动仓库，请在 `.vscode/settings.json` 中更新 `cph.general.defaultLanguageTemplateFileLocation` 和 `compro-snippet-from-file.snippetDirectory` 的绝对路径。
-- 可选的外部参考库清单在 `config/git-list.txt`。运行 `bash tools/sync_repos.sh` 会将它们同步到 Git 忽略的 `tpl/`。运行前请检查脚本中的自动推送设置。
-
-## 竞赛算法库第一版
+竞赛算法库、中文讲解与交互式调试工具。
 
 [在线首页](https://darrenhp.github.io/algo-cp/) · [计算几何](https://darrenhp.github.io/algo-cp/geometry/) · [模板包](https://darrenhp.github.io/algo-cp/templates.zip)
 
@@ -27,7 +20,7 @@ python3 -m http.server 8000 --directory dist
 ### 维护说明
 
 - 首页及计算几何界面位于 `web/`，几何页根据 `topics/geometry/MODULES.md` 和头文件生成，下载和复制时已展开本地依赖。
-- 模板包按专题存放。原有命名空间和头文件布局保持兼容。VS Code 的 `snippets/main.cpp` 是起始模板，与各专题源码分开维护。
+- 模板包按专题存放。原有命名空间和头文件布局保持兼容。`snippets/main.cpp` 是起始模板，与各专题源码分开维护。
 - 运行 `CXX=g++-16 sh topics/geometry/tests/check.sh` 验证几何库。其余专题的测试方法见各目录 README。
 - 正式站点由本仓库的 GitHub Pages 发布，部署不依赖旧仓库。
 
