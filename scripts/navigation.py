@@ -96,6 +96,7 @@ def build_navigation(out, topics, dp_rows, catalog, notes):
         assert all(peer in items for peer in item['related']), key
         if 'source' in item:
             assert (out/'library'/(item['source']+'.hpp')).is_file(), key
+    redirects['ds/#window_min'] = items['ds/monotone_queue']['url']
     bundle=json.dumps(dict(items=items,routes=routes,sections=sections),ensure_ascii=False,separators=(',',':'))
     (out/'site-index.js').write_text('window.algoCP='+bundle+';')
     for path in pages[1:]:

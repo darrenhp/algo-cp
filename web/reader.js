@@ -26,12 +26,12 @@ function read(key){
 }
 function savedSet(kind){
   const value=read('algo-cp.v1.'+kind);
-  if(Array.isArray(value))return new Set(value);
+  if(Array.isArray(value))return new Set(value.map(id=>id==='ds/window_min'?'ds/monotone_queue':id));
   const imported=new Set();
   const copy=(name,map)=>{
     const rows=read(name);
     if(Array.isArray(rows))for(const row of rows){
-      const key=map(row);
+      const key=map(row==='window_min'?'monotone_queue':row);
       if(Object.hasOwn(items,key))imported.add(key);
     }
   };
@@ -291,6 +291,10 @@ function tool(group,title,path,key){
 async function route(){
   const token=++generation;
   const hash=location.hash;
+  if(hash==='#/ds/window_min'||hash==='#/code/ds/window_min'){
+    location.replace(hash.replace('window_min','monotone_queue'));
+    return;
+  }
   const start=['','#/','#templates'].includes(hash);
   home.hidden=!start;workspace.hidden=start;
   window.scrollTo(0,0);

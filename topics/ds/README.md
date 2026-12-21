@@ -12,6 +12,7 @@
 
 | 原头文件 | 现在包含 | 调用方式 |
 | --- | --- | --- |
+| `window_min.hpp` | [monotone_queue.hpp](snippets/monotone_queue.hpp) | 改用 `cp::MonotoneQueue<T>`。依次调用 `push(i, a[i])`、`expire_before(i-k+1)`，窗口形成后取 `best().index`。 |
 | `doubling.hpp` | `binary_lifting.hpp` | `cp::BinaryLifting<M> t(to, w)` 或 `cp::make_binary_lifting(to, w, op, unit)` |
 | `fenwick_monoid.hpp` | `fenwick.hpp` | 保留 `FenwickMonoid` 和 `MonoidBIT` |
 | `persistent_sequence.hpp` | `treap.hpp` | 保留 `PersistentSequence<A>` |

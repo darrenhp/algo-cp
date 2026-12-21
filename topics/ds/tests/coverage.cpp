@@ -12,7 +12,7 @@
 #include "snippets/slope_trick.hpp"
 #include "snippets/sparse_table.hpp"
 #include "snippets/unionfind.hpp"
-#include "snippets/window_min.hpp"
+#include "snippets/monotone_queue.hpp"
 #include <random>
 #include <set>
 
@@ -74,10 +74,29 @@ void ranges(int n) {
     };
     check(mo, a, plain);
     check(timed, live, updated);
-    for (int k = 1; k <= n; k++) {
-        auto w = cp::window_min(a, k);
-        for (int j = 0; j + k <= n; j++)
-            assert(w[j] == std::min_element(a.begin() + j, a.begin() + j + k) - a.begin());
+    cp::MonotoneQueue<int> lo;
+    cp::MonotoneQueue<int, std::greater<int>> hi;
+    for (int k = 0; k <= n; k++) {
+        lo.clear();
+        hi.clear();
+        assert(lo.empty() && hi.empty());
+        int left = 0;
+        for (int i = 0; i < n; ++i) {
+            int value = a[i];
+            lo.push(i, value);
+            hi.push(i, value);
+            value = 1000;
+            // k = 0 exercises variable windows, including empty ones.
+            left = k ? std::max(0, i - k + 1) : left + pick(i + 2 - left);
+            lo.expire_before(left);
+            hi.expire_before(left);
+            assert(lo.empty() == (left > i) && hi.empty() == (left > i));
+            if (left > i) continue;
+            auto begin = a.begin() + left, end = a.begin() + i + 1;
+            auto mn = std::min_element(begin, end), mx = std::max_element(begin, end);
+            assert(lo.best().index == mn - a.begin() && lo.best().value == *mn);
+            assert(hi.best().index == mx - a.begin() && hi.best().value == *mx);
+        }
     }
 }
 void history(int n) {

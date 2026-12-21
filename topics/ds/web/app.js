@@ -75,6 +75,7 @@ function write(k, v) {
 }
 // Keep existing bookmarks, selection and progress after consolidating headers.
 const moved = new Map([
+  ["window_min", "monotone_queue"],
   ["doubling", "binary_lifting"],
   ["fenwick_monoid", "fenwick"],
   ["persistent_sequence", "treap"],

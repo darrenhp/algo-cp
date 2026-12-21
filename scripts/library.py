@@ -49,6 +49,7 @@ def build_library(out, topics, items, catalog, notes, dp_rows):
 
     for row in json.loads((topics/'ds/web/catalog.json').read_text()):
         key = 'ds/'+row['id']
+        items[key]['keywords'] += ' '+' '.join(row['api']['calls']+row.get('aliases', []))
         put(key,key,lead=row['desc'],idea=row['idea'],tip=row['tip'],note=row['note'],
             cost=row['cost'],example=row['example'],tasks=row['problem'])
 

@@ -12,7 +12,8 @@ const {
 } = require("../web/shared.js");
 
 function readOther(name) {
-  const { repo, path, ref } = locate(name);
+  const { repo, path, ref, local } = locate(name);
+  if (local) return readFileSync(join(__dirname, "../..", repo, path), "utf8");
   const dir = join(
     process.env.CP_REPOS || join(__dirname, "../.."),
     "cp_" + repo,

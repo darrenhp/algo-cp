@@ -768,23 +768,33 @@
     }
   },
   {
-    "id": "window_min",
+    "id": "monotone_queue",
     "title": "单调队列",
-    "name": "Sliding Window Minimum",
+    "name": "Monotone Queue · Sliding Window Minimum / Maximum",
     "rating": 1500,
-    "cost": "O(n)",
+    "cost": "均摊 O(1)，查询 O(1)",
     "category": "range",
     "origin": "CP DS",
-    "desc": "返回每个定长窗口内最左最小值的下标。",
-    "idea": "新元素比队尾小时，更晚过期且更优，队尾永远不会成为答案。每个下标至多入队出队各一次。",
-    "note": "窗口长 k 为正，超过数组长度时返回空。下标从 0 开始。",
-    "tip": "若希望取最右最小值，在弹出队尾时也删除相等项。两种写法在需要恢复方案时有区别。",
-    "example": "auto p = cp::window_min<int>({2, 1, 1, 3}, 2);\nassert((p == std::vector<int>{1, 1, 2}));",
+    "desc": "维护向右移动的窗口内的最小值或最大值，同时返回最优候选的下标。窗口长度可以变化，候选值在入队时保存。",
+    "idea": "新候选过期更晚。若它严格优于队尾，队尾以后不可能成为最优解，可以删除。每个候选最多入队、出队各一次。相等时不弹出，因此先返回下标较小的候选。",
+    "note": "按严格递增的下标 push(i, value)。expire_before(left) 删除下标小于 left 的候选，左边界只能右移。队列非空时才能调用 best()。要长期保留结果请复制，队列修改后不要继续使用旧引用。clear() 可重新开始。",
+    "tip": "默认取最小值。要求最大值时用 std::greater<T>。定长窗口 [i−k+1,i] 可以先插入 i，再删除左端之外的候选。若 DP 只能从之前的状态转移，需要先查询再加入当前状态。",
+    "example": "cp::MonotoneQueue<int> q;\nq.push(0, 2);\nq.push(1, 1);\nq.push(2, 1);\nassert(q.best().index == 1);\nq.expire_before(2);\nauto [index, value] = q.best();\nassert(index == 2 && value == 1);\ncp::MonotoneQueue<int, std::greater<int>> mx;\nmx.push(0, -3);\nmx.push(1, 5);\nassert(mx.best().value == 5);",
     "problem": "luogu/P1886,cf/514/D",
     "api": {
-      "entry": "cp::window_min",
-      "calls": []
-    }
+      "entry": "cp::MonotoneQueue",
+      "calls": [
+        "push",
+        "expire_before",
+        "best",
+        "empty",
+        "clear"
+      ]
+    },
+    "aliases": [
+      "window_min",
+      "滑动窗口最值"
+    ]
   },
   {
     "id": "max_subarray",
