@@ -4,3 +4,4 @@ tpl/*
 sync_repos.log
 *.bin
 /build/
+/dist/
