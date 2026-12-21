@@ -9,7 +9,7 @@
 
 ## 竞赛算法库第一版
 
-[在线首页](https://darrenhp.github.io/algo-cp-tools/algo-cp/) · [计算几何](https://darrenhp.github.io/algo-cp-tools/algo-cp/geometry/) · [模板包](https://darrenhp.github.io/algo-cp-tools/algo-cp/templates.zip)
+[在线首页](https://darrenhp.github.io/algo-cp/) · [计算几何](https://darrenhp.github.io/algo-cp/geometry/) · [模板包](https://darrenhp.github.io/algo-cp/templates.zip)
 
 `topics/` 下的 ds、graph、dp、geometry、string、comb、greedy、game 保留各自的源码、文档、验证程序和提交历史。`playground/` 包含调试工具和专题文章。旧仓库的工作流随源码保留在各自目录，主仓库不会自动执行它们。
 
@@ -29,7 +29,7 @@ python3 -m http.server 8000 --directory dist
 - 首页及计算几何界面位于 `web/`，几何页根据 `topics/geometry/MODULES.md` 和头文件生成，下载和复制时已展开本地依赖。
 - 模板包按专题存放。原有命名空间和头文件布局保持兼容。VS Code 的 `snippets/main.cpp` 是起始模板，与各专题源码分开维护。
 - 运行 `CXX=g++-16 sh topics/geometry/tests/check.sh` 验证几何库。其余专题的测试方法见各目录 README。
-- 当前临时发布位置是 algo-cp-tools 的独立子目录。迁移到正式站点并核对旧链接之前请保留原发布仓库。
+- 正式站点由本仓库的 GitHub Pages 发布，部署不依赖旧仓库。
 
 ### 全站导航与发布
 
