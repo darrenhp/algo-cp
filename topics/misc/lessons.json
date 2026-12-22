@@ -198,10 +198,13 @@
     "cost": "排序 O(q log q + q log n)",
     "lead": "给多维离线查询排序，减少相邻查询间的指针移动。",
     "idea": "把询问坐标按空间曲线排序，再按返回的编号依次移动左右端点和修改时间。",
-    "note": "下标从 0 开始。普通莫队使用 (l,r)，带修使用 (l,r,t)。坐标非负，二维每轴最多 32 位，三维最多 21 位。",
+    "note": "下标从 0 开始。查询区间 [l,r) 左闭右开。普通莫队按坐标 (l,r) 排序，带修莫队再加上此前的修改次数 t。坐标非负，二维每轴最多 32 位，三维最多 21 位。",
     "example": "auto p = cp::hilbert_sort<3>({{1, 2, 1}, {0, 0, 0}, {1, 3, 3}});\nassert(p.size() == 3);\nassert(cp::hilbert_order<2>({0, 0}, 1) == 0);",
     "related": [
-      "ds/mo"
+      "ds/mo",
+      "ds/mo_updates",
+      "graph/tree_mo",
+      "graph/tree_mo_updates"
     ],
     "alias": "hilbert_order_mos hilbert_order_mos_3d"
   },

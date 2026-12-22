@@ -246,8 +246,8 @@
 | [`doubling.hpp`](https://hitonanode.github.io/cplib-cpp/other_algorithms/doubling.hpp) | 已覆盖 | [`binary_lifting`](../include/ds/binary_lifting.hpp) |
 | [`dual_slope_trick.hpp`](https://hitonanode.github.io/cplib-cpp/other_algorithms/dual_slope_trick.hpp) | 本轮接入 | [对偶 Slope Trick](../include/ds/extra/dual_slope_trick.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/ds/dual_slope_trick) |
 | [`enumerate_triangles.hpp`](https://hitonanode.github.io/cplib-cpp/other_algorithms/enumerate_triangles.hpp) | 已覆盖 | [`triangles`](../include/graph/structure/triangles.hpp) |
-| [`hilbert_order_mos.hpp`](https://hitonanode.github.io/cplib-cpp/other_algorithms/hilbert_order_mos.hpp) | 本轮接入 | [二维与三维 Hilbert 序莫队](../include/ds/extra/hilbert.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/misc/hilbert) |
-| [`hilbert_order_mos_3d.hpp`](https://hitonanode.github.io/cplib-cpp/other_algorithms/hilbert_order_mos_3d.hpp) | 本轮接入 | [二维与三维 Hilbert 序莫队](../include/ds/extra/hilbert.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/misc/hilbert) |
+| [`hilbert_order_mos.hpp`](https://hitonanode.github.io/cplib-cpp/other_algorithms/hilbert_order_mos.hpp) | 本轮接入 | [二维与三维 Hilbert 序莫队](../include/ds/extra/hilbert.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/ds/hilbert) |
+| [`hilbert_order_mos_3d.hpp`](https://hitonanode.github.io/cplib-cpp/other_algorithms/hilbert_order_mos_3d.hpp) | 本轮接入 | [二维与三维 Hilbert 序莫队](../include/ds/extra/hilbert.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/ds/hilbert) |
 | [`longest_increasing_subsequence.hpp`](https://hitonanode.github.io/cplib-cpp/other_algorithms/longest_increasing_subsequence.hpp) | 已覆盖 | [`lis`](../include/dp/lis.hpp) |
 | [`monge_checker.hpp`](https://hitonanode.github.io/cplib-cpp/other_algorithms/monge_checker.hpp) | 已覆盖 | [`monge_check`](../include/dp/monge_check.hpp) |
 | [`monge_d_edge_shortest_paths_enum.hpp`](https://hitonanode.github.io/cplib-cpp/other_algorithms/monge_d_edge_shortest_paths_enum.hpp) | 本轮接入 | [枚举 Monge 图各层最短路](../include/dp/extra/monge_layers.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/dp/monge_layers) |

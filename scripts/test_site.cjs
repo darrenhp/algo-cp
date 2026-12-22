@@ -30,6 +30,16 @@ const assert=require('node:assert/strict');
     await deps.first().click();
     await page.waitForFunction(()=>document.querySelector('.sourcebar strong')?.textContent==='graph/tree/hld.hpp' &&
       document.querySelector('#copy:enabled')!==null);
+    await page.evaluate(()=>location.hash='#/misc/category/'+encodeURIComponent('离线算法与莫队'));
+    await page.waitForFunction(()=>document.title.startsWith('莫队 · 数据结构'));
+    const mo=await page.evaluate(()=>algoCP.sections.ds['莫队'].map(key=>algoCP.items[key].url));
+    assert.deepEqual(mo,['#/ds/mo','#/ds/mo_updates','#/ds/hilbert','#/ds/rollback_mo','#/ds/tree_mo','#/ds/tree_mo_updates']);
+    for(const url of mo){
+      await page.evaluate(hash=>location.hash=hash,url);
+      await page.waitForFunction(hash=>location.hash===hash && document.querySelector('#copy:enabled') &&
+        document.querySelector('.mobile-toc')?.textContent.includes('莫队') &&
+        document.title.includes(Object.values(algoCP.items).find(i=>i.url===hash).title),url);
+    }
     const counts=await page.evaluate(async()=>{
       const counts={};
       for(const group of ['ds','dp','comb','greedy','string']){
