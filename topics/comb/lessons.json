@@ -210,5 +210,36 @@
     "note": "传入两两互素的正次数因子，允许把重因子的幂整体传入。返回 {多项式部分,各分子}，顺序与输入一致。",
     "example": "using F = cp::FPS<>;\nauto [q, r] = cp::partial_fractions<cp::mint>(F{1}, {F{1, 1}, F{2, 1}});\nassert(q.empty() && r[0][0] == 1 && r[1][0] == -cp::mint(1));",
     "related": []
+  },
+  {
+    "id": "online_subset",
+    "title": "在线子集变换与 OR 卷积",
+    "category": "容斥与集合变换",
+    "source": "comb/sets",
+    "cost": "每次 O(log(n+1))，空间 O(n)",
+    "lead": "后一个掩码的输入依赖前面的答案时，逐项计算子集和、反演或 OR 卷积。",
+    "idea": "逐位处理当前掩码。当前位为 0 时缓存这一层的输入，为 1 时加上对应的左半块值。反演改为减法。两路子集和相乘后反演得到 OR 卷积。",
+    "note": "构造参数是项数 n，掩码依次为 0 到 n−1，n 可以不是 2 的幂。每次 push 返回当前掩码的答案。",
+    "example": "using S = cp::Sets<int>;\nS::OnlineOr f(3);\nassert(f.push(1, 2) == 2);\nassert(f.push(3, 4) == 22);\nassert(f.push(1, 1) == 4);\nS::OnlineZeta z(3);\nS::OnlineMobius m(3);\nfor (int x : {3, 1, 4}) assert(m.push(z.push(x)) == x);",
+    "related": [
+      "comb/fwt",
+      "comb/sos",
+      "comb/subset-mobius"
+    ]
+  },
+  {
+    "id": "permutation_cycles",
+    "title": "排列循环分解与 k 次根",
+    "category": "排列、偏序与杨表",
+    "source": "comb/order",
+    "cost": "分解 O(n)，开根 O(n log(k+1))",
+    "lead": "给定排列 p，构造一个排列 q，使 q 连续执行 k 次等于 p。",
+    "idea": "按环长 L 分组。从 k 中反复除去与 L 的最大公约数，剩下与 L 互素的步长 s。每 k/s 个同长环可交错拼成一个长环，原环第 j 项放在第 js mod L 行。组数不足时无解。",
+    "note": "排列值与下标均为 [0,n)，k 为正。cycles 包含不动点。kth_root 返回 {是否有解,排列}，无解时排列为空。",
+    "example": "std::vector<int> p{1, 0, 3, 2};\nassert(cp::Order::cycles(p).size() == 2);\nauto [ok, q] = cp::Order::kth_root(p, 2);\nassert(ok);\nfor (int i = 0; i < 4; ++i) assert(q[q[i]] == p[i]);\nassert(!cp::Order::kth_root({1, 0}, 2).first);",
+    "related": [
+      "comb/permutation_rank",
+      "comb/cantor"
+    ]
   }
 ]

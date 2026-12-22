@@ -21,6 +21,14 @@
 #include "string/extra/online_z.hpp"
 #include "string/manacher.hpp"
 #include "string/suffix_array.hpp"
+#include "comb/order.hpp"
+#include "comb/sets.hpp"
+#include "graph/tournament.hpp"
+#include "graph/paths/shortest_path.hpp"
+#include "ds/extra/function_monoid.hpp"
+#include "ds/extra/dual_segtree_2d.hpp"
+
+#include "ds/extra/cuboid_union.hpp"
 using namespace std;
 mt19937 gen(20261222);
 int pick(int n) {
@@ -549,7 +557,209 @@ void utilities() {
     auto v = cp::beam_search<int>({2, 3, 1}, 0, 2, [](int, int, auto) {}, [](int) { return 0; });
     assert((v == vector{2, 3}));
 }
+// 枚举所有小排列的 k 次幂作为真值，同时检查无解判定和返回的根。
+void permutation_roots() {
+    for (int n = 0; n <= 7; ++n)
+        for (int k : {1, 2, 3, 4, 6, 12}) {
+            vector<int> p(n);
+            iota(p.begin(), p.end(), 0);
+            auto power = [&](const vector<int> &q) {
+                vector<int> a(n);
+                iota(a.begin(), a.end(), 0);
+                for (int i = 0; i < k; ++i)
+                    for (auto &x : a)
+                        x = q[x];
+                return a;
+            };
+            set<vector<int>> results;
+            do {
+                results.insert(power(p));
+            } while (next_permutation(p.begin(), p.end()));
+            do {
+                auto [ok, q] = cp::Order::kth_root(p, k);
+                assert(ok == results.contains(p));
+                if (ok) {
+                    assert(is_permutation(q.begin(), q.end(), p.begin(), p.end()));
+                    assert(power(q) == p);
+                }
+            } while (next_permutation(p.begin(), p.end()));
+        }
+    assert(!cp::Order::kth_root({1, 0}, 1LL << 62).first);
+}
+void online_subsets() {
+    using S = cp::Sets<int>;
+    for (int n = 1; n <= 83; ++n) {
+        S::OnlineOr f(n);
+        S::OnlineMobius inv(n);
+        S::OnlineZeta z(n);
+        vector<int> a(n), b(n), ans(n);
+        for (int i = 0; i < n; ++i) {
+            a[i] = pick(9) - 4;
+            b[i] = pick(9) - 4;
+        }
+        for (int i = 0; i < n; ++i)
+            for (int j = 0; j < n; ++j)
+                if ((i | j) < n)
+                    ans[i | j] += a[i] * b[j];
+        for (int i = 0; i < n; ++i) {
+            int val = 0;
+            for (int j = 0; j <= i; ++j)
+                if ((i & j) == j)
+                    val += a[j];
+            assert(z.push(a[i]) == val && inv.push(val) == a[i] && f.push(a[i], b[i]) == ans[i]);
+        }
+    }
+}
+void function_ranges() {
+    using B = cp::BitwiseMonoid<unsigned>;
+    using D = cp::AddDivideMonoid<>;
+    using G = cp::DihedralMonoid<7>;
+    for (int it = 0; it < 500; ++it) {
+        int x = pick(201) - 100;
+        unsigned u = pick(256);
+        auto bits = B::e();
+        auto div = D::e();
+        auto g = G::e();
+        int y = x, r = pick(7), v = r;
+        unsigned w = u;
+        for (int j = 0; j < 8; ++j) {
+            unsigned mask = pick(256);
+            auto a = j % 3 == 0 ? B::bit_and(mask) : j % 3 == 1 ? B::bit_or(mask) : B::bit_xor(mask);
+            bits = B::op(bits, a);
+            w = a(w);
+            D::S d{pick(19) - 9, pick(6) + 1};
+            div = D::op(div, d);
+            y = int(floor(double(y + d.add) / d.div));
+            G::S h{pick(7), bool(pick(2))};
+            g = G::op(g, h);
+            v = h(v);
+            assert(bits(u) == w && div(x) == y && g(r) == v && G::inverse(g)(v) == r);
+        }
+    }
+    for (int n = 1; n <= 12; ++n)
+        for (int m = 1; m <= 8; ++m) {
+            cp::DualSegTree2D<cp::SumMonoid<int>> t(n, m);
+            vector a(n, vector<int>(m));
+            for (int z = 0; z < 90; ++z) {
+                int l = pick(n + 1), r = pick(n + 1), b = pick(m + 1), e = pick(m + 1);
+                if (l > r)
+                    swap(l, r);
+                if (b > e)
+                    swap(b, e);
+                int d = pick(11) - 5;
+                t.apply(l, r, b, e, d);
+                for (int i = l; i < r; ++i)
+                    for (int j = b; j < e; ++j)
+                        a[i][j] += d;
+                int x = pick(n), y = pick(m);
+                assert(t.get(x, y) == a[x][y]);
+            }
+        }
+}
+void tournaments() {
+    for (int n = 1; n <= 5; ++n)
+        for (int mask = 0; mask < (1 << (n * (n - 1) / 2)); ++mask) {
+            cp::Tournament g(n);
+            vector a(n, vector<int>(n));
+            int k = 0;
+            for (int i = 0; i < n; ++i)
+                for (int j = 0; j < i; ++j) {
+                    int u = i, v = j;
+                    if (mask >> k++ & 1)
+                        swap(u, v);
+                    a[u][v] = 1;
+                    g.add(u, v);
+                }
+            auto p = g.path();
+            for (int i = 1; i < n; ++i)
+                assert(a[p[i - 1]][p[i]]);
+            auto [x, y, z] = g.triangle();
+            if (x >= 0)
+                assert(a[x][y] && a[y][z] && a[z][x]);
+            for (int h = 0; h < n; ++h)
+                for (int i = 0; i < n; ++i)
+                    for (int j = 0; j < n; ++j)
+                        a[i][j] |= a[i][h] & a[h][j];
+            auto c = g.components();
+            bool cycle = false;
+            for (int i = 0; i < n; ++i) {
+                cycle |= a[i][i];
+                for (int j = 0; j < n; ++j)
+                    if (i != j)
+                        assert(bool(a[i][j]) == (c[i] <= c[j]));
+            }
+            assert((x >= 0) == cycle);
+        }
+}
+void nearest_sources() {
+    for (int it = 0; it < 300; ++it) {
+        int n = 1 + pick(12);
+        cp::ShortestPath<long long, 10000> g(n);
+        vector a(n, vector<int>(n, 10000));
+        for (int i = 0; i < n; ++i) {
+            a[i][i] = 0;
+            for (int j = 0; j < n; ++j)
+                if (pick(4) == 0) {
+                    int w = pick(6);
+                    g.arc(i, j, w);
+                    a[i][j] = min(a[i][j], w);
+                }
+        }
+        for (int h = 0; h < n; ++h)
+            for (int i = 0; i < n; ++i)
+                for (int j = 0; j < n; ++j)
+                    a[i][j] = min(a[i][j], a[i][h] + a[h][j]);
+        vector<tuple<int, long long, int>> src;
+        for (int k = pick(18); k > 0; --k)
+            src.emplace_back(pick(n), pick(4), pick(5));
+        auto r = g.nearest_two(src);
+        for (int i = 0; i < n; ++i) {
+            vector<pair<long long, int>> best(5, {10000, -1});
+            for (auto [s, d, c] : src)
+                best[c] = min(best[c], pair{a[s][i] + d, c});
+            ranges::sort(best);
+            assert(best[0] == r[i][0] && best[1] == r[i][1]);
+        }
+    }
+}
+// 用离散单位格覆盖核对每次插入、共用下界和一般长方体。
+void box_unions() {
+    for (int it = 0; it < 180; ++it) {
+        cp::IncrementalRectangleUnion<> s;
+        cp::CuboidUnion<> boxes;
+        set<pair<int, int>> area;
+        set<tuple<int, int, int>> volume;
+        assert(s.area() == 0 && boxes.solve() == 0);
+        for (int i = 0; i < 20; ++i) {
+            int x = pick(9), y = pick(9), z = pick(9);
+            for (int a = 0; a < x; ++a)
+                for (int b = 0; b < y; ++b)
+                    area.emplace(a, b);
+            assert(s.insert(x, y) == int(area.size()));
+            int u = it % 2 ? pick(9) : 0, v = it % 2 ? pick(9) : 0, w = it % 2 ? pick(9) : 0;
+            if (u > x)
+                swap(u, x);
+            if (v > y)
+                swap(v, y);
+            if (w > z)
+                swap(w, z);
+            boxes.add(u - 3, x - 3, v - 4, y - 4, w - 2, z - 2);
+            for (int a = u; a < x; ++a)
+                for (int b = v; b < y; ++b)
+                    for (int c = w; c < z; ++c)
+                        volume.emplace(a, b, c);
+            if (i % 5 == 4)
+                assert(boxes.solve() == int(volume.size()));
+        }
+    }
+}
 int main() {
+    box_unions();
+    permutation_roots();
+    online_subsets();
+    function_ranges();
+    tournaments();
+    nearest_sources();
     strings();
     structures();
     trees();

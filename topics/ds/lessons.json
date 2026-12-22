@@ -367,5 +367,73 @@
     "example_deps": [
       "comb/modint"
     ]
+  },
+  {
+    "id": "function_monoid",
+    "title": "按位运算、整除与二面体群的函数复合",
+    "category": "幺半群与区间作用",
+    "source": "ds/function_monoid",
+    "cost": "单次复合 O(1)",
+    "lead": "把一串操作放进线段树，查询任意区间的复合函数。",
+    "idea": "按位函数记录全零、全一输入的像。连续两次向下取整可合成一次，将第二个偏移乘第一个除数再相加。正多边形对称用偏移量和是否反射表示。",
+    "note": "op(a,b) 先 a 后 b。按位运算用无符号整数。整除向下取整，除数为正，乘积和偏移不能溢出。正 N 边形顶点编号 [0,N)。",
+    "example": "using B = cp::BitwiseMonoid<unsigned>;\ncp::SegTree<B> t(std::vector<B::S>{B::bit_or(4), B::bit_xor(1)});\nassert(t.prod(0, 2)(3) == 6);\nusing D = cp::AddDivideMonoid<>;\nassert(D::op({1, 2}, {0, 3})(-2) == -1);\nusing G = cp::DihedralMonoid<5>;\nassert(G::op({1, false}, {0, true})(1) == 3);",
+    "related": [
+      "ds/monoid",
+      "ds/segtree",
+      "graph/hld"
+    ],
+    "example_deps": [
+      "ds/segtree"
+    ]
+  },
+  {
+    "id": "dual_segtree_2d",
+    "title": "二维对偶线段树",
+    "category": "二维查询与扫描线",
+    "source": "ds/dual_segtree_2d",
+    "cost": "单次 O(log(n+1) log(m+1))，空间 O(nm)",
+    "lead": "稠密网格上反复给矩形加值，随时查询单点。",
+    "idea": "将两轴分别拆成线段树节点，给节点对打标记。查询时枚举两条祖先链的笛卡尔积，每次包含该点的修改恰好被统计一次。",
+    "note": "仅支持交换幺半群。行列从 0 开始，参数按两个区间 [x1,x2)、[y1,y2) 排列。初值为单位元，共 4nm 个标记。",
+    "example": "cp::DualSegTree2D<cp::SumMonoid<int>> t(3, 5);\nt.apply(0, 2, 1, 4, 6);\nt.apply(1, 3, 2, 5, -2);\nassert(t.get(1, 2) == 4 && t.get(2, 1) == 0);",
+    "related": [
+      "ds/dual_segtree",
+      "ds/kd_range"
+    ],
+    "example_deps": [
+      "ds/monoid"
+    ]
+  },
+  {
+    "id": "incremental_rectangle_union",
+    "title": "共用原点的在线矩形并",
+    "category": "二维查询与扫描线",
+    "source": "ds/incremental_rectangle_union",
+    "cost": "插入均摊 O(log n)，查询 O(1)",
+    "lead": "每次加入一个左下角在原点的矩形，立即得到并面积。",
+    "idea": "用有序映射记录每段右端点和高度。新矩形只会盖住连续的一段边界，每个被完整覆盖的断点只删除一次。",
+    "note": "insert(x,y) 插入 [0,x) × [0,y)，返回当前并面积。边长非负，重复插入不会重复计数。坐标、面积和乘积需在 T 范围内。",
+    "example": "cp::IncrementalRectangleUnion<> a;\nassert(a.insert(2, 4) == 8);\nassert(a.insert(4, 2) == 12);\nassert(a.insert(2, 3) == 12);\nassert(a.insert(4, 4) == 16);",
+    "related": [
+      "ds/rectangle_union",
+      "ds/cuboid_union",
+      "geometry/rectangle_union"
+    ]
+  },
+  {
+    "id": "cuboid_union",
+    "title": "轴对齐长方体并体积",
+    "category": "二维查询与扫描线",
+    "source": "ds/cuboid_union",
+    "cost": "共用下界 O(n log n)，一般 O(n² log n)",
+    "lead": "计算一组长方体覆盖的总体积，允许相交、嵌套和负坐标。",
+    "idea": "所有长方体的三轴下界相同时，从上向下扫描，截面只需插入矩形。一般情形按 z 端点切层，每层复用矩形面积并，再乘层厚。",
+    "note": "add 依次传 [xl,xr)、[yl,yr)、[zl,zr)。零体积忽略。坐标差、面积与体积都需在 T 范围内，一般情形适合中小规模。",
+    "example": "cp::CuboidUnion<> c;\nc.add(0, 2, 0, 2, 0, 2);\nc.add(1, 3, 1, 3, 1, 3);\nassert(c.solve() == 15);",
+    "related": [
+      "ds/rectangle_union",
+      "geometry/rectangle_union"
+    ]
   }
 ]
