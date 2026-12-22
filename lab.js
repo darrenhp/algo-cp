@@ -1,4 +1,4 @@
-import {markup,css,libraries} from './lab/controls.js?v=api6';
+import {markup,css,libraries} from './lab/controls.js?v=api9';
 
 const api=window.AlgoCPTools;
 const tools={
@@ -230,7 +230,7 @@ export function mount(workspace,id,items){
   const status=root.querySelector('[role=status]');
   let active=true,timer,restore,observer;
   if(id==='game'){
-    import('./game-lab.js?v=api6').then(({mountGame})=>{
+    import('./game-lab.js?v=api9').then(({mountGame})=>{
       if(!active)return;
       const slot=document.createElement('slot');
       status.replaceWith(slot);
