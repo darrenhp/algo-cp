@@ -7,7 +7,6 @@
 namespace cp {
 
 // 二维树状数组 · O(log n log m)
-// 参考并致谢 darrenhp-ex/fenwick_trees/fenwick_2d_range_sum.hpp
 // 参数按 r1,c1,r2,c2 排列，行列均从 0 开始，范围 [r1,r2) × [c1,c2)。
 // cp::Fenwick2DRangeSum<long long> t(3, 4);
 // t.add_rect(0, 1, 2, 4, 2);

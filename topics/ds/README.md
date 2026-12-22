@@ -389,5 +389,5 @@ done < "$checker/problems.txt"
 
 - 页面与离线构建方式改编自 [darrenhp/cp_graph](https://github.com/darrenhp/algo-cp/tree/9024ff78d339cac41d58acf0baa33e72885e81ea)。
 - 部分实现改编自 [hitonanode/cplib-cpp](https://github.com/hitonanode/cplib-cpp/tree/d6b5225cd27427b4c99ac6d3579df42f0d4dd9f6)，头文件注明上游路径并保留 [MIT 许可](../../THIRD_PARTY_NOTICES.md)。其中 ACL 系列源自 [AtCoder Library](https://github.com/atcoder/ac-library)。
-- 二维树状数组、可并堆和带修莫队改编自本地 darrenhp-ex。动态锦标赛树参考同目录的接口和 [CF 82094](https://codeforces.com/blog/entry/82094)。主席树、线段树合并、分块和隐式 Treap 等结合个人笔记重新实现。
-- 幺半群与作用规则参考本地 darrenhp-ex/atcoder-monoid 的接口约定，分组统计参考 Slide_Split_Sum。区间覆盖、可回滚懒线段树及区间并行并查集参考 [maspypy/library 的专题和接口](https://github.com/maspypy/library/tree/e8c67dbbd25a7391d253e332b8c3c5da06b08431/ds)，在本库独立实现。
+- 普通可并堆与 [maspypy 的左偏堆](https://github.com/maspypy/library/blob/c9340f6b9056442217d0e6234f438db230bbd332/ds/meldable_heap.hpp) 的合并流程相近，本库使用节点下标和自定义比较器。动态锦标赛树参考 [CF 82094](https://codeforces.com/blog/entry/82094)。主席树、线段树合并、分块和隐式 Treap 等结合个人笔记重新实现。
+- 分组统计参考 Slide_Split_Sum。区间覆盖、可回滚懒线段树及区间并行并查集参考 [maspypy/library 的专题和接口](https://github.com/maspypy/library/tree/e8c67dbbd25a7391d253e332b8c3c5da06b08431/ds)，在本库独立实现。

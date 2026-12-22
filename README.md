@@ -2,9 +2,9 @@
 
 [算法库](https://darrenhp.github.io/algo-cp/) · [实验室](https://darrenhp.github.io/algo-cp/#/lab) · [第三方来源与许可](THIRD_PARTY_NOTICES.md)
 
-面向 GNU C++23 的竞赛模板库。网站按知识点组织讲解，一个模板可以供多个专题复用。数学菜单包含数论、组合数学、多项式与生成函数、线性代数、概率论与期望。搜索算法和离线算法收在「其他」，计算几何位于导航末尾。
+面向 GNU C++23 的竞赛模板库。网站按知识点组织讲解，一个模板可以供多个专题复用。数学菜单包含数论、组合数学、多项式与生成函数、线性代数、概率论与期望。搜索算法收在「其他」，离线与分块、莫队收在「数据结构」，计算几何位于导航末尾。
 
-[API 与区间约定](docs/api-review.md) · [cplib-cpp 功能对照](docs/cplib-review.md)
+[API 与区间约定](docs/api-review.md) · [cplib-cpp 功能对照](docs/cplib-review.md) · [maspypy 功能对照](docs/maspypy-review.md)
 
 ## 使用模板
 
