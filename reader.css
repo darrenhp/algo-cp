@@ -175,3 +175,15 @@
 .demo button{cursor:pointer;max-width:100%;white-space:normal}
 .demo button:disabled{opacity:.5}
 .demo small{display:block}
+.reference{margin:20px 0}
+.ref-search,.ref-tabs{display:flex;align-items:center;gap:8px}
+.ref-search input{flex:1;min-width:0;padding:9px 12px;border:1px solid #c3d9ce;border-radius:8px;font:inherit}
+.ref-search output{color:#436c5e;font-variant-numeric:tabular-nums}
+.ref-tabs{flex-wrap:wrap;margin:12px 0}
+.ref-tabs button{background:#edf6f1;color:#25634f;padding:5px 12px;border:0;border-radius:20px;cursor:pointer;font:inherit;font-size:14px}
+.ref-tabs button[aria-pressed=true]{background:#14664e;color:white}
+.ref-item{border-top:1px solid #dbe8e1;padding:15px 0}
+.ref-item h3{margin:0 0 4px;font-size:17px}
+.ref-terms{color:#106149;font-family:monospace;font-size:15px}
+.ref-item .math{text-align:left;padding:10px 0 12px}
+.ref-item a{font-size:14px;color:#14664e}

@@ -48,6 +48,17 @@ struct MinCostFlow {
         return m;
     }
 
+    // 离散凸费用边。每段传 {容量, 每单位边际费用}，费用须非降。返回展开后的边号区间 [l,r)。
+    // 各段共用端点，最优解总能先使用便宜段。原有的无负环前提仍适用。
+    std::pair<int,int> add_convex(int u, int v, const std::vector<std::pair<Cap,Cost>> &parts) {
+        int l = _edges.size();
+        for (int i = 0; i < int(parts.size()); ++i) {
+            auto [cap, cost] = parts[i];
+            assert(i == 0 || parts[i-1].second <= cost);
+            add_edge(u, v, cap, cost);
+        }
+        return {l, int(_edges.size())};
+    }
     struct Edge {
         int from, to;
         Cap cap, flow;

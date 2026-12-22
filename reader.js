@@ -14,7 +14,7 @@ const cache=new Map();
 let generation=0;
 function load(file){
   if(!cache.has(file)){
-    cache.set(file,fetch('library/'+file+'?v=api14').then(response=>{
+    cache.set(file,fetch('library/'+file+'?v=api15').then(response=>{
       if(!response.ok)throw Error('无法读取 '+file);
       return file.endsWith('.json')?response.json():response.text();
     }).catch(e=>{cache.delete(file);throw e}));
@@ -356,6 +356,40 @@ async function mountExperiment(key,item){
   if(!box.isConnected)return;
   demo.mount(box,group==='dp'?item.source?.split('/').pop():slug,esc,link);
 }
+function referenceSheet(rows,key){
+  if(!rows?.length)return '';
+  const labels=[...new Set(rows.map(r=>r.signal))];
+  return '<section class="reference"><div class="ref-search"><input type="search" aria-label="筛选公式" placeholder="搜关键词、公式或数列前几项"><output aria-live="polite"></output></div>'+
+    '<div class="ref-tabs">'+['全部',...labels].map((s,i)=>'<button type="button" aria-pressed="'+(!i)+'">'+esc(s)+'</button>').join('')+'</div>'+
+    rows.map(r=>'<section class="ref-item"><h3>'+esc(r.title)+'</h3>'+
+      (r.terms?'<div class="ref-terms">'+esc(r.terms.split(',').join('  ·  '))+'</div>':'')+
+      '<div class="math">'+r.formula+'</div><p>'+esc(r.note)+'</p>'+
+      (r.key!==key?link(r.key,items[r.key].title+' →'):'')+'</section>').join('')+
+    '<p class="ref-empty" hidden>没有匹配的条目，试试缩短输入或切换到全部。</p></section>';
+}
+function bindReference(rows){
+  if(!rows?.length)return;
+  const box=workspace.querySelector('.reference'),input=box.querySelector('input');
+  const tabs=[...box.querySelectorAll('button')],cards=[...box.querySelectorAll('.ref-item')];
+  const clean=s=>s.toLowerCase().replace(/[，、·,\s]+/g,',').replace(/^,|,$/g,'');
+  const index=rows.map((r,i)=>clean([r.terms,r.title,r.signal,r.note,items[r.key].title,cards[i].querySelector('annotation')?.textContent].join(' ')));
+  let filter='';
+  function apply(){
+    const q=clean(input.value);
+    let count=0;
+    cards.forEach((el,i)=>{
+      el.hidden=!!((filter&&rows[i].signal!==filter)||!index[i].includes(q));
+      if(!el.hidden)++count;
+    });
+    box.querySelector('output').textContent=count+' / '+rows.length;
+    box.querySelector('.ref-empty').hidden=!!count;
+  }
+  tabs.forEach((btn,i)=>btn.onclick=()=>{
+    filter=i?btn.textContent:'';
+    tabs.forEach(t=>t.setAttribute('aria-pressed',String(t===btn)));apply();
+  });
+  input.oninput=apply;apply();
+}
 function lesson(key,row,token){
   const group=groupOf(key),item=items[key],source=item.exampleFile||item.source;
   const section=(title,value)=>value?'<h2>'+title+'</h2><p>'+esc(value)+'</p>':'';
@@ -369,7 +403,7 @@ function lesson(key,row,token){
     (row.cost||row.mathCost?'<div class="cost">'+(row.mathCost||esc(row.cost))+'</div>':'')+
     '<p class="lead">'+esc(row.lead)+'</p>'+overview+(km?kmGuide(row):section('思路与推导',row.idea))+
     (row.formula?'<div class="math">'+row.formula+'</div>':'')+
-    section('证明与分析',row.proof)+section('接口与用法',row.details?.join('\n\n'))+
+    referenceSheet(row.reference,key)+section('证明与分析',row.proof)+section('接口与用法',row.details?.join('\n\n'))+
     (hull?'<h2>点击添加散点，观察凸包</h2><svg id="hull" viewBox="0 0 360 230"></svg><button id="reset">重置点集</button>':'')+
     (row.html?'<div class="chapter">'+row.html+'</div>':'')+
     section('适用条件与边界',row.note)+section('示例与提示',row.tip)+
@@ -381,7 +415,7 @@ function lesson(key,row,token){
     '<div class="next">'+(previous?link(previous,'← '+items[previous].title):'')+(next?link(next,items[next].title+' →'):'')+'</div>';
   workspace.innerHTML='<div class="reading-top">'+crumb(group,'',item.category)+extension(group,key)+'</div>'+
     '<div class="reading '+(source?'with-code':key==='game/problem-index'?'problem-page':'')+'">'+directory(group,key)+'<article class="paper">'+content+'</article>'+(source?codePanel(source):'')+'</div>';
-  bindMarks(key);bindDirectory(group,key);
+  bindReference(row.reference);bindMarks(key);bindDirectory(group,key);
   mountExperiment(key,item);
   for(const button of workspace.querySelectorAll('[data-sample]')){
     button.onclick=async()=>{
@@ -455,7 +489,7 @@ async function route(){
     if(group==='lab' && (item || !rest.length)){
       document.title=(item?.title||'实验室')+' · Algo CP';
       workspace.textContent='正在打开实验室…';
-      const lab=await import('./lab.js?v=api14');
+      const lab=await import('./lab.js?v=api15');
       if(token===generation)detachLab=lab.mount(workspace,rest[0]||'rooted-tree',items);
       return;
     }

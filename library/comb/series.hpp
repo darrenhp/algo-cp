@@ -48,6 +48,32 @@ template <class M = mint> struct Series {
         }
         return counts(g.log(n+1));
     }
+    // 有标号无桥连通简单图，返回 0 到 n 的答案，单顶点计 1。要求 n 小于质数模数。
+    static F bridgeless(int n) {
+        if (n == 0) return F{0};
+        F rooted = egf(connected(n));
+        for (int i = 1; i <= n; ++i) rooted[i] *= i;
+        // 在根所在的无桥块的每个点，挂一个无序的有根连通图集合。
+        F x = Composition<M>::revert(rooted.exp(n) << 1, n+1);
+        F b = Composition<M>::compose(rooted,x,n+1);
+        for (int i = 1; i <= n; ++i) b[i] *= M::fac(i-1);
+        return b;
+    }
+    // 有标号强连通有向图，无自环，允许两点之间有双向边。返回 0 到 n 的答案。
+    static F strong_digraphs(int n) {
+        // 对源强连通分量做容斥。先用 2^C(i,2) 归一化跨块的选边数。
+        F a(n+1), scale(n+1);
+        M ways = 1, step = 1;
+        for (int i = 0; i <= n; ++i) {
+            scale[i] = ways;
+            a[i] = ways * M::ifac(i);
+            ways *= step;
+            step *= 2;
+        }
+        F b = a.inv(n+1);
+        for (int i = 0; i <= n; ++i) b[i] *= scale[i];
+        return counts(b.log(n+1)*M(-1));
+    }
     static F forests(int n) {
         F a(n+1); for (int i = 1; i <= n; ++i) a[i] = M(i).pow(i-2)*M::ifac(i);
         F r = a.exp(n+1); for (int i = 0; i <= n; ++i) r[i] *= M::fac(i);

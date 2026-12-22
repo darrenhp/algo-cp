@@ -39,19 +39,45 @@ public:
             for (int j = 0; j < rows[i]; ++j) r *= M(m)+j-i;
         return r;
     }
-    static std::vector<int> shape(const std::vector<int> &word) {
-        std::vector<std::vector<int>> rows;
-        for (int x : word) {
-            int i = 0;
-            for (; i < int(rows.size()); ++i) {
-                auto &r = rows[i];
-                auto it = std::ranges::upper_bound(r,x);
-                if(it == r.end()) { r.push_back(x); break; }
-                std::swap(*it,x);
+    using Tableau = std::vector<std::vector<int>>;
+    // RSK 行插入。P 保存元素，Q 保存从 0 开始的插入次序。允许输入有重复值。
+    static std::pair<Tableau, Tableau> rsk(const std::vector<int> &word) {
+        Tableau p, q;
+        for (int t = 0; t < int(word.size()); ++t) {
+            int x = word[t], i = 0;
+            for (; i < int(p.size()); ++i) {
+                auto it = std::ranges::upper_bound(p[i], x);
+                if (it == p[i].end()) break;
+                std::swap(*it, x);
             }
-            if(i == int(rows.size())) rows.push_back({x});
+            if (i == int(p.size())) { p.emplace_back(); q.emplace_back(); }
+            p[i].push_back(x);
+            q[i].push_back(t);
         }
-        std::vector<int> ans; for (auto &r : rows) ans.push_back(int(r.size()));
+        return {std::move(p), std::move(q)};
+    }
+    // 输入须为合法的同形插入表和记录表。按时间逆序删角，逐行换回最右侧较小值。
+    static std::vector<int> inverse_rsk(Tableau p, const Tableau &q) {
+        int n = 0;
+        for (const auto &r : q) n += r.size();
+        std::vector<int> row(n), word(n);
+        for (int i = 0; i < int(q.size()); ++i)
+            for (int t : q[i]) row.at(t) = i;
+        for (int t = n - 1; t >= 0; --t) {
+            int i = row[t], x = p[i].back();
+            p[i].pop_back();
+            while (i > 0) {
+                auto &r = p[--i];
+                auto it = std::ranges::lower_bound(r, x);
+                std::swap(*--it, x);
+            }
+            word[t] = x;
+        }
+        return word;
+    }
+    static std::vector<int> shape(const std::vector<int> &word) {
+        std::vector<int> ans;
+        for (auto tables = rsk(word); const auto &r : tables.first) ans.push_back(int(r.size()));
         return ans;
     }
 };
