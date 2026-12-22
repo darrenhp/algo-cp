@@ -14,7 +14,7 @@ const cache=new Map();
 let generation=0;
 function load(file){
   if(!cache.has(file)){
-    cache.set(file,fetch('library/'+file+'?v=api13').then(response=>{
+    cache.set(file,fetch('library/'+file+'?v=api14').then(response=>{
       if(!response.ok)throw Error('无法读取 '+file);
       return file.endsWith('.json')?response.json():response.text();
     }).catch(e=>{cache.delete(file);throw e}));
@@ -385,7 +385,7 @@ async function route(){
     if(group==='lab' && (item || !rest.length)){
       document.title=(item?.title||'实验室')+' · Algo CP';
       workspace.textContent='正在打开实验室…';
-      const lab=await import('./lab.js?v=api13');
+      const lab=await import('./lab.js?v=api14');
       if(token===generation)detachLab=lab.mount(workspace,rest[0]||'rooted-tree',items);
       return;
     }

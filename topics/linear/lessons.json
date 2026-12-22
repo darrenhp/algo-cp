@@ -9,7 +9,7 @@
     "lead": "把固定一次转移写成矩阵，计算 k 步后的状态。",
     "idea": "矩阵乘法满足结合律。按指数的二进制位从低到高枚举，遇到 1 就把当前幂乘入答案。零次幂是单位阵。",
     "note": "A 的列数应等于 B 的行数。只有方阵支持 pow，整数类型需自行保证乘积与累加不溢出。",
-    "example": "cp::Matrix<long long> a{{1,1},{1,0}};\nassert(a.pow(9)[0][0] == 55);",
+    "example": "std::vector<std::vector<int>> v{{1, 1}, {1, 0}};\ncp::Matrix a(v);  // 推导为 Matrix<int>\ncp::Matrix<long long> b(v);  // 逐行转换\nassert(a.pow(9)[0][0] == 55 && b.pow(50)[0][0] == 20365011074LL);",
     "related": [
       "comb/matrix"
     ]

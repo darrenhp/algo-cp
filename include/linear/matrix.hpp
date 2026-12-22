@@ -3,6 +3,7 @@
 #include <cassert>
 #include <cmath>
 #include <concepts>
+#include <initializer_list>
 #include <optional>
 #include <utility>
 #include <vector>
@@ -13,9 +14,22 @@ template <class T> struct Matrix {
     int n, m;
     std::vector<std::vector<T>> a;
     Matrix(int n, int m) : n(n), m(m), a(n, std::vector<T>(m)) {}
-    Matrix(std::initializer_list<std::vector<T>> rows)
-        : n(rows.size()), m(n ? rows.begin()->size() : 0), a(rows) {
+    // 各行等长，行列从 0 开始。Matrix a(v) 推导元素类型，Matrix a(std::move(v)) 接管存储。
+    explicit Matrix(std::vector<std::vector<T>> rows)
+        : n(rows.size()), m(n ? rows.front().size() : 0), a(std::move(rows)) {
         for (const auto &r : a) assert(int(r.size()) == m);
+    }
+    Matrix(std::initializer_list<std::vector<T>> rows)
+        : Matrix(std::vector<std::vector<T>>(rows)) {}
+    // 指定不同的元素类型时逐行转换，例如用二维 int 数组构造 Matrix<mint>。
+    template <class U> requires std::constructible_from<T, const U &>
+    explicit Matrix(const std::vector<std::vector<U>> &rows)
+        : n(rows.size()), m(n ? rows.front().size() : 0) {
+        a.reserve(n);
+        for (const auto &r : rows) {
+            assert(int(r.size()) == m);
+            a.emplace_back(r.begin(), r.end());
+        }
     }
     auto &operator[](int i) { return a[i]; }
     const auto &operator[](int i) const { return a[i]; }

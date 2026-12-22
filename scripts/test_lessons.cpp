@@ -1,3 +1,21 @@
+// 二维容器支持推导、复制、移动和跨类型构造，保留行列表和指定维度的写法。
+{
+    std::vector<std::vector<int>> v{{-1, 2, 3}, {4, 5, 6}};
+    cp::Matrix a(v);
+    static_assert(std::same_as<decltype(a), cp::Matrix<int>>);
+    a[0][0] = 0;
+    assert(v[0][0] == -1 && a.n == 2 && a.m == 3);
+    cp::Matrix<cp::mint> b(v);
+    assert(b[0][0].val() == 998244352 && b[1][2] == 6);
+    auto data = v.data();
+    cp::Matrix c(std::move(v));
+    assert(c.a.data() == data && c[0][0] == -1);
+    cp::Matrix empty(std::vector<std::vector<int>>{});
+    cp::Matrix<int> cols(std::vector<std::vector<int>>(2));
+    assert(empty.n == 0 && empty.m == 0 && cols.n == 2 && cols.m == 0);
+    cp::Matrix<int> d{{1, 2}, {3, 4}};
+    assert(d[1][0] == 3 && cp::Matrix<int>(0, 3).m == 3);
+}
 // 运行时模数和静态素数幂组合应给出相同结果，包含零建表和越界查询。
 {
     cp::BinomialMod full(72), mixed(72, 8), direct(72, 0), other(7);
