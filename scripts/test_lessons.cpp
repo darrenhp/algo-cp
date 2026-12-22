@@ -1,3 +1,12 @@
+// 两个模数分别验证别名、成员方法和 dbg 使用的非限定调用。
+{
+    using Mint = cp::ModInt<1'000'000'007>;
+    static_assert(cp::mint::mod() == 998244353);
+    assert(to_string(cp::mint(-1)) == "998244352");
+    assert(Mint(-1).to_string() == "1000000006");
+    assert(to_string(Mint(1'000'000'008)) == "1");
+    assert(cp::to_string(Mint(0)) == "0");
+}
 {
     vector<int> a{5, 2, 9, 1};
     cp::SegTree<cp::SumMonoid<int>> sum(a);

@@ -6,6 +6,7 @@
 #include <vector>
 #include <stdexcept>
 #include <utility>
+#include <string>
 #include <string_view>
 #include <concepts>
 #include <ranges>
@@ -73,41 +74,57 @@ template <int P = 998244353> class ModInt {
     int v = 0;
     inline static std::vector<M> f, g;
 public:
+    // mod 返回当前类型的编译期模数 P。
     static constexpr int mod() { return P; }
+    // 默认值为 0。整数构造自动归到 [0,P)，支持负数和 64 位无符号数。
     constexpr ModInt() = default;
     constexpr ModInt(ll x) : v(int(x % P)) { if(v < 0) v += P; }
     template <std::unsigned_integral T> requires (sizeof(T) >= 8)
     constexpr ModInt(T x) : v(int(x%P)) {}
+    // decimal 逐位读取带可选正负号的十进制字符串，适用于超出 long long 的整数。
     static M decimal(std::string_view s) { return detail::parse_decimal<M>(s); }
+    // is_prime 判断模数 P 是否为质数，可用于 if constexpr。
     static constexpr bool is_prime() { return detail::prime(P); }
+    // val 取 [0,P) 内的整数代表元，用于下标、输出或与普通整数交互。
     constexpr int val() const { return v; }
+    // to_string 将标准余数转为十进制字符串，供 dbg 和容器打印使用。
+    std::string to_string() const { return std::to_string(v); }
+    // 转为 bool 判断余数是否非零。合数模下非零也可能不可逆。
     explicit constexpr operator bool() const { return v != 0; }
+    // 一元负号取加法逆元。加、减、乘及其复合赋值都会自动取模。
     constexpr M operator-() const { return v ? P - v : 0; }
     constexpr M &operator+=(M b) { v = detail::add_mod(v,b.v,P); return *this; }
     constexpr M &operator-=(M b) { v = detail::sub_mod(v,b.v,P); return *this; }
     constexpr M &operator*=(M b) { v = ll(v) * b.v % P; return *this; }
+    // 除法等价于乘以除数的逆元，要求除数与 P 互素。
     M &operator/=(M b) { return *this *= b.inv(); }
     friend constexpr M operator+(M a, M b) { return a += b; }
     friend constexpr M operator-(M a, M b) { return a -= b; }
     friend constexpr M operator*(M a, M b) { return a *= b; }
     friend M operator/(M a, M b) { return a /= b; }
+    // 相等比较判断是否同余，排序按 [0,P) 内的代表元比较。
     friend constexpr bool operator==(M a, M b) { return a.v == b.v; }
     friend constexpr bool operator!=(M a, M b) { return !(a == b); }
     friend constexpr bool operator<(M a, M b) { return a.v < b.v; }
+    // 输出标准余数。输入读取 long long 后取模，超长输入改用 decimal。
     friend std::ostream &operator<<(std::ostream &s, M a) { return s << a.v; }
     friend std::istream &operator>>(std::istream &s, M &a) {
         ll x;
         if(s >> x) a = x;
         return s;
     }
+    // try_inv 尝试求乘法逆元，不存在时返回 std::nullopt，合数模也能用。
     std::optional<M> try_inv() const { return detail::inverse_mod(*this); }
+    // pow 用快速幂计算 x 的 k 次方，k 为 0 时返回 1，负指数要求 x 可逆。
     M pow(long long k) const { return detail::signed_power(*this,k); }
+    // batch_inv 按原顺序返回每个元素的逆元。全部元素须可逆，只求逆一次。
     static std::vector<M> batch_inv(const std::vector<M> &a) { return detail::batch_inverse(a); }
+    // inv 返回乘法逆元，优先查阶乘表。不可逆时抛出 std::bad_optional_access。
     M inv() const {
         if(v && v < int(f.size())) return f[v-1]*g[v];
         return try_inv().value();
     }
-    // k 遍历闭区间 [from,to]，结果下标 k - from 对应 C(n,k)。
+    // binomial_range 求 C(n,k)，质数模下 0 ≤ from ≤ k ≤ to < P，结果下标为 k−from。
     static std::vector<M> binomial_range(ll n, int from, int to) {
         if(from > to) return {};
         if(n < 0 || from < 0 || to >= P) throw std::invalid_argument("binomial_range: require n >= 0 and 0 <= from <= to < mod");
@@ -133,6 +150,7 @@ public:
         if(start != from) std::ranges::reverse(row | std::views::take(w+1));
         return row;
     }
+    // sqrt 求质数模下的平方根，返回较小的非负根，无解返回 std::nullopt。
     std::optional<M> sqrt() const {
         if constexpr (!is_prime()) throw std::invalid_argument("sqrt: prime modulus required");
         if(!v || P == 2) return *this;
@@ -150,6 +168,7 @@ public:
         }
         return std::min(r, -r);
     }
+    // primitive_root 返回质数模下的最小正原根，可用于构造 NTT 单位根，首次计算后缓存。
     static M primitive_root() {
         if constexpr (!is_prime()) throw std::invalid_argument("primitive_root: prime modulus required");
         static const M root = [] {
@@ -168,6 +187,7 @@ public:
         }();
         return root;
     }
+    // reserve 预计算阶乘和逆阶乘至至少 n。要求 P 为质数且 0 ≤ n < P，同模数共享缓存。
     static void reserve(int n) {
         if(n < 0 || n >= P) throw std::out_of_range("factorial: require 0 <= n < mod");
         if constexpr (!is_prime()) throw std::invalid_argument("factorial: prime modulus required");
@@ -181,24 +201,32 @@ public:
         g[n] = f[n].try_inv().value();
         for (int i = n; i > l; --i) g[i - 1] = g[i] * i;
     }
+    // cached_through 返回已缓存的最大下标，空表返回 -1。
     static int cached_through() { return int(f.size())-1; }
+    // clear_cache 释放本模数的阶乘和逆阶乘表，不影响已有模整数的值。
     static void clear_cache() { std::vector<M>().swap(f); std::vector<M>().swap(g); }
+    // fac 返回 n!，下标超出缓存时自动扩表。
     static M fac(int n) { reserve(n); return f[n]; }
+    // ifac 返回 1/n!，用于抵消排列中重复计数的顺序。
     static M ifac(int n) { reserve(n); return g[n]; }
+    // perm 排列数 A(n,k)，从 n 个不同元素中有序选 k 个，不放回。要求 n < P。
     static M perm(int n, int k) {
         if(k < 0 || k > n) return 0;
         reserve(n);
         return f[n] * g[n - k];
     }
+    // C 组合数 C(n,k)，从 n 个不同元素中无序选 k 个。要求 n < P，k 越界返回 0。
     static M C(int n, int k) {
         if(k < 0 || k > n) return 0;
         reserve(n);
         return f[n] * g[k] * g[n - k];
     }
+    // H 可重组合数，从 n 类中可重复地无序选 k 个，相当于 C(n+k−1,k)。H(0,0)=1。
     static M H(int n, int k) {
         if(n <= 0) return n == 0 && k == 0;
         return k < 0 ? M(0) : choose(1LL*n-1+k,k);
     }
+    // C_large 适合 n 大、较短一侧 min(k,n−k) < P 的组合数。要求质数模，不扩表。
     static M C_large(ll n, ll k) {
         if(k < 0 || k > n) return 0;
         k = std::min(k, n - k);
@@ -212,6 +240,7 @@ public:
         for (int i = 1; i <= j; ++i) num *= a-i+1, den *= i;
         return num/den;
     }
+    // lucas 按 P 进制拆分组合数，逐位调用 C 扩表，适合小质数模和大 n、k。
     static M lucas(ll n, ll k) {
         if(k < 0 || k > n) return 0;
         M r = 1;
@@ -221,6 +250,7 @@ public:
         }
         return r;
     }
+    // choose 通用质数模组合数。逐位选择查表或短边连乘，limit 限制触发扩表的下标。
     static M choose(ll n, ll k, int limit = 1000000) {
         if constexpr (!is_prime()) throw std::invalid_argument("choose: prime modulus required");
         if(k < 0 || k > n) return 0;
@@ -235,6 +265,7 @@ public:
         }
         return r;
     }
+    // multinomial_lucas 大计数多项式系数，求各类数量为 parts 的不同排列数，总数可达 P 以上。
     static M multinomial_lucas(const std::vector<ll> &parts) {
         ll n = 0;
         M r = 1;
@@ -244,12 +275,14 @@ public:
         }
         return r;
     }
+    // nonzero_count 统计第 n 行中 C(n,k) 模质数 P 非零的项数，k ∈ [0,n]。
     static unsigned long long nonzero_count(ll n) {
         if(n < 0 || !is_prime()) throw std::invalid_argument("nonzero_count: require n >= 0 and prime");
         unsigned long long r = 1;
         for (; n; n /= P) r *= n%P+1;
         return r;
     }
+    // multinomial 多项式系数，求 (Σc)! / ∏c!，各类数量非负且总数小于质数 P。
     static M multinomial(const std::vector<int> &counts) {
         M r = 1;
         int n = 0;
@@ -260,6 +293,7 @@ public:
         }
         return r;
     }
+    // generalized 广义组合数 C(x,k)，允许负数或模意义下的分数上标，要求质数模且 k < P。
     static M generalized(M x, int k) {
         if(k < 0) return 0;
         if(!(k < P)) throw std::invalid_argument("generalized: invalid index");
@@ -267,6 +301,7 @@ public:
         for (int i = 0; i < k; ++i) r *= x-i;
         return r;
     }
+    // binomial_series 返回 (1+t)^x 的前 n 项系数，下标 k ∈ [0,n) 对应 C(x,k)，0 ≤ n ≤ P。
     static std::vector<M> binomial_series(M x, int n) {
         if(!(0 <= n && n <= P)) throw std::invalid_argument("binomial_series: invalid index");
         if(!n) return {};
@@ -274,6 +309,7 @@ public:
         std::vector<M> a(n,1); for (int i = 1; i < n; ++i) a[i] = a[i-1]*(x-(i-1))/M(i);
         return a;
     }
+    // falling 下降阶乘 x(x−1)…(x−k+1)，无需除法，k 为 0 时返回 1。
     static M falling(M x, int k) {
         if(!(k >= 0)) throw std::invalid_argument("falling: invalid index");
         M r = 1;
@@ -281,5 +317,15 @@ public:
         return r;
     }
 };
-using mint = ModInt<>;
+// 类外重载，dbg 和容器打印可直接调用 to_string(x)，按标准余数输出。
+template <int P> std::string to_string(ModInt<P> x) { return x.to_string(); }
+
+// 常用模数。只保留一行生效，切换时也要注释掉默认行。
+using mint = ModInt<>;  // 默认 998244353
+// using mint = ModInt<998'244'353>;
+// using mint = ModInt<1'000'000'007>;
+// using mint = ModInt<1'000'000'009>;
+// using mint = ModInt<1'004'535'809>;
+// using mint = ModInt<469'762'049>;
+// using mint = ModInt<167'772'161>;
 }
