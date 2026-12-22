@@ -6,6 +6,8 @@
 // 按需枚举状态转移，不存分层图的边。
 // 顶点从 0 开始编号。
 namespace cp {
+// 网格最短路见 graph/grid_graph.hpp 的 GridGraph 示例。用 neighbors 枚举可走的边，无需存邻接表。
+// expand(u, emit) 调用 emit(v, 权值, 边号)，后两项默认 1、-1。多源传起点编号数组。
 struct ImplicitGraph {
     using W = long long;
     using Paths = detail::PathResult<>;
