@@ -44,6 +44,36 @@ struct ShortestPath {
     }
     int arc(int u, int v, T w = 1) { return add_edge(u, v, w); }
     int add(int u, int v, T w = 1) { return add_bi_edge(u, v, w); }
+    // 非负边权。源为 (顶点, 初始距离, 类别)，每点返回不同类别的前两名 (距离, 类别)。
+    // 顶点和类别从 0 开始，缺项为 (INF,-1)，同距按类别升序。不会覆盖单源结果。
+    using Nearest = std::array<std::pair<T, int>, 2>;
+    std::vector<Nearest> nearest_two(const std::vector<std::tuple<int, T, int>> &sources) {
+        assert(wmin >= 0);
+        build_();
+        using State = std::tuple<T, int, int>;
+        std::priority_queue<State, std::vector<State>, std::greater<>> pq;
+        for (auto [v, d, c] : sources) {
+            assert(0 <= v && v < V && 0 <= d && d < INF && c >= 0);
+            pq.emplace(d, c, v);
+        }
+        std::vector<Nearest> ans(V, Nearest{{{INF, -1}, {INF, -1}}});
+        while (!pq.empty()) {
+            auto [d, c, u] = pq.top();
+            pq.pop();
+            auto &a = ans[u];
+            if (a[1].second != -1 || a[0].second == c)
+                continue;
+            a[a[0].second != -1] = {d, c};
+            // 第三种来源沿同一后缀延伸，仍无法超过已确定的两种来源。
+            for (int i = head[u]; i < head[u + 1]; ++i) {
+                const auto &e = tos[i];
+                if (e.w < INF - d)
+                    pq.emplace(d + e.w, c, e.to);
+            }
+        }
+        return ans;
+    }
+
     bool work(int s, int t = INVALID) {
         if (wmin < 0) return bellman_ford(s, V);
         solve(s, t);

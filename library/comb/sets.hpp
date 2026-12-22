@@ -8,6 +8,38 @@ template <class M = mint> struct Sets {
     using Layers = std::vector<V>;
     enum Op { OR, AND, XOR };
 
+    // 按掩码 0,1,... 依次输入，容量 n 可以不是 2 的幂。每位只保留当前块的左半段。
+    template <bool Inverse = false> class OnlineSubset {
+        V cache;
+        std::size_t pos = 0;
+
+      public:
+        explicit OnlineSubset(std::size_t n) : cache(n) {}
+        M push(M x) {
+            assert(pos < cache.size());
+            for (std::size_t h = 1; h < cache.size(); h *= 2) {
+                auto j = h + (pos & (h - 1));
+                if (pos & h) {
+                    if constexpr (Inverse)
+                        x -= cache[j];
+                    else
+                        x += cache[j];
+                } else if (j < cache.size())
+                    cache[j] = x;
+            }
+            ++pos;
+            return x;
+        }
+    };
+    using OnlineZeta = OnlineSubset<>;
+    using OnlineMobius = OnlineSubset<true>;
+    struct OnlineOr {
+        OnlineZeta a, b;
+        OnlineMobius inv;
+        explicit OnlineOr(std::size_t n) : a(n), b(n), inv(n) {}
+        M push(M x, M y) { return inv.push(a.push(x) * b.push(y)); }
+    };
+
     static int bits(std::size_t n) {
         if(!std::has_single_bit(n) || n > (1u<<30))
             throw std::invalid_argument("Sets: expected 2^k entries, 0 <= k <= 30");
