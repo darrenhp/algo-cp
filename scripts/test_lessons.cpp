@@ -1,3 +1,19 @@
+// 运行时模数和静态素数幂组合应给出相同结果，包含零建表和越界查询。
+{
+    cp::BinomialMod full(72), mixed(72, 8), direct(72, 0), other(7);
+    cp::ExLucas<cp::PrimePower<2, 8>, cp::PrimePower<3, 9>> fixed;
+    std::vector<int> row{1};
+    for (int n = 0; n <= 60; ++n) {
+        for (int k = -1; k <= n + 1; ++k) {
+            int expected = k < 0 || k > n ? 0 : row[k];
+            assert(full.C(n,k) == expected && mixed.C(n,k) == expected);
+            assert(direct.C(n,k) == expected && fixed.C(n,k) == expected);
+        }
+        row.push_back(0);
+        for (int i = n + 1; i > 0; --i) row[i] = (row[i] + row[i-1]) % 72;
+    }
+    assert(other.C(10,4) == 0 && full.C(10,4) == 66);
+}
 // 两个模数分别验证别名、成员方法和 dbg 使用的非限定调用。
 {
     using Mint = cp::ModInt<1'000'000'007>;
