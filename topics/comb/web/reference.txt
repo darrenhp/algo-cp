@@ -1,0 +1,37 @@
+# sequence-index
+递推|斐波那契 · 爬楼梯|fibonacci|0,1,1,2,3,5,8,13|F_n=F_{n-1}+F_{n-2},\quad \frac{x}{1-x-x^2}|下标从 0 起。长度为 n 的 1、2 有序拆分对应 F(n+1)。模任意正整数都可以快速倍增。
+递推|Lucas 数 · 环形铺法|lucas_numbers|2,1,3,4,7,11,18,29|L_n=L_{n-1}+L_{n-2},\quad\frac{2-x}{1-x-x^2}|递推系数与斐波那契相同，初值不同。这里是卢卡斯数列，不是求组合数模素数的 Lucas 定理。
+路径|Catalan · 括号与二叉树|catalan|1,1,2,5,14,42,132,429|C_n=\frac1{n+1}\binom{2n}{n},\quad C(x)=1+xC(x)^2|按第一个左括号的配对位置拆成两段。分母不可逆时可用两个组合数之差。
+排列|错排 · 没有不动点|derange|1,0,1,2,9,44,265,1854|D_n=(n-1)(D_{n-1}+D_{n-2}),\quad \frac{e^{-x}}{1-x}|指数生成函数。固定一个元素的去向，再分是否形成二元环。恰好 k 个不动点先选这 k 个。
+集合|Bell · 无标号分组|bell|1,1,2,5,15,52,203,877|B_n=\sum_k S(n,k),\quad \exp(e^x-1)|指数生成函数。枚举与指定元素不在同一块的元素，得到下一项的二项式卷积。
+集合|第二类 Stirling · 非空分组|stirling2|0,1,3,7,15,31,63,127|S(n,k)=k S(n-1,k)+S(n-1,k-1)|这里给出固定 k=2、从 n=1 开始的一列。新元素单独成块或进入旧块。固定 k 的指数生成函数为 (exp(x)−1)^k/k!。
+排列|第一类 Stirling · 排列环|stirling1|0,6,11,6,1|c(n,k)=c(n-1,k-1)+(n-1)c(n-1,k)|示例为 n=4 的无符号一行，k 从 0 起。插入已有环或单独成环。生成多项式为 x(x+1)…(x+n−1)。
+排列|Eulerian · 下降位置|eulerian|1,26,66,26,1|A(n,k)=(k+1)A(n-1,k)+(n-k)A(n-1,k-1)|示例为 n=5 的一行，k 从 0 起。插入最大元素，按是否新增一个下降分类。
+集合|整数拆分 · 无序加法|partitions|1,1,2,3,5,7,11,15|P(x)=\prod_{j\ge1}(1-x^j)^{-1}|每个正整数可以使用任意次，空拆分算一种。与有序拆分不同，1+2 与 2+1 相同。
+求和|调和数 · 等概率收集|harmonic_numbers|0,1,3/2,11/6,25/12|H_n=\sum_{k=1}^n\frac1k,\quad\frac{-\log(1-x)}{1-x}|等概率收齐 n 种物品的期望次数是 nH(n)。模意义下要保证每个分母可逆。
+# fibonacci
+计算|通项与特征根|kitamasa||F_n=\frac{\varphi^n-\psi^n}{\sqrt5},\quad\varphi,\psi=\frac{1\pm\sqrt5}{2}|令解为 r 的 n 次方，得到 r²=r+1。浮点通项在大下标时会丢精度，求准确值用倍增。
+计算|移动下标 · 加法公式|dp/斐波那契下标区间加||F_{n+m}=F_nF_{m+1}+F_{n-1}F_m|n≥1，m≥0。把 (F(n),F(n+1)) 看作状态，向前移动 m 步就是同一个矩阵的 m 次幂。
+计算|快速倍增|linear/matrix_power||\begin{aligned}F_{2n}&=F_n(2F_{n+1}-F_n)\\F_{2n+1}&=F_n^2+F_{n+1}^2\end{aligned}|把加法公式中的两个下标设成相同或相邻。从最高位到最低位扫 n，每次只保留相邻的两项。
+求和|前缀和与区间和|rec-sum||\sum_{i=l}^{r-1}F_i=F_{r+1}-F_{l+1}|左闭右开，0≤l≤r。写成 F(i+2)−F(i+1) 相邻抵消。取 l=0、r=n+1 得前缀和 F(n+2)−1。
+求和|平方和|rec-sum||\sum_{i=0}^{n}F_i^2=F_nF_{n+1}|n 从 0 开始。相邻两项乘积作差恰是中间项的平方。
+恒等式|Cassini · 相邻项行列式|linear/determinant||F_{n-1}F_{n+1}-F_n^2=(-1)^n|n≥1。转移矩阵的行列式为 −1，取 n 次幂可得。也可代入递推验证每前进一步符号翻转。
+整除|下标的最大公约数|fibonacci||\gcd(F_n,F_m)=F_{\gcd(n,m)}|相邻两项互素。加法公式可以把较大下标减去较小下标，反复执行得到欧几里得算法。若正整数 n 整除 m，则 F(n) 整除 F(m)。
+整除|Pisano 周期|fibonacci||\pi(m)=\min\{t>0:(F_t,F_{t+1})\equiv(0,1)\pmod m\}|m≥1。相邻两项的状态可以反推，最多有 m² 个状态，首次回到初态即为周期。仅遇到 0 不能停止。模 10 的周期为 60。
+计数|杨辉三角浅对角线|spacing||F_{n+1}=\sum_{j=0}^{\lfloor n/2\rfloor}\binom{n-j}{j}|铺长度 n 的走廊，若使用 j 个双格砖，共有 n−j 块砖，从中选出双格砖的位置。
+计数|普通生成函数|bostan||\sum_{n\ge0}F_nx^n=\frac{x}{1-x-x^2}|乘分母后，从二次项开始的系数都由递推抵消。分子由初值决定。
+计数|Zeckendorf 唯一分解|game/classic-models||N=\sum_{i\in I}F_i,\quad i\ge2|每次取不超过剩余数的最大项。所选下标不相邻，从 F(2)=1 起避免重复的 1。
+# lucas_numbers
+计算|通项与 Fibonacci 转换|fibonacci||L_n=\varphi^n+\psi^n=2F_{n+1}-F_n|φ、ψ 是 x²=x+1 的两个根。右边的整式也适用于 n=0，可在任意模数下计算。
+恒等式|倍增与平方差|fibonacci||L_{2n}=L_n^2-2(-1)^n,\quad L_n^2-5F_n^2=4(-1)^n|将两根的 n 次幂相加、相减并平方，利用两根乘积为 −1。
+求和|前缀与平方和|rec-sum||\sum_{i=0}^nL_i=L_{n+2}-1,\quad\sum_{i=0}^nL_i^2=L_nL_{n+1}+2|用递推作差。Lucas 的第 0 项是 2，平方和要补上初始差值 2。
+计数|普通生成函数|bostan||\sum_{n\ge0}L_nx^n=\frac{2-x}{1-x-x^2}|分母和 Fibonacci 相同。代入 L(0)=2、L(1)=1 得到分子。
+# binomial-index
+基础|对称与补集|absorb||\binom nk=\binom n{n-k}|从 n 个选 k 个等价于指定不选的 n−k 个。可把求积次数降到较短的一侧。
+基础|Pascal 递推|principles||\binom nk=\binom{n-1}{k-1}+\binom{n-1}k|n≥1。按是否选择最后一个元素分类。无需除法，合数模也成立。
+求和|整行和 · 子集数|binomial||\sum_{k=0}^n\binom nk=2^n|每个元素选或不选。包含空集，也可令二项式定理中的 x=1。
+求和|奇偶交错和|inversion||\sum_{k=0}^n(-1)^k\binom nk=0|n≥1 时令 x=−1，因此奇数项和偶数项各为 2^(n−1)。n=0 时交错和为 1。
+求和|平方和|vandermonde||\sum_{k=0}^n\binom nk^2=\binom{2n}n|从两组各 n 个元素中选 n 个。第一组选 k 个，第二组选 n−k 个，再用对称性。
+带权|子集大小总和|moment||\sum_{k=0}^nk\binom nk=n2^{n-1}|n≥1。先选一个被标记的元素，再任意选其他元素。
+带权|子集大小平方和|moment||\sum_{k=0}^nk^2\binom nk=n(n+1)2^{n-2}|n≥2。拆成 k(k−1)+k，分别统计两个不同标记和单个标记。模偶数时避免负指数。
+整除|组合数奇偶性|lucas||\binom nk\equiv1\pmod2\iff(k\mathbin{\&}n)=k|0≤k≤n。Lucas 定理取 p=2，k 的每个 1 位都必须出现在 n 中。

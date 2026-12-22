@@ -266,5 +266,110 @@
     "related": [
       "graph/shortest_path"
     ]
+  },
+  {
+    "id": "implicit_order",
+    "title": "隐式图拓扑排序与强连通分量",
+    "source": "graph/implicit_order",
+    "category": "连通性与结构",
+    "cost": "每轮 O(n) 次回调，额外空间 O(n)",
+    "lead": "边太多无法全部建出时，维护一个能返回任一未访问邻居的集合。",
+    "idea": "显式栈模拟 DFS。正图按退出时间逆序给出 DAG 拓扑序；在反图按此顺序再次搜索就得到强连通分量。",
+    "note": "顶点从 0 开始。make(rev) 每次返回全新的状态，erase(v) 标记已访问，next(v) 返回未访问邻居或 -1。拓扑接口要求输入已知是 DAG，不检测环。分量按拓扑序从 0 编号。",
+    "example": "struct State {\n    bool rev;\n    std::vector<bool> seen;\n    void erase(int v) { seen[v] = true; }\n    int next(int v) {\n        int u = v + (rev ? -1 : 1);\n        return 0 <= u && u < 3 && !seen[u] ? u : -1;\n    }\n};\nauto make = [](bool rev) { return State{rev, std::vector<bool>(3)}; };\nassert(cp::implicit_toposort(3, make)[0] == 0 && cp::implicit_scc(3, make)[2] == 2);",
+    "related": [
+      "graph/implicit_graph",
+      "graph/strongly_connected_components"
+    ]
+  },
+  {
+    "id": "interval_components",
+    "title": "区间相交图的连通分量",
+    "source": "graph/interval_components",
+    "category": "图与并查集",
+    "cost": "O(n log n)",
+    "lead": "每个半开区间是一个点，两个区间相交就连边，不显式枚举所有相交对。",
+    "idea": "按左端点排序，只需记住当前分量中右端点最远的区间。与它相交就合并，否则新开一组。",
+    "note": "区间为 [l,r)，仅端点相接不算相交，空区间独立。返回并查集，按原输入顺序从 0 编号。",
+    "example": "auto d = cp::interval_components<int>({{1, 4}, {3, 5}, {5, 7}, {2, 2}});\nassert(d.same(0, 1) && !d.same(0, 2) && d.count(3) == 1);",
+    "related": [
+      "ds/unionfind",
+      "ds/interval_set"
+    ]
+  },
+  {
+    "id": "even_cycle",
+    "title": "寻找并还原无向偶环",
+    "source": "graph/even_cycle",
+    "category": "连通性与结构",
+    "cost": "O(n+m)",
+    "lead": "判断无向图是否存在长度为偶数的简单环，并返回经过的顶点和边号。",
+    "idea": "DFS 树上一条返祖边给出一个基本环。偶环可直接返回。若两个奇基本环共享树边，去掉公共链后就得到偶环。未找到时各基本环边互斥，无法组成新的简单环。",
+    "note": "顶点和边号从 0 开始，返回 {顶点序列,边号序列}，首尾顶点重复。忽略自环，两条重边构成长度 2 的环，无解时两序列为空。",
+    "example": "auto [v, e] = cp::even_cycle(4, {{0, 1}, {1, 2}, {2, 0}, {2, 3}, {3, 0}});\nassert(e.size() == 4 && v.front() == v.back());",
+    "related": [
+      "graph/lowlink",
+      "graph/shortest_cycle"
+    ]
+  },
+  {
+    "id": "grid_hamiltonian",
+    "title": "矩形网格哈密顿路径构造",
+    "source": "graph/grid_hamiltonian",
+    "category": "路径与建图",
+    "cost": "O(hw)",
+    "lead": "在无障碍矩形中，从给定格出发，不重复地走遍所有格。",
+    "idea": "偶数条行或列时预留一列回程，旋转环得到任意起点。奇乘奇时起点必须在多数色，先走包含起点的 3×3 核心，再用两行或两列的环扩张边界。",
+    "note": "行列从 0 开始，仅走四邻域。返回坐标序列，不重复起点，无解为空。单行或单列只能从端点出发。两维均大于 1 且面积为偶数时末点与起点相邻。",
+    "example": "auto a = cp::grid_hamiltonian(5, 7, 1, 3);\nassert(a.size() == 35 && cp::grid_hamiltonian(3, 3, 0, 1).empty());",
+    "related": [
+      "graph/grid_graph",
+      "misc/knight_distance"
+    ]
+  },
+  {
+    "id": "cycle_vertices",
+    "title": "所有有向环的公共顶点",
+    "source": "graph/cycle_vertices",
+    "category": "连通性与结构",
+    "cost": "O(n+m) 寻环，每个候选再做一次 O(n+m) 检查",
+    "lead": "删掉哪些单个顶点能让有环图变为 DAG？",
+    "idea": "先找一个有向环，答案一定包含在其中。依次屏蔽环上每个点并做拓扑检查。只有其余顶点都能出队才合法。",
+    "note": "顶点从 0 开始，返回升序编号。原图无环时返回空。支持自环与重边，适合首个环较短的图。",
+    "example": "assert((cp::cycle_vertices(3, {{0, 1}, {1, 0}, {1, 2}, {2, 1}}) == std::vector<int>{1}));",
+    "related": [
+      "graph/strongly_connected_components",
+      "graph/implicit_order"
+    ]
+  },
+  {
+    "id": "required_path",
+    "title": "经过指定点集的最短简单路径",
+    "source": "graph/required_path",
+    "category": "路径与建图",
+    "cost": "O(n·2ⁿ) 时间，O(2ⁿ) 空间",
+    "lead": "在小型无向简单图中，找一条从 s 到 t 且经过所有指定点的最短简单路径。",
+    "idea": "用一个整数记录同一顶点子集能以哪些点结尾。枚举终点，若删去它后的可行终点集与它的邻居有交，就可以接上该点。选择最小合法子集后逆向恢复。",
+    "note": "顶点从 0 开始，1 ≤ n ≤ 24。输入无权无向简单图。s=t 时求至少三条边的简单环并重复起点。无解返回空。适合小图，复杂度取决于总点数。",
+    "example": "auto p = cp::required_path(4, {{0, 3}, {0, 1}, {1, 2}, {2, 3}}, 0, 3, {2});\nassert((p == std::vector<int>{0, 1, 2, 3}));",
+    "related": [
+      "graph/shortest_cycle",
+      "graph/grid_hamiltonian"
+    ]
+  },
+  {
+    "id": "convex_flow",
+    "title": "分段凸费用流",
+    "source": "graph/mincostflow_nonegativeloop",
+    "category": "网络流与割",
+    "cost": "按费用段数展开平行边",
+    "lead": "同一条边的前几单位较便宜，继续发送流量的边际费用逐段递增。",
+    "idea": "每个价格段建一条平行边。若贵段有流而便宜段未满，将流量移过去不会增加费用。",
+    "note": "输入每段的容量和单位边际费用，费用非降。顶点及边号从 0 开始。返回边号区间 [l,r)，须满足原费用流无负环条件。",
+    "example": "cp::MinCostFlow<int,long long> f(2);\nauto [l,r] = f.add_convex(0,1,{{2,1},{3,4}});\nassert(r-l == 2 && f.exact(0,1,4).second == 10);",
+    "related": [
+      "graph/mincostflow_nonegativeloop"
+    ],
+    "alias": ""
   }
 ]

@@ -139,5 +139,51 @@
       "string/8",
       "string/26"
     ]
+  },
+  {
+    "id": "prefix_suffix",
+    "title": "所有前缀的最小、最大与非支配后缀",
+    "source": "string/prefix_suffix",
+    "category": "前缀、匹配与周期",
+    "cost": "O(n log n) 时间和空间",
+    "lead": "对每个非空前缀，求字典序最小和最大非空后缀的长度。",
+    "idea": "候选按起点排序。相邻两个后缀第一次出现不同字符时，输的一方此后永远不会胜出。用 LCP 预知比较时刻，堆中处理淘汰事件。剩下的候选彼此为前缀，最短或最长者胜出。",
+    "note": "结果下标 i 表示前缀 [0,i)，空前缀记为 0。非支配后缀指所有比它小的后缀都是它的前缀，按长度递增返回。",
+    "example": "auto [lo, hi] = cp::prefix_suffix_lengths(\"aba\");\nassert(lo[3] == 1 && hi[3] == 2);\nassert(cp::non_dominated_suffixes(\"aaa\").size() == 3);",
+    "related": [
+      "string/17",
+      "string/21",
+      "string/76"
+    ]
+  },
+  {
+    "id": "prefix_substring_lcs",
+    "title": "前缀与子串的批量 LCS",
+    "source": "string/prefix_substring_lcs",
+    "category": "基础与构造",
+    "cost": "预处理 O(nm log(m+1))，查询 O(log(m+1))",
+    "lead": "固定两个字符串，多次查询第一个串的前缀和第二个串任意子串的最长公共子序列长度。",
+    "idea": "每个列位置存使 LCS 在本列增加的左端点阈值。逐行扫描，匹配时交换水平和竖直阈值，失配时保留较大值向右传播。每行建小波矩阵统计阈值小于 l 的列数。",
+    "note": "query(i,l,r) 对应 S[0,i) 和 T[l,r)，空串返回 0。保留每行索引，适合中等规模和大量询问。",
+    "example": "cp::PrefixSubstringLCS l(\"abca\", \"cabd\");\nassert(l.query(3, 1, 4) == 2 && l.query(4, 0, 1) == 1);",
+    "related": [
+      "string/68",
+      "ds/wavelet_matrix"
+    ]
+  },
+  {
+    "id": "unbordered",
+    "title": "无非空真 Border 的字符串计数",
+    "source": "string/unbordered",
+    "category": "前缀、匹配与周期",
+    "cost": "O(n) 时间和空间",
+    "lead": "给定字母表大小，统计每种长度下没有相同非空真前后缀的字符串数。",
+    "idea": "有边界的串按最短边界分类，该边界自身必无边界。把长度相邻的两条计数式相减，只有偶数长度时需要扣除恰由两个相同半串拼成的情况。",
+    "note": "返回下标 0 到 n 的计数，空串记 1。M 可取模整数。sigma 为字母表大小。",
+    "example": "auto a = cp::unbordered_counts(4, 2);\nassert(a[0] == 1 && a[4] == 6);",
+    "related": [
+      "string/15",
+      "string/48"
+    ]
   }
 ]

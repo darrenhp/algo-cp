@@ -110,6 +110,22 @@ console.log(JSON.stringify(chapters));
         assert len(set(deps)) == len(deps) and source not in deps, key
         put(key,source,exampleDeps=[paths[d] for d in deps],**{k:row[k] for k in ('lead','idea','note','example','cost','wiki','tasks') if k in row})
 
+    put('comb/sequence-index',lead='输入连续几项或题意关键词找数列。除标明指数生成函数的条目外，默认使用普通生成函数。')
+    put('comb/binomial-index',lead='按求和形状查公式，点击条目中的课程名查看推导。普通组合数默认 n ≥ 0，k 越界时取 0。')
+    sheets=json.loads((topics/'comb/dist/reference.json').read_text())
+    for slug,rows_ in sheets.items():
+        key='comb/'+slug
+        records[key]['reference']=rows_
+        for entry in rows_:
+            dest=entry['key']
+            assert dest in items, dest
+            words=' '+entry['title']+' '+entry.get('terms','')
+            items[key]['keywords']+=words
+            items[dest]['keywords']+=words
+            if key!=dest and key not in items[dest]['related']:
+                items[dest]['related'].append(key)
+    for slug in ('kitamasa','rec-many','bm','bostan'):
+        items['comb/'+slug]['keywords']+=' fibonacci fib 斐波那契 线性递推第 N 项 二阶递推 K 阶递推 矩阵快速幂优化'
     enrich(topics,items,records,dp_rows,comb)
     for group in sorted({k.split('/')[0] for k in records}):
         lesson_set = {k:v for k,v in records.items() if k.startswith(group+'/')}

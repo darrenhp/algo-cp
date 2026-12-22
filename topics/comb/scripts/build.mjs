@@ -88,6 +88,29 @@ const decisions=rows('decisions').map(([family,signal,baseline,method,trap,ids,m
 for(const t of topics) if(!decisions.some(d=>d.links.includes(t.id))) throw Error('No decision for '+t.id)
 const identities=rows('identities').map(([signal,id,formula,note])=>
     ({signal,id:refs(id)[0],formula:math(formula),note}))
+// 读者页共用已有恒等式，额外的数列与公式在构建时排版。
+const reference = {}
+let sheet
+for (const [signal,title,target,terms,tex,note] of rows('reference')) {
+    if (signal.startsWith('# ')) {
+        sheet = reference[signal.slice(2)] = []
+        continue
+    }
+    if (!sheet || !note || !target) throw Error('Invalid reference '+title)
+    sheet.push({signal,title,key:target.includes('/')?target:'comb/'+target,terms,formula:math(tex),note})
+}
+const families = {
+    基础: 'generalized negative spacing',
+    求和: 'vandermonde hockey chu abel rothe',
+    带权: 'absorb moment basis worpitzky',
+    整除: 'lucas exlucas runtime-binomial',
+    反演与差分: 'difference inversion upper-binomial lower-binomial',
+    生成函数: 'roots bell newtonbin lagrange raney',
+}
+const family = new Map(Object.entries(families).flatMap(([name,ids]) => ids.split(' ').map(id=>[id,name])))
+for (const {signal,id,formula,note} of identities)
+    reference['binomial-index'].push({signal:family.get(id) || '其他',title:signal,key:'comb/'+id,formula,note})
+write('dist/reference.json',JSON.stringify(reference))
 mkdirSync('dist/modules')
 const version=body=>createHash('sha256').update(body).digest('hex').slice(0,12)
 function chunk(id,payload){

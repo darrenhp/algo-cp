@@ -342,5 +342,93 @@
     "related": [
       "misc/contest_random"
     ]
+  },
+  {
+    "id": "knight_distance",
+    "title": "无限棋盘马步距离",
+    "source": "misc/knight_distance",
+    "category": "构造与枚举",
+    "cost": "O(1)",
+    "lead": "无边界、无障碍的棋盘上，给定位移 (x,y) 求国际象棋马最少走几步。",
+    "idea": "每步单轴至多变化 2，曼哈顿距离至多变化 3，且每次换色。取两个下界的最大值并调整奇偶，再单独处理两个局部例外。",
+    "note": "使用位移而非终点。有限棋盘、障碍或非标准走法请改用搜索。两个坐标绝对值之和加 2 需在 long long 内。",
+    "example": "assert(cp::knight_distance(1, 0) == 3 && cp::knight_distance(-2, 2) == 4 &&\n       cp::knight_distance(3, 3) == 2);",
+    "related": [
+      "graph/grid_graph",
+      "misc/manhattan_path"
+    ]
+  },
+  {
+    "id": "magic_square",
+    "title": "任意阶幻方构造",
+    "source": "misc/magic_square",
+    "category": "构造与枚举",
+    "cost": "O(n²)",
+    "lead": "将 1 到 n² 填入方阵，使每行、每列和两条主对角线的和都相同。",
+    "idea": "奇数阶用向右上方移动的暹罗法。四的倍数阶按 4×4 块的两条对角线取补数。其余偶数阶拼四个奇数阶方阵，再交换部分列平衡行和。",
+    "note": "n 为正，2 阶无解返回空。行列从 0 开始，n²+1 须在 int 内。目标和为 n(n²+1)/2。",
+    "example": "auto a = cp::magic_square(3);\nassert(a[0][0] + a[1][1] + a[2][2] == 15 && cp::magic_square(2).empty());",
+    "related": [
+      "misc/sliding_puzzle"
+    ]
+  },
+  {
+    "id": "manhattan_path",
+    "title": "指定步长的曼哈顿路径",
+    "source": "misc/manhattan_path",
+    "category": "构造与枚举",
+    "cost": "O(n)",
+    "lead": "在整数平面从起点出发，每一步恰好走给定曼哈顿距离，要求最后到达指定终点。",
+    "idea": "后缀可达距离是固定奇偶的区间。逐步确定下一点到终点的距离。在 u=x+y、v=x−y 坐标中，两个等距菱形变成正方形边界，枚举边的交点。",
+    "note": "步长非负，允许零步和重复经过。返回含起终点的 n+1 个点，无解为空。坐标与步长总和的绝对值均建议不超过 10¹⁸。",
+    "example": "auto p = cp::manhattan_path({0, 0}, {3, 2}, {2, 3});\nassert(p.size() == 3 && cp::manhattan_path({0, 0}, {1, 0}, {2}).empty());",
+    "related": [
+      "graph/grid_graph",
+      "misc/knight_distance"
+    ]
+  },
+  {
+    "id": "coin_counterexample",
+    "title": "贪心找零的最小反例",
+    "source": "misc/coin_counterexample",
+    "category": "构造与枚举",
+    "cost": "O(n³) 时间，O(n) 空间",
+    "lead": "给出无限供应的硬币面额，判断每次尽量选最大面额是否总能用最少枚数，并求最小失败金额。",
+    "idea": "按 Pearson 判据枚举候选。取某个面额减一的贪心表示，把更小面额的后缀清零，并将当前面额增加一枚。比较候选方案和对同一金额重新贪心的枚数。",
+    "note": "输入至少含面额 1，其余均为正整数，允许乱序和重复。没有反例返回 −1。最大面额的两倍须在 long long 内。",
+    "example": "assert(cp::coin_counterexample({1, 3, 4}) == 6 && cp::coin_counterexample({1, 5, 10, 25}) == -1);",
+    "related": [
+      "comb/partitions"
+    ]
+  },
+  {
+    "id": "enumerate_multisets",
+    "title": "多重集与频数向量枚举",
+    "source": "misc/enumerate_multisets",
+    "category": "构造与枚举",
+    "cost": "每个结果 O(k)，栈空间 O(k)",
+    "lead": "从 k 类中可重复取 n 个，按频数向量的字典序枚举所有方案。",
+    "idea": "依次确定前 k−1 个频数，最后一类取剩余数量。回调直接读取同一个向量，需要保留结果时再复制。",
+    "note": "类编号 [0,k)，每个频数非负，总和为 n。k 为 0 时仅 n=0 有一个空方案。回调不可保存临时引用。",
+    "example": "int cnt = 0;\ncp::enumerate_multisets(3, 2, [&](const auto &v) {\n    ++cnt;\n    assert(v[0] + v[1] == 3);\n});\nassert(cnt == 4);",
+    "related": [
+      "comb/negative",
+      "comb/combination_rank"
+    ]
+  },
+  {
+    "id": "sliding_puzzle",
+    "title": "滑块拼图构造与空格路径",
+    "source": "misc/sliding_puzzle",
+    "category": "构造与枚举",
+    "cost": "N 格最坏 O(N⁴ log N) 时间，O(N³) 工作空间",
+    "lead": "把一个矩形拼图移动到另一个给定布局，允许相同数字重复，返回每一步空格的位置。",
+    "idea": "先把目标空格移到右下角。每轮只跟踪空格和一到两张待归位的牌，对其余未锁定格忽略牌号做 BFS。按行、列固定边界，最后解 2×2。重复值可交换两个标签切换奇偶性。",
+    "note": "坐标从 0 开始。恰有一个 −1 为空格。含起点，无解返回空，不保证最短。适合中小棋盘。单行单列时非空元素相对次序不变。",
+    "example": "auto p = cp::sliding_puzzle({{1, 2}, {-1, 3}}, {{1, 2}, {3, -1}});\nassert(p.size() == 2);",
+    "related": [
+      "graph/grid_graph",
+      "graph/grid_hamiltonian"
+    ]
   }
 ]

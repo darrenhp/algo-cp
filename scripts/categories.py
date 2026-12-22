@@ -57,8 +57,11 @@ def categorize(topics, items, dp_rows, comb, overview):
 
     bands=['≤ 1500','1600 – 1900','2000 – 2200','2300 – 2500','2600 – 2800','2900 +']
     order=comb['groups'].copy()
+    order.insert(2,'经典数列与恒等式')
     order.insert(1,order.pop(order.index('组合数与求和变换')))
     sections['comb']={name:[] for name in order}
+    for slug in ('sequence-index','binomial-index'):
+        assign('comb/'+slug,'经典数列与恒等式')
     for row in comb['topics']:
         rating=int(row['level'])
         assign('comb/'+row['id'],comb['groups'][row['group']],bands[bisect_left([1500,1900,2200,2500,2800],rating)],rating)

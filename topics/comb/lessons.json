@@ -241,5 +241,131 @@
       "comb/permutation_rank",
       "comb/cantor"
     ]
+  },
+  {
+    "id": "fibonacci",
+    "title": "Fibonacci 数列与快速倍增",
+    "source": "comb/fibonacci",
+    "category": "经典数列与恒等式",
+    "cost": "O(log n) 时间，O(1) 额外空间",
+    "lead": "给定 n 求相邻两项 F(n)、F(n+1)。前八项为 0, 1, 1, 2, 3, 5, 8, 13。跳 1 或 2 级台阶到达第 n 级有 F(n+1) 种走法。",
+    "idea": "从高位读取 n。若当前前缀是 k，则追加一位后只有 2k 和 2k+1 两种可能。用加法公式同时得到偶数项与奇数项，整个过程无需除法。下方可按题型查恒等式。",
+    "note": "F(0)=0，F(1)=1。返回相邻两项，整数类型需保证中间结果不溢出。模数允许为合数。Pisano 周期接口按步枚举，仅适合小模数。",
+    "example": "auto [a, b] = cp::fibonacci_pair<long long>(10);\nassert(a == 55 && b == 89);\nassert(cp::pisano_period(10, 100) == 60);",
+    "related": [
+      "comb/lucas_numbers",
+      "comb/kitamasa",
+      "dp/斐波那契下标区间加"
+    ],
+    "alias": "fib 斐波那契 斐波纳契 Pisano 周期"
+  },
+  {
+    "id": "karatsuba",
+    "title": "Karatsuba 分治卷积",
+    "source": "comb/karatsuba",
+    "category": "快速卷积",
+    "cost": "等长 O(n^1.585)，辅助空间 O(n)",
+    "lead": "系数没有合适的单位根时，用加减法换掉一次递归乘法。",
+    "idea": "将两个多项式各拆成低半和高半，低低与高高分别相乘。第三次计算两段和的乘积，扣掉前两项就是交叉项。不平衡时按短串长度分块。",
+    "note": "系数从常数项开始，两输入任一为空返回空。支持加减乘，注意中间值可能比答案大。",
+    "example": "auto c = cp::karatsuba<int>({1, 2, 3}, {4, 5});\nassert((c == std::vector<int>{4, 13, 22, 15}));",
+    "related": [
+      "comb/ntt",
+      "comb/fft"
+    ]
+  },
+  {
+    "id": "composed_roots",
+    "title": "多项式根的复合和与复合积",
+    "source": "comb/composed_roots",
+    "category": "多项式运算",
+    "cost": "D 为次数之积，O(D log D) 加输入读取",
+    "lead": "给定两个非零多项式，构造以所有两两根和或根积为根的首一多项式，重根计重。",
+    "idea": "翻转并归一化后取对数，负的第 k 项乘 k 就是根的 k 次幂和。根积的幂和逐项相乘，根和则按二项式定理做指数生成函数卷积。最后取指数恢复系数。",
+    "note": "系数从低次到高次，常数多项式的根集为空。使用支持所需变换长度的质数模，D 小于模数。输出长度 D+1。",
+    "example": "using F = cp::FPS<>;\nF a{-1, 1}, b{-2, 1};\nassert(cp::composed_sum(a, b) == F({-3, 1}));\nassert(cp::composed_product(a, b) == F({-2, 1}));",
+    "related": [
+      "comb/logexp",
+      "comb/compose"
+    ]
+  },
+  {
+    "id": "revert_2d",
+    "title": "二元形式幂级数复合逆",
+    "source": "comb/revert_2d",
+    "category": "多元与复合",
+    "cost": "O(n) 次一元复合逆，另需 O(n² log n) 时间",
+    "lead": "固定 y，求 F(G(x,y),y)=x 的解。输入 f[i][j] 表示 x 的 i 次与 y 的 j 次的系数。",
+    "idea": "沿每一行做 NTT，逐个取值求一元复合逆，再插值取回各行。逆级数第 i 行的 y 次数至多 2(i−1)，须在插值后才截断。",
+    "note": "输入 n×n 方阵，常数行为零，一次行为非零常数，第 i 行的 y 次数不超过 i。返回模 xⁿ、yⁿ 的矩阵，n≥2。模数须支持所需 NTT 长度。",
+    "example": "std::vector f(5, std::vector<cp::mint>(5));\nf[1][0] = 1;\nf[2][2] = 1;\nauto g = cp::revert_2d(f);\nassert(g[2][2] == -1 && g[3][4] == 2 && g[4][2] == 0);",
+    "related": [
+      "comb/revert",
+      "comb/multivariate_fps"
+    ]
+  },
+  {
+    "id": "lucas_numbers",
+    "title": "Lucas 数列与相邻项",
+    "source": "comb/fibonacci",
+    "category": "经典数列与恒等式",
+    "cost": "O(log n)",
+    "lead": "L(0)=2，L(1)=1，随后每项是前两项之和。前八项 2, 1, 3, 4, 7, 11, 18, 29。",
+    "idea": "L(n) 与 2F(n+1)−F(n) 满足同一个递推且前两项相同，因此只需一次快速倍增。",
+    "note": "下标从 0 开始。整型需保证中间结果不溢出。",
+    "example": "assert(cp::lucas_number<long long>(10) == 123);",
+    "related": [
+      "comb/fibonacci",
+      "comb/kitamasa"
+    ],
+    "alias": "卢卡斯数列"
+  },
+  {
+    "id": "harmonic_numbers",
+    "title": "调和数与倒数前缀和",
+    "source": "comb/modint",
+    "category": "经典数列与恒等式",
+    "cost": "预处理 O(n)，查询 O(1)",
+    "lead": "H(0)=0，H(n) 为 1 到 n 的倒数之和。前五项 0, 1, 3/2, 11/6, 25/12。",
+    "idea": "等概率收集 n 种物品，剩 k 种时下一次获得新种类的概率为 k/n。各阶段期望次数 n/k 相加即 nH(n)。普通生成函数为 −log(1−x)/(1−x)。",
+    "note": "质数模下 n 须小于模数。预先扩展阶乘表后可常数时间查逆元。",
+    "example": "using M = cp::mint;\nM::reserve(10);\nstd::vector<M> h(11);\nfor (int i = 1; i <= 10; ++i) h[i] = h[i-1] + M(i).inv();\nassert(h[4] * 12 == 25);",
+    "related": [
+      "comb/collect",
+      "comb/modint"
+    ],
+    "alias": "Harmonic"
+  },
+  {
+    "id": "rsk_tables",
+    "title": "RSK 插入表与逆向还原",
+    "source": "comb/young",
+    "category": "排列、偏序与杨表",
+    "cost": "最坏 O(n² log n)，空间 O(n)",
+    "lead": "由整数序列构造两张同形杨表，保留足够信息以还原原序列。",
+    "idea": "把首个严格较大的元素挤到下一行，直到新建格子。逆向时从最后一个格子起，向上逐行替换最右侧严格较小的元素。",
+    "note": "记录表从 0 编号，允许重复值。逆操作只接收合法的同形表对。",
+    "example": "using Y = cp::YoungDiagram<>;\nstd::vector<int> a{3,1,2,1};\nauto [p,q] = Y::rsk(a);\nassert(Y::inverse_rsk(p,q) == a);",
+    "related": [
+      "comb/rsk",
+      "comb/erdos"
+    ],
+    "alias": ""
+  },
+  {
+    "id": "connected_variants",
+    "title": "无桥连通图与强连通有向图计数",
+    "source": "comb/series",
+    "category": "图与对称计数",
+    "cost": "取决于级数复合和卷积",
+    "lead": "批量计算各点数下有标号无桥连通图或强连通有向图的数量。",
+    "idea": "无桥图按根所在块分解，用复合逆消去桥外的挂树。强连通图按源分量容斥，对每阶除以 2 的点对数次幂后求逆，再撤销缩放并取负对数。",
+    "note": "返回下标 0 到 n 的计数。采用奇质数模，n 小于模数。无自环，两个相反方向的弧可以共存。",
+    "example": "auto a = cp::Series<>::bridgeless(4);\nauto b = cp::Series<>::strong_digraphs(4);\nassert(a[4] == 10 && b[4] == 1606);",
+    "related": [
+      "comb/connected",
+      "comb/block-egf"
+    ],
+    "alias": ""
   }
 ]

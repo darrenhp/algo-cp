@@ -15,13 +15,23 @@
 
 ## 本轮进展
 
-新增或扩展 37 个讲解入口，涉及上游 68 个路径，其中 65 个在基线中未定位。下表保留最初的判断和目录统计，右栏标记“本轮新增”的链接指向当前实现。多个变体共用接口，覆盖范围以示例和复杂度说明为准。
+前两批新增或扩展 37 个讲解入口，涉及上游 68 个路径，其中 65 个在基线中未定位。下表保留最初的判断和目录统计，右栏标记“本轮新增”的链接指向当前实现。多个变体共用接口，覆盖范围以示例和复杂度说明为准。
 
 - 隐式 Splay 复用序列规则。DAG 传递约简与最大权反链共用可达位集。树上小波矩阵复用重链剖分。
 - 多元 FPS 支持二维截断运算。区间最近点对需要 O(n²) 预处理，Frobenius 标准形适合小矩阵。它们与上游的性能边界可能不同。
 - 第二批在 `ShortestPath` 上复用邻接表，增加按类别取前两名的多源最短路。在 `Sets` 上增加在线子集变换和 OR 卷积，在 `Order` 上增加循环分解和排列开根。
 - 竞赛图可以从入度数组直接划分强连通分量。找有向三角形需要完整的竞赛图，任意二元关系的非传递三元组仍单列。
 - 长方体并体积按输入选择截面算法。共用三轴下界时复用在线矩形并，一般情形逐层重算截面，最坏 O(n² log n)。
+
+### 第三批补充
+
+本批用 **25 个讲解入口** 对应原先未定位的 **33 条上游路径**。另复核出一条已有实现，点双连通图计数可直接用 [Series::blocks](https://darrenhp.github.io/algo-cp/#/poly/block-egf)。基线的 164 条未定位路径中，三批共补充 98 条，另有 1 条复核确认，剩余 65 条尚未标注对应入口。下表仍保留基线分类，右栏可搜索“第三批”或“复核已有”。
+
+- 数据结构与字符串涵盖连通块作用、单调性修复、预算扣减、有序表选择、前缀后缀、批量 LCS 和无 Border 计数。有序矩阵按行有序处理。全前缀后缀使用 O(n log n) 时间与空间。
+- 图论与构造涵盖隐式图、区间相交、偶环、网格路径、凸费用流与拼图。凸费用按给定的边际价格段展开。必经点简单路径按总点数做子集 DP，限 24 点。有向环公共点逐一检验首个环的顶点。拼图返回可行移动序列，不保证最短。
+- 组合与多项式涵盖 RSK 双向转换、无桥连通图与强连通有向图计数、Karatsuba、根的复合和与积、二元复合逆。二元复合逆只反演 x，输入每个 xⁱ 的系数关于 y 的次数不超过 i，一次项系数须为非零常数。
+
+另增[经典数列速查](https://darrenhp.github.io/algo-cp/#/comb/sequence-index)、[斐波那契性质](https://darrenhp.github.io/algo-cp/#/comb/fibonacci)和[组合数恒等式速查](https://darrenhp.github.io/algo-cp/#/comb/binomial-index)，不计入上游路径数。
 
 ## 基线审查时的优先项
 
@@ -96,9 +106,9 @@
 | [`offline_query/offline_set_intersection.hpp`](https://maspypy.github.io/library/ds/offline_query/offline_set_intersection.hpp) | 未定位 | 本轮新增 [离线集合交大小](../include/ds/extra/offline_set_intersection.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/ds/offline_set_intersection) |
 | [`segtree/dual_segtree_2d_dense.hpp`](https://maspypy.github.io/library/ds/segtree/dual_segtree_2d_dense.hpp) | 未定位 | 本轮新增 [二维对偶线段树](../include/ds/extra/dual_segtree_2d.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/ds/dual_segtree_2d) |
 | [`segtree/dynamic_dual_segtree.hpp`](https://maspypy.github.io/library/ds/segtree/dynamic_dual_segtree.hpp) | 未定位 | 本轮新增 [动态开点对偶线段树](../include/ds/extra/dynamic_dual.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/ds/dynamic_dual) |
-| [`segtree/greedy_subtract_segtree.hpp`](https://maspypy.github.io/library/ds/segtree/greedy_subtract_segtree.hpp) | 未定位 | 按预算贪心扣减并聚合所选元素 |
-| [`segtree/range_add_make_decreasing.hpp`](https://maspypy.github.io/library/ds/segtree/range_add_make_decreasing.hpp) | 未定位 | 区间加后按方向修复单调性 |
-| [`segtree/range_add_make_increasing.hpp`](https://maspypy.github.io/library/ds/segtree/range_add_make_increasing.hpp) | 未定位 | 区间加后按方向修复单调性 |
+| [`segtree/greedy_subtract_segtree.hpp`](https://maspypy.github.io/library/ds/segtree/greedy_subtract_segtree.hpp) | 未定位 | 第三批 [预算贪心扣减线段树](../include/ds/extra/greedy_subtract.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/ds/greedy_subtract) |
+| [`segtree/range_add_make_decreasing.hpp`](https://maspypy.github.io/library/ds/segtree/range_add_make_decreasing.hpp) | 未定位 | 第三批 [区间加与单调性修复](../include/ds/extra/monotone_repair.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/ds/monotone_repair) |
+| [`segtree/range_add_make_increasing.hpp`](https://maspypy.github.io/library/ds/segtree/range_add_make_increasing.hpp) | 未定位 | 第三批 [区间加与单调性修复](../include/ds/extra/monotone_repair.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/ds/monotone_repair) |
 | [`sparse_table/xor_disjoint_sparse_table.hpp`](https://maspypy.github.io/library/ds/sparse_table/xor_disjoint_sparse_table.hpp) | 未定位 | [`ds/xor_segtree`](../include/ds/xor_segtree.hpp) · 下标异或置换的静态区间积 |
 | [`splaytree/splaytree.hpp`](https://maspypy.github.io/library/ds/splaytree/splaytree.hpp) | 未定位 | 本轮新增 [隐式 Splay 与序列操作](../include/ds/extra/splay.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/ds/splay) |
 | [`splaytree/splaytree_acted_monoid.hpp`](https://maspypy.github.io/library/ds/splaytree/splaytree_acted_monoid.hpp) | 未定位 | 本轮新增 [隐式 Splay 与序列操作](../include/ds/extra/splay.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/ds/splay) |
@@ -106,7 +116,7 @@
 | [`splaytree/splaytree_basic.hpp`](https://maspypy.github.io/library/ds/splaytree/splaytree_basic.hpp) | 未定位 | 本轮新增 [隐式 Splay 与序列操作](../include/ds/extra/splay.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/ds/splay) |
 | [`splaytree/splaytree_commutative_monoid.hpp`](https://maspypy.github.io/library/ds/splaytree/splaytree_commutative_monoid.hpp) | 未定位 | 本轮新增 [隐式 Splay 与序列操作](../include/ds/extra/splay.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/ds/splay) |
 | [`splaytree/splaytree_monoid.hpp`](https://maspypy.github.io/library/ds/splaytree/splaytree_monoid.hpp) | 未定位 | 本轮新增 [隐式 Splay 与序列操作](../include/ds/extra/splay.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/ds/splay) |
-| [`unionfind/dual_unionfind.hpp`](https://maspypy.github.io/library/ds/unionfind/dual_unionfind.hpp) | 未定位 | [`ds/undo_unionfind`](../include/ds/undo_unionfind.hpp) · 连通块整体作用、单点查询 |
+| [`unionfind/dual_unionfind.hpp`](https://maspypy.github.io/library/ds/unionfind/dual_unionfind.hpp) | 未定位 | 第三批 [连通块整体作用与单点查询](../include/ds/extra/dual_unionfind.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/ds/dual_unionfind) |
 | [`bit_vector.hpp`](https://maspypy.github.io/library/ds/bit_vector.hpp) | 相关 | [`ds/wavelet_matrix`](../include/ds/wavelet_matrix.hpp) |
 | [`csr.hpp`](https://maspypy.github.io/library/ds/csr.hpp) | 相关 | [`graph/core/graph`](../include/graph/core/graph.hpp) |
 | [`cumsum_2d.hpp`](https://maspypy.github.io/library/ds/cumsum_2d.hpp) | 相关 | [`ds/bit2d`](../include/ds/bit2d.hpp) |
@@ -298,15 +308,15 @@
 
 | 上游头文件 | 基线 | 本地入口或说明 |
 |---|---|---|
-| [`all_cycle_common_vertices.hpp`](https://maspypy.github.io/library/graph/all_cycle_common_vertices.hpp) | 未定位 | 所有环的公共顶点 |
+| [`all_cycle_common_vertices.hpp`](https://maspypy.github.io/library/graph/all_cycle_common_vertices.hpp) | 未定位 | 第三批 [所有有向环的公共顶点](../include/graph/cycle_vertices.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/graph/cycle_vertices) |
 | [`annulus_walk_generating_function.hpp`](https://maspypy.github.io/library/graph/annulus_walk_generating_function.hpp) | 未定位 | 环带内游走生成函数 |
 | [`bracket_graph.hpp`](https://maspypy.github.io/library/graph/bracket_graph.hpp) | 未定位 | 括号图 |
 | [`decompose_complete.hpp`](https://maspypy.github.io/library/graph/decompose_complete.hpp) | 未定位 | 完全图分解 |
 | [`degree_sequence.hpp`](https://maspypy.github.io/library/graph/degree_sequence.hpp) | 未定位 | 本轮新增 [度序列判定与简单图构造](../include/graph/degree_sequence.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/graph/degree_sequence) |
-| [`find_even_cycle.hpp`](https://maspypy.github.io/library/graph/find_even_cycle.hpp) | 未定位 | 偶环查找 |
+| [`find_even_cycle.hpp`](https://maspypy.github.io/library/graph/find_even_cycle.hpp) | 未定位 | 第三批 [寻找并还原无向偶环](../include/graph/even_cycle.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/graph/even_cycle) |
 | [`find_nontransitive_triple.hpp`](https://maspypy.github.io/library/graph/find_nontransitive_triple.hpp) | 未定位 | 寻找非传递三元组 |
-| [`find_path_through_specified.hpp`](https://maspypy.github.io/library/graph/find_path_through_specified.hpp) | 未定位 | 经过指定点的路径构造 |
-| [`grid_hamiltonian_path.hpp`](https://maspypy.github.io/library/graph/grid_hamiltonian_path.hpp) | 未定位 | 网格图指定起点的哈密顿路径 |
+| [`find_path_through_specified.hpp`](https://maspypy.github.io/library/graph/find_path_through_specified.hpp) | 未定位 | 第三批 [经过指定点集的最短简单路径](../include/graph/required_path.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/graph/required_path) |
+| [`grid_hamiltonian_path.hpp`](https://maspypy.github.io/library/graph/grid_hamiltonian_path.hpp) | 未定位 | 第三批 [矩形网格哈密顿路径构造](../include/graph/grid_hamiltonian.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/graph/grid_hamiltonian) |
 | [`maximum_weighted_antichain.hpp`](https://maspypy.github.io/library/graph/maximum_weighted_antichain.hpp) | 未定位 | 本轮新增 [最大权反链与方案还原](../include/graph/weighted_antichain.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/graph/weighted_antichain) |
 | [`scc_tournament_by_indegrees.hpp`](https://maspypy.github.io/library/graph/scc_tournament_by_indegrees.hpp) | 未定位 | 本轮新增 [竞赛图、入度分量与有向三角形](../include/graph/tournament.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/graph/tournament) |
 | [`st_numbering.hpp`](https://maspypy.github.io/library/graph/st_numbering.hpp) | 未定位 | 本轮新增 [双极定向与 st 编号](../include/graph/st_numbering.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/graph/st_numbering) |
@@ -314,13 +324,13 @@
 | [`tournament.hpp`](https://maspypy.github.io/library/graph/tournament.hpp) | 未定位 | 本轮新增 [竞赛图、入度分量与有向三角形](../include/graph/tournament.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/graph/tournament) |
 | [`tree_walk_generating_function.hpp`](https://maspypy.github.io/library/graph/tree_walk_generating_function.hpp) | 未定位 | 树上游走生成函数 |
 | [`bitset/transitive_reduction.hpp`](https://maspypy.github.io/library/graph/bitset/transitive_reduction.hpp) | 未定位 | 本轮新增 [有向无环图传递闭包与约简](../include/graph/dag_closure.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/graph/dag_closure) |
-| [`blackbox/interval_graph_unionfind.hpp`](https://maspypy.github.io/library/graph/blackbox/interval_graph_unionfind.hpp) | 未定位 | 区间图连通块 |
-| [`blackbox/scc.hpp`](https://maspypy.github.io/library/graph/blackbox/scc.hpp) | 未定位 | 隐式邻接接口下的强连通分量与拓扑排序 |
-| [`blackbox/toposort.hpp`](https://maspypy.github.io/library/graph/blackbox/toposort.hpp) | 未定位 | 隐式邻接接口下的强连通分量与拓扑排序 |
+| [`blackbox/interval_graph_unionfind.hpp`](https://maspypy.github.io/library/graph/blackbox/interval_graph_unionfind.hpp) | 未定位 | 第三批 [区间相交图的连通分量](../include/graph/interval_components.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/graph/interval_components) |
+| [`blackbox/scc.hpp`](https://maspypy.github.io/library/graph/blackbox/scc.hpp) | 未定位 | 第三批 [隐式图拓扑排序与强连通分量](../include/graph/implicit_order.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/graph/implicit_order) |
+| [`blackbox/toposort.hpp`](https://maspypy.github.io/library/graph/blackbox/toposort.hpp) | 未定位 | 第三批 [隐式图拓扑排序与强连通分量](../include/graph/implicit_order.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/graph/implicit_order) |
 | [`count/count_P3_P4_P5.hpp`](https://maspypy.github.io/library/graph/count/count_P3_P4_P5.hpp) | 未定位 | 短简单路径计数 |
-| [`count/count_labeled_biconnected.hpp`](https://maspypy.github.io/library/graph/count/count_labeled_biconnected.hpp) | 未定位 | 点双、边双连通标号图计数 |
-| [`count/count_labeled_bridgeless.hpp`](https://maspypy.github.io/library/graph/count/count_labeled_bridgeless.hpp) | 未定位 | 点双、边双连通标号图计数 |
-| [`count/count_labeled_strong_digraph.hpp`](https://maspypy.github.io/library/graph/count/count_labeled_strong_digraph.hpp) | 未定位 | 强连通有向标号图计数 |
+| [`count/count_labeled_biconnected.hpp`](https://maspypy.github.io/library/graph/count/count_labeled_biconnected.hpp) | 未定位 | 复核已有 [Series::blocks](../include/comb/series.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/poly/block-egf) |
+| [`count/count_labeled_bridgeless.hpp`](https://maspypy.github.io/library/graph/count/count_labeled_bridgeless.hpp) | 未定位 | 第三批 [无桥连通图与强连通有向图计数](../include/comb/series.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/comb/connected_variants) |
+| [`count/count_labeled_strong_digraph.hpp`](https://maspypy.github.io/library/graph/count/count_labeled_strong_digraph.hpp) | 未定位 | 第三批 [无桥连通图与强连通有向图计数](../include/comb/series.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/comb/connected_variants) |
 | [`ds/contour_query_range.hpp`](https://maspypy.github.io/library/graph/ds/contour_query_range.hpp) | 未定位 | 本轮新增 [点分治距离区间与动态距离和](../include/graph/contour_tree.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/graph/contour_tree) |
 | [`ds/distance_sum.hpp`](https://maspypy.github.io/library/graph/ds/distance_sum.hpp) | 未定位 | 本轮新增 [点分治距离区间与动态距离和](../include/graph/contour_tree.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/graph/contour_tree) |
 | [`ds/incremental_centroid.hpp`](https://maspypy.github.io/library/graph/ds/incremental_centroid.hpp) | 未定位 | 本轮新增 [动态点权重心](../include/graph/weighted_centroid.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/graph/weighted_centroid) |
@@ -464,7 +474,7 @@
 
 | 上游头文件 | 基线 | 本地入口或说明 |
 |---|---|---|
-| [`convex_min_cost_flow.hpp`](https://maspypy.github.io/library/flow/convex_min_cost_flow.hpp) | 未定位 | [`graph/flow/mincostflow_nonegativeloop`](../include/graph/flow/mincostflow_nonegativeloop.hpp) · 凸费用边的费用流 |
+| [`convex_min_cost_flow.hpp`](https://maspypy.github.io/library/flow/convex_min_cost_flow.hpp) | 未定位 | 第三批 [分段凸费用流](../include/graph/flow/mincostflow_nonegativeloop.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/graph/convex_flow) |
 | [`dynamic_mcf_on_line.hpp`](https://maspypy.github.io/library/flow/dynamic_mcf_on_line.hpp) | 未定位 | 直线上动态费用流 |
 | [`longest_shortest_path.hpp`](https://maspypy.github.io/library/flow/longest_shortest_path.hpp) | 未定位 | 最长化最短路的流模型 |
 | [`rank_maximal_bipartite_matching.hpp`](https://maspypy.github.io/library/flow/rank_maximal_bipartite_matching.hpp) | 未定位 | 本轮新增 [按偏好等级最大化匹配](../include/graph/rank_maximal.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/graph/rank_maximal) |
@@ -490,16 +500,16 @@
 
 | 上游头文件 | 基线 | 本地入口或说明 |
 |---|---|---|
-| [`count_unbordered_string.hpp`](https://maspypy.github.io/library/string/count_unbordered_string.hpp) | 未定位 | 无边界字符串计数 |
+| [`count_unbordered_string.hpp`](https://maspypy.github.io/library/string/count_unbordered_string.hpp) | 未定位 | 第三批 [无非空真 Border 的字符串计数](../include/string/extra/unbordered.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/string/unbordered) |
 | [`deque_rolling_hash.hpp`](https://maspypy.github.io/library/string/deque_rolling_hash.hpp) | 未定位 | 本轮新增 [双端滚动哈希](../include/string/extra/deque_hash.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/string/deque_hash) |
 | [`inverse_manacher.hpp`](https://maspypy.github.io/library/string/inverse_manacher.hpp) | 未定位 | 本轮新增 [Z、后缀数组与回文半径反构](../include/string/extra/inverse_string.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/string/inverse_string) |
 | [`inverse_suffix_array.hpp`](https://maspypy.github.io/library/string/inverse_suffix_array.hpp) | 未定位 | 本轮新增 [Z、后缀数组与回文半径反构](../include/string/extra/inverse_string.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/string/inverse_string) |
 | [`inverse_z_algorithm.hpp`](https://maspypy.github.io/library/string/inverse_z_algorithm.hpp) | 未定位 | 本轮新增 [Z、后缀数组与回文半径反构](../include/string/extra/inverse_string.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/string/inverse_string) |
-| [`lex_max_suffix_for_all_prefix.hpp`](https://maspypy.github.io/library/string/lex_max_suffix_for_all_prefix.hpp) | 未定位 | [`string/lyndon`](../include/string/lyndon.hpp) · 所有前缀的字典序最大或最小后缀 |
-| [`lex_min_suffix_for_all_prefix.hpp`](https://maspypy.github.io/library/string/lex_min_suffix_for_all_prefix.hpp) | 未定位 | [`string/lyndon`](../include/string/lyndon.hpp) · 所有前缀的字典序最大或最小后缀 |
-| [`non_dominated_suffix.hpp`](https://maspypy.github.io/library/string/non_dominated_suffix.hpp) | 未定位 | 非支配后缀 |
+| [`lex_max_suffix_for_all_prefix.hpp`](https://maspypy.github.io/library/string/lex_max_suffix_for_all_prefix.hpp) | 未定位 | 第三批 [所有前缀的最小、最大与非支配后缀](../include/string/extra/prefix_suffix.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/string/prefix_suffix) |
+| [`lex_min_suffix_for_all_prefix.hpp`](https://maspypy.github.io/library/string/lex_min_suffix_for_all_prefix.hpp) | 未定位 | 第三批 [所有前缀的最小、最大与非支配后缀](../include/string/extra/prefix_suffix.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/string/prefix_suffix) |
+| [`non_dominated_suffix.hpp`](https://maspypy.github.io/library/string/non_dominated_suffix.hpp) | 未定位 | 第三批 [所有前缀的最小、最大与非支配后缀](../include/string/extra/prefix_suffix.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/string/prefix_suffix) |
 | [`online_z_algorithm.hpp`](https://maspypy.github.io/library/string/online_z_algorithm.hpp) | 未定位 | 本轮新增 [在线 Z 函数](../include/string/extra/online_z.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/string/online_z) |
-| [`prefix_substring_LCS.hpp`](https://maspypy.github.io/library/string/prefix_substring_LCS.hpp) | 未定位 | [`string/bitset_lcs`](../include/string/bitset_lcs.hpp) · 批量计算前缀与子串之间的 LCS |
+| [`prefix_substring_LCS.hpp`](https://maspypy.github.io/library/string/prefix_substring_LCS.hpp) | 未定位 | 第三批 [前缀与子串的批量 LCS](../include/string/extra/prefix_substring_lcs.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/string/prefix_substring_lcs) |
 | [`substring_abundant_string.hpp`](https://maspypy.github.io/library/string/substring_abundant_string.hpp) | 未定位 | 子串丰富串的专用结构 |
 | [`aho_corasick_for_general_trie.hpp`](https://maspypy.github.io/library/string/aho_corasick_for_general_trie.hpp) | 相关 | [`string/aho_corasick`](../include/string/aho_corasick.hpp) |
 | [`all_pairs_lcp.hpp`](https://maspypy.github.io/library/string/all_pairs_lcp.hpp) | 相关 | [`string/suffix_stats`](../include/string/suffix_stats.hpp) · 本库可统计后缀对 LCP 总和，未确认支持多串逐对查询 |
@@ -543,14 +553,14 @@
 
 | 上游头文件 | 基线 | 本地入口或说明 |
 |---|---|---|
-| [`2d/compositional_inverse_2d.hpp`](https://maspypy.github.io/library/poly/2d/compositional_inverse_2d.hpp) | 未定位 | [`comb/composition`](../include/comb/composition.hpp) · 二元复合逆 |
+| [`2d/compositional_inverse_2d.hpp`](https://maspypy.github.io/library/poly/2d/compositional_inverse_2d.hpp) | 未定位 | 第三批 [二元形式幂级数复合逆](../include/comb/extra/revert_2d.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/poly/revert_2d) |
 | [`2d/fps_exp_2d.hpp`](https://maspypy.github.io/library/poly/2d/fps_exp_2d.hpp) | 未定位 | 本轮新增 [多元截断形式幂级数](../include/comb/multivariate.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/poly/multivariate_fps) |
 | [`2d/fps_log_2d.hpp`](https://maspypy.github.io/library/poly/2d/fps_log_2d.hpp) | 未定位 | 本轮新增 [多元截断形式幂级数](../include/comb/multivariate.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/poly/multivariate_fps) |
 | [`2d/fps_pow_1_2d.hpp`](https://maspypy.github.io/library/poly/2d/fps_pow_1_2d.hpp) | 未定位 | 本轮新增 [多元截断形式幂级数](../include/comb/multivariate.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/poly/multivariate_fps) |
 | [`2d/fps_pow_2d.hpp`](https://maspypy.github.io/library/poly/2d/fps_pow_2d.hpp) | 未定位 | 本轮新增 [多元截断形式幂级数](../include/comb/multivariate.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/poly/multivariate_fps) |
-| [`composed_product.hpp`](https://maspypy.github.io/library/poly/composed_product.hpp) | 未定位 | 多项式的复合积与复合和 |
-| [`composed_sum.hpp`](https://maspypy.github.io/library/poly/composed_sum.hpp) | 未定位 | 多项式的复合积与复合和 |
-| [`convolution_karatsuba.hpp`](https://maspypy.github.io/library/poly/convolution_karatsuba.hpp) | 未定位 | Karatsuba 卷积 |
+| [`composed_product.hpp`](https://maspypy.github.io/library/poly/composed_product.hpp) | 未定位 | 第三批 [多项式根的复合和与复合积](../include/comb/extra/composed_roots.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/poly/composed_roots) |
+| [`composed_sum.hpp`](https://maspypy.github.io/library/poly/composed_sum.hpp) | 未定位 | 第三批 [多项式根的复合和与复合积](../include/comb/extra/composed_roots.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/poly/composed_roots) |
+| [`convolution_karatsuba.hpp`](https://maspypy.github.io/library/poly/convolution_karatsuba.hpp) | 未定位 | 第三批 [Karatsuba 分治卷积](../include/comb/extra/karatsuba.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/poly/karatsuba) |
 | [`find_roots_of_polynomial.hpp`](https://maspypy.github.io/library/poly/find_roots_of_polynomial.hpp) | 未定位 | 多项式求根 |
 | [`partial_frac_decomposition_1.hpp`](https://maspypy.github.io/library/poly/partial_frac_decomposition_1.hpp) | 未定位 | 本轮新增 [部分分式分解](../include/comb/extra/partial_fractions.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/poly/partial_fractions) |
 | [`product_of_f_rk_x.hpp`](https://maspypy.github.io/library/poly/product_of_f_rk_x.hpp) | 未定位 | 等比缩放自变量下的多项式连乘 |
@@ -736,8 +746,8 @@
 | 上游头文件 | 基线 | 本地入口或说明 |
 |---|---|---|
 | [`lower_integer_hull.hpp`](https://maspypy.github.io/library/convex/lower_integer_hull.hpp) | 未定位 | 整数下凸包 |
-| [`nth_element_from_sorted_lists.hpp`](https://maspypy.github.io/library/convex/nth_element_from_sorted_lists.hpp) | 未定位 | 多个有序表或有序矩阵的第 k 小 |
-| [`nth_element_from_sorted_matrix.hpp`](https://maspypy.github.io/library/convex/nth_element_from_sorted_matrix.hpp) | 未定位 | 多个有序表或有序矩阵的第 k 小 |
+| [`nth_element_from_sorted_lists.hpp`](https://maspypy.github.io/library/convex/nth_element_from_sorted_lists.hpp) | 未定位 | 第三批 [多路有序表与隐式矩阵第 k 小](../include/ds/extra/sorted_kth.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/ds/sorted_kth) |
+| [`nth_element_from_sorted_matrix.hpp`](https://maspypy.github.io/library/convex/nth_element_from_sorted_matrix.hpp) | 未定位 | 第三批 [多路有序表与隐式矩阵第 k 小](../include/ds/extra/sorted_kth.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/ds/sorted_kth) |
 | [`cht_monotone_F.hpp`](https://maspypy.github.io/library/convex/cht_monotone_F.hpp) | 相关 | [`ds/monotone_cht`](../include/ds/monotone_cht.hpp) |
 | [`dynamic_lichao.hpp`](https://maspypy.github.io/library/convex/dynamic_lichao.hpp) | 相关 | [`ds/li_chao`](../include/ds/li_chao.hpp) · 当前 Li Chao 先登记查询坐标 |
 | [`extended_lichao_1.hpp`](https://maspypy.github.io/library/convex/extended_lichao_1.hpp) | 相关 | [`ds/li_chao`](../include/ds/li_chao.hpp) · 扩展李超树，带区间累加或区间最值 |
@@ -777,7 +787,7 @@
 | [`kth_root_permutation.hpp`](https://maspypy.github.io/library/seq/kth_root_permutation.hpp) | 未定位 | 本轮新增 [排列循环分解与 k 次根](../include/comb/order.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/comb/permutation_cycles) |
 | [`permutation_group_basis.hpp`](https://maspypy.github.io/library/seq/permutation_group_basis.hpp) | 未定位 | 置换群基 |
 | [`reeds_sloane.hpp`](https://maspypy.github.io/library/seq/reeds_sloane.hpp) | 未定位 | 合数模线性递推推断 |
-| [`rsk_correspondence.hpp`](https://maspypy.github.io/library/seq/rsk_correspondence.hpp) | 未定位 | RSK 对应 |
+| [`rsk_correspondence.hpp`](https://maspypy.github.io/library/seq/rsk_correspondence.hpp) | 未定位 | 第三批 [RSK 插入表与逆向还原](../include/comb/young.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/comb/rsk_tables) |
 | [`sidon_sequence.hpp`](https://maspypy.github.io/library/seq/sidon_sequence.hpp) | 未定位 | Sidon 序列 |
 | [`famous/indecomposable_permutations.hpp`](https://maspypy.github.io/library/seq/famous/indecomposable_permutations.hpp) | 未定位 | 不可分解排列计数 |
 | [`famous/riemann_zeta_even.hpp`](https://maspypy.github.io/library/seq/famous/riemann_zeta_even.hpp) | 未定位 | 偶数点 ζ 函数 |
@@ -981,7 +991,7 @@
 | 上游头文件 | 基线 | 本地入口或说明 |
 |---|---|---|
 | [`asymmetric_unlabeled_tree.hpp`](https://maspypy.github.io/library/enumerate/asymmetric_unlabeled_tree.hpp) | 未定位 | 枚举非对称无标号树 |
-| [`multiset.hpp`](https://maspypy.github.io/library/enumerate/multiset.hpp) | 未定位 | 多重集枚举 |
+| [`multiset.hpp`](https://maspypy.github.io/library/enumerate/multiset.hpp) | 未定位 | 第三批 [多重集与频数向量枚举](../include/misc/enumerate_multisets.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/misc/enumerate_multisets) |
 | [`bits.hpp`](https://maspypy.github.io/library/enumerate/bits.hpp) | 相关 | [`misc/iteration`](../include/misc/iteration.hpp) |
 | [`ceil_range.hpp`](https://maspypy.github.io/library/enumerate/ceil_range.hpp) | 相关 | [`number/integer_tools`](../include/number/integer_tools.hpp) |
 | [`labeled_tree.hpp`](https://maspypy.github.io/library/enumerate/labeled_tree.hpp) | 相关 | [`graph/tree/prufer`](../include/graph/tree/prufer.hpp) · Prüfer 编解码可用，未封装全枚举 |
@@ -1036,16 +1046,16 @@
 | [`count_seq_with_fixed_xor_value.hpp`](https://maspypy.github.io/library/other/count_seq_with_fixed_xor_value.hpp) | 未定位 | 指定异或和的序列计数 |
 | [`cuboid_union_volume.hpp`](https://maspypy.github.io/library/other/cuboid_union_volume.hpp) | 未定位 | 本轮新增 [轴对齐长方体并体积](../include/ds/extra/cuboid_union.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/ds/cuboid_union) |
 | [`equal_4square_sum_grid.hpp`](https://maspypy.github.io/library/other/equal_4square_sum_grid.hpp) | 未定位 | 等四平方和方格构造 |
-| [`greedy_coin_counter_example.hpp`](https://maspypy.github.io/library/other/greedy_coin_counter_example.hpp) | 未定位 | 货币贪心算法反例 |
-| [`knight_distance.hpp`](https://maspypy.github.io/library/other/knight_distance.hpp) | 未定位 | 马步距离 |
-| [`magic_square.hpp`](https://maspypy.github.io/library/other/magic_square.hpp) | 未定位 | 幻方 |
-| [`manhattan_path.hpp`](https://maspypy.github.io/library/other/manhattan_path.hpp) | 未定位 | 曼哈顿路径与游走构造 |
-| [`manhattan_walk.hpp`](https://maspypy.github.io/library/other/manhattan_walk.hpp) | 未定位 | 曼哈顿路径与游走构造 |
+| [`greedy_coin_counter_example.hpp`](https://maspypy.github.io/library/other/greedy_coin_counter_example.hpp) | 未定位 | 第三批 [贪心找零的最小反例](../include/misc/coin_counterexample.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/misc/coin_counterexample) |
+| [`knight_distance.hpp`](https://maspypy.github.io/library/other/knight_distance.hpp) | 未定位 | 第三批 [无限棋盘马步距离](../include/misc/knight_distance.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/misc/knight_distance) |
+| [`magic_square.hpp`](https://maspypy.github.io/library/other/magic_square.hpp) | 未定位 | 第三批 [任意阶幻方构造](../include/misc/magic_square.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/misc/magic_square) |
+| [`manhattan_path.hpp`](https://maspypy.github.io/library/other/manhattan_path.hpp) | 未定位 | 第三批 [指定步长的曼哈顿路径](../include/misc/manhattan_path.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/misc/manhattan_path) |
+| [`manhattan_walk.hpp`](https://maspypy.github.io/library/other/manhattan_walk.hpp) | 未定位 | 第三批 [指定步长的曼哈顿路径](../include/misc/manhattan_path.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/misc/manhattan_path) |
 | [`min_cost_cycle_interval_permutation.hpp`](https://maspypy.github.io/library/other/min_cost_cycle_interval_permutation.hpp) | 未定位 | 区间排列的最小费用环 |
 | [`optimize_1d_beam.hpp`](https://maspypy.github.io/library/other/optimize_1d_beam.hpp) | 未定位 | 一维束搜索优化 |
 | [`periodic_extremum_search.hpp`](https://maspypy.github.io/library/other/periodic_extremum_search.hpp) | 未定位 | 周期极值搜索 |
 | [`poker.hpp`](https://maspypy.github.io/library/other/poker.hpp) | 未定位 | 扑克牌型 |
-| [`sliding_puzzle_solver.hpp`](https://maspypy.github.io/library/other/sliding_puzzle_solver.hpp) | 未定位 | 滑块拼图求解器 |
+| [`sliding_puzzle_solver.hpp`](https://maspypy.github.io/library/other/sliding_puzzle_solver.hpp) | 未定位 | 第三批 [滑块拼图构造与空格路径](../include/misc/sliding_puzzle.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/misc/sliding_puzzle) |
 | [`solve_hukumenzan.hpp`](https://maspypy.github.io/library/other/solve_hukumenzan.hpp) | 未定位 | 字母算式求解 |
 | [`todd_coxeter.hpp`](https://maspypy.github.io/library/other/todd_coxeter.hpp) | 未定位 | Todd–Coxeter 陪集枚举 |
 | [`DFA.hpp`](https://maspypy.github.io/library/other/DFA.hpp) | 相关 | [`string/kmp_dfa`](../include/string/kmp_dfa.hpp) |

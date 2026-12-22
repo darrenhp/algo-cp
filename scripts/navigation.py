@@ -66,6 +66,8 @@ def build_navigation(out, topics, dp_rows, catalog, notes, manifest):
     connect('game/overview','game/problem-index')
     connect('game/overview','lab/game')
     connect('game/problem-index','lab/game')
+    for slug,title in [('sequence-index','经典数列与生成函数速查'),('binomial-index','组合恒等式速查')]:
+        add('comb/'+slug, title, 'comb/#'+slug, '打表 识别 公式速查 '+slug)
     extra = dict(supplements(topics))
     for key, row in extra.items():
         assert key not in items, key

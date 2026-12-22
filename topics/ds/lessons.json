@@ -435,5 +435,70 @@
       "ds/rectangle_union",
       "geometry/rectangle_union"
     ]
+  },
+  {
+    "id": "dual_unionfind",
+    "title": "连通块整体作用与单点查询",
+    "source": "ds/dual_unionfind",
+    "category": "版本与并查集",
+    "cost": "合并与修改 O(log n)，单点查询均摊 O(log n)",
+    "lead": "给当前连通块中每个点施加操作，后来加入的点不追溯旧操作。",
+    "idea": "按大小合并。挂接前把新父根的待处理操作留给原块，用一个空标记的新根记录未来的操作。查询沿合并树从叶到根按时间复合。",
+    "note": "点从 0 开始。M::op(a,b) 先 a 后 b。合并树按合并时间建点，查询时压缩到当前根的孩子，不要求逆元。",
+    "example": "cp::DualUnionFind<cp::SumMonoid<int>> d(3);\nd.unite(0, 1);\nd.apply(1, 5);\nd.unite(1, 2);\nd.apply(2, 3);\nassert(d.get(0) == 8 && d.get(2) == 3);",
+    "related": [
+      "ds/unionfind",
+      "ds/undo_monoid_unionfind"
+    ],
+    "example_deps": [
+      "ds/monoid"
+    ]
+  },
+  {
+    "id": "monotone_repair",
+    "title": "区间加与单调性修复",
+    "source": "ds/monotone_repair",
+    "category": "区间与前缀",
+    "cost": "区间加 O(log n)，修复均摊 O(log n)",
+    "lead": "区间加后将一段替换成从左向右的前缀最大值或前缀最小值。",
+    "idea": "存差分和非零断点。每遇到负差就把当前平台抬高，直到撞到下一个平台或区间右边界。每次越过断点都会消掉它，单次修改只会新建常数个断点。",
+    "note": "下标从 0 开始，区间 [l,r)。默认修成非降，第二模板参数为 false 时修成非升。修复不改变区间外的值，T 为有符号数，差分与累加须不溢出。",
+    "example": "cp::MonotoneRepair<> a({4, 1, 3, 2});\na.repair(0, 3);\nassert(a.get(2) == 4 && a.get(3) == 2);\na.add(1, 4, 3);\na.repair(1, 4);\nassert(a.get(3) == 7);",
+    "related": [
+      "ds/fenwick",
+      "ds/odt"
+    ]
+  },
+  {
+    "id": "greedy_subtract",
+    "title": "预算贪心扣减线段树",
+    "source": "ds/greedy_subtract",
+    "category": "线段树",
+    "cost": "单点改 O(log n + log(c+1))，查询按访问节点与购买份数计",
+    "lead": "按给定顺序逐个购买，买得起就买，买不起就跳过，同时聚合选中项。",
+    "idea": "维护区间总价、最低单价和整段聚合。预算足够时整段买下，低于最低单价则跳过，否则先左后右递归。每个叶子支持多份同价商品。",
+    "note": "下标从 0 开始，查询 [l,r)，不消耗库存。单价为正，份数与预算非负，总价须在 long long 内。M::op 按购买顺序合并。一般无序价格下最坏可访问 O(n) 个节点。",
+    "example": "using G = cp::GreedySubtract<cp::SumMonoid<int>>;\nG g({{5, 2, 3}, {1, 5, 2}});\nauto [left, cnt, sum] = g.buy(0, 2, 8);\nassert(left == 0 && cnt == 4 && sum == 9);",
+    "related": [
+      "ds/segtree",
+      "ds/monoid"
+    ],
+    "example_deps": [
+      "ds/monoid"
+    ]
+  },
+  {
+    "id": "sorted_kth",
+    "title": "多路有序表与隐式矩阵第 k 小",
+    "source": "ds/sorted_kth",
+    "category": "区间与前缀",
+    "cost": "每轮 O(n log n + n log m)，共 O(log(N+1)) 轮",
+    "lead": "给定若干有序行，求并起来的第 k 小值和每行应取的个数，适用于不能展开的加法表。",
+    "idea": "按各行未确定区间长度加权，取行中点的加权中位数。对各行二分统计严格小于和小于等于它的元素数。每轮至少排除四分之一的候选。",
+    "note": "行列和 k 从 0 开始，每行非降，可有空行。返回第 k 小值和最小 k+1 项的行前缀长度，同值先取行号小的。N 为总项数，m 为最大行长。",
+    "example": "std::vector<std::vector<int>> a{{1, 3, 5}, {2, 3}};\nauto [x, take] = cp::sorted_kth(a, 2);\nassert(x == 3 && take[0] == 2 && take[1] == 1);\nassert(cp::sorted_kth(3, 4, 4, [](int i, int j) { return i + j; }).first == 2);",
+    "related": [
+      "ds/wavelet_matrix"
+    ]
   }
 ]
