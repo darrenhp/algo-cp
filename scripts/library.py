@@ -72,7 +72,7 @@ def build_library(out, topics, items, paths, notes, dp_rows):
                 items['comb/'+slug]['related'].append('comb/'+other)
 
     for key in paths:
-        if key.startswith('geometry/'):
+        if key.startswith('geometry/') and not items[key].get('supplement'):
             slug = key.split('/')[1]
             put(key,key,lead=items[key]['keywords'],details=notes.get(slug,[]),
                 note='使用 geo 命名空间，点和下标从 0 开始。二维角度用弧度表示，逆时针为正。')
@@ -108,7 +108,7 @@ console.log(JSON.stringify(chapters));
         assert source in paths, source
         deps = row.get('example_deps', [])
         assert len(set(deps)) == len(deps) and source not in deps, key
-        put(key,source,exampleDeps=[paths[d] for d in deps],**{k:row[k] for k in ('lead','idea','note','example','cost','wiki') if k in row})
+        put(key,source,exampleDeps=[paths[d] for d in deps],**{k:row[k] for k in ('lead','idea','note','example','cost','wiki','tasks') if k in row})
 
     enrich(topics,items,records,dp_rows,comb)
     for group in sorted({k.split('/')[0] for k in records}):

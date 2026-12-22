@@ -69,7 +69,7 @@
   {
     "id": "undo_monoid_unionfind",
     "title": "可回滚并查集与连通块聚合",
-    "source": "ds/undo_monoid_unionfind",
+    "source": "ds/undo_unionfind",
     "category": "版本与并查集",
     "cost": "合并 O(log n)，撤销一步 O(1)",
     "lead": "连通块合并时一并维护统计量，回溯时撤销合并。",
@@ -157,21 +157,6 @@
     "alias": "momentum_deque"
   },
   {
-    "id": "light_forward_list",
-    "title": "共享数组的单向链表",
-    "source": "ds/light_forward_list",
-    "category": "有序集合与序列",
-    "cost": "头插均摊 O(1)",
-    "lead": "大量短链表共用存储空间，适合只需头插和遍历的场景。",
-    "idea": "多条链表共用数据池，每条链表仅保留头下标。",
-    "note": "同类型共用内存，节点只增不删。插入可能使元素引用失效。",
-    "example": "cp::LightForwardList<int> a;\na.push_front(1);\na.push_front(2);\nassert(*a.begin() == 2);",
-    "related": [
-      "string/incremental_matching"
-    ],
-    "alias": "light_forward_list"
-  },
-  {
     "id": "pbds",
     "title": "PBDS 顺序统计树与哈希表",
     "source": "ds/pbds",
@@ -256,7 +241,7 @@
   {
     "id": "integer_segments",
     "title": "整数区间并与后继",
-    "source": "ds/interval_set",
+    "source": "ds/odt",
     "category": "区间与前缀",
     "cost": "O(log n + 涉及段数)",
     "lead": "维护一组整数区间，快速查找不小于给定值的已覆盖整数。",
@@ -267,5 +252,120 @@
       "ds/interval_set"
     ],
     "alias": "integer_segments"
+  },
+  {
+    "id": "interval_set",
+    "title": "区间集合与动态 MEX",
+    "source": "ds/odt",
+    "category": "有序集合与序列",
+    "lead": "按整数区间插入或删除，统计覆盖长度，找到首个空闲位置。",
+    "idea": "IntervalSet 是珂朵莉树 IntervalMap<bool> 的别名。连续覆盖的整数合成一段，查询 MEX 时直接跳到这一段的右端。",
+    "note": "插入和删除使用整数区间 [l,r)，可含负数。size() 是已覆盖整数个数，next_missing() 从 0 开始。重复插入不累加次数。",
+    "alias": "IntervalSet MEX",
+    "example": "cp::IntervalSet s;\ns.insert(0, 4);\ns.insert(4, 8);\ns.erase(2, 5);\nassert(s.next_missing(0) == 2 && s.size() == 5);",
+    "cost": "O(log n + s)",
+    "related": [
+      "ds/odt",
+      "ds/integer_segments"
+    ],
+    "tasks": "at/abc330/abc330_e,cf/915/E"
+  },
+  {
+    "id": "splay",
+    "title": "隐式 Splay 与序列操作",
+    "source": "ds/splay",
+    "category": "有序集合与序列",
+    "cost": "操作均摊 O(log n)",
+    "lead": "按位置剪切、拼接、翻转序列，同时维护区间聚合和懒标记。",
+    "idea": "把访问位置旋转到根，分裂后只需断开一条边。每个节点维护正反两个方向，允许非交换运算。",
+    "note": "位置从 0 开始，区间 [l,r)。根编号 0 表示空树，操作消耗旧根。作用应与翻转相容。节点下标只增不回收。",
+    "example": "using A = cp::AffineSumAction<>;\ncp::Splay<A> t;\nint r = 0;\nfor (int x : {1, 2, 3})\n    t.insert(r, t.size(r), A::leaf(x));\nt.reverse(r, 0, 3);\nt.apply(r, 0, 2, A::add(2));\nassert(t.prod(r, 0, 2).sum == 9);\nauto [a, b] = t.split(r, 2);\nr = t.merge(b, a);\nassert(t.get(r, 0).sum == 1);",
+    "related": [
+      "ds/treap",
+      "ds/lazy_treap"
+    ],
+    "example_deps": [
+      "ds/actions"
+    ]
+  },
+  {
+    "id": "offline_set_intersection",
+    "title": "离线集合交大小",
+    "source": "ds/offline_set_intersection",
+    "category": "离线与分块",
+    "cost": "预处理 O(M log M)，查询总计 O(n + M√q + q)",
+    "lead": "给出多个集合与大量成对询问，求每对交集中的不同元素数。",
+    "idea": "把较大的集合作为第一维分组。固定它后打时间戳，批量扫描另一侧，各对只计算一次。",
+    "note": "集合编号从 0 开始，输入允许重复值。M 是总输入长度，q 是询问数，答案与询问顺序一致。",
+    "example": "auto a = cp::offline_set_intersection<int>({{1, 1, 2}, {2, 3}, {}}, {{0, 1}, {0, 0}, {1, 2}});\nassert((a == std::vector<int>{1, 2, 0}));",
+    "related": [
+      "ds/coefficient_query_2d"
+    ]
+  },
+  {
+    "id": "compressed_trie",
+    "title": "压缩 01 Trie",
+    "source": "ds/compressed_trie",
+    "category": "有序集合与序列",
+    "cost": "单次 O(B)，空间 O(累计插入次数)",
+    "lead": "维护宽整数的多重集合，支持按与给定数异或后的顺序选第 k 小。",
+    "idea": "只保存分叉位和叶子。插入时在最高不同位开一个分叉，删除最后一个副本时用兄弟节点替换父亲。",
+    "note": "无符号整数，重复值分别计数。k 从 0 开始，kth_xor 返回异或结果。删除不回收节点。",
+    "example": "cp::CompressedTrie<> t;\nt.insert(7);\nt.insert(7);\nt.insert(1);\nassert(t.kth_xor(6, 1) == 1);\nassert(t.erase_one(7) && t.count(7) == 1);",
+    "related": [
+      "ds/persistent_trie",
+      "ds/binary_trie"
+    ]
+  },
+  {
+    "id": "dynamic_dual",
+    "title": "动态开点对偶线段树",
+    "source": "ds/dynamic_dual",
+    "category": "线段树",
+    "cost": "更新与单点查询 O(log U)",
+    "lead": "在巨大的整数坐标域上进行区间作用，只查询单点。",
+    "idea": "整段更新只存标记。部分覆盖前先下推旧标记，查询自底向上复合，保持非交换操作的先后次序。",
+    "note": "构造域和更新均为 [l,r)，允许负坐标。初始值统一传入叶子摘要，查询不会开点。",
+    "example": "using A = cp::AffineSumAction<>;\ncp::DynamicDual<A> t(-10, 10, A::leaf(2));\nt.apply(-1, 4, A::add(3));\nt.apply(0, 10, A::assign(6));\nassert(t.get(-1).sum == 5 && t.get(0).sum == 6);",
+    "related": [
+      "ds/dual_segtree",
+      "ds/dynamic_segtree"
+    ]
+  },
+  {
+    "id": "kd_range",
+    "title": "KD 树矩形作用与聚合",
+    "source": "ds/kd_range",
+    "category": "二维查询与扫描线",
+    "cost": "建树 O(n log n)，最坏查询 O(n)",
+    "lead": "点集固定时，按矩形修改点权、统计聚合值或按原编号读取点权。",
+    "idea": "交替按两个坐标取中位数。整棵子树被覆盖时只修改聚合与标记，查询单点沿父链复合。",
+    "note": "点编号从 0 开始，矩形 [xl,xr) × [yl,yr)。重合点按编号分别维护，要求交换幺半群，作用需与聚合相容。",
+    "example": "using A = cp::AffineSumAction<>;\ncp::KdRange<A> t({{1, 2}, {1, 2}, {2, 3}}, {A::leaf(1), A::leaf(3), A::leaf(5)});\nt.apply(1, 2, 2, 3, A::add(1));\nassert(t.get(1).sum == 4 && t.prod(1, 2, 2, 3).sum == 6);",
+    "related": [
+      "ds/kd_tree",
+      "geometry/kd_tree"
+    ],
+    "example_deps": [
+      "ds/actions"
+    ]
+  },
+  {
+    "id": "coefficient_query_2d",
+    "title": "二维系数离线查询",
+    "source": "ds/coefficient_query_2d",
+    "category": "离线与分块",
+    "cost": "O((n+q)(log(n+q)+AB log(n+2)))",
+    "lead": "给出稀疏 Laurent 多项式 f，批量查询 f(x,y)/((1-x)^A(1-y)^B) 中指定项的系数。",
+    "idea": "按 x 扫描，用范德蒙德恒等式拆开查询坐标和单项式指数。树状数组按 y 维护 AB 个二项式乘积的前缀和。",
+    "note": "A、B 为正整数，域中 1 到 max(A,B)-1 必须可逆。指数允许为负，两个坐标均含右端点。按输入顺序返回。",
+    "example": "using M = cp::mint;\nauto v = cp::coefficient_query_2d<2, 2, M>({{0, 0, 1}}, {{2, 3}, {-1, 0}});\nassert(v[0] == 12 && v[1] == 0);",
+    "related": [
+      "ds/fenwick",
+      "comb/multivariate_fps"
+    ],
+    "example_deps": [
+      "comb/modint"
+    ]
   }
 ]

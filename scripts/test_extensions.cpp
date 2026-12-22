@@ -5,7 +5,7 @@
 #include "ds/xor_basis.hpp"
 #include "ds/beats.hpp"
 #include "ds/slope_trick.hpp"
-#include "ds/extra/undo_monoid_unionfind.hpp"
+#include "ds/undo_unionfind.hpp"
 #include "ds/extra/range_tree_monoid.hpp"
 #include "ds/extra/moment_deque.hpp"
 #include "graph/flow/submodular_optimization_via_graph_cut.hpp"

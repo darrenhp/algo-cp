@@ -70,3 +70,26 @@ if (ok) cout << value << '\n';
 | [位集 SCC](../include/graph/bitset_scc.hpp) | `BitsetSCC<N> s(g)` 自动构造转置图，已有转置图则用 `s(g,rev)`。点和分量从 0 编号，跨分量边指向更大编号 |
 | [图割](../include/graph/flow/submodular_optimization_via_graph_cut.hpp) | `make_int_var(vars,inf)` 用 k 个变量表示 [0,k] 内的整数，`impose` 指定代价，`work()` 返回结果，先判断 `solved` |
 | [增量 AC](../include/string/extra/incremental_matching.hpp) | `cp::IncrementalMatching ac;` 按字节精确匹配，非空模式从 0 编号。重复插入分别编号，重叠出现分别计数，无需显式构建 |
+
+## 共用存储的接口
+
+| 需求 | 选用的类型 | 共用的部分 |
+|---|---|---|
+| 分段赋值、遍历各段 | `IntervalMap<T>(n, value)` | 用有序映射存值变化的位置，赋值后合并相邻同值段 |
+| 区间并、覆盖长度、动态 MEX | `IntervalSet` 即 `IntervalMap<bool>` | 复用分裂和合并，仅布尔版本维护覆盖长度 |
+| 可回滚并查集 | `UndoUnionFind`、`UndoMonoidUnionFind<M>` | 共用按大小合并与撤销记录，普通版省去聚合值数组 |
+| 前缀版本异或查询 | `XorTrie` 即 `PersistentTrie<32>` | 共用节点池、版本差分与异或统计，其他位宽直接指定模板参数 |
+| DAG 可达性、传递约简、最大权反链 | `DAGClosure`、`weighted_antichain` | 共用逆拓扑序计算的可达位集 |
+
+`IntervalSet` 默认从空集开始，允许负坐标。区间为左闭右开，`next_missing()` 从 0 开始。若原题维护可重复出现的值，需另存频数，只在频数跨过 0 时更新集合。
+
+```cpp
+cp::IntervalSet s;
+s.insert(-2, 3);
+s.insert(3, 6);
+assert(s.next_missing() == 6);
+s.erase(1, 2);
+assert(s.next_missing() == 1);
+```
+
+压缩 Trie 只保留分叉节点，持久化 Trie 需要保留历史路径。两者的节点布局和更新语义不同，分别提供。共享数组单链表仅适合大量短链头插、统一释放的情况，保留在 `include/ds/detail/light_forward_list.hpp`，不单列课程。

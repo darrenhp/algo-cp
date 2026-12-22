@@ -103,5 +103,131 @@
       "graph/b-flow"
     ],
     "alias": "networksimplex"
+  },
+  {
+    "id": "tree_wavelet",
+    "title": "树上小波矩阵",
+    "source": "graph/tree_wavelet",
+    "category": "树上算法",
+    "cost": "预处理 O(n log n)，路径查询 O(log² n)",
+    "lead": "对树上路径和子树按点值或边值查第 k 小、频数、权值和。",
+    "idea": "按重链序建小波矩阵，逐层同步映射所有区间。每层保存进入左分支的权值前缀和，跳过左子树时累加。",
+    "note": "点与 k 从 0 开始，路径含两端，值域 [lo,hi)。边权放在较深端，开启边权模式后跳过公共祖先。构造时传已 work 的 HLD。",
+    "example": "cp::HLD h(3);\nh.add(0, 1);\nh.add(0, 2);\nh.work();\ncp::TreeWavelet<int> t(h, {3, 1, 5});\nauto q = t.path(1, 2);\nassert(t.kth(q, 1) == 3 && t.range(q, 1, 5).second == 4);",
+    "related": [
+      "graph/hld",
+      "ds/wavelet_matrix"
+    ]
+  },
+  {
+    "id": "weighted_centroid",
+    "title": "动态点权重心",
+    "source": "graph/weighted_centroid",
+    "category": "树上算法",
+    "cost": "点加 O(log n)，查询 O(log² n)",
+    "lead": "树形固定，点权改变后寻找删除该点使各连通块权值至多为总权一半的重心。",
+    "idea": "超过半数的子树必然包含重链序中的带权中位点。从它向上找到第一个超过半数的子树即可。",
+    "note": "点从 0 开始，修改后点权须非负。构造时传已 work 的 HLD，所有点权初始为零，总权为零时返回根。",
+    "example": "cp::HLD h(2);\nh.add(0, 1);\nh.work();\ncp::WeightedCentroid c(h);\nc.add(1, 5);\nassert(c.get() == 1);\nc.add(0, 6);\nassert(c.get() == 0);",
+    "related": [
+      "graph/hld",
+      "graph/contour_tree"
+    ]
+  },
+  {
+    "id": "contour_tree",
+    "title": "点分治距离区间与动态距离和",
+    "source": "graph/contour_tree",
+    "category": "树上算法",
+    "cost": "构建 O(n log² n)，点加与查询 O(log² n)",
+    "lead": "点权动态变化，求距某点指定范围内的权值和、带权距离和及全树点对贡献。",
+    "idea": "每层重心记录全体距离表和各分支距离表。查询用全体减同分支，点对只在首次分离时计算一次。",
+    "note": "点从 0 开始。非负整数边长，距离 [l,r) 包含左端，l=0 时包含自身。初始点权为零，所有中间量需可表示。",
+    "example": "cp::ContourTree<> t(3);\nt.add_edge(0, 1, 2);\nt.add_edge(0, 2, 1);\nt.build();\nt.add(1, 2);\nt.add(2, 3);\nassert(t.range(0, 1, 2).first == 3 && t.distance_sum(0) == 7 && t.pair_sum() == 18);",
+    "related": [
+      "graph/centroid_decomposition"
+    ]
+  },
+  {
+    "id": "degree_sequence",
+    "title": "度序列判定与简单图构造",
+    "source": "graph/degree_sequence",
+    "category": "连通性与结构",
+    "cost": "判定 O(n log n)，构造 O((n+m) log n)",
+    "lead": "给定每个带标号顶点的度数，判断能否实现并输出一组无向边。",
+    "idea": "用 Erdős–Gallai 前缀不等式判定。构造时按 Havel–Hakimi 依次连接剩余度最大的顶点。",
+    "note": "顶点从 0 开始，允许孤立点与空图，禁止自环和重边。构造返回 {可行,边表}。",
+    "example": "assert(!cp::is_graphical({2, 2, 0}));\nauto [ok, e] = cp::realize_degrees({2, 2, 1, 1});\nassert(ok &&e.size() == 3);",
+    "related": [
+      "misc/random_cases"
+    ]
+  },
+  {
+    "id": "st_numbering",
+    "title": "双极定向与 st 编号",
+    "source": "graph/st_numbering",
+    "category": "连通性与结构",
+    "cost": "O(n+m)",
+    "lead": "把无向图排成以 s 开头、t 结尾的序列，让内部顶点左右各有一个邻居。",
+    "idea": "临时加入 st 边，先沿它做深搜。按 low 所指祖先的符号在父亲前后插入，再验证原图的邻居顺序。",
+    "note": "顶点从 0 开始，s 与 t 不同。返回顶点排列，无解返回空。按排列从前向后定向即得唯一源汇的 DAG。",
+    "example": "auto p = cp::st_numbering(4, {{0, 1}, {1, 2}, {2, 3}}, 0, 3);\nassert((p == std::vector<int>{0, 1, 2, 3}));",
+    "related": []
+  },
+  {
+    "id": "stable_roommates",
+    "title": "稳定室友配对",
+    "source": "graph/stable_roommates",
+    "category": "图匹配",
+    "cost": "O(n³) 上界，空间 O(n²)",
+    "lead": "所有人都在同一组内，要求两两配对且没有一对人同时更愿意选择彼此。",
+    "idea": "Irving 算法维护对称短名单。先按第一志愿淘汰更差候选，再沿次选与末选形成轮换，同时删除被轮换的配对。",
+    "note": "每行按严格偏好列出除本人外所有人的 0 起编号。返回 {可行,配偶数组}，奇数人数或非法输入返回失败。",
+    "example": "auto [ok, p] = cp::stable_roommates({{1, 2, 3}, {0, 2, 3}, {3, 0, 1}, {2, 0, 1}});\nassert(ok &&p[2] == 3);",
+    "related": []
+  },
+  {
+    "id": "rank_maximal",
+    "title": "按偏好等级最大化匹配",
+    "source": "graph/rank_maximal",
+    "category": "图匹配",
+    "cost": "O(R n²(m+n))",
+    "lead": "优先让第一志愿匹配数最大，再依次最大化后续志愿的满足数。",
+    "idea": "复用指派算法，把每条边的费用换成按等级排列的整数向量。加入空列表示可以不匹配，避免使用巨大进制权值。",
+    "note": "左侧 n 人右侧 m 人，编号从 0 开始。输入每条边为 (左,右,等级)，等级 [0,R)，0 最优。返回左侧配偶，未匹配为 −1。",
+    "example": "auto p = cp::rank_maximal<2>(2, 2, {{0, 0, 0}, {0, 1, 1}, {1, 0, 1}});\nassert(p[0] == 0 && p[1] == -1);",
+    "related": [
+      "graph/weighted_bipartite_matching",
+      "graph/stable_roommates"
+    ]
+  },
+  {
+    "id": "weighted_antichain",
+    "title": "最大权反链与方案还原",
+    "source": "graph/weighted_antichain",
+    "category": "图匹配",
+    "cost": "DAG 闭包、O(n²) 建图和一次最大流",
+    "lead": "从有向无环图中选择互不可达的一组点，使权值和最大。",
+    "idea": "先计算可达关系，再将每个顶点拆成左右两份做加权二分图点覆盖。在残量图中取左侧可达、右侧不可达的点。",
+    "note": "顶点从 0 开始，权值非负，权值总和加一须在 long long 内。返回选中点的编号，权值全为 1 即最大反链。",
+    "example": "auto a = cp::weighted_antichain({1, 4, 5}, {{0, 1}, {0, 2}});\nassert((a == std::vector<int>{1, 2}));",
+    "related": [
+      "graph/maxflow",
+      "graph/dag_closure"
+    ]
+  },
+  {
+    "id": "dag_closure",
+    "title": "有向无环图传递闭包与约简",
+    "source": "graph/dag_closure",
+    "category": "连通性与结构",
+    "cost": "O((n+m)⌈n/64⌉ + m log(m+1))",
+    "lead": "保留可达关系，删去能通过其他路径到达的边。",
+    "idea": "按逆拓扑序构建可达位集。出边按终点的拓扑序从小到大处理，已覆盖的终点可以直接跳过。",
+    "note": "顶点从 0 开始，只统计非空路径，重边合并。若 valid 为假则有环，不能查询。空间 O(n²/64+n+m) 个机器字。",
+    "example": "cp::DAGClosure d({{1, 2}, {2}, {}});\nassert(d.valid &&d.reachable(0, 2) && d.edges.size() == 2);",
+    "related": [
+      "graph/st_numbering"
+    ]
   }
 ]

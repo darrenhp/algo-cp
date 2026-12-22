@@ -33,7 +33,7 @@ def build_navigation(out, topics, dp_rows, catalog, notes, manifest):
             add('game/'+key,title,'game/#'+key,key)
     geometry_names=dict(line.split('|') for line in (topics/'geometry/titles.txt').read_text().splitlines())
     for group,file,desc,_,_ in catalog:
-        if group=='geometry':
+        if group=='geometry' and file[:-4] in geometry_names:
             add('geometry/'+file[:-4],geometry_names[file[:-4]],'geometry/#'+file,desc)
     examples=json.loads((topics/'geometry/catalog.json').read_text())['examples']
     for file,title in examples.items():

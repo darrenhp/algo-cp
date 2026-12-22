@@ -275,7 +275,7 @@ const apiCosts = {
   suffix_tree: [["longest_repeated · longest_disjoint", "两者每次都对整棵树做 O(n) 统计。多次改变重复次数阈值时，可先按叶数取最大深度，再做后缀最大值。"]],
   trie: [["count · prefix_count · erase", "沿长度 m 的键走 O(m) 步。插入时已维护 pass 和 end，删除只减计数，历史节点保留到 clear。"]],
   wavelet_matrix: [["kth · range_freq · kth_occurrence", "含离散化建表 O(n log n)，按值选择或统计 O(log n)。配套 SA 时首次需要 RMQ 另付 O(n)。"]],
-  xor_trie: [["push · kth · count_less", "每次追加复制一条 32 位路径及根，共 33 个节点。区间异或排名、计数都走至多 32 层。"]],
+  xor_trie: [["push · kth_xor · count_less_xor", "每次追加复制一条 32 位路径及根，共 33 个节点。区间异或排名、计数都走至多 32 层。"]],
   z_function: [["z_function", "计算全串 Z 数组 O(n) 时间和空间。多个位置查询直接复用同一数组，每次 O(1)。"]]
 };
 

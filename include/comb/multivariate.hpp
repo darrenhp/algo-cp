@@ -74,6 +74,51 @@ public:
         for (int h = 1; h <= degree; h *= 2) g = multiply(g,F{2}-multiply(a,g));
         return g;
     }
+    // 按总次数做欧拉微分或其逆，常数项取 0。总次数须小于模数。
+    F euler(F a, bool inverse = false) const {
+        check(a);
+        a[0] = M{};
+        for (int i = 1; i < n; ++i) {
+            int degree = 0;
+            for (int j = 0; j < int(shape.size()); ++j)
+                degree += i / stride[j] % shape[j];
+            if (inverse) a[i] /= M(degree);
+            else a[i] *= M(degree);
+        }
+        return a;
+    }
+    // 第一维变化最快，二维形状 {w,h} 的 x^i y^j 存放在 i+w*j。
+    F log(const F &a) const {
+        check(a);
+        if (a[0] != M(1)) throw std::invalid_argument("对数要求常数项为 1");
+        return euler(multiply(euler(a), inv(a)), true);
+    }
+    F exp(const F &a) const {
+        check(a);
+        if (a[0] != M{}) throw std::invalid_argument("指数要求常数项为 0");
+        int degree = 0;
+        for (int d : shape) degree += d-1;
+        F g(n);
+        g[0] = 1;
+        for (int h = 1; h <= degree; h *= 2) {
+            auto correction = a - log(g);
+            correction[0] += M(1);
+            g = multiply(g, correction);
+        }
+        return g;
+    }
+    // 非负整次幂允许常数项为零，零次幂定义为 1。
+    F pow(F a, unsigned long long k) const {
+        check(a);
+        F g(n);
+        g[0] = 1;
+        while(k) {
+            if(k&1) g = multiply(g,a);
+            k >>= 1;
+            if(k) a = multiply(a,a);
+        }
+        return g;
+    }
     F divide(const F &p, const F &q) const { check(p); return multiply(p,inv(q)); }
 };
 

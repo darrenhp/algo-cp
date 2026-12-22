@@ -155,7 +155,7 @@ int main() {
       x ^= mask;
     sort(values.begin() + 1, values.end());
     for (int i = 1; i < 10; ++i)
-      assert(xt.kth(1, 10, mask, i - 1) == values[i]);
+      assert(xt.kth_xor(1, 10, mask, i - 1) == values[i]);
   }
   for (int k = 2; k <= 4; ++k)
     for (int n = 1; n <= 6; ++n) {

@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <type_traits>
 #include <vector>
+#include <utility>
 
 namespace cp {
 
@@ -32,6 +33,15 @@ template <int B = 32> class PersistentTrie {
     }
 
   public:
+    void reserve(int n) {
+        assert(n >= 0);
+        t.reserve(1 + std::size_t(n) * (B + 1));
+        roots.reserve(std::size_t(n) + 1);
+    }
+    void clear() {
+        t.resize(1);
+        roots.resize(1);
+    }
     int size() const { return int(roots.size()) - 1; }
     void push(U x) {
         assert(fits(x));
@@ -66,7 +76,8 @@ template <int B = 32> class PersistentTrie {
     U max_xor(int l, int r, U x) const { return kth_xor(l, r, x, r - l - 1); }
     int count_less_xor(int l, int r, U x, std::uint64_t limit) const {
         assert(0 <= l && l <= r && r <= size() && fits(x));
-        if (!fits(limit)) return r - l;
+        if (!fits(limit))
+            return r - l;
         int a = roots[l], b = roots[r], ans = 0;
         for (int i = B - 1; i >= 0 && a != b; --i) {
             int c = (x >> i) & 1;
@@ -79,6 +90,28 @@ template <int B = 32> class PersistentTrie {
         }
         return ans;
     }
+    // 非空区间 [l,r)，返回 {最小的最大异或值, 对应的掩码}。最坏 O((r-l)B)。
+    std::pair<U, U> minimax(int l, int r) const {
+        assert(0 <= l && l < r && r < (int)roots.size());
+        auto solve = [&](auto &&self, int left, int right, int bit) -> std::pair<U, U> {
+            if (bit < 0)
+                return {0, 0};
+            auto next = [&](int c) { return self(self, t[left].ch[c], t[right].ch[c], bit - 1); };
+            int z = t[t[right].ch[0]].cnt - t[t[left].ch[0]].cnt;
+            U high = U(1) << bit;
+            if (z == t[right].cnt - t[left].cnt)
+                return next(0);
+            if (!z) {
+                auto res = next(1);
+                res.second |= high;
+                return res;
+            }
+            auto a = next(0), b = next(1);
+            if (a.first < b.first)
+                return {a.first | high, a.second | high};
+            return {b.first | high, b.second};
+        };
+        return solve(solve, roots[l], roots[r], B - 1);
+    }
 };
-
-}
+} // namespace cp

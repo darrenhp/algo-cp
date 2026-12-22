@@ -239,7 +239,7 @@ CXX=g++ sh tests/check.sh --standalone
 | 回文划分 | Eertree.min_parts | 任意区间定价用 Manacher.partition_dp，统一费用可用 Eertree.partition_dp |
 | 文本内出现 | SubstringIndex.count、first | visit_ranges 分段处理，occurrences 输出排序后的所有位置 |
 | 后缀树 | longest_repeated | fold_up 汇总叶子，fold_down 继承祖先信息 |
-| 异或区间统计 | XorTrie.kth、count_less | 通过 root 的两个版本作差访问子树频次 |
+| 异或区间统计 | XorTrie.kth_xor、count_less_xor | 通过 root 的两个版本作差访问子树频次 |
 
 [接口回归测试](tests/review.cpp) 覆盖字面量与高位字节、分块 KMP、区间出现统计、动态 LCP、异或排名、编码恢复等。所有模板均运行网页示例。下列 11 道题另有 Library Checker 本地验证，不能据此推断所有扩展接口都通过了在线评测。
 

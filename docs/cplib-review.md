@@ -78,7 +78,7 @@
 | [`fibonacci_heap.hpp`](https://hitonanode.github.io/cplib-cpp/data_structure/fibonacci_heap.hpp) | 本轮接入 | [斐波那契堆与句柄减键](../include/ds/extra/fibonacci_heap.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/ds/fibonacci_heap) |
 | [`kd_tree_2d.hpp`](https://hitonanode.github.io/cplib-cpp/data_structure/kd_tree_2d.hpp) | 已覆盖 | [`kd_tree`](../include/ds/kd_tree.hpp)、[`kd_tree`](../include/geometry/kd_tree.hpp) |
 | [`lazy_rbst.hpp`](https://hitonanode.github.io/cplib-cpp/data_structure/lazy_rbst.hpp) | 本轮接入 | [隐式随机树与区间作用](../include/ds/treap.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/ds/lazy_sequence) |
-| [`light_forward_list.hpp`](https://hitonanode.github.io/cplib-cpp/data_structure/light_forward_list.hpp) | 本轮接入 | [共享数组的单向链表](../include/ds/extra/light_forward_list.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/ds/light_forward_list) |
+| [`light_forward_list.hpp`](https://hitonanode.github.io/cplib-cpp/data_structure/light_forward_list.hpp) | 本轮接入 | [共享数组的单向链表](../include/ds/detail/light_forward_list.hpp)（仅保留源码） |
 | [`link_cut_tree.hpp`](https://hitonanode.github.io/cplib-cpp/data_structure/link_cut_tree.hpp) | 已覆盖 | [`link_cut`](../include/graph/dynamic/link_cut.hpp) |
 | [`offline_dynamic_connectivity.hpp`](https://hitonanode.github.io/cplib-cpp/data_structure/offline_dynamic_connectivity.hpp) | 已覆盖 | [`offline_connectivity`](../include/graph/dynamic/offline_connectivity.hpp) |
 | [`persistent_array.hpp`](https://hitonanode.github.io/cplib-cpp/data_structure/persistent_array.hpp) | 已覆盖 | [`persistent_array`](../include/ds/persistent_array.hpp) |
@@ -379,7 +379,7 @@
 | [`grid_unionfind.hpp`](https://hitonanode.github.io/cplib-cpp/unionfind/grid_unionfind.hpp) | 本轮接入 | [网格图与网格并查集](../include/graph/grid_graph.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/graph/grid_graph) |
 | [`partially_persistent_uf.hpp`](https://hitonanode.github.io/cplib-cpp/unionfind/partially_persistent_uf.hpp) | 已覆盖 | [`partial_unionfind`](../include/ds/partial_unionfind.hpp) |
 | [`potentialized_unionfind.hpp`](https://hitonanode.github.io/cplib-cpp/unionfind/potentialized_unionfind.hpp) | 已覆盖 | [`weighted_dsu`](../include/ds/weighted_dsu.hpp) |
-| [`undo_monoid_unionfind.hpp`](https://hitonanode.github.io/cplib-cpp/unionfind/undo_monoid_unionfind.hpp) | 本轮接入 | [可回滚并查集与连通块聚合](../include/ds/extra/undo_monoid_unionfind.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/ds/undo_monoid_unionfind) |
+| [`undo_monoid_unionfind.hpp`](https://hitonanode.github.io/cplib-cpp/unionfind/undo_monoid_unionfind.hpp) | 本轮接入 | [可回滚并查集与连通块聚合](../include/ds/undo_unionfind.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/ds/undo_monoid_unionfind) |
 | [`undo_unionfind.hpp`](https://hitonanode.github.io/cplib-cpp/unionfind/undo_unionfind.hpp) | 已覆盖 | [`undo_unionfind`](../include/ds/undo_unionfind.hpp) |
 | [`unionfind.hpp`](https://hitonanode.github.io/cplib-cpp/unionfind/unionfind.hpp) | 已覆盖 | [`unionfind`](../include/ds/unionfind.hpp) |
 
@@ -392,7 +392,7 @@
 | [`groupby.hpp`](https://hitonanode.github.io/cplib-cpp/utilities/groupby.hpp) | 本轮接入 | [二分、分组、组合枚举与位集分派](../include/misc/iteration.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/misc/iteration) |
 | [`int128.hpp`](https://hitonanode.github.io/cplib-cpp/utilities/int128.hpp) | 本轮接入 | [输入输出、128 位整数与计时](../include/misc/contest_io.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/misc/contest_io) |
 | [`int_kth_root.hpp`](https://hitonanode.github.io/cplib-cpp/utilities/int_kth_root.hpp) | 本轮接入 | [整数根、幂和与整除分块](../include/number/integer_tools.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/number/integer_tools) |
-| [`integer_segments.hpp`](https://hitonanode.github.io/cplib-cpp/utilities/integer_segments.hpp) | 本轮接入 | [整数区间并与后继](../include/ds/interval_set.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/ds/integer_segments) |
+| [`integer_segments.hpp`](https://hitonanode.github.io/cplib-cpp/utilities/integer_segments.hpp) | 本轮接入 | [整数区间并与后继](../include/ds/odt.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/ds/integer_segments) |
 | [`kth_power_sum.hpp`](https://hitonanode.github.io/cplib-cpp/utilities/kth_power_sum.hpp) | 已覆盖 | [`interpolation`](../include/comb/interpolation.hpp) power_sum |
 | [`momentum_deque.hpp`](https://hitonanode.github.io/cplib-cpp/utilities/momentum_deque.hpp) | 本轮接入 | [维护二阶矩的双端队列](../include/ds/extra/moment_deque.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/ds/moment_deque) |
 | [`multidim_index.hpp`](https://hitonanode.github.io/cplib-cpp/utilities/multidim_index.hpp) | 本轮接入 | [多维下标与网格旋转](../include/misc/grid.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/misc/grid) |

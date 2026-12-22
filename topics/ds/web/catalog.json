@@ -853,7 +853,7 @@
     "origin": "CP DS",
     "desc": "维护连续等值段，支持赋值与枚举相交段。",
     "idea": "按每段左端点索引。赋值时切出右边界，删除覆盖范围内的起点，写入新起点再合并相等邻段。每次赋值只产生常数个新段。",
-    "note": "构造长度为正，使用 [l,r)。s 为访问段数。visit 的回调中不可修改结构。",
+    "note": "下标从 0 开始，赋值与遍历使用 [l,r)。普通类型保存每段的值，只关心是否覆盖及 MEX 时可直接用同一模板的 IntervalSet。",
     "tip": "反复查询交替的 0 和 1 会退化为线性。仅赋值时删除的段可均摊，反复遍历则不能这样计费。",
     "example": "cp::IntervalMap<int> t(5, 0);\nt.assign(1, 4, 3);\nint s = 0;\nt.visit(0, 5, [&](int l, int r, int v) { s += (r - l) * v; });\nassert(s == 9 && t.get(4) == 0);",
     "problem": "cf/896/C",
@@ -1328,30 +1328,6 @@
       ]
     },
     "kind": "组合"
-  },
-  {
-    "id": "interval_set",
-    "title": "区间集合与动态 MEX",
-    "name": "Interval Set · Next Missing",
-    "rating": 1900,
-    "cost": "O(log n + s)",
-    "category": "order",
-    "origin": "CP DS",
-    "desc": "按整数区间插入或删除，统计覆盖长度，找到首个空闲位置。",
-    "idea": "用左端点索引两两分离且不相邻的区间。插入时吞并所有相交或紧贴的段。删除最多在两侧各留下一个残段。",
-    "note": "所有区间为 [l,r)，s 为被移除的段数。size 返回覆盖整数个数，长度和须在 long long 内。",
-    "tip": "找不小于 x 的第一个空位时，只要检查左端点不超过 x 的最后一段。若覆盖 x，其右端点一定空闲，因为相邻段已经合并。",
-    "example": "cp::IntervalSet s;\ns.insert(0, 4);\ns.insert(4, 8);\ns.erase(2, 5);\nassert(s.next_missing(0) == 2 && s.size() == 5);",
-    "problem": "at/abc330/abc330_e,cf/915/E",
-    "api": {
-      "entry": "cp::IntervalSet",
-      "calls": [
-        "insert",
-        "erase",
-        "next_missing",
-        "size"
-      ]
-    }
   },
   {
     "id": "rollback_array",

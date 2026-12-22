@@ -168,5 +168,47 @@
     "example": "using T = cp::mint;\ncp::MultiFPS<T> box({2, 2});\nauto c = box.multiply({1, 1, 0, 0}, {1, 1, 0, 0});\nassert(c[1] == 2 && c[2] == 0);",
     "related": [],
     "alias": "multivar_ntt"
+  },
+  {
+    "id": "multivariate_fps",
+    "title": "二维与多元级数的对数、指数和幂",
+    "category": "多元与复合",
+    "source": "comb/multivariate",
+    "lead": "已知矩形截断的二元级数，直接计算指数、对数或多项式幂。",
+    "idea": "按总次数加权得到欧拉微分，用 D log f = Df / f 求对数。指数用牛顿迭代，每轮正确总次数翻倍。",
+    "cost": "指数用 O(log² D) 次截断乘法，D 为最大总次数",
+    "note": "坐标从 0 开始，第一维变化最快。log、exp 的常数项分别为 1、0，总次数小于模数。pow 支持任意常数项的非负整数幂。",
+    "example": "cp::MultiFPS<> a({3, 2});\ncp::FPS<> f{0, 1, 0, 1, 0, 0};\nassert(a.log(a.exp(f)) == f);\nassert(a.pow(f, 2)[4] == 2);",
+    "related": [
+      "comb/multi_ntt",
+      "comb/online_fps"
+    ]
+  },
+  {
+    "id": "online_fps",
+    "title": "在线形式幂级数运算",
+    "source": "comb/online_fps",
+    "category": "形式幂级数",
+    "cost": "前 n 项 O(n log² n)，依赖卷积",
+    "lead": "系数逐项到达时立即返回商、倒数、指数、对数、幂或平方的当前项。",
+    "idea": "把商的分母常数项单独移出，乘积中未知项的下标错开一位。对指数和幂使用微分恒等式，把卷积交给 Online。",
+    "note": "下标从 0 开始，同一对象只做一种运算。分母常数项可逆，exp 输入常数为 0，log 和 pow 为 1。阶数小于模数。",
+    "example": "cp::OnlineFPS<> a;\nassert(a.exp(0) == 1 && a.exp(1) == 1 && a.exp(0) * 2 == 1);\ncp::OnlineFPS<> b;\nassert(b.div(2, 1) == 2 && b.div(1, -1) == 3);",
+    "related": [
+      "comb/online",
+      "comb/partial_fractions"
+    ]
+  },
+  {
+    "id": "partial_fractions",
+    "title": "部分分式分解",
+    "source": "comb/partial_fractions",
+    "category": "多项式运算",
+    "cost": "逐因子多项式求逆",
+    "lead": "把分母已分解的有理函数拆成多项式部分与多个真分式。",
+    "idea": "先做带余除法，再对每个互素因子取模。其余因子的乘积在该因子下可逆，从而得到对应的分子。",
+    "note": "传入两两互素的正次数因子，允许把重因子的幂整体传入。返回 {多项式部分,各分子}，顺序与输入一致。",
+    "example": "using F = cp::FPS<>;\nauto [q, r] = cp::partial_fractions<cp::mint>(F{1}, {F{1, 1}, F{2, 1}});\nassert(q.empty() && r[0][0] == 1 && r[1][0] == -cp::mint(1));",
+    "related": []
   }
 ]

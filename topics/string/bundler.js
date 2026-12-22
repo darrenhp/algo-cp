@@ -12,6 +12,7 @@ const modulesCP = {
 };
 const samParts = ["sam_core", "sam_hooks", "link_tree", "binary_lifting", "merge_segtree", "substring_order", "sam_index", "sam_lcs", "product_dp"];
 const requirements = {
+  xor_trie: ["persistent_trie"],
   rolling_hash: ["string_hash_monoid"],
   rolling_hash_2d: ["rolling_hash"],
   dynamic_hash: ["string_hash_monoid", "segtree"],
@@ -49,7 +50,7 @@ function resolveParts(names) {
   return [...done];
 }
 function partPath(key) {
-  if (["string_hash_monoid", "segtree"].includes(key)) return "../ds/" + key + ".hpp";
+  if (["persistent_trie", "string_hash_monoid", "segtree"].includes(key)) return "../ds/" + key + ".hpp";
   return (Object.hasOwn(modulesCP, key) ? "modules/" : "snippets/") + key + ".hpp";
 }
 async function bundle(names, load, compact = false) {

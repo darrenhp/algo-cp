@@ -94,5 +94,50 @@
       "string/8"
     ],
     "alias": "rolling_hash_1d"
+  },
+  {
+    "id": "inverse_string",
+    "title": "Z、后缀数组与回文半径反构",
+    "source": "string/inverse_string",
+    "category": "基础与构造",
+    "cost": "O(n log n) 以内",
+    "lead": "已知字符串索引，构造任意满足它的整数串。",
+    "idea": "后缀相邻次序由下一位排名决定。Z 区间复制已知前缀。回文只对最右边界外的新位置合并等价类。最后正向验证。",
+    "note": "下标与输出字符编号从 0 开始，返回 {可行,整数串}，字母表不限。非空时 z[0]=n，奇半径含中心，偶半径以 i 左侧为中心。",
+    "example": "auto [ok, a] = cp::inverse_z({4, 0, 2, 0});\nassert(ok &&cp::z_function(a)[2] == 2);\nassert(!cp::inverse_z({3, 2, 0}).first);\nassert(cp::inverse_sa({2, 0, 1}).first);\nassert(cp::inverse_manacher({1, 2, 1}, {0, 0, 0}).first);",
+    "related": [
+      "string/14",
+      "string/21"
+    ]
+  },
+  {
+    "id": "online_z",
+    "title": "在线 Z 函数",
+    "source": "string/online_z",
+    "category": "前缀、匹配与周期",
+    "cost": "追加均摊 O(1)，查询 O(1)",
+    "lead": "逐个读入字符，随时查询任意后缀与当前前缀的最长公共前缀。",
+    "idea": "维护最早仍匹配到串尾的位置。未定区间按这个周期折回已知前缀，失配的位置只会被最终确定一次。",
+    "note": "位置从 0 开始，get(0) 等于当前长度。每次追加后旧位置的 Z 值可能增长。",
+    "example": "cp::OnlineZ z;\nfor (char c : std::string(\"ababa\"))\n    z.push(c);\nassert(z.get(2) == 3);\nz.push('b');\nassert(z.get(2) == 4);",
+    "related": [
+      "string/7",
+      "string/inverse_string"
+    ]
+  },
+  {
+    "id": "deque_hash",
+    "title": "双端滚动哈希",
+    "source": "string/deque_hash",
+    "category": "哈希与位运算",
+    "cost": "两端操作均摊 O(1)",
+    "lead": "在串首和串尾同时增删字符，查询区间哈希与回文。",
+    "idea": "左右两栈分别维护向外生长的前缀摘要。某端为空时重新均分，跨中点的查询按原顺序拼接。",
+    "note": "下标从 0 开始，查询 [l,r)。get 返回与 StringHashMonoid 相同的双向摘要。指纹判等存在碰撞概率。",
+    "example": "cp::DequeHash q;\nq.push_back('b');\nq.push_front('a');\nq.push_back('a');\nassert(q.get(0, 3).is_pal());\nq.pop_front();\nq.pop_front();\nassert(q.size() == 1);",
+    "related": [
+      "string/8",
+      "string/26"
+    ]
   }
 ]

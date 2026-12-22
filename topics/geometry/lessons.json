@@ -26,5 +26,47 @@
     "example": "geo::Polygon<int> p{{2, 0}, {0, -1}, {1, 0}};\ngeo::sort_by_argument(p);\nassert(p.front().y == -1 && p[1].x == 1);",
     "related": [],
     "alias": "sort_by_argument"
+  },
+  {
+    "id": "triangle_count",
+    "title": "三角形内点批量计数",
+    "source": "geometry/triangle_count",
+    "category": "点集与优化",
+    "cost": "预处理 O(n² log n)，查询 O(1)",
+    "lead": "固定互异整点集，指定三个点作为顶点，查询严格内部点数。",
+    "idea": "按字典序打破横坐标相同的情况。对每个左端点按斜率离散化，再按横坐标扫描。长边与两条短边下方计数之差扣掉边界即得答案。",
+    "note": "点编号从 0 开始，重复顶点或共线时返回 0。坐标差需在 long long 内，叉积需在有符号 128 位内。空间 O(n²)。",
+    "example": "geo::TriangleCount t({{0, 0}, {4, 0}, {0, 4}, {1, 1}, {2, 2}});\nassert(t.inside(1, 0, 2) == 1);",
+    "related": [
+      "geometry/triangle"
+    ]
+  },
+  {
+    "id": "edge_voronoi",
+    "title": "凸多边形边 Voronoi 图",
+    "source": "geometry/edge_voronoi",
+    "category": "凸包与半平面",
+    "cost": "单个区域 O(n²)，全部 O(n³)",
+    "lead": "求凸多边形内部离指定边最近的区域，或一次构造所有边的最近区域。",
+    "idea": "内部点到各支撑线的有向距离是仿射函数。对每个竞争边裁剪一个半平面，保留到当前边距离更小的一侧。",
+    "note": "严格凸多边形按逆时针排列，不重复首点。第 i 条边从点 i 到下一点，编号从 0 开始。浮点并列边界可由多个区域共享。",
+    "example": "auto a = geo::edge_voronoi({{0, 0}, {2, 0}, {2, 2}, {0, 2}});\nassert(a.size() == 4 && a[0].size() == 3);",
+    "related": [
+      "geometry/convex_hull"
+    ]
+  },
+  {
+    "id": "range_closest",
+    "title": "区间最近点对",
+    "source": "geometry/range_closest",
+    "category": "点集与优化",
+    "cost": "预处理 O(n²)，查询 O(log n)",
+    "lead": "对给定顺序的整点序列，重复查询任意子区间的最近点对。",
+    "idea": "枚举右端点并向左扫描，记录每个左端点首次得到更小距离的时刻。历史按时间递增，用二分查询对应版本。",
+    "note": "位置从 0 开始，查询 [l,r)，返回 {距离平方,左下标,右下标}，不足两点时下标为 −1。允许重合点。历史最坏 O(n²)，适合中等 n、大量询问。",
+    "example": "geo::RangeClosest t({{2, 0}, {0, 0}, {1, 1}, {2, 0}});\nauto [d, i, j] = t.query(0, 4);\nassert(d == 0 && i == 0 && j == 3);",
+    "related": [
+      "geometry/closest_pair"
+    ]
   }
 ]

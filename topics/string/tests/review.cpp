@@ -87,7 +87,7 @@ int main() {
       vector<uint32_t> vals;
       for (int j = l; j < r; ++j) vals.push_back(nums[j] ^ mask);
       sort(vals.begin(), vals.end());
-      assert(xt.count_less(l, r, mask, limit) == lower_bound(vals.begin(), vals.end(), limit) - vals.begin());
+      assert(xt.count_less_xor(l, r, mask, limit) == lower_bound(vals.begin(), vals.end(), limit) - vals.begin());
       if (l != r) {
         assert(xt.min_xor(l, r, mask) == vals.front());
         int L = rng() % (n + 1), R = rng() % (n + 1);

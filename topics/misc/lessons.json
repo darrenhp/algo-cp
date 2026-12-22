@@ -304,5 +304,43 @@
       "misc/iteration"
     ],
     "alias": "multidim_index rotate90 transpose"
+  },
+  {
+    "id": "beam_search",
+    "title": "束搜索",
+    "source": "misc/beam_search",
+    "category": "启发式搜索",
+    "cost": "每层 K 个候选，排序 O(K log K)",
+    "lead": "搜索树太宽时，每层只留下评分最高的若干状态。",
+    "idea": "expand 接收状态、从 0 开始的层号和提交后继的 emit。评分相同按生成顺序保留，可在状态中自行记录路径。",
+    "note": "宽度为正。初始状态也参与筛选，返回最后一层，提前无后继返回空。评分越大越好，不保证全局最优。",
+    "example": "auto v = cp::beam_search<int>(\n    {0}, 3, 2,\n    [](int x, int, auto emit) {\n        emit(x + 1);\n        emit(x - 1);\n    },\n    [](int x) { return x; });\nassert(v.front() == 3);",
+    "related": []
+  },
+  {
+    "id": "date",
+    "title": "公历日期与天数换算",
+    "source": "misc/date",
+    "category": "经典技巧",
+    "cost": "O(1)",
+    "lead": "判断闰日、计算星期和跨年天数。",
+    "idea": "用标准库日历把公历日期映射到连续天数，在天数上加减后再恢复年月日。",
+    "note": "年限 1 到 9999，月和日从 1 开始。1970 年 1 月 1 日为第 0 天，星期一到日对应 1 到 7。平移后仍需在年限内。",
+    "example": "cp::Date d{2024, 2, 28};\nassert(d.shift(2).day == 1 && d.shift(1).weekday() == 4);\nassert((cp::Date{1970, 1, 1}.serial() == 0));",
+    "related": []
+  },
+  {
+    "id": "random_cases",
+    "title": "随机图、矩阵、括号与简单多边形",
+    "source": "misc/random_cases",
+    "category": "竞赛工具",
+    "cost": "图 O(m log(n+m))，其余与输出规模线性相关",
+    "lead": "对拍时生成有结构约束的输入，复用 Sampler 的随机引擎。",
+    "idea": "用 Floyd 抽样选出互异边号，二分还原两个端点。Monge 矩阵通过指定相邻矩形的非负松弛量生成。多边形的上下链按横坐标拼接。",
+    "note": "顶点、行列从 0 开始，数值区间两端均含。图为无向简单图，括号、多边形与树不保证均匀。矩阵元素与中间结果需在 long long 范围内。",
+    "example": "cp::RandomCases gen(42);\nassert(gen.graph(5, 10).size() == 10 && gen.brackets(4).size() == 8);\nauto a = gen.monge(3, 4);\nassert(a[0][0] + a[1][1] <= a[0][1] + a[1][0]);",
+    "related": [
+      "misc/contest_random"
+    ]
   }
 ]

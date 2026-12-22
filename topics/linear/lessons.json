@@ -285,5 +285,38 @@
       "linear/binary_matrix"
     ],
     "alias": "linalg_longlong bare_mod_algebra primitive_root"
+  },
+  {
+    "id": "matrix_update",
+    "title": "伴随矩阵与低秩修改",
+    "source": "linear/matrix_update",
+    "category": "矩阵与线性映射",
+    "cost": "伴随 O(n³)，更新 O(n²k+nk²+k³)",
+    "lead": "矩阵只增加少数个向量外积时，维护行列式与逆矩阵。",
+    "idea": "用 Woodbury 恒等式将更新缩成 k 阶求逆。求伴随时若秩少一，利用左右零空间与一个非零余子式恢复外积。",
+    "note": "使用精确域。行列从 0 开始。低秩更新 A ← A + UV，U 为 n×k，V 为 k×n。初始矩阵可逆，更新后奇异则返回 false 并保留原状态。",
+    "example": "using M = cp::mint;\ncp::Matrix<M> a{{1, 2}, {2, 4}};\nassert(cp::adjugate(a)[0][1] == M(-2));\ncp::LowRankUpdate<M> t(cp::Matrix<M>::identity(2));\nassert(t.update({{1}, {2}}, {{1, 0}}) && t.det() == 2);",
+    "related": [
+      "linear/inverse",
+      "linear/determinant"
+    ],
+    "example_deps": [
+      "comb/modint"
+    ]
+  },
+  {
+    "id": "frobenius",
+    "title": "Frobenius 标准形与不变因子",
+    "source": "linear/frobenius",
+    "category": "结构化矩阵",
+    "cost": "多项式行列消元，适合小矩阵",
+    "lead": "把方阵分解为伴随块并求出相似变换基。",
+    "idea": "对 xI−A 做多项式行列初等变换。行消元同步反向更新生成向量，以 A 代入多项式。最后沿每个生成元展开循环基。",
+    "note": "精确模域上计算。返回 {P,F,不变因子}，满足 AP=PF，系数按低次到高次。中间多项式可能膨胀。",
+    "example": "cp::Matrix<cp::mint> a{{2, 1}, {0, 2}};\nauto [p, f, d] = cp::frobenius_form(a);\nassert(d.size() == 1 && p.rank() == 2 && (a * p).a == (p * f).a);",
+    "related": [
+      "linear/matrix_power",
+      "linear/gauss"
+    ]
   }
 ]

@@ -181,7 +181,7 @@ t.push(3);
 t.push(6);
 assert(t.max_xor(0, 2, 1) == 7);
 assert(t.min_xor(0, 2, 1) == 2);
-assert(t.count_less(0, 2, 1, 3) == 1);`,
+assert(t.count_less_xor(0, 2, 1, 3) == 1);`,
   lyndon: `assert(cp::min_rotation("baca") == 3);
 auto parts = cp::lyndon("abab");
 assert(parts.size() == 2);`,

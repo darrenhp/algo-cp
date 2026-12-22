@@ -8,12 +8,12 @@ MOVED = {
     },
     'poly': {
         '快速卷积': 'fft ntt mul-pre crt ntt-double cdq online semi-online middle-product translation',
-        '形式幂级数': 'fps-order inv inv-high logexp pow newton-high implicit ode sparse-fps sparse-div',
-        '多项式运算': 'divmod shift poly-gcd poly-xgcd half-gcd mod-power rational-reduce product-fps',
+        '形式幂级数': 'fps-order inv inv-high logexp pow newton-high implicit ode sparse-fps sparse-div online_fps',
+        '多项式运算': 'divmod shift poly-gcd poly-xgcd half-gcd mod-power rational-reduce product-fps partial_fractions',
         '求值与插值': 'interpolation multipoint product-tree chirp weighted_polynomial factorial_power',
         '线性递推': 'bm kitamasa bostan spectral-bostan rec-many rec-sum rec-stride repeated pade holonomic matrix-block holonomic-fast',
         '生成函数建模': 'egf-mark species connected lagrange bernoulli subset-sum bounded-compare ode-model automaton riordan rooted-ogf dissymmetry block-egf',
-        '多元与复合': 'compose revert projection bivariate diagonal macmahon good box-product box-inv multi-bostan multi_ntt',
+        '多元与复合': 'compose revert projection bivariate diagonal macmahon good box-product box-inv multi-bostan multi_ntt multivariate_fps',
     },
     'probability': {
         '期望与分布': 'linearity pgf collect',
