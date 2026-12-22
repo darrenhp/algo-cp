@@ -4,7 +4,6 @@
 namespace cp {
 
 // 带修莫队 · O(n⁵ᐟ³) 同阶
-// 参考并致谢 darrenhp-ex/mos/mos_with_update.hpp
 // 按时间交错登记 [l,r) 和赋值。对象借用数组并原地修改，运行后不会恢复原数组。内部替换使用右端增删回调，适合无序频数统计。
 // std::vector<int> a{1, 2};
 // cp::MosAlgorithmWithUpdate<int> m(a);

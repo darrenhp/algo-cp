@@ -2,8 +2,8 @@
 
 namespace cp {
 
-// 动态锦标赛树 · 参考
-// 参考并致谢 darrenhp-ex/kinetic_tournament.hpp
+// 动态锦标赛树
+// 参考并致谢 https://codeforces.com/blog/entry/82094
 // 按下标维护直线，整数时间从 0 单调前进。set 与非空 [l,r) 最小值 O(log n)。
 // cp::KineticMin t({{2, 0}, {-1, 6}});
 // t.advance(2);

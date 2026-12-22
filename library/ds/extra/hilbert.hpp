@@ -2,7 +2,7 @@
 
 // 二维与三维 Hilbert 序莫队 · 排序 O(q log q + q log n)
 // 把询问坐标按空间曲线排序，再按返回的编号依次移动左右端点和修改时间。
-// 下标从 0 开始。普通莫队使用 (l,r)，带修使用 (l,r,t)。坐标非负，二维每轴最多 32 位，三维最多 21 位。
+// 下标从 0 开始。查询区间 [l,r) 左闭右开。普通莫队按 (l,r) 排序，带修时加上修改次数 t。坐标非负，二维每轴最多 32 位，三维最多 21 位。
 namespace cp {
 // 从 0 开始，各维坐标在 [0,2^bits) 内。按 Skilling 的转置算法生成曲线序号。
 template <size_t D> std::uint64_t hilbert_order(std::array<unsigned, D> x, int bits) {

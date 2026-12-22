@@ -3,7 +3,7 @@
 namespace cp {
 
 // 可并左偏堆 · O(log n)
-// 参考并致谢 darrenhp-ex/meldable_heap.hpp
+// 相近实现见 maspypy/library/ds/meldable_heap.hpp（普通左偏堆）
 // 根编号 0 为空，默认大根堆。第二模板参数为 true 时保留旧版本，否则合并消耗输入。
 // cp::MeldableHeap<int, true> h;
 // int a = h.push(0, 3);
@@ -16,7 +16,7 @@ template <typename VAL, bool PERSISTENT, typename Comp = std::less<VAL>> struct 
     struct Node {
         int l, r;            // 左右儿子索引, 0 为空
         VAL x;               // 节点值
-        uint32_t size, dist; // 子树大小, 到最近叶子的距离
+        uint32_t size, dist; // 子树大小, 到最近空子树的距离
     };
     std::vector<Node> pool = {{}}; // pool[0] 为 dummy, 实际节点从 1 开始
 
