@@ -462,5 +462,21 @@
       "number/sieve"
     ],
     "alias": "LCM"
+  },
+  {
+    "id": "domino_tableaux",
+    "title": "标准多米诺杨表计数",
+    "source": "comb/young",
+    "category": "排列、偏序与杨表",
+    "cost": "O(格数 + 行数)",
+    "lead": "从空图开始，每次加一块横放或竖放的多米诺骨牌，每一步都必须保持杨图形状，求构造顺序数。",
+    "idea": "将行长加上该行下面的行数得到严格递减的数列。移除边界骨牌对应一个数减 2 且不发生碰撞。按奇偶拆成两组，用钩长公式分别计数，再交错两组操作。",
+    "note": "传入非增行长，格数小于质数模数。空图计 1，不能铺满返回 0。",
+    "example": "assert(cp::YoungDiagram<>({2,2}).domino_tableaux()==2);\nassert(cp::YoungDiagram<>({3,2,1}).domino_tableaux()==0);",
+    "related": [
+      "comb/hook",
+      "comb/rsk_tables"
+    ],
+    "alias": "domino_standard_tableaux"
   }
 ]

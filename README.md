@@ -4,7 +4,7 @@
 
 面向 GNU C++23 的竞赛模板库。网站按知识点组织讲解，一个模板可以供多个专题复用。数学菜单包含数论、组合数学、多项式与生成函数、线性代数、概率论与期望。搜索算法收在「其他」，离线与分块、莫队收在「数据结构」，计算几何位于导航末尾。
 
-[API 与区间约定](docs/api-review.md) · [cplib-cpp 功能对照](docs/cplib-review.md) · [maspypy 功能对照](docs/maspypy-review.md)
+[API 与区间约定](docs/api-review.md) · [cplib-cpp 功能对照](docs/cplib-review.md) · [maspypy 功能对照](docs/maspypy-review.md) · [suisen-cp 功能对照](docs/suisen-review.md)
 
 ## 使用模板
 
@@ -66,6 +66,8 @@ python3 scripts/test_package.py
 /tmp/algo-cp-catalog
 "$CXX" -std=c++23 -O1 -D_GLIBCXX_ASSERTIONS -Iinclude scripts/test_supplements.cpp -o /tmp/algo-cp-supplements
 /tmp/algo-cp-supplements
+"$CXX" -std=c++23 -O1 -D_GLIBCXX_ASSERTIONS -Iinclude scripts/test_series_paths.cpp -o /tmp/algo-cp-series_paths
+/tmp/algo-cp-series_paths
 node topics/dp/tests/integration/check.js
 ```
 

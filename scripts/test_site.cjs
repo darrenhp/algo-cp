@@ -71,6 +71,10 @@ const assert=require('node:assert/strict');
     await search.fill('');
     await page.locator('.ref-tabs button').getByText('整除',{exact:true}).click();
     assert(await cards.count()>=3);
+    await page.evaluate(()=>location.hash='');
+    await page.locator('#home input[type=search]').fill('cp::AreaOfUnionOfRectangles');
+    await page.locator('#related a[href="#/ds/rectangle_union"]').waitFor();
+    assert.equal(await page.locator('#list a[href="#/code/ds/rectangle_union"]').count(),1);
     assert.deepEqual(errors,[]);
     console.log('课程交互测试通过',counts);
   } finally {await browser.close()}

@@ -524,5 +524,84 @@
       "number/linear_residue"
     ],
     "alias": "modular_subset_sum"
+  },
+  {
+    "id": "redundant_binary",
+    "title": "稀疏带符号二进制与局部进位",
+    "source": "number/redundant_binary",
+    "category": "整数运算",
+    "cost": "单次 ±2ᵏ 均摊 O(log s)，读位 O(log s)，s 为非零位数",
+    "lead": "当指数极大时，维护若干带符号的二次幂之和，查询正负和任意一位。",
+    "idea": "每个位置允许 −1、0、1。进位穿过一段同号数字时会清空这些位置。低位和的符号由最高非零位决定，低位和为负恰好向当前位借一。",
+    "note": "位号从 0 起。bit(k) 返回无限补码的第 k 位，sign() 返回 −1、0、1。add(k,c) 加 c·2ᵏ，最高位下标须在 long long 内。",
+    "example": "cp::RedundantBinary a;\na.add(100);\na.sub(0);\nassert(a.bit(99) && !a.bit(100));\na.sub(100);\nassert(a.sign() == -1 && a.bit(500));",
+    "related": [
+      "number/floor_product"
+    ],
+    "alias": "redundant_binary_number"
+  },
+  {
+    "id": "floor_product",
+    "title": "取整路径的幺半群乘积",
+    "source": "number/floor_product",
+    "category": "整除分块与求和",
+    "cost": "O(log²(max(a,b,m,n)+2)) 次合并",
+    "lead": "从左向右扫描格点路径，第 i 步水平移动之前累计竖直移动 floor((ai+b)/m) 次。",
+    "idea": "先抽出起始高度与每列固定的上升量。余下斜率小于 1，把到达各层所需的横坐标写成取整式，交换横纵方向递归，再接上最后一次上升和水平尾段。",
+    "note": "水平步编号 1 到 n。返回从原点到 (n,floor((an+b)/m)) 的乘积，先走到该列高度再水平走。n、a、b 非负，m 正，允许非交换。",
+    "example": "using S = cp::SumMonoid<std::string>;\nassert(cp::floor_product<S>(4, 1, 0, 2, \"x\", \"y\") == \"xyxxyx\");",
+    "related": [
+      "number/floor_sum",
+      "ds/monoid"
+    ],
+    "alias": "floor_monoid_product"
+  },
+  {
+    "id": "egz",
+    "title": "EGZ 定理的整除子集构造",
+    "source": "number/egz",
+    "category": "整除与同余",
+    "cost": "最坏 O(n²) 时间，O(n) 额外空间",
+    "lead": "从 2n−1 个整数中选出 n 个位置，使总和能被 n 整除。",
+    "idea": "若 n=pq，依次取出 2q−1 个大小为 p 的组，再对组平均数选 q 组。素数 p 时按余数排序，若无 p 项同余，前 p−1 项与末 p−1 项两两配对，每对可选非零差，复用模子集和还原需要交换的位置。",
+    "note": "输入长度必须为 2n−1，n≥1。允许负数与重复值，返回 n 个互异的 0 基下标，顺序不保证。素数规模大时位集背包仍可能较慢。",
+    "example": "std::vector<long long> a{2, 4, -1, 3, 5};\nauto s = cp::egz(a);\nassert(s.size() == 3 && (a[s[0]] + a[s[1]] + a[s[2]]) % 3 == 0);",
+    "related": [
+      "number/modular_subset_sum"
+    ],
+    "alias": "EGZ"
+  },
+  {
+    "id": "farey_index",
+    "title": "限分母既约分数排名与选择",
+    "source": "number/farey_index",
+    "category": "有理数与逼近",
+    "cost": "预处理 O(N)，排名 O(√N log N)，选择 O(√N log³ N)",
+    "lead": "在 [0,1) 内对分母不超过 N 的既约分数排名，或反查第 k 个。",
+    "idea": "莫比乌斯反演消去分子分母公因子，按商分块复用取整和。选择时维护相邻的 Stern–Brocot 边界，二分能沿同一方向走多远。",
+    "note": "N≥1。count(a,b) 统计 [0,a/b) 内的个数，0≤a≤b，b>0。k 从 0 开始，第 0 项为 0/1，不含 1/1，越界返回 {−1,−1}。",
+    "example": "cp::FareyIndex f(5);\nassert(f.count(1, 2) == 5 && f.kth(5) == std::pair(1, 2));",
+    "related": [
+      "number/farey",
+      "number/stern_brocot",
+      "number/floor_sum"
+    ],
+    "alias": "range_rational_count"
+  },
+  {
+    "id": "residue_records",
+    "title": "线性模函数的前缀最值分段",
+    "source": "number/linear_residue",
+    "category": "模运算",
+    "cost": "O(log³ m) 时间，O(log m) 空间",
+    "lead": "压缩列出所有严格刷新前缀最小值或最大值的非负下标。",
+    "idea": "把当前余数记为 y。用首次命中找出下降所需的最短步长和降幅 d。余数下降后可用的步长只会变少，因此只要还能减 d，最短步长就不变。整段结束后余数至少减半。",
+    "note": "records() 求最小，records(true) 求最大。每段展开为 first+i·step，0≤i<count，首段只含 0。相同值不重复报告。",
+    "example": "cp::LinearResidue f(-2,9,11);\nauto a=f.records();\nassert(a.size()==3&&a[1].count==4&&a[2].first==10);",
+    "related": [
+      "number/linear_residue",
+      "number/floor_sum"
+    ],
+    "alias": "min_of_linear_segments max_of_linear_segments"
   }
 ]

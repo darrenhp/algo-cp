@@ -1,5 +1,6 @@
 #pragma once
 #include "modint.hpp"
+#include <algorithm>
 #include <stdexcept>
 #include <utility>
 
@@ -34,6 +35,25 @@ public:
         return rows[i]-j+columns[j]-i-1;
     }
     M tableaux() const { return M::fac(cells)*inv_hooks; }
+    // 标准多米诺杨表数。每次删除使剩余形状仍为杨图的相邻两格，空图计 1。
+    M domino_tableaux() const {
+        if (cells % 2) return 0;
+        // 由小到大扫描 beta 数，按奇偶拆成两条轨道。可移动的距离即商分拆的行长。
+        std::vector<int> part[2];
+        int n = rows.size() + rows.size() % 2;
+        for (int i = n - 1; i >= 0; --i) {
+            long long b = (i < int(rows.size()) ? rows[i] : 0LL) + n - 1 - i;
+            auto &p = part[b % 2];
+            p.push_back(int(b / 2) - int(p.size()));
+        }
+        if (part[0].size() != part[1].size()) return 0;
+        M ans = M::fac(cells / 2);
+        for (auto &p : part) {
+            std::ranges::reverse(p);
+            ans *= YoungDiagram(std::move(p)).inv_hooks;
+        }
+        return ans;
+    }
     M schur(int m) const {
         if(m < int(rows.size())) return 0;
         M r = inv_hooks;

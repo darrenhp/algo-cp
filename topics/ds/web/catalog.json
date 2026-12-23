@@ -666,8 +666,8 @@
     "origin": "hitonanode/cplib-cpp/data_structure/area_of_union_of_rectangles.hpp",
     "desc": "求多个轴对齐矩形覆盖的总面积。",
     "idea": "相邻事件间覆盖长度恒定。节点记录最小覆盖次数及达到最小值的长度，根最小值为零时扣掉这段长度即可得到覆盖长度。",
-    "note": "add_rectangle(xl,xr,yl,yr) 传正面积矩形，面积和乘积须在类型范围内。",
-    "tip": "离散化后叶子表示相邻坐标间距，不能把每个间隔都当作长度 1。",
+    "note": "add_rectangle(xl,xr,yl,yr) 表示 [xl,xr) × [yl,yr)，先传横坐标范围，再传纵坐标范围。仅传正面积矩形，面积和乘积须在类型范围内。",
+    "tip": "需要周长或多重覆盖面积时用 geo::rectangle_union，它按两个角点 (x1,y1,x2,y2) 传参。",
     "example": "cp::AreaOfUnionOfRectangles<long long> s;\ns.add_rectangle(0, 2, 0, 2);\ns.add_rectangle(1, 3, 1, 3);\nassert(s.solve() == 7);",
     "problem": "area_of_union_of_rectangles",
     "api": {

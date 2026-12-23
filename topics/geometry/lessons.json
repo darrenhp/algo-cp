@@ -84,5 +84,21 @@
       "geometry/triangle"
     ],
     "alias": "minimum_three_distance_sum"
+  },
+  {
+    "id": "integer_support",
+    "title": "整数斜率下凸包与点对和的最小斜率",
+    "source": "geometry/integer_support",
+    "category": "凸包与半平面",
+    "cost": "整数下凸包 O(n log n)，两条下链合并 O(n+m)",
+    "lead": "在所有不超过给定点的整数斜率直线中取上包络，或在两个下凸链中各取一点使和向量斜率最小。",
+    "idea": "最优支点只在边斜率处切换，保留斜率上下相邻的整数并依次求交。点对和的下链可按边斜率归并，最小斜率必在链的顶点取得。",
+    "note": "lower_integer_hull 接收非空散点，返回横坐标递增的折线。min_slope_sum 要求两条非空下凸链横坐标严格递增，和向量横坐标恒正。输入坐标绝对值不超过 10¹²。",
+    "example": "auto h = geo::lower_integer_hull({{0, 0}, {3, 2}});\nassert(h.size() == 3 && h[1].x == 1 && h[1].y == 0);\nauto p = geo::min_slope_sum({{1, 2}, {2, 3}}, {{1, 0}});\nassert(p.y == p.x);",
+    "related": [
+      "geometry/convex_hull",
+      "geometry/minkowski_sum"
+    ],
+    "alias": "lower_integer_hull min_slope_sum"
   }
 ]

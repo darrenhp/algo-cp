@@ -434,5 +434,52 @@
       "graph/triangles"
     ],
     "alias": "count_P3_P4_P5"
+  },
+  {
+    "id": "walk_series",
+    "title": "环、树与稀疏图的游走生成函数",
+    "source": "graph/walk_series",
+    "category": "优化与计数",
+    "cost": "n 点 m 条弧，O(n(n+m)) 时间，O(n+m) 空间",
+    "lead": "返回从 s 到 t 的带权游走生成函数分子与分母，支持指定步数远大于点数的询问。",
+    "idea": "邻接矩阵满足自身的特征多项式，因此任意单个矩阵元素的幂序列满足至多 n 阶的线性递推。逐步计算前 2n 项，用 BM 恢复分母，再乘回初值取分子。",
+    "note": "从 0 步开始，顶点从 0 编号。有向弧允许自环和平行边，无向边需双向添加。cycle 在每点加左右各一步和权为 stay 的原地一步。使用域元素，适合中小图。",
+    "example": "auto [p, q] = cp::WalkSeries<>::cycle(4, 0, 2);\nassert(cp::Recurrence<>::coeff(p, q, 2) == 2);",
+    "related": [
+      "comb/bm",
+      "comb/bostan"
+    ],
+    "alias": "annulus_walk_generating_function tree_walk_generating_function"
+  },
+  {
+    "id": "interval_cycle_cost",
+    "title": "有向区间的最小串接环费用",
+    "source": "graph/interval_cycle_cost",
+    "category": "优化与计数",
+    "cost": "O(n log n)",
+    "lead": "重排有向区间 (a,b)，最小化从各终点 b 到下一起点 a 的绝对距离之和，最后一段也要接回第一段。",
+    "idea": "将每段视为必须走的有向边。对相邻坐标之间的切口，按净流量补边使出入度相等。此后仍未连通的部分需要往返连接，按间距从短到长做最小生成树即可得到欧拉回路。",
+    "note": "空输入返回 0。允许反向、重合与零长度区间。返回最小费用，使用 __int128 保存结果。",
+    "example": "assert(cp::interval_cycle_cost({{0, 1}, {3, 2}}) == 4);",
+    "related": [
+      "ds/unionfind"
+    ],
+    "alias": "min_cost_cycle_interval_permutation"
+  },
+  {
+    "id": "lengthen_shortest_path",
+    "title": "延长最短路的最小费用与方案",
+    "source": "graph/lengthen_shortest_path",
+    "category": "网络流与割",
+    "cost": "一次最小费用流，另加 O(nm+n) 势函数恢复",
+    "lead": "每条有向边可以按单位价格增加长度，求把 s 到 t 的最短距离提高到至少 L 的最小总价。",
+    "idea": "把价格作为流量上限、原长度作为费用，加一条费用为 L 的直达边。每单位走原图的流量相对于直达边节省 L 减路径长。残量网络的差分约束给出点势，端点势差超出原长的部分就是所需增量。",
+    "note": "顶点从 0 开始，s≠t，长度、价格与目标均为非负整数。solve 返回 {总价,按添加顺序的最终边长}。价格总和小于 long long 上限，费用中间值须在 __int128 内。",
+    "example": "cp::LengthenShortestPath g(3);\ng.add(0, 1, 1, 4);\ng.add(1, 2, 2, 1);\ng.add(0, 2, 5, 2);\nauto [cost, d] = g.solve(0, 2, 6);\nassert(cost == 5 && d[1] == 5 && d[2] == 6);",
+    "related": [
+      "graph/mincostflow_nonegativeloop",
+      "graph/convex_flow"
+    ],
+    "alias": "longest_shortest_path"
   }
 ]

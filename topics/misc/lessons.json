@@ -488,5 +488,21 @@
       "misc/enumerate_multisets"
     ],
     "alias": "poker"
+  },
+  {
+    "id": "beam_extremum",
+    "title": "一维整数区间束搜索",
+    "source": "misc/beam_extremum",
+    "category": "启发式搜索",
+    "cost": "宽度 w，O(w log(r−l)) 次求值",
+    "lead": "目标函数存在多个局部极值，求值昂贵时同时保留多个候选区间。",
+    "idea": "每个区间评估一次中点，按中点值筛选最好的若干段，继续细分未访问的左右两边，同时保存全程最优点。",
+    "note": "搜索非空 [l,r)，返回 {值,下标}，相同值优先较小下标。默认求最小，可传 std::greater<> 求最大。宽度至少 1，启发式剪枝不保证全局最优。",
+    "example": "auto [v, x] = cp::beam_extremum(-20, 21, 4, [](long long i) { return (i - 7) * (i - 7); });\nassert(v == 0 && x == 7);",
+    "related": [
+      "misc/beam_search",
+      "misc/periodic_extremum"
+    ],
+    "alias": "optimize_1d_beam"
   }
 ]
