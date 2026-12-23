@@ -342,6 +342,40 @@ public:
         }
         return r;
     }
+    // 非零多项式在质数域上的所有不同根，按标准余数升序。重根只返回一次。
+    V roots(unsigned seed = std::random_device{}()) const {
+        static_assert(M::is_prime());
+        const int p = M::mod();
+        if (deg() < 0) throw std::invalid_argument("roots: zero polynomial");
+        V out;
+        if (!deg()) return out;
+        if (p <= 31) {
+            for (int x = 0; x < p; ++x) if (!eval(M(x))) out.emplace_back(x);
+            return out;
+        }
+        FPS x{0,1};
+        // x^p−x 正好包含域内的每个一次因子一次。
+        FPS f = gcd(x.pow_mod(p,*this)-x);
+        std::mt19937 gen(seed);
+        std::uniform_int_distribution<int> pick(0,p-1);
+        auto split = [&](auto &&self, FPS a) -> void {
+            int n = a.deg();
+            if (n <= 0) return;
+            if (n == 1) { out.push_back(-a[0]/a[1]); return; }
+            // 随机平移后按非零平方剩余分组，未分开就另取平移量。
+            while (true) {
+                FPS g = a.gcd(FPS{pick(gen),1}.pow_mod((p-1)/2,a)-FPS{1});
+                if (g.deg() <= 0 || g.deg() == n) continue;
+                auto other = a.divmod(g).first;
+                self(self,std::move(g));
+                self(self,std::move(other));
+                return;
+            }
+        };
+        split(split,std::move(f));
+        std::ranges::sort(out,{},&M::val);
+        return out;
+    }
     std::optional<FPS> inv_mod(const FPS &d) const {
         if(d.deg() < 1) throw std::invalid_argument("inv_mod: positive degree required");
         auto [g,x,y] = xgcd(d);

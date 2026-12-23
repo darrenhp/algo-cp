@@ -18,6 +18,17 @@ public:
             }
         }
     }
+    // 在筛表 [1,n] 内返回按质数递增的 {质数,指数}，1 的分解为空。
+    std::vector<std::pair<int,int>> factor_powers(int x) const {
+        if (x < 1 || x > n) throw std::out_of_range("factor_powers");
+        std::vector<std::pair<int,int>> out;
+        while (x > 1) {
+            int p = least[x], e = 0;
+            do { x /= p; ++e; } while (x > 1 && least[x] == p);
+            out.emplace_back(p,e);
+        }
+        return out;
+    }
     const std::vector<int> &prime_list() const { return primes; }
     template <class T, class PrimePower> std::vector<T> multiplicative(PrimePower value) const {
         std::vector<int> power(n+1), exponent(n+1);

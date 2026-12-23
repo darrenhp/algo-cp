@@ -13,6 +13,7 @@
 #include "triangle_centers.hpp"
 #include "fermat_distance.hpp"
 #include "integer_support.hpp"
+#include "mod_real.hpp"
 #include "simple_polygon.hpp"
 #include "polygon_union.hpp"
 #include "rectangle_union.hpp"
