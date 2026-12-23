@@ -81,13 +81,16 @@ template <class Rule> class Splay {
                 x = t[x].c[1];
             }
         }
+        splay(x);
+        root = x;
+    }
+    void splay(int x) {
         while (int y = t[x].p) {
             int z = t[y].p;
             if (z)
                 rotate((t[y].c[0] == x) == (t[z].c[0] == y) ? y : x);
             rotate(x);
         }
-        root = x;
     }
     void range(int &root, int l, int r, auto fn) {
         assert(0 <= l && l <= r && r <= size(root));
@@ -99,6 +102,15 @@ template <class Rule> class Splay {
 
   public:
     int size(int root) const { return t[root].n; }
+    // 由稳定节点号访问。返回 {旋转前的根,0 基排名}，访问后 x 为新根，旧根失效。
+    std::pair<int,int> access_node(int x) {
+        assert(0<x && x<int(t.size()));
+        std::vector<int> path;
+        for(int i=x;i;i=t[i].p) path.push_back(i);
+        for(auto it=path.rbegin();it!=path.rend();++it) push(*it);
+        splay(x);
+        return {path.back(), size(t[x].c[0])};
+    }
     // 取前 k 个元素作为左树，两个返回根互不共享节点。
     std::pair<int, int> split(int root, int k) {
         assert(0 <= k && k <= size(root));

@@ -1,6 +1,5 @@
 #pragma once
 
-// 维护 x ≡ residue (mod period)。add 追加 ax ≡ b (mod m)，无解时保持原状态。
 namespace cp {
 struct Bezout {
     __int128 gcd, x, y;
@@ -16,6 +15,27 @@ inline Bezout ext_gcd(long long a, long long b) {
     return u.gcd < 0 ? Bezout{-u.gcd, -u.x, -u.y} : u;
 }
 
+// Garner 重建后只返回模 target 的值。输入模数两两互素，target>0，无需与输入互素。
+// 输入每项为 {余数,模数}，模数至少为 2。中间不存所有模数的乘积，O(n²+n log m)。
+inline long long garner(const std::vector<std::pair<long long,long long>>&eq,long long target) {
+    assert(target>0);
+    int n=eq.size();
+    std::vector<long long> base(n+1,1), val(n+1);
+    for(int i=0;i<n;++i){
+        auto [r,m]=eq[i];
+        assert(m>=2);
+        auto [g,x,y]=ext_gcd(base[i],m);
+        if(g!=1) throw std::invalid_argument("garner: non-coprime moduli");
+        __int128 c=((__int128(r)-val[i])%m*x%m+m)%m;
+        for(int j=i+1;j<=n;++j){
+            long long d=j==n?target:eq[j].second;
+            val[j]=(val[j]+c*base[j])%d;
+            base[j]=__int128(base[j])*m%d;
+        }
+    }
+    return val[n];
+}
+// 维护 x ≡ residue (mod period)。add 追加 ax ≡ b (mod m)，无解时保持原状态。
 struct Congruence {
     long long residue = 0, period = 1;
 

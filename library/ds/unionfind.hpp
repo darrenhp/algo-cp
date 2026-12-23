@@ -36,4 +36,24 @@ struct UnionFind {
     }
 };
 
+// 需要遍历分量时额外维护一个循环链表。合并只换两条后继，遍历 O(分量大小)。
+// 顶点从 0 开始。遍历期间不修改并查集，成员顺序不固定。
+class LinkedUnionFind : private UnionFind {
+    std::vector<int> next;
+public:
+    explicit LinkedUnionFind(int n):UnionFind(n),next(n){std::iota(next.begin(),next.end(),0);}
+    using UnionFind::same;
+    using UnionFind::find;
+    using UnionFind::count;
+    using UnionFind::groups;
+    bool unite(int u,int v){
+        if(!UnionFind::unite(u,v))return false;
+        std::swap(next[u],next[v]);
+        return true;
+    }
+    template<class Visit> void each(int u,Visit visit)const{
+        int i=u;
+        do{visit(i);i=next[i];}while(i!=u);
+    }
+};
 }

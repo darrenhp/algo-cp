@@ -15,7 +15,12 @@ template <class Ops> struct PathTag<Ops, std::void_t<typename Ops::F>> {
     using type = typename Ops::F;
 };
 }
-template <class Ops> struct PathLinkCut {
+// 默认只维护路径。Branches 可选，用于在首选边切换时聚合虚子树。
+template <class Ops, class Branches = detail::NoTag> struct PathLinkCut {
+    static constexpr bool branched = !std::is_same_v<Branches, detail::NoTag>;
+    [[no_unique_address]] Branches branches;
+    struct EmptyEnds {};
+    struct Ends { int first = -1, last = -1; };
     using S = typename Ops::S;
     using W = S;
     using F = typename detail::PathTag<Ops>::type;
@@ -24,21 +29,31 @@ template <class Ops> struct PathLinkCut {
         int ch[2] = {-1, -1}, p = -1;
         S val = detail::path_initial<Ops>(), sum = val, back = val;
         [[no_unique_address]] std::conditional_t<tagged, std::optional<F>, detail::NoTag> lazy;
+        [[no_unique_address]] std::conditional_t<branched, Ends, EmptyEnds> ends;
         int size = 1;
         bool rev = false;
     };
     std::vector<Node> t;
     std::vector<int> st;
-    explicit PathLinkCut(int n) : t(n) {}
+    explicit PathLinkCut(int n) : t(n) {
+        if constexpr (branched) for (int i = 0; i < n; ++i) pull(i);
+    }
+    S local(int u) const {
+        if constexpr (branched) return branches.attach(u, t[u].val);
+        else return t[u].val;
+    }
     bool root(int u) const {
         int p = t[u].p;
         return p < 0 || (t[p].ch[0] != u && t[p].ch[1] != u);
     }
     void pull(int u) {
         auto &a = t[u];
-        a.sum = a.back = a.val;
+        a.sum = a.back = local(u);
         a.size = 1;
         int l = a.ch[0], r = a.ch[1];
+        if constexpr (branched) {
+            a.ends = {l < 0 ? u : t[l].ends.first, r < 0 ? u : t[r].ends.last};
+        }
         if (l >= 0) {
             a.sum = Ops::merge(t[l].sum, a.sum);
             a.back = Ops::merge(a.back, t[l].back);
@@ -63,12 +78,15 @@ template <class Ops> struct PathLinkCut {
         if (u < 0) return;
         std::swap(t[u].ch[0], t[u].ch[1]);
         std::swap(t[u].sum, t[u].back);
+        if constexpr (branched) std::swap(t[u].ends.first, t[u].ends.last);
         t[u].rev ^= 1;
     }
     void push(int u) {
         if constexpr (tagged)
             if (t[u].lazy) {
                 for (int v : t[u].ch) if (v >= 0) apply(v, *t[u].lazy);
+                if constexpr (requires { branches.spread(u, *t[u].lazy); })
+                    branches.spread(u, *t[u].lazy);
                 t[u].lazy.reset();
             }
         if (t[u].rev) {
@@ -104,6 +122,18 @@ template <class Ops> struct PathLinkCut {
     void access(int x) {
         for (int u = x, last = -1; u >= 0; last = u, u = t[u].p) {
             splay(u);
+            if constexpr (branched) {
+                // 以整条实链的首点为键，伸展旋转不会改变虚边的下端点。
+                int old = t[u].ch[1];
+                if (old >= 0) branches.insert(u, t[old].ends.first, t[old].sum);
+                if (last >= 0) {
+                    int child = t[last].ends.first;
+                    // 虚边变实边前，补上此前作用于整条分支的标记。
+                    if constexpr (requires { branches.pending(u, child); })
+                        apply(last, branches.pending(u, child));
+                    branches.erase(u, child);
+                }
+            }
             t[u].ch[1] = last;
             pull(u);
         }
@@ -132,6 +162,11 @@ template <class Ops> struct PathLinkCut {
     void work(std::initializer_list<W> a, int r = 0) { work(std::vector<W>(a), r); }
     void work(const std::vector<W> &a, int r = 0) {
         assert(a.size() == t.size() && 0 <= r && r < (int)t.size());
+        if constexpr (branched) {
+            for (int i = 0; i < int(a.size()); ++i) set(i, a[i]);
+            make_root(r);
+            return;
+        }
         st.clear();
         for (int u = 0; u < (int)t.size(); ++u) {
             t[u].val = detail::path_value<Ops>(a[u]);
@@ -151,6 +186,11 @@ template <class Ops> struct PathLinkCut {
     bool link(int u, int v) {
         make_root(u);
         if (find_root(v) == u) return false;
+        if constexpr (branched) {
+            access(v);
+            branches.insert(v, u, t[u].sum);
+            pull(v);
+        }
         t[u].p = v;
         return true;
     }
@@ -171,7 +211,7 @@ template <class Ops> struct PathLinkCut {
         access(u);
         return t[u].val;
     }
-    W get(int u) const {
+    W get(int u) const requires(!branched) {
         W x = t[u].val;
         while (!root(u)) {
             u = t[u].p;
@@ -195,6 +235,12 @@ template <class Ops> struct PathLinkCut {
         make_root(u);
         access(v);
     }
+    // 以 r 为根时 u 的子树。暴露路径后 u 的所有孩子均为虚子树。
+    W subtree(int r, int u) requires(branched) {
+        expose(r, u);
+        return local(u);
+    }
+    // 启用虚子树时，返回整棵树以 u 到 v 为主链的聚合。
     W prod_path(int u, int v) {
         expose(u, v);
         return t[v].sum;

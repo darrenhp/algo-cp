@@ -1,4 +1,5 @@
 #pragma once
+#include "bit_vector.hpp"
 
 // 数组模式下标从 0 开始，点集用原始横坐标 [xl,xr)，index_ 接口使用从 0 开始的离散下标。
 namespace cp {
@@ -9,76 +10,6 @@ namespace cp {
 // cp::WaveletMatrix<int> w(std::vector<int>{5, 1, 5, 2});
 // assert(w.kth_smallest(1, 4, 1).second == 2 && w.range_freq(0, 4, 5) == 2);
 template <class Int> class WaveletMatrix {
-
-    class BitVector {
-        static constexpr int WSIZE = 64;
-        int n = 0;
-        int cnt0 = 0;
-        std::vector<uint64_t> bits;
-        std::vector<int> count_cumsum;
-
-      public:
-        BitVector(int n_) : n(n_), cnt0(n_) {
-            assert(n >= 0);
-            bits.assign((n + WSIZE - 1) / WSIZE, 0);
-        }
-
-        int size() const { return n; }
-
-        void set(int i) {
-            assert(0 <= i and i < n);
-            bits[i / WSIZE] |= (1ULL << (i % WSIZE));
-        }
-
-        void reset(int i) {
-            assert(0 <= i and i < n);
-            bits[i / WSIZE] &= ~(1ULL << (i % WSIZE));
-        }
-
-        void build() {
-            cnt0 = n;
-            for (int i = 0; i < (int)bits.size(); ++i)
-                cnt0 -= std::popcount(bits[i]);
-            count_cumsum.assign(bits.size(), 0);
-            for (int i = 1; i < (int)bits.size(); ++i) {
-                count_cumsum[i] = count_cumsum[i - 1] + std::popcount(bits[i - 1]);
-            }
-        }
-
-        int count0() const { return cnt0; }
-
-        int count1() const { return n - cnt0; }
-
-        bool access(int i) const {
-            assert(0 <= i and i < n);
-            return bits[i / WSIZE] & (1ULL << (i % WSIZE));
-        }
-
-        // 前 i 位中 0 的个数
-        int rank0(int i) const {
-            assert(0 <= i and i <= n);
-            return i - rank1(i);
-        }
-
-        // 前 i 位中 1 的个数
-        int rank1(int i) const {
-            assert(0 <= i and i <= n);
-            if (i == n) return count1();
-            return count_cumsum[i / WSIZE] +
-                   std::popcount(bits[i / WSIZE] & ((1ULL << (i % WSIZE)) - 1));
-        }
-
-        int sorted_pos(int i) const { return access(i) ? (rank1(i) + count0()) : rank0(i); }
-
-        template <class OStream> friend OStream &operator<<(OStream &os, const BitVector &bv) {
-            os << "BitVector[" << bv.n << "]: ";
-            for (int i = 0; i < bv.n; ++i) {
-                os << (bv.bits[i / WSIZE] & (1ULL << (i % WSIZE)) ? '1' : '0');
-            }
-            os << " (cnt0: " << bv.cnt0 << ")";
-            return os;
-        }
-    };
 
     std::vector<BitVector> bits;
 

@@ -32,3 +32,7 @@
 #include "support_lines.hpp"
 #include "inscribed_polygon.hpp"
 #include "line_section.hpp"
+#include "orthogonal_count.hpp"
+#include "convex_dp_order.hpp"
+#include "fenchel.hpp"
+#include "triangulations.hpp"

@@ -93,6 +93,20 @@ template <class T, T INF = std::numeric_limits<T>::max() / 2> class SlopeTrick {
         return *this;
     }
 
+    // 取前缀最小值或后缀最小值。
+    void clear_right() { R = {}; }
+    void clear_left() { L = {}; }
+
+    // 替换为 min f(y)，其中 x-b ≤ y ≤ x-a。
+    void shift(T a, T b) {
+        assert(a <= b);
+        displacement_l -= a;
+        displacement_r += b;
+    }
+
+    // 保留折点，复制两堆后求值，O(n log n)。
+    T get(T x) const { return SlopeTrick(*this).get_destructive(x); }
+
     // 返回 f(x) 并移除全部折点，原函数不再可用。
     T get_destructive(const T &x) {
         T ret = get_min().min;

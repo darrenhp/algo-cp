@@ -4,6 +4,38 @@
 // 试除候选根避免连乘溢出。二进制倍增同时维护底数幂和前缀幂和。另提供组合数对数、二次方程实根和区间异或。
 // interval_xor 与 quotient_ranges 使用闭区间 [from,to]。power_sum 的指数范围为 [0,n)。
 namespace cp {
+// 枚举使 l≤(x xor mask)<r 的不交半开区间，O(64)。mask=0 时为原区间的二进制分解。
+// 输入允许 r=2⁶⁴，回调接收 128 位端点，顺序不保证递增，返回 false 提前结束。
+template<class Emit>
+void xor_intervals(std::uint64_t mask,__uint128_t l,__uint128_t r,Emit emit) {
+    using W=__uint128_t;
+    assert(l<=r && r<=(W(1)<<64));
+    while(l<r){
+        W len=l?(l&-l):(W(1)<<64);
+        while(len>r-l)len>>=1;
+        // 整块的低位遍历全部取值，只需异或高位。
+        W a=(l^mask)&-len;
+        if(!emit(a,a+len))return;
+        l+=len;
+    }
+}
+// 非负整数进制转换，数位按高位在前，前导零折叠。零返回 {0}。O(输入长度 × 输出长度)。
+inline std::vector<unsigned> convert_base(const std::vector<unsigned>&digits,unsigned from,unsigned to) {
+    assert(from>=2&&to>=2);
+    std::vector<unsigned>out{0};
+    for(unsigned d:digits){
+        assert(d<from);
+        std::uint64_t carry=d;
+        for(auto &v:out){
+            carry+=std::uint64_t(v)*from;
+            v=carry%to;
+            carry/=to;
+        }
+        while(carry){out.push_back(carry%to);carry/=to;}
+    }
+    std::ranges::reverse(out);
+    return out;
+}
 // n 非负，k 正，返回向下取整的 k 次根。乘法前比较商，避免溢出。
 inline std::uint64_t kth_root(std::uint64_t n, unsigned k) {
     assert(k);

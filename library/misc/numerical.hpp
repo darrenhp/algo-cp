@@ -1,6 +1,18 @@
 #pragma once
 
 namespace cp {
+// H_n = 1 + 1/2 + … + 1/n，约定 H_0=0。大 n 采用欧拉求和公式，截断误差 O(n⁻¹⁰)。
+inline long double harmonic_number(long long n) {
+    assert(n>=0);
+    if(n<128){
+        long double sum=0;
+        for(int i=int(n);i>0;--i) sum+=1.L/i;
+        return sum;
+    }
+    long double x=1.L/n,z=x*x;
+    return std::log((long double)n)+std::numbers::egamma_v<long double>+x/2
+         + z*(-1.L/12+z*(1.L/120+z*(-1.L/252+z/240)));
+}
 // 补偿求和。依赖浮点运算顺序，不要使用 fast-math。
 struct KahanSum {
     double sum = 0, error = 0;
