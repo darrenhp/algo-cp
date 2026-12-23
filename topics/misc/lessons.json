@@ -504,5 +504,66 @@
       "misc/periodic_extremum"
     ],
     "alias": "optimize_1d_beam"
+  },
+  {
+    "id": "zobrist",
+    "title": "Zobrist 集合指纹",
+    "source": "misc/zobrist",
+    "category": "随机化与优化",
+    "cost": "单次期望 O(1)，空间 O(不同键数)",
+    "lead": "在集合增删、翻转和对称差操作后，快速判断两个状态是否可能相同。",
+    "idea": "给每个键分配一个随机 64 位值，状态为所有在场键的异或。翻转同一键两次会抵消。",
+    "note": "同一实例内比较，空集指纹为 0。只表示出现次数的奇偶性。可能碰撞，需要精确结论时再比较原集合。",
+    "example": "cp::Zobrist<int> z(123);\nauto x = z(4) ^ z(8);\nassert((x ^ z(4)) == z(8));",
+    "related": [
+      "ds/dynamic_bitset"
+    ],
+    "alias": "zobrist_hash"
+  },
+  {
+    "id": "finite_monoid",
+    "title": "有限幺半群的生成元关系表",
+    "source": "misc/finite_monoid",
+    "category": "构造与枚举",
+    "cost": "取决于合并前生成的临时状态数",
+    "lead": "给出生成元和若干词相等的关系，构造从单位元出发的右乘转移表。",
+    "idea": "逐个处理状态，把每条关系的两端沿相同起点走出的状态合并。若两个状态合并后同一生成元的边冲突，继续合并它们的目标。",
+    "note": "生成元从 0 到 k−1，空词为单位元。表的第 0 行对应单位元。仅适合有限表示的小问题。临时状态达到 limit 而仍需扩展时抛出 length_error，不能据此判定无限。",
+    "example": "auto t = cp::finite_monoid(1, {{{0, 0, 0}, {}}});\nassert(t.size() == 3 && t[t[t[0][0]][0]][0] == 0);",
+    "related": [
+      "ds/monoid",
+      "comb/permutation_group"
+    ],
+    "alias": "todd_coxeter"
+  },
+  {
+    "id": "equal_square_grid",
+    "title": "相邻四格等和排列构造",
+    "source": "misc/equal_square_grid",
+    "category": "构造与枚举",
+    "cost": "O(hw)",
+    "lead": "把 0 到 hw−1 恰好各用一次，使每个相邻 2×2 方块的和都为 S。",
+    "idea": "以 2(hw−1) 为中心。相邻两行配互补数得到中心值。奇数列时交替填高低两端使相邻和相差 1。偏差 2 时先排偶数，再把奇数成对放在末两块。整体取补得到反方向偏差。",
+    "note": "行列从 0 开始，h,w≥2，hw≤10⁹。支持中心值、有奇数边时偏差 ±1，以及一边奇数另一边为 4 的倍数时偏差 ±2。其余返回空，不作一般无解判定。",
+    "example": "auto a = cp::equal_square_grid(4, 3, 24);\nassert(a[0][0] + a[0][1] + a[1][0] + a[1][1] == 24);",
+    "related": [
+      "misc/max_square"
+    ],
+    "alias": "equal_4square_sum_grid"
+  },
+  {
+    "id": "max_square",
+    "title": "最大全 1 正方形与边界",
+    "source": "misc/tricks",
+    "category": "经典技巧",
+    "cost": "O(hw) 时间，O(w) 空间",
+    "lead": "在二进制矩阵中找一个面积最大的全 1 正方形，并还原边界。",
+    "idea": "维护以当前格为右下角的最大边长。该格为 1 时，取左、上、左上三个边长的最小值加一。",
+    "note": "返回面积与 0 基行列范围 [top,bottom) × [left,right)，无解返回全零。",
+    "example": "auto [area,t,b,l,r]=cp::max_square({{0,1,1},{1,1,1}});\nassert(area==4&&l==1&&r==3);",
+    "related": [
+      "misc/rectangle"
+    ],
+    "alias": "maximum_square"
   }
 ]

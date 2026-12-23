@@ -185,5 +185,20 @@
       "string/15",
       "string/48"
     ]
+  },
+  {
+    "id": "abundant_binary",
+    "title": "不同子串数最大的二进制串",
+    "source": "string/abundant_binary",
+    "category": "基础与构造",
+    "cost": "O(n) 时间和空间",
+    "lead": "构造长度 n 的 01 串，同时让每个长度 k 的不同子串数达到 min(2ᵏ,n−k+1)。",
+    "idea": "选能完整出现的最大窗口长度 k。把 de Bruijn 环看成所有 k 位状态的哈密顿环，剩下的出边入边各一条，恰好分成若干环。插入整环后，把最后需要的半截留在结尾。",
+    "note": "长度 n≥0。输出不保证字典序最小。窗口从 0 开始，较短窗口覆盖所有状态，较长窗口不重复。",
+    "example": "auto s = cp::abundant_binary(5);\nassert(s.size() == 5);\nfor (int i = 0; i < 4; ++i)\n    assert(s.find(s.substr(i, 2)) == i);",
+    "related": [
+      "string/44"
+    ],
+    "alias": "substring_abundant_string"
   }
 ]

@@ -98,6 +98,7 @@ template <class W = long long> class ContourTree {
 
   public:
     explicit ContourTree(int n) : g(n), path(n), par(n), sz(n), used(n) {}
+    int size() const { return int(g.size()); }
     void add_edge(int u, int v, D d = 1) {
         assert(d >= 0 && data.empty());
         g.at(u).emplace_back(v, d);
@@ -107,6 +108,22 @@ template <class W = long long> class ContourTree {
     void build() {
         assert(data.empty() && !g.empty());
         build(0);
+    }
+    // 逐个重心给出当前连通块的 (分支编号,距离,顶点)。重心自成一支，编号只用于分组。
+    template <class Visit> void for_each_split(Visit visit) const {
+        assert(!data.empty());
+        using Item = std::tuple<int,D,int>;
+        std::vector<std::vector<Item>> parts(data.size());
+        for (int v = 0; v < int(path.size()); ++v) {
+            const auto &p = path[v];
+            for (int j = 0; j < int(p.size()); ++j) {
+                auto [i, sign, d] = p[j];
+                if (sign < 0) continue;
+                int branch = j+1 < int(p.size()) ? p[j+1].bucket : i;
+                parts[i].emplace_back(branch, d, v);
+            }
+        }
+        for (auto &part : parts) if (part.size() > 1) visit(part);
     }
     // 返回 {权值和, 带权距离和}。
     std::pair<W, W> range(int v, D l, D r) const {

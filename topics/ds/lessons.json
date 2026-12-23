@@ -549,5 +549,35 @@
       "comb/sos"
     ],
     "alias": "boolean_range_add_point_get"
+  },
+  {
+    "id": "zdd",
+    "title": "零压缩决策图与集合族运算",
+    "source": "ds/zdd",
+    "category": "线性基与位运算",
+    "cost": "二元操作至多访问两图节点数乘积个状态，每次查表 O(log S)",
+    "lead": "把大量稀疏集合压缩为一个有向无环图，支持集合族的交、并、差、对称差及包含关系筛选。",
+    "idea": "按最大元素划分选和不选两个分支。选分支为空族时删除节点，结构相同的节点只保存一份。二元运算同步拆分较高层并缓存结果。",
+    "note": "层号为非负整数，节点编号只在本实例内有效。0 表示空族，1 表示只含空集。node 的两个孩子层号必须更小。count 的结果类型自行保证容量。",
+    "example": "cp::Zdd z;\nint a = z.toggle(1, 0), b = z.toggle(a, 2);\nint u = z.unite(a, b);\nassert(z.count<long long>(u) == 2 && z.intersect(a, b) == 0 && z.supersets(u, b) == b);",
+    "related": [
+      "ds/dynamic_bitset"
+    ],
+    "alias": "ZDD"
+  },
+  {
+    "id": "step_sum",
+    "title": "等步长子序列区间和",
+    "source": "ds/step_sum",
+    "category": "区间与前缀",
+    "cost": "建表 O(n)，查询 O(1)",
+    "lead": "固定步长后，统计区间中下标属于某个余数类的元素和。",
+    "idea": "按下标顺序把同余的前一个前缀累加到当前位置。两端均定位到严格小于边界的最后一个同余下标，再做差。",
+    "note": "步长 d 为正。sum(k,l,r) 统计 [l,r) 中 i mod d=k 的项，0≤k<d，下标从 0 开始。",
+    "example": "cp::StepSum<int> s({1, 2, 3, 4, 5}, 2);\nassert(s.sum(0, 1, 5) == 8);",
+    "related": [
+      "ds/fenwick"
+    ],
+    "alias": "step_sum"
   }
 ]

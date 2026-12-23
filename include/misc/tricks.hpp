@@ -28,6 +28,27 @@ template <class T> std::optional<T> majority(const std::vector<T> &a) {
     return *candidate;
 }
 
+// 最大全 1 正方形。返回 {面积,上,下,左,右}，坐标从 0 开始，范围 [上,下) × [左,右)。
+// O(hw) 时间，O(w) 空间。没有 1 时返回全零。
+struct GridSquare { long long area; int top, bottom, left, right; };
+inline GridSquare max_square(const std::vector<std::vector<int>> &grid) {
+    int m = grid.empty() ? 0 : grid[0].size();
+    std::vector<int> dp(m+1);
+    GridSquare ans{};
+    for (int i = 1; i <= int(grid.size()); ++i) {
+        assert(int(grid[i-1].size()) == m);
+        int corner = 0;
+        for (int j = 1; j <= m; ++j) {
+            int old = dp[j];
+            int k = grid[i-1][j-1] ? 1 + std::min({old, dp[j-1], corner}) : 0;
+            dp[j] = k;
+            corner = old;
+            if (1LL*k*k > ans.area) ans = {1LL*k*k, i-k, i, j-k, j};
+        }
+    }
+    return ans;
+}
+
 // 全 1 最大矩形面积。逐行更新直方图，每列入栈一次。
 inline long long max_rectangle(const std::vector<std::vector<int>> &grid) {
     if (grid.empty()) return 0;

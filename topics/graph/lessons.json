@@ -481,5 +481,67 @@
       "graph/convex_flow"
     ],
     "alias": "longest_shortest_path"
+  },
+  {
+    "id": "horn_sat",
+    "title": "Horn 子句与最小真值赋值",
+    "source": "graph/horn_sat",
+    "category": "连通性与结构",
+    "cost": "O(变量数 + 子句总长度)",
+    "lead": "每条规则由若干正前提推出一个变量为真，也可以禁止一组变量同时为真。",
+    "idea": "空前提先触发，每个已确定的真变量只从队列取出一次。所有前提均成立时结论被强制为真。其余变量均取假即为逐位最小解。",
+    "note": "变量从 0 编号。imply 的结论为 −1 表示矛盾，空前提表示无条件成立。solve 返回 {有解,赋值}，可重复调用。",
+    "example": "cp::HornSat g(3);\ng.imply({}, 0);\ng.imply({0}, 1);\nassert(g.solve().second[1]);\ng.imply({0, 1}, -1);\nassert(!g.solve().first);",
+    "related": [
+      "graph/two_sat"
+    ],
+    "alias": "horn_sat"
+  },
+  {
+    "id": "contour_updates",
+    "title": "树上距离区间作用与单点查询",
+    "source": "graph/contour_updates",
+    "category": "树上算法",
+    "cost": "建表 O(n log³ n)，空间 O(n log² n)，操作 O(log³ n)",
+    "lead": "以任意顶点为中心，对指定距离范围内的点叠加操作，查询某点收到的全部操作。",
+    "idea": "复用 ContourTree 的点分治路径。在每个重心处分治各分支，一侧发出的更新写入另一侧的距离区间。两个不同顶点仅在首次分开的那一层配对，因此无需逆元。",
+    "note": "顶点从 0 开始，距离 [l,r)，非负边长允许为 0。先对 ContourTree 调用 build。M 必须是可交换幺半群，同一实例只记录区间作用，不更改原树点权。",
+    "example": "cp::ContourTree<> t(3);\nt.add_edge(0, 1);\nt.add_edge(1, 2);\nt.build();\ncp::ContourUpdates<cp::SumMonoid<int>> a(t);\na.apply(0, 1, 3, 4);\nassert(a.get(0) == 0 && a.get(2) == 4);",
+    "related": [
+      "graph/contour_tree",
+      "ds/monoid"
+    ],
+    "alias": "point_get_range_contour_add_invertible point_get_range_contour_operate"
+  },
+  {
+    "id": "asymmetric_trees",
+    "title": "非对称无标号树枚举",
+    "source": "graph/asymmetric_trees",
+    "category": "树上算法",
+    "cost": "输出敏感，枚举无重复子树的组合",
+    "lead": "恰好枚举一次没有非平凡自同构的 n 点无根树。",
+    "idea": "按重心定根。唯一重心的各分支严格小于一半，且必须是两两不同的非对称有根树。双重心时拼接两个不同的等大有根树。枚举时以分支编号排序去重。",
+    "note": "顶点从 0 开始，回调接收边表。n=0 不输出，n=1 输出空边表。树形数量增长很快，限小规模。",
+    "example": "int n = 0;\ncp::asymmetric_trees(7, [&](auto &e) {\n    assert(e.size() == 6);\n    ++n;\n});\nassert(n == 1);",
+    "related": [
+      "comb/permutation_group"
+    ],
+    "alias": "asymmetric_unlabeled_tree"
+  },
+  {
+    "id": "line_terminals",
+    "title": "直线源汇增删与最小费用环流",
+    "source": "graph/b-flow",
+    "category": "网络流与割",
+    "cost": "每批修改后重算一次 BFlow",
+    "lead": "相邻位置双向限流，允许启用或撤销若干有费用的源汇，只选择能降低总费用的运输。",
+    "idea": "增加公共点 h，源建 h→i，汇建 i→h。相邻点之间双向建零费用边。零流可行，只有负费用回路能改进答案。",
+    "note": "顶点从 0 开始。源汇边下界为 0，修改 input[id].hi 后再次 solve。适合批量修改或小图，不保证逐单位对数时间更新。",
+    "example": "cp::BFlow<> f(3);\nf.arc(0,1,0,2,0);f.arc(1,0,0,1,0);\nint s=f.arc(2,0,0,3,-5);f.arc(1,2,0,3,2);\nassert(f.solve().second==-6);\nf.input[s].hi=1;assert(f.solve().second==-3);\nf.input[s].hi=0;assert(f.solve().second==0);",
+    "related": [
+      "graph/b-flow",
+      "graph/convex_flow"
+    ],
+    "alias": "dynamic_mcf_on_line"
   }
 ]

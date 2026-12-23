@@ -603,5 +603,81 @@
       "number/floor_sum"
     ],
     "alias": "min_of_linear_segments max_of_linear_segments"
+  },
+  {
+    "id": "tetration",
+    "title": "非互质模数下的幂塔",
+    "source": "number/tetration",
+    "category": "模运算",
+    "cost": "按欧拉函数链递归，试除预处理总计 O(√m)",
+    "lead": "计算同一底数连续叠乘指数形成的幂塔，支持巨大高度。",
+    "idea": "递归求指数对 φ(m) 的余数。另用饱和乘法判断指数是否达到 φ(m)，若达到就加回一个周期，从而保留底数与模数不互质时需要的起始段。",
+    "note": "a、h 非负，模数 m 为正 int。高度 0 的值为 1，约定 0 的 0 次方为 1。高度 1 返回 a mod m。",
+    "example": "assert(cp::tetration(2, 4, 1000) == 536);\nassert(cp::tetration(0, 4, 7) == 1);",
+    "related": [
+      "number/phi",
+      "comb/runtime-mod"
+    ],
+    "alias": "tetration tetration_mod"
+  },
+  {
+    "id": "square_representations",
+    "title": "三平方、四平方与三角数分解",
+    "source": "number/square_representations",
+    "category": "整数运算",
+    "cost": "最坏 O(n)，额外空间 O(1)",
+    "lead": "给定一个非负整数，构造三个或四个平方数之和，或三个三角数之和。",
+    "idea": "先除去 4 的幂。三平方定理排除 8k+7，其余情形枚举一个数并双指针求另两个。四平方在禁形上先扣一个平方。三角数改写为 8n+3 的三个奇平方。",
+    "note": "适合中小 n，三角数要求 8n+3 在 long long 内。返回非负根或三角数下标，三平方无解返回三个 −1。允许 0。",
+    "example": "auto [x, y, z] = cp::three_squares(14);\nassert(x *x + y * y + z * z == 14);\nassert(cp::three_squares(7)[0] == -1);",
+    "related": [
+      "number/hurwitz"
+    ],
+    "alias": "four_square three_square three_triangular"
+  },
+  {
+    "id": "binary_field",
+    "title": "二元扩域元素的四则运算",
+    "source": "number/binary_field",
+    "category": "代数结构",
+    "cost": "次数 k 的乘法 O(k)，求逆 O(k²)",
+    "lead": "在 2 的幂次阶有限域上做元素运算，支持代入通用矩阵和多项式模板。",
+    "idea": "低位对应低次系数，加法为异或。乘法每次左移一位，出现最高次项时按指定不可约多项式约减。",
+    "note": "1≤k≤64。模板参数 low 是首一不可约多项式去掉 xᵏ 后的低位，由调用者提供。构造参数是系数位掩码，不能把普通整数乘法当成域乘法。零不可求逆。",
+    "example": "using F = cp::BinaryField<3, 3>;\nassert(F(4) * F(2) == F(3) && F(5) / F(5) == F(1));",
+    "related": [
+      "ds/xor_basis"
+    ],
+    "alias": "GF2"
+  },
+  {
+    "id": "hurwitz",
+    "title": "Hurwitz 四元数与带余除法",
+    "source": "number/hurwitz",
+    "category": "代数结构",
+    "cost": "单次带余除法 O(1)，辗转相除 O(log 范数)",
+    "lead": "对四个分量全为整数或全为半整数的四元数运算，区分左右公因子。",
+    "idea": "将精确商分别舍入到整数格和半整数格，选择余数范数较小者。四元数乘法不交换，商所在一侧决定因子方向。",
+    "note": "四参数构造传入实际分量的两倍，必须同奇偶。单参数构造为普通整数。divide(x,y,right) 返回 {q,r}，默认 x=q·y+r，false 表示 x=y·q+r。中间运算须在 T 内。",
+    "example": "using H = cp::Hurwitz<>;\nH i(0, 2, 0, 0), j(0, 0, 2, 0);\nassert(i *j == H(0, 0, 0, 2) && j * i == H(0, 0, 0, -2));",
+    "related": [
+      "number/square_representations"
+    ],
+    "alias": "hurwitz"
+  },
+  {
+    "id": "coprime_set",
+    "title": "支持删除的互质邻居枚举",
+    "source": "number/coprime_set",
+    "category": "素数与筛法",
+    "cost": "筛到 V，查询 O((1+ω(x))⌈n/64⌉ + 输出量)",
+    "lead": "动态删除数组中的位置，枚举所有仍在集合中且与指定值互质的其他位置。",
+    "idea": "复用最小质因子筛。每个质数记录它整除的下标。出现次数超过一个位集的字数就转为位集，否则逐个清除下标，查询时从存活位集中扣去这些位置。",
+    "note": "正整数数组，最大值 V 应适合线性筛。下标从 0 开始，erase 可重复，查询不包含自身，按下标递增访问。回调期间以查询开始时的集合为准。",
+    "example": "cp::CoprimeSet s({6, 5, 7, 3});\ns.erase(1);\nstd::vector<int> a;\ns.each(0, [&](int i) { a.push_back(i); });\nassert(a == std::vector<int>{2});",
+    "related": [
+      "comb/factor_powers"
+    ],
+    "alias": "find_coprime_pair"
   }
 ]

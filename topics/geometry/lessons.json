@@ -100,5 +100,24 @@
       "geometry/minkowski_sum"
     ],
     "alias": "lower_integer_hull min_slope_sum"
+  },
+  {
+    "id": "mod_real",
+    "title": "浮点与模数并行的几何标量",
+    "source": "geometry/mod_real",
+    "category": "基础与精确计算",
+    "cost": "每次算术运算同步更新两个分量",
+    "lead": "有理坐标几何题既需要比较位置，又要按模数输出最终值。",
+    "idea": "在同一表达式中传递近似实数与模数余数，前者用于大小比较，后者直接给出模意义结果。按需用 same_residue 检查同余。",
+    "note": "整数构造，除数的模分量必须可逆。比较使用浮点值，模数相等不代表实数相等。适用于四则运算、点积和叉积，不支持开方。",
+    "example": "using V = geo::ModReal<cp::mint>;\nV a = V(3) / V(2);\nassert(a > V(1) && a.mod * 2 == 3);",
+    "related": [
+      "geometry/point2d",
+      "comb/modint"
+    ],
+    "example_deps": [
+      "comb/modint"
+    ],
+    "alias": "modint_real"
   }
 ]

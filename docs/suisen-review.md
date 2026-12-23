@@ -1,5 +1,7 @@
 # suisen-cp / cp-library-cpp 功能对照
 
+基线的 17 条未定位路径中，13 条新增或扩展，4 条复用。见[两库补齐与复用表](template-coverage.md)。以下保留原始统计。
+
 [上游文档](https://suisen-cp.github.io/cp-library-cpp/)与[源码快照](https://github.com/suisen-cp/cp-library-cpp/tree/c49e847ae29ed11510ad9cd7713f5ec77ddf20b1/library)在解码路径后均为 365 个库头文件。以 [algo-cp 7a5c840](https://github.com/darrenhp/algo-cp/tree/7a5c840/include) 为基线，按上游路径统计，不含验证程序。**有对应 208，相关 111，未定位 17，单列 29。**
 
 “有对应”表示核心用途可在本地找到。“相关”表示只覆盖部分场景、可用其他组件组合，或尚未确认性能与接口。“未定位”表示未找到直接入口。“单列”涵盖调试、工程工具和未评估的条目。依据目录、接口和重点源码进行静态筛查，未逐题运行上游测试。一份本地模板可以出现在多行。
@@ -40,7 +42,7 @@
 | [type_traits](#type_traits) | 0 | 0 | 0 | 2 | 2 |
 | [util](#util) | 6 | 5 | 2 | 15 | 28 |
 
-## 未定位的条目
+## 基线未定位的条目
 
 - **algorithm**　[horn_sat](https://suisen-cp.github.io/cp-library-cpp/library/algorithm/horn_sat.hpp)、[maximum_square](https://suisen-cp.github.io/cp-library-cpp/library/algorithm/maximum_square.hpp)
 - **convolution**　[convolution_2_64](https://suisen-cp.github.io/cp-library-cpp/library/convolution/convolution_2_64.hpp)、[multiplicative_convolution_mod_2^n](https://suisen-cp.github.io/cp-library-cpp/library/convolution/multiplicative_convolution_mod_2%5En.hpp)
@@ -66,10 +68,10 @@
 |---|---|---|
 | [`area_of_union_of_rectangles.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/algorithm/area_of_union_of_rectangles.hpp) | 有对应 | [`ds/rectangle_union`](../include/ds/rectangle_union.hpp) |
 | [`dynamic_convex_hull_offline.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/algorithm/dynamic_convex_hull_offline.hpp) | 相关 | [`geometry/dynamic_hull`](../include/geometry/dynamic_hull.hpp) |
-| [`horn_sat.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/algorithm/horn_sat.hpp) | 未定位 | — |
+| [`horn_sat.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/algorithm/horn_sat.hpp) | 未定位 | 本批新增或扩展 [Horn 子句与最小真值赋值](../include/graph/horn_sat.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/graph/horn_sat) |
 | [`inversion_number.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/algorithm/inversion_number.hpp) | 相关 | [`ds/inversions`](../include/ds/inversions.hpp) |
 | [`maximum_rectangle.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/algorithm/maximum_rectangle.hpp) | 相关 | [`misc/tricks`](../include/misc/tricks.hpp) |
-| [`maximum_square.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/algorithm/maximum_square.hpp) | 未定位 | — |
+| [`maximum_square.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/algorithm/maximum_square.hpp) | 未定位 | 本批新增或扩展 [最大全 1 正方形与边界](../include/misc/tricks.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/misc/max_square) |
 | [`mo.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/algorithm/mo.hpp) | 有对应 | [`ds/mo`](../include/ds/mo.hpp) |
 | [`monotone_minima.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/algorithm/monotone_minima.hpp) | 有对应 | [`dp/monotone_minima`](../include/dp/monotone_minima.hpp) |
 | [`offline_dynamic_connectivity.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/algorithm/offline_dynamic_connectivity.hpp) | 有对应 | [`graph/dynamic/offline_connectivity`](../include/graph/dynamic/offline_connectivity.hpp) |
@@ -86,7 +88,7 @@
 | [`arbitrary_mod_convolution.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/convolution/arbitrary_mod_convolution.hpp) | 有对应 | [`comb/convolution`](../include/comb/convolution.hpp) |
 | [`array_subset_convolution.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/convolution/array_subset_convolution.hpp) | 相关 | [`comb/sets`](../include/comb/sets.hpp) |
 | [`convolution.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/convolution/convolution.hpp) | 有对应 | [`comb/ntt`](../include/comb/ntt.hpp) |
-| [`convolution_2_64.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/convolution/convolution_2_64.hpp) | 未定位 | — |
+| [`convolution_2_64.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/convolution/convolution_2_64.hpp) | 未定位 | 复用 [模 2⁶⁴ 的自然溢出卷积](../include/comb/extra/karatsuba.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/poly/convolution_u64) |
 | [`convolution_large.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/convolution/convolution_large.hpp) | 相关 | [`comb/ntt`](../include/comb/ntt.hpp) |
 | [`convolution_naive.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/convolution/convolution_naive.hpp) | 相关 | [`comb/extra/karatsuba`](../include/comb/extra/karatsuba.hpp) |
 | [`dirichlet_convolution.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/convolution/dirichlet_convolution.hpp) | 有对应 | [`comb/arithmetic`](../include/comb/arithmetic.hpp) |
@@ -95,7 +97,7 @@
 | [`min_plus_convolution.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/convolution/min_plus_convolution.hpp) | 相关 | [`dp/convex_convolution`](../include/dp/convex_convolution.hpp) |
 | [`multi_variate_convolution.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/convolution/multi_variate_convolution.hpp) | 有对应 | [`comb/multivariate`](../include/comb/multivariate.hpp) |
 | [`multi_variate_convolution_circular.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/convolution/multi_variate_convolution_circular.hpp) | 相关 | [`comb/multivariate`](../include/comb/multivariate.hpp) |
-| [`multiplicative_convolution_mod_2^n.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/convolution/multiplicative_convolution_mod_2%5En.hpp) | 未定位 | — |
+| [`multiplicative_convolution_mod_2^n.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/convolution/multiplicative_convolution_mod_2%5En.hpp) | 未定位 | 本批新增或扩展 [质数与 2 的幂下标乘法卷积](../include/comb/extra/index_product.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/poly/index_product) |
 | [`or_convolution.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/convolution/or_convolution.hpp) | 有对应 | [`comb/sets`](../include/comb/sets.hpp) |
 | [`polynomial_eval.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/convolution/polynomial_eval.hpp) | 有对应 | [`comb/fps`](../include/comb/fps.hpp) |
 | [`polynomial_eval_multipoint_eval.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/convolution/polynomial_eval_multipoint_eval.hpp) | 有对应 | [`comb/evaluation`](../include/comb/evaluation.hpp) |
@@ -110,7 +112,7 @@
 
 | 上游文件 | 判断 | 本地入口或相关组件 |
 |---|---|---|
-| [`ZDD.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/datastructure/ZDD.hpp) | 未定位 | — |
+| [`ZDD.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/datastructure/ZDD.hpp) | 未定位 | 本批新增或扩展 [零压缩决策图与集合族运算](../include/ds/extra/zdd.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/ds/zdd) |
 | [`bbst/implicit_treap.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/datastructure/bbst/implicit_treap.hpp) | 有对应 | [`ds/treap`](../include/ds/treap.hpp) |
 | [`bbst/implicit_treap_base.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/datastructure/bbst/implicit_treap_base.hpp) | 相关 | [`ds/treap`](../include/ds/treap.hpp) |
 | [`bbst/implicit_treap_segtree.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/datastructure/bbst/implicit_treap_segtree.hpp) | 有对应 | [`ds/treap`](../include/ds/treap.hpp) |
@@ -297,7 +299,7 @@
 |---|---|---|
 | [`array_matrix.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/linear_algebra/array_matrix.hpp) | 相关 | [`linear/matrix`](../include/linear/matrix.hpp) |
 | [`characteristic_polynomial.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/linear_algebra/characteristic_polynomial.hpp) | 有对应 | [`linear/hessenberg`](../include/linear/hessenberg.hpp) |
-| [`circulant_matrix.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/linear_algebra/circulant_matrix.hpp) | 未定位 | — |
+| [`circulant_matrix.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/linear_algebra/circulant_matrix.hpp) | 未定位 | 本批新增或扩展 [循环矩阵与向量乘法](../include/linear/circulant.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/linear/circulant) |
 | [`count_spanning_trees.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/linear_algebra/count_spanning_trees.hpp) | 有对应 | [`graph/optimization/matrix_tree`](../include/graph/optimization/matrix_tree.hpp) |
 | [`gaussian_elimination.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/linear_algebra/gaussian_elimination.hpp) | 有对应 | [`linear/matrix`](../include/linear/matrix.hpp) |
 | [`gaussian_elimination_f2.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/linear_algebra/gaussian_elimination_f2.hpp) | 有对应 | [`linear/binary_matrix`](../include/linear/binary_matrix.hpp) |
@@ -315,7 +317,7 @@
 | [`bigint.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/math/bigint.hpp) | 有对应 | [`number/big_integer`](../include/number/big_integer.hpp) |
 | [`binomial_coefficient_sum.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/math/binomial_coefficient_sum.hpp) | 相关 | [`comb/modint`](../include/comb/modint.hpp) |
 | [`factorial.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/math/factorial.hpp) | 有对应 | [`comb/modint`](../include/comb/modint.hpp) |
-| [`factorial_embeded.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/math/factorial_embeded.hpp) | 未定位 | — |
+| [`factorial_embeded.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/math/factorial_embeded.hpp) | 未定位 | 复用 [大下标阶乘与分块递推](../include/comb/holonomic.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/comb/factorial_queries) |
 | [`factorial_large.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/math/factorial_large.hpp) | 相关 | [`comb/modint`](../include/comb/modint.hpp) |
 | [`inv_mods.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/math/inv_mods.hpp) | 相关 | [`comb/modint`](../include/comb/modint.hpp) |
 | [`modint_extension.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/math/modint_extension.hpp) | 相关 | [`comb/modint`](../include/comb/modint.hpp) |
@@ -330,7 +332,7 @@
 
 | 上游文件 | 判断 | 本地入口或相关组件 |
 |---|---|---|
-| [`barrett_reduction.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/number/barrett_reduction.hpp) | 未定位 | — |
+| [`barrett_reduction.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/number/barrett_reduction.hpp) | 未定位 | 复用 [运行时模数与可逆性](../include/comb/runtime_mod.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/comb/runtime-mod) |
 | [`bezout_equation.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/number/bezout_equation.hpp) | 有对应 | [`number/congruence`](../include/number/congruence.hpp) |
 | [`count_square_free.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/number/count_square_free.hpp) | 相关 | [`comb/sieve`](../include/comb/sieve.hpp) |
 | [`deterministic_miller_rabin.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/number/deterministic_miller_rabin.hpp) | 单列 | — |
@@ -339,7 +341,7 @@
 | [`enumerate_quotient.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/number/enumerate_quotient.hpp) | 有对应 | [`number/integer_tools`](../include/number/integer_tools.hpp) |
 | [`ext_gcd.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/number/ext_gcd.hpp) | 有对应 | [`number/congruence`](../include/number/congruence.hpp) |
 | [`factorial_number.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/number/factorial_number.hpp) | 相关 | [`comb/order`](../include/comb/order.hpp) |
-| [`factorized_form.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/number/factorized_form.hpp) | 未定位 | — |
+| [`factorized_form.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/number/factorized_form.hpp) | 未定位 | 本批新增或扩展 [筛表内的质因数与指数对](../include/comb/sieve.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/comb/factor_powers) |
 | [`fast_discrete_logarithm.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/number/fast_discrete_logarithm.hpp) | 单列 | — |
 | [`fast_factorize.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/number/fast_factorize.hpp) | 单列 | — |
 | [`find_denominators.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/number/find_denominators.hpp) | 相关 | [`number/stern_brocot`](../include/number/stern_brocot.hpp) |
@@ -352,7 +354,7 @@
 | [`mod_sqrt.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/number/mod_sqrt.hpp) | 相关 | [`comb/modint`](../include/comb/modint.hpp) |
 | [`modint.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/number/modint.hpp) | 有对应 | [`comb/modint`](../include/comb/modint.hpp) |
 | [`modint_2^61m1.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/number/modint_2%5E61m1.hpp) | 有对应 | [`number/mod61`](../include/number/mod61.hpp) |
-| [`montogomery.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/number/montogomery.hpp) | 未定位 | — |
+| [`montogomery.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/number/montogomery.hpp) | 未定位 | 复用 [模运算与逆元](../include/comb/modint.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/comb/modint) |
 | [`order_Z_mZ.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/number/order_Z_mZ.hpp) | 相关 | [`comb/modint`](../include/comb/modint.hpp) |
 | [`primitive_root.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/number/primitive_root.hpp) | 有对应 | [`comb/modint`](../include/comb/modint.hpp) |
 | [`rational.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/number/rational.hpp) | 有对应 | [`number/algebra`](../include/number/algebra.hpp) |
@@ -361,7 +363,7 @@
 | [`stern_brocot_tree.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/number/stern_brocot_tree.hpp) | 有对应 | [`number/stern_brocot`](../include/number/stern_brocot.hpp) |
 | [`sum_of_mobius_function.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/number/sum_of_mobius_function.hpp) | 相关 | [`comb/sieve`](../include/comb/sieve.hpp) |
 | [`sum_of_totient_function.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/number/sum_of_totient_function.hpp) | 有对应 | [`comb/arithmetic`](../include/comb/arithmetic.hpp) |
-| [`tetration_mod.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/number/tetration_mod.hpp) | 未定位 | — |
+| [`tetration_mod.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/number/tetration_mod.hpp) | 未定位 | 本批新增或扩展 [非互质模数下的幂塔](../include/number/tetration.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/number/tetration) |
 | [`util.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/number/util.hpp) | 单列 | — |
 
 ### optimization
@@ -461,8 +463,8 @@
 |---|---|---|
 | [`chirp_z_transform.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/transform/chirp_z_transform.hpp) | 有对应 | [`comb/evaluation`](../include/comb/evaluation.hpp) |
 | [`divisor.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/transform/divisor.hpp) | 有对应 | [`comb/arithmetic`](../include/comb/arithmetic.hpp) |
-| [`kronecker.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/transform/kronecker.hpp) | 未定位 | — |
-| [`kronecker_power.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/transform/kronecker_power.hpp) | 未定位 | — |
+| [`kronecker.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/transform/kronecker.hpp) | 未定位 | 本批新增或扩展 [Kronecker 积作用与多维变换](../include/linear/kronecker.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/linear/kronecker) |
+| [`kronecker_power.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/transform/kronecker_power.hpp) | 未定位 | 本批新增或扩展 [Kronecker 积作用与多维变换](../include/linear/kronecker.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/linear/kronecker) |
 | [`multiple.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/transform/multiple.hpp) | 有对应 | [`comb/arithmetic`](../include/comb/arithmetic.hpp) |
 | [`subset.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/transform/subset.hpp) | 有对应 | [`comb/sets`](../include/comb/sets.hpp) |
 | [`supset.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/transform/supset.hpp) | 有对应 | [`comb/sets`](../include/comb/sets.hpp) |
@@ -488,8 +490,8 @@
 | [`lowest_common_ancestor.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/tree/lowest_common_ancestor.hpp) | 有对应 | [`graph/tree/hld`](../include/graph/tree/hld.hpp) |
 | [`point_add_range_contour_sum.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/tree/point_add_range_contour_sum.hpp) | 有对应 | [`graph/contour_tree`](../include/graph/contour_tree.hpp) |
 | [`point_add_range_contour_sum_invertible.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/tree/point_add_range_contour_sum_invertible.hpp) | 有对应 | [`graph/contour_tree`](../include/graph/contour_tree.hpp) |
-| [`point_get_range_contour_add_invertible.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/tree/point_get_range_contour_add_invertible.hpp) | 未定位 | — |
-| [`point_get_range_contour_operate.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/tree/point_get_range_contour_operate.hpp) | 未定位 | — |
+| [`point_get_range_contour_add_invertible.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/tree/point_get_range_contour_add_invertible.hpp) | 未定位 | 本批新增或扩展 [树上距离区间作用与单点查询](../include/graph/contour_updates.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/graph/contour_updates) |
+| [`point_get_range_contour_operate.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/tree/point_get_range_contour_operate.hpp) | 未定位 | 本批新增或扩展 [树上距离区间作用与单点查询](../include/graph/contour_updates.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/graph/contour_updates) |
 | [`point_set_range_contour_sum.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/tree/point_set_range_contour_sum.hpp) | 相关 | [`graph/contour_tree`](../include/graph/contour_tree.hpp) |
 | [`range_contour_sum_invertible.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/tree/range_contour_sum_invertible.hpp) | 有对应 | [`graph/contour_tree`](../include/graph/contour_tree.hpp) |
 | [`rerooting.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/tree/rerooting.hpp) | 有对应 | [`graph/tree/reroot`](../include/graph/tree/reroot.hpp) |
@@ -525,7 +527,7 @@
 | [`rot90.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/util/rot90.hpp) | 相关 | [`misc/grid`](../include/misc/grid.hpp) |
 | [`run_length_encoder.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/util/run_length_encoder.hpp) | 有对应 | [`string/rle`](../include/string/rle.hpp) |
 | [`search.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/util/search.hpp) | 有对应 | [`misc/search`](../include/misc/search.hpp) |
-| [`step_sum.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/util/step_sum.hpp) | 未定位 | — |
+| [`step_sum.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/util/step_sum.hpp) | 未定位 | 本批新增或扩展 [等步长子序列区间和](../include/ds/extra/step_sum.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/ds/step_sum) |
 | [`step_view.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/util/step_view.hpp) | 单列 | — |
 | [`subset_iterator.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/util/subset_iterator.hpp) | 有对应 | [`misc/iteration`](../include/misc/iteration.hpp) |
 | [`sum_count.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/util/sum_count.hpp) | 相关 | [`ds/fenwick`](../include/ds/fenwick.hpp) |
@@ -535,4 +537,4 @@
 | [`update_proxy_object.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/util/update_proxy_object.hpp) | 单列 | — |
 | [`variant_utils.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/util/variant_utils.hpp) | 单列 | — |
 | [`vector_ops.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/util/vector_ops.hpp) | 单列 | — |
-| [`zobrist_hash.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/util/zobrist_hash.hpp) | 未定位 | — |
+| [`zobrist_hash.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/util/zobrist_hash.hpp) | 未定位 | 本批新增或扩展 [Zobrist 集合指纹](../include/misc/zobrist.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/misc/zobrist) |

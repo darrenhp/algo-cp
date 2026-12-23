@@ -353,5 +353,56 @@
       "linear/column_ranks"
     ],
     "alias": "GF2 boolean matrix transpose"
+  },
+  {
+    "id": "kronecker",
+    "title": "Kronecker 积作用与多维变换",
+    "source": "linear/kronecker",
+    "category": "结构化矩阵",
+    "cost": "N 个元素，各维长度 dᵢ，稠密矩阵 O(N∑dᵢ)",
+    "lead": "不显式展开大矩阵，对向量应用多个方阵的张量积或同一个矩阵的张量幂。",
+    "idea": "逐轴收集一条纤维，做一次小矩阵乘法，再写回原位置。把矩阵乘法换成前缀和或差分即可做多维偏序变换。",
+    "note": "维度从 0 开始，第 0 维变化最快。传入矩阵顺序 A₀,…,Aₖ，实际作用为 Aₖ⊗…⊗A₀。空维度对应一个标量，矩阵必须为非空方阵。",
+    "example": "std::vector<int> a{1, 2, 3, 4};\ncp::kronecker_power(a, {{1, 0}, {1, 1}}, 2);\nassert(a == std::vector<int>({1, 3, 4, 10}));",
+    "related": [
+      "comb/matrix",
+      "linear/circulant"
+    ],
+    "alias": "kronecker kronecker_power"
+  },
+  {
+    "id": "circulant",
+    "title": "循环矩阵与向量乘法",
+    "source": "linear/circulant",
+    "category": "结构化矩阵",
+    "cost": "默认乘法 O(n²)，可传快速卷积降至 O(n log n)",
+    "lead": "矩阵每行由上一行循环右移一格得到。只保存第一列，实现矩阵乘法、幂与向量作用。",
+    "idea": "两个循环矩阵相乘只需计算第一列，即两个向量的循环卷积。普通卷积结果的一次折叠即可恢复循环下标。",
+    "note": "下标从 0 开始，A(i,j)=a[(i−j+n) mod n]，阶数为正。自定义卷积应返回长度 2n−1 的普通卷积。指数为 0 时返回单位矩阵。",
+    "example": "cp::Circulant<int> a({1, 2, 3});\nauto b = a.pow(2);\nassert(b(0, 0) == 13 && b(1, 0) == 13 && b(2, 0) == 10);",
+    "related": [
+      "comb/matrix",
+      "comb/ntt"
+    ],
+    "alias": "circulant_matrix"
+  },
+  {
+    "id": "infer_automaton",
+    "title": "从样本推断字符串矩阵 DP",
+    "source": "linear/infer_automaton",
+    "category": "矩阵与线性映射",
+    "cost": "P 个前缀，S 个后缀，逐字符做 S 次 P×S 消元",
+    "lead": "已知短串的暴力计数，希望推断一个能处理长串和通配符的线性状态机。",
+    "idea": "用各后缀的补全数作为状态。逐字符求出追加该字符后每一维的新值关于原状态的线性组合。通配符对应转移矩阵之和。",
+    "note": "后缀列表第 0 项必须为空串。使用精确域。fit 失败表示样本矛盾，成功也须用未参与建模的串检验。问号表示任意单个字母，字母表非空且不重复。",
+    "example": "cp::InferredAutomaton<cp::mint> g;\nbool ok = g.fit(\"ab\", {\"\", \"a\", \"b\", \"ab\"}, {\"\", \"a\"},\n                [](std::string s) { return cp::mint(1 + std::count(s.begin(), s.end(), 'a')); });\nassert(ok &&g.eval(\"a?\") == 5);",
+    "related": [
+      "comb/matrix",
+      "comb/bm"
+    ],
+    "example_deps": [
+      "comb/modint"
+    ],
+    "alias": "ecottea_matrix_dp"
   }
 ]
