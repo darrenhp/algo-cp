@@ -63,7 +63,7 @@ for (int n = 0; n <= 9; ++n) {
     iota(a.begin(), a.end(), 0);
     int rank = 0;
     do {
-        assert(cp::Order::unrank(n, rank) == a && cp::Order::rank(a) == rank);
+        assert(cp::PermutationRank::unrank(n, rank) == a && cp::PermutationRank::rank(a) == rank);
         ++rank;
     } while (next_permutation(a.begin(), a.end()));
 }

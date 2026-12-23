@@ -15,7 +15,9 @@
 #include "linear/infer_automaton.hpp"
 #include "misc/finite_monoid.hpp"
 #include "graph/asymmetric_trees.hpp"
-#include "comb/extra/permutation_group.hpp"
+#include "comb/permutation_group.hpp"
+#include "comb/permutation_rank.hpp"
+#include "ds/binary_lifting.hpp"
 #include "misc/equal_square_grid.hpp"
 #include "geometry/mod_real.hpp"
 #include "number/binary_field.hpp"
@@ -287,7 +289,80 @@ void groups() {
         assert(got == cnt[n]);
     }
 }
+// 枚举所有小排列，以逐步走边、直接交换和字典序枚举为参照。
+void permutation_checks() {
+    using P = cp::Permutation;
+    using R = cp::PermutationRank;
+    assert(!P::valid({1, 1}) && !P::valid({-1}) && !P::valid({1}));
+    for (int n = 0; n <= 8; n++) {
+        auto p = P::identity(n);
+        long long r = 0;
+        do {
+            assert(P::valid(p) && P::compose(p, P::inverse(p)) == P::identity(n));
+            assert(R::rank(p) == r && R::unrank(n, r) == p);
+            assert(R::from_lehmer(R::lehmer_code(p)) == p);
+            long long inv = 0;
+            for (int i = 0; i < n; i++)
+                for (int j = 0; j < i; j++)
+                    inv += p[j] > p[i];
+            assert(R::inversions(p) == inv && P::sign(p) == (inv % 2 ? -1 : 1));
+            auto target = p;
+            shuffle(target.begin(), target.end(), rng);
+            auto v = p;
+            auto moves = P::swaps(p, target);
+            assert(int(moves.size()) == P::min_swaps(p, target));
+            for (auto [i, j] : moves)
+                swap(v[i], v[j]);
+            assert(v == target);
+            auto [ok, s] = P::conjugator(p, target);
+            assert(ok == P::conjugate(p, target));
+            if (ok)
+                assert(P::valid(s) && P::compose(s, p) == P::compose(target, s));
+            auto ord = P::order(p);
+            long long f = 1;
+            for (auto [prime, e] : P::order_factors(p))
+                while (e--)
+                    f *= prime;
+            assert(f == ord && P::pow(p, ord) == P::identity(n));
+            long long k = pick(101) - 50;
+            assert(P::pow(p, k) == function_pow(k < 0 ? P::inverse(p) : p, abs(k)));
+            assert(P::apply(p, target, k) == P::compose(target, P::pow(p, k)));
+            assert(P::pow(p, LLONG_MIN) == P::pow(p, LLONG_MIN % ord));
+            auto [exists, q] = R::advance(p, 5);
+            auto x = p;
+            bool found = true;
+            for (int i = 0; i < 5; i++)
+                if (!next_permutation(x.begin(), x.end())) {
+                    found = false;
+                    break;
+                }
+            assert(exists == found && (!found || q == x));
+            r++;
+        } while (next_permutation(p.begin(), p.end()));
+    }
+    auto [ok, q] = R::advance(P::identity(30), ULLONG_MAX);
+    assert(ok && P::valid(q));
+    vector<int> a;
+    for (int len : {43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97}) {
+        int start = a.size();
+        for (int i = 0; i < len; i++)
+            a.push_back(start + (i + 1) % len);
+    }
+    assert(P::order(a) == -1 && P::order_factors(a).size() == 12);
+    for (int n = 1; n <= 100; n++) {
+        vector<int> b(n);
+        for (int &x : b)
+            x = pick(n);
+        BinaryLifting<> jump(b);
+        for (auto k : {0ULL, 1ULL, 27ULL, ULLONG_MAX}) {
+            auto v = function_pow(b, k);
+            for (int i = 0; i < n; i++)
+                assert(v[i] == jump.jump(i, k));
+        }
+    }
+}
 int main() {
+    permutation_checks();
     grids();
     contours();
     polynomials();

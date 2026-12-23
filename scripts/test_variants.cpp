@@ -22,6 +22,7 @@
 #include "string/manacher.hpp"
 #include "string/suffix_array.hpp"
 #include "comb/order.hpp"
+#include "comb/permutation.hpp"
 #include "comb/sets.hpp"
 #include "graph/tournament.hpp"
 #include "graph/paths/shortest_path.hpp"
@@ -576,7 +577,7 @@ void permutation_roots() {
                 results.insert(power(p));
             } while (next_permutation(p.begin(), p.end()));
             do {
-                auto [ok, q] = cp::Order::kth_root(p, k);
+                auto [ok, q] = cp::Permutation::kth_root(p, k);
                 assert(ok == results.contains(p));
                 if (ok) {
                     assert(is_permutation(q.begin(), q.end(), p.begin(), p.end()));
@@ -584,7 +585,7 @@ void permutation_roots() {
                 }
             } while (next_permutation(p.begin(), p.end()));
         }
-    assert(!cp::Order::kth_root({1, 0}, 1LL << 62).first);
+    assert(!cp::Permutation::kth_root({1, 0}, 1LL << 62).first);
 }
 void online_subsets() {
     using S = cp::Sets<int>;

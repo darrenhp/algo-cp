@@ -522,7 +522,7 @@
 | [`iter_util.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/util/iter_util.hpp) | 单列 | — |
 | [`object_pool.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/util/object_pool.hpp) | 单列 | — |
 | [`pair_ops.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/util/pair_ops.hpp) | 单列 | — |
-| [`permutation.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/util/permutation.hpp) | 有对应 | [`comb/order`](../include/comb/order.hpp) |
+| [`permutation.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/util/permutation.hpp) | 有对应 | [`comb/permutation`](../include/comb/permutation.hpp) |
 | [`pointer_32bit.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/util/pointer_32bit.hpp) | 单列 | — |
 | [`rot90.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/util/rot90.hpp) | 相关 | [`misc/grid`](../include/misc/grid.hpp) |
 | [`run_length_encoder.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/util/run_length_encoder.hpp) | 有对应 | [`string/rle`](../include/string/rle.hpp) |

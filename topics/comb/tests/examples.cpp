@@ -23,6 +23,10 @@
 #include "../../../include/comb/online.hpp"
 #include "../../../include/comb/order.hpp"
 #include "../../../include/comb/paths.hpp"
+#include "../../../include/comb/permutation.hpp"
+#include "../../../include/comb/permutation_group.hpp"
+#include "../../../include/comb/permutation_rank.hpp"
+#include "../../../include/comb/permutation_series.hpp"
 #include "../../../include/comb/prime_power.hpp"
 #include "../../../include/comb/probability.hpp"
 #include "../../../include/comb/recurrence.hpp"
@@ -114,7 +118,7 @@ int main(){
     assert((Order::matching({{0,1},{0},{1,2}},3) == 3));
     assert((Order::width({{1,2,3},{3},{3},{}}) == 2));
     assert((Order::lis({3,1,4,2,5}) == 3));
-    assert((Order::rank({2,0,1}) == 4));
+    assert((PermutationRank::rank({2,0,1}) == 4));
     assert((Classic<>::gaussian(4,2,-1) == 2));
     assert((YoungDiagram<>({3,2}).tableaux()==5));
     assert((YoungDiagram<>::shape({3,1,4,2}) == std::vector<int>({2,2})));

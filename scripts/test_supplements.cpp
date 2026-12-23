@@ -13,7 +13,7 @@
 #include "misc/periodic_extremum.hpp"
 #include "ds/extra/xor_submask.hpp"
 #include "comb/extra/series_products.hpp"
-#include "comb/extra/permutation_series.hpp"
+#include "comb/permutation_series.hpp"
 #include "comb/extra/zeta_even.hpp"
 #include "comb/extra/xor_sequence_count.hpp"
 #include "comb/extra/sperner_chain.hpp"

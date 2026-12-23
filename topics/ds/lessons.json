@@ -579,5 +579,22 @@
       "ds/fenwick"
     ],
     "alias": "step_sum"
+  },
+  {
+    "id": "function_pow",
+    "source": "ds/binary_lifting",
+    "title": "一般映射的批量快速幂",
+    "category": "倍增与状态转移",
+    "cost": "O(n log(k+2)) 时间，O(n) 额外空间",
+    "lead": "一次求出所有起点走 k 步后的值，多个点可以指向同一点。",
+    "idea": "按二进制从低到高扫描 k。当前层 a 表示走 2 的相应次幂步。遇到置位就把每个答案推进这一层，随后用另一块缓冲区计算 a[a[i]]。",
+    "note": "下标和后继均在 [0,n)，不允许 -1。只算一次用本页，多次查询用 BinaryLifting，排列可用环分解降为线性。",
+    "example": "std::vector<int> a{1,2,2},b{5,7,9};\nassert((cp::function_pow(a,2)==std::vector<int>{2,2,2}));\nassert((cp::function_apply(a,1,b)==std::vector<int>{7,9,9}));",
+    "related": [
+      "ds/binary_lifting",
+      "graph/functional_graph",
+      "comb/permutation_power"
+    ],
+    "alias": "function_apply function_pow 倍增"
   }
 ]

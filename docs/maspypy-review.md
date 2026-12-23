@@ -808,16 +808,16 @@
 
 | 上游头文件 | 基线 | 本地入口或说明 |
 |---|---|---|
-| [`cycle_decomposition.hpp`](https://maspypy.github.io/library/seq/cycle_decomposition.hpp) | 未定位 | 本轮新增 [排列循环分解与 k 次根](../include/comb/order.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/comb/permutation_cycles) |
+| [`cycle_decomposition.hpp`](https://maspypy.github.io/library/seq/cycle_decomposition.hpp) | 未定位 | 本轮新增 [排列循环分解与 k 次根](../include/comb/permutation.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/comb/permutation_cycles) |
 | [`domino_standard_tableaux.hpp`](https://maspypy.github.io/library/seq/domino_standard_tableaux.hpp) | 未定位 | 第五批 [标准多米诺杨表计数](../include/comb/young.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/comb/domino_tableaux) |
-| [`kth_root_permutation.hpp`](https://maspypy.github.io/library/seq/kth_root_permutation.hpp) | 未定位 | 本轮新增 [排列循环分解与 k 次根](../include/comb/order.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/comb/permutation_cycles) |
-| [`permutation_group_basis.hpp`](https://maspypy.github.io/library/seq/permutation_group_basis.hpp) | 未定位 | 本批新增或扩展 [置换群稳定子链与成员判断](../include/comb/extra/permutation_group.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/comb/permutation_group) |
+| [`kth_root_permutation.hpp`](https://maspypy.github.io/library/seq/kth_root_permutation.hpp) | 未定位 | 本轮新增 [排列循环分解与 k 次根](../include/comb/permutation.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/comb/permutation_cycles) |
+| [`permutation_group_basis.hpp`](https://maspypy.github.io/library/seq/permutation_group_basis.hpp) | 未定位 | 本批新增或扩展 [置换群稳定子链与成员判断](../include/comb/permutation_group.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/comb/permutation_group) |
 | [`reeds_sloane.hpp`](https://maspypy.github.io/library/seq/reeds_sloane.hpp) | 未定位 | 本批新增或扩展 [合数模下的最短线性递推](../include/comb/extra/composite_recurrence.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/poly/composite_recurrence) |
 | [`rsk_correspondence.hpp`](https://maspypy.github.io/library/seq/rsk_correspondence.hpp) | 未定位 | 第三批 [RSK 插入表与逆向还原](../include/comb/young.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/comb/rsk_tables) |
 | [`sidon_sequence.hpp`](https://maspypy.github.io/library/seq/sidon_sequence.hpp) | 未定位 | 第四批 [Sidon 序列构造](../include/misc/sidon.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/misc/sidon) |
-| [`famous/indecomposable_permutations.hpp`](https://maspypy.github.io/library/seq/famous/indecomposable_permutations.hpp) | 未定位 | 第四批 [不可分解排列与简单排列计数](../include/comb/extra/permutation_series.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/comb/permutation_series) |
+| [`famous/indecomposable_permutations.hpp`](https://maspypy.github.io/library/seq/famous/indecomposable_permutations.hpp) | 未定位 | 第四批 [不可分解排列与简单排列计数](../include/comb/permutation_series.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/comb/permutation_series) |
 | [`famous/riemann_zeta_even.hpp`](https://maspypy.github.io/library/seq/famous/riemann_zeta_even.hpp) | 未定位 | 第四批 [偶数点 ζ 函数的有理系数](../include/comb/extra/zeta_even.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/comb/zeta_even) |
-| [`famous/simple_permutations.hpp`](https://maspypy.github.io/library/seq/famous/simple_permutations.hpp) | 未定位 | 第四批 [不可分解排列与简单排列计数](../include/comb/extra/permutation_series.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/comb/permutation_series) |
+| [`famous/simple_permutations.hpp`](https://maspypy.github.io/library/seq/famous/simple_permutations.hpp) | 未定位 | 第四批 [不可分解排列与简单排列计数](../include/comb/permutation_series.hpp) · [示例](https://darrenhp.github.io/algo-cp/#/comb/permutation_series) |
 | [`count_grid_path.hpp`](https://maspypy.github.io/library/seq/count_grid_path.hpp) | 相关 | [`comb/extra/lattice`](../include/comb/extra/lattice.hpp) |
 | [`factorial_digit_system.hpp`](https://maspypy.github.io/library/seq/factorial_digit_system.hpp) | 相关 | [`comb/order`](../include/comb/order.hpp) |
 | [`geometric_sequence_sum.hpp`](https://maspypy.github.io/library/seq/geometric_sequence_sum.hpp) | 相关 | [`comb/extra/weighted_polynomial`](../include/comb/extra/weighted_polynomial.hpp) |
@@ -826,7 +826,7 @@
 | [`interpolate_periodic_sequence.hpp`](https://maspypy.github.io/library/seq/interpolate_periodic_sequence.hpp) | 相关 | [`comb/extra/weighted_polynomial`](../include/comb/extra/weighted_polynomial.hpp) |
 | [`interpolate_poly_exp.hpp`](https://maspypy.github.io/library/seq/interpolate_poly_exp.hpp) | 相关 | [`comb/extra/weighted_polynomial`](../include/comb/extra/weighted_polynomial.hpp) |
 | [`interpolate_poly_exp_sum.hpp`](https://maspypy.github.io/library/seq/interpolate_poly_exp_sum.hpp) | 相关 | [`comb/extra/weighted_polynomial`](../include/comb/extra/weighted_polynomial.hpp) |
-| [`kth_next_permutation.hpp`](https://maspypy.github.io/library/seq/kth_next_permutation.hpp) | 相关 | [`comb/order`](../include/comb/order.hpp) |
+| [`kth_next_permutation.hpp`](https://maspypy.github.io/library/seq/kth_next_permutation.hpp) | 相关 | [`comb/permutation_rank`](../include/comb/permutation_rank.hpp) |
 | [`sum_of_powers.hpp`](https://maspypy.github.io/library/seq/sum_of_powers.hpp) | 相关 | [`comb/interpolation`](../include/comb/interpolation.hpp) · 本库对连续整数求固定次幂和，上游对集合求多阶幂和 |
 | [`famous/bell_number_large.hpp`](https://maspypy.github.io/library/seq/famous/bell_number_large.hpp) | 相关 | [`comb/sequences`](../include/comb/sequences.hpp) |
 | [`famous/catalan_convolution.hpp`](https://maspypy.github.io/library/seq/famous/catalan_convolution.hpp) | 相关 | [`comb/counting`](../include/comb/counting.hpp) |

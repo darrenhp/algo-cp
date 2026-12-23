@@ -37,3 +37,7 @@ twelvefold|count(n,k) 输入物品数和盒子数。四行依次为双方有标�
 young|YoungDiagram(rows) 输入从长到短的行长，tableaux() 返回标准杨表数，hook 查询单格钩长。
 multivariate|MultiFPS(shape) 以每维项数建盒，首维变化最快。multiply、inv、divide 返回相同形状的扁平系数表。MultiBostan::coeff(p,q,target) 接受稀疏指数表，返回一个指定系数。
 holonomic|Holonomic::nth(initial,p,n) 返回零基第 n 项。p[j] 是乘在 aᵢ₋ⱼ 前的多项式，按次数升序传入，所有项之和为零。block(A,h) 返回符号起点的 h 步转移矩阵。
+permutation|Permutation::apply(p,a,k) 返回按 p 的 k 次幂取下标后的数组，k 可以为负。
+permutation_rank|PermutationRank::rank(p) 与 unrank(n,r) 使用 0 基字典序排名，n≤20。
+permutation_series|permutation_series(n) 同时返回不可分解排列数与简单排列数。
+permutation_group|PermutationGroup(n,gen) 以生成元构造稳定子链，contains(p) 判断成员。

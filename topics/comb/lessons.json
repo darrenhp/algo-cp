@@ -2,7 +2,7 @@
   {
     "id": "combination_rank",
     "title": "组合的字典序排名与还原",
-    "category": "排列、偏序与杨表",
+    "category": "基础计数",
     "source": "comb/order",
     "wiki": "",
     "cost": "建表 O(nk)，排名 O(k)，还原 O(n)",
@@ -19,16 +19,17 @@
   {
     "id": "permutation_rank",
     "title": "逆康托展开与排列排名",
-    "category": "排列、偏序与杨表",
-    "source": "comb/order",
+    "category": "排列与置换",
+    "source": "comb/permutation_rank",
     "wiki": "",
-    "cost": "O(n²)",
+    "cost": "O(n log n)",
     "lead": "由字典序编号直接构造排列，不必生成所有更早的排列。",
     "idea": "固定第一位后，每一块恰有 (n−1)! 种后缀。将编号拆成阶乘进制，各位依次表示要取剩余元素中的第几个。",
     "note": "元素是 0 到 n−1，编号从 0 起，n ≤ 20。",
-    "example": "auto p = cp::Order::unrank(3,2);\nassert(cp::Order::rank(p) == 2);",
+    "example": "auto p = cp::PermutationRank::unrank(3,2);\nassert(cp::PermutationRank::rank(p) == 2);",
     "related": [
-      "comb/cantor"
+      "comb/cantor",
+      "comb/lehmer"
     ],
     "alias": ""
   },
@@ -230,16 +231,16 @@
   {
     "id": "permutation_cycles",
     "title": "排列循环分解与 k 次根",
-    "category": "排列、偏序与杨表",
-    "source": "comb/order",
+    "category": "排列与置换",
+    "source": "comb/permutation",
     "cost": "分解 O(n)，开根 O(n log(k+1))",
     "lead": "给定排列 p，构造一个排列 q，使 q 连续执行 k 次等于 p。",
     "idea": "按环长 L 分组。从 k 中反复除去与 L 的最大公约数，剩下与 L 互素的步长 s。每 k/s 个同长环可交错拼成一个长环，原环第 j 项放在第 js mod L 行。组数不足时无解。",
     "note": "排列值与下标均为 [0,n)，k 为正。cycles 包含不动点。kth_root 返回 {是否有解,排列}，无解时排列为空。",
-    "example": "std::vector<int> p{1, 0, 3, 2};\nassert(cp::Order::cycles(p).size() == 2);\nauto [ok, q] = cp::Order::kth_root(p, 2);\nassert(ok);\nfor (int i = 0; i < 4; ++i) assert(q[q[i]] == p[i]);\nassert(!cp::Order::kth_root({1, 0}, 2).first);",
+    "example": "std::vector<int> p{1, 0, 3, 2};\nassert(cp::Permutation::cycles(p).size() == 2);\nauto [ok, q] = cp::Permutation::kth_root(p, 2);\nassert(ok);\nfor (int i = 0; i < 4; ++i) assert(q[q[i]] == p[i]);\nassert(!cp::Permutation::kth_root({1, 0}, 2).first);",
     "related": [
-      "comb/permutation_rank",
-      "comb/cantor"
+      "comb/permutation_power",
+      "comb/permutation_order"
     ]
   },
   {
@@ -340,7 +341,7 @@
     "id": "rsk_tables",
     "title": "RSK 插入表与逆向还原",
     "source": "comb/young",
-    "category": "排列、偏序与杨表",
+    "category": "偏序与杨表",
     "cost": "最坏 O(n² log n)，空间 O(n)",
     "lead": "由整数序列构造两张同形杨表，保留足够信息以还原原序列。",
     "idea": "把首个严格较大的元素挤到下一行，直到新建格子。逆向时从最后一个格子起，向上逐行替换最右侧严格较小的元素。",
@@ -388,7 +389,7 @@
     "id": "permutation_series",
     "title": "不可分解排列与简单排列计数",
     "source": "comb/permutation_series",
-    "category": "排列、偏序与杨表",
+    "category": "排列与置换",
     "cost": "一次级数求逆与一次复合逆",
     "lead": "逐项统计不能拆成前小后大两段的排列，以及没有非平凡连续值区间的简单排列。",
     "idea": "设 F 为从一次项开始的阶乘普通生成函数。唯一的直和分解给出不可分解排列的生成函数 F/(1+F)。按最外层代换分解，去掉单点、直和与斜和，简单排列的生成函数为 x−2x²/(1+x)−G(x)，其中 G 是 F 的复合逆。",
@@ -467,7 +468,7 @@
     "id": "domino_tableaux",
     "title": "标准多米诺杨表计数",
     "source": "comb/young",
-    "category": "排列、偏序与杨表",
+    "category": "偏序与杨表",
     "cost": "O(格数 + 行数)",
     "lead": "从空图开始，每次加一块横放或竖放的多米诺骨牌，每一步都必须保持杨图形状，求构造顺序数。",
     "idea": "将行长加上该行下面的行数得到严格递减的数列。移除边界骨牌对应一个数减 2 且不发生碰撞。按奇偶拆成两组，用钩长公式分别计数，再交错两组操作。",
@@ -499,7 +500,7 @@
     "id": "permutation_group",
     "title": "置换群稳定子链与成员判断",
     "source": "comb/permutation_group",
-    "category": "排列、偏序与杨表",
+    "category": "排列与置换",
     "cost": "成员查询 O(n²)，构造取决于各层生成元数量",
     "lead": "给一组生成置换，求群阶的乘积表示，并判断指定置换是否能由它们复合得到。",
     "idea": "在当前稳定子中搜索基点轨道，记录每个像的代表元。沿生成元转移后乘目标代表的逆，得到固定当前基点的下一层生成元。消去首个不同像以精简生成集。",
@@ -589,5 +590,71 @@
       "number/coprime_set"
     ],
     "alias": "factorized_form PrimePower"
+  },
+  {
+    "id": "permutation_power",
+    "source": "comb/permutation",
+    "title": "置换复合、求逆与批量取值",
+    "category": "排列与置换",
+    "cost": "O(n)",
+    "lead": "给定一次重排 b[i] = a[p[i]]，求重复 k 次后的数组。",
+    "idea": "每个下标都在一个环上。沿环方向走 k 步，只需把 k 对环长取模。负数表示反向走，先取余再调整为非负。",
+    "note": "下标和值在 [0,n)。compose(p,q) 先走 q 再走 p。若题意是将 a[i] 送到 p[i]，传负指数。映射可重复时改用 function_apply。",
+    "example": "using P = cp::Permutation;\nstd::vector<int> p{2,0,1};\nstd::vector<char> a{'a','b','c'};\nassert(P::valid(p));\nassert(P::compose(p, P::inverse(p)) == P::identity(3));\nassert(P::pow(p, -1) == P::pow(p, 2));\nauto b = P::apply(p, a, 2);\nassert((b == std::vector<char>{'b','c','a'}));",
+    "related": [
+      "ds/function_pow",
+      "comb/permutation_order",
+      "comb/permutation_cycles"
+    ],
+    "alias": "permutation_pow permutation_apply inverse compose identity valid 置换快速幂"
+  },
+  {
+    "id": "permutation_order",
+    "source": "comb/permutation",
+    "title": "循环类型、置换阶与共轭",
+    "category": "排列与置换",
+    "cost": "O(n)",
+    "lead": "最少重复几次能回到原状？两种重排能否通过重新编号变成彼此？",
+    "idea": "回到原状的步数必须是所有环长的公倍数。两个排列共轭恰好要求各环长的环数相同。把等长环的第 j 个元素配对就得到重编号。",
+    "note": "固定点也计为环。阶超出 long long 返回 -1，可改用 order_factors 查看质因数分解。",
+    "example": "using P = cp::Permutation;\nstd::vector<int> p{1,2,0,4,3}, q{1,0,3,4,2};\nassert(P::order(p)==6 && P::cycle_type(p)[2]==1);\nauto [ok,s]=P::conjugator(p,q);\nassert(ok && P::compose(s,p)==P::compose(q,s));",
+    "related": [
+      "comb/permutation_cycles",
+      "comb/permutation_group"
+    ],
+    "alias": "conjugate conjugator cycle_type order_factors"
+  },
+  {
+    "id": "permutation_swaps",
+    "source": "comb/permutation",
+    "title": "奇偶性与最少交换方案",
+    "category": "排列与置换",
+    "cost": "O(n)",
+    "lead": "允许任意交换两个位置，把排列 p 变为 q 并输出最短方案。",
+    "idea": "先用 q 的逆置换重命名数值。每次交换最多增加一个环，一个长度 d 的环可固定环首，按环的方向依次与后续元素交换，用 d−1 步拆成固定点。",
+    "note": "返回的是 0 基下标对，按顺序执行。若只能交换数组相邻位置，答案改为相对排列的逆序对数。",
+    "example": "using P = cp::Permutation;\nstd::vector<int> p{2,0,1},q{1,0,2};\nassert(P::sign(p)==1 && P::min_swaps(p,q)==1);\nfor(auto [i,j]:P::swaps(p,q)) std::swap(p[i],p[j]);\nassert(p==q);",
+    "related": [
+      "comb/lehmer",
+      "comb/permutation_power"
+    ],
+    "alias": "min_swaps sign swap plan"
+  },
+  {
+    "id": "lehmer",
+    "source": "comb/permutation_rank",
+    "title": "Lehmer 编码、逆序对与字典序跳步",
+    "category": "排列与置换",
+    "cost": "O(n log n)",
+    "lead": "求右侧较小元素数、最少相邻交换次数，或向后跳 k 个排列。",
+    "idea": "从右往左用树状数组统计较小值。还原时从左往右选择第 c[i] 个未用值。跳步时从右向左按阶乘进制进位，无需存整个排名。",
+    "note": "排列值为 [0,n)。编码第 i 位在 [0,n−i)。advance 越界返回 {false,{}}，可用于 n>20。",
+    "example": "using R = cp::PermutationRank;\nstd::vector<int> p{2,0,1};\nassert(R::from_lehmer(R::lehmer_code(p))==p);\nassert(R::inversions(p)==2);\nauto [ok,q]=R::advance(p,1);\nassert(ok && R::rank(q)==5);",
+    "related": [
+      "comb/permutation_rank",
+      "ds/fenwick",
+      "comb/permutation_swaps"
+    ],
+    "alias": "lehmer_code inversions kth_next_permutation"
   }
 ]

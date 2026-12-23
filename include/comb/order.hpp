@@ -1,4 +1,5 @@
 #pragma once
+#include <algorithm>
 #include <cassert>
 #include <numeric>
 #include <utility>
@@ -6,56 +7,9 @@
 #include "modint.hpp"
 
 // 偏序集上的 Möbius 反演
-// 排列和组合的字典序排名从 0 开始。
+// 组合的字典序排名从 0 开始。
 namespace cp {
 struct Order {
-    // p 是 [0,n) 的排列。每个环按 p 的方向列出，包含长度为 1 的环。
-    static std::vector<std::vector<int>> cycles(const std::vector<int> &p) {
-        int n = p.size();
-        std::vector<char> seen(n);
-        std::vector<std::vector<int>> out;
-        for (int i = 0; i < n; ++i)
-            if (!seen[i]) {
-                auto &c = out.emplace_back();
-                int u = i;
-                do {
-                    assert(0 <= u && u < n && !seen[u]);
-                    seen[u] = 1;
-                    c.push_back(u);
-                    u = p[u];
-                } while (u != i);
-            }
-        return out;
-    }
-    // q 连续作用 k 次得到 p。k 为正，无解返回 {false,{}}。
-    static std::pair<bool, std::vector<int>> kth_root(const std::vector<int> &p, long long k) {
-        assert(k > 0);
-        int n = p.size();
-        std::vector<std::vector<std::vector<int>>> by(n + 1);
-        for (auto &c : cycles(p))
-            by[c.size()].push_back(std::move(c));
-        std::vector<int> q(n);
-        for (int len = 1; len <= n; ++len)
-            if (!by[len].empty()) {
-                // 将 k 中与环长不互素的因子逐次剥出，得到最小可拼接环数 g。
-                long long step = k;
-                for (long long d; (d = std::gcd(step, len)) > 1;)
-                    step /= d;
-                if (by[len].size() % (k / step))
-                    return {false, {}};
-                int g = k / step;
-                std::vector<int> ring(g * len);
-                for (int i = 0; i < int(by[len].size()); i += g) {
-                    for (int t = 0; t < g; ++t)
-                        for (int j = 0; j < len; ++j)
-                            ring[(j * (step % len) % len) * g + t] = by[len][i + t][j];
-                    for (int j = 0; j < g * len; ++j)
-                        q[ring[j]] = ring[(j + 1) % (g * len)];
-                }
-            }
-        return {true, std::move(q)};
-    }
-
     static int matching(const std::vector<std::vector<int>> &g, int m) {
         std::vector<int> match(m,-1), seen(m,-1);
         int ans = 0;
@@ -86,28 +40,6 @@ struct Order {
             else *it = v;
         }
         return int(f.size());
-    }
-    static long long rank(const std::vector<int> &p) {
-        int n = int(p.size());
-        assert(n <= 20);
-        long long r = 0;
-        for (int i = 0; i < n; ++i) {
-            r *= n-i;
-            for (int j = i+1; j < n; ++j) r += p[j] < p[i];
-        }
-        return r;
-    }
-    static std::vector<int> unrank(int n, long long rank) {
-        if (n < 0 || n > 20 || rank < 0) throw std::out_of_range("permutation rank");
-        std::vector<int> p(n);
-        for (int i = 1; i <= n; ++i) {
-            p[n-i] = rank % i;
-            rank /= i;
-        }
-        if (rank) throw std::out_of_range("permutation rank");
-        for (int i = n - 1; i >= 0; --i)
-            for (int j = i + 1; j < n; ++j) p[j] += p[j] >= p[i];
-        return p;
     }
     template <class T> static std::vector<T> invert(
         const std::vector<std::vector<int>> &lower, std::vector<T> sums) {

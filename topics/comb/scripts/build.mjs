@@ -44,7 +44,8 @@ for(const line of [read('web/topics.txt'),read('web/extended.txt')].map(s=>s.tri
     topics.push({id,file,title,level:+level,time:math(time),problem,idea,formula:math(formula),proof,limit,example,result,tags,group})
     checks+='    assert(('+example+'));\n'
 }
-for(const id of headers.keys()) if(!topics.some(t=>t.file===id)) throw Error('Missing tutorial for '+id)
+const lessons = new Set(JSON.parse(read('lessons.json')).map(row=>row.source))
+for(const id of headers.keys()) if(!topics.some(t=>t.file===id) && !lessons.has('comb/'+id)) throw Error('Missing tutorial for '+id)
 write('tests/examples.cpp',checks+'}\n')
 const paths=read('web/paths.txt').trim().split('\n').map(refs)
 for(const t of topics){

@@ -8,6 +8,34 @@
 #include <vector>
 
 namespace cp {
+// 一次求所有起点的 k 步后继。a[i]∈[0,n)，允许多点指向同一点，无 -1。
+// 逐层复用缓冲区，时间 O(n log(k+2))，额外空间 O(n)。反复查询用 BinaryLifting。
+inline std::vector<int> function_pow(std::vector<int> a,std::uint64_t k){
+    int n=a.size();
+    std::vector<int> p(n),tmp(n);
+    for(int i=0;i<n;++i){
+        assert(0<=a[i]&&a[i]<n);
+        p[i]=i;
+    }
+    while(k){
+        if(k&1)for(int &v:p)v=a[v];
+        k>>=1;
+        if(!k)break;
+        for(int i=0;i<n;++i)tmp[i]=a[a[i]];
+        a.swap(tmp);
+    }
+    return p;
+}
+// 返回 out[i] = b[a^k(i)]，下标从 0 开始。
+template<class T>
+std::vector<T> function_apply(std::vector<int> a,std::uint64_t k,const std::vector<T>&b){
+    assert(a.size()==b.size());
+    std::vector<T> out;
+    out.reserve(a.size());
+    for(int i:function_pow(std::move(a),k))out.push_back(b[i]);
+    return out;
+}
+
 namespace detail {
 struct NoWeight {
     using S = int;

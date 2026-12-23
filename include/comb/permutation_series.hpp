@@ -1,7 +1,7 @@
 #pragma once
 #include <cassert>
 #include <utility>
-#include "../composition.hpp"
+#include "composition.hpp"
 
 // 不可分解排列与简单排列计数 · 一次级数求逆与一次复合逆
 // 返回两列下标 0 到 n 的计数。第一列不计空排列，第二列仅计长度至少 4 的简单排列。要求 n+1 小于质数模数。
