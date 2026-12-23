@@ -31,6 +31,22 @@ public:
         }
         return f;
     }
+    // 元素在 [0,n]，按各质数的最高幂合成最小公倍数。空输入为 1，含 0 为 0。
+    template <class M = mint> M all_lcm(const std::vector<int> &a) const {
+        std::vector<int> best(n+1,1);
+        for (int x : a) {
+            if (x < 0 || x > n) throw std::out_of_range("all_lcm");
+            if (!x) return 0;
+            while (x > 1) {
+                int p = least[x], q = 1;
+                do { q *= p; x /= p; } while (x > 1 && least[x] == p);
+                if (q > best[p]) best[p] = q;
+            }
+        }
+        M ans = 1;
+        for (int p : primes) ans *= best[p];
+        return ans;
+    }
     std::vector<int> phi() const {
         return multiplicative<int>([](int p,int,int q){ return q-q/p; });
     }

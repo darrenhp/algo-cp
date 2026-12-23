@@ -141,4 +141,59 @@ f2_system_of_linear_equations(std::vector<std::bitset<Wmax>> A, Vec b, int W) {
     }
     return std::make_tuple(true, x, D);
 }
+// 二元域方阵求逆，行列从 0 开始，仅低 n 位有效，奇异时返回空。
+template <std::size_t W> std::vector<std::bitset<W>> f2_inverse(std::vector<std::bitset<W>> a) {
+    int n = a.size();
+    assert(a.size() <= W);
+    std::vector<std::bitset<W>> b(n);
+    for (int i = 0; i < n; ++i)
+        b[i].set(i);
+    for (int j = 0; j < n; ++j) {
+        int p = j;
+        while (p < n && !a[p][j])
+            ++p;
+        if (p == n)
+            return {};
+        std::swap(a[p], a[j]);
+        std::swap(b[p], b[j]);
+        for (int i = 0; i < n; ++i)
+            if (i != j && a[i][j]) {
+                a[i] ^= a[j];
+                b[i] ^= b[j];
+            }
+    }
+    return b;
+}
+// 布尔半环乘法，存在一条路径即为真。A 的有效列数为 B 的行数。
+template <std::size_t K, std::size_t W>
+std::vector<std::bitset<W>> boolean_matmul(const std::vector<std::bitset<K>> &a,
+                                           const std::vector<std::bitset<W>> &b) {
+    assert(b.size() <= K);
+    std::vector<std::bitset<W>> c(a.size());
+    for (std::size_t i = 0; i < a.size(); ++i)
+        for (std::size_t j = 0; j < b.size(); ++j)
+            if (a[i][j])
+                c[i] |= b[j];
+    return c;
+}
+// 位矩阵快速转置，行列从 0 开始，第 j 列对应从低到高的第 j 位。行列均不超过 64。
+inline std::vector<std::uint64_t> bit_transpose(std::vector<std::uint64_t> a, int cols) {
+    using U = std::uint64_t;
+    assert(a.size() <= 64 && 0 <= cols && cols <= 64);
+    unsigned n = std::bit_ceil(std::max(unsigned(a.size()), unsigned(cols)));
+    a.resize(n);
+    if (cols < 64)
+        for (auto &row : a) row &= (U(1) << cols) - 1;
+    for (unsigned k = 1; k < n; k *= 2) {
+        U mask = ~U(0) / ((U(1) << k) + 1);
+        for (unsigned i = 0; i < n; ++i)
+            if (!(i & k)) {
+                U x = ((a[i] >> k) ^ a[i + k]) & mask;
+                a[i] ^= x << k;
+                a[i + k] ^= x;
+            }
+    }
+    a.resize(cols);
+    return a;
+}
 } // namespace cp

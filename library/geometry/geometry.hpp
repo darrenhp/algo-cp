@@ -11,6 +11,7 @@
 #include "circle_geometry.hpp"
 #include "circle_union.hpp"
 #include "triangle_centers.hpp"
+#include "fermat_distance.hpp"
 #include "simple_polygon.hpp"
 #include "polygon_union.hpp"
 #include "rectangle_union.hpp"
