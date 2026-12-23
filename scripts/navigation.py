@@ -100,6 +100,10 @@ def build_navigation(out, topics, dp_rows, catalog, notes, manifest):
     connect('ds/kd_tree','geometry/kd_tree')
     connect('ds/rectangle_union','geometry/rectangle_union')
     connect('graph/matrix_tree','comb/kirchhoff')
+    # 用上游优化版名称也能找到通用实现，具体性能差异见复用表。
+    items['comb/runtime-mod']['keywords'] += ' barrett barrett_reduction'
+    items['comb/modint']['keywords'] += ' montgomery_modint montogomery'
+    items['comb/ntt']['keywords'] += ' simd_ntt'
     items['graph/strongly_connected_components']['keywords'] += ' incremental_scc 增量强连通分量'
     items['ds/partial_unionfind']['keywords'] += ' persistent_dsu 历史连通性'
     items['ds/weighted_dsu']['keywords'] += ' potentialized_unionfind 势能并查集'
