@@ -59,7 +59,8 @@ function covers(group,key,file){
 }
 function render(){
   const q=normalize(input.value);
-  const hits=catalog.filter(([key,file,desc,api])=>(!select.value||covers(select.value,key,file))&&normalize([key,...topics[key].slice(0,2),file,desc,api].join(' ')).includes(q));
+  const symbol=q.replace(/^(?:cp|geo)::(?=\w)/,'');
+  const hits=catalog.filter(([key,file,desc,api])=>(!select.value||covers(select.value,key,file))&&normalize([key,...topics[key].slice(0,2),file,desc,api].join(' ')).includes(symbol));
   $('#cards').replaceChildren();$('#list').replaceChildren();
   for(const [key,[name,sub,path]] of Object.entries(topics)){
     const count=hits.filter(x=>covers(key,x[0],x[1])).length;

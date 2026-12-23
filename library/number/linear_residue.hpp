@@ -52,5 +52,22 @@ class LinearResidue {
     }
     std::pair<I, int> min(I l, I r) const { return extreme(l, r, false); }
     std::pair<I, int> max(I l, I r) const { return extreme(l, r, true); }
+    // 严格刷新前缀最值的下标等差段。每段生成 first+i*step，0≤i<count，含 x=0。
+    struct Run { int first, step, count; };
+    std::vector<Run> records(bool maximum = false) const {
+        LinearResidue delta(maximum ? -a : a, 0, m);
+        I y = maximum ? m - 1 - b : b, x = 0;
+        std::vector<Run> out{{0, 1, 1}};
+        while (y) {
+            // 从当前余数 y 首次下降 d，所有同样的跳跃可重复到余数不足 d。
+            int step = delta.first(-y, 0);
+            if (step < 0) break;
+            I d = m - norm(delta.a * step), times = y / d;
+            out.push_back({int(x + step), step, int(times)});
+            x += step * times;
+            y %= d;
+        }
+        return out;
+    }
 };
 } // namespace cp
