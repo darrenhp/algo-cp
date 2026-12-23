@@ -318,5 +318,40 @@
       "linear/matrix_power",
       "linear/gauss"
     ]
+  },
+  {
+    "id": "column_ranks",
+    "title": "所有列子集的秩",
+    "source": "linear/column_ranks",
+    "category": "线性空间",
+    "cost": "n 行 m 列，O(nm² + 2ᵐ) 时间，O(2ᵐ + m²) 额外空间",
+    "lead": "一次求出所有列子集的秩，统计独立集或张成集。",
+    "idea": "按列决定选或不选。选主元列就贡献一个秩并删除对应行。不选时把剩下的行尾重新插入阶梯基，只须回滚新增的一个主元。剩 k 列的节点最多有 2^(m−k) 个，单点 O(k²) 的开销求和仍为 O(2ᵐ)。",
+    "note": "使用精确域元素，m 在 [0,25]，位 i 对应第 i 列，空集秩为 0。显式传入列数，支持零行。",
+    "example": "auto r = cp::column_ranks<cp::mint>(3, {{1, 0, 1}, {0, 1, 1}});\nassert(r[0] == 0 && r[3] == 2 && r[7] == 2);",
+    "related": [
+      "linear/binary_matrix",
+      "comb/modint"
+    ],
+    "example_deps": [
+      "comb/modint"
+    ],
+    "alias": "rank_for_all_column_subset"
+  },
+  {
+    "id": "binary_operations",
+    "title": "二元域求逆、布尔乘法与位转置",
+    "source": "linear/binary_matrix",
+    "category": "二元线性代数",
+    "cost": "方阵求逆 O(n²⌈W/64⌉)，转置 O(w log w)",
+    "lead": "判断二元矩阵是否可逆，计算关系复合，或转置由整数打包的小矩阵。",
+    "idea": "消元时对单位矩阵执行完全相同的行操作得到逆。布尔乘法按位或合并可达性，二元域乘法按位异或统计奇偶。位转置按块交换非对角象限。",
+    "note": "行列从 0 开始。逆矩阵不存在时返回空。转置用低位对应低列号，行列各至多 64。",
+    "example": "using B=std::bitset<4>;\nstd::vector<B> a{3,2};\nassert(cp::f2_inverse(a)==a);\nassert(cp::boolean_matmul(a,a)[0]==3);\nassert(cp::f2_matmul(a,a)[0]==1);\nassert(cp::bit_transpose({3,2},2)[1]==3);",
+    "related": [
+      "linear/binary_matrix",
+      "linear/column_ranks"
+    ],
+    "alias": "GF2 boolean matrix transpose"
   }
 ]

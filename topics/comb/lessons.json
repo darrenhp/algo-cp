@@ -367,5 +367,100 @@
       "comb/block-egf"
     ],
     "alias": ""
+  },
+  {
+    "id": "series_products",
+    "title": "等比缩放连乘与前后缀积之和",
+    "source": "comb/series_products",
+    "category": "多项式运算",
+    "cost": "缩放连乘 O(n log n + log k)，分界求和 O(D log² D)",
+    "lead": "批量求 f(x)f(rx)…f(r^(k−1)x)，或枚举分界点将左侧 f 与右侧 g 的乘积求和。",
+    "idea": "缩放连乘取对数后，每一阶乘以等比和，公比为 1 时直接乘 k。分界求和将每对多项式当成上三角矩阵，维护左积、右积和右上角，再补上全选 f 的一项。",
+    "note": "scaled_product 保留输入精度 n，常数项须为 1，k 非负。split_products 两列等长，枚举分界点 0 到长度，左侧 [0,i) 取 f，右侧 [i,n) 取 g。D 为所有输入长度之和。使用支持变换的质数模。",
+    "example": "using F = cp::FPS<>;\nassert(cp::scaled_product(F{1, 1, 0}, cp::mint(2), 2) == F({1, 3, 2}));\nassert(cp::split_products<cp::mint>({F{2}, F{3}}, {F{5}, F{7}})[0] == 55);",
+    "related": [
+      "comb/logexp",
+      "comb/ntt"
+    ],
+    "alias": "product_of_f_rk_x sum_of_prefix_suffix_products"
+  },
+  {
+    "id": "permutation_series",
+    "title": "不可分解排列与简单排列计数",
+    "source": "comb/permutation_series",
+    "category": "排列、偏序与杨表",
+    "cost": "一次级数求逆与一次复合逆",
+    "lead": "逐项统计不能拆成前小后大两段的排列，以及没有非平凡连续值区间的简单排列。",
+    "idea": "设 F 为从一次项开始的阶乘普通生成函数。唯一的直和分解给出不可分解排列的生成函数 F/(1+F)。按最外层代换分解，去掉单点、直和与斜和，简单排列的生成函数为 x−2x²/(1+x)−G(x)，其中 G 是 F 的复合逆。",
+    "note": "返回两列下标 0 到 n 的计数。第一列不计空排列，第二列仅计长度至少 4 的简单排列。要求 n+1 小于质数模数。",
+    "example": "auto [a, b] = cp::permutation_series<>(6);\nassert(a[5] == 71 && b[4] == 2 && b[5] == 6 && b[6] == 46);",
+    "related": [
+      "comb/revert",
+      "comb/rsk"
+    ],
+    "alias": "indecomposable_permutations simple_permutations"
+  },
+  {
+    "id": "zeta_even",
+    "title": "偶数点 ζ 函数的有理系数",
+    "source": "comb/zeta_even",
+    "category": "经典数列与恒等式",
+    "cost": "O(n log n)",
+    "lead": "计算 ζ(2k) 除以 π 的 2k 次方所得有理数在模意义下的值。",
+    "idea": "欧拉公式给出系数 (−1)^(k+1)·2^(2k−1)·B(2k)/(2k)!。复用伯努利数生成函数，一次求出整列。",
+    "note": "下标从 0 到 n，仅正偶数位置存放系数，其他位置填 0。要求 n+1 小于质数模数。",
+    "example": "auto z = cp::zeta_even<>(6);\nassert(z[2] * 6 == 1 && z[4] * 90 == 1 && z[6] * 945 == 1);",
+    "related": [
+      "comb/bernoulli"
+    ],
+    "alias": "riemann_zeta_even"
+  },
+  {
+    "id": "xor_sequence_count",
+    "title": "指定异或和的有界序列计数",
+    "source": "comb/xor_sequence_count",
+    "category": "容斥与集合变换",
+    "cost": "O(log limit · log(n+1))",
+    "lead": "统计长度为 n、每项在 [0,limit) 内、全体异或恰为 x 的有序序列。",
+    "idea": "以最高位将值域拆成长度 h 的完整低半段与长度 r 的高半段。用 (h+r)ⁿ 和 (h−r)ⁿ 分离高半段选择次数的奇偶性。只要出现低半段，低位异或就均匀分布。全在高半段的情况单独递推。",
+    "note": "n 和 limit 非负，空序列的异或是 0。使用奇质数模，要求 M 支持 pow 和除法。",
+    "example": "assert(cp::xor_sequence_count<>(2, 3, 0) == 3);\nassert(cp::xor_sequence_count<>(2, 3, 1) == 2);",
+    "related": [
+      "comb/fwt",
+      "ds/xor_submask"
+    ],
+    "alias": "count_seq_with_fixed_xor_value"
+  },
+  {
+    "id": "sperner_chain",
+    "title": "布尔格的对称链分解",
+    "source": "comb/sperner_chain",
+    "category": "容斥与集合变换",
+    "cost": "O(n)",
+    "lead": "求给定子集所在的对称链，可用来将小集合单射到大一层，或寻找中间层代表。",
+    "idea": "将 1 视为右括号，与之前最近的未匹配 0 配对。固定配对位置，剩余位置一定先是 1 再是 0，逐个将 0 翻成 1 就得到同一条链。",
+    "note": "下标从 0 开始，输入为 n 个 0 或 1。返回链底、依次加入的下标和当前步数。链顶与链底的元素个数之和为 n。",
+    "example": "auto [base, add, k] = cp::sperner_chain({1, 0, 1, 0});\nassert(k == 1 && add.size() == 2 && base[2]);",
+    "related": [
+      "comb/sos",
+      "ds/subset_interval"
+    ],
+    "alias": "sperner"
+  },
+  {
+    "id": "all_lcm",
+    "title": "批量最小公倍数取模",
+    "source": "comb/sieve",
+    "category": "计数中的数论",
+    "cost": "筛到 V 后 O(V + n log V)",
+    "lead": "直接在目标模数下求一组非负整数的最小公倍数，避免构造大整数。",
+    "idea": "用已有最小质因子表拆分每一项，各质数只保留最大的幂，最后把这些幂相乘。整个过程无需模除法。",
+    "note": "输入在 [0,V]，V 为筛表上限。空数组返回 1，含 0 返回 0。适合值域能开数组的题。",
+    "example": "cp::Sieve s(20);\nassert(s.all_lcm<cp::mint>({6,10,15})==30);",
+    "related": [
+      "comb/linear-sieve",
+      "number/sieve"
+    ],
+    "alias": "LCM"
   }
 ]

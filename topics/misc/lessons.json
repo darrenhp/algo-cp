@@ -430,5 +430,63 @@
       "graph/grid_graph",
       "graph/grid_hamiltonian"
     ]
+  },
+  {
+    "id": "sidon",
+    "title": "Sidon 序列构造",
+    "source": "misc/sidon",
+    "category": "构造与枚举",
+    "cost": "O(n log n) 时间，O(n) 空间",
+    "lead": "构造 n 个非负整数，使任意两个数的和唯一确定无序下标对，允许两下标相同。",
+    "idea": "取不小于 n 的奇素数 p。第 i 项为 2pi 加上 i² 除以 p 的余数。两项求和时低位不进位，因而可恢复下标和与平方和，再在模 p 下确定两根。",
+    "note": "下标从 0 开始，结果严格递增且小于 2p²。n 在 [0,10⁸]，空间以可用内存为限。",
+    "example": "auto a = cp::sidon(4);\nassert(a.size() == 4 && a.front() == 0 && a.back() < 50);",
+    "related": [
+      "misc/magic_square"
+    ],
+    "alias": "sidon_sequence"
+  },
+  {
+    "id": "periodic_extremum",
+    "title": "周期序列局部极值",
+    "source": "misc/periodic_extremum",
+    "category": "数值计算",
+    "cost": "O(log n) 次求值",
+    "lead": "环形序列只能按下标求值，寻找一个不大于左右邻居的点，允许平台和多个波谷。",
+    "idea": "若下标 0 不是局部最小，就从较小的邻居向下走。将 0 同时作为两端边界，始终维护一个不高于两端的内部点，每次对更长的一侧取中点。",
+    "note": "周期 n≥1，回调只接收 [0,n) 下标，返回 {值,下标}。传 std::greater<> 求局部最大。只保证局部极值。",
+    "example": "int a[] = {4, 2, 3, 5};\nauto [v, i] = cp::periodic_extremum(4, [&](int i) { return a[i]; });\nassert(v == 2 && i == 1);",
+    "related": [],
+    "alias": "periodic_extremum_search"
+  },
+  {
+    "id": "alphametic",
+    "title": "字母加法算式求解",
+    "source": "misc/alphametic",
+    "category": "搜索与剪枝",
+    "cost": "最坏 O(10! · L)，L 为列数",
+    "lead": "给三个单词，将不同字母一一映射到不同数字，使前两个数之和等于第三个。",
+    "idea": "从个位往高位搜索，选定两个加数后结果位由进位唯一确定。同一列出现相同字母时直接复用已有数字。",
+    "note": "十进制，输入为非空单字节字符串，多位数禁止前导零。回调依次接收三个数字串，可保留超过 64 位的解。递归深度为 O(L)。",
+    "example": "int n = 0;\ncp::alphametic(\"SEND\", \"MORE\", \"MONEY\", [&](auto a, auto b, auto c) {\n    assert(a == \"9567\" && b == \"1085\" && c == \"10652\");\n    ++n;\n});\nassert(n == 1);",
+    "related": [
+      "misc/enumerate_multisets"
+    ],
+    "alias": "solve_hukumenzan"
+  },
+  {
+    "id": "poker",
+    "title": "五张扑克牌型与大小比较",
+    "source": "misc/poker",
+    "category": "经典技巧",
+    "cost": "O(1)",
+    "lead": "将五张牌变成可直接比较的数组，先按牌型再按决定胜负的点数排序。",
+    "idea": "统计点数频率，按出现次数与点数降序排列。顺子单独取最高牌，A2345 视为 5 高。花色仅用于判断同花。",
+    "note": "输入五张不同的牌，两字符表示，点数 23456789TJQKA，花色 CDHS。分数越大越强。首项从 0 到 8 对应高牌、对子、两对、三条、顺子、同花、葫芦、四条、同花顺。",
+    "example": "auto a = cp::poker_score({\"AS\", \"2S\", \"3S\", \"4S\", \"5S\"});\nassert(a[0] == 8 && a[1] == 5);\nassert(a > cp::poker_score({\"AS\", \"AH\", \"AC\", \"AD\", \"KS\"}));",
+    "related": [
+      "misc/enumerate_multisets"
+    ],
+    "alias": "poker"
   }
 ]

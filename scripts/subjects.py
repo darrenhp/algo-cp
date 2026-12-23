@@ -4,7 +4,7 @@ from urllib.parse import quote
 # List in reading order. Templates may be shared by several independent lessons.
 MOVED = {
     'comb': {
-        '经典数列与恒等式': 'sequence-index binomial-index fibonacci lucas_numbers catalan stirling1 stirling2 bell eulerian derange partitions harmonic_numbers',
+        '经典数列与恒等式': 'sequence-index binomial-index fibonacci lucas_numbers catalan stirling1 stirling2 bell eulerian derange partitions harmonic_numbers zeta_even',
         '格路径': 'narayana paths cycle lah motzkin runs raney dyck-tree corridor',
     },
     'ds': {
@@ -13,7 +13,7 @@ MOVED = {
     'poly': {
         '快速卷积': 'karatsuba fft ntt mul-pre crt ntt-double cdq online semi-online middle-product translation',
         '形式幂级数': 'fps-order inv inv-high logexp pow newton-high implicit ode sparse-fps sparse-div online_fps',
-        '多项式运算': 'divmod shift poly-gcd poly-xgcd half-gcd mod-power rational-reduce product-fps partial_fractions composed_roots',
+        '多项式运算': 'divmod shift poly-gcd poly-xgcd half-gcd mod-power rational-reduce product-fps partial_fractions composed_roots series_products',
         '求值与插值': 'interpolation multipoint product-tree chirp weighted_polynomial factorial_power',
         '线性递推': 'bm kitamasa bostan spectral-bostan rec-many rec-sum rec-stride repeated pade holonomic matrix-block holonomic-fast',
         '生成函数建模': 'egf-mark species connected lagrange bernoulli subset-sum bounded-compare ode-model automaton riordan rooted-ogf dissymmetry block-egf',

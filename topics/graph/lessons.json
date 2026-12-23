@@ -371,5 +371,68 @@
       "graph/mincostflow_nonegativeloop"
     ],
     "alias": ""
+  },
+  {
+    "id": "bracket_tree",
+    "title": "括号序列的嵌套树",
+    "source": "graph/bracket_tree",
+    "category": "路径与建图",
+    "cost": "O(n)",
+    "lead": "把每一对匹配括号变成一个节点，用树上算法处理嵌套或并列关系。",
+    "idea": "用当前位置所在的最深节点充当栈顶，左括号建子节点，右括号补齐区间后退到父节点。",
+    "note": "根为 0，父节点为 −1，表示全串。其余节点按左括号顺序编号，区间 [l,r) 包含一整对括号。非法输入返回空数组。",
+    "example": "auto a = cp::bracket_tree(\"()(())\");\nassert(a.size() == 4 && a[3].parent == 2 && a[2].r == 6);\nassert(cp::bracket_tree(\")(\").empty());",
+    "related": [
+      "comb/catalan",
+      "graph/lca_rmq"
+    ],
+    "alias": "bracket_graph"
+  },
+  {
+    "id": "induced_path3",
+    "title": "无向图的非传递三元组",
+    "source": "graph/induced_path3",
+    "category": "连通性与结构",
+    "cost": "O(n+m)",
+    "lead": "寻找三个不同的点 a、b、c，使 ab 和 bc 有边、ac 无边。",
+    "idea": "在每个连通块里选度数最小的点。若它和所有点相邻，则全块是团。否则从它的邻居向外走一步就能到达一个非邻居。",
+    "note": "无向简单图邻接表，顶点从 0 开始。返回顺序为两个端点夹中心点，无解返回三个 −1。",
+    "example": "auto [a, b, c] = cp::induced_path3({{1}, {0, 2}, {1}});\nassert(b == 1 && a + c == 2);",
+    "related": [
+      "graph/tournament",
+      "graph/short_paths_count"
+    ],
+    "alias": "find_nontransitive_triple"
+  },
+  {
+    "id": "complete_decomposition",
+    "title": "完全图的路径、环与匹配分解",
+    "source": "graph/complete_decomposition",
+    "category": "优化与计数",
+    "cost": "O(n²)",
+    "lead": "安排单循环赛程，或把完全图的所有边恰好使用一次。",
+    "idea": "偶数阶时把圆上的顶点左右交替取出，再旋转起点。相邻点编号之和交替落在相邻两类余数中。加一个公共顶点即可封闭为奇数阶的环。匹配则固定一个顶点并轮转其余顶点。",
+    "note": "顶点从 0 开始。walks 偶数阶返回路径，奇数阶返回环且末尾不重复起点。matchings 要求偶数阶，每轮恰好覆盖每个点一次。",
+    "example": "assert(cp::CompleteDecomposition::walks(5).size() == 2);\nassert(cp::CompleteDecomposition::matchings(6).size() == 5);",
+    "related": [
+      "graph/grid_hamiltonian",
+      "graph/bipartite_matching"
+    ],
+    "alias": "decompose_complete"
+  },
+  {
+    "id": "short_paths_count",
+    "title": "逐点统计短简单路径与三四元环",
+    "source": "graph/short_paths_count",
+    "category": "优化与计数",
+    "cost": "O(n + m√m) 时间，O(n+m) 空间",
+    "lead": "对每个起点统计有 3、4、5 个顶点的简单路径，同时得到经过该点的三角形和四元环数量。",
+    "idea": "以度数和编号排序，只从环上最大的点枚举两步路径。终点相同的两条路径组成四元环。把较短路径向前接一条边，按新增顶点在后续各位置重复的情况扣除折返、三角形和四元环。",
+    "note": "无向简单图邻接表，顶点从 0 开始。路径按起点和顺序计数，环在每个经过的点只计一次。中间结果须在 long long 内。",
+    "example": "auto a = cp::short_paths_count({{1, 3}, {0, 2}, {1, 3}, {0, 2}});\nassert(a[0].p4 == 2 && a[0].c4 == 1 && a[0].p5 == 0);",
+    "related": [
+      "graph/triangles"
+    ],
+    "alias": "count_P3_P4_P5"
   }
 ]

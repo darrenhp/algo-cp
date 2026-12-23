@@ -68,5 +68,21 @@
     "related": [
       "geometry/closest_pair"
     ]
+  },
+  {
+    "id": "fermat_distance",
+    "title": "三点距离和最小值",
+    "source": "geometry/fermat_distance",
+    "category": "点集与优化",
+    "cost": "O(1)",
+    "lead": "求平面上一个点到三个给定点的距离之和的最小值，允许重合和共线。",
+    "idea": "最大角至少 120 度时选其顶点。其余情形下费马点处三条射线两两成 120 度，用余弦定理与三块面积消掉三段未知距离。",
+    "note": "返回距离和，不返回坐标。使用浮点坐标，整数点可先转成 Point。",
+    "example": "assert(std::abs(geo::fermat_distance({0, 0}, {1, 0}, {2, 0}) - 2) < 1e-9);",
+    "related": [
+      "geometry/triangle_centers",
+      "geometry/triangle"
+    ],
+    "alias": "minimum_three_distance_sum"
   }
 ]

@@ -64,6 +64,8 @@ python3 scripts/test_package.py
 /tmp/algo-cp-variants
 "$CXX" -std=c++23 -O1 -D_GLIBCXX_ASSERTIONS -Iinclude scripts/test_catalog.cpp -o /tmp/algo-cp-catalog
 /tmp/algo-cp-catalog
+"$CXX" -std=c++23 -O1 -D_GLIBCXX_ASSERTIONS -Iinclude scripts/test_supplements.cpp -o /tmp/algo-cp-supplements
+/tmp/algo-cp-supplements
 node topics/dp/tests/integration/check.js
 ```
 

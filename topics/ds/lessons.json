@@ -500,5 +500,54 @@
     "related": [
       "ds/wavelet_matrix"
     ]
+  },
+  {
+    "id": "xor_sparse_table",
+    "title": "下标异或置换的静态区间积",
+    "source": "ds/xor_sparse_table",
+    "category": "区间与前缀",
+    "cost": "预处理时间和空间 O(n log n)，查询 O(log n)",
+    "lead": "按 i 递增聚合 a[i xor mask]，不用为每个掩码建树。",
+    "idea": "每个对齐块的前后半段只相差一个异或位。预存所有起点的块积，查询时从左到右取最大可行对齐块，保留非交换运算的顺序。",
+    "note": "n 为正的 2 的幂，mask 在 [0,n)，下标从 0 开始，查询 [l,r)，空区间返回 M::e()。",
+    "example": "cp::XorSparseTable<cp::SumMonoid<std::string>> t({\"a\", \"b\", \"c\", \"d\"});\nassert(t.prod(1, 4, 2) == \"dab\");",
+    "related": [
+      "ds/disjoint_sparse_table",
+      "ds/sparse_table",
+      "ds/monoid"
+    ],
+    "alias": "xor_disjoint_sparse_table"
+  },
+  {
+    "id": "xor_submask",
+    "title": "异或子掩码的最小下界解",
+    "source": "ds/xor_submask",
+    "category": "线性基与位运算",
+    "cost": "O(字长)",
+    "lead": "在所有 base xor t 中找不小于 lower 的最小数，t 只允许使用 mask 中的位。",
+    "idea": "从高位到低位匹配下界，记录最后一个可以严格增大的位置。当某个固定位无法继续匹配时，在该位或最近的可选位增大，低位全部取最小。",
+    "note": "无符号整数。返回 {值,是否有解}，最大无符号值也可能是合法解。允许空子掩码。",
+    "example": "auto [x, ok] = cp::xor_submask_lower_bound(6u, 1u, 6u);\nassert(ok &&x == 7);",
+    "related": [
+      "linear/basis",
+      "comb/fwt"
+    ],
+    "alias": "xor_submask_lower_bound"
+  },
+  {
+    "id": "subset_interval",
+    "title": "集合包含区间加与单点查询",
+    "source": "ds/subset_interval",
+    "category": "线性基与位运算",
+    "cost": "空间 O(2ⁿ)，单次最坏 O(2ⁿ)，随机基下固定操作期望 O((4/3)ⁿ)",
+    "lead": "将同一个值加到 lo 的所有超集与 hi 的所有子集的交集，在线查询给定集合的值。",
+    "idea": "每一位的约束只有必须为零、必须为一和任意三种。随机选两种作为基向量，第三种用和或差表示。更新和查询都只在需要展开的位上枚举子集。",
+    "note": "集合用低 n 位表示，0≤n≤25，lo⊆hi，两端均包含。T 支持加减和零初始化。随机性只影响速度，可传种子复现。",
+    "example": "cp::SubsetInterval<int> t(4, 42);\nt.add(1, 7, 3);\nassert(t.get(5) == 3 && t.get(2) == 0 && t.get(9) == 0);",
+    "related": [
+      "comb/online_subset",
+      "comb/sos"
+    ],
+    "alias": "boolean_range_add_point_get"
   }
 ]
