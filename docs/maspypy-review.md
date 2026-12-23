@@ -1,5 +1,7 @@
 # maspypy / library 功能对照
 
+最新复用方案、补充接口和适用限制见[三库功能复核](cross-review.md)。下文保留此前的比较基线。
+
 [上游目录](https://maspypy.github.io/library/)与 [c9340f6](https://github.com/maspypy/library/tree/c9340f6b9056442217d0e6234f438db230bbd332) 的 877 个头文件路径一致。本次以 algo-cp 的 [58092c9](https://github.com/darrenhp/algo-cp/tree/58092c9/include) 为基线，检查 534 个本地头文件（含 502 个公开模板）和 923 条讲解。排除上游测试目录的 952 个 C++ 文件，比赛工程与维护脚本也不计入头文件总数。
 
 **读表方式**　按上游头文件计数。一个模板可能覆盖多个上游变体，一项算法也可能拆成多个头文件。例如 Splay 占六行。不能用行数直接推算缺少的算法数或完成率。

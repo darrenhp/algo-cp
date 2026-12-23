@@ -219,6 +219,38 @@ public:
     table(std::move(mins));
   }
   // 允许空后缀 n。首次需要 RMQ 时自动建立线性空间索引。
+  struct LcpChange { int l, r, value; };
+  // 第 k 行是后缀 sa[k] 与各排名后缀的 LCP。初始行与逐行覆盖事件合计 O(n)。
+  // 行列均为 0 基。由 k 到 k+1 时按 events[k] 覆盖列区间 [l,r)。
+  auto lcp_changes() const {
+    std::vector<int> first(n);
+    std::vector<std::vector<LcpChange>> events(n ? n - 1 : 0);
+    if (n) first[0] = n - sa[0];
+    for (int i = 1; i < n; ++i) first[i] = std::min(first[i-1], height[i]);
+    // 左侧取旧值与新相邻高度的较小值。右侧反向模拟，记录覆盖前的各段。
+    for (int step : {1, -1}) {
+      std::vector<LcpChange> stack;
+      for (int i = step == 1 ? 0 : n-1; 0 <= i && i < n; i += step) {
+        stack.push_back({i, i+1, n-sa[i]});
+        int j = i + step;
+        if (j < 0 || j >= n) break;
+        int h = height[std::max(i,j)], l = i, r = i+1;
+        while (!stack.empty() && stack.back().value > h) {
+          auto x = stack.back();
+          stack.pop_back();
+          if (step < 0) events[j].push_back(x);
+          l = std::min(l,x.l);
+          r = std::max(r,x.r);
+        }
+        if (n-sa[i] > h) {
+          if (step > 0) events[i].push_back({l,r,h});
+          stack.push_back({l,r,h});
+        }
+      }
+    }
+    return std::pair{std::move(first),std::move(events)};
+  }
+
   int lcp(int i, int j) const {
     assert(0 <= i && i <= n && 0 <= j && j <= n);
     if (i == j) return n - i;

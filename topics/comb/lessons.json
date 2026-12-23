@@ -656,5 +656,179 @@
       "comb/permutation_swaps"
     ],
     "alias": "lehmer_code inversions kth_next_permutation"
+  },
+  {
+    "id": "binomial_prefix",
+    "source": "comb/binomial_prefix",
+    "title": "莫队与带权二项式前缀和",
+    "category": "组合数与求和变换",
+    "cost": "O(N√q + q log q)",
+    "lead": "离线求多组 ∑ C(n,i) xⁱ，其中 0≤i≤k。",
+    "idea": "用莫队把 (k,n) 看成区间的两个端点。右端增加一行时由杨辉三角得到新和为 (1+x) 倍旧和减去越界项。左端移动只增减一项。x=−1 直接用交错和恒等式。",
+    "note": "每组按 {n,k} 传入，k 为包含的上界，负数返回 0。0≤n≤N 且 N 小于质数模数。所有询问共用权重 x，按输入顺序返回。",
+    "example": "auto a=cp::binomial_prefix<>({{4,1},{5,2},{0,0}});\nassert(a[0]==5 && a[1]==16 && a[2]==1);",
+    "related": [
+      "comb/binomial",
+      "ds/mo"
+    ],
+    "alias": "prefix_sum_of_binom binomial_coefficient_sum binomial-prefix-sum-query binomial-prefix-sum"
+  },
+  {
+    "id": "small_prime_counts",
+    "source": "comb/small_prime_counts",
+    "title": "小质数模的远项斯特林数与 Bell 数",
+    "category": "经典数列与恒等式",
+    "cost": "预处理 O(p²)，斯特林数 O(logₚ n)，Bell 数 O(p² log n)",
+    "lead": "在小质数模下计算极大下标的两类斯特林数及 Bell 数。",
+    "idea": "第一类将下降阶乘按 p 项一组化成 xᵖ−x。第二类的普通生成函数分母每 p 项化成 1−xᵖ⁻¹，补足一组后分子次数小于 p−1。两者都能用 Lucas 求余下组合数。Bell 数用 Touchard 同余和 Kitamasa。",
+    "note": "P 必须是小质数，表占 O(P²) 内存。first 默认有符号，第三参数 false 取无符号。n、k 从 0 开始。",
+    "example": "cp::SmallPrimeCounts<5> a;\nassert(a.first(4,2)==1 && a.second(4,2)==2 && a.bell(5)==2);",
+    "related": [
+      "comb/stirling1",
+      "comb/stirling2",
+      "comb/bell"
+    ],
+    "alias": "stirling_number_query stirling_number1_small_prime_mod stirling_number2_small_prime_mod bell_number_large"
+  },
+  {
+    "id": "cyclic_tensor",
+    "source": "comb/cyclic_tensor",
+    "title": "多维循环卷积",
+    "category": "快速卷积",
+    "cost": "O(N ∑ log(dᵢ+1))",
+    "lead": "分别按各维长度取模后将下标相加，求各格系数和。",
+    "idea": "复用逐轴变换。用三角数恒等式将任意长度离散傅里叶变换改写为一次普通卷积，因此维长不必是 2 的幂。",
+    "note": "第 0 维变化最快，维长为正且整除质数模数减一，输入长度等于维长乘积。单轴卷积须在 NTT 模板的长度限制内。",
+    "example": "using M=cp::mint; auto v=cp::cyclic_tensor<M>({2,2},{0,1,0,0},{0,1,0,0});\nassert(v[0]==1 && v[1]==0);",
+    "related": [
+      "linear/kronecker",
+      "comb/ntt"
+    ],
+    "alias": "multivar_convolution_cyclic multi_variate_convolution_circular"
+  },
+  {
+    "id": "block_convolution",
+    "source": "comb/block_convolution",
+    "title": "超长卷积与三角区域卷积",
+    "category": "快速卷积",
+    "cost": "分块 O(⌈n/B⌉⌈m/B⌉ B log B)，三角区域 O(N log² N)",
+    "lead": "处理超过单次变换上限的多项式，或仅累加 i≤j 的系数对。",
+    "idea": "超长输入分块后把块对卷积平移叠加。限制下标时递归对半划分，跨中点的合法对恰好是左块乘右块，每对只在首次分离时出现。",
+    "note": "返回第 k 项为 i+j=k 的累计值。triangular_convolution 的 strict=true 改用 i<j。块长必须为正，块内卷积仍受底层长度限制。",
+    "example": "using M=cp::mint; std::vector<M>a{1,2},b{3,4};\nassert(cp::block_convolution(a,b,1)[1]==10 && cp::triangular_convolution(a,b)[1]==4);",
+    "related": [
+      "comb/ntt",
+      "comb/crt"
+    ],
+    "alias": "convolution_huge convolution_large convolution_leq"
+  },
+  {
+    "id": "binomial_u64",
+    "source": "comb/binomial_u64",
+    "title": "模 2⁶⁴ 的组合数",
+    "category": "计数中的数论",
+    "cost": "预处理 O(N)，单次 O(1)",
+    "lead": "求大组合数最低 64 位，不能直接对偶数阶乘求逆。",
+    "idea": "分离每个整数中的 2 次幂，只累乘奇数部分。奇数可在自然溢出环上求逆，最后补回 2 的幂。",
+    "note": "先对上界 N 建表，查询 0≤n≤N，k 越界返回零。返回值为无符号整数。",
+    "example": "cp::BinomialU64 c(100); assert(c.C(60,2)==1770 && c.C(100,0)==1);",
+    "related": [
+      "comb/binomial",
+      "comb/convolution_u64"
+    ],
+    "alias": "binomial_u64"
+  },
+  {
+    "id": "convolution_mod64",
+    "source": "comb/convolution_mod64",
+    "title": "任意正 64 位模数卷积",
+    "category": "快速卷积",
+    "cost": "O(n log n)，常数较大",
+    "lead": "在完整无符号 64 位模数范围内计算多项式乘积。",
+    "idea": "把系数拆成四个 16 位块，每对块分别在两个变换模数下卷积。块系数小于两模乘积，可精确还原，再按位权累加。",
+    "note": "模数非零。非空输入时输出长度不超过 2²⁴，系数按无符号数解释。普通小模数优先用 NTT。",
+    "example": "auto c=cp::convolution_mod64({3,5},{4,2},17); assert(c[1]==9);",
+    "related": [
+      "comb/ntt",
+      "comb/convolution_u64"
+    ],
+    "alias": "arbitrary-mod-convolution-long"
+  },
+  {
+    "id": "subgraph_cuts",
+    "title": "固定底图的生成树、环与无桥子图",
+    "source": "comb/subgraphs",
+    "category": "图与对称计数",
+    "cost": "树和环 O(n² 2ⁿ)，无割点与无桥 O(n³ 2ⁿ)",
+    "lead": "一次统计无向简单图每个顶点子集上的生成子图数。",
+    "idea": "树去根后是带连接点选择的森林。环以最小点为起点做路径 DP。对连通图按顶点依次取集合对数去除割点，或以集合指数消去桥接分支。",
+    "note": "顶点 0 基，结果按掩码索引。无割点图包含单点和单边。环长至少 3，两个方向合计一次。",
+    "example": "cp::Subgraphs<> g(3); g.edge(0,1); g.edge(0,2); g.edge(1,2);\nassert(g.trees()[7]==3 && g.cycles()[7]==1 && g.bridgeless()[7]==1);",
+    "related": [
+      "comb/connected-subgraphs",
+      "comb/setfps"
+    ],
+    "alias": "count_biconnected_subgraph count_bridgeless_subgraph count_tree_subgraph count_cycle"
+  },
+  {
+    "id": "labeled_graphs",
+    "title": "标号 DAG、欧拉图与单环图计数",
+    "source": "comb/series",
+    "category": "图与对称计数",
+    "cost": "级数求逆、对数及 O(n log n) 的幂运算",
+    "lead": "按顶点数批量计算四类有标号简单图数量。",
+    "idea": "普通图每条边独立二选一。DAG 对源点集合做容斥。偶度图的最后一列由前面的度数确定，取对数保留连通部分。单环图将有根树串成无向环。",
+    "note": "返回从 0 到 n 的计数，n 小于奇质数模数。欧拉图与单环图要求连通。",
+    "example": "using G=cp::Series<>;\nassert(G::dag(3)[3]==25 && G::unicyclic(4)[4]==15);",
+    "related": [
+      "comb/connected",
+      "comb/connected_variants"
+    ],
+    "alias": "count_labeled_dag count_labeled_undirected count_labeled_eulerian count_labeled_unicyclic"
+  },
+  {
+    "id": "xor_no_division",
+    "title": "不需要除法的异或卷积",
+    "source": "comb/sets",
+    "category": "容斥与集合变换",
+    "cost": "长度 2ⁿ，O(3ⁿ)",
+    "lead": "在偶数模或自然溢出下计算异或卷积。",
+    "idea": "最高位相同的两次子卷积给出低半答案。两半之和再卷积，减去低半就得到高半。",
+    "note": "两数组等长，长度为正的 2 的幂。可逆时优先用 FWT。",
+    "example": "auto c=cp::Sets<unsigned>::xor_no_division({1,2},{3,4});\nassert(c[0]==11 && c[1]==10);",
+    "related": [
+      "comb/fwt"
+    ],
+    "alias": "division_free_xor_convolution"
+  },
+  {
+    "id": "newton_basis",
+    "title": "任意节点的牛顿基转换",
+    "source": "comb/evaluation",
+    "category": "求值与插值",
+    "cost": "O(M(n) log n)",
+    "lead": "按指定节点把普通多项式转换成牛顿展开。",
+    "idea": "将左半节点的一次因子积作为除数，余式只使用左半基，商递归使用右半基。",
+    "note": "节点允许重复，输出按次数升序，节点个数至少为系数个数。",
+    "example": "auto a=cp::Evaluation<>::newton_basis({0,0,1},{1,1,1});\nassert(a[0]==1 && a[1]==2 && a[2]==1);",
+    "related": [
+      "comb/basis"
+    ],
+    "alias": "convert_to_newton_basis"
+  },
+  {
+    "id": "vandermonde_transpose",
+    "title": "转置范德蒙德乘法与反解",
+    "source": "comb/evaluation",
+    "category": "求值与插值",
+    "cost": "O(M(n) log n)",
+    "lead": "由节点权值求各阶矩，或通过矩还原权值。",
+    "idea": "将各权值除以 1−xᵢt 后相加，生成函数的前 n 项即结果。反解时乘回分母、倒序，再对分子和节点多项式的导数做多点求值。",
+    "note": "下标从 0 开始。正向可有重复节点，反解要求节点互异。非转置版本直接用 eval 和 interpolate。",
+    "example": "cp::Evaluation<> a({0,2,3});cp::FPS<> w{4,5,6};auto y=a.transpose(w);assert(y[1]==28 && a.transpose_inverse(y)==w);",
+    "related": [
+      "comb/newton_basis"
+    ],
+    "alias": "vandermonde"
   }
 ]

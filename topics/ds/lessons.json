@@ -596,5 +596,304 @@
       "comb/permutation_power"
     ],
     "alias": "function_apply function_pow 倍增"
+  },
+  {
+    "id": "retro_heap",
+    "source": "ds/retro_heap",
+    "title": "部分可追溯优先队列",
+    "category": "优先队列与集合",
+    "cost": "修改 O(log n)，查询 O(1)",
+    "lead": "任意替换过去一次操作，查询现在的最小值、大小与总和。",
+    "idea": "把插入分为已弹出和仍存活两类。已弹出数减弹出操作数的前缀差非负且末尾为零。一次修改只需在相邻零点划出的可行范围内交换一个候选。最早加入的虚拟大值吸收空弹出。",
+    "note": "时间槽 [0,n) 初始为空，每次覆盖原操作，空队列弹出无效。top 要求非空，T 的总和须可表示。",
+    "example": "cp::RetroHeap<> h(5); h.set_pop(2); h.set_push(0,4); h.set_push(1,1);\nassert(h.top()==4); h.set_noop(2); assert(h.sum()==5);",
+    "related": [
+      "ds/segtree",
+      "ds/lazy_segtree"
+    ],
+    "alias": "partially-retroactive-priority-queue"
+  },
+  {
+    "id": "range_xor_mex",
+    "source": "ds/range_xor_mex",
+    "title": "静态区间异或 MEX",
+    "category": "区间与前缀",
+    "cost": "建表 O(nB)，查询 O(B)",
+    "lead": "查询区间内所有元素异或同一个数后的最小缺失非负整数。",
+    "idea": "按右端点建立持久化二进制字典树，每个子树维护该前缀下所有可能值最后出现位置的最小值。若该值小于 l，就能在这个前缀找到缺失值。重复元素只更新最后出现位置。",
+    "note": "下标从 0 开始，查询 [l,r)。值与掩码均为 B 位无符号数，1≤B≤32。全满返回 2 的 B 次方。",
+    "example": "cp::RangeXorMex<3> m({0,1,1,2});\nassert(m.mex(0,4,1)==2 && m.mex(1,3,1)==1);",
+    "related": [
+      "ds/range_mex",
+      "ds/persistent_trie"
+    ],
+    "alias": "static_range_xored_mex_query"
+  },
+  {
+    "id": "swag_deque",
+    "source": "ds/swag_deque",
+    "title": "双端队列的幺半群聚合",
+    "category": "区间与前缀",
+    "cost": "均摊 O(1)",
+    "lead": "支持两端插入删除并查询从左到右的聚合值。",
+    "idea": "两个栈分别维护反向和正向积，某侧为空时将全序列平分后重建，至少再删除一半元素才需要在同侧重建。",
+    "note": "允许非交换运算。删除前队列必须非空，空积返回 M::e()。",
+    "example": "cp::SwagDeque<cp::SumMonoid<int>> q; q.push_front(3); q.push_back(5); q.pop_front();\nassert(q.fold_all()==5);",
+    "related": [
+      "ds/swag",
+      "ds/monoid"
+    ],
+    "alias": "deque_aggregation deque-operate-aggregation"
+  },
+  {
+    "id": "record_tree",
+    "source": "ds/record_tree",
+    "title": "区间前缀纪录的聚合",
+    "category": "线段树",
+    "cost": "单点修改与查询 O(log² n)",
+    "lead": "只合并从区间左端看得见的位置，即键值不小于此前所有键值的位置。",
+    "idea": "每个结点记录最大键、完整答案和左段最大键过滤后的右段答案。带门槛下降时若左段达标，右段可直接用缓存，否则只走右段。",
+    "note": "下标 0 基，查询 [l,r)。相同最大值全部保留，按从左到右的顺序聚合。键为整数。",
+    "example": "cp::RecordTree<cp::SumMonoid<int>> t({{4,1},{2,2},{4,4}});\nassert(t.prod(0,3)==5); t.set(1,5,2); assert(t.prod(0,3)==3);",
+    "related": [
+      "ds/segtree",
+      "ds/monoid"
+    ],
+    "alias": "prefix_max_segtree"
+  },
+  {
+    "id": "persistent_li_chao",
+    "source": "ds/persistent_li_chao",
+    "title": "可持久化动态李超树",
+    "category": "直线与凸函数",
+    "cost": "整线与查询 O(log U)，线段 O(log² U)",
+    "lead": "在不同历史版本插入直线或线段，在线查询任意整数横坐标的最小值。",
+    "idea": "以整数坐标区间隐式建树。每次先复制访问的结点，将中点更优的直线留在当前层，另一条只需进入可能翻转胜负的一侧。",
+    "note": "横坐标与线段范围均为 [l,r)，初始根为 0。查询返回 {有解,最小值}，斜率截距为 long long，求值用 128 位。",
+    "example": "cp::PersistentLiChao t(-10,11); int a=t.add_line(0,1,0);\nint b=t.add_segment(a,-2,3,-1,0); assert(t.get(b,2).second==-2 && t.get(a,2).second==2);",
+    "related": [
+      "ds/li_chao",
+      "ds/rollback_li_chao"
+    ],
+    "alias": "dynamic-li-chao-tree persistent-dynamic-li-chao-tree dynamic_lichao"
+  },
+  {
+    "id": "suffix_changes",
+    "source": "ds/suffix_changes",
+    "title": "追加元素时的后缀最值与 MEX 变化",
+    "category": "区间与前缀",
+    "cost": "最值总计 O(n)，MEX 每次变化 O(log n)",
+    "lead": "右端点向右推进，按左端点区间报告哪些后缀的答案发生了变化。",
+    "idea": "最值用单调栈维护相同答案的分段。MEX 用线段树记录每个值最后出现的位置，逐段寻找新的第一个缺失值。删除左端时反转数组并逆序回放事件即可。",
+    "note": "每次 push(x,f) 对改变的 0 基左端点段调用 f(l,r,旧值,新值)，范围 [l,r)。空段 MEX 为 0，空段最值为单位元。构造 MEX 时给出最多追加次数。",
+    "example": "cp::SuffixMex m(3); int z=0;\nfor(int x:{1,0,2})m.push(x,[&](int l,int r,int a,int b){if(l==0)z=b;}); assert(z==3);",
+    "related": [
+      "ds/range_mex",
+      "ds/monotone_queue"
+    ],
+    "alias": "range_max_change range_mex_change range_min_change suffix_max suffix_min"
+  },
+  {
+    "id": "csr",
+    "source": "ds/csr",
+    "title": "压缩行存储与稀疏邻接表",
+    "category": "区间与前缀",
+    "cost": "构造 O(n+m)，取行 O(1)",
+    "lead": "把按任意顺序给出的行号和值打包成连续数组。",
+    "idea": "按行计数并做前缀和得到边界。将输入下标稳定分桶，最后顺序移动构造各项，无需每行独立分配内存。",
+    "note": "行号从 0 开始，operator[] 返回只读视图，同一行保持原输入顺序。视图的生命周期不超过原对象。",
+    "example": "cp::Csr<int> a(3,{{2,4},{0,5},{2,6}});\nassert(a[1].empty() && a[2][1]==6);",
+    "related": [
+      "ds/compress"
+    ],
+    "alias": "csr csr_graph"
+  },
+  {
+    "id": "bit_weight",
+    "source": "ds/bit_weight",
+    "title": "静态权重与位掩码点积",
+    "category": "线性基与位运算",
+    "cost": "建表 O(2ᴮ ⌈n/B⌉)，查询 O(1+(r−l)/B)",
+    "lead": "给定固定权重和多份不同的位集，求指定区间中所有置位的权重和。",
+    "idea": "每个 B 位小块预存所有掩码的和，查询时直接从压缩字取出该块，首尾不完整的位清零。",
+    "note": "下标 0 基，区间 [l,r)。掩码按低位在先的 uint64_t 数组传入，块大小 1≤B≤16。所有部分和须在 T 内。",
+    "example": "cp::BitWeight<int> w({3,4,5,6}); assert(w.sum({13},1,4)==11);",
+    "related": [
+      "ds/bit_vector"
+    ],
+    "alias": "sum_over_bit_positions"
+  },
+  {
+    "id": "fold_map",
+    "source": "ds/fold_map",
+    "title": "有序映射与键区间聚合",
+    "category": "有序集合与序列",
+    "cost": "期望 O(log n)",
+    "lead": "有序键映射到值，支持按键或按排名查询和更新。",
+    "idea": "复用有序 Treap 维护键的次序，隐式 Treap 同步存值。插入删除时用严格小于键的个数定位，两棵树始终保持相同排名。",
+    "note": "键唯一，set 覆盖已有键。键区间与下标区间均为 [l,r)，排名从 0 开始。仅带作用的 Rule 支持 apply。",
+    "example": "cp::FoldMap<int,cp::SumMonoid<int>> a; a.set(8,1); a.set(2,5); a.set(2,3);\nassert(a.prod(2,8)==3 && a.key(1)==8);",
+    "related": [
+      "ds/ordered_treap",
+      "ds/treap"
+    ],
+    "alias": "rbst_acted_set lazy_eval_map range_foldable_map splay_tree_map splay_tree_set"
+  },
+  {
+    "id": "clamp_monoid",
+    "source": "ds/clamp_monoid",
+    "title": "仿射截断与双向调整费用",
+    "category": "幺半群与区间作用",
+    "cost": "合并 O(1)",
+    "lead": "将多次线性变换和截断压成一次求值。",
+    "idea": "单调仿射函数只需变换两端点并重新排序。仅含平移时，还能用输入坐标上的两个拐点分别记录向上和向下调整的累计距离。",
+    "note": "op(f,g) 先 f 后 g，截断区间两端包含。有限参数、中间值和累计费用绝对值须小于 2¹¹⁰。费用版先截断再平移，平移不计费用。",
+    "example": "using M=cp::ClampCostMonoid;\nauto [y,u,d]=M::op({0,3,1},{5,8})(4); assert(y==5 && u==1 && d==1);",
+    "related": [
+      "ds/monoid",
+      "ds/segtree"
+    ],
+    "alias": "add_chmin_chmax_with_cost affine_clamp"
+  },
+  {
+    "id": "expression_monoid",
+    "source": "ds/expression_monoid",
+    "title": "十进制加乘表达式的区间合并",
+    "category": "幺半群与区间作用",
+    "cost": "每次合并 O(1)",
+    "lead": "允许在数字内部切开表达式，按字符建树并维护整个表达式的值。",
+    "idea": "维护已完成的和、当前项中此前因子的积、当前项的值及常数 1。每个字符是一次线性转移，片段拼接对应矩阵乘法。",
+    "note": "支持十进制数字、+ 和 *。仅对合法表达式求值，乘法优先。中间值须能用 T 表示，建议使用模整数。",
+    "example": "using M=cp::ExpressionMonoid<int>; auto s=M::e();\nfor(char c:std::string(\"12+3*4\"))s=M::op(s,M::leaf(c)); assert(M::eval(s)==24);",
+    "related": [
+      "ds/segtree",
+      "ds/monoid"
+    ],
+    "alias": "arithmetic_expression"
+  },
+  {
+    "id": "lazy_unionfind",
+    "source": "ds/lazy_unionfind",
+    "title": "整块作用与单点赋值并查集",
+    "category": "版本与并查集",
+    "cost": "单次 O(log n)",
+    "lead": "合并前施加的操作只应影响当时的成员。",
+    "idea": "根维护分量聚合和整块标记，非根记录到父节点的相对变换。小树并入大树时抵消父节点已经施加的作用。",
+    "note": "下标 0 基。A 提供交换群 S 的 op、neg，可逆作用 F 的 id、inv、compose(f,g) 即先 g 后 f，以及 mapping(f,sum,size)。作用须与聚合相容。",
+    "example": "struct A{using S=int;using F=int;static int op(int a,int b){return a+b;}static int neg(int a){return -a;}static int id(){return 0;}static int inv(int a){return -a;}static int compose(int a,int b){return a+b;}static int mapping(int f,int s,int n){return s+f*n;}};\ncp::LazyUnionFind<A> d({2,3}); d.apply(0,4); d.unite(0,1); assert(d.sum(1)==9 && d.get(1)==3);",
+    "related": [
+      "ds/unionfind",
+      "ds/linked_union_find"
+    ],
+    "alias": "union_find_lazy"
+  },
+  {
+    "id": "range_linear_min",
+    "source": "ds/range_linear_min",
+    "title": "区间线性加与最小值",
+    "category": "直线与凸函数",
+    "cost": "修改与查询 O(√n log n)",
+    "lead": "对点列的纵坐标加上横坐标的线性函数，再求区间最小值。",
+    "idea": "每个块维护纵坐标关于待加斜率的下包络。整块只累积斜率和截距，零散部分下放后重建。设横坐标为下标即可按等差数列更新。",
+    "note": "下标 0 基，操作区间 [l,r)，查询非空。返回最小纵坐标及任一对应下标。允许负斜率，坐标和累积标记绝对值不超过 10¹⁸。",
+    "example": "cp::RangeLinearMin a({{0,8},{1,7},{2,1}}); a.add(0,3,4,0); assert(a.minimum(0,3).first==8);",
+    "related": [
+      "ds/segtree",
+      "ds/li_chao"
+    ],
+    "alias": "beats_kinetic range-linear-add-range-min-segment-tree"
+  },
+  {
+    "id": "monotone_envelope",
+    "source": "ds/monotone_envelope",
+    "title": "单交点函数的双端下包络",
+    "category": "直线与凸函数",
+    "cost": "插入均摊 O(log U)，查询 O(log n)",
+    "lead": "函数不限于直线，只需任意两条在整数轴上至多交换一次优劣。",
+    "idea": "用双端队列维护每条函数成为最优的区间，插入时剔除整段被支配的函数，最后二分唯一的分界。",
+    "note": "定义域 [l,r) 非空。新函数在右侧严格更优的部分为后缀时用 push_back，为前缀时用 push_front。要求该条件对每条已有函数成立，查询前至少插入一次。",
+    "example": "using F=std::function<long long(long long)>;cp::MonotoneEnvelope<F> e(0,10);\ne.push_back([](auto x){return x*x;});e.push_back([](auto){return 4;});assert(e.query(3)==4);",
+    "related": [
+      "ds/li_chao"
+    ],
+    "alias": "cht_monotone_F"
+  },
+  {
+    "id": "affine_envelope",
+    "source": "ds/affine_envelope",
+    "title": "可区间加的李超树",
+    "category": "直线与凸函数",
+    "cost": "整线 O(log n)，区间修改 O(log² n)",
+    "lead": "维护离散横坐标上的函数最小值。",
+    "idea": "整段加法作用于本节点的候选线和延迟标记。局部修改前先将本节点的线插入左右子树，使旧线只在被覆盖的部分受到影响。仅加常数时可以维护子树最低点。",
+    "note": "坐标递增且互异，操作按 0 基下标 [l,r)。初始正无穷。默认加常数并支持区间最小值，AffineEnvelope<true> 支持加一次函数和单点查询。最大值可取负转换。有限中间值须在 ±2¹¹⁰ 内。",
+    "example": "cp::AffineEnvelope<> f({1,3,5});f.chmin(0,3,2,1);f.add(1,3,-8);\nassert(f.minimum(0,3)==-1 && f.get(2)==3);",
+    "related": [
+      "ds/li_chao",
+      "ds/range_linear_min"
+    ],
+    "alias": "extended_lichao_1 extended_lichao_2"
+  },
+  {
+    "id": "convex_segments",
+    "source": "ds/convex_segments",
+    "title": "有限定义域凸函数与最小加卷积",
+    "category": "直线与凸函数",
+    "cost": "两函数运算 O(段数之和)",
+    "lead": "用常斜率段维护长区间上的离散凸函数。",
+    "idea": "逐点相加时同步扫描两侧的斜率变化，最小加卷积则将两列递增斜率归并，因为每向右一步都可选择代价较低的增量。",
+    "note": "整数定义域为闭区间 [from,to]。构造时给左端点及其函数值，再按非降斜率 append(长度,斜率)。裁剪及加法的结果域须非空。中间乘加不能溢出。",
+    "example": "cp::ConvexSegments<> f(0,4);f.append(2,-2);f.append(3,1);\nauto g=f.convolve(f);assert(g(4)==0 && g(5)==1);",
+    "related": [
+      "ds/slope_trick",
+      "ds/slope_window"
+    ],
+    "alias": "slope_trick_super"
+  },
+  {
+    "id": "bit_vector",
+    "title": "静态位向量与 rank / select",
+    "source": "ds/bit_vector",
+    "category": "线性基与位运算",
+    "cost": "rank O(1)，select O(log n)",
+    "lead": "在长位串中统计前缀内的 1 或定位第 k 个 0。",
+    "idea": "将位串压成 64 位块，预存整块前缀计数。块内用 popcount 补齐。对单调的前缀计数二分得到位置。",
+    "note": "修改后先调用 build。rank1(r) 统计 [0,r)，select(b,k) 的 k 从 0 开始，越界返回 n。",
+    "example": "cp::BitVector a(130); a.set(64); a.build();\nassert(a.rank1(65)==1 && a.select(false,64)==65);",
+    "related": [
+      "ds/wavelet_matrix",
+      "ds/dynamic_bitset"
+    ],
+    "alias": "succinct_indexable_dictionary"
+  },
+  {
+    "id": "linked_union_find",
+    "title": "可遍历分量的并查集",
+    "source": "ds/unionfind",
+    "category": "版本与并查集",
+    "cost": "合并均摊 O(α(n))，遍历 O(分量大小)",
+    "lead": "合并后仅枚举一个分量的成员。",
+    "idea": "为每个分量维护循环链表。两条环上任选一个点，互换其后继便拼成一个环。",
+    "note": "下标 0 基，遍历期间不要合并。只查连通时使用普通并查集。",
+    "example": "cp::LinkedUnionFind d(4); d.unite(1,3); int s=0;\nd.each(1,[&](int x){s+=x;}); assert(s==4);",
+    "related": [
+      "ds/unionfind"
+    ],
+    "alias": "linked_union_find"
+  },
+  {
+    "id": "slope_window",
+    "title": "凸函数的滑动窗口最小值",
+    "source": "ds/slope_trick",
+    "category": "直线与凸函数",
+    "cost": "平移 O(1)，保留折点求值 O(n log n)",
+    "lead": "把凸函数替换为滑动窗口内的最低值。",
+    "idea": "左右折点分别平移，最优区间随窗口变宽。清除右侧可取前缀最小值，清除左侧可取后缀最小值。",
+    "note": "shift(a,b) 的窗口为闭区间 [x−b,x−a]。get 复制两堆，频繁查询需注意耗时。",
+    "example": "cp::SlopeTrick<long long> s;s.add_abs(3);s.shift(-1,2);assert(s.get(5)==0 && s.get(6)==1);",
+    "related": [
+      "ds/slope_trick"
+    ],
+    "alias": "generalized_slope_trick"
   }
 ]

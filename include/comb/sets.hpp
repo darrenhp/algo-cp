@@ -89,6 +89,28 @@ template <class M = mint> struct Sets {
             for (M &x : a) x *= scale;
         }
     }
+    // 两个等长的 2^n 数组的异或卷积，允许 2 不可逆。只用加减乘，O(3^n)。
+    static V xor_no_division(V a,V b) {
+        assert(!a.empty() && a.size()==b.size() && std::has_single_bit(a.size()));
+        auto rec=[&](auto&&self,int l,int n)->void{
+            if(n==1){ a[l]*=b[l];return; }
+            int m=n/2;
+            V x(m),y(m);
+            for(int i=0;i<m;++i){
+                x[i]=a[l+i]+a[l+m+i];
+                y[i]=b[l+i]+b[l+m+i];
+            }
+            self(self,l,m); self(self,l+m,m);
+            for(int i=0;i<m;++i){
+                a[l+i]+=a[l+m+i];
+                a[l+m+i]=x[i]; b[l+m+i]=y[i];
+            }
+            self(self,l+m,m);
+            for(int i=0;i<m;++i) a[l+m+i]-=a[l+i];
+        };
+        rec(rec,0,a.size());
+        return a;
+    }
     static V convolve(V a, V b, Op op) {
         if(a.size() != b.size()) throw std::invalid_argument("Sets: size mismatch");
         transform(a,op); transform(b,op);

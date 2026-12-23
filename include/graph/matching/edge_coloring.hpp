@@ -148,6 +148,20 @@ struct BipartiteEdgeColoring {
         R = std::max(R, b + 1);
     }
 
+    // k>0，按输入边号返回 [0,k) 颜色。每个点的任意两种颜色出现次数相差至多 1。
+    std::vector<int> balanced(int k) const {
+        assert(k>0);
+        BipartiteEdgeColoring g;
+        std::vector<int> x(L),y(R),lc(L),rc(R);
+        int l=0,r=0;
+        for(int i=0;i<int(A.size());++i) {
+            int a=A[i],b=B[i];
+            if(lc[a]++%k==0) x[a]=l++;
+            if(rc[b]++%k==0) y[b]=r++;
+            g.add(x[a],y[b]);
+        }
+        return g.colors();
+    }
     auto work() { return build(); }
     std::vector<int> colors() {
         auto groups = work();

@@ -67,9 +67,9 @@ inline std::vector<int> convolution998(std::vector<int> a, std::vector<int> b) {
   return a;
 }
 
-// 每个对齐起点的 Hamming 距离。wildcard 仅对模式生效，-1 表示关闭。
+// 每个对齐起点的 Hamming 距离。wildcard 默认仅对模式生效，both=true 时文本中也生效。-1 关闭通配。
 inline std::vector<int> hamming_distances(std::string_view text, std::string_view pattern,
-                                          int wildcard = -1) {
+                                          int wildcard = -1, bool both = false) {
   using namespace hamming_detail;
   if (pattern.empty()) return std::vector<int>(text.size() + 1);
   if (pattern.size() > text.size()) return {};
@@ -86,7 +86,7 @@ inline std::vector<int> hamming_distances(std::string_view text, std::string_vie
   for (int c = 0; c < 256; ++c) if (used[c]) {
     std::ranges::fill(a, 0);
     std::ranges::fill(b, 0);
-    for (int i = 0; i < n; ++i) a[i] = (unsigned char)text[i] == c;
+    for (int i = 0; i < n; ++i) a[i] = (unsigned char)text[i] == c || (both && (unsigned char)text[i] == wildcard);
     for (int j = 0; j < m; ++j) b[m - 1 - j] = (unsigned char)pattern[j] == c;
     transform(a, false);
     transform(b, false);

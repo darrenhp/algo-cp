@@ -39,6 +39,34 @@ template <class M = mint> struct Series {
         F x = Composition<M>::revert(d<<1,n);
         return counts(Composition<M>::compose(d.log(n),x,n).integral());
     }
+    // 以下返回 [0,n] 的标号图数，n 小于奇质数模数。空图计入全部图与 DAG。
+    static F undirected(int n) {
+        F a(n+1); a[0]=1;
+        M step=1;
+        for(int i=1;i<=n;++i) { a[i]=a[i-1]*step; step+=step; }
+        return a;
+    }
+    // 按非空源点集容斥，除以 n! 和 2^C(n,2) 后转为普通级数求逆。
+    static F dag(int n) {
+        auto g=undirected(n);
+        F a(n+1);
+        for(int i=0;i<=n;++i) a[i]=M(i%2?-1:1)*M::ifac(i)/g[i];
+        F b=counts(a.inv(n+1));
+        for(int i=0;i<=n;++i) b[i]*=g[i];
+        return b;
+    }
+    // 连通偶度简单图，单点计 1。前 n−1 个点任意连边，最后一列由奇偶性确定。
+    static F eulerian_graphs(int n) {
+        if(!n) return F{0};
+        F a=undirected(n-1)<<1; a[0]=1;
+        return counts(egf(a).log(n+1));
+    }
+    // 连通单环简单图，环上挂有根树，剔除长度 1、2 后按方向去重。
+    static F unicyclic(int n) {
+        F t(n+1);
+        for(int i=1;i<=n;++i) t[i]=M(i).pow(i-1)*M::ifac(i);
+        return counts((F{0}-(F{1}-t).log(n+1)-t-(t*t).pre(n+1)*M(2).inv())*M(2).inv());
+    }
     static F connected(int n) {
         F g(n+1);
         M ways = 1, step = 1;

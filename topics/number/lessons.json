@@ -679,5 +679,142 @@
       "comb/factor_powers"
     ],
     "alias": "find_coprime_pair"
+  },
+  {
+    "id": "runtime_mod64",
+    "source": "number/runtime_mod64",
+    "title": "全宽 64 位模整数与动态模数",
+    "category": "模运算",
+    "cost": "加减乘 O(1)，幂与逆元 O(log m + log k)",
+    "lead": "模数可能大于有符号 64 位上限时，保持整个无符号余数范围。",
+    "idea": "加减在溢出前比较距离，乘法提升至无符号 128 位后取模。输入同时接受有符号值，负号单独处理。",
+    "note": "ModInt64<P> 使用固定模数，RuntimeMod64<Id> 每个编号独立设置模数，要求 m≥2。切换模数使旧值失效。pow 接收无符号指数，inv 要求可逆。",
+    "example": "using M=cp::RuntimeMod64<>; M::set_mod(18446744073709551557ULL);\nassert(M(-1)*M(-1)==1 && M(3).inv()*3==1);",
+    "related": [
+      "comb/runtime-mod",
+      "comb/modint"
+    ],
+    "alias": "mod_inv_u64 mod_pow_u64 dynamic_modint_64 modint_64bit"
+  },
+  {
+    "id": "floor_moments",
+    "source": "number/floor_moments",
+    "title": "带权整除和与格路幺半群",
+    "category": "整除分块与求和",
+    "cost": "固定次数时 O(log² U)",
+    "lead": "对 y=⌊(ax+b)/m⌋，批量求区间上 pˣ qʸ xⁱ yʲ 的和。",
+    "idea": "把格路的水平步记作一次采样。拼接两段时将后段按前段的位移做二项式展开，再乘上前段的几何权重。斜率取余后，交换横纵步即可像欧几里得算法一样递归。",
+    "note": "sum(l,r,a,b,m) 覆盖整数 [l,r)，m>0，p、q 默认为 1。指数可能为负时权重须可逆，使用质数模整数。参数为 long long，中间坐标运算须在有符号 128 位内。",
+    "example": "cp::FloorMoments<cp::mint,2,2> f; auto s=f.sum(0,5,1,0,2);\nassert(s[0][1]==4 && s[1][1]==13);",
+    "related": [
+      "number/floor_sum",
+      "comb/modint"
+    ],
+    "alias": "monoid_for_floor_sum monoid_for_floor_sum_pq floor_sum_of_linear_polynomial floor_sum_of_linear_polynomial_pq"
+  },
+  {
+    "id": "lattice_moments",
+    "source": "number/lattice_moments",
+    "title": "半平面交内的带权格点矩",
+    "category": "整除分块与求和",
+    "cost": "固定次数 O(n²+n log² U)",
+    "lead": "计算满足所有 ax+by≤c 的整点上 xⁱyʲpˣqʸ 的和。",
+    "idea": "枚举每条上下界所在的有效横坐标区间，并用编号打破重合边界的平局。对纵坐标做离散求和后，两个端点分别交给带权整除和。",
+    "note": "半平面含边界，空集与无界区域返回零表。系数绝对值不超过 10⁹，权重 p、q 非零，模数为大于 J+1 的质数。结果下标 i∈[0,I]，j∈[0,J]。",
+    "example": "auto a=cp::lattice_moments<cp::mint,1,1>({{-1,0,0},{0,-1,0},{1,1,2}});\nassert(a[0][0]==6 && a[1][1]==1);",
+    "related": [
+      "number/floor_moments"
+    ],
+    "alias": "lattice_point_sum_polynomial lattice_point_sum_polynomial_pq"
+  },
+  {
+    "id": "convex_floor",
+    "source": "number/convex_floor",
+    "title": "递增凸函数的下取整求和",
+    "category": "整除分块与求和",
+    "cost": "最坏 O(n log U)，整斜率长段可整段跳过",
+    "lead": "通过点与曲线的上下关系精确计算非负递增凸函数的下取整和。",
+    "idea": "若端点整数高度连线斜率为整数，凸性保证曲线严格低于该直线上移一单位的位置。再二分导数求曲线与直线差的离散最小值，通过检查即可按等差数列求和。",
+    "note": "求 [0,n) 内整数横坐标的和。above(x,y) 表示 y>f(x)，slope(x,k) 表示 f 在 x 的右导数至少为 k。函数值须小于 2⁶²。回调须能精确判定。",
+    "example": "auto s=cp::convex_floor_sum(10,[](auto x,auto y){return y>x*x;},[](auto x,auto k){return 2*x>=k;});assert(s==285);",
+    "related": [
+      "number/floor_moments"
+    ],
+    "alias": "convex_floor_sum"
+  },
+  {
+    "id": "prime_classes",
+    "title": "按模 4 或模 6 统计素数",
+    "source": "comb/min25",
+    "category": "整除分块与求和",
+    "cost": "两次 Min_25 素数筛",
+    "lead": "分别求余数为 1 与 −1 的素数个数或素数和。",
+    "idea": "两个剩余类的指示函数之和与差是完全积性函数，分别做素数筛，再相加减并除以 2。",
+    "note": "上界包含在内。模 4 排除 2，模 6 排除 2、3。总和过大时使用宽整数或奇质数模。",
+    "example": "cp::Min25<long long> s(10); auto [a,b]=s.residue_classes(4);\nassert(s.at(a,10)==1 && s.at(b,10)==2);",
+    "related": [
+      "number/min25"
+    ],
+    "alias": "prime_sum_mod4 prime_sum_mod6"
+  },
+  {
+    "id": "garner",
+    "title": "Garner 混合进制还原",
+    "source": "number/congruence",
+    "category": "整除与同余",
+    "cost": "O(n² + n log m)",
+    "lead": "模数的乘积超出 64 位时，只求标准解在指定模数下的余数。",
+    "idea": "每次求出混合进制的下一位，再更新未处理模数下的前缀和与位权。",
+    "note": "每对输入为余数与模数，输入模数两两互素。目标模数可以与输入有公因子。",
+    "example": "assert(cp::garner({{2,3},{3,5},{2,7}},10)==3);",
+    "related": [
+      "number/crt"
+    ],
+    "alias": "garner"
+  },
+  {
+    "id": "convert_base",
+    "title": "长数的任意进制转换",
+    "source": "number/integer_tools",
+    "category": "整数运算",
+    "cost": "O(输入长度 × 输出长度)",
+    "lead": "直接转换超过机器整数范围的非负整数。",
+    "idea": "按原进制逐位读入，每次将目标数位数组乘原基数并加入当前位，逐位进位。",
+    "note": "输入和输出都按高位在前。基数至少为 2，零返回单个 0。",
+    "example": "assert((cp::convert_base({1,0,1,1},2,10)==std::vector<unsigned>{1,1}));",
+    "related": [
+      "number/integer_tools"
+    ],
+    "alias": "convert_base"
+  },
+  {
+    "id": "xor_intervals",
+    "title": "异或映射与二进制区间分解",
+    "source": "number/integer_tools",
+    "category": "整数运算",
+    "cost": "O(64)",
+    "lead": "枚举所有使 x 与掩码异或后落在给定区间内的无符号整数。",
+    "idea": "将区间切成对齐的二次幂块。每一块的低位只被置换，高位异或得到输出块的位置。",
+    "note": "输入输出都是半开区间 [l,r)，上界可达 2⁶⁴。回调返回 false 立即结束。",
+    "example": "int n=0;cp::xor_intervals(3,2,7,[&](auto l,auto r){n+=r-l;return true;}); assert(n==5);",
+    "related": [
+      "number/convert_base"
+    ],
+    "alias": "xor_range dyadic_intervals"
+  },
+  {
+    "id": "dirichlet_table",
+    "title": "整除分块上的狄利克雷卷积与除法",
+    "source": "comb/min25",
+    "category": "整除分块与求和",
+    "cost": "时间 O(n³⁄⁴)，空间 O(√n)",
+    "lead": "仅保留整除分块端点上的前缀和即可完成卷积与反解。",
+    "idea": "对每个端点 x，将 ij≤x 按 i 或 j 不超过平方根拆开，减去重复的正方形。反解时单独移出 i=1 的未知项。",
+    "note": "输入为从 1 累加的前缀表，除法要求首项可逆或能精确整除。at 只接受 0 或整除分块端点。",
+    "example": "cp::Min25<> d(10);auto z=d.prefix_table([](long long x){return cp::mint(x);});auto h=d.dirichlet(z,z);assert(d.at(h,10)==27 && d.dirichlet_div(h,z)==z);",
+    "related": [
+      "number/prime_classes"
+    ],
+    "alias": "dirichlet"
   }
 ]

@@ -119,5 +119,67 @@
       "comb/modint"
     ],
     "alias": "modint_real"
+  },
+  {
+    "id": "triangulations",
+    "source": "geometry/triangulations",
+    "title": "枚举凸多边形三角剖分",
+    "category": "多边形与扫描线",
+    "cost": "每个剖分 O(n)",
+    "lead": "枚举凸多边形的所有三角剖分。",
+    "idea": "按底边所在三角形的第三个顶点分裂为两个独立子多边形。",
+    "note": "顶点按环序从 0 编号，n≥3。回调接收 n−2 个三角形，返回 false 提前终止。",
+    "example": "int count=0;geo::triangulations(5,[&](const auto&){++count;return true;});assert(count==5);",
+    "related": [
+      "geometry/convex_dp_order"
+    ],
+    "alias": "triangulation"
+  },
+  {
+    "id": "orthogonal_count",
+    "source": "geometry/orthogonal_count",
+    "title": "水平与竖直线段交点对数",
+    "category": "多边形与扫描线",
+    "cost": "O(n log n)",
+    "lead": "统计每一对水平和竖直线段是否相交，重合的交点按线段对重复计数。",
+    "idea": "按横坐标扫描，水平线段加入和移出时更新纵坐标的出现次数，同一横坐标先加入、再查询、最后移出。",
+    "note": "水平线段按 {y,from_x,to_x}，竖直线段按 {x,from_y,to_y}。两端均包含，允许端点逆序和零长度。只统计两组之间的相交。",
+    "example": "assert(geo::orthogonal_intersections({{1,0,3},{2,3,0}},{{3,1,2}})==2);",
+    "related": [
+      "geometry/sweep",
+      "ds/fenwick"
+    ],
+    "alias": "segment_intersections"
+  },
+  {
+    "id": "convex_dp_order",
+    "source": "geometry/convex_dp_order",
+    "title": "凸多边形动态规划的有向边序",
+    "category": "多边形与扫描线",
+    "cost": "O(n² log n)",
+    "lead": "预排所有有向边，让原地转移只能接上偏角严格增大的下一条边。",
+    "idea": "同向时按终点在该方向的投影降序处理，后继边会先于前驱边出现，从而排除同向连续转移。",
+    "note": "点互异，下标 0 基，偏角范围 (−π,π]。闭合时还要检查至少使用三条边。坐标差和点积不能溢出。",
+    "example": "auto e=geo::convex_dp_order<long long>({{0,0},{1,0},{2,0}}); assert(e.size()==6);",
+    "related": [
+      "geometry/point2d"
+    ],
+    "alias": "convex_polygon_dp_order"
+  },
+  {
+    "id": "fenchel",
+    "source": "geometry/fenchel",
+    "title": "整数斜率的凸共轭分段",
+    "category": "多边形与扫描线",
+    "cost": "O(n log n)",
+    "lead": "查询整数斜率 k 下使 kx−y 最大的支撑点。",
+    "idea": "横坐标递增时，每个新点只可能接管一个后缀，用整除找到严格胜出的第一个斜率并弹出失效区间。",
+    "note": "返回 {l,r,点}，负责斜率 [l,r)。两端用 ±2¹⁰⁰ 表示无穷，坐标绝对值不超过 10¹⁸。传 true 改求最小值。",
+    "example": "auto v=geo::fenchel({{0,0},{1,2}}); assert(v.size()==2 && v[1].l==3);",
+    "related": [
+      "geometry/convex_hull",
+      "ds/monotone_envelope"
+    ],
+    "alias": "fenchel"
   }
 ]

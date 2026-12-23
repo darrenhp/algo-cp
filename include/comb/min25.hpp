@@ -31,6 +31,45 @@ public:
         assert(int(t.size()) == end && 0 <= x && x <= n && value(index(x)) == x);
         return t[index(x)];
     }
+    // 在 0 和所有不同的 floor(n/i) 上存储前缀和。prefix(x) 返回下标 1 到 x 的和。
+    template <class Prefix> Table prefix_table(Prefix prefix) const {
+        Table f(end);
+        for (int i=1;i<end;i++) f[i]=prefix(value(i));
+        return f;
+    }
+    // H=F*G 的狄利克雷卷积前缀表。按双曲线两侧枚举，O(n^(3/4))。
+    Table dirichlet(const Table &f,const Table &g) const {
+        assert(int(f.size())==end && int(g.size())==end);
+        return prefix_table([&](ll x) {
+            ll k=0;
+            M ans=0;
+            while ((k+1)*(k+1)<=x) {
+                ++k;
+                int j=index(x/k);
+                ans+=(f[k]-f[k-1])*g[j]+(g[k]-g[k-1])*f[j];
+            }
+            return ans-f[k]*g[k];
+        });
+    }
+    // 给定 H 和 F，反求 G。要求 f(1) 可逆或能精确整除。
+    Table dirichlet_div(const Table &h,const Table &f) const {
+        assert(int(f.size())==end && int(h.size())==end);
+        Table g(end);
+        if(!n) return g;
+        assert(f[1]!=0);
+        g[1]=h[1]/f[1];
+        for(int i=2;i<end;i++){
+            ll x=value(i),k=1;
+            M ans=h[i]-g[1]*f[i];
+            while((k+1)*(k+1)<=x){
+                ++k;
+                int j=index(x/k);
+                ans-=(f[k]-f[k-1])*g[j]+(g[k]-g[k-1])*f[j];
+            }
+            g[i]=(ans+f[k]*g[k])/f[1];
+        }
+        return g;
+    }
     template <class Prefix> Table sieve(Prefix prefix) const {
         Table g(end);
         for (int i = 1; i < end; ++i) g[i] = prefix(value(i))-M(1);
@@ -40,6 +79,24 @@ public:
             for (int i = end-1; i >= lo; --i) g[i] -= hp*(g[index(value(i)/p)]-g[p-1]);
         }
         return g;
+    }
+    // d 为 4 或 6，按余数 +1、−1 返回两张前缀表。sum=true 求和，否则计数。
+    // 可查询点沿用 at 的整除分块端点，要求 2 可逆或 M 可做精确整除。
+    std::pair<Table,Table> residue_classes(int d, bool sum = false) const {
+        assert(d == 4 || d == 6);
+        auto prefix = [&](ll x, int r) -> M {
+            ll k = (x + d - r) / d;
+            return sum ? M(k) * (M(r) + M(d/2)*M(k-1)) : M(k);
+        };
+        // 两个剩余类的和与差分别是主特征和实特征，均为完全积性。
+        auto a=sieve([&](ll x){return prefix(x,1)+prefix(x,d-1);});
+        auto b=sieve([&](ll x){return prefix(x,1)-prefix(x,d-1);});
+        for(int i=0;i<end;++i){
+            M u=(a[i]+b[i])/2;
+            b[i]=a[i]-u;
+            a[i]=u;
+        }
+        return {std::move(a),std::move(b)};
     }
     Table affine(M a, M b) const {
         Table g = sieve([](ll x) { return M(x); });

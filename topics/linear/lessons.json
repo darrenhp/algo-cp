@@ -404,5 +404,36 @@
       "comb/modint"
     ],
     "alias": "ecottea_matrix_dp"
+  },
+  {
+    "id": "diagonalize",
+    "source": "linear/diagonalize",
+    "title": "三角矩阵对角化与特征空间",
+    "category": "线性空间",
+    "cost": "O(n³d)，d 为不同特征值数",
+    "lead": "给出三角矩阵，求特征向量矩阵及其逆，识别无法对角化的重根。",
+    "idea": "对角元就是特征值。逐个对 A−λI 做行消元，用自由变量生成零空间的基。全部基向量拼成方阵时即可对角化。",
+    "note": "行列从 0 开始。精确域上的上三角或下三角矩阵，失败返回 ok=false。按列排列特征向量，A=P diag(values) inverse。",
+    "example": "cp::Matrix<double> a{{2,1},{0,3}}; auto d=cp::diagonalize_triangular(a);\nassert(d.ok && (d.inverse*a*d.P)[0][1]==0);",
+    "related": [
+      "comb/matrix",
+      "comb/gaussian"
+    ],
+    "alias": "diagonalize_triangular_matrix"
+  },
+  {
+    "id": "integer_program",
+    "source": "linear/integer_program",
+    "title": "有界整数线性规划",
+    "category": "线性规划",
+    "cost": "最坏指数级，每个搜索节点 O(nm+n)",
+    "lead": "对小规模整数问题精确求最优解。",
+    "idea": "每个节点对所有变量的取值盒计算目标上界与各约束左边的下界。若目标最优角点已可行即可剪枝，否则从一条被违反的约束中选取变量，二分其取值区间。",
+    "note": "变量 0 基，默认取 0 或 1，bound 设置闭区间。约束和目标用稠密系数向量。solve(c,false) 求最小值，使用有符号 128 位中间和，需保证不溢出。",
+    "example": "cp::IntegerProgram p(2);p.bound(0,0,5);p.le({2,3},5);\nauto r=p.solve({2,4});assert(r.ok && r.value==6);",
+    "related": [
+      "linear/simplex"
+    ],
+    "alias": "integer_programming"
   }
 ]

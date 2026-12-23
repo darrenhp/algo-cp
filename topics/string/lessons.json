@@ -200,5 +200,113 @@
       "string/44"
     ],
     "alias": "substring_abundant_string"
+  },
+  {
+    "id": "dfa",
+    "source": "string/dfa",
+    "title": "确定自动机最小化与输出等价",
+    "category": "基础与构造",
+    "cost": "最坏 O(σ n² log n)",
+    "lead": "合并所有对任意后续输入都给出相同输出的状态。",
+    "idea": "先从初态遍历去掉不可达状态，再按当前输出与每个字母到达的等价类反复细分，直到分组稳定。",
+    "note": "状态和字母均从 0 开始，转移表必须完整。输出为任意整数。minimized 返回新自动机，新初态为 0。",
+    "example": "cp::Dfa d{0,{{1,2},{1,1},{2,2}},{0,1,1}}; auto a=d.minimized();\nassert(a.go.size()==2 && a.eval({1,0})==1);",
+    "related": [
+      "string/16",
+      "string/9"
+    ],
+    "alias": "DFA"
+  },
+  {
+    "id": "trie_map",
+    "source": "string/trie_map",
+    "title": "任意有序键的前缀树",
+    "category": "字典树与 AC 自动机",
+    "cost": "串长 L，O(L log σ)",
+    "lead": "存储整数序列、大字符集字符串或其他有序键组成的序列，并支持计数与删除。",
+    "idea": "每个点只为实际出现的键开映射，经过次数包含恰好在该点结束的序列。",
+    "note": "根编号 0，find 不存在返回 -1。erase 删一次，节点不回收。支持重复序列和空序列。",
+    "example": "cp::TrieMap<int> t; t.insert(std::vector{2,7}); t.insert(std::vector{2});\nassert(t.prefix_count(std::vector{2})==2 && t.erase(std::vector{2}));",
+    "related": [
+      "string/16",
+      "string/9"
+    ],
+    "alias": "trie_map"
+  },
+  {
+    "id": "substring_blocks",
+    "source": "string/substring_blocks",
+    "title": "按出现位置分解不同子串",
+    "category": "后缀数组与后缀树",
+    "cost": "构造 O(n log n)，定位 O(log n)，空间 O(n)",
+    "lead": "将保持出现次数不变且能扩展到同一极大串的子串放在一个阶梯形块中。",
+    "idea": "正反两棵后缀树分别给出最大右扩和左扩长度。用后缀排名区间左端与长度唯一标识代表串，避免哈希碰撞。",
+    "note": "非空子串用 0 基 [l,r)。块按出现次数降序排列。行号增加表示删右端，列号增加表示删左端。right 与 down 给出越过阶梯边界后所在行或列，−1 表示到达空串。",
+    "example": "cp::SubstringBlocks b(\"ababa\");assert(b.position(0,3)==b.position(2,5));\nauto [x,y]=b.position(0,3);assert(b.blocks[b.row[x]].count==2);",
+    "related": [
+      "string/21",
+      "string/substring_rank"
+    ],
+    "alias": "basic_substring_structure"
+  },
+  {
+    "id": "multi_sam",
+    "title": "多串插入与广义后缀自动机",
+    "source": "string/sam",
+    "category": "后缀自动机",
+    "cost": "按总输入长度构造",
+    "lead": "将多个字符串的子串并集建成一个自动机，避免把跨串拼接当成子串。",
+    "idea": "每次 insert 从根出发。已有转移也可能需要拆点以保持状态最大长度与前缀一致。",
+    "note": "字符表需覆盖所有输入。状态编号不保证拓扑有序。",
+    "example": "cp::SuffixAutomaton<> a; a.insert(\"abc\"); a.insert(\"bcd\");\nassert(a.contains(\"bc\") && !a.contains(\"cb\"));",
+    "related": [
+      "string/21"
+    ],
+    "alias": "generalized_suffix_automaton"
+  },
+  {
+    "id": "wildcard_both",
+    "title": "双侧通配的哈明距离",
+    "source": "string/hamming_ntt",
+    "category": "哈希与位运算",
+    "cost": "O(σ n log n)",
+    "lead": "文本与模式串都含通配符时判断每次对齐是否匹配。",
+    "idea": "按模式中的实字符分组做卷积。文本通配符在每个分组都算匹配，模式通配符不参加计数。",
+    "note": "返回下标 i 为 0 基对齐起点。默认只让模式串通配，第四个参数 true 打开双侧。",
+    "example": "auto a=cp::hamming_distances(\"a?cb\",\"?b\",'?',true);\nassert((a==std::vector<int>{0,1,0}));",
+    "related": [
+      "string/35"
+    ],
+    "alias": "wildcard_pattern_matching"
+  },
+  {
+    "id": "substring_rank",
+    "title": "不同子串的字典序排名与范围计数",
+    "source": "string/sam",
+    "category": "后缀自动机",
+    "cost": "每次 O(串长 × 字母表大小)",
+    "lead": "按字典序统计严格小于或不大于查询串的子串数。",
+    "idea": "沿查询串逐字符转移，累加所有严格前缀的贡献与较小分支的整棵计数。第一个失配处即可结束。",
+    "note": "默认不含空串，传 true 时包含一次空串。传前缀状态数组则按出现次数计数。kth 从 1 开始，count_range 查询 [l,r)。",
+    "example": "cp::SuffixAutomaton<> a; a.insert(\"aba\"); cp::SubstringOrder d(a);\nassert(d.count_range(\"a\",\"b\")==3 && d.kth(d.count_lt(\"ab\")+1)==\"ab\");",
+    "related": [
+      "string/multi_sam"
+    ],
+    "alias": "substring_set"
+  },
+  {
+    "id": "lcp_changes",
+    "title": "按字典序移动时的 LCP 变化",
+    "source": "string/suffix_array",
+    "category": "后缀数组与后缀树",
+    "cost": "已有后缀数组后 O(n)",
+    "lead": "依次选择排名第 k 的后缀，维护它与所有后缀的公共前缀长度。",
+    "idea": "向右移动时左侧的值被相邻高度截断，右侧则撤销一次截断。用两个方向的单调栈提前生成所有覆盖事件。",
+    "note": "行列为 0 基排名，区间 [l,r)。返回第 0 行与 n−1 组行间事件，空串返回两个空数组。",
+    "example": "cp::SuffixArray s(\"aba\"); auto [a,e]=s.lcp_changes();\nfor(auto [l,r,x]:e[0])std::fill(a.begin()+l,a.begin()+r,x); assert(a[1]==3);",
+    "related": [
+      "string/21"
+    ],
+    "alias": "suffix_lcp_change"
   }
 ]

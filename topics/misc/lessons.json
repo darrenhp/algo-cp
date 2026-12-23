@@ -565,5 +565,50 @@
       "misc/rectangle"
     ],
     "alias": "maximum_square"
+  },
+  {
+    "id": "dice",
+    "source": "misc/dice",
+    "title": "骰子滚动与全部朝向",
+    "category": "构造与枚举",
+    "cost": "单次滚动 O(1)",
+    "lead": "在方格地图上模拟骰子滚动，或检查两个标号骰子是否能通过旋转重合。",
+    "idea": "按朝向维护六个面。枚举时选择一个面朝上，再固定顶面水平旋转四次，得到全部二十四种空间旋转。",
+    "note": "六面顺序为上、下、北、南、西、东。方向 N/S/W/E 表示向相应方向滚动，R 表示从上看顺时针转。重复标号可能产生相同结果。",
+    "example": "cp::Dice d; d.roll('E'); assert(d.face[0]==4);\nassert(d.orientations().size()==24);",
+    "related": [
+      "misc/grid"
+    ],
+    "alias": "dice"
+  },
+  {
+    "id": "beam_2d",
+    "source": "misc/beam_2d",
+    "title": "整数矩形上的多尺度束搜索",
+    "category": "启发式搜索",
+    "cost": "每层 O(B log B) 加 O(B) 次求值",
+    "lead": "在大整数矩形上近似寻找目标函数的最小值。",
+    "idea": "每轮将保留的矩形沿中线拆分为至多四块，按中心得分保留前 B 块，直到所有块仅含一个点。",
+    "note": "横纵坐标范围分别是 [l,r)、[b,t)，均非空。B 为正。返回 {函数值,x,y}，可能错过全局最优。得分需支持全序。",
+    "example": "auto [v,x,y]=cp::beam_2d(-10,11,0,10,16,[](auto x,auto y){return x*x+y*y;});assert(v==0);",
+    "related": [
+      "misc/ratio"
+    ],
+    "alias": "optimize_2d"
+  },
+  {
+    "id": "harmonic",
+    "title": "大下标调和数的浮点近似",
+    "source": "misc/numerical",
+    "category": "数值计算",
+    "cost": "O(1)",
+    "lead": "估算很大的 n 对应的调和数。",
+    "idea": "小下标逆序求和，大下标使用欧拉求和展开。",
+    "note": "n 非负，H₀=0。浮点近似结果受平台精度限制。",
+    "example": "assert(std::abs(cp::harmonic_number(2)-1.5L)<1e-12L);",
+    "related": [
+      "misc/kahan"
+    ],
+    "alias": "harmonic_number"
   }
 ]

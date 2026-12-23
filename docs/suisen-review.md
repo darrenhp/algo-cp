@@ -1,5 +1,7 @@
 # suisen-cp / cp-library-cpp 功能对照
 
+最新复用方案、补充接口和适用限制见[三库功能复核](cross-review.md)。下文保留此前的比较基线。
+
 基线的 17 条未定位路径中，13 条新增或扩展，4 条复用。见[两库补齐与复用表](template-coverage.md)。以下保留原始统计。
 
 [上游文档](https://suisen-cp.github.io/cp-library-cpp/)与[源码快照](https://github.com/suisen-cp/cp-library-cpp/tree/c49e847ae29ed11510ad9cd7713f5ec77ddf20b1/library)在解码路径后均为 365 个库头文件。以 [algo-cp 7a5c840](https://github.com/darrenhp/algo-cp/tree/7a5c840/include) 为基线，按上游路径统计，不含验证程序。**有对应 208，相关 111，未定位 17，单列 29。**

@@ -11,5 +11,79 @@
     "example": "auto a = cp::monge_layers<int>(4, 3, [](int i, int j) { return (i - j) * (i - j); });\nassert((a == std::vector<int>{9, 5, 3}));",
     "related": [],
     "alias": "monge_d_edge_shortest_paths_enum"
+  },
+  {
+    "id": "grid_frontier",
+    "source": "dp/grid_frontier",
+    "title": "网格连通状态转移",
+    "category": "集合与轮廓",
+    "cost": "逐格 O(w)，整行 O(w²)",
+    "lead": "逐格扫描四连通网格，追踪轮廓上的分量合并和消失。",
+    "idea": "填入新格时合并上方和左侧标号，留空时判断原分量是否彻底离开轮廓。每次按首次出现顺序重新编号，同形状态可直接用作 DP 键。",
+    "note": "列号从 0 开始，-1 表示空格，连通标号按首次出现顺序从 0 连续编号。row 的低位对应左列，宽度不超过 64。gone 是封闭分量数，image 将旧标号映射到新标号，消失返回 -1。",
+    "example": "auto a=cp::GridFrontier::row({0,-1,1},7);\nassert(a.components==1 && a.gone==0 && a.image[0]==a.image[1]);",
+    "related": [
+      "misc/grid",
+      "ds/unionfind"
+    ],
+    "alias": "connected_dp grid_connectivity connected-grid-states"
+  },
+  {
+    "id": "independent_knapsack",
+    "source": "dp/independent_knapsack",
+    "title": "树上独立集背包",
+    "category": "背包与资源",
+    "cost": "O(nW²)，空间 O(nW)",
+    "lead": "在树上选不相邻的点，让总重量恰好为各个容量时的价值最大。",
+    "idea": "按后序合并，父点未选时可以接孩子两种状态中的最优值，父点选中时只能接孩子未选。返回所有容量以便自行取前缀最大值。",
+    "note": "顶点 0 基，输入连通无向树，重量非负。返回 [0,W] 各容量的最优值，无解为 long long 最小值。适合容量不大的题。",
+    "example": "auto a=cp::independent_knapsack({1,2,1},{3,5,4},{{0,1},{1,2}},2);\nassert(a[2]==7);",
+    "related": [
+      "graph/dynamic_mwis"
+    ],
+    "alias": "independent_set_knapsack"
+  },
+  {
+    "id": "maxmin_partition",
+    "source": "dp/maxmin_partition",
+    "title": "分组后最大化最小组和",
+    "category": "集合与轮廓",
+    "cost": "O(n 2ⁿ log(总和+2))",
+    "lead": "把非负数划分为 k 组，使最轻一组的和最大。",
+    "idea": "二分每组下界，对每个掩码维护已凑好的组数和剩余组的当前和。按字典序保留最优状态，加入下一个元素后达标就封组，多出的组可合并。",
+    "note": "下标从 0 开始，元素非负，1≤k≤n<31，合计须在 long long 内。空间 O(2ⁿ)，限小规模。",
+    "example": "assert(cp::maxmin_partition({3,2,2,1},2)==4);",
+    "related": [
+      "comb/subset"
+    ],
+    "alias": "maxmin_partition"
+  },
+  {
+    "id": "shaped_minplus",
+    "source": "dp/shaped_minplus",
+    "title": "一侧凸或凹的 min-plus 卷积",
+    "category": "转移优化",
+    "cost": "O((n+m) log²(n+m))",
+    "lead": "当一列有单调差分，另一列完全任意时，求各下标和的最小代价。",
+    "idea": "每个候选列只在一段连续的输出下标有效，将有效区间拆成线段树结点。在每个完整子矩阵上，凸形的最优列单调不降，凹形反转列后同样成立。",
+    "note": "第一列 a 的差分默认不降，若差分不升传 concave=true。输出第 k 项只考虑 0≤i<n 且 0≤k−i<m。两侧均凸时可用 convex_minplus 线性完成。",
+    "example": "auto c=cp::shaped_minplus<int>({0,1,4},{4,0,5});\nassert(c[2]==1);",
+    "related": [
+      "comb/ntt"
+    ],
+    "alias": "min_plus_convolution min-plus-convolution-concave-arbitary min-plus-convolution-convex-arbitary"
+  },
+  {
+    "id": "weighted_lis",
+    "title": "区间带权上升子序列与还原",
+    "source": "dp/lis",
+    "category": "转移优化",
+    "cost": "单次 O(m log m)，m=r−l",
+    "lead": "选择严格上升子序列使权值和最大。",
+    "idea": "将值离散化，树状数组维护每个值之前的最优权值与末尾下标。沿前驱还原。多次查询会重复计算。",
+    "note": "区间 [l,r) 和返回下标均为原数组 0 基。允许空序列。",
+    "example": "std::vector<int> a{1,3,2}, w{4,-2,5}; auto [v,p]=cp::weighted_lis(a,w,0,3);assert(v==9 && p.back()==2);",
+    "related": [],
+    "alias": "range_weighted_lis"
   }
 ]
