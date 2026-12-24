@@ -100,7 +100,47 @@ template <class Rule> class Splay {
         root = merge(merge(a, b), c);
     }
 
+    // 整棵子树从一端起最多能接纳多少个元素。将最后访问的节点伸展到根。
+    template<bool Left> int accept(int &root, auto pred) {
+        S acc = A::e();
+        assert(pred(acc));
+        int x = root, count = 0;
+        auto join = [&](S part) { return Left ? A::op(part, acc) : A::op(acc, part); };
+        while (x) {
+            push(x);
+            int first = t[x].c[Left];
+            auto next = join(t[first].f);
+            if (!pred(next)) {
+                x = first;
+                continue;
+            }
+            count += size(first);
+            acc = next;
+            next = join(t[x].v);
+            if (!pred(next)) break;
+            ++count;
+            acc = next;
+            if (!t[x].c[!Left]) break;
+            x = t[x].c[!Left];
+        }
+        if (x) splay(root = x);
+        return count;
+    }
+
   public:
+    // 0 基区间 [l,r)。求满足谓词的最大 r 或最小 l。谓词对空积为真，向外扩展只能由真变假。
+    int max_right(int &root, int l, auto pred) {
+        auto [a, b] = split(root, l);
+        int r = l + accept<false>(b, pred);
+        root = merge(a, b);
+        return r;
+    }
+    int min_left(int &root, int r, auto pred) {
+        auto [a, b] = split(root, r);
+        int l = r - accept<true>(a, pred);
+        root = merge(a, b);
+        return l;
+    }
     int size(int root) const { return t[root].n; }
     // 由稳定节点号访问。返回 {旋转前的根,0 基排名}，访问后 x 为新根，旧根失效。
     std::pair<int,int> access_node(int x) {

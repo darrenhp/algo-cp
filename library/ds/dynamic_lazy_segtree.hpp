@@ -1,4 +1,5 @@
 #pragma once
+#include "detail/segment_boundary.hpp"
 
 // 构造时指定坐标范围，区间 [l,r) 左闭右开，坐标无需从 0 开始。
 namespace cp {
@@ -26,9 +27,11 @@ template <class A, auto initial = A::initial> class DynamicLazySegTree {
         u.value = A::mapping(f, u.value);
         u.tag = A::composition(f, u.tag);
     }
-    void update(int p, I l, I r, I a, I b, F f) {
+    template<bool Point = false, class X>
+    void update(int p, I l, I r, I a, I b, X f) {
         if (a <= l && r <= b) {
-            cover(p, f);
+            if constexpr (Point) nodes[p] = Node{f};
+            else cover(p, f);
             return;
         }
         I m = std::midpoint(l, r);
@@ -41,8 +44,8 @@ template <class A, auto initial = A::initial> class DynamicLazySegTree {
         cover(u.ls, u.tag);
         cover(u.rs, u.tag);
         u.tag = A::id();
-        if (a < m) update(u.ls, l, m, a, b, f);
-        if (b > m) update(u.rs, m, r, a, b, f);
+        if (a < m) update<Point>(u.ls, l, m, a, b, f);
+        if (b > m) update<Point>(u.rs, m, r, a, b, f);
         u.value = A::op(nodes[u.ls].value, nodes[u.rs].value);
     }
     S query(int p, I l, I r, I a, I b, F carry) const {
@@ -56,10 +59,33 @@ template <class A, auto initial = A::initial> class DynamicLazySegTree {
         return A::op(query(u.ls, l, m, a, m, carry), query(u.rs, m, r, m, b, carry));
     }
 
+    template<bool Left> I boundary(I x, auto pred) const {
+        struct View { int p; F after; };
+        return detail::segment_boundary<Left>(lo, hi, x, View{0, A::id()}, A::e(), A::op, pred,
+            [&](View v, I l, I r) {
+                return A::mapping(v.after, v.p < 0 ? initial(l, r) : nodes[v.p].value);
+            },
+            [&](View v, bool right) {
+                if (v.p < 0) return v;
+                const auto &u = nodes[v.p];
+                int p = right ? u.rs : u.ls;
+                return View{p ? p : -1, A::composition(v.after, u.tag)};
+            });
+    }
+
   public:
+    // 在构造范围内求满足 pred(prod(l,r)) 的最大 r 或最小 l。空积为真，扩展后只能由真变假。
+    // O(log U)，不分配节点，左搜仍按从左到右的顺序合并。
+    I max_right(I l, auto pred) const { return boundary<false>(l, pred); }
+    I min_left(I r, auto pred) const { return boundary<true>(r, pred); }
     DynamicLazySegTree(I l, I r) : lo(l), hi(r) {
         assert(l <= r);
         if (l < r) make(l, r);
+    }
+    // 覆盖坐标 i 的叶子，原有的区间标记不再作用于新值。
+    void set(I i, S x) {
+        assert(lo <= i && i < hi);
+        update<true>(0, lo, hi, i, i+1, x);
     }
     void apply(I l, I r, F f) {
         assert(lo <= l && l <= r && r <= hi);

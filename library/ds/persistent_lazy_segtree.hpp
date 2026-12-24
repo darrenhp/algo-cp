@@ -1,4 +1,5 @@
 #pragma once
+#include "detail/segment_boundary.hpp"
 #include "monoid.hpp"
 
 // 构造时指定坐标范围，区间 [l,r) 左闭右开，坐标无需从 0 开始。
@@ -90,7 +91,17 @@ class PersistentLazySegTree<A> {
     }
     void check(I l, I r) const { assert(lo <= l && l <= r && r <= hi); }
 
+    template<bool Left> I boundary(int v, I x, auto pred) const {
+        return detail::segment_boundary<Left>(lo, hi, x, View{roots.at(v), A::id()}, A::e(),
+            A::op, pred, [&](View u, I l, I r) { return A::mapping(u.after, value(u.p, l, r)); },
+            [&](View u, bool right) { return child(u, right); });
+    }
+
   public:
+    // 在构造范围内求满足 pred(prod(l,r)) 的最大 r 或最小 l。空积为真，扩展后只能由真变假。
+    // O(log U)，不分配节点，左搜仍按从左到右的顺序合并。
+    I max_right(int v, I l, auto pred) const { return boundary<false>(v, l, pred); }
+    I min_left(int v, I r, auto pred) const { return boundary<true>(v, r, pred); }
     explicit PersistentLazySegTree(const std::vector<S> &v) : lo(0), hi(v.size()) {
         if (hi) roots[0] = build(v, 0, hi);
     }
@@ -158,6 +169,13 @@ template <class T> class PersistentLazySegTree {
   public:
     explicit PersistentLazySegTree(int n) : t(0, n) {}
     int add(int v, int l, int r, T d) { return t.apply(v, l, r, d); }
+    // 版本和下标从 0 开始，查 [l,r) 的和满足谓词时可扩展到的最远边界。
+    int max_right(int v, int l, auto pred) const {
+        return t.max_right(v, l, [&](auto s) { return pred(s.sum); });
+    }
+    int min_left(int v, int r, auto pred) const {
+        return t.min_left(v, r, [&](auto s) { return pred(s.sum); });
+    }
     T sum(int v, int l, int r) const { return t.prod(v, l, r).sum; }
     int copy_range(int dst, int src, int l, int r) { return t.copy_range(dst, src, l, r); }
     int node_count() const { return t.node_count(); }

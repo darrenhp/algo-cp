@@ -5,7 +5,7 @@ namespace cp {
 
 // 二维 KD 树 · 最坏 O(n) 查询
 // 参考并致谢 hitonanode/cplib-cpp/data_structure/kd_tree_2d.hpp
-// get_rect(xmin,xmax,ymin,ymax) 用闭区间，传非空点集。输出顺序不保证有序。
+// get_rect(xmin,xmax,ymin,ymax) 用闭区间，允许空点集。输出顺序不保证有序。
 // cp::KdTree<int> t({{0, 1}, {3, 2}, {5, 4}});
 // assert(t.get_rect(2, 3, 1, 2).size() == 1);
 // 参考 https://atcoder.jp/contests/abc234/submissions/28456735
@@ -44,7 +44,7 @@ template <class T> struct KdTree {
         const int _node_id = _nodes.size();
         _nodes.push_back({xmin, xmax, ymin, ymax, ids, -1, -1});
 
-        bool split_x = xmax - xmin > ymax - ymin;
+        bool split_x = (long double)xmax - xmin > (long double)ymax - ymin;
         if (nsplitx > 3) split_x = false;
         if (nsplity > 3) split_x = true;
 
@@ -75,6 +75,42 @@ template <class T> struct KdTree {
         _build(0, _tmp.size(), 0, 0);
     }
     KdTree(const std::vector<std::pair<T, T>> &vs) { _initialize(vs); }
+
+    // 欧氏最近邻，返回原输入的 0 基编号。并列取编号最小者，无解返回 −1。
+    // skip 可排除自身。整数坐标的距离平方须能用有符号 128 位表示。
+    int nearest(T x, T y, int skip = -1) const {
+        using D = std::conditional_t<std::is_integral_v<T>, __int128, long double>;
+        auto bound = [&](int i) {
+            const auto &v = _nodes[i];
+            D dx = D(x) - std::clamp(x, v.xmin, v.xmax);
+            D dy = D(y) - std::clamp(y, v.ymin, v.ymax);
+            return dx*dx + dy*dy;
+        };
+        int ans = -1;
+        D best{};
+        auto visit = [&](auto &&self, int i, D dist) -> void {
+            if (ans >= 0 && dist > best) return;
+            const auto &v = _nodes[i];
+            if (v.lch < 0) {
+                int j = v.ids.front();
+                if (j != skip && (ans < 0 || dist < best || j < ans)) {
+                    ans = j;
+                    best = dist;
+                }
+                return;
+            }
+            int a = v.lch, b = v.rch;
+            D u = bound(a), w = bound(b);
+            if (u > w) {
+                std::swap(a,b);
+                std::swap(u,w);
+            }
+            self(self,a,u);
+            self(self,b,w);
+        };
+        if (!_nodes.empty()) visit(visit,0,bound(0));
+        return ans;
+    }
 
     std::vector<int> get_rect(T xmin, T xmax, T ymin, T ymax) const {
         // 枚举闭矩形 [xmin,xmax] × [ymin,ymax] 内的点。

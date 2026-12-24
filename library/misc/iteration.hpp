@@ -38,6 +38,63 @@ template <std::integral T, class F> T bisect_first(T l, T r, F f) {
     }
     return l;
 }
+// 在 [l,r) 上倍增找第一个真值，无解返回 r。要求谓词先假后真。
+template <std::integral T, class F> T exponential_first(T l, T r, F f) {
+    using U = std::make_unsigned_t<T>;
+    if (l == r || f(l))
+        return l;
+    U step = 1;
+    while (step < U(U(r) - U(l))) {
+        T next = l + T(step);
+        if (f(next))
+            return bisect_first<T>(l + 1, next, std::ref(f));
+        l = next;
+        constexpr U cap = std::numeric_limits<T>::max();
+        step = step > cap / 2 ? cap : step * 2;
+    }
+    return bisect_first<T>(l + 1, r, std::ref(f));
+}
+// 非空整数区间 [l,r)，严格下降、最小平台、严格上升，返回最左最小点。
+template <std::integral T, class F> T discrete_argmin(T l, T r, F f) {
+    assert(l < r);
+    return bisect_first<T>(l, r - 1, [&](T m) { return !(f(T(m + 1)) < f(m)); });
+}
+// 实数闭区间 [from,to] 上三分求单谷函数的一个近似最小点。
+template <std::floating_point T, class F> T ternary_argmin(T from, T to, F f, int rounds = 120) {
+    for (int i = 0; i < rounds; ++i) {
+        T a = std::lerp(from, to, T(1) / 3), b = std::lerp(from, to, T(2) / 3);
+        if (f(b) < f(a))
+            from = a;
+        else
+            to = b;
+    }
+    return std::midpoint(from, to);
+}
+// 降序遍历 mask 的所有子集，包括自身与空集。
+template <class F> void for_each_submask(std::uint64_t mask, F visit) {
+    for (auto x = mask;; x = (x - 1) & mask) {
+        visit(x);
+        if (!x)
+            break;
+    }
+}
+// 只遍历含 k 个置位的子集，每项 O(k+1)。k=0 时只访问空集。
+template <class F> void for_each_submask(std::uint64_t mask, int k, F visit) {
+    int n = std::popcount(mask);
+    if (k < 0 || k > n)
+        return;
+    std::uint64_t bits[64];
+    for (int i = 0; i < n; ++i, mask &= mask - 1)
+        bits[i] = mask & -mask;
+    std::vector<int> p(k);
+    std::iota(p.begin(), p.end(), 0);
+    do {
+        std::uint64_t x = 0;
+        for (int j : p)
+            x |= bits[j];
+        visit(x);
+    } while (next_combination(p, n));
+}
 // 选择不小于 n 的最小二次幂作为位集宽度，回调对所有宽度返回同类型。
 template <size_t Max, size_t W = 1, class F> decltype(auto) dispatch_bitset(size_t n, F &&f) {
     static_assert(std::has_single_bit(Max));
