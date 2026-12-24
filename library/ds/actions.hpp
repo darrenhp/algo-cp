@@ -227,4 +227,48 @@ template <class T = long long> struct AffineMomentsAction : AffineSumAction<T> {
                 x.len};
     }
 };
+// 同时维护区间和、最值及其最左位置。位置相对查询区间左端，从 0 开始，空段无位置。
+// 参考并致谢 maspypy/library 的 summin、summax、minidx 和 maxidx 系列。
+template <class T = long long> struct RangeStatsAction : AffineSumAction<T> {
+    using F = typename AffineSumAction<T>::F;
+    struct S {
+        T sum, lo, hi;
+        long long len, argmin, argmax;
+    };
+    static S e() { return {}; }
+    static S initial(long long l, long long r) { return {{}, {}, {}, r - l, 0, 0}; }
+    static S leaf(T x) { return {x, x, x, 1, 0, 0}; }
+    static S op(S a, S b) {
+        if (!a.len)
+            return b;
+        if (!b.len)
+            return a;
+        if (b.lo < a.lo) {
+            a.lo = b.lo;
+            a.argmin = a.len + b.argmin;
+        }
+        if (a.hi < b.hi) {
+            a.hi = b.hi;
+            a.argmax = a.len + b.argmax;
+        }
+        a.len += b.len;
+        a.sum += b.sum;
+        return a;
+    }
+    // T 须支持有序仿射运算，乘负数交换极值，赋值后全段并列。
+    static S mapping(F f, S s) {
+        if (!s.len)
+            return s;
+        if (f.a < T{}) {
+            std::swap(s.lo, s.hi);
+            std::swap(s.argmin, s.argmax);
+        }
+        if (f.a == T{})
+            s.argmin = s.argmax = 0;
+        s.lo = s.lo * f.a + f.b;
+        s.hi = s.hi * f.a + f.b;
+        s.sum = s.sum * f.a + f.b * s.len;
+        return s;
+    }
+};
 }

@@ -32,6 +32,33 @@ struct FourCycles {
             }
         return ans;
     }
+    // 简单无向图中的四点团数。按度数和编号定向，每个团只从最小两点计一次。
+    // 最大出度 O(√m)，时间 O(n+m²)，空间 O(n+m)。参考并致谢 maspypy/library/graph/count_K4.hpp。
+    long long count_k4() const {
+        std::vector<std::vector<int>> out(n);
+        for (int u = 0; u < n; ++u)
+            for (int v : g[u])
+                if (std::make_tuple(g[u].size(), u) < std::make_tuple(g[v].size(), v))
+                    out[u].push_back(v);
+        long long ans = 0;
+        std::vector<int> first(n, -1), both(n, -1);
+        for (int u = 0; u < n; ++u) {
+            for (int v : out[u])
+                first[v] = u;
+            for (int v : out[u]) {
+                for (int w : out[v])
+                    if (first[w] == u)
+                        both[w] = v;
+                for (int w : out[v])
+                    if (both[w] == v)
+                        for (int x : out[w])
+                            ans += both[x] == v;
+                for (int w : out[v])
+                    both[w] = -1;
+            }
+        }
+        return ans;
+    }
 };
 }
 #endif

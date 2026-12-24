@@ -36,4 +36,54 @@ inline int prefix_splits(std::string_view text, std::string_view p, int mod = 99
   return f;
 }
 
+// 所有正周期，包含串长。whole=true 时只保留能完整重复的周期，空串返回空。
+template <class S> std::vector<int> periods(const S &s, bool whole = false) {
+  auto z = z_function(s);
+  int n = z.size();
+  std::vector<int> ans;
+  for (int d = 1; d <= n; ++d)
+    if ((!whole || n % d == 0) && (d == n || z[d] >= n - d))
+      ans.push_back(d);
+  return ans;
 }
+
+// 用样本末尾重复最长的一段推测周期，并列取最短。只是外推假设，不能保证未来仍成立。
+// 若无重复则整段循环。差分模式允许每个周期有固定增量。构造 O(n)，查询 O(1)。
+template <class T> class PeriodicTail {
+  std::vector<T> data;
+  T delta{};
+  int p = 1;
+
+public:
+  explicit PeriodicTail(std::vector<T> a, bool difference = false) : data(std::move(a)) {
+    assert(!data.empty());
+    int n = data.size();
+    if (n == 1)
+      return;
+    auto v = data;
+    if (difference) {
+      for (int i = 0; i < n - 1; ++i)
+        v[i] = data[i + 1] - data[i];
+      v.pop_back();
+    }
+    std::ranges::reverse(v);
+    auto z = z_function(v);
+    p = v.size();
+    for (int i = 1; i < int(z.size()); ++i)
+      if (z[i] && (p == int(v.size()) || z[i] > z[p]))
+        p = i;
+    if (difference)
+      delta = data.back() - data[n - 1 - p];
+  }
+  int period() const { return p; }
+  // 下标从 0 开始，结果与中间乘积须可表示。
+  T operator[](long long i) const {
+    assert(i >= 0);
+    long long n = data.size();
+    if (i < n)
+      return data[i];
+    long long d = i - n;
+    return data[n - p + d % p] + delta * (d / p + 1);
+  }
+};
+} // namespace cp

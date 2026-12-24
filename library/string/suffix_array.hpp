@@ -251,6 +251,39 @@ public:
     if (l > r) std::swap(l, r);
     return minimum(l + 1, r);
   }
+  // [l,r) 的最短非空相同前后缀长度。无真边界返回整段长，空串返回 0。
+  // 首次准备 RMQ 后每次 O(√n)。参考并致谢 maspypy/library/string/substring_shortest_border.hpp。
+  int shortest_border(int l, int r) const {
+    assert(0 <= l && l <= r && r <= n);
+    int best = r - l, k = int(std::sqrt(n));
+    for (int d = 1; d <= k && d < best; ++d)
+      if (lcp(l, r - d) >= d)
+        return d;
+    if (best <= k + 1)
+      return best;
+    // 最短边界本身没有真边界，因此其出现位置不重叠，排名连续且至多 n/(k+1) 个。
+    int i = rank[l], radius = n / (k + 1);
+    for (int j = std::max(0, i - radius); j <= std::min(n - 1, i + radius); ++j) {
+      int d = r - sa[j];
+      if (0 < d && d < best && lcp(l, sa[j]) >= d)
+        best = d;
+    }
+    return best;
+  }
+  // rank[i][d] 为 s[i,i+d) 在所有长度 1..limit 的非空子串中的 0 基去重排名。
+  // 无效项为 −1，默认不限长度。时间与空间 O(n(limit+1))，不同子串数须能用 int 表示。
+  std::vector<std::vector<int>> substring_ranks(int limit = -1) const {
+    if (limit < 0 || limit > n)
+      limit = n;
+    std::vector out(n, std::vector<int>(limit + 1, -1));
+    int next = 0;
+    for (int i = 0; i < n; ++i) {
+      int l = sa[i];
+      for (int d = 1; d <= std::min(n - l, limit); ++d)
+        out[l][d] = d <= height[i] ? out[sa[i - 1]][d] : next++;
+    }
+    return out;
+  }
   long long distinct() const {
     return 1LL * n * (n + 1) / 2 - std::accumulate(height.begin(), height.end(), 0LL);
   }
@@ -277,4 +310,67 @@ public:
 };
 
 using SA = SuffixArray;
+
+// 0 基后缀两两最长公共前缀，表项 [i][j] 对应 a[i:] 与 b[j:]。O(nm)。
+template <class A, class B> auto all_pairs_lcp(const A &a, const B &b) {
+  int n = a.size(), m = b.size();
+  std::vector out(n, std::vector<int>(m));
+  for (int i = n - 1; i >= 0; --i)
+    for (int j = m - 1; j >= 0; --j)
+      if (a[i] == b[j])
+        out[i][j] = 1 + (i + 1 < n && j + 1 < m ? out[i + 1][j + 1] : 0);
+  return out;
+}
+
+// 多串共享后缀数组。按片段长度截断 LCP，无需预留分隔符。编号和区间 0 基。
+class StringCompare {
+  std::vector<int> start{0};
+  static std::string pack(const std::vector<std::string> &words, std::vector<int> &pos) {
+    std::string data;
+    for (const auto &s : words) {
+      data += s;
+      pos.push_back(data.size());
+    }
+    return data;
+  }
+  SuffixArray index;
+
+public:
+  struct Slice {
+    int id, l, r;
+  };
+  explicit StringCompare(const std::vector<std::string> &words) : index(pack(words, start)) {}
+  int length(int i) const { return start[i + 1] - start[i]; }
+  Slice whole(int i) const { return {i, 0, length(i)}; }
+  int lcp(Slice a, Slice b) const {
+    assert(0 <= a.l && a.l <= a.r && a.r <= length(a.id));
+    assert(0 <= b.l && b.l <= b.r && b.r <= length(b.id));
+    return std::min({a.r - a.l, b.r - b.l, index.lcp(start[a.id] + a.l, start[b.id] + b.l)});
+  }
+  // 比较两个 [l,r) 片段，按字典序返回 −1、0、1。
+  int compare(Slice a, Slice b) const {
+    int i = start[a.id], j = start[b.id];
+    return index.compare(i + a.l, i + a.r, j + b.l, j + b.r);
+  }
+  // 比较两组片段的拼接结果，跳过空片段，耗时与片段数成正比。
+  int compare_concat(const std::vector<Slice> &a, const std::vector<Slice> &b) const {
+    int i = 0, j = 0, x = 0, y = 0;
+    for (;;) {
+      while (i < int(a.size()) && a[i].r - a[i].l == x)
+        ++i, x = 0;
+      while (j < int(b.size()) && b[j].r - b[j].l == y)
+        ++j, y = 0;
+      if (i == int(a.size()) || j == int(b.size()))
+        return (i < int(a.size())) - (j < int(b.size()));
+      auto u = a[i], v = b[j];
+      u.l += x;
+      v.l += y;
+      int k = lcp(u, v);
+      if (!k)
+        return compare(u, v);
+      x += k;
+      y += k;
+    }
+  }
+};
 }
