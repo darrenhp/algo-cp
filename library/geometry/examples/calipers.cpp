@@ -461,6 +461,48 @@ template <class T> Polygon<T> minkowski_sum(Polygon<T> a, Polygon<T> b) {
     std::rotate(out.begin(), std::min_element(out.begin(), out.end()), out.end());
     return out;
 }
+
+// 求子集向量和的最大模平方及一组 0 基下标，允许空集。时间 O(n log n)，空间 O(n)。
+// 坐标和、叉积与模平方须在 Wide<T> 范围内。零向量不选，并列时任选一组。
+template <class T> std::pair<Wide<T>, std::vector<int>> max_norm_sum(const Polygon<T> &a) {
+    using W = Wide<T>;
+    using P = Point2d<W>;
+    struct Edge {
+        P d;
+        int id;
+        bool selected;
+    };
+    std::vector<Edge> edges;
+    P sum{};
+    // 每个线段 [0,v] 先取最低、再取最左端点，另一端沿上半平面方向到达。
+    for (int i = 0; i < int(a.size()); ++i) {
+        P p{W(a[i].x), W(a[i].y)};
+        if (p.x == 0 && p.y == 0)
+            continue;
+        bool take = p.y < 0 || (p.y == 0 && p.x < 0);
+        if (take)
+            sum = sum + p;
+        edges.push_back({take ? -p : p, i, take});
+    }
+    std::ranges::sort(edges, [](const Edge &a, const Edge &b) { return a.d.det(b.d) > 0; });
+    // 扫过闵可夫斯基和的两条边链。只保存最佳步数，避免每次复制整个集合。
+    W best = sum.norm2();
+    int step = 0, at = 0;
+    for (bool back : {false, true}) {
+        for (const auto &e : edges) {
+            sum = back ? sum - e.d : sum + e.d;
+            ++step;
+            if (auto d = sum.norm2(); d > best)
+                best = d, at = step;
+        }
+    }
+    int n = edges.size();
+    std::vector<int> ids;
+    for (int i = 0; i < n; ++i)
+        if (edges[i].selected != (i < at && at <= i + n))
+            ids.push_back(edges[i].id);
+    return {best, ids};
+}
 }
 #include <numeric>
 // 分治求平面最近点对，O(n log n) 时间、O(n) 辅助空间。少于两点返回空，允许重复点。

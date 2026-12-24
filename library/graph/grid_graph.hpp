@@ -52,4 +52,80 @@ struct GridUnionFind : GridGraph {
     bool unite(int x, int y, int a, int b) { return uf.unite(id(x, y), id(a, b)); }
     bool same(int x, int y, int a, int b) { return uf.same(id(x, y), id(a, b)); }
 };
+
+// 初始为完整的四邻接无向网格。行列从 0 开始，删边总时间 O(nm log(nm+1))，连通查询 O(1)。
+// 参考并致谢 maspypy/library/graph/ds/grid_decremental_connectivity.hpp。
+class GridDecrementalConnectivity : public GridGraph {
+    UnionFind faces;
+    std::vector<int> label, sizes, seen;
+    std::vector<unsigned char> removed;
+
+    // 内部小方格按左上角编号，外围共用面 0。
+    int face(int x, int y) const {
+        if (x < 0 || y < 0 || x >= n - 1 || y >= m - 1)
+            return 0;
+        return 1 + x * (m - 1) + y;
+    }
+    bool linked(int u, int v) const {
+        if (u > v)
+            std::swap(u, v);
+        return !(removed[u] & (v - u == m ? 2 : 1));
+    }
+    void split(int a, int b) {
+        // 两端已经断开，轮流各扩展一个点。先完成的一侧至多占原分量的一半。
+        int stamp = components();
+        std::vector<int> q[2]{{a}, {b}};
+        seen[a] = seen[b] = stamp;
+        for (int i = 0;; ++i) {
+            for (auto &side : q) {
+                int u = side[i];
+                neighbors(u, [&](int v) {
+                    if (seen[v] != stamp && linked(u, v)) {
+                        seen[v] = stamp;
+                        side.push_back(v);
+                    }
+                });
+                if (i + 1 == int(side.size())) {
+                    sizes[label[u]] -= int(side.size());
+                    for (int v : side)
+                        label[v] = stamp;
+                    sizes.push_back(int(side.size()));
+                    return;
+                }
+            }
+        }
+    }
+
+  public:
+    GridDecrementalConnectivity(int h, int w)
+        : GridGraph(h, w), faces(h * w), label(h * w), sizes{h * w}, seen(h * w), removed(h * w) {
+        assert(h > 0 && w > 0);
+    }
+    int components() const { return int(sizes.size()); }
+    // 分量编号从 0 开始，分裂后较小的一侧获得新编号。
+    int component(int x, int y) const { return label[id(x, y)]; }
+    int size(int x, int y) const { return sizes[component(x, y)]; }
+    bool same(int x, int y, int r, int c) const { return component(x, y) == component(r, c); }
+    // 查询两个相邻格之间是否仍有直接通道。
+    bool adjacent(int x, int y, int r, int c) const {
+        assert(std::abs(x - r) + std::abs(y - c) == 1);
+        return linked(id(x, y), id(r, c));
+    }
+    // 删除相邻两格间的边。仅当连通分量数增加时返回 true，重复删除无效。
+    bool cut(int x, int y, int r, int c) {
+        if (!adjacent(x, y, r, c))
+            return false;
+        int a = id(x, y), b = id(r, c);
+        bool down = x != r;
+        x = std::min(x, r);
+        y = std::min(y, c);
+        removed[std::min(a, b)] |= down ? 2 : 1;
+        // 删边等价于合并两侧的面。两侧原本就是同一个面时，删去的是桥。
+        int other = down ? face(x, y - 1) : face(x - 1, y);
+        if (faces.unite(face(x, y), other))
+            return false;
+        split(a, b);
+        return true;
+    }
+};
 } // namespace cp
