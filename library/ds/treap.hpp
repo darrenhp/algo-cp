@@ -215,6 +215,52 @@ template <class Rule, bool Shared = false> class ImplicitTreap {
         assert(0 <= i && i < size());
         return prod(i, i + 1);
     }
+    // 删除 0 基 [l,r)，期望 O(log(n+1)) 加上实际释放节点的开销。
+    void erase(int l, int r) {
+        assert(0 <= l && l <= r && r <= size());
+        if (l == r) return;
+        auto [a, b] = split(std::move(root), l);
+        auto [removed, c] = split(std::move(b), r - l);
+        root = join(std::move(a), std::move(c));
+    }
+    // 只读遍历当前逻辑顺序，O(n)，不复制持久化路径。遍历时不可修改本树。
+    void for_each(auto visit) const {
+        auto walk = [&](auto &&self, const P &p, bool rev, F carry) -> void {
+            if (!p) return;
+            F next = A::composition(carry, p->tag);
+            bool flip = rev != p->rev;
+            self(self, rev ? p->r : p->l, flip, next);
+            visit(A::mapping(carry, p->value));
+            self(self, rev ? p->l : p->r, flip, next);
+        };
+        walk(walk, root, false, A::id());
+    }
+    // 最长前缀 [0,r) 满足 pred，要求空积成立且随前缀增长只能由真变假。只读，不下传。
+    int max_prefix(auto pred) const {
+        S acc = A::e();
+        assert(pred(acc));
+        F carry = A::id();
+        bool rev = false;
+        int r = 0;
+        for (auto p = root.get(); p;) {
+            const P &a = rev ? p->r : p->l, &b = rev ? p->l : p->r;
+            bool flip = rev != p->rev;
+            F next = A::composition(carry, p->tag);
+            S left = A::op(acc, A::mapping(next, sum(a, flip)));
+            if (!pred(left)) {
+                p = a.get();
+            } else {
+                r += len(a);
+                acc = A::op(left, A::mapping(carry, p->value));
+                if (!pred(acc)) break;
+                ++r;
+                p = b.get();
+            }
+            carry = next;
+            rev = flip;
+        }
+        return r;
+    }
     S all_prod() const { return sum(root); }
 };
 class SequenceTreap : public ImplicitTreap<SumMonoid<long long>> {

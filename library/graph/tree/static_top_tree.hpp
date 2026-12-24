@@ -31,7 +31,7 @@ template <typename G> struct StaticTopTree {
         if (e_sz + 1 != g.size()) {
             throw std::runtime_error("`g` must be a directed tree.");
         }
-        dfs(r);
+        order_children(r);
 
         vs.assign(g.size(), {Vertex, -1, -1});
         vs.reserve(g.size() * 4);
@@ -48,17 +48,25 @@ template <typename G> struct StaticTopTree {
 
     using P = std::pair<int, int>;
 
-    int dfs(int u) {
-        int size = 1, heavy = 0;
-        for (auto &v : g[u]) {
-            int subtree_size = dfs(v);
-            size += subtree_size;
-            if (heavy < subtree_size) {
-                heavy = subtree_size;
-                std::swap(v, g[u][0]);
+    // 长链也只使用线性辅助数组，避免按原树深度递归。
+    void order_children(int root) {
+        assert(0 <= root && std::size_t(root) < g.size());
+        std::vector<int> order{root}, sizes(g.size());
+        sizes[root] = 1;
+        for (std::size_t i = 0; i < order.size(); ++i)
+            for (auto &v : g[order[i]]) {
+                if (sizes[v]) throw std::runtime_error("有向树中存在重复访问");
+                sizes[v] = 1;
+                order.push_back(v);
+            }
+        if (order.size() != g.size()) throw std::runtime_error("根无法到达所有顶点");
+        for (auto it = order.rbegin(); it != order.rend(); ++it) {
+            int u = *it;
+            for (auto &v : g[u]) {
+                sizes[u] += sizes[v];
+                if (sizes[v] > sizes[g[u][0]]) std::swap(v, g[u][0]);
             }
         }
-        return size;
     }
 
     int make_node(OpType t, int l, int r, int k = -1) {
@@ -165,12 +173,14 @@ template <typename TreeDPInfo, typename G> struct StaticTopTreeDP {
         dfs(g.root);
     }
 
+    const Path &all_prod() const { return std::get<Path>(dp[g.root]); }
+
     Path update_vertex(int u) {
         while (u != -1) {
             modify(u);
             u = g[u].p;
         }
-        return std::get<Path>(dp[g.root]);
+        return all_prod();
     }
 
     Path update_edge(int e) { return update_vertex(g.edge_to_vs[e]); }
