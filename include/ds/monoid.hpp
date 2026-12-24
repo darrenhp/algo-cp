@@ -1,4 +1,6 @@
 #pragma once
+#include <array>
+#include <functional>
 #include <algorithm>
 #include <cassert>
 #include <limits>
@@ -109,4 +111,37 @@ template <class M> struct PlainAction {
 };
 }
 
+// 取不同键的前两名，默认取小，改用 std::greater<T> 取大。同分按首次取得该分数的顺序。
+// 参考并致谢 maspypy/library/ds/monoid/min2.hpp 与 max2.hpp。
+template <class T, class Key = int, class Better = std::less<T>> struct TopTwoMonoid {
+    struct S {
+        std::array<std::pair<T, Key>, 2> best{};
+        int size = 0;
+    };
+    static S e() { return {}; }
+    static S leaf(T value, Key key) {
+        S a;
+        a.best[0] = {value, key};
+        a.size = 1;
+        return a;
+    }
+    static S op(S a, const S &b) {
+        for (int j = 0; j < b.size; ++j) {
+            auto x = b.best[j];
+            int i = 0;
+            while (i < a.size && a.best[i].second != x.second)
+                ++i;
+            if (i == 2)
+                i = 1;
+            if (i < a.size && !Better{}(x.first, a.best[i].first))
+                continue;
+            a.best[i] = x;
+            if (i == a.size)
+                ++a.size;
+            if (i && Better{}(x.first, a.best[0].first))
+                std::swap(a.best[0], a.best[1]);
+        }
+        return a;
+    }
+};
 }

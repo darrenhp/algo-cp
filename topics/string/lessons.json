@@ -339,5 +339,69 @@
       "string/17"
     ],
     "alias": "incremental_lyndon_factorization"
+  },
+  {
+    "id": "trie_failure",
+    "source": "string/trie_failure",
+    "title": "整数边标 Trie 的失配链接",
+    "category": "字典树与 AC 自动机",
+    "cost": "O(n log n)",
+    "idea": "将边标离散化，按层继承失配节点的转移，用可持久化数组覆盖当前节点的真实子边。",
+    "lead": "已经建好一棵字典树时，可以直接计算每个节点的最长真后缀。",
+    "note": "根编号为 0，失配为 −1。同父节点的边标必须互异，输入只放从父到子的边。",
+    "example": "std::vector<std::vector<std::pair<int,int>>> g(4);\ng[0]={{1,42},{2,-5}}; g[1]={{3,-5}};\nassert(cp::trie_failure(g)[3]==2);",
+    "related": [
+      "string/24",
+      "ds/persistent_array"
+    ],
+    "alias": "general trie failure"
+  },
+  {
+    "id": "substring_ranks",
+    "source": "string/suffix_array",
+    "title": "子串排名与最短边界",
+    "category": "后缀数组与后缀树",
+    "cost": "排名 O(nk)，边界 O(√n)",
+    "idea": "最短非空边界本身没有真边界，所以它的各次出现互不重叠。短边界直接枚举，长边界只需检查有限个相邻排名。",
+    "lead": "按后缀数组顺序枚举长度不超过 k 的前缀，相邻后缀的公共部分沿用排名。",
+    "note": "i 和排名从 0 开始。无非空真边界时返回串长，首次 LCP 查询另建线性 RMQ。排名表需要 O(n(k+1)) 空间。",
+    "example": "cp::SuffixArray sa(\"ababa\"); auto rank=sa.substring_ranks(3);\nassert(rank[0][3]==rank[2][3]); assert(sa.shortest_border(0,5)==1);",
+    "related": [
+      "string/21",
+      "string/lcp_changes"
+    ],
+    "alias": "sort substrings shortest border"
+  },
+  {
+    "id": "compare",
+    "source": "string/suffix_array",
+    "title": "多串片段与拼接比较",
+    "category": "后缀数组与后缀树",
+    "cost": "预处理 O(n log n)，比较 O(片段数)",
+    "idea": "每次匹配截断到片段末尾，耗尽任意一侧的片段就继续下一段。只需两串的完整后缀 LCP 表时，也可以从右下角递推。",
+    "lead": "所有字符串合建一个后缀数组。",
+    "note": "片段为 {串编号,l,r}，均从 0 开始，区间 [l,r)。首次使用 LCP 会准备 RMQ。all_pairs_lcp 需要两串长度乘积的时间与空间。",
+    "example": "cp::StringCompare c({\"ab\",\"a\",\"b\"});\nassert(c.compare_concat({c.whole(1),c.whole(2)},{c.whole(0)})==0);\nassert(cp::all_pairs_lcp(std::string(\"ab\"),std::string(\"b\"))[1][0]==1);",
+    "related": [
+      "string/21",
+      "string/substring_ranks"
+    ],
+    "alias": "all pairs lcp many string compare"
+  },
+  {
+    "id": "periods",
+    "source": "string/z_function",
+    "title": "所有周期与尾部外推",
+    "category": "前缀、匹配与周期",
+    "cost": "构建 O(n)，外推 O(1)",
+    "idea": "对逆序样本计算 Z 函数可寻找重复最久的尾部，也可先差分再按周期累加。",
+    "lead": "偏移 d 后仍与原串前缀匹配到末尾，就有周期 d。",
+    "note": "periods 的第二个参数要求整除串长。PeriodicTail 的第二个参数启用差分。外推只是假设，输入必须非空。",
+    "example": "auto p=cp::periods(std::string(\"ababa\")); assert(p.front()==2);\ncp::PeriodicTail<long long> a({1,2,4,5,7},true); assert(a[6]==10);",
+    "related": [
+      "string/7",
+      "string/21"
+    ],
+    "alias": "interpolate periodic sequence"
   }
 ]

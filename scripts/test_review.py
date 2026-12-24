@@ -23,6 +23,9 @@ categories = cells(summary[0])
 counts = defaultdict(Counter)
 # maspypy-review.md 的这组记录仅有总数，没有逐项链接。
 counts['maspypy']['未评估'] = 9
+# 复核基线按上游文件统计，同一个本地接口可以承接多行。
+methods = {'扩展': '新增', '直接': '对应', '组合': '复用', '有条件': '复用', '基础操作': '复用'}
+reviewed = defaultdict(Counter)
 seen = set()
 examples = 0
 category = None
@@ -44,6 +47,11 @@ for i, line in enumerate(text.splitlines(), 1):
     assert unquote(link).endswith('/' + path), (i, link)
     assert (name, path) not in seen, (i, name, path)
     seen.add((name, path))
+    tag = re.match(r'\*\*(.+?)\*\* · ', note)
+    if tag:
+        method = tag[1]
+        assert methods[method] == category, (i, method, category)
+        reviewed[name][method] += 1
     counts[name][category] += 1
 
 total = sum(counts.values(), Counter())
@@ -53,4 +61,12 @@ for row in summary[2:]:
     actual = total if name == '合计' else counts[name]
     assert int(n) == actual.total(), (name, n, actual)
     assert list(map(int, values)) == [actual[k] for k in categories], (name, actual)
+review_table = text.split('| 来源 | 扩展 |', 1)[1].split('\n\n', 1)[0].splitlines()
+reviewed['合计'] = sum(reviewed.values(), Counter())
+assert reviewed['合计'].total() == 382
+assert {cells(row)[0] for row in review_table[2:]} == set(reviewed)
+for row in review_table[2:]:
+    name, *values, n = cells(row)
+    assert int(n) == reviewed[name].total(), name
+    assert list(map(int, values)) == [reviewed[name][k] for k in methods], name
 print(f'三库核对表通过，{len(seen)} 条逐项记录，{examples} 处示例链接')

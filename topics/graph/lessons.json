@@ -1022,5 +1022,21 @@
       "graph/static_top_tree"
     ],
     "alias": "characteristic_poly_of_tree_adjacency_matrix"
+  },
+  {
+    "id": "k4",
+    "source": "graph/four_cycles",
+    "title": "四点团计数",
+    "category": "连通性与结构",
+    "cost": "O(n+m²)",
+    "idea": "按度数和编号定向，对每条有向边标记两个端点的公共出邻居，再数这些邻居之间的有向边。每个团只会从最小的两个顶点出发。",
+    "lead": "四点团要求六条边全部存在。",
+    "note": "0 基简单无向图，每条边只加一次。work 统计允许有弦的四元环，完全图 K4 中有三个这样的环。",
+    "example": "cp::FourCycles g(4);\nfor(int i=0;i<4;++i)for(int j=0;j<i;++j)g.add(i,j);\nassert(g.work()==3 && g.count_k4()==1);",
+    "related": [
+      "graph/four_cycles",
+      "graph/cycle"
+    ],
+    "alias": "count K4"
   }
 ]

@@ -77,6 +77,8 @@ python3 scripts/test_package.py
 /tmp/algo-cp-boundaries
 "$CXX" -std=c++23 -O1 -D_GLIBCXX_ASSERTIONS -Iinclude scripts/test_graph_review.cpp -o /tmp/algo-cp-graph_review
 /tmp/algo-cp-graph_review
+"$CXX" -std=c++23 -O1 -D_GLIBCXX_ASSERTIONS -Iinclude scripts/test_reuse.cpp -o /tmp/algo-cp-reuse
+/tmp/algo-cp-reuse
 node topics/dp/tests/integration/check.js
 ```
 

@@ -119,5 +119,20 @@
       "dp/value_knapsack",
       "dp/mitm_knapsack"
     ]
+  },
+  {
+    "id": "golden_search",
+    "source": "dp/unimodal",
+    "title": "实数单峰与黄金分割",
+    "category": "凸性与最优化",
+    "cost": "O(迭代次数)",
+    "idea": "取两个关于中点对称的黄金分割点，根据函数值舍去一侧。保留的采样点恰好位于下一轮的分割位置，每轮只需一次新求值。",
+    "lead": "在闭区间内找单峰函数的极小点。",
+    "note": "返回位置和函数值。函数应先严格下降再严格上升，允许最低处为平台。默认迭代 64 次，精度受浮点舍入限制。",
+    "example": "auto [x,y]=cp::golden_search(-2.,5.,[](double t){return (t-1)*(t-1);});\nassert(std::abs(x-1)<1e-6 && y<1e-12);",
+    "related": [
+      "dp/离散单峰与相邻比较"
+    ],
+    "alias": "golden section search"
   }
 ]

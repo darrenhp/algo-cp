@@ -816,5 +816,20 @@
       "number/prime_classes"
     ],
     "alias": "dirichlet"
+  },
+  {
+    "id": "lattice_count",
+    "source": "number/lattice_count",
+    "title": "半平面交的格点计数",
+    "category": "整除分块与求和",
+    "cost": "O(n log n + n log C)",
+    "idea": "按横坐标分别构造 y 和负 y 的上界，合并两条包络的分段。在上下界不交叉的每一段，用两次下取整求和代替逐列扫描。",
+    "lead": "给出整数不等式 ax+by≤c，求同时满足它们的整数点数。",
+    "note": "含边界，无界和空集均返回 0。系数绝对值至多 10⁹，结果和中间和须能用有符号 128 位表示。",
+    "example": "assert(cp::lattice_count({{-1,0,0},{0,-1,0},{2,2,5}})==6);",
+    "related": [
+      "number/floor_sum"
+    ],
+    "alias": "lattice point count"
   }
 ]

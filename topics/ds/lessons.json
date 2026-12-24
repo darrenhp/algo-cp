@@ -1057,5 +1057,56 @@
       "ds/piecewise_constant"
     ],
     "alias": "max_prefix treap erase"
+  },
+  {
+    "id": "prefix_sums",
+    "source": "ds/prefix_sums",
+    "title": "静态前缀和与排除单项",
+    "category": "区间与前缀",
+    "cost": "线性预处理，查询 O(1)",
+    "idea": "矩形先减掉上方各行，再减去左边各列。没有逆元时，all_except 用前后缀按原顺序合并，一次算出每个位置被删除后的乘积。",
+    "lead": "只读数组或矩阵可在每个方向多留一个零边界。",
+    "note": "下标从 0 开始，先行后列，均为左闭右开。累加类型默认 long long。",
+    "example": "std::vector<std::vector<int>> a{{1,2},{3,4}};\ncp::PrefixSum2D<> p(a); assert(p.sum(0,2,1,2)==6);\ncp::PrefixSum<> q(a[0]); assert(q.sum(0,2)==3);",
+    "related": [
+      "ds/fenwick",
+      "ds/bit2d"
+    ],
+    "alias": "cumulative sum 2d all_except"
+  },
+  {
+    "id": "range_stats",
+    "source": "ds/actions",
+    "title": "区间仿射与最值位置",
+    "category": "幺半群与区间作用",
+    "cost": "更新与查询 O(log n)",
+    "idea": "乘负数交换两端的极值和位置，赋值后最左位置重置为零。合并右段的位置时加上左段长度。",
+    "lead": "求和、最小值和最大值共用一个仿射标记。",
+    "note": "argmin 和 argmax 相对查询左端，空段无有效位置。数值须有序并能容纳乘积与总和。",
+    "example": "using A=cp::RangeStatsAction<>;\nauto t=cp::make_lazy_segtree<A>(std::vector<int>{1,3,2});\nt.apply(1,3,A::multiply(-1)); auto s=t.prod(1,3);\nassert(s.sum==-5 && 1+s.argmax==2);",
+    "related": [
+      "ds/actions",
+      "ds/lazy_segtree"
+    ],
+    "alias": "summin summax minidx maxidx",
+    "example_deps": [
+      "ds/lazy_segtree"
+    ]
+  },
+  {
+    "id": "top_two",
+    "source": "ds/monoid",
+    "title": "不同键的前两名",
+    "category": "幺半群与区间作用",
+    "cost": "合并 O(1)",
+    "idea": "每个键只留最优分数，合并时依序检查右段至多两项。",
+    "lead": "若答案需要避开一个键，保留来自不同键的前两名就够了。",
+    "note": "best 存值与键，只有前 size 项有效。默认取小，可传 std::greater<int> 取大。",
+    "example": "using M=cp::TopTwoMonoid<int>;\nauto a=M::op(M::leaf(5,1),M::leaf(2,1));\nauto b=M::op(a,M::leaf(3,2)); assert(b.size==2 && b.best[1].second==2);",
+    "related": [
+      "ds/monoid",
+      "ds/range_stats"
+    ],
+    "alias": "min2 max2"
   }
 ]
