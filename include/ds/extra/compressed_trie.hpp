@@ -52,7 +52,7 @@ template <std::unsigned_integral U = std::uint64_t> class CompressedTrie {
         }
         int y = t.size();
         t.push_back({v});
-        Node a{0, bit, t[x].n + 1};
+        Node a{v, bit, t[x].n + 1};
         int b = v >> bit & 1;
         a.c[b] = y;
         a.c[1 - b] = x;
@@ -92,6 +92,42 @@ template <std::unsigned_integral U = std::uint64_t> class CompressedTrie {
             x = t[x].c[b];
         }
         return t[x].key ^ v;
+    }
+    // 统计 (key xor v) < limit 的元素个数，重数计入。跳过的高位由创建分支时的代表值补齐。
+    int count_less_xor(U v, __uint128_t limit) const {
+        if (limit > std::numeric_limits<U>::max()) return size();
+        int x = root, count = 0;
+        while (x) {
+            const auto &a = t[x];
+            U value = a.key ^ v;
+            if (a.bit < 0 || int(std::bit_width(U(value ^ U(limit)))) > a.bit+1)
+                return count + (value < limit ? a.n : 0);
+            int first = side(x, v), bit = side(x, U(limit));
+            if (bit) count += t[a.c[first]].n;
+            x = a.c[first ^ bit];
+        }
+        return count;
+    }
+    // 返回 {是否存在,异或后的值}，允许值域上端点。不存在时第二项为 0。
+    std::pair<bool,U> lower_bound_xor(U v, U from) const {
+        int k = count_less_xor(v, from);
+        return {k < size(), k < size() ? kth_xor(v,k) : U{}};
+    }
+    std::pair<bool,U> floor_xor(U v, U to) const {
+        int k = count_less_xor(v, __uint128_t(to)+1);
+        return {k > 0, k ? kth_xor(v,k-1) : U{}};
+    }
+    // 按键升序枚举不同值及其重数。遍历期间不修改树。
+    void each(auto visit) const {
+        auto walk = [&](auto &&self, int x) -> void {
+            if (!x) return;
+            if (t[x].bit < 0) visit(t[x].key,t[x].n);
+            else {
+                self(self,t[x].c[0]);
+                self(self,t[x].c[1]);
+            }
+        };
+        walk(walk,root);
     }
     U min_xor(U v) const { return kth_xor(v, 0); }
     U max_xor(U v) const { return kth_xor(v, size() - 1); }

@@ -308,5 +308,36 @@
       "string/21"
     ],
     "alias": "suffix_lcp_change"
+  },
+  {
+    "id": "lcs_indices",
+    "source": "string/sequence_dp",
+    "title": "线性空间还原 LCS 配对下标",
+    "category": "序列与编辑距离",
+    "cost": "时间 O(nm)，辅助空间 O(min(n,m)+log(n+m+1))",
+    "idea": "把较长序列二分，分别计算前缀和反向后缀的 LCS 长度。选取两段之和最大的切分位置，释放临时数组后递归。",
+    "lead": "在两个序列中还原一组最长公共子序列的匹配位置。",
+    "note": "每对下标均为 0 基，两个方向分别严格递增。允许多解，空序列返回空数组。",
+    "example": "std::vector<int> a{1,4,2},b{4,2};auto p=cp::lcs_indices(a,b);\nassert(p.size()==2 && p[0].first==1 && p[1].second==1);",
+    "related": [
+      "string/11",
+      "string/43"
+    ],
+    "alias": "hirschberg restore_longest_common_subsequence"
+  },
+  {
+    "id": "online_lyndon",
+    "source": "string/lyndon",
+    "title": "追加字符与前缀 Lyndon 分解",
+    "category": "组合与压缩",
+    "cost": "合并共 O(n) 次，比较最坏共 O(n²)",
+    "idea": "两个相邻的 Lyndon 串若严格递增，拼接仍是 Lyndon 串。只需从栈尾开始合并。",
+    "lead": "追加字符后维护当前串的 Lyndon 分解，并保留各前缀的最后一个因子长度。",
+    "note": "按字节比较。factors(r) 返回前缀 [0,r) 中所有因子的 0 基半开区间。只求最终串的分解用线性时间的 lyndon。",
+    "example": "cp::OnlineLyndon t; t.push('a'); t.push('b'); t.push('a');\nassert(t.suffix_length(3)==1 && t.factors(2)==cp::lyndon(\"ab\"));",
+    "related": [
+      "string/17"
+    ],
+    "alias": "incremental_lyndon_factorization"
   }
 ]

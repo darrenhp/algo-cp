@@ -1,4 +1,5 @@
 #pragma once
+#include "xor_basis.hpp"
 #include <algorithm>
 #include <array>
 #include <cassert>
@@ -45,6 +46,17 @@ template <int B = 64> class RangeXorBasis {
                 x ^= b.row[i];
             }
         }
+    }
+    // 提取 [l,r) 的线性基，O(B²)。保留非空子集能否异或为 0 的信息。
+    // kth 从 0 开始并包含空集产生的 0。限定非空子集时用 kth_nonempty。
+    XorBasis<B> basis(int l, int r) const {
+        assert(0 <= l && l <= r && r < int(pref.size()));
+        XorBasis<B> ans;
+        const auto &b = pref[r];
+        for (int i = 0; i < B; ++i)
+            if (b.pos[i] > l) ans.insert(b.row[i]);
+        if (ans.rank() < r-l) ans.insert(0);
+        return ans;
     }
     U max_xor(int l, int r, U x = 0) const {
         assert(0 <= l && l <= r && r < int(pref.size()));

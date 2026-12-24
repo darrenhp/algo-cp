@@ -33,6 +33,8 @@ jobs:
           "$RUNNER_TEMP/coverage"
           "$CXX" -std=c++23 -O1 -D_GLIBCXX_ASSERTIONS -Iinclude scripts/test_cross.cpp -o "$RUNNER_TEMP/cross"
           "$RUNNER_TEMP/cross"
+          "$CXX" -std=c++23 -O1 -D_GLIBCXX_ASSERTIONS -Iinclude scripts/test_boundaries.cpp -o "$RUNNER_TEMP/boundaries"
+          "$RUNNER_TEMP/boundaries"
           "$CXX" -std=c++23 -O0 -D_GLIBCXX_ASSERTIONS -Iinclude/game topics/game/tests/test_all.cpp -o "$RUNNER_TEMP/game"
           "$RUNNER_TEMP/game"
           "$CXX" -std=c++23 -O2 -Iinclude -Itopics/graph topics/graph/tests/design.cpp -o "$RUNNER_TEMP/design"

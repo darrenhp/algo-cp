@@ -610,5 +610,20 @@
       "misc/kahan"
     ],
     "alias": "harmonic_number"
+  },
+  {
+    "id": "submask_search",
+    "source": "misc/iteration",
+    "title": "倍增搜索、单谷最小点与子集枚举",
+    "category": "竞赛工具",
+    "cost": "倍增 O(log(距离+2))，定长子集每项 O(k+1)",
+    "idea": "整数单谷比较相邻两项。定长子集只组合原掩码中的置位。",
+    "lead": "用倍增缩小二分范围，或在单谷函数上找最小点。",
+    "note": "整数搜索使用 [l,r)，无真值返回 r。discrete_argmin 返回最左最小点，ternary_argmin 在实数闭区间上近似求解。省略 k 时含空集。",
+    "example": "int count=0; cp::for_each_submask(13,2,[&](auto){++count;});\nassert(count==3 && cp::exponential_first(0,100,[](int i){return i>=6;})==6);",
+    "related": [
+      "misc/iteration"
+    ],
+    "alias": "subset_iterator binary_search_exponential"
   }
 ]

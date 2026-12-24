@@ -811,5 +811,36 @@
       "graph/asymmetric_trees"
     ],
     "alias": "unlabeled_tree"
+  },
+  {
+    "id": "line_flow",
+    "source": "graph/line_flow",
+    "title": "直线源汇的增量费用流",
+    "category": "网络流与割",
+    "cost": "每次 O((|Δ|+1) log(n+m))",
+    "idea": "把源汇都接到一个公共点，只有新出现的负费用环能改善答案。相邻位置通行免费，用线段树寻找能到达的最远位置，再在这段位置中选最便宜的端点。撤销已用容量时沿残量路径恢复平衡。",
+    "lead": "增删一批带费用的源汇容量，实时维护最小费用。",
+    "note": "位置 0 基。构造参数为从 i 到 i+1 的容量数组和反向容量数组。delta 为负表示删除相同位置和费用的容量。运输量可为零。m 是不同端点费用的数量，大批量修改可改用 BFlow。",
+    "example": "cp::LineFlow<> f({2},{0}); f.source(0,-5,3); f.sink(1,2,3);\nassert(f.cost()==-6); f.source(0,-5,-2); assert(f.cost()==-3);",
+    "related": [
+      "graph/line_terminals",
+      "ds/lazy_segtree"
+    ],
+    "alias": "dynamic_mcf_on_line"
+  },
+  {
+    "id": "dag_counts",
+    "source": "graph/dag_reachability",
+    "title": "可达点计数与 DAG 最短路",
+    "category": "路径与建图",
+    "cost": "缩点后传播 O((k+m)⌈n/64⌉)，最短路 O(n+边数)",
+    "idea": "对缩点后的 k 个分量、m 条边，每次选 64 个原顶点，逆拓扑合并可达集合。DAG 则可顺拓扑松弛负边。",
+    "lead": "批量统计从各点能到达的原顶点数。",
+    "note": "顶点从 0 开始，计数含自身。topological_sort(g,true) 取字典序最小拓扑序。最短路有环返回空数组，不可达为传入的上界。",
+    "example": "cp::AdjGraph<int> g(3); g.arc(0,1,-2); g.arc(1,2,1);\nassert(cp::dag_shortest_path(g,0,100)[2]==-1);\ng.arc(2,1); assert(cp::count_reachable(g)==std::vector<int>({3,2,2}));",
+    "related": [
+      "graph/dag_reachability"
+    ],
+    "alias": "lex_min_toposort count_reachable single_source_shortest_path_dag"
   }
 ]

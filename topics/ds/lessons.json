@@ -895,5 +895,120 @@
       "ds/slope_trick"
     ],
     "alias": "generalized_slope_trick"
+  },
+  {
+    "id": "sparse_boundary",
+    "source": "ds/dynamic_lazy_segtree",
+    "title": "动态开点线段树上的左右二分",
+    "category": "线段树",
+    "cost": "单次 O(log U)",
+    "idea": "查询携带祖先标记，缺失孩子直接用初始聚合，无需分配节点。普通动态树和可持久化版本也可使用同一组边界操作。",
+    "lead": "在大坐标范围内找从某个位置出发能接受的最长区间。",
+    "note": "max_right(l,pred) 求 [l,r) 合法的最大 r，min_left(r,pred) 求最小 l。空积为真，向外扩展后只能从真变假。可持久化版本的首参数为版本号。",
+    "example": "using A=cp::AffineSumAction<>;cp::DynamicLazySegTree<A> t(-10,100);\nt.apply(-2,7,A::add(3)); t.set(0,A::leaf(1));\nauto ok=[](auto x){return x.sum<=7;};\nassert(t.max_right(-10,ok)==1 && t.min_left(1,ok)==-10);",
+    "related": [
+      "ds/dynamic_segtree",
+      "ds/dynamic_lazy_segtree",
+      "ds/persistent_lazy_segtree"
+    ],
+    "alias": "dynamic_segtree max_right min_left",
+    "example_deps": [
+      "ds/actions"
+    ]
+  },
+  {
+    "id": "splay_boundary",
+    "source": "ds/splay",
+    "title": "隐式 Splay 上的左右二分",
+    "category": "有序集合与序列",
+    "cost": "均摊 O(log n)",
+    "idea": "先按位置分裂，按子树聚合排除整段，再将最后访问的节点旋至根。",
+    "lead": "在会插入、删除和翻转的序列上寻找满足谓词的最远边界。",
+    "note": "位置 0 基，区间 [l,r)。空积通过谓词，扩展后只能由真变假。查询会更新根编号。",
+    "example": "cp::Splay<cp::SumMonoid<int>> s; int r=0;\nfor(int x:{2,1,4})s.insert(r,s.size(r),x);\ns.reverse(r,0,3);assert(s.min_left(r,3,[](int x){return x<=3;})==1);",
+    "related": [
+      "ds/splay",
+      "ds/sparse_boundary"
+    ],
+    "alias": "splay max_right min_left"
+  },
+  {
+    "id": "bitset_ranges",
+    "source": "ds/dynamic_bitset",
+    "title": "动态位集的区间操作与拼接",
+    "category": "线性基与位运算",
+    "cost": "长度 m 的区间 O(1+m/64)",
+    "idea": "读取跨字边界的 64 位窗口，用掩码保护写入范围之外的位。自身重叠时先保存源段。",
+    "lead": "把源位集中的一段写入另一段，支持未对齐的复制、交、并、异或和差。",
+    "note": "combine(l,r,src,from,op) 从 src 的 from 开始读取 r−l 位，目标为 0 基 [l,r)。左移向高位，prev(i) 和 next(i) 包含 i，无解分别返回 −1 和 size()。",
+    "example": "cp::DynamicBitset a(130); a.set_range(62,66);\na.combine(64,68,a,62); assert(a.count()==6);\na.flip_range(63,66);assert(a.count()==3 && a.prev(65)==62);",
+    "related": [
+      "ds/dynamic_bitset",
+      "ds/bit_vector"
+    ],
+    "alias": "dynamic_bitset bit_array slice"
+  },
+  {
+    "id": "trie_bounds",
+    "source": "ds/compressed_trie",
+    "title": "异或排序后的前驱与后继",
+    "category": "有序集合与序列",
+    "cost": "单次 O(B)",
+    "idea": "压缩边共同的高位一次比较，分叉处用子树大小计算有多少个异或结果小于阈值。",
+    "lead": "对于每个键先异或同一个数，再找指定下界或上界附近的键。",
+    "note": "lower_bound_xor(v,from) 返回不小于 from 的最小异或值，floor_xor(v,to) 返回不大于 to 的最大异或值。返回 {是否存在,异或值}，允许重复键。",
+    "example": "cp::CompressedTrie<> t;t.insert(3);t.insert(7);\nassert(t.count_less_xor(2,5)==1 && t.lower_bound_xor(2,3).second==5);",
+    "related": [
+      "ds/compressed_trie",
+      "ds/binary_trie"
+    ],
+    "alias": "patricia xor_count_lt"
+  },
+  {
+    "id": "kd_nearest",
+    "source": "ds/kd_tree",
+    "title": "二维 KD 树最近邻",
+    "category": "二维查询与扫描线",
+    "cost": "最坏单次 O(n)",
+    "idea": "先查包围盒距离较小的子树，另一侧的下界超过最优值时即可剪枝。",
+    "lead": "查询距给定坐标最近的输入点。",
+    "note": "编号 0 基，第三个参数可排除一个编号。距离相同取最小编号，空集或排除后无点返回 −1。",
+    "example": "cp::KdTree<int> t({{0,0},{1,0},{0,1}});\nassert(t.nearest(0,0,0)==1);",
+    "related": [
+      "ds/kd_tree",
+      "geometry/closest_pair"
+    ],
+    "alias": "nearest_neighbor_search"
+  },
+  {
+    "id": "range_basis_kth",
+    "source": "ds/range_xor_basis",
+    "title": "区间线性基与第 k 小异或值",
+    "category": "线性基与位运算",
+    "cost": "提取 O(B²)，第 k 小 O(B)",
+    "idea": "用右端的带位置线性基筛出来自区间内的主元。区间长度超过秩时存在异或为零的非空子集。",
+    "lead": "取出某段数组能生成的异或空间，支持进一步求交和排名。",
+    "note": "下标与 k 均从 0 开始，区间 [l,r)。kth 包含空集贡献的 0，kth_nonempty 只在存在非空零表示时包含 0。相同异或值只算一次。",
+    "example": "cp::RangeXorBasis<8> b; b.push(5); b.push(5);\nassert(b.basis(0,1).kth_nonempty(0).second==5);\nassert(b.basis(0,2).kth_nonempty(0).second==0);",
+    "related": [
+      "ds/range_xor_basis",
+      "ds/xor_basis"
+    ],
+    "alias": "range_xor_basis_query kth_nonempty"
+  },
+  {
+    "id": "rotation_inversions",
+    "source": "ds/inversions",
+    "title": "轮转逆序数与最少相邻交换",
+    "category": "离线与分块",
+    "cost": "轮转与交换 O(n log n)，全表 O(n²)",
+    "idea": "首项移到末尾只改变与它相关的逆序对。求两个序列间的距离时，相同元素按出现顺序配对。",
+    "lead": "一次求出每个循环左移量的逆序数。",
+    "note": "结果从左移 0 位开始。重集不同返回 −1。all_range_inversions(a)[l][r] 查询 0 基 [l,r)，数据大时改用 StaticRangeInversion。",
+    "example": "std::vector<int> a{2,1,1}, b{1,1,2};\nassert(cp::rotation_inversions(a)==std::vector<long long>({2,0,1}));\nassert(cp::adjacent_swap_distance(a,b)==2);",
+    "related": [
+      "comb/lehmer"
+    ],
+    "alias": "inversion_between inversion_rotate"
   }
 ]

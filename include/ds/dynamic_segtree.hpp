@@ -1,4 +1,5 @@
 #pragma once
+#include "detail/segment_boundary.hpp"
 #include <cassert>
 #include <numeric>
 #include <vector>
@@ -49,7 +50,17 @@ template <class T, auto op, auto e> class DynamicSegTree {
         return op(fold(pool[p].left, l, m, x, y), fold(pool[p].right, m, r, x, y));
     }
 
+    template<bool Left> I boundary(I x, auto pred) const {
+        return detail::segment_boundary<Left>(lo, hi, x, root, e(), op, pred,
+            [&](int p, I, I) { return pool[p].val; },
+            [&](int p, bool right) { return right ? pool[p].right : pool[p].left; });
+    }
+
   public:
+    // 在构造范围内求满足 pred(prod(l,r)) 的最大 r 或最小 l。空积为真，扩展后只能由真变假。
+    // O(log U)，不分配节点，左搜仍按从左到右的顺序合并。
+    I max_right(I l, auto pred) const { return boundary<false>(l, pred); }
+    I min_left(I r, auto pred) const { return boundary<true>(r, pred); }
     DynamicSegTree(I l, I r) : lo(l), hi(r) { assert(l < r); }
     void set(I x, T v) {
         assert(lo <= x && x < hi);

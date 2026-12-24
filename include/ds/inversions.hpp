@@ -1,4 +1,5 @@
 #pragma once
+#include "../comb/permutation_rank.hpp"
 #include <algorithm>
 #include <cassert>
 #include <cmath>
@@ -10,7 +11,7 @@ namespace cp {
 
 // 分块求区间逆序对 · O(√n) 查询
 // 参考并致谢 hitonanode/cplib-cpp/data_structure/static_range_inversion.hpp
-// get(l,r) 查询非空 [l,r)，相等不计。预处理时间与空间均为 O(n√n)。
+// get(l,r) 查询 [l,r)，相等不计。预处理时间与空间均为 O(n√n)。
 // cp::StaticRangeInversion<int> s({3, 1, 2, 2});
 // assert(s.get(0, 4) == 3);
 // 参考 https://stackoverflow.com/questions/21763392/counting-inversions-in-ranges
@@ -82,7 +83,8 @@ template <typename T> struct StaticRangeInversion {
     }
     long long get(int l, int r) const {
         assert(l >= 0 and l <= N and r >= 0 and r <= N and l <= r);
-        if (l == r) return 0;
+        if (l == r)
+            return 0;
         const int lb = (l + bs - 1) / bs, rb = (r == N ? nb_bc : r / bs) - 1;
         long long ret = 0;
         if (l / bs == (r - 1) / bs) {
@@ -111,9 +113,8 @@ template <typename T> struct StaticRangeInversion {
         int less_cnt = 0, j = (rb + 1) * bs;
         for (int p = std::max(0, (lb - 1) * bs), q = lb * bs; p < q; p++) {
             if (vals_sorted[p].second >= l) {
-                while (
-                    j < std::min(N, (rb + 2) * bs) and
-                    (vals_sorted[j].second >= r or vals_sorted[j].first < vals_sorted[p].first)) {
+                while (j < std::min(N, (rb + 2) * bs) and
+                       (vals_sorted[j].second >= r or vals_sorted[j].first < vals_sorted[p].first)) {
                     less_cnt += (vals_sorted[j].second < r);
                     j++;
                 }
@@ -124,4 +125,67 @@ template <typename T> struct StaticRangeInversion {
     }
 };
 
+// 对相同的键按原位置编号，避免把相等元素计作逆序。
+namespace detail {
+template <class T> std::vector<int> inversion_order(const std::vector<T> &a) {
+    std::vector<int> order(a.size());
+    std::iota(order.begin(), order.end(), 0);
+    std::sort(order.begin(), order.end(), [&](int i, int j) {
+        if (a[i] < a[j])
+            return true;
+        if (a[j] < a[i])
+            return false;
+        return i < j;
+    });
+    return order;
 }
+} // namespace detail
+// 第 i 项为向左轮转 i 位后的逆序数，i ∈ [0,n)。O(n log n)。
+template <class T> std::vector<long long> rotation_inversions(const std::vector<T> &a) {
+    auto order = detail::inversion_order(a);
+    int n = a.size();
+    std::vector<int> rank(n), delta(n);
+    for (int l = 0, r; l < n; l = r) {
+        r = l + 1;
+        while (r < n && !(a[order[l]] < a[order[r]]))
+            ++r;
+        for (int i = l; i < r; ++i) {
+            rank[order[i]] = i;
+            delta[order[i]] = n - r - l; // 首项移到末尾，增加严格大于它的项数，减去严格小于它的项数。
+        }
+    }
+    long long inv = PermutationRank::inversions(rank);
+    std::vector<long long> ans(n);
+    for (int i = 0; i < n; ++i) {
+        ans[i] = inv;
+        inv += delta[i];
+    }
+    return ans;
+}
+// 将 a 变成 b 的最少相邻交换次数，重集不同返回 −1。O(n log n)。
+template <class T> long long adjacent_swap_distance(const std::vector<T> &a, const std::vector<T> &b) {
+    if (a.size() != b.size())
+        return -1;
+    auto x = detail::inversion_order(a), y = detail::inversion_order(b);
+    std::vector<int> dest(a.size());
+    for (int i = 0; i < int(a.size()); ++i) {
+        if (a[x[i]] < b[y[i]] || b[y[i]] < a[x[i]])
+            return -1;
+        dest[x[i]] = y[i];
+    }
+    return PermutationRank::inversions(dest);
+}
+// 表项 [l][r] 为 0 基区间 [l,r) 的逆序数，含空区间。时间、空间 O(n²)。
+template <class T> auto all_range_inversions(const std::vector<T> &a) {
+    int n = a.size();
+    std::vector ans(n + 1, std::vector<long long>(n + 1));
+    for (int l = n - 1; l >= 0; --l) {
+        int smaller = 0;
+        for (int r = l + 1; r <= n; ++r) {
+            smaller += a[r - 1] < a[l];
+            ans[l][r] = ans[l + 1][r] + smaller;
+        }
+    }
+    return ans;
+}
+} // namespace cp
