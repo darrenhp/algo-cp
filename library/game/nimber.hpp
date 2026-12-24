@@ -58,12 +58,22 @@ struct Nimber64 {
 
     Nimber64 sqrt() const noexcept { return pow(1ULL << 63); }
 
+    // 解 x²+x=a。这里的解域是完整的 64 位尼姆数域。
     static std::vector<Nimber64> solve_quadratic_monic(Nimber64 a) {
         if ((a.v >> 63) & 1) return {};
         const auto &q = quad_table();
         ull x = q[0][a.v & 65535] ^ q[1][(a.v >> 16) & 65535] ^
                 q[2][(a.v >> 32) & 65535] ^ q[3][(a.v >> 48) & 65535];
         return {Nimber64(x), Nimber64(x ^ 1)};
+    }
+
+    // 解 x²+a·x=b，返回所有不同的根。a 非零时令 y=x/a，复用 y²+y=b/a²。
+    // 参考并致谢 maspypy/library 的 nt/nimber/solve_quadratic.hpp。
+    static std::vector<Nimber64> solve_quadratic(Nimber64 a, Nimber64 b) {
+        if (!a) return {b.sqrt()};
+        auto roots = solve_quadratic_monic(b / (a * a));
+        for (auto &x : roots) x *= a;
+        return roots;
     }
 
   private:
