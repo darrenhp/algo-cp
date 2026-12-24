@@ -1,3 +1,7 @@
+#include "graph/tree/active_diameter.hpp"
+#include "geometry/indexed_hull.hpp"
+#include "geometry/convex_hull.hpp"
+#include "ds/piecewise_constant.hpp"
 #include "ds/beats.hpp"
 #include "dp/branch_bound_knapsack.hpp"
 #include "dp/mitm_knapsack.hpp"
@@ -28,6 +32,10 @@ struct TextMonoid {
     using S = string;
     static S op(const S &a, const S &b) { return a + b; }
     static S e() { return {}; }
+};
+
+struct IncreasingAffine : AffineSumAction<> {
+    static long long mapping(F f, long long x) { return f.a * x + f.b; }
 };
 
 int main() {
@@ -562,5 +570,222 @@ int main() {
                 for (int i = 0; i < n; ++i)
                     assert(t.get(i).lo == a[i]);
         }
+    }
+    // 密集数组逐项模拟平移、整段作用和闭窗口，检查所有极大段的边界。
+    mt19937 window_rng(4612);
+    for (int rep = 0; rep < 140; ++rep) {
+        int l = -9;
+        vector<int> a(24);
+        PiecewiseConstant<int> t(l, l + 24, 0);
+        for (int step = 0; step < 220; ++step) {
+            int n = a.size(), x = window_rng() % n, y = window_rng() % n;
+            if (x > y)
+                swap(x, y);
+            ++y;
+            int v = int(window_rng() % 9) - 4;
+            int op = window_rng() % 10;
+            if (op < 3) {
+                t.assign(l + x, l + y, v);
+                fill(a.begin() + x, a.begin() + y, v);
+            } else if (op < 6) {
+                t.apply(l + x, l + y, v);
+                for (int i = x; i < y; ++i)
+                    a[i] += v;
+            } else if (op == 6) {
+                t.shift(v);
+                l += v;
+            } else if (op == 7 || n <= 3) {
+                int m = window_rng() % 9;
+                l -= m;
+                t.extend_left(l, v);
+                a.insert(a.begin(), m, v);
+            } else {
+                int d = window_rng() % min(9, n);
+                if (op == 8)
+                    t.slide_min(v, v + d);
+                else
+                    t.slide_max(v, v + d);
+                l -= v;
+                for (int i = 0; i + d < n; ++i) {
+                    auto [u, w] = minmax_element(a.begin() + i, a.begin() + i + d + 1);
+                    a[i] = op == 8 ? *u : *w;
+                }
+                a.resize(n - d);
+            }
+            n = a.size();
+            assert(t.domain() == pair(l + 0LL, l + n + 0LL));
+            vector<tuple<long long, long long, int>> expected;
+            for (int i = 0, j; i < n; i = j) {
+                j = i + 1;
+                while (j < n && a[i] == a[j])
+                    ++j;
+                expected.emplace_back(l + i, l + j, a[i]);
+            }
+            assert(t.runs() == expected);
+            x = window_rng() % n;
+            y = window_rng() % n;
+            if (x > y)
+                swap(x, y);
+            auto [u, w] = minmax_element(a.begin() + x, a.begin() + y + 1);
+            assert(t.minmax(l + x, l + y + 1) == pair(*u, *w) && t.get(l + x) == a[x]);
+        }
+    }
+    {
+        PiecewiseConstant<> t(-1000000000000LL, 1000000000000LL, 0);
+        for (int i = 0; i < 200; i += 2)
+            t.assign(i, i + 1, 1);
+        t.slide_min(0, 1);
+        assert(t.size() == 1 && t.get(0) == 0);
+    }
+    // 每次增删后重建静态凸包，并对照所有存活点计算线性最值。
+    mt19937 hull_rng(9917);
+    for (int m : {1, 2, 3, 7, 16, 37}) {
+        vector<long long> xs(m);
+        iota(xs.begin(), xs.end(), -12);
+        geo::IndexedHull t(xs);
+        vector<geo::IPoint> input;
+        vector<int> active;
+        for (int rep = 0; rep < 2000; ++rep) {
+            if (active.empty() || hull_rng() % 2) {
+                geo::IPoint p{xs[hull_rng() % m], int(hull_rng() % 19) - 9};
+                active.push_back(t.insert(p));
+                input.push_back(p);
+            } else {
+                int i = hull_rng() % active.size(), id = active[i];
+                assert(t.erase(id) && !t.erase(id));
+                active.erase(active.begin() + i);
+            }
+            geo::Polygon<long long> ps;
+            for (int i : active)
+                ps.push_back(input[i]);
+            assert(t.hull() == geo::convex_hull(ps));
+            assert(t.size() == int(ps.size()));
+            if (ps.empty())
+                continue;
+            geo::IPoint dir{int(hull_rng() % 15) - 7, int(hull_rng() % 15) - 7};
+            auto [low, high] = ranges::minmax(ps | views::transform([&](auto p) { return p.dot(dir); }));
+            assert(t.linear_max(dir.x, dir.y) == high && t.linear_min(dir.x, dir.y) == low);
+            int l = int(hull_rng() % 42) - 14, r = int(hull_rng() % 42) - 14;
+            if (l > r)
+                swap(l, r);
+            int got = t.support(l, r, dir.x, dir.y);
+            bool any = false;
+            if (got != -1)
+                assert(l <= input[got].x && input[got].x < r);
+            for (auto p : ps)
+                if (l <= p.x && p.x < r) {
+                    any = true;
+                    assert(got != -1 && dir.dot(input[got]) >= dir.dot(p));
+                }
+            assert(any == (got != -1));
+            auto lower = t.lower();
+            for (int i : lower)
+                assert(t.lower_side(input[i]) == 0);
+            for (auto p : ps)
+                assert(t.lower_side(p) >= 0);
+            assert(ranges::find(active, t.support(dir.x, dir.y)) != active.end());
+        }
+    }
+
+    {
+        geo::IndexedHull t({-1, 0, 1});
+        int a = t.insert({0, 2}), b = t.insert({0, 2});
+        assert(t.erase({0, 2}) && !t.erase(a) && t.support(0, 1) == b);
+        assert(t.erase(b) && t.empty() && !t.erase({2, 0}));
+    }
+    {
+        PersistentSequence<A> t({A::leaf(2), A::leaf(5), A::leaf(3), A::leaf(1)});
+        t.apply(0, 4, {2, 1});
+        t.reverse(0, 4);
+        auto old = t;
+        t.erase(1, 3);
+        assert(t.max_prefix([](auto s) { return s.sum <= 3; }) == 1);
+        vector<long long> out;
+        old.for_each([&](auto s) { out.push_back(s.sum); });
+        assert(out == vector<long long>({3, 7, 11, 5}));
+        assert(old.max_prefix([](auto s) { return s.sum <= 10; }) == 2);
+        ImplicitTreap<TextMonoid> words({"abc", "def", "g", "h"});
+        words.reverse(1, 4);
+        assert(words.max_prefix([](const string &s) { return string_view("abchg").starts_with(s); }) ==
+               3);
+    }
+
+    // 以每个启用点为起点走树，对照负边、空集、点开关和边权变化。
+    for (int n = 1; n <= 36; ++n) {
+        AdjGraph<> g(n);
+        vector<vector<pair<int, int>>> adj(n);
+        for (int i = 1; i < n; ++i) {
+            int p = pick(i);
+            g.arc(p, i);
+            adj[p].emplace_back(i, i - 1);
+            adj[i].emplace_back(p, i - 1);
+        }
+        StaticTopTree st(g);
+        ActiveDiameter info(vector<long long>(n - 1, 1), false);
+        StaticTopTreeDP dp(st, info);
+        assert(dp.all_prod().diameter == -1);
+        for (int rep = 0; rep < 250; ++rep) {
+            if (n == 1 || pick(2)) {
+                int u = pick(n);
+                info.active[u].flip();
+                dp.update_vertex(u);
+            } else {
+                int e = pick(n - 1);
+                info.weight[e] = pick(21) - 10;
+                dp.update_edge(e);
+            }
+            long long best = -1;
+            auto dfs = [&](auto &&self, int u, int from, long long d) -> void {
+                if (info.active[u])
+                    best = max(best, d);
+                for (auto [v, e] : adj[u])
+                    if (v != from)
+                        self(self, v, u, d + info.weight[e]);
+            };
+            for (int i = 0; i < n; ++i)
+                if (info.active[i])
+                    dfs(dfs, i, -1, 0);
+            assert(dp.all_prod().diameter == best);
+        }
+    }
+    {
+        int n = 100000;
+        AdjGraph<> g(n);
+        for (int i = 1; i < n; ++i)
+            g.arc(i - 1, i);
+        StaticTopTree st(g);
+        ActiveDiameter info(vector<long long>(n - 1, 1));
+        StaticTopTreeDP dp(st, info);
+        assert(dp.all_prod().diameter == n - 1);
+        info.weight[n / 2] = 2;
+        assert(dp.update_edge(n / 2).diameter == n);
+    }
+    {
+        // 穷举长度七的三值序列，验证不交换的标记复合和闭窗口。
+
+        for (int mask = 0; mask < 2187; ++mask)
+            for (int d = 0; d <= 6; ++d) {
+                cp::PiecewiseConstant<long long, IncreasingAffine> p(0, 7, 0);
+                int a[7], t = mask;
+                for (int i = 0; i < 7; ++i, t /= 3)
+                    p.assign(i, i + 1, a[i] = t % 3);
+                p.apply(0, 7, {2, 1});
+                p.apply(2, 6, {3, -2});
+                for (int i = 0; i < 7; ++i) {
+                    a[i] = a[i] * 2 + 1;
+                    if (i >= 2 && i < 6)
+                        a[i] = 3 * a[i] - 2;
+                }
+                p.slide_max(-1, d - 1);
+                for (int i = 0; i < 7 - d; ++i)
+                    assert(p.get(i + 1) == *max_element(a + i, a + i + d + 1));
+            }
+        long long c = 1000000000000000000LL;
+        geo::IndexedHull h({-c, 0, c});
+        for (long long x : {-c, 0LL, c})
+            for (long long y : {-c, 0LL, c})
+                h.insert({x, y});
+        assert(h.hull().size() == 4 && h.linear_max(c, c) == __int128(c) * c * 2);
+        assert(h.lower_side({0, -c}) == 0 && h.lower_side({0, c}) == 1);
     }
 }

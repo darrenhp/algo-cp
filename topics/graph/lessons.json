@@ -859,5 +859,21 @@
       "ds/unionfind"
     ],
     "alias": "grid_decremental_connectivity 在线断边"
+  },
+  {
+    "id": "active_diameter",
+    "source": "graph/active_diameter",
+    "title": "启用点集的动态树直径",
+    "category": "树上算法",
+    "cost": "单点或单边修改 O(log n)，查询 O(1)",
+    "idea": "静态 Top Tree 的每条主链维护链长、两端到启用点的最远距离和内部直径。合并时跨边路径由两侧最远距离与连接边组成。",
+    "lead": "树形固定，在线开关顶点或修改边权，查询启用点之间的最大距离。",
+    "note": "顶点和边从 0 编号，边权数组按 arc 的插入顺序给出，父亲指向儿子。允许负边和相同端点。没有启用点返回 −1。修改 info 后调用对应更新，树与 info 须比 dp 存活更久。",
+    "example": "cp::AdjGraph<> g(3); g.arc(0,1); g.arc(0,2);\ncp::StaticTopTree st(g); cp::ActiveDiameter info({2,5});\ncp::StaticTopTreeDP dp(st,info);\nassert(dp.all_prod().diameter==7);\ninfo.active[2]=false; assert(dp.update_vertex(2).diameter==2);\ninfo.weight[0]=4; assert(dp.update_edge(0).diameter==4);",
+    "related": [
+      "graph/static_top_tree",
+      "graph/tree_diameter"
+    ],
+    "alias": "QTREE4 dynamic_tree_diameter"
   }
 ]

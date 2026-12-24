@@ -197,5 +197,37 @@
       "geometry/convex_hull"
     ],
     "alias": "max_norm_sum 向量和"
+  },
+  {
+    "id": "indexed_hull",
+    "source": "geometry/indexed_hull",
+    "title": "预登记横坐标的动态凸包",
+    "category": "凸包与半平面",
+    "cost": "更新 O(log³(m+1)+log(n+1))，最值 O(log(m+1))",
+    "idea": "线段树每层维护左右子链的公切线。比较切线两端的目标函数值就能判断最优点在哪侧，删除后只需重新计算受影响路径上的公切线。",
+    "lead": "提前知道 m 个可能的横坐标时，支持在线插入、删除和查询线性最值。",
+    "note": "整数坐标和查询系数的绝对值不超过 10¹⁸。n 为累计插入数。编号从 0 开始，重复点可单独删除。空集先判 empty()。upper 和 lower 从左到右给出严格凸链的编号，完整凸包按逆时针返回坐标。",
+    "example": "geo::IndexedHull h({0,1,2});\nh.insert({0,0}); int i=h.insert({1,4}); h.insert({2,1});\nassert(h.linear_max(1,2)==9 && h.support(1,2)==i);\nh.erase(i); assert(h.linear_max(1,2)==4 && h.upper().size()==2);",
+    "related": [
+      "geometry/dynamic_hull",
+      "geometry/convex_hull"
+    ],
+    "alias": "dynamic_convex_hull_offline decremental_upper_hull linear_max linear_min"
+  },
+  {
+    "id": "hull_support",
+    "source": "geometry/indexed_hull",
+    "title": "区间点积最值与下凸链判侧",
+    "category": "凸包与半平面",
+    "cost": "区间查询 O(log²(m+1))，判侧 O(log(m+1))",
+    "idea": "把区间拆成线段树节点，分别沿公切线查找最优点。查询点相对下凸链的位置时，根据桥两端的横坐标决定继续下降还是直接计算叉积。",
+    "lead": "只在指定横坐标区间内选一个点，使点积最大。",
+    "note": "support(l,r,a,b) 使用原横坐标 [l,r)，返回 0 基插入编号，无点返回 −1。求最小值时同时取反两个系数。lower_side 在上方、链上、下方分别返回 1、0、−1，横坐标越界返回 −1。",
+    "example": "geo::IndexedHull h({-1,0,1});\nh.insert({-1,0}); h.insert({0,-2}); h.insert({1,0});\nassert(h.support(-1,1,0,-1)==1 && h.lower_side({0,-1})==1);",
+    "related": [
+      "geometry/indexed_hull",
+      "geometry/convex_hull"
+    ],
+    "alias": "lower_convex_hull_segtree min_dot"
   }
 ]

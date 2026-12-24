@@ -4,16 +4,16 @@
 
 | 来源 | 上游头文件 | 新增 | 对应 | 复用 | 部分 | 原表 | 单列 | 未评估 | 待复查 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| [maspypy](https://github.com/maspypy/library/tree/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/) | 878 | 103 | 494 | 259 | 1 | 0 | 10 | 11 | 0 |
-| [suisen-cp](https://github.com/suisen-cp/cp-library-cpp/tree/c49e847ae29ed11510ad9cd7713f5ec77ddf20b1/library/) | 365 | 32 | 212 | 92 | 0 | 0 | 23 | 6 | 0 |
-| [ei1333](https://github.com/ei1333/library/tree/5b877b0d84925a027fafa142d3550f3b74efc0ea/) | 324 | 25 | 245 | 47 | 0 | 0 | 3 | 4 | 0 |
-| 合计 | 1567 | 160 | 951 | 398 | 1 | 0 | 36 | 21 | 0 |
+| [maspypy](https://github.com/maspypy/library/tree/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/) | 878 | 108 | 492 | 256 | 1 | 0 | 10 | 11 | 0 |
+| [suisen-cp](https://github.com/suisen-cp/cp-library-cpp/tree/c49e847ae29ed11510ad9cd7713f5ec77ddf20b1/library/) | 365 | 33 | 212 | 91 | 0 | 0 | 23 | 6 | 0 |
+| [ei1333](https://github.com/ei1333/library/tree/5b877b0d84925a027fafa142d3550f3b74efc0ea/) | 324 | 26 | 245 | 46 | 0 | 0 | 3 | 4 | 0 |
+| 合计 | 1567 | 167 | 949 | 393 | 1 | 0 | 36 | 21 | 0 |
 
 “新增”含扩展接口。“对应”按核心用途静态核对。“复用”需要组合、换算法或接受性能差异。“部分”是仍有缺口或边界待验证的候选。“原表”只沿用旧索引，未重新做完整等价测试。“单列”包含通用工具和非算法条目。没有逐题运行三个库的全部上游验证程序。
 
 ## 复用方案复测
 
-以下 5 条原先归入复用，现已实现并加入[边界与差分测试](../scripts/test_boundaries.cpp)。表中按上游文件计数，多个接口可共用同一份本地模板。
+以下功能已加入[边界与差分测试](../scripts/test_boundaries.cpp)。表中按上游文件计数，多个接口可共用同一份本地模板。
 
 | 功能 | 对照方法 |
 |---|---|
@@ -23,6 +23,14 @@
 | [分支限界背包](https://darrenhp.github.io/algo-cp/#/dp/branch_bound_knapsack) | 随机对照折半背包，另测零重量及大容量 |
 | [区间截断与频次](https://darrenhp.github.io/algo-cp/#/ds/beats_counts) | 与数组逐项修改对照，核对原值、新值、变化数量和区间和 |
 
+分段常值函数复用[隐式 Treap 的只读前缀搜索](https://darrenhp.github.io/algo-cp/#/ds/treap_prefix)。动态凸包预先登记横坐标，动态树直径需要固定树形。
+
+| 功能 | 选用条件 | 对照方法 |
+|---|---|---|
+| [分段常值函数](https://darrenhp.github.io/algo-cp/#/ds/piecewise_constant) | 坐标跨度大，需要滑窗、平移或区间最值。只做覆盖和遍历时仍可用 IntervalMap | 逐项模拟 30,800 步，核对定义域、所有极大段、点值和区间最值 |
+| [预登记横坐标的动态凸包](https://darrenhp.github.io/algo-cp/#/geometry/indexed_hull) | 横坐标预先给定，在线增删，反复查询线性函数最值 | 12,000 步增删，每步用静态凸包和逐点扫描核对 |
+| [动态树直径](https://darrenhp.github.io/algo-cp/#/graph/active_diameter) | 固定树形，允许负边、开关顶点和改权 | 9,000 步随机更新后枚举启用点对，另测十万点长链 |
+
 ## 历史映射复核
 
 6199bdc 复核了 3f8607a 中的 768 条原表记录，其中新增 24 条、复用 105 条、对应 637 条、未评估 1 条、部分 1 条。新增接口的穷举和随机对拍见[边界测试](../scripts/test_boundaries.cpp)。静态核对只确认表中描述的操作，不能据此推断全部重载、数值范围或复杂度一致。
@@ -31,9 +39,9 @@
 
 | 来源与基线 | 总计 | 新增 | 对应 | 复用 | 部分 | 单列 | 未评估 |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| maspypy 相关 | 293 | 83 | 46 | 163 | 0 | 0 | 1 |
-| suisen-cp 相关 | 111 | 24 | 23 | 63 | 0 | 0 | 1 |
-| ei1333 全部 | 324 | 25 | 245 | 47 | 0 | 3 | 4 |
+| maspypy 相关 | 293 | 86 | 46 | 160 | 0 | 0 | 1 |
+| suisen-cp 相关 | 111 | 25 | 23 | 62 | 0 | 0 | 1 |
+| ei1333 全部 | 324 | 26 | 245 | 46 | 0 | 3 | 4 |
 
 新模板和扩展方法的回归测试见[跨库测试](../scripts/test_cross.cpp)。下表按用途归类，路径存在、接口可用、复杂度相同是不同的判断。复用时请核对目标题目的约束，尤其是复杂度、下标和数值范围。
 
@@ -64,6 +72,7 @@
 | ei1333 | [`string/wildcard-pattern-matching.hpp`](https://github.com/ei1333/library/blob/5b877b0d84925a027fafa142d3550f3b74efc0ea/string/wildcard-pattern-matching.hpp) | [`string/hamming_ntt`](../include/string/hamming_ntt.hpp) | 双侧通配的哈明距离 · [示例](https://darrenhp.github.io/algo-cp/#/string/wildcard_both) |
 | ei1333 | [`structure/convex-hull-trick/dynamic-li-chao-tree.hpp`](https://github.com/ei1333/library/blob/5b877b0d84925a027fafa142d3550f3b74efc0ea/structure/convex-hull-trick/dynamic-li-chao-tree.hpp) | [`ds/extra/persistent_li_chao`](../include/ds/extra/persistent_li_chao.hpp) | 可持久化动态李超树 · [示例](https://darrenhp.github.io/algo-cp/#/ds/persistent_li_chao) |
 | ei1333 | [`structure/convex-hull-trick/persistent-dynamic-li-chao-tree.hpp`](https://github.com/ei1333/library/blob/5b877b0d84925a027fafa142d3550f3b74efc0ea/structure/convex-hull-trick/persistent-dynamic-li-chao-tree.hpp) | [`ds/extra/persistent_li_chao`](../include/ds/extra/persistent_li_chao.hpp) | 可持久化动态李超树 · [示例](https://darrenhp.github.io/algo-cp/#/ds/persistent_li_chao) |
+| ei1333 | [`structure/dynamic-tree/diameter.hpp`](https://github.com/ei1333/library/blob/5b877b0d84925a027fafa142d3550f3b74efc0ea/structure/dynamic-tree/diameter.hpp) | [`graph/tree/active_diameter`](../include/graph/tree/active_diameter.hpp) | [示例](https://darrenhp.github.io/algo-cp/#/graph/active_diameter)。在固定树形上支持开关顶点和修改边权。每次修改后由静态 Top Tree 重新合并受影响的树簇，不支持换边。 |
 | ei1333 | [`structure/dynamic-tree/lazy-top-tree.hpp`](https://github.com/ei1333/library/blob/5b877b0d84925a027fafa142d3550f3b74efc0ea/structure/dynamic-tree/lazy-top-tree.hpp) | [`graph/dynamic/lazy_forest`](../include/graph/dynamic/lazy_forest.hpp) | 动态森林的路径和子树联合更新 · [示例](https://darrenhp.github.io/algo-cp/#/graph/lazy_forest)。同一动态森林可更新路径与子树。要求可交换的聚合，不覆盖任意簇状态。 |
 | ei1333 | [`structure/dynamic-tree/link-cut-tree-for-subtree.hpp`](https://github.com/ei1333/library/blob/5b877b0d84925a027fafa142d3550f3b74efc0ea/structure/dynamic-tree/link-cut-tree-for-subtree.hpp) | [`graph/dynamic/tree_fold`](../include/graph/dynamic/tree_fold.hpp) | 动态换根与虚子树聚合 · [示例](https://darrenhp.github.io/algo-cp/#/graph/tree_fold)。用实链和有序映射合并虚子树，期望均摊 O(log² n)，需按本库接口定义状态。 |
 | ei1333 | [`structure/dynamic-tree/subtree-add-subtree-sum.hpp`](https://github.com/ei1333/library/blob/5b877b0d84925a027fafa142d3550f3b74efc0ea/structure/dynamic-tree/subtree-add-subtree-sum.hpp) | [`graph/dynamic/euler_forest`](../include/graph/dynamic/euler_forest.hpp) | 欧拉游走树与动态子树更新 · [示例](https://darrenhp.github.io/algo-cp/#/graph/euler_forest) |
@@ -93,6 +102,10 @@
 | maspypy | [`ds/csr.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/ds/csr.hpp) | [`ds/extra/csr`](../include/ds/extra/csr.hpp) | 压缩行存储与稀疏邻接表 · [示例](https://darrenhp.github.io/algo-cp/#/ds/csr) |
 | maspypy | [`ds/kdtree/kdtree.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/ds/kdtree/kdtree.hpp) | [`ds/kd_tree`](../include/ds/kd_tree.hpp) | 二维 KD 树最近邻 · [示例](https://darrenhp.github.io/algo-cp/#/ds/kd_nearest)。除闭矩形报告外支持最近邻和排除自身，并列返回编号最小者。 |
 | maspypy | [`ds/offline_query/range_xor_basis_query.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/ds/offline_query/range_xor_basis_query.hpp) | [`ds/range_xor_basis`](../include/ds/range_xor_basis.hpp) | 区间线性基与第 k 小异或值 · [示例](https://darrenhp.github.io/algo-cp/#/ds/range_basis_kth)。basis(l,r) 可取整段的异或空间。保留非空零表示，时间 O(B²)，空间 O(nB)。 |
+| maspypy | [`ds/piecewise_constant/piecewise_constant.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/ds/piecewise_constant/piecewise_constant.hpp) | [`ds/piecewise_constant`](../include/ds/piecewise_constant.hpp) | [示例](https://darrenhp.github.io/algo-cp/#/ds/piecewise_constant)。在有限整数定义域上支持平移、左端扩展、滑窗最值和导出常值段。窗口偏移为闭区间。 |
+| maspypy | [`ds/piecewise_constant/piecewise_constant_acted.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/ds/piecewise_constant/piecewise_constant_acted.hpp) | [`ds/piecewise_constant`](../include/ds/piecewise_constant.hpp) | [示例](https://darrenhp.github.io/algo-cp/#/ds/piecewise_constant)。apply 默认区间加，自定义标记需严格保序。常数覆盖用 assign。 |
+| maspypy | [`ds/piecewise_constant/piecewise_constant_acted_RMQ.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/ds/piecewise_constant/piecewise_constant_acted_RMQ.hpp) | [`ds/piecewise_constant`](../include/ds/piecewise_constant.hpp) | [示例](https://darrenhp.github.io/algo-cp/#/ds/piecewise_constant)。minmax(l,r) 查询非空 [l,r) 的最小值及最大值，期望 O(log(m+1))，m 为常值段数。 |
+| maspypy | [`ds/piecewise_constant/piecewise_constant_basic.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/ds/piecewise_constant/piecewise_constant_basic.hpp) | [`ds/piecewise_constant`](../include/ds/piecewise_constant.hpp) | [示例](https://darrenhp.github.io/algo-cp/#/ds/piecewise_constant)。以极大常值段为隐式 Treap 的节点。单点读取 get，区间覆盖 assign，顺序导出 runs。 |
 | maspypy | [`ds/randomized_bst/rbst_acted_set.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/ds/randomized_bst/rbst_acted_set.hpp) | [`ds/extra/fold_map`](../include/ds/extra/fold_map.hpp) | 有序映射与键区间聚合 · [示例](https://darrenhp.github.io/algo-cp/#/ds/fold_map) |
 | maspypy | [`ds/range_max_change.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/ds/range_max_change.hpp) | [`ds/extra/suffix_changes`](../include/ds/extra/suffix_changes.hpp) | 追加元素时的后缀最值与 MEX 变化 · [示例](https://darrenhp.github.io/algo-cp/#/ds/suffix_changes) |
 | maspypy | [`ds/range_mex_change.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/ds/range_mex_change.hpp) | [`ds/extra/suffix_changes`](../include/ds/extra/suffix_changes.hpp) | 追加元素时的后缀最值与 MEX 变化 · [示例](https://darrenhp.github.io/algo-cp/#/ds/suffix_changes) |
@@ -115,6 +128,7 @@
 | maspypy | [`enumerate/xor_range.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/enumerate/xor_range.hpp) | [`number/integer_tools`](../include/number/integer_tools.hpp) | 异或映射与二进制区间分解 · [示例](https://darrenhp.github.io/algo-cp/#/number/xor_intervals) |
 | maspypy | [`flow/dynamic_mcf_on_line.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/flow/dynamic_mcf_on_line.hpp) | [`graph/flow/line_flow`](../include/graph/flow/line_flow.hpp) | 直线源汇的增量费用流 · [示例](https://darrenhp.github.io/algo-cp/#/graph/line_flow)。单位容量增删走最优残量路径，同时保留 BFlow 重算方案。 |
 | maspypy | [`geo/convex_polygon_dp_order.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/geo/convex_polygon_dp_order.hpp) | [`geometry/convex_dp_order`](../include/geometry/convex_dp_order.hpp) | 凸多边形动态规划的有向边序 · [示例](https://darrenhp.github.io/algo-cp/#/geometry/convex_dp_order) |
+| maspypy | [`geo/lower_convex_hull_segtree.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/geo/lower_convex_hull_segtree.hpp) | [`geometry/indexed_hull`](../include/geometry/indexed_hull.hpp) | [示例](https://darrenhp.github.io/algo-cp/#/geometry/hull_support)。按横坐标 [l,r) 查询点积最值的插入编号，支持下链判侧。原题按下标时需要横坐标严格递增，默认不保留共线中间点。 |
 | maspypy | [`geo/max_norm_sum.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/geo/max_norm_sum.hpp) | [`geometry/minkowski_sum`](../include/geometry/minkowski_sum.hpp) | [示例](https://darrenhp.github.io/algo-cp/#/geometry/max_norm_sum)。按极角扫描求最大模平方，O(n log n)，还原原数组下标。 |
 | maspypy | [`graph/all_cycle_common_vertices.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/graph/all_cycle_common_vertices.hpp) | [`graph/cycle_vertices`](../include/graph/cycle_vertices.hpp) | [示例](https://darrenhp.github.io/algo-cp/#/graph/cycle_vertices)。环外拓扑动态规划与环上差分，总时间 O(n+m)。 |
 | maspypy | [`graph/bipartite_balanced_edge_coloring.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/graph/bipartite_balanced_edge_coloring.hpp) | [`graph/matching/edge_coloring`](../include/graph/matching/edge_coloring.hpp) | 二分图的均衡边染色 · [示例](https://darrenhp.github.io/algo-cp/#/graph/balanced_edges) |
@@ -179,6 +193,7 @@
 | maspypy | [`string/trie_map.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/string/trie_map.hpp) | [`string/extra/trie_map`](../include/string/extra/trie_map.hpp) | 任意有序键的前缀树 · [示例](https://darrenhp.github.io/algo-cp/#/string/trie_map) |
 | maspypy | [`string/wildcard_pattern_matching.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/string/wildcard_pattern_matching.hpp) | [`string/hamming_ntt`](../include/string/hamming_ntt.hpp) | 双侧通配的哈明距离 · [示例](https://darrenhp.github.io/algo-cp/#/string/wildcard_both) |
 | suisen-cp | [`algebra/monoid/affine_clamp.hpp`](https://github.com/suisen-cp/cp-library-cpp/blob/c49e847ae29ed11510ad9cd7713f5ec77ddf20b1/library/algebra/monoid/affine_clamp.hpp) | [`ds/extra/clamp_monoid`](../include/ds/extra/clamp_monoid.hpp) | 仿射截断与双向调整费用 · [示例](https://darrenhp.github.io/algo-cp/#/ds/clamp_monoid) |
+| suisen-cp | [`algorithm/dynamic_convex_hull_offline.hpp`](https://github.com/suisen-cp/cp-library-cpp/blob/c49e847ae29ed11510ad9cd7713f5ec77ddf20b1/library/algorithm/dynamic_convex_hull_offline.hpp) | [`geometry/indexed_hull`](../include/geometry/indexed_hull.hpp) | [示例](https://darrenhp.github.io/algo-cp/#/geometry/indexed_hull)。预登记 m 个横坐标。按坐标或插入编号删除，线性最值 O(log(m+1))，更新 O(log³(m+1)+log(n+1))。 |
 | suisen-cp | [`convolution/convolution_large.hpp`](https://github.com/suisen-cp/cp-library-cpp/blob/c49e847ae29ed11510ad9cd7713f5ec77ddf20b1/library/convolution/convolution_large.hpp) | [`comb/extra/block_convolution`](../include/comb/extra/block_convolution.hpp) | 超长卷积与三角区域卷积 · [示例](https://darrenhp.github.io/algo-cp/#/poly/block_convolution) |
 | suisen-cp | [`convolution/min_plus_convolution.hpp`](https://github.com/suisen-cp/cp-library-cpp/blob/c49e847ae29ed11510ad9cd7713f5ec77ddf20b1/library/convolution/min_plus_convolution.hpp) | [`dp/shaped_minplus`](../include/dp/shaped_minplus.hpp) | 一侧凸或凹的 min-plus 卷积 · [示例](https://darrenhp.github.io/algo-cp/#/dp/shaped_minplus) |
 | suisen-cp | [`convolution/multi_variate_convolution_circular.hpp`](https://github.com/suisen-cp/cp-library-cpp/blob/c49e847ae29ed11510ad9cd7713f5ec77ddf20b1/library/convolution/multi_variate_convolution_circular.hpp) | [`comb/extra/cyclic_tensor`](../include/comb/extra/cyclic_tensor.hpp) | 多维循环卷积 · [示例](https://darrenhp.github.io/algo-cp/#/poly/cyclic_tensor) |
@@ -252,11 +267,10 @@
 | ei1333 | [`structure/bbst/persistent-lazy-weight-balanced-tree.hpp`](https://github.com/ei1333/library/blob/5b877b0d84925a027fafa142d3550f3b74efc0ea/structure/bbst/persistent-lazy-weight-balanced-tree.hpp) | [`ds/treap`](../include/ds/treap.hpp) | 持久化序列的范围作用、拆合与翻转用隐式 Treap，期望复杂度。普通叶式拼接另见 WeightBalancedTree。 |
 | ei1333 | [`structure/bbst/persistent-red-black-tree.hpp`](https://github.com/ei1333/library/blob/5b877b0d84925a027fafa142d3550f3b74efc0ea/structure/bbst/persistent-red-black-tree.hpp) | [`ds/treap`](../include/ds/treap.hpp) | 用 ImplicitTreap 或 PersistentSequence 复用区间积、翻转与作用。期望对数时间，不承诺红黑树最坏界。 |
 | ei1333 | [`structure/bbst/red-black-tree.hpp`](https://github.com/ei1333/library/blob/5b877b0d84925a027fafa142d3550f3b74efc0ea/structure/bbst/red-black-tree.hpp) | [`ds/treap`](../include/ds/treap.hpp) | 用 ImplicitTreap 或 PersistentSequence 复用区间积、翻转与作用。期望对数时间，不承诺红黑树最坏界。 |
-| ei1333 | [`structure/dynamic-tree/diameter.hpp`](https://github.com/ei1333/library/blob/5b877b0d84925a027fafa142d3550f3b74efc0ea/structure/dynamic-tree/diameter.hpp) | [`graph/tree/tree_diameter`](../include/graph/tree/tree_diameter.hpp) | 每次边权改变后重算树直径，单次 O(n)，无动态对数界。 |
 | ei1333 | [`structure/dynamic-tree/vertex-set-path-composite.hpp`](https://github.com/ei1333/library/blob/5b877b0d84925a027fafa142d3550f3b74efc0ea/structure/dynamic-tree/vertex-set-path-composite.hpp) | [`graph/dynamic/link_cut`](../include/graph/dynamic/link_cut.hpp) | 路径聚合指定仿射复合并保存正反方向。 |
 | ei1333 | [`structure/heap/erasable-heap.hpp`](https://github.com/ei1333/library/blob/5b877b0d84925a027fafa142d3550f3b74efc0ea/structure/heap/erasable-heap.hpp) | [`ds/ordered_treap`](../include/ds/ordered_treap.hpp) | 使用有序多重集合取首尾和按值删除，常数与堆实现不同。 |
 | ei1333 | [`structure/heap/skew-heap.hpp`](https://github.com/ei1333/library/blob/5b877b0d84925a027fafa142d3550f3b74efc0ea/structure/heap/skew-heap.hpp) | [`ds/meldable_heap`](../include/ds/meldable_heap.hpp) | MeldableHeap 用左偏堆实现 meld，整堆作用选择可延迟版本，根编号随操作更新。 |
-| ei1333 | [`structure/others/decremental-upper-hull.hpp`](https://github.com/ei1333/library/blob/5b877b0d84925a027fafa142d3550f3b74efc0ea/structure/others/decremental-upper-hull.hpp) | [`geometry/dynamic_hull`](../include/geometry/dynamic_hull.hpp) | DynamicHull 按时间重放插入、删除，取 hull 后筛选所需链。删除后重建，最坏单次 O(n log n)。 |
+| ei1333 | [`structure/others/decremental-upper-hull.hpp`](https://github.com/ei1333/library/blob/5b877b0d84925a027fafa142d3550f3b74efc0ea/structure/others/decremental-upper-hull.hpp) | [`geometry/indexed_hull`](../include/geometry/indexed_hull.hpp) | [示例](https://darrenhp.github.io/algo-cp/#/geometry/indexed_hull)。按原下标顺序插入全部点，再按编号 erase，upper 返回从左到右的严格上链编号。同横坐标只取最高点，不保证与专用结构同速。 |
 | ei1333 | [`structure/others/linear-rmq.hpp`](https://github.com/ei1333/library/blob/5b877b0d84925a027fafa142d3550f3b74efc0ea/structure/others/linear-rmq.hpp) | [`ds/sparse_table`](../include/ds/sparse_table.hpp) | 稀疏表同为常数时间查询，预处理空间为 O(n log n)。 |
 | ei1333 | [`structure/union-find/bipartite-graph.hpp`](https://github.com/ei1333/library/blob/5b877b0d84925a027fafa142d3550f3b74efc0ea/structure/union-find/bipartite-graph.hpp) | [`ds/rollback_parity`](../include/ds/rollback_parity.hpp) | 每条边施加异色约束，检查全部连通分量。 |
 | ei1333 | [`structure/wavelet/wavelet-matrix-point-add-rectangle-sum.hpp`](https://github.com/ei1333/library/blob/5b877b0d84925a027fafa142d3550f3b74efc0ea/structure/wavelet/wavelet-matrix-point-add-rectangle-sum.hpp) | [`ds/wavelet_matrix`](../include/ds/wavelet_matrix.hpp) | 按层登记树状数组，prod 的回调中累加，apply 的回调中更新。 |
@@ -307,8 +321,6 @@
 | maspypy | [`ds/offline_query/add_remove_query.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/ds/offline_query/add_remove_query.hpp) | [`ds/time_segment_tree`](../include/ds/time_segment_tree.hpp) | 将每个键两次事件配为左闭右开生存区间。 |
 | maspypy | [`ds/offline_query/rectangle_add_point_sum.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/ds/offline_query/rectangle_add_point_sum.hpp) | [`ds/extra/dual_segtree_2d`](../include/ds/extra/dual_segtree_2d.hpp) | 稠密坐标使用二维对偶线段树，稀疏离线使用扫描线或四角差分与二维树状数组。 |
 | maspypy | [`ds/offline_query/static_monoid_products.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/ds/offline_query/static_monoid_products.hpp) | [`ds/disjoint_sparse_table`](../include/ds/disjoint_sparse_table.hpp) | 任意结合操作用不交稀疏表。可逆时可再简化成前缀积。 |
-| maspypy | [`ds/piecewise_constant/piecewise_constant_acted.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/ds/piecewise_constant/piecewise_constant_acted.hpp) | [`ds/odt`](../include/ds/odt.hpp) | IntervalMap::visit 收集常值段及长度，统计最值或记录频次变化后逐段 assign。耗时依赖访问段数，最坏线性段数。 |
-| maspypy | [`ds/piecewise_constant/piecewise_constant_acted_RMQ.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/ds/piecewise_constant/piecewise_constant_acted_RMQ.hpp) | [`ds/odt`](../include/ds/odt.hpp) | IntervalMap::visit 收集常值段及长度，统计最值或记录频次变化后逐段 assign。耗时依赖访问段数，最坏线性段数。 |
 | maspypy | [`ds/point_set_range_sum_sqrt.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/ds/point_set_range_sum_sqrt.hpp) | [`ds/fenwick`](../include/ds/fenwick.hpp) | 普通点修改区间和直接用 Fenwick。 |
 | maspypy | [`ds/power_query.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/ds/power_query.hpp) | [`number/integer_tools`](../include/number/integer_tools.hpp) | 固定底数时预存各二进制幂，再按指数置位相乘。 |
 | maspypy | [`ds/prefix_sum.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/ds/prefix_sum.hpp) | [`ds/range_bit`](../include/ds/range_bit.hpp) | 只读场景可直接建立长度 n+1 的前缀数组。 |
@@ -353,7 +365,6 @@
 | maspypy | [`geo/dynamic_upper_hull.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/geo/dynamic_upper_hull.hpp) | [`geometry/dynamic_hull`](../include/geometry/dynamic_hull.hpp) | 分别使用 convex_layers、DynamicHull 和 IncrementalHull，取上链时按凸包方向截取。 |
 | maspypy | [`geo/furthest_pair.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/geo/furthest_pair.hpp) | [`geometry/calipers`](../include/geometry/calipers.hpp) | 先求凸包，再用旋转卡壳求最远点对，保留原下标。 |
 | maspypy | [`geo/incremental_convex_hull.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/geo/incremental_convex_hull.hpp) | [`geometry/dynamic_hull`](../include/geometry/dynamic_hull.hpp) | 分别使用 convex_layers、DynamicHull 和 IncrementalHull，取上链时按凸包方向截取。 |
-| maspypy | [`geo/lower_convex_hull_segtree.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/geo/lower_convex_hull_segtree.hpp) | [`geometry/convex_hull`](../include/geometry/convex_hull.hpp) | 按下标维护有效点，对所查区间的有效点重建 convex_hull，取下链后扫描点积。单次 O(m log m)，不具备动态桥接的查询性能。 |
 | maspypy | [`graph/bitset/bfs_bitset.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/graph/bitset/bfs_bitset.hpp) | [`graph/core/graph`](../include/graph/core/graph.hpp) | 普通 BFS 同样可得距离，稠密图位集加速不同。 |
 | maspypy | [`graph/bitset/transitive_closure.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/graph/bitset/transitive_closure.hpp) | [`graph/dag_closure`](../include/graph/dag_closure.hpp) | 先缩强连通分量，在 DAG 上求传递闭包。 |
 | maspypy | [`graph/blackbox/mst.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/graph/blackbox/mst.hpp) | [`graph/optimization/boruvka`](../include/graph/optimization/boruvka.hpp) | 隐式最小生成树需给出各分量的最便宜出边。 |
@@ -522,7 +533,6 @@
 | maspypy | [`template/prefix_state_segtree.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/template/prefix_state_segtree.hpp) | [`ds/segtree`](../include/ds/segtree.hpp) | 前缀状态分段合并，维护具体信息的结合律。 |
 | maspypy | [`template/rollback_dfs.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/template/rollback_dfs.hpp) | [`ds/time_segment_tree`](../include/ds/time_segment_tree.hpp) | 时间线段树 DFS 时保存快照，退出结点时回滚。 |
 | suisen-cp | [`algebra/monoid/affine.hpp`](https://github.com/suisen-cp/cp-library-cpp/blob/c49e847ae29ed11510ad9cd7713f5ec77ddf20b1/library/algebra/monoid/affine.hpp) | [`ds/monoid`](../include/ds/monoid.hpp) | 通过 S、op、e 组合规则。仿射函数用 AffineMonoid，按从左到右的顺序复合。 |
-| suisen-cp | [`algorithm/dynamic_convex_hull_offline.hpp`](https://github.com/suisen-cp/cp-library-cpp/blob/c49e847ae29ed11510ad9cd7713f5ec77ddf20b1/library/algorithm/dynamic_convex_hull_offline.hpp) | [`geometry/dynamic_hull`](../include/geometry/dynamic_hull.hpp) | DynamicHull 按时间重放插入、删除，取 hull 后筛选所需链。删除后重建，最坏单次 O(n log n)。 |
 | suisen-cp | [`algorithm/inversion_number.hpp`](https://github.com/suisen-cp/cp-library-cpp/blob/c49e847ae29ed11510ad9cd7713f5ec77ddf20b1/library/algorithm/inversion_number.hpp) | [`comb/permutation_rank`](../include/comb/permutation_rank.hpp) | 按值和原下标稳定离散化后调用 inversions。 |
 | suisen-cp | [`algorithm/offline_dynamic_connectivity_component_sum.hpp`](https://github.com/suisen-cp/cp-library-cpp/blob/c49e847ae29ed11510ad9cd7713f5ec77ddf20b1/library/algorithm/offline_dynamic_connectivity_component_sum.hpp) | [`ds/undo_unionfind`](../include/ds/undo_unionfind.hpp) | 每个存活区间挂时间线段树，进入时合并并维护分量和，退出时回滚。 |
 | suisen-cp | [`convolution/convolution_2_64.hpp`](https://github.com/suisen-cp/cp-library-cpp/blob/c49e847ae29ed11510ad9cd7713f5ec77ddf20b1/library/convolution/convolution_2_64.hpp) | [`comb/extra/karatsuba`](../include/comb/extra/karatsuba.hpp) | 使用无符号 64 位系数实例化 Karatsuba，自然回绕。时间复杂度约 O(n^1.585)。 |
@@ -941,8 +951,6 @@
 | maspypy | [`ds/offline_query/rectangle_add_rectangle_sum.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/ds/offline_query/rectangle_add_rectangle_sum.hpp) | [`ds/rectangle_add_sum`](../include/ds/rectangle_add_sum.hpp) | RectangleAddSum 登记矩形加和求和请求，统一离线扫描。 |
 | maspypy | [`ds/offline_query/rollback_mo.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/ds/offline_query/rollback_mo.hpp) | [`ds/rollback_mo`](../include/ds/rollback_mo.hpp) | RollbackMo 右端单向推进，左端临时加入后撤回。 |
 | maspypy | [`ds/pbds.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/ds/pbds.hpp) | [`ds/extra/pbds`](../include/ds/extra/pbds.hpp) | FastHashMap、OrderedSet、ThinHeap 采用 GNU PBDS，需保留扩展头文件。 |
-| maspypy | [`ds/piecewise_constant/piecewise_constant.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/ds/piecewise_constant/piecewise_constant.hpp) | [`ds/odt`](../include/ds/odt.hpp) | IntervalMap 用断点保存常值段，支持 assign 与 visit。仅维护覆盖时选 IntervalSet。 |
-| maspypy | [`ds/piecewise_constant/piecewise_constant_basic.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/ds/piecewise_constant/piecewise_constant_basic.hpp) | [`ds/odt`](../include/ds/odt.hpp) | IntervalMap 用断点保存常值段，支持 assign 与 visit。仅维护覆盖时选 IntervalSet。 |
 | maspypy | [`ds/randomized_bst/rbst.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/ds/randomized_bst/rbst.hpp) | [`ds/treap`](../include/ds/treap.hpp) | ImplicitTreap 按位置插删、翻转和移动区间，可选幺半群或带作用规则。标记要与翻转相容。 |
 | maspypy | [`ds/randomized_bst/rbst_acted_monoid.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/ds/randomized_bst/rbst_acted_monoid.hpp) | [`ds/treap`](../include/ds/treap.hpp) | ImplicitTreap 按位置插删、翻转和移动区间，可选幺半群或带作用规则。标记要与翻转相容。 |
 | maspypy | [`ds/randomized_bst/rbst_commutative_monoid.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/ds/randomized_bst/rbst_commutative_monoid.hpp) | [`ds/treap`](../include/ds/treap.hpp) | ImplicitTreap 按位置插删、翻转和移动区间，可选幺半群或带作用规则。标记要与翻转相容。 |
