@@ -63,31 +63,56 @@ struct CentroidDecomposition {
     }
 
     std::pair<int, int> find_current_centroids(int r, int conn_size) {
-        assert(is_alive.at(r));
+        int a = -1, b = -1;
+        locate(r, conn_size, par, subtree_size, order, [&](int u) { return alive(u); },
+               [](int) { return 1; }, [&](int u) { (a < 0 ? a : b) = u; });
+        return {a, b};
+    }
 
-        const int thres = conn_size / 2;
-
-        int c1 = -1, c2 = -1;
-
+  private:
+    template <class Sum>
+    void locate(int r, int conn_size, std::vector<int> &par, std::vector<Sum> &subtree_size,
+                std::vector<int> &order, auto live, auto weight, auto emit) const {
+        assert(live(r));
+        Sum total = 0;
         order.assign(1, r);
         par[r] = -1;
-        for (int i = 0; i < (int)order.size(); ++i) {
+        for (int i = 0; i < int(order.size()); ++i) {
             int u = order[i];
-            subtree_size[u] = 1;
-            for (int v : to[u]) if (v != par[u] && alive(v)) {
+            subtree_size[u] = weight(u);
+            assert(subtree_size[u] >= 0);
+            total += subtree_size[u];
+            for (int v : to[u]) if (v != par[u] && live(v)) {
                 par[v] = u;
                 order.push_back(v);
             }
         }
-        assert((int)order.size() == conn_size);
+        assert(int(order.size()) == conn_size);
         for (auto it = order.rbegin(); it != order.rend(); ++it) {
             int u = *it;
-            bool ok = conn_size - subtree_size[u] <= thres;
-            for (int v : to[u]) if (v != par[u] && alive(v) && subtree_size[v] > thres) ok = false;
-            if (ok) (c1 < 0 ? c1 : c2) = u;
+            bool ok = total - subtree_size[u] <= total / 2;
+            for (int v : to[u])
+                if (v != par[u] && live(v) && subtree_size[v] > total / 2) ok = false;
+            if (ok) emit(u);
             if (par[u] != -1) subtree_size[par[u]] += subtree_size[u];
         }
-        return {c1, c2};
+    }
+
+  public:
+    // O(n) 返回整棵树的全部重心，0 基升序。点权为非负整数，省略时全为 1。
+    // 零权点可能使重心超过两个。查询不改变点分治的状态。
+    template <class T = long long>
+    std::vector<int> centroids(const std::vector<T> &weight = {}) const {
+        assert(weight.empty() || int(weight.size()) == V);
+        if (!V) return {};
+        std::vector<int> p(V), q, answer;
+        std::vector<__int128> sums(V);
+        std::vector<bool> center(V);
+        locate(0, V, p, sums, q, [](int) { return true; },
+               [&](int u) -> __int128 { return weight.empty() ? 1 : weight[u]; },
+               [&](int u) { center[u] = true; });
+        for (int u = 0; u < V; ++u) if (center[u]) answer.push_back(u);
+        return answer;
     }
 
     template <class F> void run(int r, F &&callback) {

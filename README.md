@@ -75,6 +75,8 @@ python3 scripts/test_package.py
 /tmp/algo-cp-cross
 "$CXX" -std=c++23 -O1 -D_GLIBCXX_ASSERTIONS -Iinclude scripts/test_boundaries.cpp -o /tmp/algo-cp-boundaries
 /tmp/algo-cp-boundaries
+"$CXX" -std=c++23 -O1 -D_GLIBCXX_ASSERTIONS -Iinclude scripts/test_graph_review.cpp -o /tmp/algo-cp-graph_review
+/tmp/algo-cp-graph_review
 node topics/dp/tests/integration/check.js
 ```
 

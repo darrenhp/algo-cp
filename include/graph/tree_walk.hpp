@@ -43,6 +43,34 @@ struct TreeWalk {
         assert(preorder.size() == g.size());
     }
 };
+
+// 给已有 TreeWalk 增加分层编号，O(n) 构造，查询 O(log n)。原树与编号均为 0 基。
+// 先序按深度稳定分组等价于按相同子节点顺序做 BFS。每层内部的先序号递增。
+struct TreeLevels {
+    std::vector<int> order,id;
+    explicit TreeLevels(const TreeWalk& t):order(t.in.size()),id(t.in.size()),in(t.in),out(t.out),start(t.in.size()+1){
+        for(int d:t.depth)++start[d+1];
+        for(int d=1;d<int(start.size());++d)start[d]+=start[d-1];
+        auto cursor=start;
+        for(int u:t.preorder){
+            id[u]=cursor[t.depth[u]]++;
+            order[id[u]]=u;
+        }
+    }
+    // 返回 u 子树内绝对深度为 depth 的 BFS 编号区间 [l,r)。根深度为 0。
+    std::pair<int,int> range(int u,int depth)const{
+        assert(0<=u && u<int(order.size()));
+        if(depth<0)return {0,0};
+        if(depth>=int(order.size()))return {int(order.size()),int(order.size())};
+        auto bound=[&](int key){
+            return int(std::lower_bound(order.begin()+start[depth],order.begin()+start[depth+1],key,
+                [&](int v,int x){return in[v]<x;})-order.begin());
+        };
+        return {bound(in[u]),bound(out[u])};
+    }
+  private:
+    std::vector<int> in,out,start;
+};
 // 无向简单图，顶点与边从 0 编号。按生成树逆序配对，每个奇边连通块剩一条边。
 struct TwoEdgePaths {
     struct Path {
