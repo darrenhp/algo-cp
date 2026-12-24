@@ -831,5 +831,53 @@
       "number/floor_sum"
     ],
     "alias": "lattice point count"
+  },
+  {
+    "id": "prime64",
+    "source": "number/runtime_mod64",
+    "title": "单个 64 位整数的素性判断",
+    "category": "素数与筛法",
+    "cost": "O(log n)",
+    "idea": "把 n−1 的二次幂部分单独提出，用固定底数逐个检查，乘积先提升到 128 位。",
+    "lead": "只有零星几个大整数要判素性时，可以直接调用 is_prime64。",
+    "note": "输入最多 64 位。负数、0 和 1 返回 false，不修改 RuntimeMod64 的模数。若要枚举整段质数，改用区间筛。",
+    "example": "static_assert(!cp::is_prime64(-59));\nassert(cp::is_prime64(18446744073709551557ULL));\nassert(!cp::is_prime64(341550071728321ULL));",
+    "related": [
+      "number/segmented_sieve",
+      "number/runtime_mod64"
+    ],
+    "alias": "deterministic Miller Rabin"
+  },
+  {
+    "id": "prime_sqrt",
+    "source": "number/runtime_mod64",
+    "title": "动态质数模平方根",
+    "category": "模运算",
+    "cost": "取决于模数和非剩余搜索",
+    "idea": "模整数的 sqrt 返回可空结果，先检查是否有解，再用取负得到另一个根。",
+    "lead": "给定质数 p 和剩余类 a，求满足 x²≡a 的较小非负根。",
+    "note": "模数为 2 或输入为 0 时仅一个根。合数模抛出 invalid_argument。切换模数后要重新构造输入值，不能继续使用旧根。",
+    "example": "using M=cp::RuntimeMod64<4>; M::set_mod(17);\nauto x=M(13).sqrt(); assert(x && x->val()==8 && (-*x).val()==9);\nassert(!M(3).sqrt());",
+    "related": [
+      "number/runtime_mod64",
+      "number/prime64"
+    ],
+    "alias": "Tonelli Shanks mod sqrt"
+  },
+  {
+    "id": "denominators",
+    "source": "number/integer_tools",
+    "title": "由整数商反求除数区间",
+    "category": "整除分块与求和",
+    "cost": "O(1)",
+    "idea": "先把负除数转为正除数，再把负分子转为非负。此时对 q>0，最小除数是 n 除以 q+1 下取整再加一，最大除数是 n 除以 q 下取整。",
+    "lead": "已知被除数 n 和取整后的商 q，反求所有满足条件的整数除数。",
+    "note": "第三个参数为正时查 [1,bound]，为负时查 [bound,−1]。返回闭区间 [from,to]，from>to 表示无解。省略参数时查所有正的 long long 除数。",
+    "example": "auto [a,b]=cp::floor_denominators(20,3); assert(a==6 && b==6);\nauto [l,r]=cp::ceil_denominators(20,-2,-20); assert(l==-10 && r==-7);",
+    "related": [
+      "number/integer_tools",
+      "number/floor_sum"
+    ],
+    "alias": "find denominators"
   }
 ]

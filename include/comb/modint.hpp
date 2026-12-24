@@ -1,5 +1,6 @@
 #pragma once
 #include <algorithm>
+#include <cstdint>
 #include <cassert>
 #include <iostream>
 #include <optional>
@@ -64,6 +65,35 @@ template <class M> std::vector<M> batch_inverse(const std::vector<M> &a) {
         p *= x;
     }
     return r;
+}
+
+// 已确认 p 为质数。只对规范化的模整数调用，奇质数时分解 p−1 的二次幂部分。
+template <class M> std::optional<M> prime_sqrt(M x) {
+    using U = std::uint64_t;
+    const U p = M::mod();
+    if (!x.val() || p == 2) return x;
+    const U half = (p - 1) / 2;
+    if (x.pow(half) != 1) return std::nullopt;
+    U q = p - 1;
+    int s = 0;
+    while (!(q & 1)) q >>= 1, ++s;
+    M r = x.pow((q + 1) / 2);
+    if (s > 1) {
+        U z = 2;
+        while (M(z).pow(half) == 1) ++z;
+        M c = M(z).pow(q), t = x.pow(q);
+        while (t != 1) {
+            M u = t;
+            int i = 0;
+            while (u != 1) u *= u, ++i;
+            M b = c.pow(U(1) << (s - i - 1));
+            r *= b;
+            c = b * b;
+            t *= c;
+            s = i;
+        }
+    }
+    return r.val() < (-r).val() ? r : -r;
 }
 }
 
@@ -153,20 +183,7 @@ public:
     // sqrt 求质数模下的平方根，返回较小的非负根，无解返回 std::nullopt。
     std::optional<M> sqrt() const {
         if constexpr (!is_prime()) throw std::invalid_argument("sqrt: prime modulus required");
-        if(!v || P == 2) return *this;
-        if(pow((P - 1) / 2) != 1) return std::nullopt;
-        int q = P - 1, s = 0, z = 2;
-        while (!(q & 1)) q >>= 1, ++s;
-        while (M(z).pow((P - 1) / 2) == 1) ++z;
-        M c = M(z).pow(q), t = pow(q), r = pow((q + 1) / 2);
-        while (t != 1) {
-            M u = t;
-            int i = 0;
-            while (u != 1) u *= u, ++i;
-            M b = c.pow(1LL << (s - i - 1));
-            r *= b; c = b * b; t *= c; s = i;
-        }
-        return std::min(r, -r);
+        return detail::prime_sqrt(*this);
     }
     // primitive_root 返回质数模下的最小正原根，可用于构造 NTT 单位根，首次计算后缓存。
     static M primitive_root() {

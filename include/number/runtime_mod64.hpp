@@ -1,11 +1,39 @@
 #pragma once
 #include "../comb/modint.hpp"
 #include <cstdint>
+#include <bit>
 #include <concepts>
 #include <string>
 // 全宽 64 位模整数与动态模数 · 加减乘 O(1)，幂与逆元 O(log m + log k)
 // ModInt64<P> 使用固定模数，RuntimeMod64<Id> 每个编号独立设置模数，要求 m≥2。切换模数使旧值失效。pow 接收无符号指数，inv 要求可逆。
 namespace cp {
+// 单个无符号 64 位整数的确定性素性判断。独立于所有动态模数实例。
+// 固定底数参考并致谢 https://cp-algorithms.com/algebra/primality_tests.html
+inline constexpr bool is_prime64(std::uint64_t n) {
+    using U = std::uint64_t;
+    if (n < 2 || !(n & 1)) return n == 2;
+    const int s = std::countr_zero(n - 1);
+    const U odd = (n - 1) >> s;
+    auto mul = [n](U x, U y) -> U { return __uint128_t(x) * y % n; };
+    for (U a : {2, 325, 9375, 28178, 450775, 9780504, 1795265022}) {
+        a %= n;
+        if (!a) continue;
+        U x = 1;
+        for (U e = odd; e; e >>= 1, a = mul(a, a))
+            if (e & 1) x = mul(x, a);
+        if (x == 1) continue;
+        for (int i = 1; i < s && x != n - 1; ++i) x = mul(x, x);
+        if (x != n - 1) return false;
+    }
+    return true;
+}
+
+// 有符号输入先排除负数，避免转换成大正数。
+template <std::signed_integral I> requires (sizeof(I) <= 8)
+constexpr bool is_prime64(I n) {
+    return n > 1 && is_prime64(static_cast<std::uint64_t>(n));
+}
+
 template <std::uint64_t P, int Id = 0> class ModInt64 {
     using U = std::uint64_t;
     using M = ModInt64;
@@ -80,6 +108,11 @@ template <std::uint64_t P, int Id = 0> class ModInt64 {
         if (a != 1)
             return std::nullopt;
         return x;
+    }
+    // 仅质数模。返回较小非负平方根，无解返回空。先验证模数，避免在合数模上循环。
+    std::optional<M> sqrt() const {
+        if (!is_prime64(mod())) throw std::invalid_argument("sqrt: prime modulus required");
+        return detail::prime_sqrt(*this);
     }
     M inv() const { return try_inv().value(); }
     static M decimal(std::string_view s) { return detail::parse_decimal<M>(s); }

@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <functional>
 #include <numeric>
+#include <limits>
 #include <tuple>
 #include <utility>
 
@@ -15,6 +16,42 @@
 // interval_xor 与 quotient_ranges 使用闭区间 [from,to]。power_sum 的指数范围为 [0,n)。
 #include <vector>
 namespace cp {
+// 反求使 floor(n/x)=q 的整数除数闭区间 [from,to]。bound>0 查 [1,bound]，
+// bound<0 查 [bound,−1]，无解返回 {1,0}。O(1)。参考并致谢 suisen-cp 的 find_denominators.hpp。
+namespace detail {
+inline std::pair<long long, long long> divisor_bounds(__int128 n, __int128 q, long long bound) {
+    if (!bound)
+        return {1, 0};
+    if (bound < 0)
+        n = -n;
+    // 对正 d 有 floor(−a/d)=−1−floor((a−1)/d)。提升位宽后再取反以容纳最小负数。
+    if (n < 0) {
+        n = -1 - n;
+        q = -1 - q;
+    }
+    if (q < 0)
+        return {1, 0};
+    __int128 from = n / (q + 1) + 1, to = bound < 0 ? -__int128(bound) : bound;
+    if (q)
+        to = std::min(to, n / q);
+    if (from > to)
+        return {1, 0};
+    if (bound < 0)
+        return {-to, -from};
+    return {from, to};
+}
+} // namespace detail
+inline std::pair<long long, long long>
+floor_denominators(long long n, long long q, long long bound = std::numeric_limits<long long>::max()) {
+    return detail::divisor_bounds(n, q, bound);
+}
+// 同上，改查 ceil(n/x)=q。仍以 from>to 表示空区间。
+inline std::pair<long long, long long>
+ceil_denominators(long long n, long long q, long long bound = std::numeric_limits<long long>::max()) {
+    return detail::divisor_bounds(-__int128(n), -__int128(q), bound);
+}
+
+
 // 枚举使 l≤(x xor mask)<r 的不交半开区间，O(64)。mask=0 时为原区间的二进制分解。
 // 输入允许 r=2⁶⁴，回调接收 128 位端点，顺序不保证递增，返回 false 提前结束。
 template<class Emit>

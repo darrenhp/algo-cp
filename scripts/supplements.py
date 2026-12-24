@@ -3,7 +3,7 @@ import json
 
 
 def supplements(topics):
-    for group in ('number', 'comb', 'ds', 'linear', 'misc', 'probability', 'graph', 'geometry', 'string', 'dp', 'greedy'):
+    for group in ('number', 'comb', 'ds', 'linear', 'misc', 'probability', 'graph', 'geometry', 'string', 'dp', 'greedy', 'game'):
         file = topics/group/'lessons.json'
         if not file.exists():
             continue

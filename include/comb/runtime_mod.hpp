@@ -40,6 +40,11 @@ public:
     std::optional<M> try_inv() const { return detail::inverse_mod(*this); }
     M pow(long long k) const { return detail::signed_power(*this,k); }
     static std::vector<M> batch_inv(const std::vector<M> &a) { return detail::batch_inverse(a); }
+    // 当前模数必须是质数。返回较小非负平方根，无解返回空。
+    std::optional<M> sqrt() const {
+        if (!detail::prime(p)) throw std::invalid_argument("sqrt: prime modulus required");
+        return detail::prime_sqrt(*this);
+    }
     M inv() const { return try_inv().value(); }
 };
 }

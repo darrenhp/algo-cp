@@ -1,0 +1,17 @@
+[
+  {
+    "id": "nimber_quadratic",
+    "source": "game/nimber",
+    "title": "尼姆数二次方程",
+    "category": "I. 公平组合游戏 · Nimber 域与 SG 代数",
+    "cost": "固定 64 位，首次使用时建表",
+    "idea": "a 为零时取唯一平方根。否则把未知量写成 a 乘 y，再由 y²+y=b/a² 求解。",
+    "lead": "已知尼姆数 a 和 b，求 x²+a·x=b 的所有不同根。",
+    "note": "运算在完整的 64 位尼姆数域内进行。无解返回空向量，有两个根时它们的异或为 a。",
+    "example": "using N=cp::Nimber64; auto roots=N::solve_quadratic(5,0);\nassert(roots.size()==2 && roots[0]+roots[1]==N(5));\nassert(N::solve_quadratic(0,1).size()==1);",
+    "related": [
+      "game/nimber-field"
+    ],
+    "alias": "Nimber quadratic"
+  }
+]

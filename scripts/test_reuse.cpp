@@ -1,3 +1,9 @@
+#include "number/integer_tools.hpp"
+#include "ds/range_tree.hpp"
+#include "dp/minplus.hpp"
+#include "comb/runtime_mod.hpp"
+#include "number/runtime_mod64.hpp"
+#include "game/nimber.hpp"
 #include "dp/unimodal.hpp"
 #include "ds/actions.hpp"
 #include "ds/lazy_segtree.hpp"
@@ -188,7 +194,155 @@ void check_lattice() {
         assert(cp::lattice_count(h) == count);
     }
 }
+void check_prime_and_nimber() {
+    using R = cp::RuntimeMod64<7>;
+    using S = cp::RuntimeMod<7>;
+    R::set_mod(17);
+    vector<bool> prime(1000001, true);
+    prime[0] = prime[1] = false;
+    for (int p = 2; p <= 1000; ++p)
+        if (prime[p])
+            for (int x = p * p; x <= 1000000; x += p)
+                prime[x] = false;
+    for (int n = 0; n <= 1000000; ++n)
+        assert(cp::is_prime64(n) == prime[n]);
+    assert(R::mod() == 17);
+    assert(!cp::is_prime64(341550071728321ULL));
+    assert(!cp::is_prime64(3825123056546413051ULL));
+    assert(!cp::is_prime64(UINT64_MAX));
+    static_assert(!cp::is_prime64(-59));
+    for (int p = 2; p <= 500; ++p) {
+        S::set_mod(p);
+        R::set_mod(p);
+        if (!prime[p]) {
+            auto rejected = [](auto v) {
+                try {
+                    (void)v.sqrt();
+                } catch (const invalid_argument &) {
+                    return true;
+                }
+                return false;
+            };
+            assert(rejected(S(0)) && rejected(R(1)));
+            continue;
+        }
+        vector<int> root(p, -1);
+        for (int x = 0; x <= p / 2; ++x)
+            root[x * x % p] = x;
+        for (int a = 0; a < p; ++a) {
+            auto r = R(a).sqrt();
+            auto s = S(a).sqrt();
+            assert(bool(r) == (root[a] >= 0) && bool(s) == bool(r));
+            if (r)
+                assert(r->val() == uint64_t(root[a]) && s->val() == root[a]);
+        }
+    }
+    constexpr auto p = 18446744073709551557ULL;
+    static_assert(cp::is_prime64(p));
+    using F = cp::ModInt64<p>;
+    R::set_mod(p);
+    for (int i = 0; i < 1000; ++i) {
+        uint64_t x = (uint64_t(gen()) << 32) | gen();
+        x %= p;
+        auto expected = min<uint64_t>(x, p - x);
+        assert((F(x) * F(x)).sqrt().value().val() == expected);
+        assert((R(x) * R(x)).sqrt().value().val() == expected);
+    }
+    using N = cp::Nimber64;
+    assert(N::solve_quadratic(1, 1ULL << 63).empty());
+    auto rand_nim = []() { return N((uint64_t(gen()) << 32) | gen()); };
+    for (int i = 0; i < 1024; ++i) {
+        N a = i % 4 ? rand_nim() : N(0), x = rand_nim(), b = x * x + a * x;
+        auto roots = N::solve_quadratic(a, b);
+        assert(roots.size() == (a ? 2 : 1));
+        assert(ranges::find(roots, x) != roots.end());
+        assert(ranges::find(roots, x + a) != roots.end());
+        for (auto y : roots)
+            assert(y * y + a * y == b);
+    }
+}
+
+void check_triples() {
+    using T = long long;
+    for (int it = 0; it < 4000; ++it) {
+        int n = rnd(31);
+        vector<array<T, 3>> a(n);
+        vector<T> dp{0};
+        for (auto &row : a) {
+            for (T &x : row)
+                x = rnd(51) - 25;
+            vector<T> ndp(dp.size() + 2, LLONG_MAX);
+            for (int i = 0; i < int(dp.size()); ++i)
+                for (int d = 0; d < 3; ++d)
+                    ndp[i + d] = min(ndp[i + d], dp[i] + row[d]);
+            dp.swap(ndp);
+        }
+        cp::TripleMinPlus<T> ans(a);
+        for (int k = 0; k <= 2 * n; ++k) {
+            auto choice = ans.restore(k);
+            assert(ans[k] == dp[k] && int(choice.size()) == n);
+            T val = 0;
+            for (int i = 0; i < n; ++i) {
+                assert(0 <= choice[i] && choice[i] <= 2);
+                val += a[i][choice[i]];
+            }
+            assert(val == ans[k] && accumulate(choice.begin(), choice.end(), 0) == k);
+        }
+    }
+}
+
+void check_sparse_updates() {
+    cp::RangeTree<long long, long long> tree;
+    vector<array<int, 5>> ops;
+    for (int i = 0; i < 500; ++i) {
+        int l = rnd(17) - 8, r = l + rnd(9), d = rnd(17) - 8, u = d + rnd(9);
+        for (int x : {l, r})
+            for (int y : {d, u})
+                tree.add_point(x, y);
+        ops.push_back({l, r, d, u, rnd(51) - 25});
+    }
+    tree.build();
+    map<pair<int, int>, long long> brute;
+    for (auto [l, r, d, u, w] : ops) {
+        tree.add(l, d, w);
+        tree.add(r, u, w);
+        tree.add(l, u, -w);
+        tree.add(r, d, -w);
+        for (int x = l; x < r; ++x)
+            for (int y = d; y < u; ++y)
+                brute[{x, y}] += w;
+        for (int x : {l, r, rnd(31) - 15})
+            for (int y : {d, u, rnd(31) - 15})
+                assert((tree.prefix(x + 1, y + 1) == brute[{x, y}]));
+    }
+}
+
+void check_denominators() {
+    for (int n = -60; n <= 60; ++n)
+        for (int q = -65; q <= 65; ++q)
+            for (int b : {-20, -1, 0, 1, 20})
+                for (bool up : {false, true}) {
+                    auto [from, to] =
+                        up ? cp::ceil_denominators(n, q, b) : cp::floor_denominators(n, q, b);
+                    int count = 0;
+                    for (int x = min(b, -1); x <= max(b, 1); ++x)
+                        if (x && ((b < 0 && x < 0) || (b > 0 && x > 0))) {
+                            auto value = up ? ceil(double(n) / x) : floor(double(n) / x);
+                            assert((from <= x && x <= to) == (value == q));
+                            count += value == q;
+                        }
+                    assert(count == max(0LL, to - from + 1));
+                }
+    assert(cp::floor_denominators(LLONG_MIN, 1, LLONG_MIN).first == LLONG_MIN);
+    assert(cp::ceil_denominators(LLONG_MIN, LLONG_MIN).second == 1);
+    assert(cp::floor_denominators(LLONG_MAX, 0).second == 0);
+}
+
 int main() {
+    check_denominators();
+    check_sparse_updates();
+    check_triples();
+    check_prime_and_nimber();
     for (int i = -100; i <= 100; ++i) {
         int calls = 0;
         auto [x, y] = cp::golden_search(-50., 50., [&](double t) {

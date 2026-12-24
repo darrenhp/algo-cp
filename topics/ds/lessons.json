@@ -1108,5 +1108,21 @@
       "ds/range_stats"
     ],
     "alias": "min2 max2"
+  },
+  {
+    "id": "range_tree_diff",
+    "source": "ds/range_tree",
+    "title": "稀疏矩形加与单点查询",
+    "category": "二维查询与扫描线",
+    "cost": "每次 O(log² n)",
+    "idea": "把每次加法拆成四个带符号的点修改。沿两个方向取前缀和，就能在操作过程中随时读出某个位置的值。",
+    "lead": "坐标很大而修改范围已知时，只登记矩形四角，不必登记查询点。",
+    "note": "矩形 [l,r)×[d,u)。prefix 两个上界均不包含，整数点查询要加一。坐标可能达到类型上限时先离散化，或提升坐标类型。",
+    "example": "cp::RangeTree<long long,long long> t;\nfor(int x:{1,5}) for(int y:{2,8}) t.add_point(x,y);\nt.build(); t.add(1,2,3); t.add(1,8,-3); t.add(5,2,-3); t.add(5,8,3);\nassert(t.prefix(1+1,2+1)==3 && t.prefix(5+1,2+1)==0);",
+    "related": [
+      "ds/range_tree",
+      "ds/bit2d"
+    ],
+    "alias": "rectangle add point get"
   }
 ]
