@@ -75,7 +75,8 @@
       "graph/lowlink",
       "graph/maxflow",
       "graph/strongly_connected_components",
-      "misc/grid"
+      "misc/grid",
+      "graph/grid_cuts"
     ],
     "alias": "grid_graph_template grid_unionfind 网格最短路 迷宫 BFS Dijkstra 骨牌",
     "example_deps": [
@@ -332,10 +333,10 @@
     "title": "所有有向环的公共顶点",
     "source": "graph/cycle_vertices",
     "category": "连通性与结构",
-    "cost": "O(n+m) 寻环，每个候选再做一次 O(n+m) 检查",
+    "cost": "O(n+m)",
     "lead": "删掉哪些单个顶点能让有环图变为 DAG？",
-    "idea": "先找一个有向环，答案一定包含在其中。依次屏蔽环上每个点并做拓扑检查。只有其余顶点都能出队才合法。",
-    "note": "顶点从 0 开始，返回升序编号。原图无环时返回空。支持自环与重边，适合首个环较短的图。",
+    "idea": "先找一个主环。若环外仍有环，答案为空。否则在环外 DAG 上倒推最远出口，把能绕过的环上开区间做差分标记。若公共点存在，在此断开主环后所有绕行只能向前，最远出口与入口无关。最后删除一个未标记候选做拓扑验证，排除这一假设不成立的情况。",
+    "note": "顶点从 0 开始，按编号升序返回。支持自环和重边。原图无环或没有公共点均返回空数组。",
     "example": "assert((cp::cycle_vertices(3, {{0, 1}, {1, 0}, {1, 2}, {2, 1}}) == std::vector<int>{1}));",
     "related": [
       "graph/strongly_connected_components",
@@ -842,5 +843,21 @@
       "graph/dag_reachability"
     ],
     "alias": "lex_min_toposort count_reachable single_source_shortest_path_dag"
+  },
+  {
+    "id": "grid_cuts",
+    "source": "graph/grid_graph",
+    "title": "网格在线删边与连通性",
+    "category": "图与并查集",
+    "cost": "全部删边 O(HW log(HW+1))，查询 O(1)",
+    "idea": "把每条删边两侧的面合并。若两个面原本已连通，这条边就是桥。从两端交替搜索，只为先搜完的较小一侧重新编号，每个格子至多改号 O(log(HW)) 次。",
+    "lead": "每堵一条通道，就能立刻查询连通区域。",
+    "note": "初始为完整四邻接网格，行列从 0 开始。cut 只在区域分裂时返回 true，重复删除返回 false。adjacent 查直接通道，same 查能否绕路，size 查所在区域大小。",
+    "example": "cp::GridDecrementalConnectivity g(2,2);\nassert(!g.cut(0,0,0,1) && g.same(0,0,0,1));\nassert(g.cut(0,0,1,0) && g.size(0,0)==1 && g.components()==2);",
+    "related": [
+      "graph/grid_graph",
+      "ds/unionfind"
+    ],
+    "alias": "grid_decremental_connectivity 在线断边"
   }
 ]

@@ -56,6 +56,7 @@ python3 -m http.server 8000 --directory dist
 
 ```sh
 export CXX=g++
+python3 scripts/test_review.py
 python3 scripts/test_lessons.py
 python3 scripts/test_package.py
 "$CXX" -std=c++23 -O1 -D_GLIBCXX_ASSERTIONS -Iinclude scripts/test_extensions.cpp -o /tmp/algo-cp-extensions

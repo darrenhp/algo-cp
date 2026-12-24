@@ -181,5 +181,21 @@
       "ds/monotone_envelope"
     ],
     "alias": "fenchel"
+  },
+  {
+    "id": "max_norm_sum",
+    "source": "geometry/minkowski_sum",
+    "title": "向量子集和的最大模长",
+    "category": "凸包与半平面",
+    "cost": "O(n log n)",
+    "idea": "每个向量可看成以原点为起点的线段。所有子集和的凸包就是这些线段的闵可夫斯基和。按极角扫描上下两条链，最远点必在凸包顶点取得。",
+    "lead": "从一组二维向量中选若干个，使向量和到原点最远。",
+    "note": "返回模平方和一组 0 基原下标。忽略零向量，允许空集。整数运算使用扩宽类型，坐标和、叉积及模平方均需可表示。",
+    "example": "geo::Polygon<int> a{{3,0},{0,4},{-1,0}};\nauto [d2,ids]=geo::max_norm_sum(a);\nassert(d2==25 && ids.size()==2);",
+    "related": [
+      "geometry/minkowski_sum",
+      "geometry/convex_hull"
+    ],
+    "alias": "max_norm_sum 向量和"
   }
 ]

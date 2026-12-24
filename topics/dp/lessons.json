@@ -85,5 +85,39 @@
     "example": "std::vector<int> a{1,3,2}, w{4,-2,5}; auto [v,p]=cp::weighted_lis(a,w,0,3);assert(v==9 && p.back()==2);",
     "related": [],
     "alias": "range_weighted_lis"
+  },
+  {
+    "id": "branch_bound_knapsack",
+    "source": "dp/branch_bound_knapsack",
+    "title": "分支限界法求 0/1 背包",
+    "category": "背包与资源",
+    "cost": "访问 s 个状态时 O((n+s) log(n+1))，最坏指数",
+    "idea": "先装满能整件放下的连续前缀，再把下一件切开填满剩余容量，得到分数背包上界。上界向下取整仍不优于当前答案就可以剪枝。",
+    "lead": "容量和价值都大时，按单位重量价值从高到低搜索。",
+    "note": "每件用 {重量,价值} 表示，重量非负。正价值总和需在 long long 内。相近的单位价值可能导致剪枝很少，物品较少时折半枚举时间更稳定。",
+    "example": "assert(cp::branch_bound_knapsack(10,{{6,12},{5,9},{5,9}})==18);",
+    "related": [
+      "dp/knapsack_choice"
+    ],
+    "alias": "knapsack_branch_bound"
+  },
+  {
+    "id": "knapsack_choice",
+    "source": "dp/knapsack",
+    "title": "0/1 背包如何选状态",
+    "category": "背包与资源",
+    "cost": "比较 nW、nΣv 和 2^⌈n/2⌉",
+    "idea": "容量 W 小用 once，非负总价值 Σv 小用 value_knapsack，两者都大而物品少用 mitm_knapsack。折半还可以传入下标数组指针还原方案。",
+    "lead": "同一组物品可以从不同维度求解。",
+    "note": "示例中三种做法应返回同一答案。比赛时只保留合适的一种。once 要求重量为正，价值维度的总价值须能作为数组下标。",
+    "example": "std::vector<std::pair<int,int>> a{{6,12},{5,9},{5,9}};\ncp::Knapsack<int> f(10);\nfor(auto [w,v]:a) f.once(w,v);\nassert(f.f[10]==18 && cp::value_knapsack(10,a)==18);\nstd::vector<int> ids;\nassert(cp::mitm_knapsack(10,a,&ids)==18 && ids.size()==2);",
+    "related": [
+      "dp/branch_bound_knapsack"
+    ],
+    "alias": "knapsack01 价值背包 折半枚举",
+    "example_deps": [
+      "dp/value_knapsack",
+      "dp/mitm_knapsack"
+    ]
   }
 ]

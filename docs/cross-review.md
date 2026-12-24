@@ -4,22 +4,34 @@
 
 | 来源 | 上游头文件 | 新增 | 对应 | 复用 | 部分 | 原表 | 单列 | 未评估 | 待复查 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| [maspypy](https://github.com/maspypy/library/tree/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/) | 878 | 98 | 494 | 264 | 1 | 0 | 10 | 11 | 0 |
+| [maspypy](https://github.com/maspypy/library/tree/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/) | 878 | 103 | 494 | 259 | 1 | 0 | 10 | 11 | 0 |
 | [suisen-cp](https://github.com/suisen-cp/cp-library-cpp/tree/c49e847ae29ed11510ad9cd7713f5ec77ddf20b1/library/) | 365 | 32 | 212 | 92 | 0 | 0 | 23 | 6 | 0 |
 | [ei1333](https://github.com/ei1333/library/tree/5b877b0d84925a027fafa142d3550f3b74efc0ea/) | 324 | 25 | 245 | 47 | 0 | 0 | 3 | 4 | 0 |
-| 合计 | 1567 | 155 | 951 | 403 | 1 | 0 | 36 | 21 | 0 |
+| 合计 | 1567 | 160 | 951 | 398 | 1 | 0 | 36 | 21 | 0 |
 
 “新增”含扩展接口。“对应”按核心用途静态核对。“复用”需要组合、换算法或接受性能差异。“部分”是仍有缺口或边界待验证的候选。“原表”只沿用旧索引，未重新做完整等价测试。“单列”包含通用工具和非算法条目。没有逐题运行三个库的全部上游验证程序。
 
+## 复用方案复测
+
+以下 5 条原先归入复用，现已实现并加入[边界与差分测试](../scripts/test_boundaries.cpp)。表中按上游文件计数，多个接口可共用同一份本地模板。
+
+| 功能 | 对照方法 |
+|---|---|
+| [网格在线删边](https://darrenhp.github.io/algo-cp/#/graph/grid_cuts) | 随机打乱删边顺序，每步重建并查集，检查分量数、大小和连通性 |
+| [有向环公共点](https://darrenhp.github.io/algo-cp/#/graph/cycle_vertices) | 穷举四点有向图，逐点删除后独立判环，另测十万点长环 |
+| [最大模长向量子集](https://darrenhp.github.io/algo-cp/#/geometry/max_norm_sum) | 枚举小规模子集，同时检查返回下标对应的向量和 |
+| [分支限界背包](https://darrenhp.github.io/algo-cp/#/dp/branch_bound_knapsack) | 随机对照折半背包，另测零重量及大容量 |
+| [区间截断与频次](https://darrenhp.github.io/algo-cp/#/ds/beats_counts) | 与数组逐项修改对照，核对原值、新值、变化数量和区间和 |
+
 ## 历史映射复核
 
-相对 3f8607a 的 768 条原表记录，本轮新增 24 条、复用 105 条、对应 637 条、未评估 1 条、部分 1 条。新增接口的穷举和随机对拍见[边界测试](../scripts/test_boundaries.cpp)。静态核对只确认表中描述的操作，不能据此推断全部重载、数值范围或复杂度一致。
+6199bdc 复核了 3f8607a 中的 768 条原表记录，其中新增 24 条、复用 105 条、对应 637 条、未评估 1 条、部分 1 条。新增接口的穷举和随机对拍见[边界测试](../scripts/test_boundaries.cpp)。静态核对只确认表中描述的操作，不能据此推断全部重载、数值范围或复杂度一致。
 
 ## 此前待核对的条目
 
 | 来源与基线 | 总计 | 新增 | 对应 | 复用 | 部分 | 单列 | 未评估 |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| maspypy 相关 | 293 | 79 | 46 | 167 | 0 | 0 | 1 |
+| maspypy 相关 | 293 | 83 | 46 | 163 | 0 | 0 | 1 |
 | suisen-cp 相关 | 111 | 24 | 23 | 63 | 0 | 0 | 1 |
 | ei1333 全部 | 324 | 25 | 245 | 47 | 0 | 3 | 4 |
 
@@ -37,6 +49,7 @@
 
 | 上游 | 头文件 | 本地入口 | 说明 |
 |---|---|---|---|
+
 | ei1333 | [`dp/min-plus-convolution-concave-arbitary.hpp`](https://github.com/ei1333/library/blob/5b877b0d84925a027fafa142d3550f3b74efc0ea/dp/min-plus-convolution-concave-arbitary.hpp) | [`dp/shaped_minplus`](../include/dp/shaped_minplus.hpp) | 一侧凸或凹的 min-plus 卷积 · [示例](https://darrenhp.github.io/algo-cp/#/dp/shaped_minplus) |
 | ei1333 | [`dp/min-plus-convolution-convex-arbitary.hpp`](https://github.com/ei1333/library/blob/5b877b0d84925a027fafa142d3550f3b74efc0ea/dp/min-plus-convolution-convex-arbitary.hpp) | [`dp/shaped_minplus`](../include/dp/shaped_minplus.hpp) | 一侧凸或凹的 min-plus 卷积 · [示例](https://darrenhp.github.io/algo-cp/#/dp/shaped_minplus) |
 | ei1333 | [`dp/range-weighted-longest-increasing-subsequence.hpp`](https://github.com/ei1333/library/blob/5b877b0d84925a027fafa142d3550f3b74efc0ea/dp/range-weighted-longest-increasing-subsequence.hpp) | [`dp/lis`](../include/dp/lis.hpp) | 区间带权上升子序列与还原 · [示例](https://darrenhp.github.io/algo-cp/#/dp/weighted_lis)。单次重新求解 O(m log m)，不共享区间查询的预处理。 |
@@ -87,6 +100,7 @@
 | maspypy | [`ds/rmq/suffix_max.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/ds/rmq/suffix_max.hpp) | [`ds/extra/suffix_changes`](../include/ds/extra/suffix_changes.hpp) | 追加元素时的后缀最值与 MEX 变化 · [示例](https://darrenhp.github.io/algo-cp/#/ds/suffix_changes) |
 | maspypy | [`ds/rmq/suffix_min.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/ds/rmq/suffix_min.hpp) | [`ds/extra/suffix_changes`](../include/ds/extra/suffix_changes.hpp) | 追加元素时的后缀最值与 MEX 变化 · [示例](https://darrenhp.github.io/algo-cp/#/ds/suffix_changes) |
 | maspypy | [`ds/segtree/beats_kinetic.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/ds/segtree/beats_kinetic.hpp) | [`ds/extra/range_linear_min`](../include/ds/extra/range_linear_min.hpp) | 区间线性加与最小值 · [示例](https://darrenhp.github.io/algo-cp/#/ds/range_linear_min)。采用分块，单次 O(√n log n)。 |
+| maspypy | [`ds/segtree/beats_multiset_chmin.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/ds/segtree/beats_multiset_chmin.hpp) | [`ds/beats`](../include/ds/beats.hpp) | [示例](https://darrenhp.github.io/algo-cp/#/ds/beats_counts)。区间取上下界与单点覆盖按批报告值频次变化。 |
 | maspypy | [`ds/segtree/dynamic_lazy_segtree.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/ds/segtree/dynamic_lazy_segtree.hpp) | [`ds/dynamic_lazy_segtree`](../include/ds/dynamic_lazy_segtree.hpp) | 动态开点线段树上的左右二分 · [示例](https://darrenhp.github.io/algo-cp/#/ds/sparse_boundary)。区间更新、单点覆盖和双向边界搜索。版本操作改用 PersistentLazySegTree。 |
 | maspypy | [`ds/segtree/dynamic_segtree.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/ds/segtree/dynamic_segtree.hpp) | [`ds/dynamic_segtree`](../include/ds/dynamic_segtree.hpp) | 通用动态开点线段树 · [示例](https://darrenhp.github.io/algo-cp/#/ds/dynamic_segtree)。空区间按单位元处理，左右边界搜索不建点。多版本用 PersistentDynamicSegTree。 |
 | maspypy | [`ds/segtree/prefix_max_segtree.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/ds/segtree/prefix_max_segtree.hpp) | [`ds/extra/record_tree`](../include/ds/extra/record_tree.hpp) | 区间前缀纪录的聚合 · [示例](https://darrenhp.github.io/algo-cp/#/ds/record_tree) |
@@ -101,6 +115,8 @@
 | maspypy | [`enumerate/xor_range.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/enumerate/xor_range.hpp) | [`number/integer_tools`](../include/number/integer_tools.hpp) | 异或映射与二进制区间分解 · [示例](https://darrenhp.github.io/algo-cp/#/number/xor_intervals) |
 | maspypy | [`flow/dynamic_mcf_on_line.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/flow/dynamic_mcf_on_line.hpp) | [`graph/flow/line_flow`](../include/graph/flow/line_flow.hpp) | 直线源汇的增量费用流 · [示例](https://darrenhp.github.io/algo-cp/#/graph/line_flow)。单位容量增删走最优残量路径，同时保留 BFlow 重算方案。 |
 | maspypy | [`geo/convex_polygon_dp_order.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/geo/convex_polygon_dp_order.hpp) | [`geometry/convex_dp_order`](../include/geometry/convex_dp_order.hpp) | 凸多边形动态规划的有向边序 · [示例](https://darrenhp.github.io/algo-cp/#/geometry/convex_dp_order) |
+| maspypy | [`geo/max_norm_sum.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/geo/max_norm_sum.hpp) | [`geometry/minkowski_sum`](../include/geometry/minkowski_sum.hpp) | [示例](https://darrenhp.github.io/algo-cp/#/geometry/max_norm_sum)。按极角扫描求最大模平方，O(n log n)，还原原数组下标。 |
+| maspypy | [`graph/all_cycle_common_vertices.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/graph/all_cycle_common_vertices.hpp) | [`graph/cycle_vertices`](../include/graph/cycle_vertices.hpp) | [示例](https://darrenhp.github.io/algo-cp/#/graph/cycle_vertices)。环外拓扑动态规划与环上差分，总时间 O(n+m)。 |
 | maspypy | [`graph/bipartite_balanced_edge_coloring.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/graph/bipartite_balanced_edge_coloring.hpp) | [`graph/matching/edge_coloring`](../include/graph/matching/edge_coloring.hpp) | 二分图的均衡边染色 · [示例](https://darrenhp.github.io/algo-cp/#/graph/balanced_edges) |
 | maspypy | [`graph/bipartite_vertex_coloring.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/graph/bipartite_vertex_coloring.hpp) | [`graph/structure/almost_bipartite`](../include/graph/structure/almost_bipartite.hpp) | 奇环证据与删除一条边后二分染色 · [示例](https://darrenhp.github.io/algo-cp/#/graph/almost_bipartite) |
 | maspypy | [`graph/bipartite_vertex_coloring_ng1.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/graph/bipartite_vertex_coloring_ng1.hpp) | [`graph/structure/almost_bipartite`](../include/graph/structure/almost_bipartite.hpp) | 奇环证据与删除一条边后二分染色 · [示例](https://darrenhp.github.io/algo-cp/#/graph/almost_bipartite) |
@@ -115,6 +131,7 @@
 | maspypy | [`graph/count/count_tree_subgraph.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/graph/count/count_tree_subgraph.hpp) | [`comb/subgraphs`](../include/comb/subgraphs.hpp) | 固定底图的生成树、环与无桥子图 · [示例](https://darrenhp.github.io/algo-cp/#/comb/subgraph_cuts) |
 | maspypy | [`graph/ds/dynamic_rerooting_tree_dp.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/graph/ds/dynamic_rerooting_tree_dp.hpp) | [`graph/dynamic/tree_fold`](../include/graph/dynamic/tree_fold.hpp) | 动态换根与虚子树聚合 · [示例](https://darrenhp.github.io/algo-cp/#/graph/tree_fold)。用实链和有序映射合并虚子树，期望均摊 O(log² n)，需按本库接口定义状态。 |
 | maspypy | [`graph/ds/fundamental_cut.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/graph/ds/fundamental_cut.hpp) | [`graph/tree/fundamental_cut`](../include/graph/tree/fundamental_cut.hpp) | 树边基本割与跨割点对 · [示例](https://darrenhp.github.io/algo-cp/#/graph/fundamental_cut) |
+| maspypy | [`graph/ds/grid_decremental_connectivity.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/graph/ds/grid_decremental_connectivity.hpp) | [`graph/grid_graph`](../include/graph/grid_graph.hpp) | [示例](https://darrenhp.github.io/algo-cp/#/graph/grid_cuts)。完整四邻接网格支持在线删边，分裂后只给较小分量重新编号。 |
 | maspypy | [`graph/ds/range_edge_connected_component_query.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/graph/ds/range_edge_connected_component_query.hpp) | [`graph/dynamic/edge_range_components`](../include/graph/dynamic/edge_range_components.hpp) | 边序列区间的连通块数 · [示例](https://darrenhp.github.io/algo-cp/#/graph/edge_range_components) |
 | maspypy | [`graph/find_odd_cycle.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/graph/find_odd_cycle.hpp) | [`graph/structure/almost_bipartite`](../include/graph/structure/almost_bipartite.hpp) | 奇环证据与删除一条边后二分染色 · [示例](https://darrenhp.github.io/algo-cp/#/graph/almost_bipartite) |
 | maspypy | [`graph/find_vertex_cover.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/graph/find_vertex_cover.hpp) | [`graph/optimization/bounded_cover`](../include/graph/optimization/bounded_cover.hpp) | 参数化顶点覆盖 · [示例](https://darrenhp.github.io/algo-cp/#/graph/bounded_cover) |
@@ -125,6 +142,7 @@
 | maspypy | [`graph/series_parallel.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/graph/series_parallel.hpp) | [`graph/structure/series_parallel`](../include/graph/structure/series_parallel.hpp) | 双端串并联图分解 · [示例](https://darrenhp.github.io/algo-cp/#/graph/series_parallel)。二叉分解树，儿子端点方向可能反转。 |
 | maspypy | [`graph/toposort.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/graph/toposort.hpp) | [`graph/paths/dag_reachability`](../include/graph/paths/dag_reachability.hpp) | 可达点计数与 DAG 最短路 · [示例](https://darrenhp.github.io/algo-cp/#/graph/dag_counts)。topological_sort(g,true) 按字典序最小取点，返回长度小于顶点数表示有环。 |
 | maspypy | [`knapsack/independent_set_knapsack.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/knapsack/independent_set_knapsack.hpp) | [`dp/independent_knapsack`](../include/dp/independent_knapsack.hpp) | 树上独立集背包 · [示例](https://darrenhp.github.io/algo-cp/#/dp/independent_knapsack) |
+| maspypy | [`knapsack/knapsack_branch_bound.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/knapsack/knapsack_branch_bound.hpp) | [`dp/branch_bound_knapsack`](../include/dp/branch_bound_knapsack.hpp) | [示例](https://darrenhp.github.io/algo-cp/#/dp/branch_bound_knapsack)。用整数分数背包上界剪枝，最坏指数时间。 |
 | maspypy | [`linalg/blackbox/vandermonde.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/linalg/blackbox/vandermonde.hpp) | [`comb/evaluation`](../include/comb/evaluation.hpp) | 转置范德蒙德乘法与反解 · [示例](https://darrenhp.github.io/algo-cp/#/poly/vandermonde_transpose) |
 | maspypy | [`linalg/diagonalize_triangular_matrix.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/linalg/diagonalize_triangular_matrix.hpp) | [`linear/diagonalize`](../include/linear/diagonalize.hpp) | 三角矩阵对角化与特征空间 · [示例](https://darrenhp.github.io/algo-cp/#/linear/diagonalize) |
 | maspypy | [`linalg/integer_programming.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/linalg/integer_programming.hpp) | [`linear/integer_program`](../include/linear/integer_program.hpp) | 有界整数线性规划 · [示例](https://darrenhp.github.io/algo-cp/#/linear/integer_program)。有限整盒上的精确搜索，最坏指数级。 |
@@ -299,7 +317,6 @@
 | maspypy | [`ds/rmq/range_add_range_maxidx.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/ds/rmq/range_add_range_maxidx.hpp) | [`ds/actions`](../include/ds/actions.hpp) | 记录最值和原下标，以值优先、下标破平局。加法仅平移值。 |
 | maspypy | [`ds/rmq/range_add_range_min.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/ds/rmq/range_add_range_min.hpp) | [`ds/actions`](../include/ds/actions.hpp) | LazySegTree 配 AffineMinMaxAction 和 MinMaxMonoid，同时维护两端极值。区间加用 add，覆盖用 assign。 |
 | maspypy | [`ds/rmq/range_add_range_minidx.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/ds/rmq/range_add_range_minidx.hpp) | [`ds/actions`](../include/ds/actions.hpp) | 记录最值和原下标，以值优先、下标破平局。加法仅平移值。 |
-| maspypy | [`ds/segtree/beats_multiset_chmin.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/ds/segtree/beats_multiset_chmin.hpp) | [`ds/odt`](../include/ds/odt.hpp) | IntervalMap::visit 收集常值段及长度，统计最值或记录频次变化后逐段 assign。耗时依赖访问段数，最坏线性段数。 |
 | maspypy | [`ds/segtree/range_max.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/ds/segtree/range_max.hpp) | [`ds/segtree`](../include/ds/segtree.hpp) | SegTree 分别配 MaxMonoid、MinMonoid、MinMaxMonoid。查询区间左闭右开。 |
 | maspypy | [`ds/segtree/range_min.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/ds/segtree/range_min.hpp) | [`ds/segtree`](../include/ds/segtree.hpp) | SegTree 分别配 MaxMonoid、MinMonoid、MinMaxMonoid。查询区间左闭右开。 |
 | maspypy | [`ds/segtree/range_minmax.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/ds/segtree/range_minmax.hpp) | [`ds/segtree`](../include/ds/segtree.hpp) | SegTree 分别配 MaxMonoid、MinMonoid、MinMaxMonoid。查询区间左闭右开。 |
@@ -337,8 +354,6 @@
 | maspypy | [`geo/furthest_pair.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/geo/furthest_pair.hpp) | [`geometry/calipers`](../include/geometry/calipers.hpp) | 先求凸包，再用旋转卡壳求最远点对，保留原下标。 |
 | maspypy | [`geo/incremental_convex_hull.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/geo/incremental_convex_hull.hpp) | [`geometry/dynamic_hull`](../include/geometry/dynamic_hull.hpp) | 分别使用 convex_layers、DynamicHull 和 IncrementalHull，取上链时按凸包方向截取。 |
 | maspypy | [`geo/lower_convex_hull_segtree.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/geo/lower_convex_hull_segtree.hpp) | [`geometry/convex_hull`](../include/geometry/convex_hull.hpp) | 按下标维护有效点，对所查区间的有效点重建 convex_hull，取下链后扫描点积。单次 O(m log m)，不具备动态桥接的查询性能。 |
-| maspypy | [`geo/max_norm_sum.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/geo/max_norm_sum.hpp) | [`geometry/minkowski_sum`](../include/geometry/minkowski_sum.hpp) | 逐个线段 [0,v] 做 Minkowski 和，遍历凸包顶点取最远点，注意退化线段。 |
-| maspypy | [`graph/all_cycle_common_vertices.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/graph/all_cycle_common_vertices.hpp) | [`graph/cycle_vertices`](../include/graph/cycle_vertices.hpp) | 找到一个环后逐点删除判无环，首个环较长时开销较高。 |
 | maspypy | [`graph/bitset/bfs_bitset.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/graph/bitset/bfs_bitset.hpp) | [`graph/core/graph`](../include/graph/core/graph.hpp) | 普通 BFS 同样可得距离，稠密图位集加速不同。 |
 | maspypy | [`graph/bitset/transitive_closure.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/graph/bitset/transitive_closure.hpp) | [`graph/dag_closure`](../include/graph/dag_closure.hpp) | 先缩强连通分量，在 DAG 上求传递闭包。 |
 | maspypy | [`graph/blackbox/mst.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/graph/blackbox/mst.hpp) | [`graph/optimization/boruvka`](../include/graph/optimization/boruvka.hpp) | 隐式最小生成树需给出各分量的最便宜出边。 |
@@ -351,7 +366,6 @@
 | maspypy | [`graph/count_matching_on_tree.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/graph/count_matching_on_tree.hpp) | [`comb/subgraphs`](../include/comb/subgraphs.hpp) | 小图用匹配多项式，树上可按根是否已匹配做子树多项式合并。 |
 | maspypy | [`graph/ds/bfs_numbering.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/graph/ds/bfs_numbering.hpp) | [`graph/core/graph`](../include/graph/core/graph.hpp) | 按 BFS 出队顺序给点编号。 |
 | maspypy | [`graph/ds/dynamic_tree_dp.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/graph/ds/dynamic_tree_dp.hpp) | [`graph/tree/static_top_tree`](../include/graph/tree/static_top_tree.hpp) | 固定树形的 StaticTopTreeDP 支持按点、边更新，用 rake 和 compress 定义状态。 |
-| maspypy | [`graph/ds/grid_decremental_connectivity.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/graph/ds/grid_decremental_connectivity.hpp) | [`graph/dynamic/offline_connectivity`](../include/graph/dynamic/offline_connectivity.hpp) | 已知删除序列时倒序加边并维护连通性，不保证真正在线删边。 |
 | maspypy | [`graph/ds/lct_node_base.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/graph/ds/lct_node_base.hpp) | [`graph/dynamic/link_cut`](../include/graph/dynamic/link_cut.hpp) | 用 LinkCut 的路径聚合与标记策略组织动态森林，需自行定义合并、翻转和作用。 |
 | maspypy | [`graph/ds/lct_node_commutative_monoid.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/graph/ds/lct_node_commutative_monoid.hpp) | [`graph/tree/hld`](../include/graph/tree/hld.hpp) | 固定树上按链聚合，动态连边的路径查询另用 PathLinkCut。 |
 | maspypy | [`graph/ds/lct_node_monoid.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/graph/ds/lct_node_monoid.hpp) | [`graph/dynamic/link_cut`](../include/graph/dynamic/link_cut.hpp) | 用 LinkCut 的路径聚合与标记策略组织动态森林，需自行定义合并、翻转和作用。 |
@@ -382,8 +396,7 @@
 | maspypy | [`graph/tree_dp/subtree_hash.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/graph/tree_dp/subtree_hash.hpp) | [`graph/tree/subtree_types`](../include/graph/tree/subtree_types.hpp) | 子树规范编号可直接判断同构。 |
 | maspypy | [`graph/unicyclic_graph.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/graph/unicyclic_graph.hpp) | [`graph/structure/cactus`](../include/graph/structure/cactus.hpp) | 单环图可剥叶，余下环顶点，再从各环点向外遍历。 |
 | maspypy | [`graph/vs_to_es.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/graph/vs_to_es.hpp) | [`graph/core/graph`](../include/graph/core/graph.hpp) | 逐边交换端点建反图，或从根遍历定向，保留 edge id 恢复边序列。 |
-| maspypy | [`knapsack/knapsack01.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/knapsack/knapsack01.hpp) | [`dp/knapsack`](../include/dp/knapsack.hpp) | 容量较小时依次调用 once，复杂度 O(nW)，不自动选择按价值或折半算法。 |
-| maspypy | [`knapsack/knapsack_branch_bound.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/knapsack/knapsack_branch_bound.hpp) | [`dp/mitm_knapsack`](../include/dp/mitm_knapsack.hpp) | 同为 0/1 背包，按规模采用折半或容量 DP。 |
+| maspypy | [`knapsack/knapsack01.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/knapsack/knapsack01.hpp) | [`dp/knapsack`](../include/dp/knapsack.hpp) | 按约束选用 once、[value_knapsack](../include/dp/value_knapsack.hpp) 或 [mitm_knapsack](../include/dp/mitm_knapsack.hpp)，[同一输入的三种写法](https://darrenhp.github.io/algo-cp/#/dp/knapsack_choice)。 |
 | maspypy | [`linalg/basis.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/linalg/basis.hpp) | [`linear/matrix`](../include/linear/matrix.hpp) | 通过消元记录主元列号提取一组基。 |
 | maspypy | [`linalg/blackbox/det.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/linalg/blackbox/det.hpp) | [`linear/blackbox`](../include/linear/blackbox.hpp) | 黑盒矩阵通过乘向量回调求行列式、最小多项式与线性解，采用随机算法，解方程还需转置乘法。 |
 | maspypy | [`linalg/blackbox/min_poly.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/linalg/blackbox/min_poly.hpp) | [`linear/blackbox`](../include/linear/blackbox.hpp) | 黑盒矩阵通过乘向量回调求行列式、最小多项式与线性解，采用随机算法，解方程还需转置乘法。 |

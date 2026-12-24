@@ -6,6 +6,7 @@
 #include <functional>
 #include <limits>
 #include <type_traits>
+#include <utility>
 #include <vector>
 
 // 下标从 0 开始，区间 [l,r) 左闭右开。
@@ -26,6 +27,27 @@ class SegTreeBeats : public cp::LazySegTreeBase<S, op, e, F, mapping, compositio
 
   public:
     using Base::LazySegTreeBase;
+
+    // 对 0 基 [l,r) 作用 f。accept 在整段可直接处理时返回 true，否则细分，叶子必须接受。
+    // 回调只观察本次操作，旧标记下传不触发。不要在回调中访问同一棵树。
+    void apply_chunks(int l, int r, F f, auto &&accept) {
+        assert(0 <= l && l <= r && r <= Base::_n);
+        if (l == r) return;
+        auto visit = [&](auto &&self, int k, int a, int b) -> void {
+            if (r <= a || b <= l) return;
+            if (l <= a && b <= r && accept(std::as_const(Base::d[k]))) {
+                all_apply(k, f);
+                return;
+            }
+            assert(k < Base::size);
+            Base::push(k);
+            int m = a + (b - a) / 2;
+            self(self, 2 * k, a, m);
+            self(self, 2 * k + 1, m, b);
+            Base::update(k);
+        };
+        visit(visit, 1, 0, Base::size);
+    }
 
   private:
     void all_apply(int k, F f) override {
@@ -131,7 +153,7 @@ template <typename Num, Num INF> struct RangeChminChmaxAddRangeSum {
             return S(std::min(std::max(x.lo, f.lb), f.ub) + f.bias, x.sz);
         }
 
-        // 2 種類 -> 1 種類
+        // 当前恰有两种值，分别修正两个极值。
         if (x.lo2 == x.hi) {
             x.lo = x.hi2 = std::max(x.lo, f.lb) + f.bias;
             x.hi = x.lo2 = std::min(x.hi, f.ub) + f.bias;
@@ -163,6 +185,31 @@ template <typename Num, Num INF> struct RangeChminChmaxAddRangeSum {
     static S repeat(Num x, unsigned count) noexcept { return count ? S(x, count) : e(); }
 
     using SegTreeBase = Beats<RangeChminChmaxAddRangeSum>;
+
+    // 0 基 [l,r) 截断并报告变化。调用 emit(原值,新值,数量)，同一原值可能分批出现。
+    static void chmin_each(SegTreeBase &tree, int l, int r, Num x, auto &&emit) {
+        tree.apply_chunks(l, r, chmin(x), [&](const S &s) {
+            if (s.hi <= x) return true;
+            if (s.hi2 > x) return false;
+            emit(s.hi, x, s.nhi);
+            return true;
+        });
+    }
+    static void chmax_each(SegTreeBase &tree, int l, int r, Num x, auto &&emit) {
+        tree.apply_chunks(l, r, chmax(x), [&](const S &s) {
+            if (s.lo >= x) return true;
+            if (s.lo2 < x) return false;
+            emit(s.lo, x, s.nlo);
+            return true;
+        });
+    }
+    // 0 基单点覆盖，值未变化时不回调。
+    static void set_each(SegTreeBase &tree, int i, Num x, auto &&emit) {
+        Num old = tree.get(i).lo;
+        if (old == x) return;
+        tree.set(i, leaf(x));
+        emit(old, x, 1u);
+    }
 };
 
 template <class T = long long, T INF = std::numeric_limits<T>::max() / 4>

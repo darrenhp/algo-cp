@@ -16,6 +16,7 @@ jobs:
         with:
           node-version: 24
       - run: python3 scripts/build.py
+      - run: python3 scripts/test_review.py
       - run: python3 scripts/test_lessons.py
       - run: python3 scripts/test_package.py
       - run: |

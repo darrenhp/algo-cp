@@ -1,3 +1,9 @@
+#include "ds/beats.hpp"
+#include "dp/branch_bound_knapsack.hpp"
+#include "dp/mitm_knapsack.hpp"
+#include "graph/cycle_vertices.hpp"
+#include "graph/grid_graph.hpp"
+#include "geometry/minkowski_sum.hpp"
 #include "ds/inversions.hpp"
 #include "graph/paths/dag_reachability.hpp"
 #include "misc/iteration.hpp"
@@ -392,4 +398,169 @@ int main() {
             for (int u = 0; u < n; ++u)
                 assert(actual[u] == accumulate(reach[u].begin(), reach[u].end(), 0));
         }
+    // 穷举四点有向图，用逐点删除后判环作为独立基准。
+    auto check_cycles = [](int n, const vector<pair<int, int>> &edges) {
+        vector<int> expected;
+        auto cyclic = [&](int skip) {
+            vector<vector<int>> g(n);
+            for (auto [u, v] : edges)
+                if (u != skip && v != skip)
+                    g[u].push_back(v);
+            vector<int> state(n);
+            auto dfs = [&](auto &&self, int u) -> bool {
+                if (state[u])
+                    return state[u] == 1;
+                state[u] = 1;
+                for (int v : g[u])
+                    if (self(self, v))
+                        return true;
+                state[u] = 2;
+                return false;
+            };
+            for (int u = 0; u < n; ++u)
+                if (dfs(dfs, u))
+                    return true;
+            return false;
+        };
+        if (cyclic(-1))
+            for (int u = 0; u < n; ++u)
+                if (!cyclic(u))
+                    expected.push_back(u);
+        assert(cp::cycle_vertices(n, edges) == expected);
+    };
+    for (int mask = 0; mask < (1 << 16); ++mask) {
+        vector<pair<int, int>> es;
+        for (int i = 0; i < 16; ++i)
+            if (mask >> i & 1)
+                es.emplace_back(i / 4, i % 4);
+        check_cycles(4, es);
+    }
+    mt19937 sample_rng(67389);
+    for (int rep = 0; rep < 10000; ++rep) {
+        int n = 5 + sample_rng() % 10;
+        vector<pair<int, int>> es;
+        for (int i = 0, m = sample_rng() % (3 * n); i < m; ++i)
+            es.emplace_back(sample_rng() % n, sample_rng() % n);
+        check_cycles(n, es);
+    }
+    {
+        int n = 100000;
+        vector<pair<int, int>> ring;
+        for (int i = 0; i < n; ++i)
+            ring.emplace_back(i, (i + 1) % n);
+        assert(int(cp::cycle_vertices(n, ring).size()) == n);
+    }
+    // 每删一条边，重建剩余边的连通分量。
+    for (int h = 1; h <= 7; ++h)
+        for (int w = 1; w <= 7; ++w)
+            for (int rep = 0; rep < 10; ++rep) {
+                cp::GridDecrementalConnectivity grid(h, w);
+                vector<pair<int, int>> es;
+                for (int i = 0; i < h * w; ++i)
+                    grid.neighbors(i, [&](int j) {
+                        if (i < j)
+                            es.emplace_back(i, j);
+                    });
+                shuffle(es.begin(), es.end(), sample_rng);
+                while (!es.empty()) {
+                    auto [a, b] = es.back();
+                    es.pop_back();
+                    if (sample_rng() % 2)
+                        swap(a, b);
+                    auto [x, y] = grid.position(a);
+                    auto [r, c] = grid.position(b);
+                    cp::UnionFind uf(h * w);
+                    int num = h * w;
+                    for (auto [u, v] : es)
+                        num -= uf.unite(u, v);
+                    assert(grid.adjacent(x, y, r, c));
+                    assert(grid.cut(x, y, r, c) == !uf.same(a, b));
+                    assert(!grid.adjacent(r, c, x, y) && !grid.cut(r, c, x, y));
+                    assert(grid.components() == num);
+                    for (int u = 0; u < h * w; ++u) {
+                        auto [i, j] = grid.position(u);
+                        assert(grid.size(i, j) == uf.count(u));
+                        assert(grid.same(i, j, x, y) == uf.same(u, a));
+                    }
+                }
+            }
+    // 枚举子集，验证最优值和还原的下标。
+    for (int rep = 0; rep < 1800; ++rep) {
+        int n = sample_rng() % 13;
+        geo::Polygon<int> a(n);
+        for (auto &v : a)
+            v = {int(sample_rng() % 9) - 4, int(sample_rng() % 9) - 4};
+        auto [best, ids] = geo::max_norm_sum(a);
+        geo::IPoint sum{};
+        vector<bool> used(n);
+        for (int i : ids) {
+            assert(0 <= i && i < n && !used[i]);
+            used[i] = true;
+            sum = sum + geo::IPoint{a[i].x, a[i].y};
+        }
+        assert(sum.norm2() == best);
+        for (int mask = 0; mask < (1 << n); ++mask) {
+            geo::Point2d<int> p{};
+            for (int i = 0; i < n; ++i)
+                if (mask >> i & 1)
+                    p = p + a[i];
+            assert(p.norm2() <= best);
+        }
+    }
+
+    for (int rep = 0; rep < 3000; ++rep) {
+        vector<pair<long long, long long>> items(sample_rng() % 22);
+        for (auto &[w, v] : items) {
+            w = sample_rng() % 15;
+            v = int(sample_rng() % 40) - 10;
+        }
+        long long cap = sample_rng() % 90;
+        assert(branch_bound_knapsack(cap, items) == mitm_knapsack(cap, items));
+    }
+    assert(branch_bound_knapsack(LLONG_MAX, {{LLONG_MAX, 12}, {LLONG_MAX - 1, 13}, {1, 1}}) == 14);
+    assert(branch_bound_knapsack(0, {{0, 3}, {0, -4}, {0, 1}}) == 4);
+
+    // 只允许本次截断发出变化，后续查询触发的标记下传不能重复计数。
+    for (int n : {1, 2, 7, 32, 65}) {
+        using Rule = ClampAddAction<>;
+        vector<long long> a(n);
+        for (auto &v : a)
+            v = int(sample_rng() % 17) - 8;
+        auto t = make_beats<Rule>(a);
+        for (int rep = 0; rep < 3000; ++rep) {
+            int l = sample_rng() % (n + 1), r = sample_rng() % (n + 1), op = sample_rng() % 4;
+            if (l > r)
+                swap(l, r);
+            if (rep % 6 == 0)
+                l = 0, r = n;
+            long long x = int(sample_rng() % 17) - 8;
+            map<pair<long long, long long>, int> expected, actual;
+            auto emit = [&](long long u, long long v, int count) {
+                assert(count > 0 && u != v);
+                actual[{u, v}] += count;
+            };
+            if (op == 0)
+                Rule::chmin_each(t, l, r, x, emit);
+            if (op == 1)
+                Rule::chmax_each(t, l, r, x, emit);
+            if (op == 2) {
+                l = sample_rng() % n;
+                r = l + 1;
+                Rule::set_each(t, l, x, emit);
+            }
+            if (op == 3)
+                t.apply(l, r, Rule::add(x));
+            for (int i = l; i < r; ++i) {
+                auto old = a[i];
+                a[i] = op == 0 ? min(old, x) : op == 1 ? max(old, x) : op == 2 ? x : old + x;
+                if (op != 3 && old != a[i])
+                    ++expected[{old, a[i]}];
+            }
+            assert(expected == actual);
+            assert(t.prod(0, n).sum == accumulate(a.begin(), a.end(), 0LL));
+            if (rep % 11 == 0)
+                for (int i = 0; i < n; ++i)
+                    assert(t.get(i).lo == a[i]);
+        }
+    }
 }

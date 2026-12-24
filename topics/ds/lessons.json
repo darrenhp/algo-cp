@@ -1010,5 +1010,20 @@
       "comb/lehmer"
     ],
     "alias": "inversion_between inversion_rotate"
+  },
+  {
+    "id": "beats_counts",
+    "source": "ds/beats",
+    "title": "区间截断与值频次同步",
+    "category": "线段树",
+    "cost": "均摊 O(log² n)，另计回调耗时",
+    "idea": "当次大值不超过上界时，只有最大值会变，可以一次报告整个节点中最大值的数量。下界截断对称处理。",
+    "lead": "把区间内大于上界的数压到上界，同时维护所有值的出现次数。",
+    "note": "0 基 [l,r)。chmin_each、chmax_each 和单点 set_each 的回调参数都是原值、新值和数量。同一原值可能分批报告。不要在回调内操作这棵树。",
+    "example": "using B=cp::ClampAddAction<>;\nauto t=cp::make_beats<B>(std::vector<long long>{5,2,5,3});\nstd::map<long long,int> freq{{2,1},{3,1},{5,2}};\nauto change=[&](auto a,auto b,int n){freq[a]-=n;freq[b]+=n;};\nB::chmin_each(t,0,3,3,change); B::set_each(t,1,3,change);\nassert(freq[3]==4 && t.prod(0,4).sum==12);",
+    "related": [
+      "ds/beats"
+    ],
+    "alias": "beats_multiset_chmin 吉司机线段树"
   }
 ]
