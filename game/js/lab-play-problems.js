@@ -1497,8 +1497,7 @@ const PROBLEM_DB = [
     level: "Div.1 B / ★1900",
     model: "Trie 树上同时递推 can_force_win 与 can_force_lose，应对 K 局败者下局先手串联",
     chapterId: "cp-contest-advanced",
-    chapterLabel: "17. 竞赛高阶实战",
-    cpp: "cpp/cp_advanced_games.hpp"
+    cpp: "game/cp_advanced_games.hpp"
   },
   {
     id: "CF1404B",
@@ -1508,8 +1507,7 @@ const PROBLEM_DB = [
     level: "Div.1 B / ★1900",
     model: "树上双半径追捕：判初始 dist ≤ da、树直径 ≤ 2da 或 db ≤ 2da 即可锁死对手",
     chapterId: "cp-contest-advanced",
-    chapterLabel: "17. 竞赛高阶实战",
-    cpp: "cpp/cp_advanced_games.hpp"
+    cpp: "game/cp_advanced_games.hpp"
   },
   {
     id: "CF794E",
@@ -1519,8 +1517,7 @@ const PROBLEM_DB = [
     level: "★2500",
     model: "去博弈化区间压制：按剩余长度奇偶锁定中间相邻双元素的 max / min",
     chapterId: "constructive-modeling",
-    chapterLabel: "12. 去博弈化构造",
-    cpp: "cpp/cp_matrix_solutions.hpp"
+    cpp: "game/cp_matrix_solutions.hpp"
   },
   {
     id: "CF1451F",
@@ -1530,8 +1527,7 @@ const PROBLEM_DB = [
     level: "Div.2 F / ★2400",
     model: "反对角线 (i + j = k) 异或和不变量：全部斜线 XOR = 0 则后手必胜",
     chapterId: "constructive-modeling",
-    chapterLabel: "12. 去博弈化构造",
-    cpp: "cpp/cp_matrix_solutions.hpp"
+    cpp: "game/cp_matrix_solutions.hpp"
   },
   {
     id: "CF1147C",
@@ -1541,8 +1537,7 @@ const PROBLEM_DB = [
     level: "★2000",
     model: "每次选 n/2 堆减正数：全局最小值出现次数超过 n/2 时先手必败",
     chapterId: "constructive-modeling",
-    chapterLabel: "12. 去博弈化构造",
-    cpp: "cpp/cp_matrix_solutions.hpp"
+    cpp: "game/cp_matrix_solutions.hpp"
   },
   {
     id: "CF1527B2",
@@ -1552,8 +1547,7 @@ const PROBLEM_DB = [
     level: "Div.2 B2 / ★1900",
     model: "对称翻转控场不变量：利用非回文串强迫对称，或靠奇回文中心 0 抢占主动权（4094 全串 DP 验证）",
     chapterId: "cp-omnibus-complement-ulam",
-    chapterLabel: "23. 补图/谎言/追逃收官",
-    cpp: "cpp/cp_omnibus_algebra_search.hpp"
+    cpp: "game/cp_omnibus_algebra_search.hpp"
   },
   {
     id: "CF1537D",
@@ -1563,8 +1557,7 @@ const PROBLEM_DB = [
     level: "Div.2 D / ★1700",
     model: "减去非 1 非自身的真因子：奇数为 P-态，偶数仅当 n = 2^(2k+1) 时先手必败",
     chapterId: "sg-algebra",
-    chapterLabel: "01. SG 代数进阶",
-    cpp: "cpp/cp_matrix_solutions.hpp"
+    cpp: "game/cp_matrix_solutions.hpp"
   },
   {
     id: "CF786A",
@@ -1574,8 +1567,7 @@ const PROBLEM_DB = [
     level: "Div.1 A / ★2000",
     model: "环形步长跳跃博弈：建立正反图出度数组用 Retrograde Analysis 逆推 BFS 定型 Loop",
     chapterId: "cat-and-mouse",
-    chapterLabel: "07. 猫鼠与有环逆推",
-    cpp: "cpp/graph_game.hpp"
+    cpp: "game/graph_game.hpp"
   },
   {
     id: "CF917B",
@@ -1585,8 +1577,7 @@ const PROBLEM_DB = [
     level: "Div.1 B / ★1700",
     model: "DAG 双棋子字母序边权递增博弈：三维状态 (u, v, last_ch) 拓扑记忆化",
     chapterId: "cat-and-mouse",
-    chapterLabel: "07. 猫鼠与有环逆推",
-    cpp: "cpp/graph_game.hpp"
+    cpp: "game/graph_game.hpp"
   },
   {
     id: "CF2006A",
@@ -1596,8 +1587,7 @@ const PROBLEM_DB = [
     level: "Div.1 A / ★1700",
     model: "树路径 01/10 仅取决于根与叶子权值：根确定时按叶子计数，根为 ? 时争奇偶缓冲",
     chapterId: "constructive-modeling",
-    chapterLabel: "12. 去博弈化构造",
-    cpp: "cpp/cp_matrix_solutions.hpp"
+    cpp: "game/cp_matrix_solutions.hpp"
   },
   {
     id: "CF138D",
@@ -1607,8 +1597,7 @@ const PROBLEM_DB = [
     level: "★2200",
     model: "棋盘按 (i+j) 奇偶旋转 45° 拆分，转化为两个独立二维矩形 Take-and-Break SG",
     chapterId: "sg-algebra",
-    chapterLabel: "01. SG 代数进阶",
-    cpp: "cpp/advanced_search_cfr.hpp"
+    cpp: "game/advanced_search_cfr.hpp"
   },
   {
     id: "CF603C",
@@ -1618,8 +1607,7 @@ const PROBLEM_DB = [
     level: "Div.1 C / ★2000",
     model: "取 1 或分裂为 k 个 a/2 堆：按 k 奇偶导出大值域 SG(n) 递归奇偶定理",
     chapterId: "sg-algebra",
-    chapterLabel: "01. SG 代数进阶",
-    cpp: "cpp/take_break_sg.hpp"
+    cpp: "game/take_break_sg.hpp"
   },
   {
     id: "CF1033C",
@@ -1629,8 +1617,7 @@ const PROBLEM_DB = [
     level: "★1600",
     model: "依权值严格递增跳跃的 DAG，按数值从大到小倒序递推 P/N 状态",
     chapterId: "cat-and-mouse",
-    chapterLabel: "07. 猫鼠与有环逆推",
-    cpp: "cpp/graph_game.hpp"
+    cpp: "game/graph_game.hpp"
   },
 
   // AtCoder (15)
@@ -1642,8 +1629,7 @@ const PROBLEM_DB = [
     level: "AGC E / ★2500",
     model: "降序直方图等价 Young 图右上行走，距主对角线前沿的边界步数奇偶判定胜负",
     chapterId: "cp-contest-advanced",
-    chapterLabel: "17. 竞赛高阶实战",
-    cpp: "cpp/cp_advanced_games.hpp"
+    cpp: "game/cp_advanced_games.hpp"
   },
   {
     id: "AGC010D",
@@ -1653,8 +1639,7 @@ const PROBLEM_DB = [
     level: "AGC D / ★2600",
     model: "减 1 后全体除 GCD：控制奇偶不变性，仅存在唯一偶数时可能靠除 2 反转胜负",
     chapterId: "constructive-modeling",
-    chapterLabel: "12. 去博弈化构造",
-    cpp: "cpp/cp_matrix_solutions.hpp"
+    cpp: "game/cp_matrix_solutions.hpp"
   },
   {
     id: "AGC014D",
@@ -1664,8 +1649,7 @@ const PROBLEM_DB = [
     level: "AGC D / ★2400",
     model: "后手消除白孤立连通块的充要条件：原树存在完美匹配（每步沿匹配边对称染色）",
     chapterId: "cp-contest-advanced",
-    chapterLabel: "17. 竞赛高阶实战",
-    cpp: "cpp/cp_advanced_games.hpp"
+    cpp: "game/cp_advanced_games.hpp"
   },
   {
     id: "AGC017D",
@@ -1675,8 +1659,7 @@ const PROBLEM_DB = [
     level: "AGC D / ★2100",
     model: "树上删边 Green Hackenbush 标准题：Colon Principle 导出 SG(u) = ⊕(SG(v)+1)",
     chapterId: "green-hackenbush",
-    chapterLabel: "05. Green Hackenbush",
-    cpp: "cpp/green_hackenbush.hpp"
+    cpp: "game/green_hackenbush.hpp"
   },
   {
     id: "AGC029D",
@@ -1686,8 +1669,7 @@ const PROBLEM_DB = [
     level: "AGC D / ★1900",
     model: "网格下移/右下移障碍拦截：后手仅阻拦而不主动终结，追踪每列先手最小卡死行号",
     chapterId: "constructive-modeling",
-    chapterLabel: "12. 去博弈化构造",
-    cpp: "cpp/cp_matrix_solutions.hpp"
+    cpp: "game/cp_matrix_solutions.hpp"
   },
   {
     id: "AGC043C",
@@ -1697,8 +1679,7 @@ const PROBLEM_DB = [
     level: "AGC C / ★2700",
     model: "三图笛卡尔积权重 10^(18(x+y+z)) 最大独立集等价图核：SG1(x) ⊕ SG2(y) ⊕ SG3(z) = 0",
     chapterId: "bipartite-path",
-    chapterLabel: "03. 二分图与路径博弈",
-    cpp: "cpp/cp_matrix_solutions.hpp"
+    cpp: "game/cp_matrix_solutions.hpp"
   },
   {
     id: "AGC045A",
@@ -1708,8 +1689,7 @@ const PROBLEM_DB = [
     level: "AGC A / ★2200",
     model: "倒序线性基：从末尾操作者逆推稳住 XOR=0 的线性空间，破坏者向量独立即胜",
     chapterId: "cp-contest-advanced",
-    chapterLabel: "17. 竞赛高阶实战",
-    cpp: "cpp/cp_advanced_games.hpp"
+    cpp: "game/cp_advanced_games.hpp"
   },
   {
     id: "AGC048D",
@@ -1719,8 +1699,7 @@ const PROBLEM_DB = [
     level: "AGC D / ★2500",
     model: "阈值对调区间 DP：反设 f[l][r] 为区间 [l,r] 先手必胜所需左端最小石子数",
     chapterId: "cp-contest-advanced",
-    chapterLabel: "17. 竞赛高阶实战",
-    cpp: "cpp/cp_advanced_games.hpp"
+    cpp: "game/cp_advanced_games.hpp"
   },
   {
     id: "ARC087E",
@@ -1730,8 +1709,7 @@ const PROBLEM_DB = [
     level: "ARC E / ★2300",
     model: "01-Trie 无前缀串补树：每棵未占用满二叉子树深度 h 贡献 SG(h) = lowbit(h)",
     chapterId: "sg-algebra",
-    chapterLabel: "01. SG 代数进阶",
-    cpp: "cpp/cp_matrix_solutions.hpp"
+    cpp: "game/cp_matrix_solutions.hpp"
   },
   {
     id: "ARC168B",
@@ -1741,8 +1719,7 @@ const PROBLEM_DB = [
     level: "ARC B / ★1600",
     model: "自选单次取子上限 k 的 mod(k+1) 博弈：异或非 0 则 k=∞，否则取最大奇数频次堆减 1",
     chapterId: "moore-welter-misere",
-    chapterLabel: "09. Moore Nim 与 Misère",
-    cpp: "cpp/cp_matrix_solutions.hpp"
+    cpp: "game/cp_matrix_solutions.hpp"
   },
   {
     id: "ABC201D",
@@ -1752,8 +1729,7 @@ const PROBLEM_DB = [
     level: "ABC D / ★1100",
     model: "网格向右下行走的经典零和净得分差 Minimax DP",
     chapterId: "stochastic-nonzerosum",
-    chapterLabel: "11. 随机与对抗 DP",
-    cpp: "cpp/cp_matrix_solutions.hpp"
+    cpp: "game/cp_matrix_solutions.hpp"
   },
   {
     id: "ABC209E",
@@ -1763,8 +1739,7 @@ const PROBLEM_DB = [
     level: "ABC E / ★1700",
     model: "三字符前后缀接龙有向图：含环的胜/负/平局三态 Retrograde Analysis 拓扑逆推",
     chapterId: "cat-and-mouse",
-    chapterLabel: "07. 猫鼠与有环逆推",
-    cpp: "cpp/graph_game.hpp"
+    cpp: "game/graph_game.hpp"
   },
   {
     id: "ABC229H",
@@ -1774,8 +1749,7 @@ const PROBLEM_DB = [
     level: "ABC H / ★2400",
     model: "不平等 Partizan 棋盘：每列独立且无先手必胜态，化为精确二进有理数求和判正负",
     chapterId: "surreal-partizan",
-    chapterLabel: "06. 不平等与超现实数",
-    cpp: "cpp/dyadic_rational.hpp"
+    cpp: "game/dyadic_rational.hpp"
   },
   {
     id: "ABC261Ex",
@@ -1785,8 +1759,7 @@ const PROBLEM_DB = [
     level: "ABC Ex / ★2200",
     model: "带非负边权有环图：先手极小化、后手极大化总权值，用 Min-Max Dijkstra 逆推",
     chapterId: "cat-and-mouse",
-    chapterLabel: "07. 猫鼠与有环逆推",
-    cpp: "cpp/weighted_graph_game.hpp"
+    cpp: "game/weighted_graph_game.hpp"
   },
   {
     id: "ABC278G",
@@ -1796,8 +1769,7 @@ const PROBLEM_DB = [
     level: "ABC G / ★2200",
     model: "交互式区间删段：L ≠ R 或奇偶可配平则拆半对称模仿，否则 L = R 计算区间 SG",
     chapterId: "constructive-modeling",
-    chapterLabel: "12. 去博弈化构造",
-    cpp: "cpp/cp_matrix_solutions.hpp"
+    cpp: "game/cp_matrix_solutions.hpp"
   },
 
   // 洛谷 / 国内OJ (16)
@@ -1809,8 +1781,7 @@ const PROBLEM_DB = [
     level: "普及 / 提高-",
     model: "对 (a, b) 当 a ≥ 2b 时先手可选择保留 (b, a mod b) 或 (a mod b + b, b) 控奇偶主动权",
     chapterId: "cp-contest-advanced",
-    chapterLabel: "17. 竞赛高阶实战",
-    cpp: "cpp/cp_advanced_games.hpp"
+    cpp: "game/cp_advanced_games.hpp"
   },
   {
     id: "洛谷 P1430",
@@ -1820,8 +1791,7 @@ const PROBLEM_DB = [
     level: "提高+ / 省选-",
     model: "允许两端一次性取任意连续段：维护区间前缀/后缀极小可留值实现 O(n²) 零和 DP",
     chapterId: "cp-contest-advanced",
-    chapterLabel: "17. 竞赛高阶实战",
-    cpp: "cpp/cp_matrix_solutions.hpp"
+    cpp: "game/cp_matrix_solutions.hpp"
   },
   {
     id: "洛谷 P2252",
@@ -1831,8 +1801,7 @@ const PROBLEM_DB = [
     level: "普及+ / 提高",
     model: "经典 Wythoff 威佐夫双堆博弈：奇异局势满足 a = floor(k * φ), b = a + k",
     chapterId: "classic-models",
-    chapterLabel: "02. Wythoff 与 Fibonacci",
-    cpp: "cpp/wythoff_fibonacci.hpp"
+    cpp: "game/wythoff_fibonacci.hpp"
   },
   {
     id: "洛谷 P2490",
@@ -1842,8 +1811,7 @@ const PROBLEM_DB = [
     level: "省选 / NOI-",
     model: "相邻棋子间距化为 Moore Nim_k，按二进制位背包统计选中 ≡ 0 (mod k+1) 堆方案",
     chapterId: "cp-contest-advanced",
-    chapterLabel: "17. 竞赛高阶实战",
-    cpp: "cpp/moore_nim.hpp"
+    cpp: "game/moore_nim.hpp"
   },
   {
     id: "洛谷 P2575",
@@ -1853,8 +1821,7 @@ const PROBLEM_DB = [
     level: "提高+ / 省选-",
     model: "20 格单行右跳空位为独立子游戏，状压预处理各行 SG 值后全部异或",
     chapterId: "sg-algebra",
-    chapterLabel: "01. SG 代数进阶",
-    cpp: "cpp/cp_matrix_solutions.hpp"
+    cpp: "game/cp_matrix_solutions.hpp"
   },
   {
     id: "洛谷 P2734",
@@ -1864,8 +1831,7 @@ const PROBLEM_DB = [
     level: "普及+ / 提高",
     model: "双端轮流取单枚石子，区间 DP 直接递推当前行动方最大净胜分差",
     chapterId: "cp-contest-advanced",
-    chapterLabel: "17. 竞赛高阶实战",
-    cpp: "cpp/cp_matrix_solutions.hpp"
+    cpp: "game/cp_matrix_solutions.hpp"
   },
   {
     id: "洛谷 P3185",
@@ -1875,8 +1841,7 @@ const PROBLEM_DB = [
     level: "提高+ / 省选-",
     model: "每枚豆子彼此独立，拆至 j, k (i < j ≤ k) 等价 G_i → G_j + G_k，SG(i) = mex{SG(j)⊕SG(k)}",
     chapterId: "sg-algebra",
-    chapterLabel: "01. SG 代数进阶",
-    cpp: "cpp/take_break_sg.hpp"
+    cpp: "game/take_break_sg.hpp"
   },
   {
     id: "洛谷 P3210",
@@ -1886,8 +1851,7 @@ const PROBLEM_DB = [
     level: "省选 / NOI-",
     model: "0 将序列拆为双端栈与自由队列，单调栈将局部上凸峰 x ≤ y ≥ z 坍缩为 x + z - y",
     chapterId: "cp-contest-advanced",
-    chapterLabel: "17. 竞赛高阶实战",
-    cpp: "cpp/cp_advanced_games.hpp"
+    cpp: "game/cp_advanced_games.hpp"
   },
   {
     id: "洛谷 P3480",
@@ -1897,8 +1861,7 @@ const PROBLEM_DB = [
     level: "提高+ / 省选-",
     model: "维持单调不降序列取石子，差分构造等价于倒序阶梯 Nim 奇数层异或",
     chapterId: "sg-algebra",
-    chapterLabel: "01. SG 代数进阶",
-    cpp: "cpp/cp_matrix_solutions.hpp"
+    cpp: "game/cp_matrix_solutions.hpp"
   },
   {
     id: "洛谷 P4096",
@@ -1908,8 +1871,7 @@ const PROBLEM_DB = [
     level: "省选 / NOI-",
     model: "树形结构对抗 DP：自底向上维护先手与后手在子树中的最优必胜代价与方案数",
     chapterId: "stochastic-nonzerosum",
-    chapterLabel: "11. 随机与对抗 DP",
-    cpp: "cpp/cp_matrix_solutions.hpp"
+    cpp: "game/cp_matrix_solutions.hpp"
   },
   {
     id: "洛谷 P4136",
@@ -1919,8 +1881,7 @@ const PROBLEM_DB = [
     level: "普及 / 提高-",
     model: "n × n 网格不重复走步本质为二分图匹配路径博弈：n 为偶数存在完美匹配先手必胜",
     chapterId: "bipartite-path",
-    chapterLabel: "03. 二分图与路径博弈",
-    cpp: "cpp/graph_path_game.hpp"
+    cpp: "game/graph_path_game.hpp"
   },
   {
     id: "洛谷 P4363",
@@ -1930,8 +1891,7 @@ const PROBLEM_DB = [
     level: "省选 / NOI-",
     model: "用长度 h+w 的二进制轮廓线压缩合法阶梯状态，凹角落子等价于相邻 bit 01→10 Minimax",
     chapterId: "cp-contest-advanced",
-    chapterLabel: "17. 竞赛高阶实战",
-    cpp: "cpp/cp_advanced_games.hpp"
+    cpp: "game/cp_advanced_games.hpp"
   },
   {
     id: "洛谷 P4576",
@@ -1941,8 +1901,7 @@ const PROBLEM_DB = [
     level: "省选 / NOI-",
     model: "白子 1 步、黑子 1~2 步抓捕问题：引入有限步数上限破环进行四维 Minimax 搜索",
     chapterId: "cat-and-mouse",
-    chapterLabel: "07. 猫鼠与有环逆推",
-    cpp: "cpp/cat_mouse_game.hpp"
+    cpp: "game/cat_mouse_game.hpp"
   },
   {
     id: "洛谷 P4654",
@@ -1952,8 +1911,7 @@ const PROBLEM_DB = [
     level: "NOI / NOI+",
     model: "树上堵边捉鼠：二分操作预算 T，子树次大值转移 f[u] = smx + deg[u] - 1 检验分支封闭",
     chapterId: "cp-contest-advanced",
-    chapterLabel: "17. 竞赛高阶实战",
-    cpp: "cpp/cp_advanced_games.hpp"
+    cpp: "game/cp_advanced_games.hpp"
   },
   {
     id: "洛谷 P5363",
@@ -1963,8 +1921,7 @@ const PROBLEM_DB = [
     level: "省选 / NOI-",
     model: "m 枚金币空隙化为阶梯 Nim，按位背包计数奇数阶梯堆异或为 0 的组合方案数",
     chapterId: "cp-contest-advanced",
-    chapterLabel: "17. 竞赛高阶实战",
-    cpp: "cpp/game_counting.hpp"
+    cpp: "game/game_counting.hpp"
   },
   {
     id: "洛谷 P6665",
@@ -1974,8 +1931,7 @@ const PROBLEM_DB = [
     level: "NOI / 集训队",
     model: "删点并剪去到根路径：01-Trie 合并子树 SG 集合并下传全局异或懒标记，O(log V) 求 mex",
     chapterId: "cp-contest-advanced",
-    chapterLabel: "17. 竞赛高阶实战",
-    cpp: "cpp/cp_advanced_games.hpp"
+    cpp: "game/cp_advanced_games.hpp"
   },
 
   // LeetCode / HDU / POJ / Library Checker (13)
@@ -1987,8 +1943,7 @@ const PROBLEM_DB = [
     level: "经典模板",
     model: "DAG 多棋子独立移动的基础 Sprague-Grundy 定理与拓扑 mex 求解",
     chapterId: "sg-algebra",
-    chapterLabel: "01. SG 代数进阶",
-    cpp: "cpp/graph_game.hpp"
+    cpp: "game/graph_game.hpp"
   },
   {
     id: "HDU 1536",
@@ -1998,8 +1953,7 @@ const PROBLEM_DB = [
     level: "经典模板",
     model: "给定有限步长集合 S 的 Take-Away 减法游戏 SG 函数打表与异或",
     chapterId: "sg-algebra",
-    chapterLabel: "01. SG 代数进阶",
-    cpp: "cpp/take_break_sg.hpp"
+    cpp: "game/take_break_sg.hpp"
   },
   {
     id: "HDU 1729",
@@ -2009,8 +1963,7 @@ const PROBLEM_DB = [
     level: "经典提高",
     model: "单步最多加 x² 个石子：从容量上界 s 倒推边界点 t² + t < s 的分段 SG 公式",
     chapterId: "sg-algebra",
-    chapterLabel: "01. SG 代数进阶",
-    cpp: "cpp/cp_matrix_solutions.hpp"
+    cpp: "game/cp_matrix_solutions.hpp"
   },
   {
     id: "HDU 1730",
@@ -2020,8 +1973,7 @@ const PROBLEM_DB = [
     level: "经典模板",
     model: "每行黑白双子相对逼近，两子之间空格数 |w - b| - 1 等价于 Nim 堆石子数",
     chapterId: "sg-algebra",
-    chapterLabel: "01. SG 代数进阶",
-    cpp: "cpp/cp_matrix_solutions.hpp"
+    cpp: "game/cp_matrix_solutions.hpp"
   },
   {
     id: "HDU 2509",
@@ -2031,8 +1983,7 @@ const PROBLEM_DB = [
     level: "经典模板",
     model: "标准 Anti-Nim 取最后石子必败：SJ 定理（SG≠0 且存在 >1 堆，或 SG=0 且全 ≤1）",
     chapterId: "sg-algebra",
-    chapterLabel: "01. SG 代数进阶",
-    cpp: "cpp/cp_matrix_solutions.hpp"
+    cpp: "game/cp_matrix_solutions.hpp"
   },
   {
     id: "HDU 2516",
@@ -2042,8 +1993,7 @@ const PROBLEM_DB = [
     level: "经典模板",
     model: "后手每次至多取前手 2 倍：Zeckendorf 斐波那契分解判定（仅 Fib 数先手必败）",
     chapterId: "classic-models",
-    chapterLabel: "02. Wythoff 与 Fibonacci",
-    cpp: "cpp/wythoff_fibonacci.hpp"
+    cpp: "game/wythoff_fibonacci.hpp"
   },
   {
     id: "HDU 3094",
@@ -2053,8 +2003,7 @@ const PROBLEM_DB = [
     level: "经典提高",
     model: "无权树删边博弈（Green Hackenbush 树特例）：Colon Principle 递归 ⊕(SG(v)+1)",
     chapterId: "green-hackenbush",
-    chapterLabel: "05. Green Hackenbush",
-    cpp: "cpp/green_hackenbush.hpp"
+    cpp: "game/green_hackenbush.hpp"
   },
   {
     id: "HDU 3595",
@@ -2064,8 +2013,7 @@ const PROBLEM_DB = [
     level: "高阶 SG",
     model: "Every-SG 同时推进全部未结束分量：必胜分量抢最短步、必败分量拖最长步，看最大步奇偶",
     chapterId: "cp-contest-advanced",
-    chapterLabel: "17. 竞赛高阶实战",
-    cpp: "cpp/cp_advanced_games.hpp"
+    cpp: "game/cp_advanced_games.hpp"
   },
   {
     id: "HDU 6173",
@@ -2075,8 +2023,7 @@ const PROBLEM_DB = [
     level: "区域赛金牌",
     model: "二维子矩形并集的 lowbit(x) ⊗ lowbit(y) 双线性扫描线 O(M log M) 求解（N ≤ 10⁹）",
     chapterId: "cp-omnibus-complement-ulam",
-    chapterLabel: "23. 补图/谎言/追逃收官",
-    cpp: "cpp/cp_omnibus_algebra_search.hpp"
+    cpp: "game/cp_omnibus_algebra_search.hpp"
   },
   {
     id: "POJ 1704",
@@ -2086,8 +2033,7 @@ const PROBLEM_DB = [
     level: "经典模板",
     model: "同向不能越过棋子的左移棋局：相邻间距分组转化为经典阶梯 Nim",
     chapterId: "sg-algebra",
-    chapterLabel: "01. SG 代数进阶",
-    cpp: "cpp/cp_matrix_solutions.hpp"
+    cpp: "game/cp_matrix_solutions.hpp"
   },
   {
     id: "LeetCode 913",
@@ -2097,8 +2043,7 @@ const PROBLEM_DB = [
     level: "Hard / 经典",
     model: "无向有环图猫鼠追逐模板题：出度递减 + 队列逆推 BFS 精确识别 M win / C win / Draw 环",
     chapterId: "cat-and-mouse",
-    chapterLabel: "07. 猫鼠与有环逆推",
-    cpp: "cpp/cat_mouse_game.hpp"
+    cpp: "game/cat_mouse_game.hpp"
   },
   {
     id: "LeetCode 1728",
@@ -2108,8 +2053,7 @@ const PROBLEM_DB = [
     level: "Hard / 进阶",
     model: "网格带墙与跳跃距离限制的三态有环猫鼠追逐，Retrograde BFS 逆向传播胜负",
     chapterId: "cat-and-mouse",
-    chapterLabel: "07. 猫鼠与有环逆推",
-    cpp: "cpp/cat_mouse_game.hpp"
+    cpp: "game/cat_mouse_game.hpp"
   },
   {
     id: "Library Checker",
@@ -2119,8 +2063,7 @@ const PROBLEM_DB = [
     level: "标准评测基准",
     model: "64 位 Nimber 域 F_{2^64} 查表分治高速乘法（10^6 次查询级别优化）",
     chapterId: "nimber-field",
-    chapterLabel: "04. Nimber 域与翻硬币",
-    cpp: "cpp/nimber.hpp"
+    cpp: "game/nimber.hpp"
   },
   {
     id: "CF1149E",
@@ -2130,8 +2073,7 @@ const PROBLEM_DB = [
     level: "Div.1 E / ★2400",
     model: "按 color(u)=mex{color(v)} 划分拓扑层级，保持每层异或和 X_c=0 并联动修平所有下层后继",
     chapterId: "cp-omnibus-complement-ulam",
-    chapterLabel: "23. 补图/谎言/追逃收官",
-    cpp: "cpp/cp_omnibus_algebra_search.hpp"
+    cpp: "game/cp_omnibus_algebra_search.hpp"
   },
   {
     id: "CF1312F",
@@ -2141,8 +2083,7 @@ const PROBLEM_DB = [
     level: "Edu F / ★2200",
     model: "三类攻击禁用连续同型动作：三态混合 SG 矩阵打表＋自动周期寻址降维至 10¹⁸",
     chapterId: "sg-algebra",
-    chapterLabel: "01. SG 代数进阶",
-    cpp: "cpp/take_break_sg.hpp"
+    cpp: "game/take_break_sg.hpp"
   },
   {
     id: "CF850C",
@@ -2152,8 +2093,7 @@ const PROBLEM_DB = [
     level: "Div.1 C / ★2100",
     model: "质因子相互独立，单个质数指数集合压位掩码上做 DAG 记忆化 SG 异或",
     chapterId: "sg-algebra",
-    chapterLabel: "01. SG 代数进阶",
-    cpp: "cpp/take_break_sg.hpp"
+    cpp: "game/take_break_sg.hpp"
   },
   {
     id: "CF1383B",
@@ -2163,8 +2103,7 @@ const PROBLEM_DB = [
     level: "Div.1 B / ★1900",
     model: "最高位 1 的计数决定分奇偶博弈对称性：4k+1 个数时先手必胜，4k+3 时看其余偶堆奇偶性",
     chapterId: "constructive-modeling",
-    chapterLabel: "12. 去博弈化构造",
-    cpp: "cpp/cp_matrix_solutions.hpp"
+    cpp: "game/cp_matrix_solutions.hpp"
   },
   {
     id: "CF1704F",
@@ -2174,8 +2113,7 @@ const PROBLEM_DB = [
     level: "Div.1+2 F / ★2600",
     model: "异色格子计净胜差 + 同色极长连续段等价于 Dawson's Chess / Octal 0.007 周期 SG 异或",
     chapterId: "smith-octal-nimstring",
-    chapterLabel: "14. 八进制与 Misère 商",
-    cpp: "cpp/misere_loopy_octal.hpp"
+    cpp: "game/misere_loopy_octal.hpp"
   },
   {
     id: "NC 15916",
@@ -2185,8 +2123,7 @@ const PROBLEM_DB = [
     level: "牛客 / ICPC 高阶",
     model: "u>v 补图 DAG O(N+M) 线性 global_mex 计数求 SG，配合离线右端点扫描线段树求区间入口 mex",
     chapterId: "cp-omnibus-complement-ulam",
-    chapterLabel: "23. 补图/谎言/追逃收官",
-    cpp: "cpp/cp_omnibus_algebra_search.hpp"
+    cpp: "game/cp_omnibus_algebra_search.hpp"
   },
   {
     id: "GDOI2022 划愤",
@@ -2196,8 +2133,7 @@ const PROBLEM_DB = [
     level: "省选压轴",
     model: "N! 个 N 元组拆解为 2^N-1 子元组的 Tartan 乘积游戏，特征 2 下恒等式归约为 F_{2^64} Nimber 行列式消元",
     chapterId: "cp-omnibus-complement-ulam",
-    chapterLabel: "23. 补图/谎言/追逃收官",
-    cpp: "cpp/cp_omnibus_algebra_search.hpp"
+    cpp: "game/cp_omnibus_algebra_search.hpp"
   },
   {
     id: "洛谷 P2148",
@@ -2207,8 +2143,7 @@ const PROBLEM_DB = [
     level: "省选经典",
     model: "成对分石问题三维归纳表露出规律 SG(a,b) = ctz(~((a-1)|(b-1)))，O(1) 判定多组石堆",
     chapterId: "sg-algebra",
-    chapterLabel: "01. SG 代数进阶",
-    cpp: "cpp/take_break_sg.hpp"
+    cpp: "game/take_break_sg.hpp"
   },
   {
     id: "洛谷 P3235",
@@ -2218,8 +2153,7 @@ const PROBLEM_DB = [
     level: "省选经典",
     model: "将 n 分拆成若干大致相等的段：数论分块合并相同 (n/k) 余数与商值奇偶性，O(V√V) 计算 SG",
     chapterId: "sg-algebra",
-    chapterLabel: "01. SG 代数进阶",
-    cpp: "cpp/take_break_sg.hpp"
+    cpp: "game/take_break_sg.hpp"
   },
   {
     id: "洛谷 P4279",
@@ -2229,8 +2163,7 @@ const PROBLEM_DB = [
     level: "省选模板",
     model: "标准 Misère Nim 母题：SG ≠ 0 且存在 >1 堆或 SG = 0 且全 ≤ 1（anti_icg_first_wins）",
     chapterId: "moore-welter-misere",
-    chapterLabel: "09. Moore Nim 与 Misère",
-    cpp: "cpp/take_break_sg.hpp"
+    cpp: "game/take_break_sg.hpp"
   },
   {
     id: "Du2018 万级树 Hackenbush",
@@ -2240,8 +2173,7 @@ const PROBLEM_DB = [
     level: "集训队讲义",
     model: "N ≤ 10⁵ 树上不平等 Hackenbush：offset 惰性移位 + 小到大二进制正负比特位消元归并 O(N log² N)",
     chapterId: "du-surreal-trees-cutcake",
-    chapterLabel: "21. 万级树与超限 Hackenbush",
-    cpp: "cpp/surreal_tree_duels_bargaining.hpp"
+    cpp: "game/surreal_tree_duels_bargaining.hpp"
   },
   {
     id: "Du2018 超限括号串",
@@ -2251,8 +2183,7 @@ const PROBLEM_DB = [
     level: "集训队讲义",
     model: "三阶序数层级 (ω 系数, BigFrac 有理等比常项, 1/ω 末尾尾缀) 精确零误差判定和游胜负",
     chapterId: "du-surreal-trees-cutcake",
-    chapterLabel: "21. 万级树与超限 Hackenbush",
-    cpp: "cpp/surreal_tree_duels_bargaining.hpp"
+    cpp: "game/surreal_tree_duels_bargaining.hpp"
   },
   {
     id: "Du2018 纸带双格 Col",
@@ -2262,8 +2193,7 @@ const PROBLEM_DB = [
     level: "集训队讲义",
     model: "纸带禁止同色邻接的 2 格不平等放置：R5R = {*,0|1} = 1/2，SeatingCouplesSolver 自动兼顾 WW Couples",
     chapterId: "du-surreal-trees-cutcake",
-    chapterLabel: "21. 万级树与超限 Hackenbush",
-    cpp: "cpp/surreal_tree_duels_bargaining.hpp"
+    cpp: "game/surreal_tree_duels_bargaining.hpp"
   },
   {
     id: "WW Cutcake",
@@ -2273,8 +2203,7 @@ const PROBLEM_DB = [
     level: "Winning Ways Ch.2",
     model: "O(1) 位运算闭式：k = ⌊log₂ min(h,w)⌋，按 h ≤ w 与否精确返回 ∓(⌊max/2^k⌋ - 1)",
     chapterId: "du-surreal-trees-cutcake",
-    chapterLabel: "21. 万级树与超限 Hackenbush",
-    cpp: "cpp/surreal_tree_duels_bargaining.hpp"
+    cpp: "game/surreal_tree_duels_bargaining.hpp"
   },
   {
     id: "Ferguson Timing & CE",
@@ -2284,8 +2213,7 @@ const PROBLEM_DB = [
     level: "Ferguson 全书核心",
     model: "p₁+p₂=1 决斗阈值、Blotto 资源零和、两阶段 Simplex 求 Aumann 相关均衡及 Chicken 最大福利 10.5",
     chapterId: "ferguson-duels-bargaining-penney",
-    chapterLabel: "22. 决斗 / 相关均衡 / 议价",
-    cpp: "cpp/surreal_tree_duels_bargaining.hpp"
+    cpp: "game/surreal_tree_duels_bargaining.hpp"
   },
   {
     id: "Ferguson Bargaining & ESS",
@@ -2295,8 +2223,7 @@ const PROBLEM_DB = [
     level: "Ferguson / 经济学",
     model: "Pareto 上凸壳三分、贴现比 (1-δ₂)/(1-δ₁δ₂)、ESS 切空间 Cholesky 负定与 O(n²Σw) 投票权 DP",
     chapterId: "ferguson-duels-bargaining-penney",
-    chapterLabel: "22. 决斗 / 相关均衡 / 议价",
-    cpp: "cpp/surreal_tree_duels_bargaining.hpp"
+    cpp: "game/surreal_tree_duels_bargaining.hpp"
   },
   {
     id: "WW Penney & Richman",
@@ -2306,8 +2233,7 @@ const PROBLEM_DB = [
     level: "Winning Ways Ch.14+",
     model: "不等长 Conway-Li 硬币领先数与非传递反制、图竞拍 R(u)=(min+max)/2、Conway 士兵 φ^(-d) 界",
     chapterId: "ferguson-duels-bargaining-penney",
-    chapterLabel: "22. 决斗 / 相关均衡 / 议价",
-    cpp: "cpp/surreal_tree_duels_bargaining.hpp"
+    cpp: "game/surreal_tree_duels_bargaining.hpp"
   },
   {
     id: "Ulam-Rényi Liar Search",
@@ -2317,8 +2243,7 @@ const PROBLEM_DB = [
     level: "Winning Ways / 信息论",
     model: "Spencer 二项筹码势能界与平衡对半拆分，修正小 N 奇偶体积鸿沟（N=3, k=1 最少 5 次询问）",
     chapterId: "cp-omnibus-complement-ulam",
-    chapterLabel: "23. 补图/谎言/追逃收官",
-    cpp: "cpp/cp_omnibus_algebra_search.hpp"
+    cpp: "game/cp_omnibus_algebra_search.hpp"
   },
   {
     id: "k-Cops and Robber",
@@ -2328,8 +2253,7 @@ const PROBLEM_DB = [
     level: "图论经典",
     model: "允许原地驻足的分层同步 Retrograde BFS：树图 c=1、C₅ 环图 c=2、Petersen 图双警必定失败 (c=3)",
     chapterId: "cp-omnibus-complement-ulam",
-    chapterLabel: "23. 补图/谎言/追逃收官",
-    cpp: "cpp/cp_omnibus_algebra_search.hpp"
+    cpp: "game/cp_omnibus_algebra_search.hpp"
   },
   {
     id: "ONAG Remoteness & Tiny",
@@ -2339,8 +2263,7 @@ const PROBLEM_DB = [
     level: "ONAG 原著精粹",
     model: "O(V+E) 四表联合计算 Normal/Misère Remoteness 与 Suspense，以及 0<x<y ⇒ k·+_y ≪ +_x 首非零净重判胜",
     chapterId: "onag-ww-ferguson-epilogue",
-    chapterLabel: "24. ONAG/WW3/Ferguson 终章",
-    cpp: "cpp/onag_ww_ferguson_epilogue.hpp"
+    cpp: "game/onag_ww_ferguson_epilogue.hpp"
   },
   {
     id: "WW3 Mock Turtles &棋盘",
@@ -2350,8 +2273,7 @@ const PROBLEM_DB = [
     level: "WW 卷三经典",
     model: "Odious 奇 popcount 闭式、Acrostic r⊕c、6×6 Fox&Geese DAG 极小极大、洛书≡井字棋、Lewthwaite 二分匹配奇偶",
     chapterId: "onag-ww-ferguson-epilogue",
-    chapterLabel: "24. ONAG/WW3/Ferguson 终章",
-    cpp: "cpp/onag_ww_ferguson_epilogue.hpp"
+    cpp: "game/onag_ww_ferguson_epilogue.hpp"
   },
   {
     id: "Ferguson NTU All-In",
@@ -2361,8 +2283,7 @@ const PROBLEM_DB = [
     level: "Ferguson 原著终局",
     model: "Latin 方均值闭式、Nash-TU (σ±δ)/2、帕累托斜边与顶点二分求解 Shapley λ-Transfer 及 All-In (65/6, 535/6)",
     chapterId: "onag-ww-ferguson-epilogue",
-    chapterLabel: "24. ONAG/WW3/Ferguson 终章",
-    cpp: "cpp/onag_ww_ferguson_epilogue.hpp"
+    cpp: "game/onag_ww_ferguson_epilogue.hpp"
   },
   {
     id: "AGC016F",
@@ -2372,8 +2293,7 @@ const PROBLEM_DB = [
     level: "AGC F / ★2500",
     model: "补集状压 DP 统计 SG(0)=SG(1) 的子图数：按 SG=0 独立集 S 与 SG≥1 集合 T 分层转移 O(N·3^N)",
     chapterId: "cp-omnibus-complement-ulam",
-    chapterLabel: "23. 补图/谎言/追逃收官",
-    cpp: "cpp/cp_ultimate_ext.hpp"
+    cpp: "game/cp_ultimate_ext.hpp"
   },
   {
     id: "ARC105D",
@@ -2383,8 +2303,7 @@ const PROBLEM_DB = [
     level: "ARC D / ★1900",
     model: "N 奇后手先走 Nim 霸占最大盘必胜；N 偶当且仅当袋子可两两配对相等时后手镜像迫使异或为 0 获胜",
     chapterId: "cp-omnibus-complement-ulam",
-    chapterLabel: "23. 补图/谎言/追逃收官",
-    cpp: "cpp/cp_matrix_solutions.hpp"
+    cpp: "game/cp_matrix_solutions.hpp"
   },
   {
     id: "CF1110G",
@@ -2394,8 +2313,7 @@ const PROBLEM_DB = [
     level: "Div.1+2 G / ★2600",
     model: "初始白点挂接三叶爪归约为空树：判 deg≥4、deg=3 且含≥2 个非叶邻点，或双 deg=3 点边距离为偶数",
     chapterId: "cp-omnibus-complement-ulam",
-    chapterLabel: "23. 补图/谎言/追逃收官",
-    cpp: "cpp/cp_advanced_games.hpp"
+    cpp: "game/cp_advanced_games.hpp"
   },
   {
     id: "CF1194D",
@@ -2405,8 +2323,7 @@ const PROBLEM_DB = [
     level: "Edu D / ★1700",
     model: "k%3≠0 时周期 3；k%3=0 时周期 k+1，令 r=n mod (k+1)，仅 r%3=0 且 r≠k 为必败态",
     chapterId: "cp-omnibus-complement-ulam",
-    chapterLabel: "23. 补图/谎言/追逃收官",
-    cpp: "cpp/take_break_sg.hpp"
+    cpp: "game/take_break_sg.hpp"
   },
   {
     id: "CF1363C",
@@ -2416,8 +2333,7 @@ const PROBLEM_DB = [
     level: "Div.2 C / ★1600",
     model: "特判 deg(x)≤1 一步直胜；否则双方避开暴露 x 直到剩 3 点，故先手胜当且仅当 n 为偶数",
     chapterId: "cp-omnibus-complement-ulam",
-    chapterLabel: "23. 补图/谎言/追逃收官",
-    cpp: "cpp/cp_matrix_solutions.hpp"
+    cpp: "game/cp_matrix_solutions.hpp"
   },
   {
     id: "洛谷 P1288",
@@ -2427,8 +2343,7 @@ const PROBLEM_DB = [
     level: "普及+ / 提高",
     model: "环上沿正权边清零封死退路：当且仅当顺/逆时针到首个 0 边的连续正权边数之一为奇数时先手必胜",
     chapterId: "cp-omnibus-complement-ulam",
-    chapterLabel: "23. 补图/谎言/追逃收官",
-    cpp: "cpp/graph_game.hpp"
+    cpp: "game/graph_game.hpp"
   },
   {
     id: "ARC091F",
@@ -2438,8 +2353,7 @@ const PROBLEM_DB = [
     level: "ARC F / ★2400",
     model: "单堆可取 1..⌊A/K⌋：商跳跃递推一次跨过 ⌊r/(q+1)⌋ 步，单堆 O(√A) 计算极大值域 SG",
     chapterId: "cp-omnibus-complement-ulam",
-    chapterLabel: "23. 补图/谎言/追逃收官",
-    cpp: "cpp/take_break_sg.hpp"
+    cpp: "game/take_break_sg.hpp"
   },
   {
     id: "ABC255G",
@@ -2449,8 +2363,7 @@ const PROBLEM_DB = [
     level: "ABC G / ★2400",
     model: "M 条禁用转移 Nim：追踪被完全封锁全前驱的重复 SG 值维护全局双射偏移量，O((N+M) log M)",
     chapterId: "cp-omnibus-complement-ulam",
-    chapterLabel: "23. 补图/谎言/追逃收官",
-    cpp: "cpp/take_break_sg.hpp"
+    cpp: "game/take_break_sg.hpp"
   },
   {
     id: "CF768E",
@@ -2460,8 +2373,7 @@ const PROBLEM_DB = [
     level: "★2100",
     model: "同堆禁取重复步长：SG 精确等于满足 k(k+1)/2 ≤ s 的最大三角数序号 k（0,1,1,2,2,2,…）",
     chapterId: "cp-omnibus-complement-ulam",
-    chapterLabel: "23. 补图/谎言/追逃收官",
-    cpp: "cpp/take_break_sg.hpp"
+    cpp: "game/take_break_sg.hpp"
   },
   {
     id: "CF812E",
@@ -2471,8 +2383,7 @@ const PROBLEM_DB = [
     level: "Div.2 E / ★2000",
     model: "到叶距离偶节点等价阶梯 Nim 有效堆，开局按总异或 X 分类统计一次交换成必败态方案数",
     chapterId: "cp-omnibus-complement-ulam",
-    chapterLabel: "23. 补图/谎言/追逃收官",
-    cpp: "cpp/cp_matrix_solutions.hpp"
+    cpp: "game/cp_matrix_solutions.hpp"
   },
   {
     id: "洛谷 P2599",
@@ -2482,13 +2393,14 @@ const PROBLEM_DB = [
     level: "省选 / NOI-",
     model: "双端取任意石子：维护区间左/右端唯一必败石子阈值 L[l][r] 与 R[l][r] 实现 O(N²) 递推",
     chapterId: "cp-omnibus-complement-ulam",
-    chapterLabel: "23. 补图/谎言/追逃收官",
-    cpp: "cpp/cp_advanced_games.hpp"
+    cpp: "game/cp_advanced_games.hpp"
   }
 ];
 
-function renderProblemRow(p) {
-  const searchBlob = `${p.id} ${p.title} ${p.platform} ${p.topic} ${p.level} ${p.model} ${p.chapterLabel} ${p.cpp || ""}`.toLowerCase();
+function renderProblemRow(p, titles) {
+  const chapter = titles[p.chapterId];
+  if (!chapter) throw Error("找不到真题对应的讲解 " + p.chapterId);
+  const searchBlob = `${p.id} ${p.title} ${p.platform} ${p.topic} ${p.level} ${p.model} ${chapter} ${p.cpp || ""}`.toLowerCase();
   const cppBtn = p.cpp
     ? `<button type="button" class="code-modal-trigger" data-cpp="${esc(p.cpp)}">${esc(p.cpp)}</button>`
     : "";
@@ -2509,7 +2421,7 @@ function renderProblemRow(p) {
       <td>${esc(p.model)}</td>
       <td>
         <div class="pm-actions-cell">
-          <a class="pm-chapter-link" href="#${esc(p.chapterId)}">${esc(p.chapterLabel)} ↗</a>
+          <a class="pm-chapter-link" href="#${esc(p.chapterId)}">${esc(chapter)} ↗</a>
           ${cppBtn}
         </div>
       </td>
@@ -2517,7 +2429,7 @@ function renderProblemRow(p) {
   `;
 }
 
-export function renderProblemMatrixHtml() {
+export function renderProblemMatrixHtml(titles) {
   const platformButtons = PLATFORM_FILTERS.map(
     (pf, idx) =>
       `<button type="button" class="pm-pill" data-pm-platform="${esc(pf)}" aria-pressed="${idx === 0 ? "true" : "false"}">${esc(pf)}</button>`
@@ -2527,7 +2439,7 @@ export function renderProblemMatrixHtml() {
     (tp) => `<option value="${esc(tp)}">${esc(tp)}</option>`
   ).join("");
 
-  const rowsHtml = PROBLEM_DB.map(renderProblemRow).join("");
+  const rowsHtml = PROBLEM_DB.map(p => renderProblemRow(p, titles)).join("");
 
   return `
     <div class="lab-panel" data-problem-matrix>
@@ -2539,24 +2451,24 @@ export function renderProblemMatrixHtml() {
       </div>
       <div class="lab-controls">
         <span class="control-pair">
-          <label for="pm-topic">专题分类：</label>
+          <label for="pm-topic">专题</label>
           <select id="pm-topic" class="lab-select">${topicOptions}</select>
         </span>
         <span class="control-pair" style="flex:1 1 14rem;">
-          <label for="pm-search">关键词搜索：</label>
-          <input type="search" id="pm-search" class="lab-input" style="inline-size:100%;max-inline-size:22rem;" placeholder="搜题号 / 题名 / 技巧 (如 Trie, Nimber, 阶梯)..." autocomplete="off">
+          <label for="pm-search">关键词</label>
+          <input type="search" id="pm-search" class="lab-input" style="inline-size:100%;max-inline-size:22rem;" placeholder="题号、题名或技巧" autocomplete="off">
         </span>
         <button type="button" class="btn" id="pm-reset">重置筛选</button>
       </div>
-      <div class="pm-table-wrap" role="region" aria-label="竞赛博弈论经典真题速查矩阵" tabindex="0">
+      <div class="pm-table-wrap" role="region" aria-label="博弈论真题索引" tabindex="0">
         <table>
-          <caption class="visually-hidden">竞赛博弈论真题速查矩阵：支持平台、专题与关键词组合过滤</caption>
+          <caption class="visually-hidden">按平台、专题和关键词筛选博弈论真题</caption>
           <thead>
             <tr>
               <th scope="col" style="inline-size:9.5rem;">题号与名称</th>
               <th scope="col" style="inline-size:9.25rem;">平台 / 专题 / 难度</th>
-              <th scope="col">核心建模与破局技巧</th>
-              <th scope="col" style="inline-size:15.5rem;">站内章节 &amp; C++ 模板</th>
+              <th scope="col">建模思路</th>
+              <th scope="col" style="inline-size:15.5rem;">讲解与模板</th>
             </tr>
           </thead>
           <tbody id="pm-tbody">
@@ -2571,22 +2483,14 @@ export function renderProblemMatrixHtml() {
   `;
 }
 
-export function initProblemMatrix(options = {}) {
-  if (typeof document === "undefined") return;
-  const onModalTrigger = typeof options === "function" ? options : options?.onModalTrigger;
+// 查看讲解或模板后返回题单，保留本次浏览的筛选条件。
+const filters = { platform: "全部", topic: "全部专题", query: "" };
 
-  let root = document.querySelector("[data-problem-matrix]");
-  let injectedHere = false;
-  if (!root) {
-    const host = document.getElementById("problem-index");
-    if (!host) return;
-    ensureStyles();
-    host.innerHTML = renderProblemMatrixHtml();
-    root = host.querySelector("[data-problem-matrix]") || host;
-    injectedHere = true;
-  } else {
-    ensureStyles();
-  }
+// 题单由构建脚本生成，章节和模板跳转复用阅读页路由。
+export function initProblemMatrix() {
+  const root = document.querySelector("[data-problem-matrix]");
+  if (!root) return;
+  ensureStyles();
 
   const platformBtns = [...root.querySelectorAll("[data-pm-platform]")];
   const topicSel = root.querySelector("#pm-topic");
@@ -2598,30 +2502,20 @@ export function initProblemMatrix(options = {}) {
   if (!tbody || !topicSel || !searchInput) return;
 
   const dataRows = [...tbody.querySelectorAll("tr[data-platform]")];
-  let activePlatform = "全部";
-
-  if (typeof onModalTrigger === "function") {
-    root.querySelectorAll(".code-modal-trigger").forEach((btn) => {
-      if (injectedHere) {
-        btn.addEventListener("click", () => onModalTrigger(btn.dataset.cpp, btn));
-      } else {
-        // Replace button node to strip any pre-bound anonymous trigger so callback fires cleanly once
-        const fresh = btn.cloneNode(true);
-        btn.replaceWith(fresh);
-        fresh.addEventListener("click", () => onModalTrigger(fresh.dataset.cpp, fresh));
-      }
-    });
-  }
+  topicSel.value = filters.topic;
+  searchInput.value = filters.query;
 
   function applyFilter() {
-    const topic = topicSel.value;
-    const query = searchInput.value.trim().toLowerCase();
+    filters.topic = topicSel.value;
+    filters.query = searchInput.value;
+    platformBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.pmPlatform === filters.platform)));
+    const query = filters.query.trim().toLowerCase();
     const tokens = query ? query.split(/\s+/).filter(Boolean) : [];
     let visible = 0;
 
     for (const row of dataRows) {
-      const pfMatch = activePlatform === "全部" || row.dataset.platform === activePlatform;
-      const tpMatch = topic === "全部专题" || row.dataset.topic === topic;
+      const pfMatch = filters.platform === "全部" || row.dataset.platform === filters.platform;
+      const tpMatch = filters.topic === "全部专题" || row.dataset.topic === filters.topic;
       const hay = row.dataset.search || "";
       const kwMatch = tokens.every((tk) => hay.includes(tk));
       const show = pfMatch && tpMatch && kwMatch;
@@ -2637,8 +2531,7 @@ export function initProblemMatrix(options = {}) {
 
   platformBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
-      activePlatform = btn.dataset.pmPlatform || "全部";
-      platformBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      filters.platform = btn.dataset.pmPlatform || "全部";
       applyFilter();
     });
   });
@@ -2654,8 +2547,7 @@ export function initProblemMatrix(options = {}) {
   });
 
   resetBtn?.addEventListener("click", () => {
-    activePlatform = "全部";
-    platformBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.pmPlatform === "全部")));
+    filters.platform = "全部";
     topicSel.value = "全部专题";
     searchInput.value = "";
     applyFilter();
