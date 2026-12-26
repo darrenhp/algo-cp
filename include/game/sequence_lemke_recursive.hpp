@@ -205,7 +205,6 @@ struct SequenceFormGame {
     }
 
     // 用序列形式的线性规划求双人零和博弈值及各信息集的行为策略。root 须传入实际根节点编号。
-    // 此实现把两阶段求解写在 assert 内，定义 NDEBUG 会跳过求解。
     SequenceFormSolution solve(int root = 0) const {
         SequenceFormData sf = build_sequence_form(root);
         const int M1 = sf.m1, M2 = sf.m2, R1 = sf.r1, R2 = sf.r2;
@@ -245,7 +244,9 @@ struct SequenceFormGame {
         for (int i = 0; i < R1; ++i) {
             for (int j = 0; j <= rhs_col; ++j) tab[R][j] -= tab[i][j];
         }
-        assert(TwoPhaseSimplex::run_simplex(tab, basis, rhs_col) && "SequenceFormGame LP unbounded");
+        // 两阶段都要更新单纯形表和基变量，关闭断言时也要执行。
+        [[maybe_unused]] const bool bounded1 = TwoPhaseSimplex::run_simplex(tab, basis, rhs_col);
+        assert(bounded1 && "SequenceFormGame LP unbounded");
         assert(std::abs(tab[R][rhs_col]) < 1e-5 && "SequenceFormGame Phase I infeasible");
 
         TwoPhaseSimplex::drive_out_artificial(tab, basis, col_art);
@@ -254,7 +255,8 @@ struct SequenceFormGame {
         cost[col_qp] = -1.0;
         cost[col_qm] = 1.0;
         TwoPhaseSimplex::set_objective(tab, basis, cost, col_art);
-        assert(TwoPhaseSimplex::run_simplex(tab, basis, col_art) && "SequenceFormGame Phase II unbounded");
+        [[maybe_unused]] const bool bounded2 = TwoPhaseSimplex::run_simplex(tab, basis, col_art);
+        assert(bounded2 && "SequenceFormGame Phase II unbounded");
 
         // 从基变量读取玩家一的实现概率，从松弛变量的检验数读取玩家二的实现概率。
         std::vector<double> x(M1, 0.0), y(M2, 0.0);

@@ -42,5 +42,7 @@ jobs:
           "$RUNNER_TEMP/reuse"
           "$CXX" -std=c++23 -O0 -D_GLIBCXX_ASSERTIONS -Iinclude/game topics/game/tests/test_all.cpp -o "$RUNNER_TEMP/game"
           "$RUNNER_TEMP/game"
+          "$CXX" -std=c++23 -O1 -DNDEBUG -Iinclude/game topics/game/tests/test_all.cpp -o "$RUNNER_TEMP/game-release"
+          "$RUNNER_TEMP/game-release"
           "$CXX" -std=c++23 -O2 -Iinclude -Itopics/graph topics/graph/tests/design.cpp -o "$RUNNER_TEMP/design"
           "$RUNNER_TEMP/design"

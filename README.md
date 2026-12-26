@@ -79,6 +79,10 @@ python3 scripts/test_package.py
 /tmp/algo-cp-graph_review
 "$CXX" -std=c++23 -O1 -D_GLIBCXX_ASSERTIONS -Iinclude scripts/test_reuse.cpp -o /tmp/algo-cp-reuse
 /tmp/algo-cp-reuse
+"$CXX" -std=c++23 -O0 -D_GLIBCXX_ASSERTIONS -Iinclude/game topics/game/tests/test_all.cpp -o /tmp/algo-cp-game
+/tmp/algo-cp-game
+"$CXX" -std=c++23 -O1 -DNDEBUG -Iinclude/game topics/game/tests/test_all.cpp -o /tmp/algo-cp-game-release
+/tmp/algo-cp-game-release
 node topics/dp/tests/integration/check.js
 ```
 

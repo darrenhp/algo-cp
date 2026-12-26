@@ -29,7 +29,10 @@
 #include "lp_simplex.hpp"
 #include "advanced_search_cfr.hpp"
 
+// 模板按编译参数决定是否启用断言。即使传入 -DNDEBUG，下面测试本身的断言仍须执行。
+#undef NDEBUG
 #include <cassert>
+#include <climits>
 #include <cmath>
 #include <functional>
 #include <iostream>
@@ -40,8 +43,86 @@
 
 using namespace cp;
 
+// 穷举小石堆的全部合法走法，独立核对威佐夫和斐波那契取石的公式。
+void check_stone_games() {
+    constexpr int N = 28;
+    for (int k = 1; k <= 6; ++k) {
+        bool lose[N + 1][N + 1]{};
+        for (int a = 0; a <= N; ++a) for (int b = 0; b <= N; ++b) {
+            bool win = false;
+            for (int x = 0; x <= a; ++x) for (int y = 0; y <= b; ++y) {
+                if (x + y == 0 || (x && y && std::abs(x - y) >= k)) continue;
+                win |= lose[a - x][b - y];
+            }
+            lose[a][b] = !win;
+            assert(is_k_wythoff_losing(a, b, k) == !win);
+            if (k == 1) assert(is_wythoff_losing(a, b) == !win);
+        }
+    }
+    assert(!is_wythoff_losing(LLONG_MAX, 0));
+    assert(!is_wythoff_losing(LLONG_MAX, LLONG_MAX));
+    assert(is_k_wythoff_losing(LLONG_MAX, 1, LLONG_MAX - 1));
+    int move[N + 1][N + 1]{};
+    for (int n = 1; n <= N; ++n) {
+        for (int limit = 1; limit <= n; ++limit) {
+            for (int take = 1; take <= limit; ++take) {
+                if (!move[n - take][std::min(n - take, 2 * take)]) {
+                    move[n][limit] = take;
+                    break;
+                }
+            }
+        }
+        assert(fibonacci_nim_winning_move(n) == move[n][n - 1]);
+    }
+    assert(fibonacci_nim_winning_move(7540113804746346429LL) == 0);
+    assert(fibonacci_nim_winning_move(LLONG_MAX) == 2);
+}
+
+// 用短串的整数重合权值直接枚举胜率，并遍历同长度的全部候选反制串。
+void check_penney() {
+    // 逐个检查后缀和前缀，长度至多为 8，不会发生整数溢出。
+    auto corr = [](const std::string &x, const std::string &y) {
+        int sum = 0;
+        for (int m = 1; m <= int(std::min(x.size(), y.size())); ++m)
+            if (!x.compare(x.size() - m, m, y, 0, m)) sum += 1 << m;
+        return sum;
+    };
+    std::vector<std::string> words;
+    for (int n = 1; n <= 8; ++n) {
+        for (int mask = 0; mask < (1 << n); ++mask) {
+            std::string s(n, 'H');
+            for (int i = 0; i < n; ++i) if (mask >> i & 1) s[i] = 'T';
+            words.push_back(s);
+        }
+    }
+    for (const auto &a : words) {
+        double best = 0;
+        for (const auto &b : words) if (a != b) {
+            double p;
+            if (a.contains(b)) p = 1;
+            else if (b.contains(a)) p = 0;
+            else {
+                int u = corr(a, a) - corr(a, b), v = corr(b, b) - corr(b, a);
+                p = double(u) / (u + v);
+            }
+            assert(std::abs(penney_win_prob(a, b) - p) < 1e-12);
+            if (a.size() == b.size()) best = std::max(best, p);
+        }
+        if (a.size() >= 3) {
+            auto counter = penney_optimal_counter(a);
+            assert(counter != a && a.size() == counter.size());
+            assert(std::abs(penney_win_prob(a, counter) - best) < 1e-12);
+        }
+    }
+    assert(penney_optimal_counter("HHTH") == "HHHT");
+    assert(penney_win_prob(std::string(5000, 'H'), std::string(5000, 'T')) == 0.5);
+    assert(penney_win_prob("T" + std::string(59, 'H'), std::string(60, 'H')) == std::ldexp(1., -60));
+}
+
 // 运行博弈模板的固定样例、小规模穷举和交叉验证。
 int main() {
+    check_stone_games();
+    check_penney();
     // 1. 检查尼姆数的域运算。
     {
         Nimber64 a(3), b(5);
@@ -172,6 +253,14 @@ int main() {
         assert(dp[0] == 10);
         // 从 1 出发只能先回 0，再由最小化方直达终点，总代价为 11。
         assert(dp[(1 << 1) | 1] == 11);
+        // 最大化方能反复选择 0 → 1 → 0，即使存在通向终点的边，最优值仍为 INF。
+        assert(WeightedGraphGame::max_val(dp, 0) == WeightedGraphGame::INF);
+        assert(WeightedGraphGame::min_val(dp, 1) == WeightedGraphGame::INF);
+        WeightedGraphGame heavy(3);
+        heavy.add_edge(0, 1, LLONG_MAX);
+        heavy.add_edge(1, 2, 9);
+        auto costs = heavy.solve();
+        assert(costs[0] == WeightedGraphGame::INF && costs[1] == WeightedGraphGame::INF);
     }
 
     // 7. 检查取石、拆堆、威佐夫、斐波那契取石和零和矩阵博弈。
@@ -350,6 +439,9 @@ int main() {
         cg.v[0b011] = cg.v[0b101] = cg.v[0b111] = 1.0;
         assert(std::abs(cg.shapley_value()[0] - 2.0 / 3.0) < 1e-9);
         assert(std::abs(cg.nucleolus(80)[0] - 1.0) < 1e-4);
+        CoalitionalGame infeasible(2);
+        infeasible.v = {0, 1, 1, 1};
+        assert(infeasible.nucleolus().empty());
 
         ShannonSwitchingGame sh_k4(4);
         for (int u = 0; u < 4; ++u) for (int v = u + 1; v < 4; ++v) sh_k4.add_edge(u, v);
@@ -385,6 +477,11 @@ int main() {
 
     // 12. 检查序列式博弈、Lemke–Howson、特殊矩阵、递归博弈和连续扑克。
     {
+        // 关闭断言后，两个单纯形阶段仍须选出收益 7 的第二个分支。
+        SequenceFormGame choice;
+        int left = choice.add_terminal(3), right = choice.add_terminal(7);
+        auto opt = choice.solve(choice.add_decision(true, 0, {left, right}));
+        assert(std::abs(opt.value - 7) < 1e-9 && opt.behavioral_p1[0][1] > 1 - 1e-9);
         SequenceFormGame sf;
         std::vector<std::pair<double, int>> deals;
         for (int c1 = 0; c1 < 3; ++c1) {
@@ -547,6 +644,13 @@ int main() {
 
         auto ce = solve_correlated_equilibrium({{6, 2}, {7, 0}}, {{6, 7}, {2, 0}}, 1.0, 1.0);
         assert(ce.payoff_p1 + ce.payoff_p2 > 10.49);
+        // 两端点都不可接受，只有边中间的一小段可行。
+        auto [u, v] = nash_bargaining_solution({{0, 1}, {1, 0}}, {0.8, 0.01});
+        assert(std::abs(u - 0.895) < 1e-12 && std::abs(v - 0.105) < 1e-12);
+        auto [x, y] = nash_bargaining_solution({{0, 2}, {0, 10}, {1, 0}}, {0, 0}, 0.25);
+        assert(std::abs(x - 0.25) < 1e-12 && std::abs(y - 7.5) < 1e-12);
+        auto [p, q] = nash_bargaining_solution({{0, 1}, {1, 0}}, {0.8, 0.01}, 1);
+        assert(std::abs(p - 0.99) < 1e-12 && std::abs(q - 0.01) < 1e-12);
         auto nb = nash_bargaining_solution({{0, 4}, {4, 0}, {3, 3}}, {0, 0}, 0.5);
         assert(std::abs(nb.first - 3.0) < 1e-6 && std::abs(nb.second - 3.0) < 1e-6);
         assert(std::abs(rubinstein_bargaining(0.9, 0.8).first - 0.2 / (1.0 - 0.72)) < 1e-9);

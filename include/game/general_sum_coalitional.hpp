@@ -373,9 +373,10 @@ struct CoalitionalGame {
     }
 
     // 从最小核心的候选分配出发，通过两人间的小额转移近似求核仁，不保证全局最优。
-    // 须保证大联盟价值不小于各人单独收益之和，否则初始分配可能为空。
+    // 大联盟的价值不足以支付各人的单独收益时，返回空向量。
     std::vector<double> nucleolus(int outer_rounds = 60) const {
-        auto [ok, x] = least_core_or_nucleolus_init();
+        auto x = least_core_or_nucleolus_init().second;
+        if (x.empty()) return {};
         int full = (1 << n) - 1;
         // 计算每个非空真子联盟的价值减去所得份额，按超额从大到小排列。
         auto sorted_excess = [&](const std::vector<double> &pt) {
@@ -413,7 +414,6 @@ struct CoalitionalGame {
             }
             if (!improved) step *= 0.5;
         }
-        (void)ok;
         return x;
     }
 };

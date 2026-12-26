@@ -1,4 +1,5 @@
 #pragma once
+#include "../string/kmp.hpp"
 #include "general_sum_coalitional.hpp"
 #include "lp_simplex.hpp"
 #include "partizan_thermograph.hpp"
@@ -662,17 +663,15 @@ inline CorrelatedEquilibrium solve_correlated_equilibrium(
 }
 
 // 沿可行收益点的上凸边界搜索加权纳什议价解，第一方权重为 alpha，未找到候选点时返回分歧点 threat。
-// 若一条边上只有部分收益能让双方接受，三分搜索可能错过该段。
+// 可在给定点间随机化。先构造上凸边界，再逐边求可接受区间内的最优点，总时间 O(n log n)。
 inline std::pair<double, double> nash_bargaining_solution(
     const std::vector<std::pair<double, double>> &pts,
     std::pair<double, double> threat,
     double alpha = 0.5) {
     assert(!pts.empty() && alpha >= 0.0 && alpha <= 1.0);
     std::vector<std::pair<double, double>> f = pts;
-    // 按第一方收益升序扫描，第一方收益相同时优先处理第二方收益更高的点。
-    std::ranges::sort(f, [](auto &a, auto &b) {
-        return a.first != b.first ? a.first < b.first : a.second > b.second;
-    });
+    // 同一横坐标按纵坐标递增处理，后面的高点会淘汰前面的低点。
+    std::ranges::sort(f);
     std::vector<std::pair<double, double>> pareto;
     // 用向量 oa 与 ob 的叉积判断转向，剔除位于上凸边界下方或共线的中间点。
     auto cross = [](auto o, auto a, auto b) {
@@ -687,39 +686,36 @@ inline std::pair<double, double> nash_bargaining_solution(
         pareto.push_back(p);
     }
 
-    // 对双方相比分歧点的收益增量取加权对数，任一方明显低于保留收益时排除该方案。
-    auto score = [&](std::pair<double, double> p) {
-        double dx = p.first - threat.first, dy = p.second - threat.second;
-        if (dx < -1e-12 || dy < -1e-12) return -1e100;
-        dx = std::max(0.0, dx);
-        dy = std::max(0.0, dy);
-        return alpha * std::log(dx + 1e-30) + (1.0 - alpha) * std::log(dy + 1e-30);
-    };
-
-    std::pair<double, double> best = threat;
-    double best_sc = -1e100;
-    for (auto &p : pareto) {
-        double sc = score(p);
-        if (sc > best_sc) { best_sc = sc; best = p; }
-    }
-    for (size_t i = 0; i + 1 < pareto.size(); ++i) {
-        auto A = pareto[i], B = pareto[i + 1];
-        double lo = 0.0, hi = 1.0;
-        for (int it = 0; it < 70; ++it) {
-            double t1 = (2.0 * lo + hi) / 3.0;
-            double t2 = (lo + 2.0 * hi) / 3.0;
-            std::pair<double, double> p1{A.first + t1 * (B.first - A.first),
-                                         A.second + t1 * (B.second - A.second)};
-            std::pair<double, double> p2{A.first + t2 * (B.first - A.first),
-                                         A.second + t2 * (B.second - A.second)};
-            if (score(p1) < score(p2)) lo = t1;
-            else hi = t2;
+    using Point = std::pair<double, double>;
+    Point best = threat;
+    double best_score = -INFINITY;
+    bool found = false;
+    // 比较双方收益增量的加权几何平均。权重为 0 的一方仍要满足最低收益。
+    auto consider = [&](Point p) {
+        double x = p.first - threat.first, y = p.second - threat.second;
+        if (x < 0 || y < 0) return;
+        double score = 0;
+        if (alpha > 0) score += x > 0 ? alpha * std::log(x) : -INFINITY;
+        if (alpha < 1) score += y > 0 ? (1 - alpha) * std::log(y) : -INFINITY;
+        if (!found || score > best_score) {
+            found = true;
+            best = p;
+            best_score = score;
         }
-        double tm = 0.5 * (lo + hi);
-        std::pair<double, double> pm{A.first + tm * (B.first - A.first),
-                                     A.second + tm * (B.second - A.second)};
-        double sc = score(pm);
-        if (sc > best_sc) { best_sc = sc; best = pm; }
+    };
+    for (auto p : pareto) consider(p);
+    for (size_t i = 1; i < pareto.size(); ++i) {
+        auto [x0, y0] = pareto[i - 1];
+        auto [x1, y1] = pareto[i];
+        // 沿边从左向右移动时，双方增量分别正比于 t-l 和 r-t。
+        double l = (threat.first - x0) / (x1 - x0);
+        double r = (y0 - threat.second) / (y0 - y1);
+        double lo = std::max(0.0, l), hi = std::min(1.0, r);
+        if (lo > hi) continue;
+        double t = std::clamp(std::lerp(l, r, alpha), lo, hi);
+        // t 位于可行区间，舍入到端点外时把相应收益校正到最低值。
+        consider({std::max(threat.first, std::lerp(x0, x1, t)),
+                  std::max(threat.second, std::lerp(y0, y1, t))});
     }
     return best;
 }
@@ -945,29 +941,50 @@ struct RichmanBiddingGame {
     }
 };
 
-// 公平抛币时求非空模式 B 先于 A 出现的概率。两串须不同，若一串包含另一串则判较短者胜。
+// 公平抛币时求非空模式 B 先于 A 出现的概率。两串须不同，包含时判较短者胜。时间与空间均为 O(|A|+|B|)。
 inline double penney_win_prob(const std::string &A, const std::string &B) {
     assert(!A.empty() && !B.empty() && A != B);
-    if (B.find(A) != std::string::npos) return 0.0;
-    if (A.find(B) != std::string::npos) return 1.0;
-    // 对 X 的后缀和 Y 的前缀相等的每个长度 m 累加 2ᵐ，计入整串匹配。
-    auto corr = [](const std::string &X, const std::string &Y) -> double {
-        double sum = 0.0;
-        int lx = static_cast<int>(X.size()), ly = static_cast<int>(Y.size());
-        int lim = std::min(lx, ly);
-        for (int m = 1; m <= lim; ++m) if (X.compare(lx - m, m, Y, 0, m) == 0) sum += std::ldexp(1.0, m);
-        return sum;
+    KMP a(A), b(B);
+    // 求文本后缀与模式前缀重合的最大长度。中途已经完整匹配则返回 -1。
+    auto overlap = [](const std::string &text, const KMP &pattern) {
+        int j = 0;
+        for (char c : text) {
+            j = pattern.step(j, c);
+            if (j == int(pattern.pattern.size())) return -1;
+        }
+        return j;
     };
-    double cAA = corr(A, A), cBB = corr(B, B);
-    double cAB = corr(A, B), cBA = corr(B, A);
-    return (cAA - cAB) / (cAA + cBB - cAB - cBA);
+    int ab = overlap(A, b), ba = overlap(B, a);
+    if (ab < 0) return 1;
+    if (ba < 0) return 0;
+    int scale = int(std::max(A.size(), B.size()));
+    // 计算 (C(X,X)-C(X,Y))/2^scale。把整串的 2^n 改写为 2 + 2^1 + … + 2^(n-1)，
+    // 先在重合长度上抵消整数系数，再逐位缩放，避免长模式溢出或两个接近的浮点数相减。
+    auto difference = [&](const KMP &x, const KMP &y, int cross) {
+        int n = int(x.pattern.size());
+        std::vector<int> coef(n, 1);
+        for (int i = x.pi.back(); i; i = x.pi[i - 1]) ++coef[i];
+        for (int i = cross; i; i = y.pi[i - 1]) --coef[i];
+        double sum = 2;
+        for (int i = 1; i < n; ++i) sum = sum * 0.5 + coef[i];
+        return std::ldexp(sum, n - 1 - scale);
+    };
+    double u = difference(a, b, ab), v = difference(b, a, ba);
+    return u / (u + v);
 }
 
-// 为长度为 3 的 H/T 模式构造最优反制串，长度超过 3 时沿用该构造，不保证最优。
+// 为长度至少为 3 的 H/T 模式求公平抛币下的最优同长度反制串，时间和空间均为 O(n)。
+// 参考并致谢 Daniel Felix，Optimal Penney Ante Strategy via Correlation Polynomial Identities，推论 3.2。
 inline std::string penney_optimal_counter(const std::string &A) {
-    assert(A.size() >= 3);
-    char flip = (A[1] == 'H') ? 'T' : 'H';
-    return std::string(1, flip) + A.substr(0, A.size() - 1);
+    assert(A.size() >= 3 && A.find_first_not_of("HT") == std::string::npos);
+    int n = int(A.size());
+    std::string other = A;
+    other.back() = A.back() == 'H' ? 'T' : 'H';
+    // 最优串的后 n-1 位是 A 的前 n-1 位。由两种末位对应的最短周期决定首位。
+    int p = n - prefix_function(A).back(), q = n - prefix_function(other).back();
+    int k = (p == q + 1 && q <= n - 2) ? q : std::min(p, q) - 1;
+    char first = A[k] == 'H' ? 'T' : 'H';
+    return first + A.substr(0, n - 1);
 }
 
 // 求康威士兵棋局相对于目标 (0,target_row) 的势能，纵向距离只计算低于目标行的部分。
