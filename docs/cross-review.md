@@ -2,18 +2,27 @@
 
 本表以 2026-12-24 固定的上游头文件路径为单位。一个本地接口可以承接多行。[maspypy 原表](maspypy-review.md)只给出汇总数字的 9 条也已逐一列出。原有 [suisen-cp](suisen-review.md) 与 [两库复用表](template-coverage.md) 可追溯上轮判断。
 
-| 来源 | 上游头文件 | 新增 | 对应 | 复用 | 部分 | 原表 | 单列 | 未评估 | 待复查 |
+| 来源 | 上游头文件 | 新增 | 对应 | 复用 | 部分 | 原表 | 单列 | 未验证 | 待复查 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| [maspypy](https://github.com/maspypy/library/tree/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/) | 878 | 144 | 494 | 220 | 1 | 0 | 10 | 9 | 0 |
+| [maspypy](https://github.com/maspypy/library/tree/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/) | 878 | 145 | 495 | 220 | 1 | 0 | 10 | 7 | 0 |
 | [suisen-cp](https://github.com/suisen-cp/cp-library-cpp/tree/c49e847ae29ed11510ad9cd7713f5ec77ddf20b1/library/) | 365 | 40 | 210 | 86 | 2 | 0 | 23 | 4 | 0 |
 | [ei1333](https://github.com/ei1333/library/tree/5b877b0d84925a027fafa142d3550f3b74efc0ea/) | 324 | 31 | 245 | 42 | 0 | 0 | 3 | 3 | 0 |
-| 合计 | 1567 | 215 | 949 | 348 | 3 | 0 | 36 | 16 | 0 |
+| 合计 | 1567 | 216 | 950 | 348 | 3 | 0 | 36 | 14 | 0 |
 
-“新增”含扩展接口。“对应”按核心用途静态核对。“复用”需要组合、换算法或接受性能差异。“部分”是仍有缺口或边界待验证的候选。“原表”只沿用旧索引，未重新做完整等价测试。“单列”包含通用工具和非算法条目。没有逐题运行三个库的全部上游验证程序。
+“新增”含扩展接口。“对应”按核心用途静态核对。“复用”需要组合、换算法或接受性能差异。“部分”是仍有缺口或边界待验证的候选。“原表”只沿用旧索引，未重新做完整等价测试。“单列”包含通用工具和非算法条目。“未验证”仅界定用途和本地范围，不计入功能覆盖。没有逐题运行三个库的全部上游验证程序。
 
-## 最后一轮核对
+## 原先未评估的 16 条
 
-三个固定版本的头文件清单与本表按路径逐项对齐。未评估项仅确认路径，不计入功能覆盖。原先的 64 位质数模平方根已补齐。另将两处原根接口和 suisen-cp 的一般模数平方根按实际范围标为[部分覆盖](#部分)。
+本轮按用途逐项核对。maspypy 的 9 条中新增 1 条、确认本地已有入口 1 条，其余 7 条与 suisen-cp 的 4 条、ei1333 的 3 条列在[未验证](#未验证)。这 14 条未做上游实现等价性评估，也未新增实现。
+
+- [按质因子指数类型计数](https://darrenhp.github.io/algo-cp/#/number/factor_types)并入 `Min25`。例如 [1,20] 中类型为 {2,1} 的数有 12、18、20。精确计数和模 7 的结果均用小范围逐项枚举核对。
+- 博弈库已有 `NimberLog`。按核心用途归入对应，未重复增加模板，也不据此推断全部接口一致。
+
+[计数回归测试](../scripts/test_reuse.cpp)还按每种指数序列的最小代表独立枚举了 10⁹ 以内的全部类型，得到 1,274 种。此处采用枚举结果，和上游注释中的 1,324 有出入。所有类型的计数之和为 10⁹，其中完全平方数有 31,622 个。
+
+## 上轮核对
+
+三个固定版本的头文件清单与本表按路径逐项对齐。原先的 64 位质数模平方根已补齐。另将两处原根接口和 suisen-cp 的一般模数平方根按实际范围标为[部分覆盖](#部分)。
 
 在此前 157 条有条件复用中，三元组卷积改用 O(n log n) 的专门实现，给定整数商反求除数的旧链接也已修正。其余条目仍需遵守表内条件。稀疏矩形加与单点查询可直接组合 [RangeTree 和四角差分](https://darrenhp.github.io/algo-cp/#/ds/range_tree_diff)。
 
@@ -71,7 +80,7 @@
 
 ## 此前待核对的条目
 
-| 来源与基线 | 总计 | 新增 | 对应 | 复用 | 部分 | 单列 | 未评估 |
+| 来源与基线 | 总计 | 新增 | 对应 | 复用 | 部分 | 单列 | 未验证 |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | maspypy 相关 | 293 | 117 | 48 | 128 | 0 | 0 | 0 |
 | suisen-cp 相关 | 111 | 30 | 22 | 57 | 1 | 0 | 1 |
@@ -79,7 +88,7 @@
 
 新模板和扩展方法的回归测试见[跨库测试](../scripts/test_cross.cpp)。下表按用途归类，路径存在、接口可用、复杂度相同是不同的判断。复用时请核对目标题目的约束，尤其是复杂度、下标和数值范围。
 
-[部分](#部分) · [新增](#新增) · [复用方案](#复用) · [直接对应](#对应) · [单列](#单列) · [未评估](#未评估)
+[部分](#部分) · [新增](#新增) · [复用方案](#复用) · [直接对应](#对应) · [单列](#单列) · [未验证](#未验证)
 
 ## 部分
 
@@ -235,6 +244,7 @@
 | maspypy | [`mod/modint_64bit.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/mod/modint_64bit.hpp) | [`number/runtime_mod64`](../include/number/runtime_mod64.hpp) | 全宽 64 位模整数与动态模数 · [示例](https://darrenhp.github.io/algo-cp/#/number/runtime_mod64) |
 | maspypy | [`mod/prefix_sum_of_binom.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/mod/prefix_sum_of_binom.hpp) | [`comb/extra/binomial_prefix`](../include/comb/extra/binomial_prefix.hpp) | 莫队与带权二项式前缀和 · [示例](https://darrenhp.github.io/algo-cp/#/comb/binomial_prefix) |
 | maspypy | [`nt/convex_floor_sum.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/nt/convex_floor_sum.hpp) | [`number/convex_floor`](../include/number/convex_floor.hpp) | 递增凸函数的下取整求和 · [示例](https://darrenhp.github.io/algo-cp/#/number/convex_floor)。可跳过整斜率长段，最坏仍逐点求值。 |
+| maspypy | [`nt/count_by_factor_type.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/nt/count_by_factor_type.hpp) | [`comb/min25`](../include/comb/min25.hpp) | [示例](https://darrenhp.github.io/algo-cp/#/number/factor_types)。Min25::count_by_factor_type 按降序指数序列统计闭区间 [1,n]，1 对应空向量。 |
 | maspypy | [`nt/dirichlet.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/nt/dirichlet.hpp) | [`comb/min25`](../include/comb/min25.hpp) | 整除分块上的狄利克雷卷积与除法 · [示例](https://darrenhp.github.io/algo-cp/#/number/dirichlet_table) |
 | maspypy | [`nt/nimber/solve_quadratic.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/nt/nimber/solve_quadratic.hpp) | [`game/nimber`](../include/game/nimber.hpp) | [示例](https://darrenhp.github.io/algo-cp/#/game/nimber_quadratic)。Nimber64::solve_quadratic(a,b) 求 x²+a·x=b 的所有不同根，解域为 64 位尼姆数域。 |
 | maspypy | [`nt/prime_sum_mod4.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/nt/prime_sum_mod4.hpp) | [`comb/min25`](../include/comb/min25.hpp) | 按模 4 或模 6 统计素数 · [示例](https://darrenhp.github.io/algo-cp/#/number/prime_classes) |
@@ -1248,6 +1258,7 @@
 | maspypy | [`nt/multiplicative_sum.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/nt/multiplicative_sum.hpp) | [`comb/min25`](../include/comb/min25.hpp) | Min25 的前缀表及积性函数求和。 |
 | maspypy | [`nt/nimber/base.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/nt/nimber/base.hpp) | [`game/nimber`](../include/game/nimber.hpp) | Nimber64 尼姆数算术。 |
 | maspypy | [`nt/nimber/nimber_impl.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/nt/nimber/nimber_impl.hpp) | [`game/nimber`](../include/game/nimber.hpp) | Nimber64 尼姆数算术。 |
+| maspypy | [`nt/nimber/nimber_log.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/nt/nimber/nimber_log.hpp) | [`game/nimber_log`](../include/game/nimber_log.hpp) | 博弈库已有同用途的 NimberLog，按入口静态登记。 |
 | maspypy | [`nt/pell_equation.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/nt/pell_equation.hpp) | [`number/pell`](../include/number/pell.hpp) | Pell 方程最小正解，完全平方或超出 long long 时返回失败。 |
 | maspypy | [`nt/prime_sum.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/nt/prime_sum.hpp) | [`comb/min25`](../include/comb/min25.hpp) | Min25 的前缀表及积性函数求和。 |
 | maspypy | [`nt/prime_table.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/nt/prime_table.hpp) | [`comb/sieve`](../include/comb/sieve.hpp) | Sieve 自带 all_lcm、phi、mobius 和 prime_list，注意构造时的筛表上界。 |
@@ -1657,23 +1668,21 @@
 | suisen-cp | [`util/variant_utils.hpp`](https://github.com/suisen-cp/cp-library-cpp/blob/c49e847ae29ed11510ad9cd7713f5ec77ddf20b1/library/util/variant_utils.hpp) | — | 通用工具或工程依赖 |
 | suisen-cp | [`util/vector_ops.hpp`](https://github.com/suisen-cp/cp-library-cpp/blob/c49e847ae29ed11510ad9cd7713f5ec77ddf20b1/library/util/vector_ops.hpp) | — | 通用工具或工程依赖 |
 
-## 未评估
+## 未验证
 
 | 上游 | 头文件 | 本地入口 | 说明 |
 |---|---|---|---|
-| ei1333 | [`math/combinatorics/mod-log.hpp`](https://github.com/ei1333/library/blob/5b877b0d84925a027fafa142d3550f3b74efc0ea/math/combinatorics/mod-log.hpp) | — | 仅核对上游路径，不计入已覆盖功能。 |
-| ei1333 | [`math/number-theory/fast-prime-factorization.hpp`](https://github.com/ei1333/library/blob/5b877b0d84925a027fafa142d3550f3b74efc0ea/math/number-theory/fast-prime-factorization.hpp) | — | 仅核对上游路径，不计入已覆盖功能。 |
-| ei1333 | [`math/number-theory/prime-factor.hpp`](https://github.com/ei1333/library/blob/5b877b0d84925a027fafa142d3550f3b74efc0ea/math/number-theory/prime-factor.hpp) | — | 仅核对上游路径，不计入已覆盖功能。 |
-| maspypy | [`mod/mod_kth_root.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/mod/mod_kth_root.hpp) | — | 仅核对上游路径，不计入已覆盖功能。 |
-| maspypy | [`mod/mod_log.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/mod/mod_log.hpp) | — | 仅核对上游路径，不计入已覆盖功能。 |
-| maspypy | [`mod/mod_log_u64.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/mod/mod_log_u64.hpp) | — | 仅核对上游路径，不计入已覆盖功能。 |
-| maspypy | [`nt/coprime_factorization.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/nt/coprime_factorization.hpp) | — | 仅核对上游路径，不计入已覆盖功能。 |
-| maspypy | [`nt/count_by_factor_type.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/nt/count_by_factor_type.hpp) | — | 仅核对上游路径，不计入已覆盖功能。 |
-| maspypy | [`nt/discrete_log.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/nt/discrete_log.hpp) | — | 仅核对上游路径，不计入已覆盖功能。 |
-| maspypy | [`nt/factor.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/nt/factor.hpp) | — | 仅核对上游路径，不计入已覆盖功能。 |
-| maspypy | [`nt/factor_interval.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/nt/factor_interval.hpp) | — | 仅核对上游路径，不计入已覆盖功能。 |
-| maspypy | [`nt/nimber/nimber_log.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/nt/nimber/nimber_log.hpp) | — | 仅核对上游路径，不计入已覆盖功能。 |
-| suisen-cp | [`number/discrete_logarithm.hpp`](https://github.com/suisen-cp/cp-library-cpp/blob/c49e847ae29ed11510ad9cd7713f5ec77ddf20b1/library/number/discrete_logarithm.hpp) | — | 仅核对上游路径，不计入已覆盖功能。 |
-| suisen-cp | [`number/fast_discrete_logarithm.hpp`](https://github.com/suisen-cp/cp-library-cpp/blob/c49e847ae29ed11510ad9cd7713f5ec77ddf20b1/library/number/fast_discrete_logarithm.hpp) | — | 仅核对上游路径，不计入已覆盖功能。 |
-| suisen-cp | [`number/fast_factorize.hpp`](https://github.com/suisen-cp/cp-library-cpp/blob/c49e847ae29ed11510ad9cd7713f5ec77ddf20b1/library/number/fast_factorize.hpp) | — | 仅核对上游路径，不计入已覆盖功能。 |
-| suisen-cp | [`number/order_Z_mZ.hpp`](https://github.com/suisen-cp/cp-library-cpp/blob/c49e847ae29ed11510ad9cd7713f5ec77ddf20b1/library/number/order_Z_mZ.hpp) | — | 仅核对上游路径，不计入已覆盖功能。 |
+| ei1333 | [`math/combinatorics/mod-log.hpp`](https://github.com/ei1333/library/blob/5b877b0d84925a027fafa142d3550f3b74efc0ea/math/combinatorics/mod-log.hpp) | — | 模离散对数。未确认本地有同用途接口。 |
+| ei1333 | [`math/number-theory/fast-prime-factorization.hpp`](https://github.com/ei1333/library/blob/5b877b0d84925a027fafa142d3550f3b74efc0ea/math/number-theory/fast-prime-factorization.hpp) | — | 快速整数分解。未核验上游输入范围及性能。 |
+| ei1333 | [`math/number-theory/prime-factor.hpp`](https://github.com/ei1333/library/blob/5b877b0d84925a027fafa142d3550f3b74efc0ea/math/number-theory/prime-factor.hpp) | — | 质因子分解。本地只确认预建筛表范围内的查询，未核验通用接口。 |
+| maspypy | [`mod/mod_kth_root.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/mod/mod_kth_root.hpp) | — | 一般模 k 次根。已有平方根接口仅涉及特例。 |
+| maspypy | [`mod/mod_log.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/mod/mod_log.hpp) | — | 模离散对数。未核验模数与输入条件。 |
+| maspypy | [`mod/mod_log_u64.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/mod/mod_log_u64.hpp) | — | 64 位模离散对数。未核验该位宽下的等价接口。 |
+| maspypy | [`nt/coprime_factorization.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/nt/coprime_factorization.hpp) | — | 互素分解。现有互素集合相关功能的输出语义不同。 |
+| maspypy | [`nt/discrete_log.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/nt/discrete_log.hpp) | — | 一般离散对数。未核验适用的代数结构与返回约定。 |
+| maspypy | [`nt/factor.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/nt/factor.hpp) | — | 整数分解。预建筛表内的查询不计作通用接口。 |
+| maspypy | [`nt/factor_interval.hpp`](https://github.com/maspypy/library/blob/bfa6fa5711ddddc5edb15ed1ce123ab8a37abbec/nt/factor_interval.hpp) | — | 区间分解。现有分段筛只标记素数，未确认逐项分解输出。 |
+| suisen-cp | [`number/discrete_logarithm.hpp`](https://github.com/suisen-cp/cp-library-cpp/blob/c49e847ae29ed11510ad9cd7713f5ec77ddf20b1/library/number/discrete_logarithm.hpp) | — | 离散对数。未核验输入限制和无解时的约定。 |
+| suisen-cp | [`number/fast_discrete_logarithm.hpp`](https://github.com/suisen-cp/cp-library-cpp/blob/c49e847ae29ed11510ad9cd7713f5ec77ddf20b1/library/number/fast_discrete_logarithm.hpp) | — | 快速离散对数。未核验预处理与查询性能。 |
+| suisen-cp | [`number/fast_factorize.hpp`](https://github.com/suisen-cp/cp-library-cpp/blob/c49e847ae29ed11510ad9cd7713f5ec77ddf20b1/library/number/fast_factorize.hpp) | — | 快速整数分解。未确认覆盖该输入范围的本地实现。 |
+| suisen-cp | [`number/order_Z_mZ.hpp`](https://github.com/suisen-cp/cp-library-cpp/blob/c49e847ae29ed11510ad9cd7713f5ec77ddf20b1/library/number/order_Z_mZ.hpp) | — | 模乘法阶。未核验一般模数下的接口。 |

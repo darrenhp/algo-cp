@@ -1,3 +1,5 @@
+#include "comb/min25.hpp"
+#include "comb/sieve.hpp"
 #include "number/integer_tools.hpp"
 #include "ds/range_tree.hpp"
 #include "dp/minplus.hpp"
@@ -338,7 +340,56 @@ void check_denominators() {
     assert(cp::floor_denominators(LLONG_MAX, 0).second == 0);
 }
 
+void check_factor_type_counts() {
+    using Type = vector<int>;
+    using Mod = cp::ModInt<7>;
+    cp::Sieve sieve(100000);
+    map<Type, long long> expected;
+    for (int n = 0; n <= 100000; ++n) {
+        if (n) {
+            Type type;
+            for (auto [p, exponent] : sieve.factor_powers(n)) type.push_back(exponent);
+            ranges::sort(type, greater<>{});
+            ++expected[type];
+        }
+        if (n > 1000 && n % 1000) continue;
+        assert(cp::Min25<long long>(n).count_by_factor_type() == expected);
+        map<Type, Mod> reduced;
+        for (auto &[type, count] : expected)
+            if (count % 7) reduced[type] = count;
+        assert(cp::Min25<Mod>(n).count_by_factor_type() == reduced);
+    }
+    // 对每个降序指数序列，其最小代表由最小的若干个质数依次取这些幂得到。
+    // 枚举所有最小代表，独立核对大范围内应出现的类型集合。
+    constexpr long long bound = 1'000'000'000;
+    auto counts = cp::Min25<long long>(bound).count_by_factor_type();
+    const auto &primes = sieve.prime_list();
+    Type type;
+    size_t types = 0;
+    auto visit = [&](this auto &&self, long long limit, int largest) -> void {
+        assert(counts.contains(type));
+        ++types;
+        int p = primes[type.size()];
+        for (int e = 1; e <= largest && limit >= p; ++e) {
+            limit /= p;
+            type.push_back(e);
+            self(limit, e);
+            type.pop_back();
+        }
+    };
+    visit(bound, 30);
+    assert(types == 1274 && counts.size() == types);
+    assert(counts.at({}) == 1 && counts.at({1}) == 50'847'534);
+    long long total = 0, squares = 0;
+    for (const auto &[type, count] : counts) {
+        total += count;
+        if (ranges::all_of(type, [](int e) { return e % 2 == 0; })) squares += count;
+    }
+    assert(total == bound && squares == 31622);
+}
+
 int main() {
+    check_factor_type_counts();
     check_denominators();
     check_sparse_updates();
     check_triples();
