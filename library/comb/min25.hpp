@@ -108,6 +108,43 @@ public:
         }
         return g;
     }
+    // 统计闭区间 [1,n] 内各质因子指数类型的出现次数。例如 12 与 18 同属 {2,1}，1 对应空向量。
+    // 用 Min25<long long> 得到精确计数。模整数版本只保留取模后非零的项。
+    // 题型参考并致谢 maspypy/library/nt/count_by_factor_type.hpp。
+    std::map<std::vector<int>, M> count_by_factor_type() const {
+        std::map<std::vector<int>, M> ans;
+        if (!n) return ans;
+        ans[{}] = 1;
+        auto pi = affine(1, 0);
+        std::vector<int> type;
+        // 已选质数严格递增。剩余乘积至多为 limit，下一质数从 primes[first] 开始。
+        auto visit = [&](this auto &&self, ll limit, int first) -> void {
+            // 最大质数只出现一次时，整批计入，不逐个枚举大质数。
+            M singles = at(pi, limit) - M(first);
+            if (singles != M(0)) {
+                type.push_back(1);
+                ans[type] += singles;
+                type.pop_back();
+            }
+            for (int i = first; i < int(primes.size()); ++i) {
+                ll p = primes[i];
+                if (p * p > limit) break;
+                ll rest = limit / p;
+                for (int e = 1; rest; ++e, rest /= p) {
+                    // 插入指数 e，保持降序。末项为 p 的一次幂的情形已经计入 singles。
+                    int pos = int(type.size());
+                    while (pos && type[pos - 1] < e) --pos;
+                    type.insert(type.begin() + pos, e);
+                    if (e > 1) ans[type] += 1;
+                    if (rest > p) self(rest, i + 1);
+                    type.erase(type.begin() + pos);
+                }
+            }
+        };
+        visit(n, 0);
+        std::erase_if(ans, [](const auto &item) { return item.second == M(0); });
+        return ans;
+    }
     template <class Power> Table extend(Table g, Power power) const {
         assert(int(g.size()) == end);
         for (ll p : primes | std::views::reverse) {

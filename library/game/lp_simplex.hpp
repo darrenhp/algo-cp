@@ -5,6 +5,7 @@
 namespace cp {
 
 struct TwoPhaseSimplex {
+    // 让第 col 列的变量换入第 row 行的基，消去其余行的该列系数。行列从 0 开始，主元须非零。
     static void pivot(std::vector<std::vector<double>> &tab,
                       std::vector<int> &basis,
                       int row,
@@ -25,6 +26,8 @@ struct TwoPhaseSimplex {
         basis[row] = col;
     }
 
+    // 在前 active_cols 列内寻找能改进目标的换基。找不到离基行时返回 false。
+    // 返回 true 表示已无改进方向或达到迭代上限，后者不保证最优。
     static bool run_simplex(std::vector<std::vector<double>> &tab,
                             std::vector<int> &basis,
                             int active_cols,
@@ -78,6 +81,7 @@ struct TwoPhaseSimplex {
         return true;
     }
 
+    // 第一阶段结束后，尽量用编号小于 col_art_start 的列替换仍在基中的人工变量。
     static void drive_out_artificial(std::vector<std::vector<double>> &tab,
                                      std::vector<int> &basis,
                                      int col_art_start) {
@@ -93,6 +97,7 @@ struct TwoPhaseSimplex {
         }
     }
 
+    // 切换优化目标时重建目标行，按当前基消去基本变量的系数，得到新的检验数。
     static void set_objective(std::vector<std::vector<double>> &tab,
                               const std::vector<int> &basis,
                               const std::vector<double> &cost,
@@ -130,8 +135,10 @@ struct LinearProgram {
     int n_vars = 0;
     std::vector<Constraint> cons;
 
+    // 创建含 n_vars_ 个非负变量的线性规划，变量编号为 [0,n_vars_)。
     explicit LinearProgram(int n_vars_ = 0) : n_vars(n_vars_) { assert(n_vars >= 0); }
 
+    // 添加约束 a·x ≤、= 或 ≥ b，系数按变量编号排列。若 b 为负则整行变号并反转不等号。
     void add_constraint(std::vector<double> a, Sense sense, double b) {
         assert(static_cast<int>(a.size()) == n_vars);
         if (b < 0.0) {
@@ -143,6 +150,8 @@ struct LinearProgram {
         cons.push_back({std::move(a), sense, b});
     }
 
+    // 在所有约束下最小化 c·x，maximize 为真时改为最大化。
+    // 先检查 feasible 和 bounded 均为真，再读取目标值 objective 与解向量 x。
     Result solve(const std::vector<double> &c, bool maximize = false) const {
         assert(static_cast<int>(c.size()) == n_vars);
         int R = static_cast<int>(cons.size());
@@ -200,6 +209,7 @@ struct LinearProgram {
             }
         }
 
+        // 第一阶段最小化人工变量之和。若最小值仍为正，原约束无可行解。
         if (n_art > 0) {
             for (int j = col_art; j < rhs_col; ++j) tab[R][j] = 1.0;
             for (int i = 0; i < R; ++i) if (basis[i] >= col_art) {
@@ -210,6 +220,7 @@ struct LinearProgram {
             TwoPhaseSimplex::drive_out_artificial(tab, basis, col_art);
         }
 
+        // 第二阶段只允许原变量和松弛、剩余变量入基，按原目标继续优化。
         std::vector<double> cost(col_art, 0.0);
         for (int j = 0; j < n_vars; ++j) cost[j] = maximize ? -c[j] : c[j];
         TwoPhaseSimplex::set_objective(tab, basis, cost, col_art);

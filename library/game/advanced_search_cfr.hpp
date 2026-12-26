@@ -29,14 +29,17 @@ struct ProofNumberSearch {
     uint64_t nodes_expanded = 0;
     std::unordered_map<uint64_t, TTEntry> tt;
 
+    // 为交替行动的胜负博弈设置证明数搜索的节点预算。只保存 g 的引用，搜索期间 g 必须有效。
     explicit ProofNumberSearch(const Game &g, uint64_t max_nodes_ = 2000000ULL)
         : game(g), max_nodes(max_nodes_) {}
 
+    // 合并多条分支所需的证明数，超过上限或加法溢出时返回 INF_PN。
     static uint64_t clamped_add(uint64_t a, uint64_t b) noexcept {
         uint64_t s = a + b;
         return (s >= INF_PN || s < a) ? INF_PN : s;
     }
 
+    // 查询当前行动方的证明数和反证数。终局直接判定，未搜索的非终局从 {1,1} 开始。
     TTEntry lookup(const State &s) {
         if (game.is_terminal(s)) {
             return game.current_player_won(s) ? TTEntry{0ULL, INF_PN} : TTEntry{INF_PN, 0ULL};
@@ -46,8 +49,10 @@ struct ProofNumberSearch {
         return TTEntry{1ULL, 1ULL};
     }
 
+    // 缓存局面的证明数和反证数，要求 game.hash 能区分行动方和影响后续胜负的局面信息。
     void store(const State &s, TTEntry e) { tt[game.hash(s)] = e; }
 
+    // 优先深入反证数最小的子局面，达到证明数、反证数阈值或耗尽预算时回传当前估计。
     void mid(const State &s, uint64_t th_pn, uint64_t th_dn) {
         if (game.is_terminal(s)) {
             store(s, game.current_player_won(s) ? TTEntry{0ULL, INF_PN} : TTEntry{INF_PN, 0ULL});
@@ -67,6 +72,7 @@ struct ProofNumberSearch {
 
         ++nodes_expanded;
         while (nodes_expanded < max_nodes) {
+            // 轮到对手后，证明己方能胜只需反驳一个子局面，证明己方必败则要证明所有子局面。
             uint64_t min_dn = INF_PN, second_dn = INF_PN, sum_pn = 0;
             int best_idx = -1;
             for (int i = 0; i < static_cast<int>(children.size()); ++i) {
@@ -107,6 +113,7 @@ struct ProofNumberSearch {
         store(s, {min_dn, sum_pn});
     }
 
+    // 判断根局面行动方能否必胜。solved 为假表示尚未判明，has_winning_move 为真时才可读取 winning_move。
     Result solve(const State &root) {
         nodes_expanded = 0;
         tt.clear();
@@ -135,6 +142,8 @@ struct ProofNumberSearch {
 };
 
 struct CFRPlusSolver {
+    // 用 CFR+ 近似求双人零和博弈的行为策略。root 为 0 基根编号，iters 至少为 1。
+    // 返回双方各信息集上的加权平均策略及玩家一的期望收益，不填充序列实现权重。
     static SequenceFormSolution solve(const SequenceFormGame &game, int root = 0, int iters = 2000) {
         assert(iters >= 1);
         int H1 = static_cast<int>(game.p1_choices.size());
@@ -142,6 +151,7 @@ struct CFRPlusSolver {
 
         std::vector<std::vector<double>> reg1(H1), sum1(H1), sig1(H1), delta1(H1);
         std::vector<std::vector<double>> reg2(H2), sum2(H2), sig2(H2), delta2(H2);
+        // 为每个信息集分配动作权重并从均匀策略开始。
         auto init_player = [](const std::vector<int> &choices,
                               std::vector<std::vector<double>> &reg,
                               std::vector<std::vector<double>> &sum,
@@ -158,6 +168,7 @@ struct CFRPlusSolver {
         init_player(game.p1_choices, reg1, sum1, sig1, delta1);
         init_player(game.p2_choices, reg2, sum2, sig2, delta2);
 
+        // 把累计遗憾截在非负范围，按正遗憾比例选动作，全部为零时均匀选择。
         auto update_sigma = [](const std::vector<int> &choices,
                                std::vector<std::vector<double>> &reg,
                                std::vector<std::vector<double>> &delta,
@@ -178,6 +189,7 @@ struct CFRPlusSolver {
             }
         };
 
+        // 遍历博弈树求玩家一期望收益，仅更新目标玩家的反事实遗憾和平均策略权重。
         auto cfr_pass = [&](auto &&self,
                             int u,
                             double p1,
@@ -205,6 +217,7 @@ struct CFRPlusSolver {
                 node_u += sig[a] * child_u[a];
             }
             if ((is_p1 && target_player == 1) || (!is_p1 && target_player == 2)) {
+                // 遗憾按对手与机会的到达概率加权，平均策略则按自身到达概率和轮次加权。
                 double opp_c = (is_p1 ? p2 : p1) * pc;
                 double own_r = is_p1 ? p1 : p2;
                 auto &del = is_p1 ? delta1[h] : delta2[h];
@@ -226,6 +239,7 @@ struct CFRPlusSolver {
             update_sigma(game.p2_choices, reg2, delta2, sig2);
         }
 
+        // 将各信息集的累计动作权重转为概率，未得到权重的信息集沿用均匀分布。
         auto normalize_avg = [](const std::vector<int> &choices, const std::vector<std::vector<double>> &sum) {
             std::vector<std::vector<double>> avg(choices.size());
             for (size_t h = 0; h < choices.size(); ++h) if (choices[h] > 0) {
@@ -244,6 +258,7 @@ struct CFRPlusSolver {
         sol.behavioral_p1 = normalize_avg(game.p1_choices, sum1);
         sol.behavioral_p2 = normalize_avg(game.p2_choices, sum2);
 
+        // 固定双方平均策略后按概率递归求玩家一的期望收益。
         auto eval_ev = [&](auto &&self, int u) -> double {
             const auto &nd = game.nodes[u];
             if (nd.type == SequenceFormGame::NodeType::TERMINAL) return nd.payoff;
@@ -285,12 +300,14 @@ struct MCTSSearcher {
     int max_rollout_depth = 64;
     std::mt19937_64 rng;
 
+    // 配置蒙特卡洛树搜索，c 控制探索强度，score_scale_ 为正的估值缩放因子。搜索期间须保持 g 有效。
     explicit MCTSSearcher(const Game &g,
                           double c = 1.41421356237,
                           double score_scale_ = 1.0,
                           uint64_t seed = 42ULL)
         : game(g), exploration_c(c), score_scale(score_scale_), rng(seed) {}
 
+    // 从 s 随机模拟至终局或深度上限，按步数奇偶将当前行动方的估值换回出发方视角。
     double rollout_from_mover(State s) {
         int ply = 0;
         while (!game.is_terminal(s) && ply < max_rollout_depth) {
@@ -304,6 +321,7 @@ struct MCTSSearcher {
         return (ply & 1) ? -val : val;
     }
 
+    // 对交替行动的零和博弈执行至少一轮搜索，推荐访问次数最多的根动作。根无合法动作时返回 {默认动作,false}。
     std::pair<Move, bool> search(const State &root, int iterations = 2000) {
         assert(iterations >= 1);
         if (game.is_terminal(root)) return {Move{}, false};
@@ -343,6 +361,7 @@ struct MCTSSearcher {
                 cur = child_id;
             }
 
+            // 每个子节点累积的是走到此处的玩家所得收益，沿父链回传时逐层取反。
             double v_mover = rollout_from_mover(tree[cur].state);
             double v_incoming = -v_mover;
             while (cur != -1) {
@@ -363,18 +382,23 @@ struct RectSplitSG {
     int H = 0, W = 0;
     std::vector<int> dp;
 
+    // 为 H×W 棋盘分配所有子矩形的 SG 记忆表。只适用于状态总数能用 int 表示且内存足够的小棋盘。
     RectSplitSG(int H_, int W_) : H(H_), W(W_), dp((H_ + 1) * (H_ + 1) * (W_ + 1) * (W_ + 1), -1) {}
 
+    // 把 0 基子矩形 [r1,r2)×[c1,c2) 的四个端点映射到一维缓存下标。
     int idx(int r1, int r2, int c1, int c2) const noexcept {
         return (((r1 * (H + 1) + r2) * (W + 1) + c1) * (W + 1)) + c2;
     }
 
+    // 求子矩形 [r1,r2)×[c1,c2) 的 SG 值，空矩形为 0。每次合法切割由 cut_fn 回调一次，给出独立子矩形列表。
+    // 子局面必须严格缩小，同一实例的切割规则须固定。
     template <class CutFn>
     int eval(int r1, int r2, int c1, int c2, CutFn &&cut_fn) {
         if (r1 >= r2 || c1 >= c2) return 0;
         int id = idx(r1, r2, c1, c2);
         if (dp[id] != -1) return dp[id];
         std::vector<int> children;
+        // 一次切割的后继值为各部分 SG 值的异或，再对所有可达值取 mex。
         cut_fn(r1, r2, c1, c2, [&](const std::vector<std::array<int, 4>> &parts) {
             int xr = 0;
             for (const auto &q : parts) xr ^= eval(q[0], q[1], q[2], q[3], cut_fn);
@@ -388,6 +412,7 @@ struct RectSplitSG {
     }
 };
 
+// CF138D 判断斜线切割游戏的先手能否获胜。按格子颜色分成两个子游戏，旋转坐标后分别求矩形 SG 值。
 inline bool cf138d_first_wins(const std::vector<std::string> &grid) {
     int n = static_cast<int>(grid.size());
     if (n == 0) return false;
@@ -411,6 +436,7 @@ inline bool cf138d_first_wins(const std::vector<std::string> &grid) {
         (void)dim;
         if (pts.empty()) continue;
         RectSplitSG solver(max_u, max_v);
+        // 枚举当前矩形内的有效格，L 切去一行、R 切去一列、X 同时切去行和列。
         int g = solver.eval(0, max_u, 0, max_v, [&](int u1, int u2, int v1, int v2, auto emit) {
             for (auto [u, v, ch] : pts) if (u1 <= u && u < u2 && v1 <= v && v < v2) {
                 if (ch == 'L') {

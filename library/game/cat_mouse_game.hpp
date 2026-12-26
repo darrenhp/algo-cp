@@ -10,6 +10,7 @@ struct CatAndMouseGame {
     bool cat_can_enter_hole;
     GraphGame game;
 
+    // 在 0 基邻接表 g 上预求所有猫鼠局面的胜负。鼠到洞口优先判胜，默认禁止猫进洞。
     CatAndMouseGame(int n_, const std::vector<std::vector<int>> &g, int hole_ = 0, bool cat_can_enter_hole_ = false)
         : n(n_), hole(hole_), cat_can_enter_hole(cat_can_enter_hole_), game(2 * n_ * n_) {
         std::vector<GraphGame::Outcome> forced(2 * n * n, GraphGame::Outcome::Draw);
@@ -37,10 +38,12 @@ struct CatAndMouseGame {
         game.solve(forced);
     }
 
+    // 把鼠位置、猫位置和行动方编码为状态编号，turn 为 0 表示鼠走，1 表示猫走。
     int state_id(int mouse, int cat, int turn) const noexcept {
         return ((mouse * n + cat) << 1) | turn;
     }
 
+    // 查询指定局面的赢家，0 为和局，1 为鼠胜，2 为猫胜。默认鼠先走。
     int result(int mouse, int cat, int turn = 0) const noexcept {
         auto out = game.outcome[state_id(mouse, cat, turn)];
         if (out == GraphGame::Outcome::Draw) return 0;
@@ -48,6 +51,7 @@ struct CatAndMouseGame {
         return out == GraphGame::Outcome::Win ? 2 : 1;
     }
 
+    // 求胜方尽快获胜、败方尽量拖延时还要走几步。和局返回极大值，请先用 result 判断。
     int turns_to_end(int mouse, int cat, int turn = 0) const noexcept {
         return game.end_turn[state_id(mouse, cat, turn)];
     }

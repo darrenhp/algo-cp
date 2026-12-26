@@ -11,13 +11,16 @@ struct CompoundGameEngine {
     std::vector<std::vector<int>> adj;
     std::vector<int> rem_norm, rem_mis, susp_norm, susp_mis;
 
+    // 建立含 n_ 个局面的组合游戏图，顶点编号从 0 开始，至少有一个局面。
     explicit CompoundGameEngine(int n_) : n(n_), adj(n_) { assert(n >= 1); }
 
+    // 添加一步转移 u → v，所有边必须组成有向无环图。
     void add_edge(int u, int v) {
         assert(0 <= u && u < n && 0 <= v && v < n && u != v);
         adj[u].push_back(v);
     }
 
+    // 逆拓扑预处理正常与反常玩法下的两种结束步数。加边后重新调用，再查询各类组合。
     void build() {
         std::vector<int> indeg(n, 0), order;
         for (int u = 0; u < n; ++u) for (int v : adj[u]) ++indeg[v];
@@ -31,6 +34,7 @@ struct CompoundGameEngine {
         }
         assert(static_cast<int>(order.size()) == n);
 
+        // 计算每个状态在指定规则下的步数。最先结束型取速胜或拖败，全部结束型取拖胜或速败。
         auto eval_dp = [&](bool misere, bool continued) {
             std::vector<int> dp(n, 0);
             int good_child_par = misere ? 1 : 0;
@@ -60,6 +64,7 @@ struct CompoundGameEngine {
         susp_mis = eval_dp(true, true);
     }
 
+    // 各分量每轮都走一步，任一分量结束则全局结束，判断走出最后一步者获胜时先手能否赢。
     bool conjunctive_normal_wins(const std::vector<int> &comps) const {
         if (comps.empty()) return false;
         int mn = rem_norm[comps[0]];
@@ -67,6 +72,7 @@ struct CompoundGameEngine {
         return (mn & 1) == 1;
     }
 
+    // 任一分量结束则全局结束，判断走出最后一步者输时先手能否赢。没有分量时先手胜。
     bool conjunctive_misere_wins(const std::vector<int> &comps) const {
         if (comps.empty()) return true;
         int mn = rem_mis[comps[0]];
@@ -74,34 +80,40 @@ struct CompoundGameEngine {
         return (mn & 1) == 0;
     }
 
+    // 对所有未结束的分量同时走一步，直到全部结束，判断正常玩法的先手胜负。
     bool continued_normal_wins(const std::vector<int> &comps) const {
         int mx = 0;
         for (int u : comps) mx = std::max(mx, susp_norm[u]);
         return (mx & 1) == 1;
     }
 
+    // 所有分量都结束才停，判断最后一步者输的玩法下先手能否获胜。
     bool continued_misere_wins(const std::vector<int> &comps) const {
         int mx = 0;
         for (int u : comps) mx = std::max(mx, susp_mis[u]);
         return (mx & 1) == 0;
     }
 
+    // 每步任选非空的一组可走分量各走一步，判断正常玩法下是否有先手胜策。
     bool selective_normal_wins(const std::vector<int> &comps) const {
         for (int u : comps) if ((rem_norm[u] & 1) == 1) return true;
         return false;
     }
 };
 
+// 在 arena 内构造微小正博弈 Tiny(x)，参数和返回值均为局面编号。
 inline int make_tiny(PartizanArena &arena, int x_id) {
     int neg_x = arena.neg(x_id);
     int r_child = arena.make_canonical({arena.ZERO}, {neg_x});
     return arena.make_canonical({arena.ZERO}, {r_child});
 }
 
+// 在 arena 内构造 Tiny(x) 的相反博弈 Miny(x)，返回局面编号。
 inline int make_miny(PartizanArena &arena, int x_id) {
     return arena.neg(make_tiny(arena, x_id));
 }
 
+// 判断 Tiny 与 Miny 之和的符号。每项为 {正参数, 净系数}，返回 1、−1、0 分别表示正、负、零。
 inline int tiny_miny_sum_outcome(std::vector<std::pair<Rational, long long>> terms) {
     std::ranges::sort(terms, {}, &std::pair<Rational, long long>::first);
     for (size_t i = 0; i < terms.size();) {
@@ -118,17 +130,20 @@ inline int tiny_miny_sum_outcome(std::vector<std::pair<Rational, long long>> ter
     return 0;
 }
 
+// 求 Mock Turtles 中仅第 n 枚棋子朝上时的 SG 值，位置从 0 开始，2n 须能用 64 位表示。
 inline unsigned long long mock_turtles_sg(unsigned long long n) {
     unsigned long long twice = 2ULL * n;
     return (__builtin_popcountll(twice) & 1) ? twice : (twice + 1ULL);
 }
 
+// 给出 Mock Turtles 中所有朝上棋子的 0 基位置，判断先手是否必胜。
 inline bool mock_turtles_first_wins(const std::vector<unsigned long long> &heads_0idx) {
     unsigned long long xr = 0;
     for (auto pos : heads_0idx) xr ^= mock_turtles_sg(pos);
     return xr != 0;
 }
 
+// 求 Acrostic Twins 在 0 基格点 (r,c) 的 SG 值，按两个坐标的尼姆和计算。
 inline unsigned long long acrostic_twins_sg(unsigned long long r, unsigned long long c) {
     return r ^ c;
 }
@@ -142,6 +157,7 @@ struct FoxAndGeeseSolver {
     std::vector<std::vector<int>> id_at;
     std::vector<std::vector<int>> goose_adj, fox_adj;
 
+    // 为 4×4 或 6×6 棋盘预存可走格和双方的对角移动，鹅只能向行号增大的方向移动。
     explicit FoxAndGeeseSolver(int board_n = 6) : N(board_n), num_geese(board_n / 2) {
         assert(board_n == 4 || board_n == 6);
         id_at.assign(N, std::vector<int>(N, -1));
@@ -169,6 +185,7 @@ struct FoxAndGeeseSolver {
         }
     }
 
+    // 判断顶行的鹅能否困住狐狸。狐狸起点为未被占用的 0 基深色格，默认狐狸先走。
     bool geese_win(int fox_r, int fox_c, bool geese_move_first = false) const {
         assert(id_at[fox_r][fox_c] != -1);
         int M = static_cast<int>(sq.size());
@@ -193,9 +210,11 @@ struct FoxAndGeeseSolver {
         int T = static_cast<int>(tuples.size());
         int tot = T * M;
         std::vector<int> memo(tot * 2, -1);
+        // 检查目标格 x 是否已被任意一只鹅占据。
         auto occ = [&](const std::array<int, 3> &tp, int x) {
             return std::ranges::contains(tp | std::views::take(num_geese), x);
         };
+        // 按鹅群位置、狐狸位置和行动方记忆化搜索，1 表示鹅群有必胜策略。
         auto dfs = [&](auto &&self, int tid, int f, int turn_g) -> int {
             int key = (tid * M + f) * 2 + turn_g;
             if (memo[key] != -1) return memo[key];
@@ -223,6 +242,7 @@ struct FoxAndGeeseSolver {
     }
 };
 
+// 求凑十五游戏的最优结果及下一手数字。掩码第 i 位对应数字 i+1，第一项为玩家一视角的胜 1、平 0、负 −1，终局走法为 −1。
 inline std::pair<int, int> magic_fifteen_eval(int p1_mask, int p2_mask, bool p1_turn) {
     static constexpr int LINES[8] = {
         (1<<7)|(1<<0)|(1<<5), // 8+1+6=15
@@ -234,6 +254,7 @@ inline std::pair<int, int> magic_fifteen_eval(int p1_mask, int p2_mask, bool p1_
         (1<<7)|(1<<4)|(1<<1), // 8+5+2=15
         (1<<5)|(1<<4)|(1<<3)  // 6+5+4=15
     };
+    // 检查已选数字中是否有三个不同数字之和为 15。
     auto has_win = [](int m) {
         for (int l : LINES) if ((m & l) == l) return true;
         return false;
@@ -255,9 +276,11 @@ inline std::pair<int, int> magic_fifteen_eval(int p1_mask, int p2_mask, bool p1_
     return {best_val, best_d};
 }
 
+// 判断 n×n 棋盘上 Lewthwaite 游戏的先手胜负，空格坐标从 0 开始。
 inline bool lewthwaite_first_wins(int n, int hole_r, int hole_c) {
     assert(n >= 1 && 0 <= hole_r && hole_r < n && 0 <= hole_c && hole_c < n);
     int N2 = n * n;
+    // 求跳过指定格后的网格最大匹配数，skip_id 为 −1 时保留全部格子。
     auto run_matching = [&](int skip_id) {
         std::vector<std::vector<int>> adj(N2);
         for (int r = 0; r < n; ++r) {
@@ -273,6 +296,7 @@ inline bool lewthwaite_first_wins(int n, int hole_r, int hole_c) {
         }
         std::vector<int> mt(N2, -1), vis(N2, -1);
         int timer = 0, match = 0;
+        // 从黑格 u 寻找一条增广路，必要时重新安排已有配对。
         auto dfs = [&](auto &&self, int u) -> bool {
             if (vis[u] == timer) return false;
             vis[u] = timer;
@@ -296,6 +320,7 @@ inline bool lewthwaite_first_wins(int n, int hole_r, int hole_c) {
     return run_matching(-1) > run_matching(hole_r * n + hole_c);
 }
 
+// 求拉丁方型零和矩阵的博弈值与双方混合策略。行列不能由同一组数排列得到时改用通用求解器。
 inline MatrixGameSolution latin_square_zero_sum_solve(const std::vector<std::vector<double>> &A) {
     int n = static_cast<int>(A.size());
     if (n == 0 || static_cast<int>(A[0].size()) != n) return solve_matrix_game_full(A);
@@ -326,6 +351,7 @@ struct TUCoopSolution {
     double side_payment_2_to_1 = 0.0;
 };
 
+// 求可转移效用双人博弈的合作解，返回最大总收益、合作位置、威胁点、分配额及玩家二给玩家一的转移额。
 inline TUCoopSolution tu_cooperative_nash_solution(
     const std::vector<std::vector<double>> &A,
     const std::vector<std::vector<double>> &B) {
@@ -357,6 +383,7 @@ inline TUCoopSolution tu_cooperative_nash_solution(
     return {sigma, th.value, best_cell, {d1, d2}, {phi1, phi2}, side};
 }
 
+// 为不可转移效用博弈搜索可行分配，返回 {玩家一收益, 玩家二收益, 缩放系数}。数值搜索失败时回退到系数 1，需复核可行性。
 inline std::tuple<double, double, double> ntu_lambda_transfer_solution(
     const std::vector<std::vector<double>> &A,
     const std::vector<std::vector<double>> &B) {
@@ -367,9 +394,11 @@ inline std::tuple<double, double, double> ntu_lambda_transfer_solution(
             pts.push_back({A[i][j], B[i][j]});
 
     std::ranges::sort(pts);
+    // 合并两名玩家收益都近似相同的结果点。
     pts.erase(std::ranges::unique(pts, [](auto &x, auto &y) {
         return std::abs(x.first - y.first) < 1e-11 && std::abs(x.second - y.second) < 1e-11;
     }).begin(), pts.end());
+    // 用有向面积判断收益点转向，以构造可行域的边界。
     auto cross = [](auto o, auto a, auto b) {
         return (a.first - o.first) * (b.second - o.second) -
                (a.second - o.second) * (b.first - o.first);
@@ -386,6 +415,7 @@ inline std::tuple<double, double, double> ntu_lambda_transfer_solution(
     }
     if (hull.size() > 1) hull.pop_back();
 
+    // 检查候选收益能否由原始结果的凸组合实现，单点和线段单独处理。
     auto in_hull = [&](double x, double y) -> bool {
         if (hull.size() == 1) return std::abs(x - hull[0].first) < 1e-6 && std::abs(y - hull[0].second) < 1e-6;
         if (hull.size() == 2) {
@@ -405,6 +435,7 @@ inline std::tuple<double, double, double> ntu_lambda_transfer_solution(
         return true;
     };
 
+    // 按正系数缩放玩家一的收益，求可转移解后换回原单位。
     auto eval_lambda = [&](double lam) -> std::pair<double, double> {
         std::vector<std::vector<double>> lA(m, std::vector<double>(n));
         for (int i = 0; i < m; ++i)
@@ -417,6 +448,7 @@ inline std::tuple<double, double, double> ntu_lambda_transfer_solution(
     std::vector<std::pair<double, double>> pareto;
     {
         auto upper = pts;
+        // 先按玩家一的收益排序，近似相等时再比较玩家二的收益。
         std::ranges::sort(upper, [](auto &a, auto &b) {
             if (std::abs(a.first - b.first) > 1e-11) return a.first < b.first;
             return a.second < b.second;
@@ -492,6 +524,7 @@ struct AllInEndgameSolution {
     double ntu_p2_payoff = 0.0;
 };
 
+// 给定底池、下注额和胜率，求 Ferguson 全押残局的诚实均衡收益、无害诈唬比例上界与合作收益估计。
 inline AllInEndgameSolution ferguson_all_in_endgame(double pot_A, double bet_B, double win_prob_p) {
     assert(pot_A > 0.0 && bet_B > 0.0 && win_prob_p > 0.0 && win_prob_p < 1.0);
     double p = win_prob_p;

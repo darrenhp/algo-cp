@@ -12,12 +12,14 @@ struct NimberLog {
     static constexpr uint32_t ROOT_32 = 2147483651U;
     static constexpr uint16_t ROOT_16 = 41899U;
 
+    // 查询非零的 16 位尼姆数在本模板约定下的指数表示。
     static uint64_t log16(uint16_t x) {
         assert(x != 0);
         const auto &tbl = tables16();
         return tbl.log_root16[x];
     }
 
+    // 查询非零的 32 位尼姆数在本模板约定下的指数表示。
     static uint64_t log32(uint32_t x) {
         assert(x != 0);
         static constexpr ull MOD1 = 65535ULL;
@@ -42,6 +44,7 @@ struct NimberLog {
         return crt2(b, MOD1, a, MOD2);
     }
 
+    // 查询非零的 64 位尼姆数在本模板约定下的指数表示。
     static ull log64(Nimber64 x) {
         assert(x.v != 0);
         static constexpr ull MOD1 = 4294967295ULL; // 2^32 - 1
@@ -78,6 +81,7 @@ struct NimberLog {
         return static_cast<ull>((c1 + c2) % mod64);
     }
 
+    // 查询以尼姆数 x 为底时，目标尼姆数 y 对应的指数。
     static ull discrete_log(Nimber64 x, Nimber64 y) {
         if (y.v == 1) return 0;
         if (x.v == 0) return (y.v == 0) ? 1 : ~0ULL;
@@ -107,11 +111,13 @@ struct NimberLog {
         std::unordered_map<ull, uint32_t> mp_p1;
     };
 
+    // 求两个无符号整数的最大公约数。
     static ull gcd_ull(ull a, ull b) {
         while (b) { ull t = a % b; a = b; b = t; }
         return a;
     }
 
+    // 计算互质整数 a 在模 m 意义下的乘法逆元。
     static ull mod_inv(ull a, ull m) {
         __int128 t = 0, new_t = 1, r = m, new_r = a;
         while (new_r != 0) {
@@ -123,13 +129,16 @@ struct NimberLog {
         return static_cast<ull>(t);
     }
 
+    // 合并两组互质模数下的余数，返回同时满足两组约束的代表值。
     static ull crt2(ull r1, ull m1, ull r2, ull m2) {
         ull inv = mod_inv(m1 % m2, m2);
         ull k = static_cast<ull>((static_cast<unsigned __int128>((r2 + m2 - r1 % m2) % m2) * inv) % m2);
         return r1 + m1 * k;
     }
 
+    // 访问 16 位尼姆数共用的只读查询表。
     static const Tables16 &tables16() {
+        // 首次使用时初始化 16 位查询数据。
         static const Tables16 tbl = []() {
             Tables16 t;
             Nimber64 cur(1), r(ROOT_16);
@@ -142,7 +151,9 @@ struct NimberLog {
         return tbl;
     }
 
+    // 访问 32 位尼姆数共用的只读查询表。
     static const Tables32 &tables32() {
+        // 首次使用时初始化 32 位查询数据。
         static const Tables32 tbl = []() {
             Tables32 t;
             t.g = Nimber64(ROOT_32).pow(65535ULL);
@@ -157,7 +168,9 @@ struct NimberLog {
         return tbl;
     }
 
+    // 访问 64 位尼姆数共用的只读查询表。
     static const Tables64 &tables64() {
+        // 首次使用时初始化 64 位查询数据。
         static const Tables64 tbl = []() {
             Tables64 t;
             constexpr ull MOD1 = 4294967295ULL;

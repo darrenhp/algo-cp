@@ -18,11 +18,14 @@ struct MixedHackenbush {
     std::vector<uint8_t> is_ground;
     std::vector<Edge> edges;
 
+    // 建立空的混色删边博弈，之后用 init 指定顶点和地面。
     MixedHackenbush() = default;
+    // 建立 n 个顶点的删边博弈，ground_verts 列出与地面相连的顶点，编号从 0 开始。
     explicit MixedHackenbush(int n, std::vector<int> ground_verts = {}) {
         init(n, ground_verts);
     }
 
+    // 清空原有边和地面标记，按新顶点数和地面顶点列表重置局面。
     void init(int n, const std::vector<int> &ground_verts) {
         n_verts = n;
         is_ground.assign(n, 0);
@@ -33,17 +36,20 @@ struct MixedHackenbush {
         edges.clear();
     }
 
+    // 将顶点 u 设为地面，保留已有的地面顶点。
     void set_ground(int u) {
         assert(0 <= u && u < n_verts);
         is_ground[u] = 1;
     }
 
+    // 在顶点 u、v 间添加指定颜色的无向边，允许平行边，总边数不超过 60。
     void add_edge(int u, int v, HackenbushColor c) {
         assert(0 <= u && u < n_verts && 0 <= v && v < n_verts);
         assert(edges.size() < 60);
         edges.push_back({u, v, c});
     }
 
+    // 按字符添加边，L 或 B 代表蓝色，R 代表红色，G 代表绿色，忽略大小写。
     void add_edge(int u, int v, char ch) {
         if (ch == 'L' || ch == 'l' || ch == 'B' || ch == 'b') {
             add_edge(u, v, HackenbushColor::BLUE);
@@ -55,12 +61,14 @@ struct MixedHackenbush {
         }
     }
 
+    // 枚举双方可删的边，返回初始局面在 arena 中的标准形编号。
     int to_game(PartizanArena &arena) const {
         int m = static_cast<int>(edges.size());
         assert(m <= 60);
         uint64_t full = (1ULL << m) - 1ULL;
         std::map<uint64_t, int> memo;
 
+        // 从所有地面顶点出发搜索，去掉删边后不再与地面相连的边。
         auto prune_grounded = [&](uint64_t mask) -> uint64_t {
             if (mask == 0) return 0;
             std::vector<uint8_t> vis(n_verts, 0);
@@ -89,6 +97,7 @@ struct MixedHackenbush {
             return res;
         };
 
+        // 仅通过地面相连的分量可独立求和，其余局面按剩余边集记忆化求解。
         auto solve = [&](auto &&self, uint64_t mask) -> int {
             mask = prune_grounded(mask);
             if (mask == 0) return arena.ZERO;
@@ -139,8 +148,10 @@ struct MixedHackenbush {
     }
 };
 
+// 求红蓝单链从地面到顶端依次为 s 时的博弈值，分数及中间分母须能用 long long 表示。
 inline Rational berlekamp_lr_string(const std::string &s) {
     if (s.empty()) return Rational(0);
+    // 将蓝边 L 或 B 记为正贡献，红边 R 记为负贡献，忽略大小写。
     auto sign_of = [](char c) -> int {
         if (c == 'L' || c == 'l' || c == 'B' || c == 'b') return 1;
         assert(c == 'R' || c == 'r');
@@ -162,8 +173,10 @@ inline Rational berlekamp_lr_string(const std::string &s) {
 }
 
 // 整数 n 对应 n 倍的 s。
+// 对局面 g 做过热变换，左走额外加 X，右走额外减 X，返回变换后的局面编号。
 inline int overheat(PartizanArena &arena, int g, int X, int s) {
     std::map<int, int> memo;
+    // 将整数局面用倍增加速求和，其余局面递归变换后继并缓存标准形。
     auto rec = [&](this auto &&self, int node) -> int {
         node = arena.canonicalize(node);
         if (auto it = memo.find(node); it != memo.end()) return it->second;
@@ -189,6 +202,7 @@ inline int overheat(PartizanArena &arena, int g, int X, int s) {
 
 namespace detail_lpth {
 
+// 按 Col 或 Snort 规则求受限染色局面的标准形编号，顶点编号为 [0,n)，n≤30。
 inline int solve_col_or_snort(int n,
                               const std::vector<std::pair<int, int>> &edges,
                               PartizanArena &arena,
@@ -206,6 +220,7 @@ inline int solve_col_or_snort(int n,
     }
 
     std::map<std::pair<uint32_t, uint32_t>, int> memo;
+    // 按双方仍可落子的顶点集记忆化搜索，互不相邻的连通分量分别求值再相加。
     auto rec = [&](this auto &&self, uint32_t can_L, uint32_t can_R) -> int {
         uint32_t active = can_L | can_R;
         if (active == 0) return arena.ZERO;
@@ -261,6 +276,7 @@ inline int solve_col_or_snort(int n,
 
 }
 
+// 求 Col 全图未染色时的局面编号，同色棋子不得相邻，顶点编号为 [0,n)，n≤30。
 inline int build_col_game(int n,
                           const std::vector<std::pair<int, int>> &edges,
                           PartizanArena &arena) {
@@ -268,6 +284,7 @@ inline int build_col_game(int n,
     return detail_lpth::solve_col_or_snort(n, edges, arena, false, mask, mask);
 }
 
+// 求 Snort 开局的局面编号，异色棋子不得相邻，顶点编号为 [0,n)，n≤30。
 inline int build_snort_game(int n,
                             const std::vector<std::pair<int, int>> &edges,
                             PartizanArena &arena) {
@@ -275,6 +292,7 @@ inline int build_snort_game(int n,
     return detail_lpth::solve_col_or_snort(n, edges, arena, true, mask, mask);
 }
 
+// 求双方有落点限制的染色局面编号，掩码第 i 位为 1 表示该方能走顶点 i，is_snort 为假时用 Col 规则。
 inline int build_colored_restriction_game(int n,
                                           const std::vector<std::pair<int, int>> &edges,
                                           PartizanArena &arena,
@@ -284,12 +302,14 @@ inline int build_colored_restriction_game(int n,
     return detail_lpth::solve_col_or_snort(n, edges, arena, is_snort, can_L, can_R);
 }
 
+// 用尼姆乘法连乘各维坐标，求 Tartan Nim 单个棋子的 SG 值。
 inline Nimber64 tartan_nim_value(const std::vector<uint64_t> &coords) {
     Nimber64 prod(1);
     for (uint64_t x : coords) prod *= Nimber64(x);
     return prod;
 }
 
+// 求翻转矩形四角游戏的 SG 值，行列从 0 开始，仅统计值为奇数的格子。
 inline Nimber64 turning_corners_sg(const std::vector<std::vector<int>> &grid) {
     Nimber64 total(0);
     for (size_t r = 0; r < grid.size(); ++r) {
@@ -303,6 +323,7 @@ struct TartanMove {
     bool found = false;
 };
 
+// 寻找翻转四角后 SG 值为 0 的矩形，返回从 0 开始的左上、右下角坐标，找不到时 found 为假。
 inline TartanMove turning_corners_winning_move(const std::vector<std::vector<int>> &grid) {
     Nimber64 target = turning_corners_sg(grid);
     if (target.val() == 0) return {};
@@ -312,6 +333,7 @@ inline TartanMove turning_corners_winning_move(const std::vector<std::vector<int
         for (int c1 = 1; c1 < C; ++c1) if ((grid[r1][c1] & 1) != 0) {
             for (int r0 = 0; r0 < r1; ++r0) {
                 Nimber64 dr(static_cast<uint64_t>(r1 ^ r0));
+                // 四角贡献等于两行异或值与两列异或值的尼姆积，固定两行即可反求左列。
                 Nimber64 dc = target * dr.inv();
                 uint64_t c0 = static_cast<uint64_t>(c1) ^ dc.val();
                 if (c0 < static_cast<uint64_t>(c1)) return {r0, static_cast<int>(c0), r1, c1, true};
@@ -329,6 +351,7 @@ struct LoopyPartizanSolver {
         std::vector<Outcome> right_to_move;
     };
 
+    // 对 [0,n) 中每个局面分别判定左右方先走时的胜负。无路可走者负，无限对局判和。
     static DrawGraphResult solve_draw_loopy(int n,
                                             const std::vector<std::vector<int>> &L_adj,
                                             const std::vector<std::vector<int>> &R_adj) {
@@ -339,6 +362,7 @@ struct LoopyPartizanSolver {
             for (int v : R_adj[u]) radj_R[v].push_back(u);
         }
 
+        // 从对手无路可走的终局逆推，己方只需一步可胜，对手则必须每一步都落入己方胜区。
         auto run_retro = [&](bool for_left) {
             std::vector<uint8_t> win(2 * n, 0);
             std::vector<int> rem(n, 0);
@@ -398,6 +422,7 @@ struct LoopyPartizanSolver {
     };
 
     // 若无限对局判左方胜，则取最大不动点。
+    // 计算两种先手下左方能否获胜，l_wins_infinite 指定无限对局是否判左方胜。
     static SurvivalResult solve_sidling(int n,
                                         const std::vector<std::vector<int>> &L_adj,
                                         const std::vector<std::vector<int>> &R_adj,
@@ -420,6 +445,7 @@ struct LoopyPartizanSolver {
         return {std::move(wL), std::move(wR)};
     }
 
+    // 求两个有环博弈的不交和在双方先走时的胜负，局面 (u,v) 的结果下标为 u*n2+v，无限对局判和。
     static DrawGraphResult solve_sum_draw_loopy(
         int n1, const std::vector<std::vector<int>> &L1, const std::vector<std::vector<int>> &R1,
         int n2, const std::vector<std::vector<int>> &L2, const std::vector<std::vector<int>> &R2) {
@@ -445,6 +471,8 @@ struct SylverCoinageSolver {
         int unrepresentable_ge2 = 0;
     };
 
+    // 求 Sylver Coinage 当前行棋方的胜负、推荐报数和仍不可表示的 不小于 2 的整数个数。
+    // 已报正整数非空且最大公约数为 1，缺口至多 62 个。只能报 1 时返回 1，其余无胜招的局面返回 −1。
     static Result solve_from_moves(const std::vector<int> &moves) {
         assert(!moves.empty());
         int g = 0;
@@ -459,6 +487,7 @@ struct SylverCoinageSolver {
         detail_pt::sort_unique(sorted);
         int m0 = sorted[0];
 
+        // 在模最小面额的剩余类图上求最短路，得到每个剩余类中最小的可表示数。
         const int INF = 1e9;
         std::vector<int> min_rep(m0, INF); min_rep[0] = 0;
         using P = std::pair<int, int>;
@@ -501,6 +530,7 @@ struct SylverCoinageSolver {
         }
 
         std::map<uint64_t, std::pair<bool, int>> memo;
+        // 按剩余缺口集合搜索，报出一个数后同时去掉所有新能表示的数，优先返回能迫使对方输的报数。
         auto dfs = [&](auto &&self, uint64_t mask) -> std::pair<bool, int> {
             if (mask == 0) return {false, 1};
             if (auto it = memo.find(mask); it != memo.end()) return it->second;
@@ -536,6 +566,7 @@ struct SylverCoinageSolver {
     }
 };
 
+// 求 Welter 移币游戏的 SG 值，硬币位置从 0 开始且互异，每次配对低位相同位数最多的两枚硬币。
 inline uint64_t welter_function(std::vector<uint64_t> pos) {
     int k = static_cast<int>(pos.size());
     if (k == 0) return 0;
@@ -566,6 +597,7 @@ inline uint64_t welter_function(std::vector<uint64_t> pos) {
     return ans;
 }
 
+// 判断 k 枚硬币是否在 [0,2k) 中每对镜像位置恰占一个，用于反常规则的胜负判定。
 inline bool is_welter_abacus(const std::vector<uint64_t> &pos) {
     int k = static_cast<int>(pos.size());
     if (k == 0) return true;
@@ -580,6 +612,7 @@ inline bool is_welter_abacus(const std::vector<uint64_t> &pos) {
     return true;
 }
 
+// 只计算 Welter 值的低若干位，mask 为连续低位全 1 的掩码。截断后重合的硬币按对抵消并修正贡献。
 inline uint64_t welter_mod_mask(std::vector<uint64_t> vals, uint64_t mask) {
     for (auto &v : vals) v &= mask;
     std::ranges::sort(vals);
@@ -596,6 +629,7 @@ inline uint64_t welter_mod_mask(std::vector<uint64_t> vals, uint64_t mask) {
     return (ans ^ welter_function(uniq)) & mask;
 }
 
+// 寻找将 Welter 值变成 target 的合法左移，返回 {是否找到,{原位置,新位置}}，位置与目标值应小于 2⁶²。
 inline std::pair<bool, std::pair<uint64_t, uint64_t>>
 welter_find_move_to(const std::vector<uint64_t> &pos, uint64_t target) {
     int k = static_cast<int>(pos.size());
@@ -641,6 +675,7 @@ welter_find_move_to(const std::vector<uint64_t> &pos, uint64_t target) {
     return {false, {0ULL, 0ULL}};
 }
 
+// 求 Welter 游戏当前方是否能胜及一步移币方案。反常规则下无路可走也算胜，此时返回 {true,{0,0}}。
 inline std::pair<bool, std::pair<uint64_t, uint64_t>>
 welter_winning_move(const std::vector<uint64_t> &pos, bool misere = false) {
     int k = static_cast<int>(pos.size());
@@ -697,10 +732,13 @@ welter_winning_move(const std::vector<uint64_t> &pos, bool misere = false) {
 
 enum class EpsteinOutcome { PROVEN_N, PROVEN_P, DRAW_CLOSED, DRAW_OPEN };
 
+// 在 [0,bound] 中分析每步加减不超过当前数的最大完全平方数的游戏，返回 [0,max_n] 的结果。
+// 最多迭代 40 轮，未判定时按能否经未决局面越界标为 DRAW_OPEN 或 DRAW_CLOSED。
 inline std::vector<EpsteinOutcome> epstein_put_take_square(int max_n, int bound = 200000) {
     assert(0 <= max_n && max_n <= bound);
     std::vector<int8_t> st(bound + 1, 0); st[0] = -1;
 
+    // 求非负整数 x 的平方根下取整，用整数比较修正浮点舍入误差。
     auto isqrt = [](int x) -> int {
         int s = static_cast<int>(std::sqrt(static_cast<double>(x)));
         while (1LL * (s + 1) * (s + 1) <= x) ++s;
@@ -760,6 +798,7 @@ inline std::vector<EpsteinOutcome> epstein_put_take_square(int max_n, int bound 
     return out;
 }
 
+// 判断从 n_crosses≥1 个十字起步的 Brussels Sprouts 是否先手胜，misere 为真时最后走者负。
 inline bool brussels_sprouts_first_wins(long long n_crosses, bool misere = false) {
     assert(n_crosses >= 1);
     bool odd_moves = ((n_crosses & 1LL) != 0);
@@ -768,6 +807,7 @@ inline bool brussels_sprouts_first_wins(long long n_crosses, bool misere = false
 
 struct HareAndHoundsSolver {
     static constexpr int N_NODES = 11;
+    // 棋盘顶点编号与坐标的对应关系如下。
     // 0:(0,1)
     // 1:(1,0)  2:(1,1)  3:(1,2)
     // 4:(2,0)  5:(2,1)  6:(2,2)
@@ -788,11 +828,13 @@ struct HareAndHoundsSolver {
     std::vector<uint8_t> hounds_win;
     std::vector<int> dist_to_trap;
 
+    // 构造猎犬追兔棋盘，并预先计算所有合法局面的胜负和围堵步数。
     HareAndHoundsSolver() {
         build_board();
         solve_retrograde();
     }
 
+    // 将三只猎犬、兔子的位置和轮次编码为下标，交换猎犬顺序不改变编号。
     int encode(std::array<int, 3> h, int hare, bool hounds_turn) const {
         std::ranges::sort(h);
         int tid = triple_id[h[0]][h[1]][h[2]];
@@ -800,12 +842,14 @@ struct HareAndHoundsSolver {
         return ((tid * N_NODES) + hare) * 2 + (hounds_turn ? 1 : 0);
     }
 
+    // 建立棋盘上的相邻关系，并为三只猎犬占据的无序顶点组合编号。
     void build_board() {
         adj.assign(N_NODES, {});
         int grid[5][3];
         for (auto &row : grid) std::ranges::fill(row, -1);
         for (int u = 0; u < N_NODES; ++u) grid[NODE_X[u]][NODE_Y[u]] = u;
 
+        // 记录一条双向棋盘连线，猎犬不能后退的限制在生成走法时处理。
         auto add_edge = [&](int u, int v) {
             adj[u].push_back(v);
             adj[v].push_back(u);
@@ -833,6 +877,7 @@ struct HareAndHoundsSolver {
                 }
     }
 
+    // 从兔子无处可走的终局逆推，求猎犬能强制围堵的局面及双方最优时的剩余步数。
     void solve_retrograde() {
         int S = static_cast<int>(id_to_triple.size()) * N_NODES * 2;
         hounds_win.assign(S, 0);
@@ -902,18 +947,22 @@ struct HareAndHoundsSolver {
         }
     }
 
+    // 返回猎犬在 0、1、3 号点，兔子在 10 号点且猎犬先走的开局。
     static State initial_state() { return {{0, 1, 3}, 10, true}; }
 
+    // 判断从给定局面出发，猎犬能否保证在有限步内困住兔子。
     bool can_hounds_force_win(const State &st) const {
         int s = encode(st.hounds, st.hare, st.hounds_turn);
         return hounds_win[s] != 0;
     }
 
+    // 返回猎犬最快围堵、兔子尽量拖延时的总步数，双方各走一次算两步，无法保证围堵时返回 −1。
     int moves_to_trap(const State &st) const {
         int s = encode(st.hounds, st.hare, st.hounds_turn);
         return dist_to_trap[s];
     }
 
+    // 选择一步后的局面，猎犬争取最快围堵，兔子优先逃脱或尽量拖延，无合法走法则返回原局面。
     State best_move(const State &st) const {
         auto h = st.hounds;
         std::ranges::sort(h);

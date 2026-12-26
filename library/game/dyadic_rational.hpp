@@ -14,23 +14,29 @@ struct DyadicRational {
     static constexpr int FracLen = std::numeric_limits<Uint>::digits - 1;
     static constexpr Uint denom = Uint(1) << FracLen;
 
+    // 从整数建立精确博弈值，默认取零。
     constexpr DyadicRational(Int x = 0) noexcept : integ(x), frac(0) {}
 
+    // 从整数部分 i 和小数分子 f 构造 i+f/denom，要求 0≤f<denom。
     static constexpr DyadicRational from_parts(Int i, Uint f) noexcept {
         DyadicRational res(i);
         res.frac = f;
         return res;
     }
 
+    // 给没有右侧选项的局面提供有限的上界哨兵。
     static constexpr DyadicRational inf() noexcept {
         return DyadicRational(std::numeric_limits<Int>::max() / 4);
     }
+    // 给没有左侧选项的局面提供有限的下界哨兵。
     static constexpr DyadicRational neg_inf() noexcept {
         return DyadicRational(std::numeric_limits<Int>::min() / 4);
     }
 
+    // 转成浮点近似值供展示，精确比较应直接用原类型。
     double to_double() const noexcept { return static_cast<double>(integ) + static_cast<double>(frac) / denom; }
 
+    // 优先输出整数或约分后的分数，分母指数过大时改用浮点近似。
     std::string to_string() const {
         if (frac == 0) return std::to_string(integ);
         int tz = 0;
@@ -47,15 +53,22 @@ struct DyadicRational {
         return std::to_string(to_double());
     }
 
+    // 比较两个规范化的二进有理数是否相等。
     constexpr bool operator==(const DyadicRational &r) const noexcept { return integ == r.integ && frac == r.frac; }
+    // 判断两个博弈值是否不同。
     constexpr bool operator!=(const DyadicRational &r) const noexcept { return !(*this == r); }
+    // 先比较整数部分，再比较小数部分，判断当前值是否更小。
     constexpr bool operator<(const DyadicRational &r) const noexcept {
         return integ != r.integ ? integ < r.integ : frac < r.frac;
     }
+    // 判断当前值是否不超过右侧界限。
     constexpr bool operator<=(const DyadicRational &r) const noexcept { return (*this < r) || (*this == r); }
+    // 判断当前值是否严格大于给定界限。
     constexpr bool operator>(const DyadicRational &r) const noexcept { return r < *this; }
+    // 判断当前值是否达到给定下界。
     constexpr bool operator>=(const DyadicRational &r) const noexcept { return r <= *this; }
 
+    // 求两个博弈值之和，小数部分凑满一个单位时向整数部分进位。
     constexpr DyadicRational operator+(const DyadicRational &r) const noexcept {
         Int i = integ + r.integ;
         Uint f = frac + r.frac;
@@ -66,6 +79,7 @@ struct DyadicRational {
         return from_parts(i, f);
     }
 
+    // 求两个博弈值之差，小数部分不足时向整数部分借位。
     constexpr DyadicRational operator-(const DyadicRational &r) const noexcept {
         Int i = integ - r.integ;
         Uint f = frac - r.frac;
@@ -76,10 +90,14 @@ struct DyadicRational {
         return from_parts(i, f);
     }
 
+    // 求相反数，表示左右玩家互换后的数值。
     constexpr DyadicRational operator-() const noexcept { return DyadicRational(0) - *this; }
+    // 把另一个子局面的数值累加到当前值。
     constexpr DyadicRational &operator+=(const DyadicRational &r) noexcept { return *this = *this + r; }
+    // 从当前总值中扣去一个子局面的数值。
     constexpr DyadicRational &operator-=(const DyadicRational &r) noexcept { return *this = *this - r; }
 
+    // 求超实数生成树中更大的直接子节点，小数部分需留有一位精度。
     DyadicRational right_child() const noexcept {
         if (frac == 0) {
             if (integ >= 0) return DyadicRational(integ + 1);
@@ -89,6 +107,7 @@ struct DyadicRational {
         return from_parts(integ, frac ^ (Uint(1) << (d - 1)));
     }
 
+    // 求超实数生成树中更小的直接子节点，小数部分需留有一位精度。
     DyadicRational left_child() const noexcept {
         if (frac == 0) {
             if (integ <= 0) return DyadicRational(integ - 1);
@@ -98,6 +117,7 @@ struct DyadicRational {
         return from_parts(integ, frac ^ (Uint(3) << (d - 1)));
     }
 
+    // 求左右界之间最简单的可表示二进有理数。默认取开区间 (l,r)，两个标志分别允许取左右端点。
     static DyadicRational simplest(DyadicRational l, DyadicRational r,
                                    bool include_l = false, bool include_r = false) {
         if (include_l && l != neg_inf()) l = l - from_parts(0, 2);

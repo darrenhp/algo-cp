@@ -14,6 +14,7 @@ struct DominanceResult {
     std::vector<std::vector<double>> A_reduced;
 };
 
+// 反复删去受其他纯策略弱支配的行、列，重复策略保留较小编号。返回缩小的矩阵和原始 0 基行列号。
 inline DominanceResult reduce_dominated_zero_sum(const std::vector<std::vector<double>> &A) {
     int m = static_cast<int>(A.size());
     int n = static_cast<int>(A[0].size());
@@ -60,6 +61,8 @@ inline DominanceResult reduce_dominated_zero_sum(const std::vector<std::vector<d
     return {rows, cols, red};
 }
 
+// 求非空零和收益矩阵的博弈值和双方最优策略。p、q 按原行列顺序给出选择概率。
+// 先找纯策略鞍点，找不到时再删去受支配策略并用单纯形法求混合策略。
 inline MatrixGameSolution solve_matrix_game_full(const std::vector<std::vector<double>> &A_in) {
     int orig_m = static_cast<int>(A_in.size());
     int orig_n = static_cast<int>(A_in[0].size());
@@ -88,6 +91,7 @@ inline MatrixGameSolution solve_matrix_game_full(const std::vector<std::vector<d
     double min_val = A[0][0];
     for (const auto &row : A)
         for (double v : row) min_val = std::min(min_val, v);
+    // 整体平移到正收益后可用博弈值的倒数构造线性规划，求出策略后再还原收益。
     double shift = (min_val <= 1.0) ? (1.0 - min_val) : 0.0;
 
     std::vector<std::vector<double>> tab(m + 1, std::vector<double>(n + 1, 0.0));
@@ -138,6 +142,7 @@ inline MatrixGameSolution solve_matrix_game_full(const std::vector<std::vector<d
         if (col_var[j] >= n) p_red[col_var[j] - n] = std::max(0.0, tab[m][j] * v_shifted);
     }
 
+    // 消除浮点误差，使非零策略向量的概率和为 1。
     auto normalize_prob = [](std::vector<double> &v) {
         double s = 0.0;
         for (double x : v) s += x;
@@ -155,6 +160,7 @@ inline MatrixGameSolution solve_matrix_game_full(const std::vector<std::vector<d
     return sol;
 }
 
+// 求行玩家仅有两个动作的零和矩阵博弈。最大化各列期望收益的下包络，并用紧约束列恢复列策略。
 inline MatrixGameSolution solve_2xn_envelope(const std::vector<double> &r0,
                                              const std::vector<double> &r1) {
     int n = static_cast<int>(r0.size());
@@ -162,6 +168,7 @@ inline MatrixGameSolution solve_2xn_envelope(const std::vector<double> &r0,
     // 在 [0,1] 上，f_j(p) = (r0[j] - r1[j]) * p + r1[j]。
     // 三分搜索避免了包络线上共线点的特殊处理。
     double lo = 0.0, hi = 1.0;
+    // 以概率 p 选第一行时，求对方选择最不利列后我方仍能保证的收益。
     auto eval = [&](double p) {
         double ans = std::numeric_limits<double>::infinity();
         for (int j = 0; j < n; ++j) ans = std::min(ans, p * r0[j] + (1.0 - p) * r1[j]);
@@ -195,7 +202,7 @@ inline MatrixGameSolution solve_2xn_envelope(const std::vector<double> &r0,
     } else if (!pos_j.empty() && !neg_j.empty()) {
         int j1 = pos_j[0], j2 = neg_j[0];
         double s1 = r0[j1] - r1[j1], s2 = r0[j2] - r1[j2];
-        // q * s1 + (1 - q) * s2 = 0 => q = -s2 / (s1 - s2)
+        // 让两列的加权斜率为零，即 q·s1 + (1−q)·s2 = 0，使两行的期望收益相同。
         double q1 = -s2 / (s1 - s2);
         sol.q[j1] = q1;
         sol.q[j2] = 1.0 - q1;
@@ -208,6 +215,7 @@ inline MatrixGameSolution solve_2xn_envelope(const std::vector<double> &r0,
     return sol;
 }
 
+// 用虚拟对局近似求零和矩阵博弈的混合策略。iters 须为正，value 为双方经验分布下的期望收益。
 inline MatrixGameSolution fictitious_play(const std::vector<std::vector<double>> &A, int iters = 20000) {
     int m = static_cast<int>(A.size());
     int n = static_cast<int>(A[0].size());
@@ -251,8 +259,10 @@ struct ShapleyStochasticGame {
     int n_states;
     std::vector<State> states;
 
+    // 为随机博弈分配编号在 [0,n_states_) 的状态，求解前须逐个设置收益和转移。
     explicit ShapleyStochasticGame(int n_states_) : n_states(n_states_), states(n_states_) {}
 
+    // 设置状态 k 下各动作对的行玩家收益和转移。trans[i][j][s] 为转到状态 s 的概率，剩余概率表示终止。
     void set_state(int k, std::vector<std::vector<double>> reward,
                    std::vector<std::vector<std::vector<double>>> trans) {
         int m = static_cast<int>(reward.size());
@@ -260,6 +270,8 @@ struct ShapleyStochasticGame {
         states[k] = {m, n, std::move(reward), std::move(trans)};
     }
 
+    // 用价值迭代估计各状态的总收益和双方策略。每个动作对的继续概率都小于 1 时保证收敛。
+    // 最大价值变化小于 tol 或达到 max_iter 即停止，返回最后一轮结果。
     std::pair<std::vector<double>, std::vector<MatrixGameSolution>> solve(
         double tol = 1e-10, int max_iter = 2000) const {
         std::vector<double> v(n_states, 0.0), nv(n_states, 0.0);
@@ -288,9 +300,12 @@ struct ShapleyStochasticGame {
     }
 };
 
+// 在闭区间 [xL,xR]、[yL,yR] 上近似求 max_x min_y A(x,y)，要求收益对 x 凹、对 y 凸。
+// 返回 {收益,{x,y}}，其中 y 是对该 x 的最小化应答。
 template <class Payoff>
 inline std::pair<double, std::pair<double, double>> solve_concave_convex_game(
     double xL, double xR, double yL, double yR, Payoff A, int outer_it = 70, int inner_it = 70) {
+    // 固定 x 后三分寻找使收益最小的 y，同时返回该收益。
     auto min_over_y = [&](double x) {
         double lo = yL, hi = yR;
         for (int it = 0; it < inner_it; ++it) {
@@ -329,11 +344,13 @@ struct ExtensiveZeroSumTree {
     std::vector<int> p1_choices;
     std::vector<int> p2_choices;
 
+    // 添加终局并返回从 0 开始的节点编号，payoff 是玩家一的收益。
     int add_terminal(double payoff) {
         int id = static_cast<int>(nodes.size());
         nodes.push_back({NodeType::TERMINAL, -1, payoff, {}});
         return id;
     }
+    // 添加机会节点并返回编号。每条分支为 {概率,子节点编号}，概率和应为 1。
     int add_chance(std::vector<std::pair<double, int>> branches) {
         int id = static_cast<int>(nodes.size());
         Node nd{NodeType::CHANCE, -1, 0.0, {}};
@@ -343,6 +360,8 @@ struct ExtensiveZeroSumTree {
         nodes.push_back(std::move(nd));
         return id;
     }
+    // 添加决策节点并返回编号，is_p1 指明是否由玩家一选择。
+    // 信息集从 0 编号，同一玩家同一信息集的动作数和顺序须一致，child_ids 按动作排列。
     int add_decision(bool is_p1, int info_set, std::vector<int> child_ids) {
         auto &choices = is_p1 ? p1_choices : p2_choices;
         if (info_set >= static_cast<int>(choices.size())) choices.resize(info_set + 1, 0);
@@ -356,7 +375,10 @@ struct ExtensiveZeroSumTree {
         return id;
     }
 
+    // 枚举双方完整纯策略，将以 root 为根的博弈树化为零和矩阵，求博弈值及纯策略上的混合概率。
+    // 策略数随信息集数量呈指数增长，只适用于小树。
     MatrixGameSolution solve(int root) const {
+        // 为每个信息集选定一个动作，按信息集编号依次展开所有纯策略。
         auto enum_strats = [](const std::vector<int> &choices) {
             std::vector<std::vector<int>> all{{}};
             for (int c : choices) {
@@ -377,6 +399,7 @@ struct ExtensiveZeroSumTree {
         auto S2 = enum_strats(p2_choices);
         int m = static_cast<int>(S1.size()), n = static_cast<int>(S2.size());
 
+        // 固定双方纯策略后求节点 u 的期望收益，机会节点按分支概率加权。
         auto eval = [&](auto &&self, int u, const std::vector<int> &s1, const std::vector<int> &s2) -> double {
             const auto &nd = nodes[u];
             if (nd.type == NodeType::TERMINAL) return nd.payoff;

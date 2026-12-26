@@ -7,23 +7,37 @@ struct Nimber64 {
     using ull = unsigned long long;
     ull v;
 
+    // 从无符号整数编码构造尼姆数，默认是零。
     constexpr Nimber64(ull val = 0) noexcept : v(val) {}
+    // 取出尼姆数的整数编码，便于作为 SG 值使用。
     constexpr ull val() const noexcept { return v; }
+    // 判断尼姆数是否非零，正常玩法的无偏游戏中对应先手必胜。
     explicit constexpr operator bool() const noexcept { return v != 0; }
 
+    // 求两个独立子局面的尼姆和，即 SG 值的异或。
     constexpr Nimber64 operator+(const Nimber64 &rhs) const noexcept { return Nimber64(v ^ rhs.v); }
+    // 从总局面扣除一个子局面，尼姆减法与加法相同。
     constexpr Nimber64 operator-(const Nimber64 &rhs) const noexcept { return Nimber64(v ^ rhs.v); }
+    // 返回加法逆元，任一尼姆数与自身相加均为零。
     constexpr Nimber64 operator-() const noexcept { return *this; }
+    // 原地合并另一个子局面的 SG 值。
     constexpr Nimber64 &operator+=(const Nimber64 &rhs) noexcept { return v ^= rhs.v, *this; }
+    // 原地移除一个已计入的子局面。
     constexpr Nimber64 &operator-=(const Nimber64 &rhs) noexcept { return v ^= rhs.v, *this; }
 
+    // 判断两个局面的尼姆值是否相同。
     friend constexpr bool operator==(const Nimber64 &a, const Nimber64 &b) noexcept { return a.v == b.v; }
+    // 判断两个尼姆值是否不同。
     friend constexpr bool operator!=(const Nimber64 &a, const Nimber64 &b) noexcept { return a.v != b.v; }
+    // 按整数编码排序，便于在有序容器中存储尼姆数。
     friend constexpr bool operator<(const Nimber64 &a, const Nimber64 &b) noexcept { return a.v < b.v; }
 
+    // 读入表示尼姆数的无符号整数。
     friend std::istream &operator>>(std::istream &is, Nimber64 &x) { return is >> x.v; }
+    // 将尼姆数按整数编码输出。
     friend std::ostream &operator<<(std::ostream &os, const Nimber64 &x) { return os << x.v; }
 
+    // 求两个尼姆数的尼姆积，适用于按乘积规则组合的游戏。
     Nimber64 operator*(const Nimber64 &rhs) const noexcept {
         ull ret = 0;
         const auto &tbl = tables();
@@ -39,8 +53,10 @@ struct Nimber64 {
         return Nimber64(ret);
     }
 
+    // 用当前值与 rhs 的尼姆积更新当前值。
     Nimber64 &operator*=(const Nimber64 &rhs) noexcept { return *this = *this * rhs; }
 
+    // 求非负整数次尼姆幂，指数为零时返回乘法单位元 1。
     Nimber64 pow(ull e) const noexcept {
         Nimber64 res(1), base(*this);
         while (e > 0) {
@@ -51,14 +67,18 @@ struct Nimber64 {
         return res;
     }
 
+    // 求非零尼姆数的乘法逆元，零没有逆元。
     Nimber64 inv() const noexcept { return pow(~0ULL - 1); }
 
+    // 求尼姆商，除数 rhs 必须非零。
     Nimber64 operator/(const Nimber64 &rhs) const noexcept { return *this * rhs.inv(); }
+    // 原地除以非零尼姆数 rhs。
     Nimber64 &operator/=(const Nimber64 &rhs) noexcept { return *this = *this / rhs; }
 
+    // 求平方后等于当前值的唯一尼姆数。
     Nimber64 sqrt() const noexcept { return pow(1ULL << 63); }
 
-    // 解 x²+x=a。这里的解域是完整的 64 位尼姆数域。
+    // 求 64 位尼姆数域中 x²+x=a 的两个根，无解时返回空向量。
     static std::vector<Nimber64> solve_quadratic_monic(Nimber64 a) {
         if ((a.v >> 63) & 1) return {};
         const auto &q = quad_table();
@@ -82,6 +102,7 @@ struct Nimber64 {
         std::array<std::array<std::array<ull, 256>, 8>, 8> precalc{};
     };
 
+    // 按位块递归计算尼姆积，供首次建表使用。
     static ull rec_mul(ull x, ull y) noexcept {
         if (x == 0 || y == 0) return 0;
         if (x < y) std::swap(x, y);
@@ -98,7 +119,9 @@ struct Nimber64 {
         }
     }
 
+    // 取得尼姆乘法共享表，后续乘法直接复用。
     static const Tables &tables() {
+        // 首次调用时预计算单字节乘积及不同字节位置对结果的贡献。
         static const Tables tbl = []() {
             Tables t;
             for (int i = 0; i < 256; ++i) {
@@ -115,7 +138,9 @@ struct Nimber64 {
         return tbl;
     }
 
+    // 取得求解 x²+x=a 所需的分块查找表。
     static const std::array<std::array<ull, 65536>, 4> &quad_table() {
+        // 首次求解时为可解的右端项建立从位块到一个根的映射。
         static const std::array<std::array<ull, 65536>, 4> q = []() {
             std::array<std::array<ull, 65536>, 4> res{};
             std::array<ull, 63> basis_x{}, basis_way{};

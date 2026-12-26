@@ -8,14 +8,16 @@ struct GreenHackenbush {
     struct RawEdge { int u, v; };
     std::vector<RawEdge> edges;
 
+    // 建立有 n 个顶点的绿色删边游戏，顶点编号从 0 开始。
     explicit GreenHackenbush(int n_ = 0) : n(n_) {}
 
+    // 添加双方都能删除的无向边，允许自环和重边。
     void add_edge(int u, int v) {
         assert(0 <= u && u < n && 0 <= v && v < n);
         edges.push_back({u, v});
     }
 
-    // 连通块内收缩的每条边都变为 SG 值为 1 的自环。
+    // 求多地面点局面的 SG 值。将 grounds 中各点视为同一根，忽略与地面不连通的边。
     int grundy(const std::vector<int> &grounds) const {
         if (n == 0 || grounds.empty()) return 0;
         auto remap = std::views::iota(0, n) | std::ranges::to<std::vector>();
@@ -37,6 +39,7 @@ struct GreenHackenbush {
         std::vector<int> tin(n, -1), low(n, -1), comp(n, -1), stk;
         int timer = 0, comp_cnt = 0;
 
+        // 从地面出发划分边双连通分量。按边号跳过父边，以保留通向父点的重边。
         auto dfs = [&](this auto &&self, int u, int peid) -> void {
             tin[u] = low[u] = timer++;
             stk.push_back(u);
@@ -74,9 +77,12 @@ struct GreenHackenbush {
             }
         }
 
+        // 在缩点后的桥树上求子树 SG 值，同一分量的内部边变成自环，只需保留数量的奇偶性。
         auto calc = [&](this auto &&self, int u, int p) -> int {
             return std::ranges::fold_left(
+                // 只取子节点，避免沿桥回到父节点。
                 tree[u] | std::views::filter([p](int v) { return v != p; })
+                        // 每棵子树连到当前点的桥使其 SG 值加一。
                         | std::views::transform([&](int v) { return self(v, u) + 1; }),
                 loop_parity[u],
                 std::bit_xor<>{});
@@ -85,6 +91,7 @@ struct GreenHackenbush {
         return calc(comp[root], -1);
     }
 
+    // 求单个地面点下的 SG 值，默认为 0 号点。结果为零表示后手必胜。
     int grundy(int ground = 0) const {
         if (n == 0) return 0;
         return grundy(std::vector<int>{ground});
