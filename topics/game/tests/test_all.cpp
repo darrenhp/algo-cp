@@ -40,14 +40,15 @@
 
 using namespace cp;
 
+// 运行博弈模板的固定样例、小规模穷举和交叉验证。
 int main() {
-    // 1. Test Nimber64
+    // 1. 检查尼姆数的域运算。
     {
         Nimber64 a(3), b(5);
         assert((a * b).val() == 15);
         assert((a * Nimber64(6)).val() == 13);
         assert((Nimber64(2) * Nimber64(3)).val() == 1);
-        assert((Nimber64(256) * Nimber64(256)).val() == 384); // 3/2 * 256 = 384
+        assert((Nimber64(256) * Nimber64(256)).val() == 384); // 用幂次边界检查乘积。
         Nimber64 x(0x123456789abcdef0ULL);
         assert((x * x.inv()).val() == 1);
         assert((x.sqrt() * x.sqrt()) == x);
@@ -57,15 +58,16 @@ int main() {
         assert((roots[0] * roots[0] + roots[0]) == (x * x + x));
     }
 
-    // 2. Test DyadicRational & NumberAndStar
+    // 2. 检查二进有理数和数值加星号的表示。
     {
         using D = DyadicRational<long long>;
         assert(D::simplest(D(0), D(1)) == D::from_parts(0, D::denom >> 1));
         assert(D::simplest(D(-1), D(1)) == D(0));
         assert(D::simplest(D(1), D(3)) == D(2));
 
-        // Push test from maspypy/library
+        // 用 maspypy/library 的推子游戏样例检查非公平博弈求值。
         std::vector<std::string> states = {"LR", ".RL", ".R", "RRL"};
+        // 分别生成左右两方将棋子向左推一步后可达的所有局面。
         auto get_ops = [](const std::string &s) {
             std::vector<std::string> l, r;
             for (int i = 0; i < (int)s.size(); ++i) if (s[i] != '.') {
@@ -88,26 +90,26 @@ int main() {
         assert(mp["RRL"].to_string() == "13/8");
     }
 
-    // 3. Test CatAndMouseGame (LeetCode 913 canonical example -> Draw = 0)
+    // 3. 检查猫鼠博弈，力扣 913 的经典样例应为平局。
     {
         std::vector<std::vector<int>> g = {{2, 5}, {3}, {0, 4, 5}, {1, 4, 5}, {2, 3}, {0, 2, 3}};
         CatAndMouseGame cm(6, g);
         assert(cm.result(1, 2, 0) == 0);
 
-        // Simple line graph 0 - 1 - 2: mouse at 1, cat at 2, mouse turn -> mouse wins in 1 turn
+        // 路径 0—1—2 上，鼠先从 1 走到洞口 0 即胜。
         std::vector<std::vector<int>> line = {{1}, {0, 2}, {1}};
         CatAndMouseGame cm2(3, line);
         assert(cm2.result(1, 2, 0) == 1);
         assert(cm2.turns_to_end(1, 2, 0) == 1);
     }
 
-    // 4. Test GraphPathGame (Bipartite game on 0 - 1 - 2, cap = 1)
+    // 4. 检查二分图路径博弈，路径上每个点的容量都为 1。
     {
         GraphPathGame gp(3);
         gp.add_edge(0, 1);
         gp.add_edge(1, 2);
         auto wins = gp.winning_starts({1, 1, 1});
-        // Maximum matching has size 1 ({0,1} or {1,2}); only vertex 1 is in EVERY max matching!
+        // 两种最大匹配分别选中一条边，只有中点 1 一定被匹配。
         assert(wins == std::vector<int>({1}));
     }
 
@@ -135,13 +137,14 @@ int main() {
                 if (!ok || sum<best) continue;
                 if (sum>best) need={0,1,2,3};
                 best=sum;
+                // 排除零容量点和在当前最优解中未用满容量的点。
                 std::erase_if(need,[&](int i){return !cap[i] || used[i]!=cap[i];});
             }
             assert(need == game.winning_starts(cap));
         }
     }
 
-    // 5. Test GreenHackenbush (Fusion Principle: odd cycle = 1, even cycle = 0)
+    // 5. 检查绿色砍枝游戏的融合原理，奇环等效于一条边，偶环等效于空图。
     {
         GreenHackenbush gh_tri(3);
         gh_tri.add_edge(0, 1);
@@ -157,34 +160,36 @@ int main() {
         assert(gh_sq.grundy(0) == 0);
     }
 
-    // 6. Test WeightedGraphGame (Min-Max Dijkstra with cycle)
+    // 6. 检查带环的最小化与最大化交替选边博弈。
     {
         WeightedGraphGame wg(3);
         wg.add_edge(0, 1, 5);
         wg.add_edge(0, 2, 10);
-        wg.add_edge(1, 0, 1); // Cycle 0 <-> 1
+        wg.add_edge(1, 0, 1); // 与边 0 → 1 形成环。
         auto dp = wg.solve();
-        // From 0, Min's turn: can go 0->2 (cost 10) or 0->1->...; Max at 1 wants cycle (INF) or 1->0->2 (11).
-        // So Min at 0 goes directly to 2 with cost 10.
+        // 从 0 直接走到 2 花费 10，经 1 绕回 0 会多花 6。
+        // 最小化方应直接走到终点。
         assert(dp[0] == 10);
-        // From 1, Max's turn: goes 1->0, then Min at 0 goes 0->2 (total 11).
+        // 从 1 出发只能先回 0，再由最小化方直达终点，总代价为 11。
         assert(dp[(1 << 1) | 1] == 11);
     }
 
-    // 7. Test TakeAndBreak, Wythoff/Fibonacci, Zero-Sum Matrix Game
+    // 7. 检查取石、拆堆、威佐夫、斐波那契取石和零和矩阵博弈。
     {
         auto sg = compute_take_break_sg(
             8,
+            // 枚举从一堆取走正数颗石子后的剩余数量。
             [](int n) {
                 std::vector<int> r; for (int i = 0; i < n; ++i) r.push_back(i);
                 return r;
             },
+            // 枚举把一堆拆成两个非空堆的无序方案。
             [](int n) {
                 std::vector<std::pair<int, int>> s;
                 for (int a = 1; a * 2 <= n; ++a) s.push_back({a, n - a});
                 return s;
             });
-        // Lasker's Nim: sg(3)=4, sg(4)=3
+        // 检查拉斯克尼姆游戏中相邻两项的 SG 值交换。
         assert(sg[3] == 4 && sg[4] == 3);
         assert(anti_icg_first_wins({1, 1}) == true);
         assert(anti_icg_first_wins({1, 2}) == true);
@@ -193,14 +198,14 @@ int main() {
         assert(is_wythoff_losing(1, 2) && is_wythoff_losing(3, 5));
         assert(!is_wythoff_losing(2, 3));
         assert(fibonacci_nim_winning_move(13) == 0);
-        assert(fibonacci_nim_winning_move(12) == 1); // 12 = 8 + 3 + 1
+        assert(fibonacci_nim_winning_move(12) == 1); // 最小的斐波那契分量为 1，12 = 8 + 3 + 1。
 
-        // Rock-Paper-Scissors value = 0
+        // 石头剪刀布的博弈值为零。
         double v = solve_zero_sum_matrix_game({{0, -1, 1}, {1, 0, -1}, {-1, 1, 0}});
         assert(std::abs(v) < 1e-7);
     }
 
-    // 8. Test NimberLog (GF(2^64)^x discrete log), Moore's Nim_k, Welter, FWT, Stochastic
+    // 8. 检查尼姆数运算、多堆取石、棋子移动、异或卷积和随机博弈。
     {
         Nimber64 g(NimberLog::ROOT_64);
         unsigned long long e = 123456789012345ULL;
@@ -211,19 +216,19 @@ int main() {
         unsigned long long dlog = NimberLog::discrete_log(base, target);
         assert(base.pow(dlog) == target);
 
-        // Moore's Nim_2: three equal piles (5, 5, 5) -> bit counts are 3 or 0, divisible by 2+1=3 -> losing!
+        // 每次最多动两堆，三堆均为 5 时各二进制位的计数均为 3 的倍数。
         assert(is_moore_nim_k_losing({5, 5, 5}, 2) == true);
         assert(is_moore_nim_k_losing({5, 5, 4}, 2) == false);
 
-        // Welter's Game: (0,1)->0, (1,2)->2, (2,3)->0, (1,3,5)->mex check
+        // 检查威尔特游戏中不同起始位置的 SG 值。
         assert(welter_grundy({0, 1}) == 0);
         assert(welter_grundy({1, 2}) == 2);
         assert(welter_grundy({2, 3}) == 0);
-        // Silver Dollar (no jumping): (1, 2) -> 0
+        // 检查不能跳过棋子的银元游戏。
         assert(silver_dollar_grundy({1, 2}) == 0);
         assert(silver_dollar_grundy({0, 2}) == 1);
 
-        // FWT XOR convolution: [1, 1, 0, 0] * [1, 0, 1, 0] -> [1, 1, 1, 1]
+        // 核对长度为 4 的异或卷积。
         std::vector<long long> A = {1, 1, 0, 0}, B = {1, 0, 1, 0};
         fwt_xor(A, false);
         fwt_xor(B, false);
@@ -231,7 +236,7 @@ int main() {
         fwt_xor(A, true);
         assert((A == std::vector<long long>{1, 1, 1, 1}));
 
-        // SG Period detection on Dawson's Kayles / Subtraction {1, 3, 4} (period 7: 0,1,0,1,2,3,2)
+        // 检查取数集合 {1,3,4} 的减法游戏是否出现长度为 7 的周期。
         std::vector<int> sub(60, 0);
         for (int i = 1; i < 60; ++i) {
             bool vis[5] = {};
@@ -242,18 +247,18 @@ int main() {
         assert(lam == 7 && mu == 0);
 
         assert(solve_linear_system({{1,1},{2,2}}, {3,6}).empty());
-        // 有环随机博弈， p0 = 0.5 * 1 + 0.5 * p1, p1 = 0.5 * 0 + 0.5 * p0 -> p0 = 2/3, p1 = 1/3
+        // 解两状态随机博弈的递推方程，起点胜率应分别为 2/3 和 1/3。
         auto sol = solve_linear_system({{1.0, -0.5}, {-0.5, 1.0}}, {0.5, 0.0});
         assert(std::abs(sol[0] - 2.0 / 3.0) < 1e-9 && std::abs(sol[1] - 1.0 / 3.0) < 1e-9);
     }
 
-    // 9. Test PartizanArena, Thermograph, Cooling/Heating, Atomic Weight (Winning Ways I-II)
+    // 9. 检查非公平博弈的规范形、温度图、加热与冷却、原子权重。
     {
         PartizanArena A;
         int one = A.integer(1), two = A.integer(2), half = A.dyadic(1, 1);
         assert(A.equiv(A.make_canonical({A.ZERO}, {A.make_canonical({one}, {A.ZERO})}), one));
         assert(A.equiv(A.make_canonical({A.ZERO}, {A.make_canonical({half}, {A.integer(-1)})}), half));
-        assert(A.as_number(A.make_canonical({A.dyadic(1, 3)}, {A.dyadic(3, 2)})).second == Rational(1, 2)); // {1/8 | 3/4} = 1/2
+        assert(A.as_number(A.make_canonical({A.dyadic(1, 3)}, {A.dyadic(3, 2)})).second == Rational(1, 2)); // 介于 1/8 和 3/4 之间的最简二进有理数是 1/2。
         assert(A.outcome(A.UP) == PartizanArena::Outcome::L);
         assert(A.outcome(A.add(A.UP, A.STAR)) == PartizanArena::Outcome::N);
         assert(A.outcome(A.add(A.add(A.UP, A.UP), A.STAR)) == PartizanArena::Outcome::L);
@@ -280,7 +285,7 @@ int main() {
         assert(cidx == 1 && A.equiv(nxt, two));
     }
 
-    // 10. Test Octal Arithmetic Period, Smith Loopy SG, Misere Quotient, Nimstring
+    // 10. 检查八进制游戏的算术周期、有环 SG、反常商和连点成框。
     {
         auto kayles = OctalGameSolver::compute_sg("0.77", 140);
         assert(OctalGameSolver::detect_arithmetic_period(kayles).period == 12);
@@ -295,6 +300,7 @@ int main() {
         assert(sm.sg[2] == 0 && sm.sg[3] == 1 && sm.sg[0] == -1);
         assert(sm.outcome_single(0) == 1 && sm.outcome_sum({0, 3}) == 0);
 
+        // 枚举取一至两颗后保留一堆或拆成两堆的所有后继。
         MisereQuotientSolver mq(8, [](int h) {
             std::vector<std::vector<int>> res;
             for (int k : {1, 2}) if (h >= k) {
@@ -315,7 +321,7 @@ int main() {
         assert(d1 == -1 && s1 == 0);
     }
 
-    // 11. Test Ferguson II-IV, Puzzles, and CP Contest Advanced Games
+    // 11. 检查有限博弈、单人谜题和竞赛中的组合博弈模型。
     {
         std::vector<std::vector<double>> A = {{3, 0, 1}, {1, 4, 2}, {2, 2, 3}};
         auto msol = solve_matrix_game_full(A);
@@ -377,7 +383,7 @@ int main() {
         assert(count_moore_nim_p_states(4, 2, 1) == 3);
     }
 
-    // 12. Test Sequence Form, Lemke-Howson, Matrix Special Cases, Everett Recursive, Continuous Poker
+    // 12. 检查序列式博弈、Lemke–Howson、特殊矩阵、递归博弈和连续扑克。
     {
         SequenceFormGame sf;
         std::vector<std::pair<double, int>> deals;
@@ -421,7 +427,7 @@ int main() {
         assert(res_crf.max_exploitability < 1e-7);
     }
 
-    // 13. Test Mixed Hackenbush, Overheat, Col/Snort, Tartan, Loopy Sidling, Sylver, Misere Welter, Epstein, Brussels, Hare & Hounds
+    // 13. 检查混色砍枝、过热、染色、有环博弈、数字游戏和追逐游戏。
     {
         PartizanArena A;
         assert(berlekamp_lr_string("LR") == Rational(1, 2));
@@ -464,7 +470,7 @@ int main() {
         assert(hh.can_hounds_force_win(hst) && hh.moves_to_trap(hst) > 0);
     }
 
-    // 14. Test DP of Games, Maker-Breaker, SegTreeNim, PassNim, AlphaBetaSearcher
+    // 14. 检查博弈动态规划、占位游戏、区间尼姆、跳过回合与剪枝搜索。
     {
         auto c3 = dp_of_games_ab_dot(3);
         assert(c3.left_wins_first + c3.right_wins_first >= 20 && dp_of_games_ab_dot(1000000000ULL).left_wins_first > 0);
@@ -488,13 +494,18 @@ int main() {
         struct TinySub {
             struct State { int rem = 0; };
             using Move = int;
+            // 判断石堆是否已取空。
             bool is_terminal(const State &s) const { return s.rem == 0; }
+            // 从当前行动方视角给终局记负分，非终局暂记零分。
             int evaluate(const State &s) const { return s.rem == 0 ? -1 : 0; }
+            // 枚举不超过剩余数量的合法取法，每步可取一至三颗。
             std::vector<Move> legal_moves(const State &s) const {
                 std::vector<Move> m; for (int k = 1; k <= 3 && k <= s.rem; ++k) m.push_back(k);
                 return m;
             }
+            // 求取走 m 颗后的新局面。
             State apply(const State &s, const Move &m) const { return {s.rem - m}; }
+            // 将剩余数量映射到置换表的键。
             uint64_t hash(const State &s) const { return static_cast<uint64_t>(s.rem) * 0x9e3779b97f4a7c15ULL; }
         } bash;
         AlphaBetaSearcher<TinySub> ab(bash, 10);
@@ -502,7 +513,7 @@ int main() {
         assert(ab5.score == 1 && ab5.best_move == 1);
     }
 
-    // 15. Test Surreal Trees, Ordinal Hackenbush, Cutcake, Duels, Blotto, CE, Bargaining, ESS, Voting, Matching, Richman, Penney, Soldiers
+    // 15. 检查超现实数、切蛋糕、决斗、议价、演化稳定性、投票与模式竞争。
     {
         assert(cutcake_value(1, 2) == -1 && cutcake_value(2, 1) == 1 && cutcake_value(2, 4) == -1);
         SeatingCouplesSolver sc, sc_ww;
@@ -526,8 +537,10 @@ int main() {
         assert(OrdinalBracketHackenbush::solve_sum({"1(1)0", "0(0)1"}, '1', '0') == 0);
         assert(OrdinalBracketHackenbush::solve_sum({"LR(LLLL)L", "RL(RRRR)R"}) == 0);
 
+        // 令双方命中率都等于出手时刻，检查有声决斗的对称性。
         auto nd = ferguson_noisy_duel([](double t) { return t; }, [](double t) { return t * t; });
         assert(std::abs(nd.optimal_time - (-1.0 + std::sqrt(5.0)) * 0.5) < 1e-9);
+        // 用相同命中率曲线检查离散化的无声决斗。
         auto sd = ferguson_silent_duel_discretized(15, [](double t) { return t; }, [](double t) { return t; });
         assert(std::abs(sd.value) < 1e-3);
         assert(std::abs(colonel_blotto_solve(4, 4, {1.0, 2.0, 3.0}).value) < 1e-6);
@@ -557,7 +570,7 @@ int main() {
         assert(conway_soldiers_potential({{0, 0}}, 5) < 0.1);
     }
 
-    // 16. Test Omnibus CP Algebra & Search (Nimber LinAlg, Complement DAG, CF1149E, AGC017D, HDU6173, CF1527B2, Ulam Liar, k-Cops)
+    // 16. 检查尼姆数线性代数、补图、树上博弈、说谎者游戏和多警察追捕。
     {
         auto la = nimber_matrix_rank_det({{Nimber64(3), Nimber64(5)}, {Nimber64(7), Nimber64(11)}});
         assert(la.rank == 2 && la.det == (Nimber64(3) * Nimber64(11) + Nimber64(5) * Nimber64(7)));
@@ -592,7 +605,7 @@ int main() {
         assert(!petersen.solve().cops_can_guarantee);
     }
 
-    // 17. Test All 22 Companion Matrix Problem Solvers (CF / AtCoder / Luogu / HDU / POJ)
+    // 17. 检查竞赛矩阵博弈题的专用求解器。
     {
         assert((cf794e_choosing_carrot({2, 10, 3, 5}) == std::vector<long long>{10, 3, 10, 10}));
         assert(cf1451f_nullify_matrix({{1, 1}, {1, 1}}) && !cf1451f_nullify_matrix({{0, 1}, {1, 0}}));
@@ -617,14 +630,14 @@ int main() {
         assert(!poj1704_georgia_bob({1, 2, 3}) && poj1704_georgia_bob({1, 2, 4}));
     }
 
-    // 18. Test Epilogue Header (ONAG Remoteness/Suspense/Tiny, WW3 Mock Turtles/Acrostic/Fox/Magic15/Lewthwaite, Ferguson Latin/TU/NTU/All-In)
+    // 18. 检查复合游戏的胜负距离、棋盘翻转和多人合作博弈。
     {
         CompoundGameEngine ce(7);
         ce.add_edge(0, 1);
-        ce.add_edge(1, 2); // comp A at node 0: path len 2 -> R_N=2, R_M=2, S_N=2
+        ce.add_edge(1, 2); // 从 0 出发恰好走两步，正常和反常规则的距离都为 2。
         ce.add_edge(3, 4);
         ce.add_edge(3, 5);
-        ce.add_edge(5, 6); // comp B at node 3: fork len 1 or 2 -> R_N=1, S_N=2? Wait leaf 4 gives R_N=0 so R_N[3]=1; S_N[3]=1+max_bad/good: even leaf -> 1+0=1? check R_M[3]=1+1=2!
+        ce.add_edge(5, 6); // 从 3 出发可走一步或两步，两种规则的距离分别为 1、2。
         ce.build();
         assert(ce.rem_norm[0] == 2 && ce.rem_norm[3] == 1);
         assert(ce.rem_mis[0] == 2 && ce.rem_mis[3] == 2);
@@ -644,7 +657,7 @@ int main() {
         assert(tiny_miny_sum_outcome({{Rational(1, 2), 2}, {Rational(1, 2), -2}}) == 0);
 
         assert(mock_turtles_sg(0) == 1 && mock_turtles_sg(1) == 2 && mock_turtles_sg(2) == 4 && mock_turtles_sg(3) == 7);
-        assert(mock_turtles_first_wins({0, 1}) && !mock_turtles_first_wins({0, 1, 2, 3})); // 1^2=3, 1^2^4^7=0!
+        assert(mock_turtles_first_wins({0, 1}) && !mock_turtles_first_wins({0, 1, 2, 3})); // 检查两组棋子对应值的异或和是否为零。
         assert(acrostic_twins_sg(2, 3) == 1);
 
         FoxAndGeeseSolver fg6(6);
@@ -661,9 +674,9 @@ int main() {
         assert(std::abs(aie.ntu_p1_payoff - 65.0 / 6.0) < 1e-6 && std::abs(aie.ntu_p2_payoff - 535.0 / 6.0) < 1e-6);
     }
 
-    // 19. Test 11 Omnibus Contest Problems (AGC016F, ARC105D, CF1110G, CF1194D, CF1363C, P1288, ARC091F, ABC255G, CF768E, CF812E, P2599)
+    // 19. 检查 11 道竞赛博弈题的实现，部分小规模用例用穷举对拍。
     {
-        // AGC016F vs brute-force on 3-node and 4-node DAGs
+        // 在三点和四点有向无环图上穷举核对 AGC016F。
         assert(solve_agc016f(2, 1, {2, 0}) == 1);
         assert(solve_agc016f(3, 3, {6, 4, 0}) == 6);
         {
@@ -684,18 +697,18 @@ int main() {
             assert(solve_agc016f(4, static_cast<int>(es.size()), out) == bf);
         }
 
-        // ARC105D
+        // 检查 ARC105D 的胜负判定。
         assert(arc105d_second_wins({1, 2, 3}));
         assert(!arc105d_second_wins({1, 2}));
         assert(arc105d_second_wins({5, 2, 5, 2}));
 
-        // CF1110G
+        // 检查 CF1110G 的树上策略。
         assert(cf1110g_white_wins(3, {{0, 1}, {1, 2}}, "WNW"));
         assert(!cf1110g_white_wins(4, {{0, 1}, {1, 2}, {2, 3}}, "WNNW"));
         assert(cf1110g_white_wins(5, {{0, 1}, {0, 2}, {0, 3}, {0, 4}}, "NNNNN"));
         assert(!cf1110g_white_wins(4, {{0, 1}, {1, 2}, {1, 3}}, "NNNN"));
 
-        // CF1194D vs DP
+        // 用朴素动态规划核对 CF1194D。
         for (int k : {3, 4, 6}) {
             std::vector<int> win(41, 0);
             for (int n = 1; n <= 40; ++n) {
@@ -704,11 +717,11 @@ int main() {
             }
         }
 
-        // CF1363C & Luogu P1288
+        // 检查 CF1363C 与洛谷 P1288 的边界局面。
         assert(!cf1363c_first_wins(3, 2) && cf1363c_first_wins(3, 1) && cf1363c_first_wins(4, 3));
         assert(p1288_first_wins({2, 0, 3}) && !p1288_first_wins({2, 2, 0, 2, 2}) && p1288_first_wins({2, 2, 0, 1}));
 
-        // ARC091F vs brute-force SG
+        // 用朴素 SG 递推核对 ARC091F。
         for (int k : {2, 3, 5}) {
             std::vector<long long> sg(61, 0);
             for (int a = 1; a <= 60; ++a) {
@@ -719,12 +732,12 @@ int main() {
             }
         }
 
-        // ABC255G vs brute-force SG
+        // 用朴素 SG 递推核对 ABC255G。
         assert(!abc255g_first_wins({2}, {{2, 0}}));
         assert(!abc255g_first_wins({3}, {{3, 0}, {3, 2}}));
-        assert(!abc255g_first_wins({3}, {{3, 0}}));     // 3 -> {1, 2} => SG(3)=0
-        assert(abc255g_first_wins({3, 2}, {{3, 0}}));   // SG(3)^SG(2) = 0^2 != 0
-        assert(abc255g_first_wins({3, 2}, {{2, 0}, {3, 0}})); // SG(2)=0, SG(3)=2 => win
+        assert(!abc255g_first_wins({3}, {{3, 0}}));     // 禁止从 3 取空后，只能到 1 或 2，SG 值为 0。
+        assert(abc255g_first_wins({3, 2}, {{3, 0}}));   // 两堆的 SG 值异或为 2，先手胜。
+        assert(abc255g_first_wins({3, 2}, {{2, 0}, {3, 0}})); // 两堆的 SG 值分别为 2、0，先手胜。
         {
             std::mt19937 rng255(255);
             for (int tc = 0; tc < 40; ++tc) {
@@ -750,23 +763,23 @@ int main() {
             }
         }
 
-        // CF768E
+        // 检查 CF768E 的多堆取石。
         std::vector<int> exp768 = {0, 1, 1, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 4, 5};
         for (int s = 0; s < static_cast<int>(exp768.size()); ++s) assert(cf768e_sg(s) == exp768[s]);
 
-        // CF812E
+        // 检查 CF812E 的树上游戏。
         assert(cf812e_swaps(3, {1, 2, 3}, {{1, 2}, {}, {}}) == 0);
         assert(cf812e_swaps(3, {2, 2, 2}, {{1, 2}, {}, {}}) == 3);
         assert(cf812e_swaps(3, {3, 2, 3}, {{1, 2}, {}, {}}) == 1);
 
-        // Luogu P2599
+        // 检查洛谷 P2599 的博弈计数。
         assert(!p2599_first_wins({3, 3}) && p2599_first_wins({3, 5}));
         assert(!p2599_first_wins({1, 2, 1}) && !p2599_first_wins({3, 2, 3}) && p2599_first_wins({1, 2, 3}));
     }
 
-    // 20. Test Refactored Core Upgrades & Advanced Search / CFR+ / 2D Rect Split SG
+    // 20. 检查通用接口、进阶搜索、CFR+ 与矩形切分游戏。
     {
-        // Shared LinearProgram (lp_simplex.hpp)
+        // 检查共用线性规划器的可行解与最优值。
         LinearProgram lp(2);
         lp.add_constraint({1.0, 1.0}, LinearProgram::Sense::LE, 4.0);
         lp.add_constraint({2.0, 1.0}, LinearProgram::Sense::LE, 6.0);
@@ -774,7 +787,7 @@ int main() {
         assert(lpr.feasible && lpr.bounded && std::abs(lpr.objective - 10.0) < 1e-7);
         assert(std::abs(lpr.x[0] - 2.0) < 1e-7 && std::abs(lpr.x[1] - 2.0) < 1e-7);
 
-        // Generic DyadicRational<int, uint32_t> & PartizanArena::from_dyadic / fast integer(200)
+        // 检查二进有理数的类型参数、局面转换和较大整数的构造。
         using D32 = DyadicRational<int, uint32_t>;
         D32 d32 = D32::simplest(D32(0), D32::from_parts(0, D32::denom >> 1));
         assert(d32.to_string() == "1/4" && d32.left_child().to_string() == "1/8");
@@ -784,12 +797,12 @@ int main() {
         auto d64 = DyadicRational<long long>::simplest(0, 1);
         assert(arena2.equiv(arena2.from_dyadic(d64), arena2.dyadic(1, 1)));
 
-        // High-precision 64-bit k-Wythoff (where 53-bit long double loses precision!)
+        // 用超过 53 位有效精度的样例检查 K 阶威佐夫判定。
         assert(is_k_wythoff_losing(130277563773199464LL, 430277563773199464LL, 3));
         assert(!is_k_wythoff_losing(130277563773199456LL, 430277563773199456LL, 3));
         assert(!is_k_wythoff_losing(130277563773199465LL, 430277563773199465LL, 3));
 
-        // GreenHackenbush empty & multi-ground
+        // 检查绿色砍枝游戏的空图和多个地面点。
         assert(GreenHackenbush(0).grundy() == 0);
         GreenHackenbush multi_gh(3);
         multi_gh.add_edge(0, 1);
@@ -797,19 +810,20 @@ int main() {
         multi_gh.add_edge(2, 0);
         assert(multi_gh.grundy({0, 2}) == 1);
 
-        // WeightedGraphGame accessors
+        // 检查带权图博弈中双方先走时的取值接口。
         WeightedGraphGame wg2(2);
         wg2.add_edge(0, 1, 7);
         auto wg_dp = wg2.solve();
         assert(WeightedGraphGame::min_val(wg_dp, 0) == 7 && WeightedGraphGame::max_val(wg_dp, 1) == 0);
 
-        // LoopyPartizanSolver O(V+E) draw-loopy BFS & MisereQuotientSolver congruence closure
+        // 检查有环博弈的平局判定和反常商的闭包。
         auto dr = LoopyPartizanSolver::solve_draw_loopy(
             3, {{1}, {}, {0}}, {{0}, {}, {1}});
         assert(dr.left_to_move[1] == LoopyPartizanSolver::Outcome::WIN_R);
         assert(dr.right_to_move[1] == LoopyPartizanSolver::Outcome::WIN_L);
-        assert(dr.left_to_move[0] == LoopyPartizanSolver::Outcome::WIN_L); // 0 -> 1 where R has no move
+        assert(dr.left_to_move[0] == LoopyPartizanSolver::Outcome::WIN_L); // 左方走到 1 后右方无路可走。
 
+        // 枚举每次取一至两颗时的后继，供反常商和直接递推对拍。
         MisereQuotientSolver sub12(8, [](int h) {
             std::vector<std::vector<int>> r;
             if (h >= 1) r.push_back({h - 1});
@@ -828,52 +842,62 @@ int main() {
             }
         }
 
-        // AlphaBetaSearcher<Game, long long>
+        // 检查使用 64 位评分的 Alpha–Beta 搜索。
         struct MiniNim {
             using State = int;
             using Move = int;
+            // 判断当前石堆是否已空。
             bool is_terminal(int s) const { return s == 0; }
+            // 给当前行动方的必败终局赋足够小的 64 位分值。
             long long evaluate(int s) const { return s == 0 ? -1000000000000LL : 0LL; }
+            // 列出一至三颗中不超过剩余数量的取法。
             std::vector<int> legal_moves(int s) const {
                 std::vector<int> m;
                 for (int k = 1; k <= std::min(3, s); ++k) m.push_back(k);
                 return m;
             }
+            // 计算取走 k 颗后剩余的数量。
             int apply(int s, int k) const { return s - k; }
+            // 用剩余数量作为置换表的键。
             uint64_t hash(int s) const { return static_cast<uint64_t>(s); }
         } mini_nim;
         AlphaBetaSearcher<MiniNim, long long> ab64(mini_nim, 10);
         auto ab_res = ab64.search(5, 8);
         assert(ab_res.score == 1000000000000LL && ab_res.best_move == 1);
 
-        // ProofNumberSearch (df-pn) on 3x4 Chomp (normal play: eating last safe cell wins; root is guaranteed First win)
+        // 在 3×4 的巧克力棋盘上检查深度优先证明数搜索。
         struct ChompGame {
-            using State = uint32_t; // 3 rows x 4 cols bitmask of remaining cells (excluding poison (0,0))
-            using Move = int;       // cell index r*4 + c eaten (clears all r'>=r, c'>=c)
+            using State = uint32_t; // 用位掩码表示 3 行 4 列的剩余安全格，毒格 (0,0) 除外。
+            using Move = int;       // 用 r*4+c 表示吃下的格子，连同它右下方的矩形一起清除。
             int R = 3, C = 4;
+            // 判断棋盘上是否已无安全格。
             bool is_terminal(State s) const { return s == 0; }
+            // 终局的当前行动方只能吃到毒格，判负。
             bool current_player_won(State s) const { (void)s; return false; }
+            // 列出所有仍可选择的安全格。
             std::vector<int> legal_moves(State s) const {
                 std::vector<int> m;
                 for (int i = 0; i < R * C; ++i) if ((s >> i) & 1U) m.push_back(i);
                 return m;
             }
+            // 清除所选格及其右下方的矩形，返回新棋盘。
             State apply(State s, int mv) const {
                 int r0 = mv / C, c0 = mv % C;
                 for (int r = r0; r < R; ++r)
                     for (int c = c0; c < C; ++c) s &= ~(1U << (r * C + c));
                 return s;
             }
+            // 直接以棋盘位掩码作为局面标识。
             uint64_t hash(State s) const { return static_cast<uint64_t>(s); }
         } chomp;
-        uint32_t chomp_root = ((1U << 12) - 1U) ^ 1U; // all except poison (0,0)
+        uint32_t chomp_root = ((1U << 12) - 1U) ^ 1U; // 初始状态保留毒格 (0,0) 以外的所有格子。
         ProofNumberSearch<ChompGame> dfpn(chomp);
         auto pns_res = dfpn.solve(chomp_root);
         assert(pns_res.solved && pns_res.first_player_wins && pns_res.has_winning_move);
         auto after_mv = dfpn.solve(chomp.apply(chomp_root, pns_res.winning_move));
         assert(after_mv.solved && !after_mv.first_player_wins);
 
-        // CFRPlusSolver vs exact SequenceFormGame on ContinuousPokerDiscretized (6 buckets)
+        // 将牌力离散为六档，比较 CFR+ 与序列式线性规划的结果。
         ContinuousPokerDiscretized cpd(6, 2.0, ContinuousPokerDiscretized::Model::LA_RELANCE);
         int sf_root = -1;
         SequenceFormGame sfg = cpd.build_tree(sf_root);
@@ -881,12 +905,12 @@ int main() {
         auto cfr_sf = CFRPlusSolver::solve(sfg, sf_root, 3000);
         assert(std::abs(cfr_sf.value - exact_sf.value) < 1e-3);
 
-        // MCTSSearcher on MiniNim (from pile 5, winning move is 1 since 4 is losing for take 1..3)
+        // 检查蒙特卡洛树搜索能否从五颗中取一颗，给对手留下必败局面。
         MCTSSearcher<MiniNim> mcts(mini_nim, 1.4, 1e12, 123ULL);
         auto [mcts_mv, mcts_ok] = mcts.search(5, 1500);
         assert(mcts_ok && mcts_mv == 1);
 
-        // RectSplitSG & CF138D World of Darkraft
+        // 检查矩形切分的 SG 递推和 CF138D 的胜负判定。
         assert(cf138d_first_wins({"L"}));
         assert(!cf138d_first_wins({"LL"}));
         assert(!cf138d_first_wins({"XX"}));
@@ -895,9 +919,10 @@ int main() {
         assert(cf138d_first_wins({"X.", ".."}));
     }
 
-    // 31. C++23 ranges, views, fold_left, contains & deducing-this composability check
+    // 21. 检查 C++23 视图、折叠和成员查询与博弈接口的组合。
     {
         auto odd_nim_heaps = std::views::iota(1, 6)
+                           // 只保留大小为奇数的石堆。
                            | std::views::filter([](int x) { return x % 2 == 1; })
                            | std::ranges::to<std::vector>();
         assert(odd_nim_heaps == (std::vector<int>{1, 3, 5}));

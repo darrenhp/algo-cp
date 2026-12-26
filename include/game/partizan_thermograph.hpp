@@ -17,6 +17,7 @@
 namespace cp {
 
 namespace detail_pt {
+// 将候选走法或温度分界点原地排序去重，避免重复处理同一项。
 template <class Vec>
 inline void sort_unique(Vec &v) {
     std::ranges::sort(v);
@@ -24,14 +25,17 @@ inline void sort_unique(Vec &v) {
 }
 }
 
+// 精确记录热图中的有理数。约分后的分子、分母及所需的绝对值须能用 long long 表示。
 struct Rational {
     long long num;
     long long den;
 
+    // 用分子 n 和非零分母 d 构造最简分数，省略参数时表示 0。
     constexpr Rational(long long n = 0, long long d = 1) noexcept : num(n), den(d) {
         normalize();
     }
 
+    // 将符号移到分子并约分，使分母为正，零统一写成 0/1。
     constexpr void normalize() noexcept {
         if (den < 0) {
             num = -num;
@@ -47,6 +51,7 @@ struct Rational {
     }
 
     // GCC 14 严格标准模式下 std::gcd 不接受 __int128。
+    // 用辗转相除法求两个非负 128 位整数的最大公约数，供分数运算约分。
     static constexpr __int128 gcd128(__int128 a, __int128 b) {
         while (b) {
             __int128 r = a % b;
@@ -55,20 +60,25 @@ struct Rational {
         }
         return a;
     }
+    // 求相反数，保留正分母。
     constexpr Rational operator-() const noexcept { return Rational(-num, den); }
+    // 通分求和，在 128 位中约分后存回 64 位。
     constexpr Rational operator+(const Rational &o) const noexcept {
         __int128 n = static_cast<__int128>(num) * o.den + static_cast<__int128>(o.num) * den;
         __int128 d = static_cast<__int128>(den) * o.den;
         __int128 g = gcd128(n < 0 ? -n : n, d);
         return Rational(static_cast<long long>(n / g), static_cast<long long>(d / g));
     }
+    // 求当前值减去 o 的精确差值。
     constexpr Rational operator-(const Rational &o) const noexcept { return *this + (-o); }
+    // 计算两个分数的积，用 128 位中间量降低乘法溢出风险。
     constexpr Rational operator*(const Rational &o) const noexcept {
         __int128 n = static_cast<__int128>(num) * o.num;
         __int128 d = static_cast<__int128>(den) * o.den;
         __int128 g = gcd128(n < 0 ? -n : n, d);
         return Rational(static_cast<long long>(n / g), static_cast<long long>(d / g));
     }
+    // 求当前值除以非零分数 o 的商，并统一分母符号。
     constexpr Rational operator/(const Rational &o) const noexcept {
         assert(o.num != 0);
         __int128 n = static_cast<__int128>(num) * o.den;
@@ -78,16 +88,24 @@ struct Rational {
         return Rational(static_cast<long long>(n / g), static_cast<long long>(d / g));
     }
 
+    // 比较两个最简分数是否相等，无需转换为浮点数。
     constexpr bool operator==(const Rational &o) const noexcept { return num == o.num && den == o.den; }
+    // 判断两个最简分数是否表示不同的值。
     constexpr bool operator!=(const Rational &o) const noexcept { return !(*this == o); }
+    // 用 128 位交叉乘积比较大小，按数值从小到大排序。
     constexpr bool operator<(const Rational &o) const noexcept {
         return static_cast<__int128>(num) * o.den < static_cast<__int128>(o.num) * den;
     }
+    // 判断当前值是否不大于上界 o，包含相等情形。
     constexpr bool operator<=(const Rational &o) const noexcept { return !(o < *this); }
+    // 判断当前值是否严格大于 o。
     constexpr bool operator>(const Rational &o) const noexcept { return o < *this; }
+    // 判断当前值是否达到下界 o。
     constexpr bool operator>=(const Rational &o) const noexcept { return !(*this < o); }
 
+    // 将最简分数转成近似浮点值，供显示或数值估计使用。
     double to_double() const noexcept { return static_cast<double>(num) / static_cast<double>(den); }
+    // 将有理数输出为整数或“分子/分母”，便于调试热图端点。
     std::string to_string() const {
         if (den == 1) return std::to_string(num);
         return std::to_string(num) + "/" + std::to_string(den);
@@ -100,10 +118,12 @@ struct PLBoundary {
     };
     std::vector<Piece> seg;
 
+    // 构造 t≥0 上恒为 c 的水平边界，表示不受冷却影响的数值。
     static PLBoundary constant(Rational c) {
         return {{{Rational(0), c, Rational(0)}}};
     }
 
+    // 计算温度 t 处的边界值，t 不得早于第一段起点。折点处使用从该点开始的新段。
     Rational eval(Rational t) const {
         assert(!seg.empty() && t >= seg[0].t);
         int idx = 0;
@@ -114,6 +134,7 @@ struct PLBoundary {
         return seg[idx].val + seg[idx].slope * (t - seg[idx].t);
     }
 
+    // 返回原边界加上 dslope·t 后的新折线，用于计算每步付费或获补贴后的收益。
     PLBoundary add_linear(Rational dslope) const {
         PLBoundary res;
         res.seg.reserve(seg.size());
@@ -121,11 +142,13 @@ struct PLBoundary {
         return res;
     }
 
+    // 合并两条同起点折线的折点和交点，生成逐点最大或最小边界，take_max 为真时取最大。
     static PLBoundary pointwise_minmax(const PLBoundary &A, const PLBoundary &B, bool take_max) {
         std::vector<Rational> ts; for (const auto &p : A.seg) ts.push_back(p.t);
         for (const auto &p : B.seg) ts.push_back(p.t);
         detail_pt::sort_unique(ts);
 
+        // 在折点处取右侧斜率，以决定相等的边界在下一段如何排序。
         auto slope_at = [](const PLBoundary &F, Rational t) {
             int idx = 0;
             for (int i = 1; i < static_cast<int>(F.seg.size()); ++i) {
@@ -141,7 +164,7 @@ struct PLBoundary {
             Rational va = A.eval(t0), sa = slope_at(A, t0);
             Rational vb = B.eval(t0), sb = slope_at(B, t0);
             if (sa != sb) {
-                // va + sa*(t - t0) = vb + sb*(t - t0) => (vb - va)/(sa - sb) = dt
+                // 两条直线在 t0 之后相交时，交点到 t0 的偏移为 (vb−va)/(sa−sb)。
                 Rational dt = (vb - va) / (sa - sb);
                 if (dt > Rational(0)) {
                     Rational tx = t0 + dt;
@@ -169,9 +192,11 @@ struct PLBoundary {
         return out;
     }
 
+    // 求两条边界的上包络，表示左方在两个选项间取较大值。
     static PLBoundary max_envelope(const PLBoundary &A, const PLBoundary &B) {
         return pointwise_minmax(A, B, true);
     }
+    // 求两条边界的下包络，表示右方在两个选项间取较小值。
     static PLBoundary min_envelope(const PLBoundary &A, const PLBoundary &B) {
         return pointwise_minmax(A, B, false);
     }
@@ -188,6 +213,7 @@ class PartizanArena {
 public:
     struct Node {
         std::vector<int> L, R;
+        // 按左右后继编号列表的字典序给节点排序，供去重表查找同一结构，与博弈值偏序无关。
         bool operator<(const Node &o) const {
             return (L != o.L) ? (L < o.L) : (R < o.R);
         }
@@ -205,6 +231,7 @@ public:
 
     int ZERO = -1, STAR = -1, UP = -1, DOWN = -1;
 
+    // 建立非对称短博弈的节点池，并预建零、星、上箭头和下箭头四个基本局面。
     PartizanArena() {
         ZERO = raw_make({}, {});
         canon_cache[ZERO] = ZERO;
@@ -215,6 +242,7 @@ public:
         DOWN = make_canonical({STAR}, {ZERO});
     }
 
+    // 按左右两方的后继编号创建或复用局面，只对各列表排序去重，返回池内 0 基节点编号。
     int raw_make(std::vector<int> L, std::vector<int> R) {
         detail_pt::sort_unique(L);
         detail_pt::sort_unique(R);
@@ -226,6 +254,7 @@ public:
         return id;
     }
 
+    // 将整数 n 构造成一方可连续走 |n| 步的局面，正数对应左方，负数对应右方。
     int integer(long long n) {
         if (n == 0) return ZERO;
         int cur = ZERO;
@@ -243,6 +272,7 @@ public:
         return cur;
     }
 
+    // 把二进有理数精确转换为最简分数，要求约分后的分母指数小于 62。
     static Rational to_rational(const DyadicRational<long long> &d) {
         if (d.frac == 0) return Rational(d.integ, 1);
         int tz = std::countr_zero(d.frac);
@@ -253,10 +283,12 @@ public:
         return Rational(num, 1LL << p);
     }
 
+    // 将二进有理数转为本节点池中等值的标准形局面，返回节点编号。
     int from_dyadic(const DyadicRational<long long> &d) {
         return from_rational_dyadic(to_rational(d));
     }
 
+    // 构造数值为 num/2ᵏ 的局面，k≥0。非整数通过相邻的两侧二进有理数递归构造。
     int dyadic(long long num, int k = 0) {
         while (k > 0 && (num % 2 == 0)) {
             num /= 2;
@@ -268,6 +300,7 @@ public:
         return make_canonical({l}, {r});
     }
 
+    // 把最简分母为 2 的幂的分数转成等值局面，返回节点编号。
     int from_rational_dyadic(Rational r) {
         long long d = r.den;
         int k = 0;
@@ -279,6 +312,7 @@ public:
         return dyadic(r.num, k);
     }
 
+    // 构造并缓存大小为 m 的尼姆堆对应的局面 *m，m≥0，双方均可走到任意更小的堆。
     int nimber(int m) {
         while (static_cast<int>(nim_ids.size()) <= m) {
             std::vector<int> opts(nim_ids.begin(), nim_ids.end());
@@ -287,6 +321,7 @@ public:
         return nim_ids[m];
     }
 
+    // 判断短博弈偏序下 g≤h 是否成立。若 g 能左走到不小于 h 的局面或 h 能右走到不大于 g 的局面则不成立。
     bool leq(int g, int h) {
         if (g == h) return true;
         auto key = std::make_pair(g, h);
@@ -296,12 +331,18 @@ public:
         return leq_cache[key] = true;
     }
 
+    // 判断 g≥h，即左方在差局 g−h 中后走能否获胜。
     bool geq(int g, int h) { return leq(h, g); }
+    // 判断两局是否等值，允许节点编号和走法结构不同。
     bool equiv(int g, int h) { return leq(g, h) && leq(h, g); }
+    // 判断 g 是否严格小于 h，不可比时也返回假。
     bool lt(int g, int h) { return leq(g, h) && !leq(h, g); }
+    // 判断 g 是否严格大于 h，不可比时也返回假。
     bool gt(int g, int h) { return leq(h, g) && !leq(g, h); }
+    // 判断 g 与 h 是否不可比，等价于差局 g−h 由先走者获胜。
     bool fuzzy(int g, int h) { return !leq(g, h) && !leq(h, g); }
 
+    // 判定正常规则下的胜负类型。P 为后手胜，N 为先手胜，L、R 分别表示左方、右方无论先后手都胜。
     Outcome outcome(int g) {
         bool ge0 = geq(g, ZERO);
         bool le0 = leq(g, ZERO);
@@ -311,6 +352,7 @@ public:
         return Outcome::N;
     }
 
+    // 交换整棵博弈树中左右双方的走法，返回负局面 −g 的编号。
     int neg(int g) {
         if (g == ZERO) return ZERO;
         if (auto it = neg_cache.find(g); it != neg_cache.end()) return it->second;
@@ -319,6 +361,7 @@ public:
         return neg_cache[g] = raw_make(std::move(L), std::move(R));
     }
 
+    // 枚举每步只走一个分量的和局 g+h，复用已算结果，当前节点暂不化简。
     int add_raw(int g, int h) {
         if (g == ZERO) return h;
         if (h == ZERO) return g;
@@ -332,9 +375,12 @@ public:
         return add_cache[key] = raw_make(std::move(L), std::move(R));
     }
 
+    // 求两局的不交和，返回化为标准形后的节点编号。
     int add(int g, int h) { return canonicalize(add_raw(g, h)); }
+    // 通过相加 g 与 −h 构造差局，便于比较两局的优劣。
     int sub(int g, int h) { return add(g, neg(h)); }
 
+    // 删去受支配的后继。左方保留极大选项，右方保留极小选项，等值时保留较小编号。
     std::vector<int> prune_dominated(const std::vector<int> &opts, bool keep_max) {
         std::vector<int> res;
         for (int a : opts) {
@@ -354,6 +400,7 @@ public:
         return res;
     }
 
+    // 将左右后继归约为标准形，反复删除受支配选项并绕过可逆走法，返回所得局面编号。
     int make_canonical(std::vector<int> L, std::vector<int> R) {
         for (int &x : L) x = canonicalize(x);
         for (int &x : R) x = canonicalize(x);
@@ -363,6 +410,7 @@ public:
             int cur = raw_make(L, R);
             bool changed = false;
 
+            // 若左走后右方能应到不大于当前局面的状态，则改用该应答局面的全部左选项。
             std::vector<int> next_L;
             for (int gl : L) {
                 int rev = -1;
@@ -378,6 +426,7 @@ public:
                 }
             }
 
+            // 对称地，右走后左方若能应到不小于当前局面的状态，则展开应答局面的右选项。
             std::vector<int> next_R;
             for (int gr : R) {
                 int rev = -1;
@@ -401,12 +450,14 @@ public:
         }
     }
 
+    // 查找局面 g 对应的标准形编号，首次计算后缓存。
     int canonicalize(int g) {
         if (auto it = canon_cache.find(g); it != canon_cache.end()) return it->second;
         int c = make_canonical(nodes[g].L, nodes[g].R);
         return canon_cache[g] = c;
     }
 
+    // 判断 g 是否等价于数，若是则返回其二进有理数值。返回标志为假时忽略第二项。
     std::pair<bool, Rational> as_number(int g) {
         g = canonicalize(g);
         if (g == ZERO) return {true, Rational(0)};
@@ -434,9 +485,11 @@ public:
         if (lval >= rval) return {false, Rational(0)};
         // 若开区间内有整数，选取最接近零的一个。
         if (lval < Rational(0) && Rational(0) < rval) return {true, Rational(0)};
+        // 对正分母做向下取整，结果加一即严格大于左端点的最小整数。
         auto floor_div = [](long long a, long long b) {
             return a >= 0 ? a / b : -((-a + b - 1) / b);
         };
+        // 对正分母做向上取整，结果减一即严格小于右端点的最大整数。
         auto ceil_div = [](long long a, long long b) {
             return a >= 0 ? (a + b - 1) / b : -((-a) / b);
         };
@@ -453,11 +506,13 @@ public:
         return {true, (lval + rval) / Rational(2)};
     }
 
+    // 判断局面是否等价于整数，只在返回标志为真时读取第二项的整数值。
     std::pair<bool, long long> as_integer(int g) {
         auto [is_num, r] = as_number(g);
         return {is_num && r.den == 1, r.num};
     }
 
+    // 计算局面的左右热图边界、平均值和温度。非数局面取两壁首次相遇的温度，数值局面统一记为 −1。
     Thermograph thermograph(int g) {
         g = canonicalize(g);
         if (auto [is_num, val] = as_number(g); is_num) {
@@ -467,6 +522,7 @@ public:
         const auto &nd = nodes[g];
         assert(!nd.L.empty() && !nd.R.empty());
 
+        // 左方每步付 t，取各左选项右壁减 t 后的最大值。右方同理取各右选项左壁加 t 后的最小值。
         PLBoundary L_raw, R_raw;
         for (int i = 0; i < static_cast<int>(nd.L.size()); ++i) {
             Thermograph sub = thermograph(nd.L[i]);
@@ -483,6 +539,7 @@ public:
         for (const auto &p : R_raw.seg) ts.push_back(p.t);
         detail_pt::sort_unique(ts);
 
+        // 读出温度 t 右侧的斜率，以便在相邻折点之间解出两壁相遇的位置。
         auto slope_at = [](const PLBoundary &F, Rational t) {
             int idx = 0;
             for (int i = 1; i < static_cast<int>(F.seg.size()); ++i) {
@@ -523,6 +580,7 @@ public:
         }
         assert(found);
 
+        // 保留冻结前的折线，从冻结温度起固定为平均值。
         auto cap_at_freeze = [&](const PLBoundary &F) {
             PLBoundary out;
             for (const auto &p : F.seg) if (p.t < t_freeze) out.seg.push_back(p);
@@ -533,6 +591,7 @@ public:
         return {cap_at_freeze(L_raw), cap_at_freeze(R_raw), mean_val, t_freeze};
     }
 
+    // 对局面 g 冷却 t，双方走一步都付出 t。仅当 t 严格超过温度时直接取平均值，t 应为非负二进有理数。
     int cool(int g, Rational t) {
         g = canonicalize(g);
         if (as_number(g).first) return g;
@@ -544,6 +603,7 @@ public:
         return make_canonical(std::move(L), std::move(R));
     }
 
+    // 给双方每步补贴非负二进有理数 t 以加热局面 g，纯数值局面保持不变。
     int heat(int g, Rational t) {
         g = canonicalize(g);
         if (as_number(g).first) return g;
@@ -553,6 +613,8 @@ public:
         return make_canonical(std::move(L), std::move(R));
     }
 
+    // 用各分量的热图为指定一方建议一步，返回 {0 基分量下标,标准形中的后继编号}。
+    // 若全为数值分量或没有候选走法，返回 {−1,−1}。此策略不保证最优。
     std::pair<int, int> thermostrat_move(const std::vector<int> &comps, bool for_left) {
         int m = static_cast<int>(comps.size());
         std::vector<Thermograph> ths; ths.reserve(m);
@@ -613,11 +675,13 @@ public:
         return {best_comp, chosen};
     }
 
+    // 递归计算全小博弈的原子权，返回代表该权值的局面编号。整数修正仅搜索初值上下各 64 的范围。
     int atomic_weight(int g) {
         g = canonicalize(g);
         if (g == ZERO) return ZERO;
 
         std::set<int> vis;
+        // 收集局面自身及所有可达后继，用于挑选未出现过的尼姆堆作比较。
         auto collect = [&](auto &&self, int u) -> void {
             if (!vis.insert(u).second) return;
             for (int v : nodes[u].L) self(self, v);
@@ -658,8 +722,10 @@ public:
         return g0;
     }
 
+    // 求 h×w 空棋盘上左方竖放、右方横放多米诺骨牌的局面编号。至多 64 格，搜索量随格数指数增长。
     int domineering(int h, int w) {
         std::map<uint64_t, int> memo;
+        // 按行优先将已占格记入 mask，枚举不重叠的竖放和横放并缓存标准形。
         auto solve = [&](auto &&self, uint64_t mask) -> int {
             if (auto it = memo.find(mask); it != memo.end()) return it->second;
             std::vector<int> L, R;
@@ -686,9 +752,11 @@ public:
         return solve(solve, 0ULL);
     }
 
+    // 求一维蟾蜍与青蛙游戏的局面编号。左方 T 向右，右方 F 向左，点号表示空位。
     int toads_and_frogs(const std::string &init) {
         std::map<std::string, int> memo;
         int n = static_cast<int>(init.size());
+        // 枚举前进一步或跳过一个对方棋子的走法，用棋盘字符串记忆化各局面。
         auto solve = [&](auto &&self, const std::string &s) -> int {
             if (auto it = memo.find(s); it != memo.end()) return it->second;
             std::vector<int> L, R;

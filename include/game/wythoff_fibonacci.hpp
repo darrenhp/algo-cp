@@ -7,11 +7,13 @@
 // 威佐夫博弈与斐波那契取石。
 namespace cp {
 
+// 判断威佐夫博弈的非终局是否先手必败，每步可取一堆或两堆等量取。空局面 (0,0) 需另判为败。
 inline bool is_wythoff_losing(long long a, long long b) {
     if (a > b) std::swap(a, b);
     long long k = b - a;
     static const long double PHI = (1.0L + std::sqrt(5.0L)) / 2.0L;
     long long expected_a = static_cast<long long>(PHI * static_cast<long double>(k));
+    // 浮点估算只用于筛选候选位置，最后用整数平方比较。输入须保证转换及中间乘积不溢出。
     for (long long dk = -1; dk <= 1; ++dk) if (expected_a + dk == a) {
         __int128 lhs = static_cast<__int128>(2) * a - k;
         __int128 rhs = static_cast<__int128>(2) * a + 2 - k;
@@ -21,6 +23,7 @@ inline bool is_wythoff_losing(long long a, long long b) {
     return false;
 }
 
+// 判断 K 阶威佐夫博弈是否先手必败。除单堆取石外，还可从两堆各取正数颗，取量之差的绝对值须小于 K。
 inline bool is_k_wythoff_losing(long long a, long long b, long long K) {
     assert(K >= 1);
     if (a < 0 || b < 0) return false;
@@ -43,6 +46,7 @@ inline bool is_k_wythoff_losing(long long a, long long b, long long K) {
     return l_u * l_u < prod;
 }
 
+// 求斐波那契取石的最小必胜首取量，无必胜走法返回 0。首步不能取完，此后最多取上一步的两倍。
 inline long long fibonacci_nim_winning_move(long long n) {
     long long f1 = 1, f2 = 2;
     while (f2 <= n) {
@@ -52,6 +56,7 @@ inline long long fibonacci_nim_winning_move(long long n) {
     }
     long long last_taken = 0;
     long long orig = n;
+    // 从大到小做不相邻斐波那契分解，最后选中的最小项就是首取候选。
     while (n > 0) {
         if (f1 <= n) {
             n -= f1;

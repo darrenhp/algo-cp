@@ -8,13 +8,16 @@ namespace cp {
 struct GraphPathGame {
     int n;
     std::vector<std::vector<int>> adj;
+    // 建立有 size 个点的无向二分图，点编号从 0 开始。
     explicit GraphPathGame(int size) : n(size), adj(n) {}
+    // 允许双方沿边 a—b 双向移动，所有边必须保持图可二染色。
     void add_edge(int a, int b) {
         adj.at(a).push_back(b);
         adj.at(b).push_back(a);
     }
 
-    // cap 为每个点允许访问的次数。所有最大匹配中都满载的点是必胜起点。
+    // 求先手必胜的起点编号，按升序返回。cap[i] 为点 i 的访问上限，起点也消耗一次访问。
+    // 在所有最大容量匹配中都满载且容量为正的点恰为必胜起点。
     std::vector<int> winning_starts(const std::vector<int> &cap) const {
         assert(int(cap.size()) == n);
         int s = n, t = n+1;

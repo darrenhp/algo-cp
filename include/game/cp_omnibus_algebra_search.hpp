@@ -21,6 +21,7 @@ struct NimberLinAlg {
     Nimber64 det{1};
 };
 
+// 在尼姆数域上求矩阵的秩与行列式，非方阵的行列式字段为 0，空方阵取 1。
 inline NimberLinAlg nimber_matrix_rank_det(std::vector<std::vector<Nimber64>> A) {
     int n = static_cast<int>(A.size());
     if (n == 0) return {0, Nimber64(1)};
@@ -51,6 +52,7 @@ inline NimberLinAlg nimber_matrix_rank_det(std::vector<std::vector<Nimber64>> A)
     return {r, det};
 }
 
+// 在尼姆数域上解 Ax=b。无解返回空，多解时将自由变量置零并返回一组特解。
 inline std::optional<std::vector<Nimber64>> nimber_solve_linear(
     std::vector<std::vector<Nimber64>> A, std::vector<Nimber64> b) {
     int n = static_cast<int>(A.size());
@@ -85,6 +87,7 @@ inline std::optional<std::vector<Nimber64>> nimber_solve_linear(
 }
 
 struct ComplementDAGSG {
+    // 求补图博弈各点的 SG 值，点 u 默认可走向所有 0≤v<u 的点，禁边 {u,v} 不得重复。
     static std::vector<int> compute(int n, const std::vector<std::pair<int, int>> &forbidden_edges) {
         assert(n >= 0);
         std::vector<std::vector<int>> forb(n);
@@ -105,6 +108,7 @@ struct ComplementDAGSG {
             }
             while (total_cnt[global_mex] > 0) ++global_mex;
             int ans = global_mex;
+            // 某个 SG 值的所有出现位置都被禁止时，它才可能使当前的最小缺失值变小。
             for (int g : touched) if (g < ans && bad_cnt[g] >= total_cnt[g]) ans = g;
             for (int g : touched) bad_cnt[g] = 0;
             sg[u] = ans;
@@ -113,6 +117,7 @@ struct ComplementDAGSG {
         return sg;
     }
 
+    // 判断多个选点游戏之和的先手胜负，每一局先在 0 基闭区间 [l,r] 中任选起点交给对方。
     static bool solve_ranges(int n,
                              const std::vector<std::pair<int, int>> &forbidden_edges,
                              const std::vector<std::pair<int, int>> &ranges) {
@@ -128,11 +133,13 @@ struct ComplementDAGSG {
         int sz = 1;
         while (sz <= n) sz <<= 1;
         std::vector<int> seg(2 * sz, -1);
+        // 更新 SG 值 g 最近出现的位置，维护各值域中最早的末次出现位置。
         auto update = [&](int g, int pos) {
             int idx = sz + g;
             seg[idx] = pos;
             for (idx >>= 1; idx >= 1; idx >>= 1) seg[idx] = std::min(seg[2 * idx], seg[2 * idx + 1]);
         };
+        // 在右端点已扫描到 r 时，找出最后一次出现早于 l 的最小值，即 [l,r] 的最小缺失值。
         auto query_mex = [&](int l) -> int {
             int idx = 1;
             while (idx < sz) {
@@ -157,6 +164,7 @@ struct DAGLayerMove {
     std::vector<uint64_t> new_h;
 };
 
+// 按有向无环图的 SG 层判定先手胜负，并构造把各层异或和都变为零的一步。点从 0 开始，败态的 chosen_u 为 −1。
 inline DAGLayerMove dag_layer_xor_invariant(int n,
                                             const std::vector<std::vector<int>> &adj,
                                             const std::vector<uint64_t> &h) {
@@ -193,6 +201,7 @@ inline DAGLayerMove dag_layer_xor_invariant(int n,
         top_c = c;
         break;
     }
+    // 只有每层的异或和都为零，当前局面才是败态。
     if (top_c == -1) return {false, -1, h};
 
     std::vector<uint64_t> nxt = h;
@@ -203,6 +212,7 @@ inline DAGLayerMove dag_layer_xor_invariant(int n,
     }
     assert(chosen != -1);
     nxt[chosen] = h[chosen] ^ layer_xor[top_c];
+    // 用所选点通向每个较低层的一个后继抵消该层的异或和。
     std::vector<bool> fixed_layer(top_c, false);
     for (int v : adj[chosen]) {
         int c = color[v];
@@ -214,6 +224,7 @@ inline DAGLayerMove dag_layer_xor_invariant(int n,
     return {true, chosen, std::move(nxt)};
 }
 
+// 求绿色删边游戏把每个顶点单独当作地面时的 SG 值。输入为 0 基非空无向树，返回值按顶点编号排列。
 inline std::vector<int> tree_hackenbush_all_roots(
     int n, const std::vector<std::pair<int, int>> &edges) {
     assert(n >= 1 && static_cast<int>(edges.size()) == n - 1);
@@ -250,6 +261,7 @@ inline std::vector<int> tree_hackenbush_all_roots(
         int u = order[i];
         ans[u] = down[u] ^ up[u];
         for (int v : adj[u]) if (v != parent[u]) {
+            // 换根到 v 前先消去其子树的贡献，余下部分再通过一条桥连回 v。
             int without_v = ans[u] ^ (down[v] + 1);
             up[v] = without_v + 1;
         }
@@ -257,8 +269,10 @@ inline std::vector<int> tree_hackenbush_all_roots(
     return ans;
 }
 
+// 判断矩形并集对应的棋盘游戏是否先手必胜。矩形按 {x1,x2,y1,y2} 给出，坐标从 1 开始，两维均为闭区间。
 inline bool boring_game_rectangle_xor(const std::vector<std::array<long long, 4>> &rects) {
     if (rects.empty()) return false;
+    // 求 1 到 R 每个整数最低有效位权值的异或和，仅统计最低 62 位。
     auto pref_lowbit_xor = [](long long R) -> uint64_t {
         if (R <= 0) return 0ULL;
         uint64_t ans = 0;
@@ -308,6 +322,7 @@ inline bool boring_game_rectangle_xor(const std::vector<std::array<long long, 4>
         uint64_t base_xor = 0;
     };
     std::vector<Node> seg(4 * ny);
+    // 预计算离散纵坐标区间 [l,r) 全部被覆盖时的异或和。
     auto build = [&](this auto &&self, int idx, int l, int r) -> void {
         if (r - l == 1) {
             seg[idx].base_xor = leaf_xor[l];
@@ -320,6 +335,7 @@ inline bool boring_game_rectangle_xor(const std::vector<std::array<long long, 4>
     };
     build(1, 0, ny);
 
+    // 按覆盖次数汇总实际贡献，同一点被多个矩形覆盖也只计一次。
     auto pull = [&](int idx, int l, int r) {
         if (seg[idx].cover > 0) {
             seg[idx].xsum = seg[idx].base_xor;
@@ -329,6 +345,7 @@ inline bool boring_game_rectangle_xor(const std::vector<std::array<long long, 4>
             seg[idx].xsum = seg[idx * 2].xsum ^ seg[idx * 2 + 1].xsum;
         }
     };
+    // 扫描到矩形的左右边界时，对离散纵坐标 [ql,qr) 增减覆盖次数。
     auto update = [&](this auto &&self, int idx, int l, int r, int ql, int qr, int d) -> void {
         if (qr <= l || r <= ql) return;
         if (ql <= l && r <= qr) {
@@ -359,6 +376,7 @@ inline bool boring_game_rectangle_xor(const std::vector<std::array<long long, 4>
     return total.val() != 0;
 }
 
+// 判断二进制回文游戏的结果，1 表示先手胜，−1 表示后手胜，0 表示平局。
 inline int palindrome_game_winner(const std::string &s) {
     int n = static_cast<int>(s.size());
     int zeros = 0, asym = 0;
@@ -382,6 +400,7 @@ inline int palindrome_game_winner(const std::string &s) {
 struct UlamLiarSearcher {
     using u128 = __int128;
 
+    // 计算一个候选值在剩余问题中允许至多 lies 次谎言时，能对应多少种回答序列。
     static u128 chip_weight(int rem_queries, int lies) {
         if (lies < 0) return 0;
         if (rem_queries == 0) return 1;
@@ -394,6 +413,7 @@ struct UlamLiarSearcher {
         return sum;
     }
 
+    // 用回答序列的总容量估计区分 N 个候选值至少需要多少问，搜索上限 120，乘积须能用有符号 128 位表示。
     static int spencer_volume_bound(uint64_t N, int max_lies) {
         assert(N >= 1 && max_lies >= 0 && max_lies <= 40);
         if (N == 1) return 0;
@@ -405,11 +425,13 @@ struct UlamLiarSearcher {
         return 120;
     }
 
+    // 估计最多允许 max_lies 次谎言的二选一问答次数。仅对小规模模拟固定分割策略，不保证全局最优。
     static int min_queries(uint64_t N, int max_lies) {
         assert(N >= 1 && max_lies >= 0 && max_lies <= 40);
         if (N == 1) return 0;
         if (N == 2) return 2 * max_lies + 1;
         int q = spencer_volume_bound(N, max_lies);
+        // 检查第一问平分候选值后，两种回答的剩余容量是否都足够。
         auto first_split_ok = [&](int cand_q) {
             uint64_t y0 = N / 2;
             uint64_t n0 = N - y0;
@@ -421,6 +443,7 @@ struct UlamLiarSearcher {
         };
         while (!first_split_ok(q)) ++q;
         if (N <= 40 && max_lies <= 5) {
+            // 模拟按权重平衡的提问策略，检查两种回答能否都在剩余次数内锁定唯一候选。
             auto sim = [&](this auto &&self, const std::vector<uint64_t> &cnt, int rem) -> bool {
                 uint64_t alive = std::ranges::fold_left(cnt, 0ULL, std::plus<>{});
                 if (alive <= 1) return true;
@@ -442,6 +465,7 @@ struct UlamLiarSearcher {
         return q;
     }
 
+    // 按剩余容错次数分组，cnt[b] 为还允许说谎 b 次的候选数。返回每组中应放入本次询问集合的数量。
     static std::vector<uint64_t> choose_balanced_split(
         const std::vector<uint64_t> &cnt, int rem_queries) {
         assert(rem_queries >= 1);
@@ -474,9 +498,11 @@ struct UlamLiarSearcher {
                 }
             }
             if (take > cnt[b]) take = cnt[b];
+            // 估算从本组选择 t 个候选值后，回答“是”所保留的总权重。
             auto y_after = [&](uint64_t t) {
                 return yes_pot + static_cast<u128>(t) * w_keep + static_cast<u128>(cnt[b] - t) * w_drop;
             };
+            // 估算同一选择在回答“否”时所保留的总权重。
             auto n_after = [&](uint64_t t) {
                 return no_pot + static_cast<u128>(t) * w_drop + static_cast<u128>(cnt[b] - t) * w_keep;
             };
@@ -505,12 +531,14 @@ struct GeneralCopsAndRobbers {
     int k = 1;
     std::vector<std::vector<int>> adj;
 
+    // 建立一名或两名警察追捕一名逃犯的无向图，点从 0 开始，所有人都可原地不动。
     explicit GeneralCopsAndRobbers(int n_, int k_cops = 1)
         : n(n_), k(k_cops), adj(n_) {
         assert(n >= 1 && (k == 1 || k == 2));
         for (int u = 0; u < n; ++u) adj[u].push_back(u);
     }
 
+    // 添加可双向通行的路，自环已经在构造时加入。
     void add_edge(int u, int v) {
         assert(0 <= u && u < n && 0 <= v && v < n);
         if (u == v) return;
@@ -525,12 +553,15 @@ struct GeneralCopsAndRobbers {
         std::vector<int> robber_dist;
     };
 
+    // 判断警察能否选定起点后从任意逃犯位置保证捕获，并找出最坏抓捕轮数最少的布置。
+    // 两张距离表分别对应警察和逃犯行动，计数单位是警察行动次数，−1 表示不能保证捕获。
     Result solve() const {
         int cop_states = (k == 1) ? n : (n * n);
         int tot = cop_states * n;
         std::vector<int> dist_c(tot, -1), dist_r(tot, -1);
         std::vector<int> deg_r(tot, 0);
 
+        // 将警察和逃犯的位置编码成距离表下标，只有一名警察时忽略 c2。
         auto encode = [&](int c1, int c2, int r) -> int {
             int cid = (k == 1) ? c1 : (c1 * n + c2);
             return cid * n + r;
@@ -553,6 +584,7 @@ struct GeneralCopsAndRobbers {
             }
         }
 
+        // 逃犯的每种走法都已被覆盖时才能判定必被捕，警察只需找到一种可行走法。
         for (int d = 0; !cur_c.empty() || !cur_r.empty(); ++d) {
             for (int s : cur_c) {
                 int cid = s / n, r = s % n;

@@ -7,6 +7,7 @@
 // 固定策略后，非终止状态的期望满足 (I − P)x = b。
 // 每列选取绝对值最大的主元。方阵奇异时返回 false，不把自由变量当作已解出的值。
 namespace cp {
+// 求方阵方程组 Mx=b 的唯一解。主元绝对值不超过 eps 时返回 {false, 空向量}。
 inline std::pair<bool, std::vector<double>> solve_square_linear(
     std::vector<std::vector<double>> M, std::vector<double> b, double eps = 1e-11) {
     int n = static_cast<int>(M.size());

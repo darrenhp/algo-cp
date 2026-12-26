@@ -16,14 +16,18 @@ struct WeightedGraphGame {
     int n;
     std::vector<std::vector<Edge>> adj, radj;
 
+    // 建立编号为 [0,n) 的带权局面图，双方每走一条边就交换行动权。
     explicit WeightedGraphGame(int n_ = 0) : n(n_), adj(n_), radj(n_) {}
 
+    // 加入从 u 到 v 的合法走法，代价 w 必须非负。
     void add_edge(int u, int v, long long w) {
         assert(0 <= u && u < n && 0 <= v && v < n && w >= 0);
         adj[u].push_back({v, w});
         radj[v].push_back({u, w});
     }
 
+    // 求轮流选边直到无出边时的最优总代价。dp[2*v] 为最小化方先走，dp[2*v+1] 为最大化方先走。
+    // 最小化方无法保证结束时其值为 INF。最大化方若能拖入死循环，该槽位只记录已确定后继的最大代价。
     std::vector<long long> solve() const {
         const int S = 2 * n;
         std::vector<long long> dp(S, INF);
@@ -60,6 +64,7 @@ struct WeightedGraphGame {
                 int ps = (e.to << 1) | pt;
                 if (fixed[ps]) continue;
                 long long cand = d + e.w;
+                // 最小化方找到一个可结束的后继即可松弛，最大化方要等所有后继的值都确定。
                 if (pt == 0) {
                     if (cand < dp[ps]) {
                         dp[ps] = cand;
@@ -74,7 +79,9 @@ struct WeightedGraphGame {
         return dp;
     }
 
+    // 读取最小化方从点 v 先走时能保证的最小总代价，无有限保证时返回 INF。
     static long long min_val(const std::vector<long long> &dp, int v) noexcept { return dp[(v << 1) | 0]; }
+    // 读取最大化方从点 v 先走时的代价，仅在可强制结束的局面中代表最优值。
     static long long max_val(const std::vector<long long> &dp, int v) noexcept { return dp[(v << 1) | 1]; }
 };
 

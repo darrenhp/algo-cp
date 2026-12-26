@@ -22,8 +22,10 @@
 // 超实数、树上博弈、决斗和议价。
 namespace cp {
 
+// 求 h×w 矩形切蛋糕博弈的整数值，左方横切、右方竖切，h、w 均为正整数。
 inline long long cutcake_value(long long h, long long w) {
     assert(h >= 1 && w >= 1);
+    // 求不超过 x 的最大 2 的幂的指数，用短边确定切分尺度。
     auto bit_floor_pow = [](long long x) -> int {
         int p = 0;
         while ((1ULL << (p + 1)) <= static_cast<unsigned long long>(x)) ++p;
@@ -38,6 +40,7 @@ struct SeatingCouplesSolver {
     PartizanArena arena;
     std::vector<int> LnL, LnR, RnL, RnR, free_n, Ln, Rn;
 
+    // 预处理 0 到 max_n 个连续空座在各种相邻座位限制下的局面编号，默认双方放 LL、RR，开启后放 LR、RL。
     void precompute(int max_n, bool lr_couples = false) {
         assert(max_n >= 0);
         LnL.assign(max_n + 1, arena.ZERO);
@@ -48,6 +51,7 @@ struct SeatingCouplesSolver {
         Ln.assign(max_n + 1, arena.ZERO);
         Rn.assign(max_n + 1, arena.ZERO);
 
+        // 查询两端邻座为 a、b 的空座段，减号表示无邻座，单侧受限的情形借助对称性复用结果。
         auto seg = [&](char a, int len, char b) -> int {
             if (a != '-' && b != '-') {
                 if (a == 'L' && b == 'L') return LnL[len];
@@ -64,11 +68,13 @@ struct SeatingCouplesSolver {
             return (b == 'R') ? Ln[len] : Rn[len];
         };
 
+        // 检查新座位对能否贴着边界放置，有空位隔开时不受邻座限制。
         auto compat = [&](int gap, char bound, char placed_end) -> bool {
             if (gap > 0 || bound == '-') return true;
             return lr_couples ? (bound == placed_end) : (bound != placed_end);
         };
 
+        // 枚举在 n 个空座中放下一对的位置，把两侧剩余空座段的博弈相加后构造标准形。
         auto build = [&](int n, char b1, char b2) -> int {
             char l_end1 = 'L', l_end2 = lr_couples ? 'R' : 'L';
             char r_end1 = 'R', r_end2 = lr_couples ? 'L' : 'R';
@@ -97,14 +103,17 @@ struct SeatingCouplesSolver {
     }
 };
 
+// 用带符号的二进制小数位稀疏表示树上博弈值，每位的真实指数为集合中的键加 offset。
 struct DyadicSparseVal {
     long long int_part = 0;
     long long offset = 0;
     std::set<long long> pos_bits;
     std::set<long long> neg_bits;
 
+    // 加上或减去 2 的 true_exp 次幂，指数须为负，positive 为真表示加。
     void add_power(bool positive, long long true_exp) {
         assert(true_exp < 0);
+        // 遇到异号同位就抵消，同号同位则向高位进位，直到插入新位或进到整数部分。
         auto insert_carry = [&](std::set<long long> &same,
                                 std::set<long long> &opp,
                                 int int_delta,
@@ -129,6 +138,7 @@ struct DyadicSparseVal {
         else insert_carry(neg_bits, pos_bits, -1, true_exp);
     }
 
+    // 用最高非零位判断小数部分的符号，负、零、正分别返回 −1、0、1。
     int frac_sign() const {
         if (pos_bits.empty() && neg_bits.empty()) return 0;
         if (neg_bits.empty()) return +1;
@@ -138,6 +148,7 @@ struct DyadicSparseVal {
         return (mp > mn) ? +1 : -1;
     }
 
+    // 求整个局面值的符号，正值左方胜，负值右方胜，零值后手胜。
     int sign() const {
         int fs = frac_sign();
         if (int_part > 0) return +1;
@@ -146,17 +157,20 @@ struct DyadicSparseVal {
         return fs;
     }
 
+    // 对负局面值 x 求 ⌈−x⌉，确定在子树下接蓝边时小数位需要右移多少位。
     long long ceil_neg() const {
         assert(sign() < 0);
         int fs = frac_sign();
         return (fs >= 0) ? (-int_part) : (-int_part + 1);
     }
 
+    // 原地取相反数，同时交换正负小数位，用于互换红蓝双方。
     void negate_inplace() {
         int_part = -int_part;
         pos_bits.swap(neg_bits);
     }
 
+    // 将另一棵子树的值累加到当前值，按小集合并入大集合的顺序处理，调用后不再依赖 other 的内容。
     void add_consume(DyadicSparseVal &&other) {
         if (pos_bits.size() + neg_bits.size() < other.pos_bits.size() + other.neg_bits.size()) {
             std::swap(*this, other);
@@ -166,6 +180,7 @@ struct DyadicSparseVal {
         for (long long raw : other.neg_bits) add_power(false, raw + other.offset);
     }
 
+    // 在子树与地面之间接一条蓝边并更新局面值，非负值加一，负值按其大小缩放。
     void apply_blue_edge() {
         if (sign() >= 0) {
             int_part += 1;
@@ -176,11 +191,11 @@ struct DyadicSparseVal {
         int fs = frac_sign();
         offset -= k;
         if (fs >= 0) {
-            // x = -k + F (0 <= F < 1) => f_L(x) = 2^-k + F * 2^-k
+            // 小数部分非负时，x = -k + F (0 <= F < 1) => f_L(x) = 2^-k + F * 2^-k
             int_part = 0;
             add_power(true, -k);
         } else {
-            // x = -(k-1) + F (-1 < F < 0) => f_L(x) = 2^-(k-1) + F * 2^-k
+            // 小数部分为负时，x = -(k-1) + F (-1 < F < 0) => f_L(x) = 2^-(k-1) + F * 2^-k
             if (k == 1) {
                 int_part = 1;
             } else {
@@ -190,12 +205,14 @@ struct DyadicSparseVal {
         }
     }
 
+    // 在子树与地面之间接一条红边，交换红蓝后复用蓝边变换，再将符号还原。
     void apply_red_edge() {
         negate_inplace();
         apply_blue_edge();
         negate_inplace();
     }
 
+    // 转成便于显示的近似值，只累加指数不低于 −60 的小数位。
     double to_approx_double() const {
         double v = static_cast<double>(int_part);
         int cnt = 0;
@@ -216,8 +233,10 @@ struct BlueRedTreeHackenbush {
     int n = 0;
     std::vector<std::vector<std::pair<int, char>>> adj;
 
+    // 为 n 个顶点的红蓝删边树建立空邻接表，顶点编号为 [0,n)，n≥1。
     explicit BlueRedTreeHackenbush(int n_) : n(n_), adj(n_) { assert(n > 0); }
 
+    // 添加无向树边，L 或 B 表示只有左方可删的蓝边，R 表示只有右方可删的红边。
     void add_edge(int u, int v, char color) {
         assert(0 <= u && u < n && 0 <= v && v < n);
         assert(color == 'L' || color == 'B' || color == 'R');
@@ -227,6 +246,7 @@ struct BlueRedTreeHackenbush {
     }
 
     // 先广搜，再逆序累加，避免长链导致递归栈溢出。
+    // 求以 ground 为唯一地面顶点的红蓝树的精确博弈值，返回稀疏二进有理数。
     DyadicSparseVal evaluate(int ground = 0) const {
         std::vector<int> parent(n, -1);
         std::vector<char> pcol(n, 0);
@@ -264,6 +284,7 @@ struct OrdinalBracketHackenbush {
         __int128 eps_num = 0;
         __int128 eps_den = 1;
 
+        // 求两数绝对值的最大公约数，供超实数各项的有理系数约分。
         static __int128 gcd128(__int128 a, __int128 b) {
             if (a < 0) a = -a;
             if (b < 0) b = -b;
@@ -275,6 +296,7 @@ struct OrdinalBracketHackenbush {
             return a;
         }
 
+        // 将 bn/bd 加到 an/ad 并约分，分母须非零，中间乘积与和须能用有符号 128 位整数表示。
         static void add_frac(__int128 &an, __int128 &ad, __int128 bn, __int128 bd) {
             if (bn == 0) return;
             __int128 g1 = gcd128(ad, bd);
@@ -288,6 +310,7 @@ struct OrdinalBracketHackenbush {
             ad = den / g;
         }
 
+        // 累加两个局面值的 ω 整数系数、常数项和无穷小项，返回当前对象的引用。
         Value &operator+=(const Value &o) {
             omega_num += o.omega_num;
             add_frac(c_num, c_den, o.c_num, o.c_den);
@@ -295,6 +318,7 @@ struct OrdinalBracketHackenbush {
             return *this;
         }
 
+        // 依次比较 ω 项、常数项和无穷小项的符号，1 表示左方胜，−1 表示右方胜，0 表示后手胜。
         int outcome() const {
             if (omega_num != 0) return (omega_num > 0) ? 1 : -1;
             if (c_num != 0) return (c_num > 0) ? 1 : -1;
@@ -307,9 +331,11 @@ struct OrdinalBracketHackenbush {
         static constexpr uint32_t BASE = 1000000000U;
         using UInt = std::vector<uint32_t>;
 
+        // 去掉高精度整数最高位的多余零块，用空数组表示零。
         static void trim(UInt &a) {
             while (!a.empty() && a.back() == 0) a.pop_back();
         }
+        // 把 128 位整数的绝对值转为以 10⁹ 为基数、低位在前的高精度整数。
         static UInt from_u128(__int128 v) {
             if (v < 0) v = -v;
             UInt r;
@@ -319,11 +345,13 @@ struct OrdinalBracketHackenbush {
             }
             return r;
         }
+        // 比较两个高精度非负整数，按小于、等于、大于分别返回 −1、0、1。
         static int cmp_abs(const UInt &a, const UInt &b) {
             if (a.size() != b.size()) return a.size() < b.size() ? -1 : 1;
             for (size_t i = a.size(); i-- > 0;) if (a[i] != b[i]) return a[i] < b[i] ? -1 : 1;
             return 0;
         }
+        // 逐块进位求两个非负整数之和，用于同号分数通分后的分子累加。
         static UInt add_abs(const UInt &a, const UInt &b) {
             UInt r(std::max(a.size(), b.size()), 0);
             uint64_t c = 0;
@@ -335,6 +363,7 @@ struct OrdinalBracketHackenbush {
             if (c) r.push_back(static_cast<uint32_t>(c));
             return r;
         }
+        // 逐块借位求 a−b，要求 a≥b，用于异号分数通分后的分子相减。
         static UInt sub_abs(const UInt &a, const UInt &b) {
             UInt r(a.size(), 0);
             int64_t brw = 0;
@@ -346,6 +375,7 @@ struct OrdinalBracketHackenbush {
             trim(r);
             return r;
         }
+        // 用竖式乘法计算两个非负整数的积，避免多次通分后超出固定整数位宽。
         static UInt mul_abs(const UInt &a, const UInt &b) {
             if (a.empty() || b.empty()) return {};
             UInt r(a.size() + b.size(), 0);
@@ -364,6 +394,7 @@ struct OrdinalBracketHackenbush {
         int sign = 0;
         UInt num, den{1};
 
+        // 将分母非零的分数 bn/bd 累加到高精度分数中，保留精确符号，不主动约分。
         void add(__int128 bn, __int128 bd) {
             if (bn == 0) return;
             int bs = (bn < 0) ? -1 : 1;
@@ -388,8 +419,11 @@ struct OrdinalBracketHackenbush {
     };
 
     // 同色的无限前缀对应正或负的 ω，再加上有限后缀。
+    // 求有限红蓝串或 u(v)w 形式的超限串的值，括号内为非空的无限循环节，w 为有限后缀。
+    // 各项须在 128 位运算范围内，混色无限前缀要求循环节长度≤50、移位量加周期≤110、后缀长度≤100。
     static Value evaluate_string(const std::string &s, char l_ch = 'L', char r_ch = 'R') {
         Value res;
+        // 把指定的左、右两种边字符分别转换成 +1、−1，供二进制权重累加。
         auto sgn = [&](char ch) -> int {
             if (ch == l_ch) return +1;
             assert(ch == r_ch);
@@ -450,6 +484,7 @@ struct OrdinalBracketHackenbush {
         size_t rot = (finite_head.size() - u.size()) % L;
         std::string v_rot = v.substr(rot) + v.substr(0, rot);
 
+        // 把循环节的贡献写成等比级数之和，周期为 L 时公比为 2 的 −L 次幂。
         int shift0 = static_cast<int>(finite_head.size() - sw_idx + 1);
         __int128 sum_v = 0;
         for (size_t i = 0; i < L; ++i) sum_v = sum_v * 2 + sgn(v_rot[i]);
@@ -469,6 +504,7 @@ struct OrdinalBracketHackenbush {
         return res;
     }
 
+    // 判定多条有限或超限红蓝串之和的胜负，高精度累加常数和无穷小项，左胜、右胜、后手胜分别返回 1、−1、0。
     static int solve_sum(const std::vector<std::string> &strings, char l_ch = 'L', char r_ch = 'R') {
         long long omega_sum = 0;
         BigFrac c_sum, eps_sum;
@@ -489,6 +525,7 @@ struct DuelSolution {
     double value = 0.0;
 };
 
+// 求可听见对手开枪的单发决斗中双方的临界开枪时间和第一方收益，假设两命中率在 [0,1] 连续递增且和经过 1。
 template <class Func1, class Func2>
 inline DuelSolution ferguson_noisy_duel(Func1 p1, Func2 p2) {
     double lo = 0.0, hi = 1.0;
@@ -501,6 +538,7 @@ inline DuelSolution ferguson_noisy_duel(Func1 p1, Func2 p2) {
     return {t, 2.0 * p1(t) - 1.0};
 }
 
+// 在无声单发决斗的时间区间 [0,1] 含两端等距取 n_grid 个时刻，求离散博弈值及双方的开枪时间分布。
 inline MatrixGameSolution ferguson_silent_duel_discretized(
     int n_grid, std::function<double(double)> p1, std::function<double(double)> p2) {
     assert(n_grid >= 2);
@@ -529,12 +567,15 @@ struct BlottoSolution {
     std::vector<double> p, q;
 };
 
+// 枚举双方将整数兵力分配到各战场的方案，求按胜负权重差计分的博弈值及各方案的最优概率，平局计零。
 inline BlottoSolution colonel_blotto_solve(int s1, int s2, const std::vector<double> &field_weights) {
     int B = static_cast<int>(field_weights.size());
     assert(B >= 1 && s1 >= 0 && s2 >= 0);
+    // 生成将 S 名士兵分到 B 个战场的全部非负整数分配方案。
     auto gen_allocs = [&](int S) {
         std::vector<std::vector<int>> out;
         std::vector<int> cur(B, 0);
+        // 逐个决定从 0 开始编号的战场兵力，最后一个战场接收全部剩余兵力。
         auto dfs = [&](this auto &&self, int idx, int rem) -> void {
             if (idx == B - 1) {
                 cur[idx] = rem;
@@ -572,6 +613,7 @@ struct CorrelatedEquilibrium {
     double payoff_p2 = 0.0;
 };
 
+// 对同形非空收益矩阵 A、B 求使双方加权收益之和最大的相关均衡，返回联合策略分布 z 及双方期望收益。
 inline CorrelatedEquilibrium solve_correlated_equilibrium(
     const std::vector<std::vector<double>> &A,
     const std::vector<std::vector<double>> &B,
@@ -579,10 +621,11 @@ inline CorrelatedEquilibrium solve_correlated_equilibrium(
     double w2 = 1.0) {
     int m = static_cast<int>(A.size()), n = static_cast<int>(A[0].size());
     assert(m > 0 && n > 0 && static_cast<int>(B.size()) == m);
-    int V = m * n; // z_{i*n + j} >= 0
+    int V = m * n; // 每对行动对应一个非负变量 z_{i*n + j}。
 
     LinearProgram lp(V);
     lp.add_constraint(std::vector<double>(V, 1.0), LinearProgram::Sense::EQ, 1.0);
+    // 约束双方在收到某个行动建议后都无法通过单方面改选另一行动提高期望收益。
     for (int i = 0; i < m; ++i) {
         for (int ip = 0; ip < m; ++ip) if (i != ip) {
             std::vector<double> r(V, 0.0);
@@ -618,16 +661,20 @@ inline CorrelatedEquilibrium solve_correlated_equilibrium(
     return ce;
 }
 
+// 沿可行收益点的上凸边界搜索加权纳什议价解，第一方权重为 alpha，未找到候选点时返回分歧点 threat。
+// 若一条边上只有部分收益能让双方接受，三分搜索可能错过该段。
 inline std::pair<double, double> nash_bargaining_solution(
     const std::vector<std::pair<double, double>> &pts,
     std::pair<double, double> threat,
     double alpha = 0.5) {
     assert(!pts.empty() && alpha >= 0.0 && alpha <= 1.0);
     std::vector<std::pair<double, double>> f = pts;
+    // 按第一方收益升序扫描，第一方收益相同时优先处理第二方收益更高的点。
     std::ranges::sort(f, [](auto &a, auto &b) {
         return a.first != b.first ? a.first < b.first : a.second > b.second;
     });
     std::vector<std::pair<double, double>> pareto;
+    // 用向量 oa 与 ob 的叉积判断转向，剔除位于上凸边界下方或共线的中间点。
     auto cross = [](auto o, auto a, auto b) {
         return (a.first - o.first) * (b.second - o.second) -
                (a.second - o.second) * (b.first - o.first);
@@ -640,6 +687,7 @@ inline std::pair<double, double> nash_bargaining_solution(
         pareto.push_back(p);
     }
 
+    // 对双方相比分歧点的收益增量取加权对数，任一方明显低于保留收益时排除该方案。
     auto score = [&](std::pair<double, double> p) {
         double dx = p.first - threat.first, dy = p.second - threat.second;
         if (dx < -1e-12 || dy < -1e-12) return -1e100;
@@ -676,6 +724,7 @@ inline std::pair<double, double> nash_bargaining_solution(
     return best;
 }
 
+// 求第一方先报价的无限轮交替议价中双方对单位收益的均衡份额，折现因子均在 [0,1) 内。
 inline std::pair<double, double> rubinstein_bargaining(double delta1, double delta2) {
     assert(delta1 >= 0.0 && delta1 < 1.0 && delta2 >= 0.0 && delta2 < 1.0);
     double s1 = (1.0 - delta2) / (1.0 - delta1 * delta2);
@@ -683,6 +732,7 @@ inline std::pair<double, double> rubinstein_bargaining(double delta1, double del
 }
 
 // 纳什均衡要求对任意 q 都满足 pᵀAp ≥ qᵀAp。
+// 在对称博弈中检验混合策略 p 的演化稳定性。对全部最优响应方向做负定性检验，边界策略可能被保守地拒绝。
 inline bool is_evolutionary_stable(const std::vector<std::vector<double>> &A,
                                    const std::vector<double> &p,
                                    double tol = 1e-8) {
@@ -713,6 +763,7 @@ inline bool is_evolutionary_stable(const std::vector<std::vector<double>> &A,
         int r = br_indices[0];
         int k = static_cast<int>(br_indices.size()) - 1;
         std::vector<std::vector<double>> L(k, std::vector<double>(k, 0.0));
+        // 提取收益矩阵的对称部分，用于检验最优响应之间的扰动是否使二次型严格为负。
         auto sym = [&](int i, int j) { return 0.5 * (A[i][j] + A[j][i]); };
         for (int a = 0; a < k; ++a) {
             int ia = br_indices[a + 1];
@@ -737,6 +788,7 @@ struct VotingPowerIndices {
     std::vector<double> banzhaf;
 };
 
+// 按玩家顺序计算非负整数权重投票的 Shapley–Shubik 指数和归一化 Banzhaf 指数，达到 quota 票即通过。
 inline VotingPowerIndices weighted_voting_power_indices(int quota, const std::vector<int> &weights) {
     int n = static_cast<int>(weights.size());
     assert(n > 0 && quota >= 1);
@@ -748,6 +800,7 @@ inline VotingPowerIndices weighted_voting_power_indices(int quota, const std::ve
     std::vector<double> ss(n, 0.0), bz_raw(n, 0.0);
     for (int skip = 0; skip < n; ++skip) {
         int wi = weights[skip];
+        // 按人数和总票数统计不含 skip 的联盟，只需保留尚未达到通过门槛的联盟。
         std::vector<std::vector<double>> dp(n, std::vector<double>(max_w + 1, 0.0));
         dp[0][0] = 1.0;
         for (int idx = 0; idx < n; ++idx) if (idx != skip) {
@@ -772,6 +825,7 @@ inline VotingPowerIndices weighted_voting_power_indices(int quota, const std::ve
     return {std::move(ss), std::move(bz)};
 }
 
+// 用顶级交易循环分配住房。参与者 i 初始拥有房 i，每行按喜好列出 [0,n) 的完整排列，返回各人分到的房号。
 inline std::vector<int> top_trading_cycles(const std::vector<std::vector<int>> &prefs) {
     int n = static_cast<int>(prefs.size());
     std::vector<int> ptr(n, 0), owner_alive(n, 1), house_alive(n, 1), assign(n, -1);
@@ -807,6 +861,7 @@ inline std::vector<int> top_trading_cycles(const std::vector<std::vector<int>> &
     return assign;
 }
 
+// 求对提议方最优的稳定匹配，双方人数相同且偏好均为 [0,n) 的完整排列，结果按提议方编号给出接收方编号。
 inline std::vector<int> gale_shapley_stable_matching(
     const std::vector<std::vector<int>> &proposer_prefs,
     const std::vector<std::vector<int>> &receiver_prefs) {
@@ -844,22 +899,27 @@ struct RichmanBiddingGame {
     std::vector<Term> term;
     std::vector<std::vector<int>> L_adj, R_adj;
 
+    // 建立 n 个局面的 Richman 竞价博弈，编号为 [0,n)，初始没有终局和走法。
     explicit RichmanBiddingGame(int n_) : n(n_), term(n_, Term::NONE), L_adj(n_), R_adj(n_) {}
 
+    // 将局面 u 标为终局，left_wins 为真表示左方胜，否则右方胜。
     void set_terminal(int u, bool left_wins) {
         term[u] = left_wins ? Term::LEFT_WIN : Term::RIGHT_WIN;
     }
 
+    // 添加双方赢得竞价后都能选的有向走法 u→v。
     void add_edge_both(int u, int v) {
         L_adj[u].push_back(v);
         R_adj[u].push_back(v);
     }
 
+    // 添加仅一方能选的有向走法 u→v，is_left 为真时归左方，否则归右方。
     void add_partizan_edge(int u, int v, bool is_left) {
         if (is_left) L_adj[u].push_back(v);
         else R_adj[u].push_back(v);
     }
 
+    // 迭代估计各局面左方取胜所需的资金占比临界值，变化小于 tol 或达到 max_iter 次时返回当前估计。
     std::vector<double> solve(int max_iter = 2000, double tol = 1e-11) const {
         std::vector<double> r(n, 0.5);
         for (int u = 0; u < n; ++u) {
@@ -885,10 +945,12 @@ struct RichmanBiddingGame {
     }
 };
 
+// 公平抛币时求非空模式 B 先于 A 出现的概率。两串须不同，若一串包含另一串则判较短者胜。
 inline double penney_win_prob(const std::string &A, const std::string &B) {
     assert(!A.empty() && !B.empty() && A != B);
     if (B.find(A) != std::string::npos) return 0.0;
     if (A.find(B) != std::string::npos) return 1.0;
+    // 对 X 的后缀和 Y 的前缀相等的每个长度 m 累加 2ᵐ，计入整串匹配。
     auto corr = [](const std::string &X, const std::string &Y) -> double {
         double sum = 0.0;
         int lx = static_cast<int>(X.size()), ly = static_cast<int>(Y.size());
@@ -901,12 +963,14 @@ inline double penney_win_prob(const std::string &A, const std::string &B) {
     return (cAA - cAB) / (cAA + cBB - cAB - cBA);
 }
 
+// 为长度为 3 的 H/T 模式构造最优反制串，长度超过 3 时沿用该构造，不保证最优。
 inline std::string penney_optimal_counter(const std::string &A) {
     assert(A.size() >= 3);
     char flip = (A[1] == 'H') ? 'T' : 'H';
     return std::string(1, flip) + A.substr(0, A.size() - 1);
 }
 
+// 求康威士兵棋局相对于目标 (0,target_row) 的势能，纵向距离只计算低于目标行的部分。
 inline double conway_soldiers_potential(const std::vector<std::pair<int, int>> &pegs, int target_row = 5) {
     const double phi_inv = (std::sqrt(5.0) - 1.0) * 0.5;
     double tot = 0.0;

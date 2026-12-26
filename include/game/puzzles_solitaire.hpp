@@ -17,16 +17,21 @@ struct ShannonSwitchingGame {
     int n;
     std::vector<std::pair<int, int>> edges;
 
+    // 建立 n_ 个顶点的香农开关游戏，顶点编号从 0 开始。
     explicit ShannonSwitchingGame(int n_) : n(n_) {}
+    // 添加一条可供接通或切断的无向边，平行边视作不同选择。
     void add_edge(int u, int v) { edges.push_back({u, v}); }
 
+    // 用两片边不相交的森林检查端点 s、t 的连通条件，返回试探边无法再增广时的判定结果。
     static bool can_pack_two_trees_with_probe(
         int n, const std::vector<std::pair<int, int>> &E, int s, int t) {
         if (s == t) return true;
         int m = static_cast<int>(E.size());
         std::vector<int> owner(m, 0);
 
+        // 尝试通过森林间换边为试探边腾出位置，commit 为真时实际执行换边。
         auto try_augment = [&](int probe_u, int probe_v, bool commit) -> bool {
+            // 判断 a、b 在第 f 片森林中是否连通，并把路径上的边号按从 b 到 a 的顺序写入 path_edges。
             auto find_tree_path = [&](int f, int a, int b, std::vector<int> &path_edges) -> bool {
                 path_edges.clear();
                 std::vector<std::vector<std::pair<int, int>>> adj(n);
@@ -106,8 +111,10 @@ struct ShannonSwitchingGame {
 
         for (int e = 0; e < m; ++e) {
             std::vector<int> tmp;
+            // 检查第 e 条边放入森林 f 后是否仍然无环。
             auto try_direct = [&](int f) {
                 auto p = std::views::iota(0, n) | std::ranges::to<std::vector>();
+                // 查询并查集中顶点 x 所在分量的代表，沿途压缩路径。
                 auto find = [&](this auto &&self, int x) -> int { return p[x] == x ? x : p[x] = self(p[x]); };
                 for (int i = 0; i < e; ++i) if (owner[i] == f) {
                     int a = find(E[i].first), b = find(E[i].second);
@@ -126,9 +133,11 @@ struct ShannonSwitchingGame {
 
     enum class Winner { SECOND_SHORT, FIRST_LONG_OR_CUT };
 
+    // 判断接通方后手时，能否保证端点 s 和 t 最终连通。
     bool short_wins_second(int s, int t) const {
         return can_pack_two_trees_with_probe(n, edges, s, t);
     }
+    // 判断接通方先手时能否保证 s、t 连通，等价于增加一条临时边后检查后手条件。
     bool short_wins_first(int s, int t) const {
         auto aug = edges;
         aug.push_back({s, t});
@@ -141,6 +150,7 @@ struct PegSolitaireSolver {
     int n_cells = 0;
     std::vector<Jump> jumps;
 
+    // 为至多 35 个棋盘格预存横竖跳法。掩码第 i 位对应 cells[i]，坐标应互异。
     explicit PegSolitaireSolver(const std::vector<std::pair<int, int>> &cells) {
         n_cells = static_cast<int>(cells.size());
         assert(n_cells <= 35);
@@ -157,6 +167,7 @@ struct PegSolitaireSolver {
         }
     }
 
+    // 检查权重 p 是否满足宝塔函数条件，且目标权重不超过初始值。返回真仅表示该判据未排除可达性。
     bool pagoda_allows(const std::vector<double> &p, uint64_t init_mask, uint64_t target_mask) const {
         for (const auto &jp : jumps) if (p[jp.a] + p[jp.b] + 1e-12 < p[jp.c]) return false;
         double s_init = 0.0, s_tgt = 0.0;
@@ -167,6 +178,7 @@ struct PegSolitaireSolver {
         return s_init + 1e-12 >= s_tgt;
     }
 
+    // 双向搜索从起点到目标的跳法，每步从 a 跳过 b 落在 c。起终点相同或不可达时返回空序列。
     std::vector<Jump> solve(uint64_t start_mask, uint64_t goal_mask) const {
         if (start_mask == goal_mask) return {};
         std::map<uint64_t, std::pair<uint64_t, int>> par_f, par_b;
@@ -240,6 +252,7 @@ struct ExactCoverDLX {
     std::vector<int> L, R, U, D, C, S, row_id;
     std::vector<int> sol;
 
+    // 建立含 n_cols_ 个约束的精确覆盖问题，内部以 0 为表头，列节点从 1 开始编号。
     explicit ExactCoverDLX(int n_cols_) : n_cols(n_cols_) {
         int sz = n_cols + 1;
         L.resize(sz); R.resize(sz); U.resize(sz); D.resize(sz);
@@ -251,6 +264,7 @@ struct ExactCoverDLX {
         R[n_cols] = 0;
     }
 
+    // 加入编号为 r_id 的候选行，cols 列出它覆盖的互异列，外部列号从 0 开始。
     void add_row(int r_id, const std::vector<int> &cols) {
         int first = -1;
         for (int c : cols) {
@@ -271,6 +285,7 @@ struct ExactCoverDLX {
         }
     }
 
+    // 暂时移除内部列 c，并从其他列中摘下与它冲突的候选行。
     void cover(int c) {
         L[R[c]] = L[c];
         R[L[c]] = R[c];
@@ -283,6 +298,7 @@ struct ExactCoverDLX {
         }
     }
 
+    // 按移除的相反顺序恢复内部列 c 及关联候选行，供回溯使用。
     void uncover(int c) {
         for (int i = U[c]; i != c; i = U[i]) {
             for (int j = L[i]; j != i; j = L[j]) {
@@ -295,6 +311,7 @@ struct ExactCoverDLX {
         R[L[c]] = c;
     }
 
+    // 搜索每列恰好覆盖一次的方案，成功时 sol 保存选中的行号并保留当前覆盖状态。
     bool search() {
         if (R[0] == 0) return true;
         int c = R[0];
@@ -317,10 +334,13 @@ struct GameOfLifeGrid {
     bool toroidal;
     std::vector<uint8_t> grid;
 
+    // 创建初始全空的生命游戏棋盘，toroidal_ 为真时上下、左右边界分别相接。
     GameOfLifeGrid(int h_, int w_, bool toroidal_ = false)
         : h(h_), w(w_), toroidal(toroidal_), grid(h_ * w_, 0) {}
 
+    // 设置 0 基坐标 (r,c) 的存活状态，1 为活，0 为死。写入时坐标必须在棋盘内。
     void set(int r, int c, uint8_t v = 1) { grid[r * w + c] = v; }
+    // 读取 0 基坐标 (r,c)，越界时环面取模，普通棋盘按死亡处理。
     uint8_t get(int r, int c) const {
         if (toroidal) {
             r = (r % h + h) % h;
@@ -331,6 +351,7 @@ struct GameOfLifeGrid {
         return grid[r * w + c];
     }
 
+    // 按八邻域同步演化一代，三个活邻居可出生，两个活邻居可维持存活。
     void step() {
         std::vector<uint8_t> nxt(h * w, 0);
         for (int r = 0; r < h; ++r) {
@@ -346,6 +367,7 @@ struct GameOfLifeGrid {
         grid.swap(nxt);
     }
 
+    // 原地推进至多 max_steps 代，返回 {首次进入循环的代数, 周期}。当前状态算第 0 代，未发现返回 {−1,0}。
     std::pair<int, int> detect_cycle(int max_steps = 500) {
         std::map<std::vector<uint8_t>, int> seen; seen[grid] = 0;
         for (int t = 1; t <= max_steps; ++t) {
@@ -361,8 +383,10 @@ struct ChompRectSolver {
     int rows, cols;
     std::map<std::vector<int>, bool> memo;
 
+    // 建立 r 行 c 列的吃巧克力游戏，左上角 (0,0) 是毒格。
     ChompRectSolver(int r, int c) : rows(r), cols(c) {}
 
+    // 根据每行剩余的格数判断行动方能否获胜。heights 从上到下不增，吃到毒格者输。
     bool first_wins(const std::vector<int> &heights) {
         bool any = false;
         for (int x : heights) if (x > 0) any = true;
@@ -379,6 +403,7 @@ struct ChompRectSolver {
         return memo[heights] = false;
     }
 
+    // 列出完整矩形上所有必胜首步的 0 基 {行,列}，选定一格会同时吃掉它右下方的矩形。
     std::vector<std::pair<int, int>> winning_first_moves() {
         std::vector<int> full(rows, cols);
         std::vector<std::pair<int, int>> ans;

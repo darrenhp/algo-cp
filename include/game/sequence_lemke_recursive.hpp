@@ -19,6 +19,7 @@ namespace detail_slr {
 
 using cp::solve_square_linear;
 
+// 已知 p、q 为合法概率分布，检查行策略能否保底 V、列策略能否把对方收益压到 V，允许误差 tol。
 inline bool verify_zero_sum_solution(const std::vector<std::vector<double>> &A,
                                      double V,
                                      const std::vector<double> &p,
@@ -77,12 +78,14 @@ struct SequenceFormGame {
     std::vector<int> p1_choices;
     std::vector<int> p2_choices;
 
+    // 添加玩家一收益为 payoff 的终局并返回 0 基节点编号，玩家二的收益为其相反数。
     int add_terminal(double payoff) {
         int id = static_cast<int>(nodes.size());
         nodes.push_back({NodeType::TERMINAL, -1, payoff, {}});
         return id;
     }
 
+    // 按 {概率,子节点编号} 添加机会节点并返回编号，分支列表须非空且概率和为 1。
     int add_chance(std::vector<std::pair<double, int>> branches) {
         assert(!branches.empty());
         int id = static_cast<int>(nodes.size());
@@ -95,6 +98,7 @@ struct SequenceFormGame {
         return id;
     }
 
+    // 为指定玩家添加决策节点并返回编号。信息集和动作从 0 开始，同一玩家同一信息集须有相同的动作顺序。
     int add_decision(bool is_p1, int info_set, std::vector<int> child_ids) {
         assert(info_set >= 0 && !child_ids.empty());
         auto &choices = is_p1 ? p1_choices : p2_choices;
@@ -112,6 +116,7 @@ struct SequenceFormGame {
         return id;
     }
 
+    // 把有完美记忆的博弈树转成序列形式，生成双方实现计划的流量约束和含机会概率的收益矩阵。
     SequenceFormData build_sequence_form(int root) const {
         assert(root >= 0 && root < static_cast<int>(nodes.size()));
         SequenceFormData sf;
@@ -126,6 +131,7 @@ struct SequenceFormGame {
         };
         std::vector<LeafAccum> leaves;
 
+        // 记录到节点 u 时双方各自最后的行动序列 s1、s2，沿途只把机会分支的概率乘入 cprob。
         auto dfs = [&](auto &&self, int u, int s1, int s2, double cprob) -> void {
             const auto &nd = nodes[u];
             if (nd.type == NodeType::TERMINAL) {
@@ -176,6 +182,7 @@ struct SequenceFormGame {
         sf.e.assign(sf.r1, 0.0);
         sf.f.assign(sf.r2, 0.0);
 
+        // 空序列的实现概率为 1。每个信息集各动作的实现概率之和等于对应父序列的实现概率。
         sf.E[0][0] = 1.0;
         sf.e[0] = 1.0;
         for (int idx = 0; idx < static_cast<int>(sf.p1_infoset_order.size()); ++idx) {
@@ -197,11 +204,14 @@ struct SequenceFormGame {
         return sf;
     }
 
+    // 用序列形式的线性规划求双人零和博弈值及各信息集的行为策略。root 须传入实际根节点编号。
+    // 此实现把两阶段求解写在 assert 内，定义 NDEBUG 会跳过求解。
     SequenceFormSolution solve(int root = 0) const {
         SequenceFormData sf = build_sequence_form(root);
         const int M1 = sf.m1, M2 = sf.m2, R1 = sf.r1, R2 = sf.r2;
         const int R = R1 + M2;
 
+        // 以 x 表示玩家一的实现计划，将可正可负的对偶变量拆成两个非负变量之差。
         const int col_x = 0;
         const int col_qp = M1;
         const int col_qm = M1 + R2;
@@ -246,10 +256,12 @@ struct SequenceFormGame {
         TwoPhaseSimplex::set_objective(tab, basis, cost, col_art);
         assert(TwoPhaseSimplex::run_simplex(tab, basis, col_art) && "SequenceFormGame Phase II unbounded");
 
+        // 从基变量读取玩家一的实现概率，从松弛变量的检验数读取玩家二的实现概率。
         std::vector<double> x(M1, 0.0), y(M2, 0.0);
         for (int i = 0; i < R; ++i) if (basis[i] < M1) x[basis[i]] = std::max(0.0, tab[i][rhs_col]);
         for (int k = 0; k < M2; ++k) y[k] = std::max(0.0, tab[R][col_s + k]);
 
+        // 用动作序列的实现概率除以父序列概率，恢复各信息集的条件策略，未到达处默认均匀选择。
         auto recover_behavioral = [&](const std::vector<int> &choices,
                                       const std::vector<int> &seq_base,
                                       const std::vector<int> &parent_seq,
@@ -282,6 +294,8 @@ struct SequenceFormGame {
     }
 };
 
+// 用 Lemke–Howson 互补枢轴法寻找双矩阵博弈的一组纳什均衡，A、B 分别为行、列玩家的收益。
+// 若所有路径都失败，退回 A 的零和解，此时不保证是原博弈的均衡。
 inline NashEquilibrium lemke_howson_nash(const std::vector<std::vector<double>> &A,
                                          const std::vector<std::vector<double>> &B) {
     int m = static_cast<int>(A.size());
@@ -315,6 +329,7 @@ inline NashEquilibrium lemke_howson_nash(const std::vector<std::vector<double>> 
     const int L = m + n;
     const int rhs_col = L;
 
+    // 计算两方当前期望收益，并返回单方改用最佳应答最多能增加的收益。
     auto eval_regret = [&](const std::vector<double> &p, const std::vector<double> &q,
                            double &u1, double &u2) -> double {
         u1 = 0.0;
@@ -333,6 +348,7 @@ inline NashEquilibrium lemke_howson_nash(const std::vector<std::vector<double>> 
         return std::max(best1 - u1, best2 - u2);
     };
 
+    // 按字典序比值检验选择离基行，换基后返回离基变量的标签，无可用主元时返回 −1。
     auto lex_pivot = [&](std::vector<std::vector<double>> &T,
                          std::vector<int> &basis,
                          int n_rows,
@@ -350,6 +366,7 @@ inline NashEquilibrium lemke_howson_nash(const std::vector<std::vector<double>> 
                 bool r_smaller = false;
                 bool decided = false;
 
+                // 比较归一化后的两行在第 c 列的值，超出相对误差时才决定次序。
                 auto check_col = [&](int c) {
                     double vr = T[r][c] * inv_r;
                     double vb = T[best_r][c] * inv_b;
@@ -385,6 +402,7 @@ inline NashEquilibrium lemke_howson_nash(const std::vector<std::vector<double>> 
     NashEquilibrium best_sol;
     double best_regret = std::numeric_limits<double>::infinity();
 
+    // 轮流尝试各个初始缺失标签，在两张表间交替换基，直到该标签重新出现。
     for (int k0 = 0; k0 < L; ++k0) {
         std::vector<std::vector<double>> TP(n, std::vector<double>(rhs_col + 1, 0.0));
         std::vector<int> basis_P(n);
@@ -453,7 +471,8 @@ inline NashEquilibrium lemke_howson_nash(const std::vector<std::vector<double>> 
     return {ms.p, ms.q, u1, u2};
 }
 
-// V = 1 / (1^T A^-1 1),  p^T = V * 1^T A^-1,  q = V * A^-1 1.
+// 双方所有纯策略都等收益时，V = 1 / (1^T A^-1 1),  p^T = V * 1^T A^-1,  q = V * A^-1 1.
+// 对非奇异方阵尝试用线性方程组求零和博弈值和双方策略，条件不满足或校验失败时改用通用求解器。
 inline MatrixGameSolution solve_nonsingular_matrix_game(
     const std::vector<std::vector<double>> &A) {
     int m = static_cast<int>(A.size());
@@ -495,6 +514,7 @@ inline MatrixGameSolution solve_nonsingular_matrix_game(
     return {V, std::move(p), std::move(q)};
 }
 
+// 只给出非空对角线，求其余元素为零的矩阵博弈。非零且同号时按倒数配比，否则博弈值为 0。
 inline MatrixGameSolution solve_diagonal_matrix_game(const std::vector<double> &diag) {
     int n = static_cast<int>(diag.size());
     assert(n > 0);
@@ -535,6 +555,7 @@ inline MatrixGameSolution solve_diagonal_matrix_game(const std::vector<double> &
     return {V, strat, strat};
 }
 
+// 对上三角或下三角收益矩阵用代入法求零和博弈解，策略无效时改用通用求解器。
 inline MatrixGameSolution solve_triangular_game(const std::vector<std::vector<double>> &A) {
     int m = static_cast<int>(A.size());
     assert(m > 0);
@@ -598,6 +619,7 @@ inline MatrixGameSolution solve_triangular_game(const std::vector<std::vector<do
     return {V, std::move(p), std::move(q)};
 }
 
+// 按行列策略的对称轨道压缩收益矩阵，每个新元素取对应子矩阵的均值。轨道须分别构成原行列的 0 基划分。
 inline std::vector<std::vector<double>> reduce_by_symmetry_orbits(
     const std::vector<std::vector<double>> &A,
     const std::vector<std::vector<int>> &p1_orbits,
@@ -628,6 +650,7 @@ inline std::vector<std::vector<double>> reduce_by_symmetry_orbits(
     return A_red;
 }
 
+// 在压缩后的零和博弈中求解，再将概率均分回各轨道的原策略。调用方须保证给出的轨道确实保持博弈对称性。
 inline MatrixGameSolution solve_by_symmetry_orbits(
     const std::vector<std::vector<double>> &A,
     const std::vector<std::vector<int>> &p1_orbits,
@@ -667,10 +690,13 @@ struct EverettRecursiveGame {
     int n_states = 0;
     std::vector<State> states;
 
+    // 创建含 n_states_ 个非终止状态的递归博弈。状态编号为 [0,n_states_)，永不终止时收益为零。
     explicit EverettRecursiveGame(int n_states_) : n_states(n_states_), states(n_states_) {
         assert(n_states > 0);
     }
 
+    // 设置状态 k 下每对动作的即时收益期望及转移概率。trans[i][j][s] 为继续到状态 s 的概率。
+    // 未转移的概率表示终止，reward[i][j] 应已计入相应终局的概率权重。
     void set_state(int k,
                    std::vector<std::vector<double>> reward,
                    std::vector<std::vector<std::vector<double>>> trans) {
@@ -687,6 +713,8 @@ struct EverettRecursiveGame {
         states[k] = {m, n, std::move(reward), std::move(trans)};
     }
 
+    // 估计递归零和博弈各状态的值和双方平稳策略。tol 控制价值迭代停止条件，eps 是目标策略误差。
+    // 迭代次数有限，未达到目标精度时仍返回最后的候选策略。
     EverettSolution solve(double eps = 1e-4, double tol = 1e-11, int max_iter = 400) const {
         assert(eps > 0.0 && tol > 0.0);
         double r_min = 0.0, r_max = 0.0;
@@ -703,6 +731,7 @@ struct EverettRecursiveGame {
         const double hi_bound = std::max(1.0, r_max * 2.0 + 10.0);
         const double lo_bound = std::min(-1.0, r_min * 2.0 - 10.0);
 
+        // 以 v 估计后续收益，在状态 k 解一次矩阵博弈，beta 只折扣继续部分。
         auto eval_state = [&](int k, const std::vector<double> &v, double beta = 1.0) {
             const auto &st = states[k];
             std::vector<std::vector<double>> M(st.m, std::vector<double>(st.n));
@@ -716,16 +745,19 @@ struct EverettRecursiveGame {
             return solve_matrix_game_full(M);
         };
 
+        // 对所有状态同时应用一次不折扣的价值更新算子。
         auto eval_T = [&](const std::vector<double> &v) {
             std::vector<double> out(n_states); for (int k = 0; k < n_states; ++k) out[k] = eval_state(k, v).value;
             return out;
         };
 
+        // 将每个状态的正、负两部分合并为完整的价值向量。
         auto add_vec = [&](const std::vector<double> &a, const std::vector<double> &b) {
             std::vector<double> c(n_states); for (int k = 0; k < n_states; ++k) c[k] = a[k] + b[k];
             return c;
         };
 
+        // 固定当前局部最优策略，联立 (I−P)v=r 直接估值。矩阵奇异时放弃这次更新。
         auto policy_jump = [&](const std::vector<double> &v_cur)
             -> std::pair<bool, std::vector<double>> {
             std::vector<std::vector<double>> IminusP(n_states, std::vector<double>(n_states, 0.0));
@@ -746,6 +778,7 @@ struct EverettRecursiveGame {
             return detail_slr::solve_square_linear(std::move(IminusP), std::move(r_pol), 1e-12);
         };
 
+        // 固定非正部分 u，从零向上逼近各状态的非负部分 w。
         auto solve_pos_part = [&](const std::vector<double> &u) {
             std::vector<double> w(n_states, 0.0);
             for (int it = 0; it < max_iter; ++it) {
@@ -781,6 +814,7 @@ struct EverettRecursiveGame {
                         }
                     }
                     if (max_d > 1e-12) {
+                        // 检查增大 w 后各变动坐标是否仍严格低于下一步更新值，用于限制步长。
                         auto strictly_below = [&](double gamma) {
                             std::vector<double> wc(n_states);
                             for (int k = 0; k < n_states; ++k) wc[k] = w[k] + gamma * d[k];
@@ -817,6 +851,7 @@ struct EverettRecursiveGame {
             return w;
         };
 
+        // 固定非负部分 w，从零向下逼近各状态的非正部分 u。
         auto solve_neg_part = [&](const std::vector<double> &w) {
             std::vector<double> u(n_states, 0.0);
             for (int it = 0; it < max_iter; ++it) {
@@ -852,6 +887,7 @@ struct EverettRecursiveGame {
                         }
                     }
                     if (max_d > 1e-12) {
+                        // 检查减小 u 后各变动坐标是否仍严格高于下一步更新值，用于限制步长。
                         auto strictly_above = [&](double gamma) {
                             std::vector<double> uc(n_states);
                             for (int k = 0; k < n_states; ++k) uc[k] = u[k] + gamma * d[k];
@@ -899,6 +935,7 @@ struct EverettRecursiveGame {
             if (diff < tol) break;
         }
 
+        // 在折扣系数 beta 下交替改进双方策略，得到原递归博弈的候选平稳策略。
         auto hoffman_karp_beta = [&](double beta, std::vector<double> v_init)
             -> std::pair<std::vector<std::vector<double>>, std::vector<std::vector<double>>> {
             std::vector<double> vb = std::move(v_init);
@@ -994,10 +1031,12 @@ struct EverettRecursiveGame {
             return {std::move(p), std::move(q)};
         };
 
+        // 固定一方策略并让对手尽量改善自身收益，估计各状态下玩家一的收益。永不终止按零处理。
         auto eval_mdp_zero_stop = [&](const std::vector<std::vector<double>> &strat, bool is_p1) {
             std::vector<double> val(n_states, 0.0);
             std::vector<int> act(n_states, 0);
 
+            // 给定对方在各状态的纯动作，只对可达终止条件的状态解线性方程组，其余状态价值取零。
             auto solve_fixed_act = [&](const std::vector<int> &a_vec) {
                 std::vector<std::vector<double>> P_mat(n_states, std::vector<double>(n_states, 0.0));
                 std::vector<double> r_vec(n_states, 0.0);
@@ -1051,6 +1090,7 @@ struct EverettRecursiveGame {
                 return res;
             };
 
+            // 根据当前价值，逐状态为未固定策略的一方选取初始纯动作。
             auto best_pure_init = [&](const std::vector<double> &cur_v) {
                 for (int k = 0; k < n_states; ++k) {
                     const auto &st = states[k];
@@ -1135,6 +1175,7 @@ struct EverettRecursiveGame {
             best_p = std::move(p_cand);
             best_q = std::move(q_cand);
 
+            // 分别测试双方策略面对最佳应答时的损失，超过目标误差就尝试更接近 1 的折扣系数。
             auto p_worst = eval_mdp_zero_stop(best_p, true);
             auto q_worst = eval_mdp_zero_stop(best_q, false);
             double max_reg = 0.0;
@@ -1157,6 +1198,7 @@ struct UniformPokerSolution {
     double p1_value_threshold = 0.0;
 };
 
+// 玩家一可弃牌或下注的均匀牌力模型中，求玩家一的博弈值以及双方下注、跟注阈值，下注额 beta>0。
 inline UniformPokerSolution solve_uniform_poker_check_bet(double beta) {
     assert(beta > 0.0);
     double b = beta / (beta + 2.0);
@@ -1165,6 +1207,7 @@ inline UniformPokerSolution solve_uniform_poker_check_bet(double beta) {
     return {value, b, a, b};
 }
 
+// 玩家一可过牌摊牌或下注时，求均匀牌力模型的博弈值、跟注阈值以及诈唬和价值下注阈值。
 inline UniformPokerSolution solve_uniform_poker_check_or_bet(double beta) {
     assert(beta > 0.0);
     double denom = (beta + 1.0) * (beta + 4.0);
@@ -1188,6 +1231,7 @@ struct ContinuousPokerDiscretized {
     Model model = Model::LA_RELANCE;
     double raise_size = 2.0;
 
+    // 把均匀牌力分成至少两个等概率区间。beta 为正的下注额，未指定正的加注额时沿用 beta。
     ContinuousPokerDiscretized(int n_buckets_,
                                double beta_,
                                Model model_ = Model::LA_RELANCE,
@@ -1199,12 +1243,14 @@ struct ContinuousPokerDiscretized {
         assert(n_buckets >= 2 && beta > 0.0 && raise_size > 0.0);
     }
 
+    // 根据 0 基牌力区间编号计算摊牌时玩家一的净收益。编号较大者赢得 stake，同一区间按平局计。
     static double interval_showdown(int i, int j, double stake) {
         if (i > j) return stake;
         if (i < j) return -stake;
         return 0.0;
     }
 
+    // 按选定的下注规则构造离散扑克博弈树，用 root_out 传回发牌机会节点的编号。
     SequenceFormGame build_tree(int &root_out) const {
         SequenceFormGame g;
         std::vector<std::pair<double, int>> p1_deal; p1_deal.reserve(n_buckets);
@@ -1273,6 +1319,7 @@ struct ContinuousPokerDiscretized {
         return g;
     }
 
+    // 求离散扑克博弈的均衡候选，并用双方最佳应答检查最大单边改进收益 max_exploitability。
     SolveResult solve() const {
         int root = -1;
         SequenceFormGame g = build_tree(root);
@@ -1284,6 +1331,7 @@ struct ContinuousPokerDiscretized {
         return {sol.value, std::move(sol), std::max(0.0, exploit)};
     }
 
+    // 对固定的对手行为策略计算最佳应答。始终返回玩家一的收益，玩家一应答时取最大，玩家二应答时取最小。
     static double best_response_value(const SequenceFormGame &g,
                                       int root,
                                       const std::vector<std::vector<double>> &opp_behav,
@@ -1293,6 +1341,7 @@ struct ContinuousPokerDiscretized {
         std::vector<std::vector<double>> action_ev(self_choices.size());
         for (size_t h = 0; h < self_choices.size(); ++h) action_ev[h].assign(self_choices[h], 0.0);
 
+        // 沿机会和对手分支累积到达概率，遇到己方决策点即停止。实际最佳应答由下方序列 DP 计算。
         auto accum = [&](auto &&self, int u, double reach) -> double {
             const auto &nd = nodes[u];
             if (nd.type == SequenceFormGame::NodeType::TERMINAL) return reach * nd.payoff;
@@ -1320,6 +1369,7 @@ struct ContinuousPokerDiscretized {
         const auto &opp_base = p1_best_responding ? sf.p2_seq_base : sf.p1_seq_base;
         const auto &opp_ch = p1_best_responding ? g.p2_choices : g.p1_choices;
 
+        // 按父序列在前的顺序，把对手的行为策略转为各行动序列的实现概率。
         int m_opp = p1_best_responding ? sf.m2 : sf.m1;
         std::vector<double> opp_seq(m_opp, 0.0); opp_seq[0] = 1.0;
         for (int h : opp_order) {
@@ -1342,6 +1392,7 @@ struct ContinuousPokerDiscretized {
         const auto &self_order = p1_best_responding ? sf.p1_infoset_order : sf.p2_infoset_order;
         const auto &self_parent = p1_best_responding ? sf.p1_parent_seq : sf.p2_parent_seq;
         const auto &self_base = p1_best_responding ? sf.p1_seq_base : sf.p2_seq_base;
+        // 从最后的信息集往前选最佳动作，把其收益累加到父序列，最终读取空序列的收益。
         std::vector<double> dp = seq_val;
         for (int idx = static_cast<int>(self_order.size()) - 1; idx >= 0; --idx) {
             int h = self_order[idx];
@@ -1356,6 +1407,8 @@ struct ContinuousPokerDiscretized {
         return dp[0];
     }
 
+    // 用正整数 grid 划分牌力区间，数值检验弃牌或下注模型的阈值策略。
+    // 返回估计收益与给定博弈值之差的绝对值、双方单边改进收益三者的最大值。
     static double verify_la_relance_integral(double beta,
                                              const UniformPokerSolution &sol,
                                              int grid = 1000) {
@@ -1364,7 +1417,9 @@ struct ContinuousPokerDiscretized {
         double c = sol.p1_value_threshold;
         double dy = 1.0 / grid;
 
+        // 玩家一用低牌诈唬、高牌下注，中间牌弃牌。
         auto p1_bets = [&](double x) { return x <= a || x >= c; };
+        // 玩家二仅在牌力达到阈值 b 时跟注。
         auto p2_calls = [&](double y) { return y >= b; };
 
         double val_est = 0.0;
@@ -1404,6 +1459,7 @@ struct ContinuousPokerDiscretized {
         return std::max({std::abs(val_est - sol.value), max_p1_gain, max_p2_gain});
     }
 
+    // 用正整数 grid 划分牌力区间，数值检验过牌或下注模型的阈值策略。返回收益误差与双方单边改进收益的最大值。
     static double verify_check_or_bet_integral(double beta,
                                                const UniformPokerSolution &sol,
                                                int grid = 1000) {
@@ -1412,7 +1468,9 @@ struct ContinuousPokerDiscretized {
         double c = sol.p1_value_threshold;
         double dy = 1.0 / grid;
 
+        // 玩家一用低牌诈唬、高牌下注，中间牌直接摊牌。
         auto p1_bets = [&](double x) { return x <= a || x >= c; };
+        // 玩家二面对下注时仅在牌力达到阈值 b 才跟注。
         auto p2_calls = [&](double y) { return y >= b; };
 
         double val_est = 0.0;
