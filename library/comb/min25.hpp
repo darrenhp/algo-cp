@@ -118,7 +118,7 @@ public:
         auto pi = affine(1, 0);
         std::vector<int> type;
         // 已选质数严格递增。剩余乘积至多为 limit，下一质数从 primes[first] 开始。
-        auto visit = [&](this auto &&self, ll limit, int first) -> void {
+        auto visit = [&](auto &&self, ll limit, int first) -> void {
             // 最大质数只出现一次时，整批计入，不逐个枚举大质数。
             M singles = at(pi, limit) - M(first);
             if (singles != M(0)) {
@@ -136,12 +136,12 @@ public:
                     while (pos && type[pos - 1] < e) --pos;
                     type.insert(type.begin() + pos, e);
                     if (e > 1) ans[type] += 1;
-                    if (rest > p) self(rest, i + 1);
+                    if (rest > p) self(self, rest, i + 1);
                     type.erase(type.begin() + pos);
                 }
             }
         };
-        visit(n, 0);
+        visit(visit, n, 0);
         std::erase_if(ans, [](const auto &item) { return item.second == M(0); });
         return ans;
     }
