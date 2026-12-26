@@ -2,11 +2,20 @@
 let figureNumber = 0;
 
 // 把博弈图示、图注和放大入口组合成一个可独立阅读的插图。
-function wrapFigure(svgContent, caption, ariaLabel) {
+function wrapFigure(svgContent, caption, ariaLabel, viewBox = "0 0 680 250") {
+  // 同一幅图只生成一份文字和箭头。窄栏里按原顺序纵向排版，放大窗口保持横排。
+  const panels = svgContent.split("<!-- 分栏 -->");
+  const count = panels.length;
+  const graphic = count === 1 ? svgContent : panels.map((panel, i) => {
+    const line = i === 0 ? "" : `
+      <path class="divider-vertical" d="M${680*i/count} 15 v220" stroke="var(--border-subtle)"/>
+      <path class="divider-horizontal" d="M32 ${250*i*count} h616" stroke="var(--border-subtle)" stroke-width="2"/>`;
+    return `${line}<g class="drawing-panel">${panel}</g>`;
+  }).join("");
   return `
     <figure class="diagram-figure">
       <div class="diagram-scroll">
-        <svg class="diagram-svg" viewBox="0 0 680 250" role="img" aria-label="${ariaLabel}">
+        <svg class="diagram-svg" data-panels="${count}" preserveAspectRatio="xMinYMin meet" viewBox="${viewBox}" role="img" aria-label="${ariaLabel}">
           <defs>
             <marker id="arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
               <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--text-secondary)" />
@@ -24,7 +33,7 @@ function wrapFigure(svgContent, caption, ariaLabel) {
               <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--lose)" />
             </marker>
           </defs>
-          ${svgContent}
+          ${graphic}
         </svg>
       </div>
       <figcaption><span>${caption}</span><button type="button" data-zoom aria-haspopup="dialog">放大图示</button></figcaption>
@@ -33,64 +42,16 @@ function wrapFigure(svgContent, caption, ariaLabel) {
 }
 
 export const DIAGRAMS = {
-  // 按信息、行动规则和图结构梳理博弈模型。
-  overviewTaxonomy: () => wrapFigure(`
-    <rect x="240" y="14" width="200" height="36" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8"/>
-    <text x="340" y="37" text-anchor="middle" font-size="13" font-weight="700" fill="var(--accent)">双人完全信息 / 零和博弈</text>
-
-    <line x1="340" y1="50" x2="155" y2="92" stroke="var(--text-secondary)" stroke-width="1.5" marker-end="url(#arrow-muted)"/>
-    <line x1="340" y1="50" x2="340" y2="92" stroke="var(--text-secondary)" stroke-width="1.5" marker-end="url(#arrow-muted)"/>
-    <line x1="340" y1="50" x2="525" y2="92" stroke="var(--text-secondary)" stroke-width="1.5" marker-end="url(#arrow-muted)"/>
-
-    <rect x="45" y="95" width="220" height="40" rx="8" fill="var(--win-bg)" stroke="var(--win)" stroke-width="1.5"/>
-    <text x="155" y="113" text-anchor="middle" font-size="12" font-weight="700" fill="var(--win)">1. 对称 + 无环 (ICG / DAG)</text>
-    <text x="155" y="128" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">SG 定理 / Nim 积 / Hackenbush</text>
-
-    <rect x="280" y="95" width="120" height="40" rx="8" fill="var(--draw-bg)" stroke="var(--draw)" stroke-width="1.5"/>
-    <text x="340" y="113" text-anchor="middle" font-size="12" font-weight="700" fill="var(--draw)">2. 含环 / 追逐</text>
-    <text x="340" y="128" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">Retrograde / Draw</text>
-
-    <rect x="420" y="95" width="220" height="40" rx="8" fill="var(--lose-bg)" stroke="var(--lose)" stroke-width="1.5"/>
-    <text x="530" y="113" text-anchor="middle" font-size="12" font-weight="700" fill="var(--lose)">3. 不平等 / 同时决策</text>
-    <text x="530" y="128" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">Partizan 超现实数 / Minimax LP</text>
-
-    <line x1="95" y1="135" x2="70" y2="175" stroke="var(--text-secondary)" stroke-width="1.3" marker-end="url(#arrow-muted)"/>
-    <line x1="205" y1="135" x2="225" y2="175" stroke="var(--text-secondary)" stroke-width="1.3" marker-end="url(#arrow-muted)"/>
-    <line x1="340" y1="135" x2="340" y2="175" stroke="var(--text-secondary)" stroke-width="1.3" marker-end="url(#arrow-muted)"/>
-    <line x1="485" y1="135" x2="465" y2="175" stroke="var(--text-secondary)" stroke-width="1.3" marker-end="url(#arrow-muted)"/>
-    <line x1="575" y1="135" x2="600" y2="175" stroke="var(--text-secondary)" stroke-width="1.3" marker-end="url(#arrow-muted)"/>
-
-    <rect x="14" y="178" width="114" height="52" rx="6" fill="var(--bg-elevated)" stroke="var(--border-subtle)"/>
-    <text x="71" y="199" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text-primary)">⊕ 异或和 / 缩环</text>
-    <text x="71" y="216" text-anchor="middle" font-size="10" fill="var(--text-secondary)">01-SG · 05-Fusion</text>
-
-    <rect x="142" y="178" width="132" height="52" rx="6" fill="var(--bg-elevated)" stroke="var(--border-subtle)"/>
-    <text x="208" y="199" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text-primary)">⊗ 域 / 匹配必经点</text>
-    <text x="208" y="216" text-anchor="middle" font-size="10" fill="var(--text-secondary)">04-Nimber · 03-MaxFlow</text>
-
-    <rect x="288" y="178" width="112" height="52" rx="6" fill="var(--bg-elevated)" stroke="var(--border-subtle)"/>
-    <text x="344" y="199" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text-primary)">三色逆推专题</text>
-    <text x="344" y="216" text-anchor="middle" font-size="10" fill="var(--text-secondary)">07-Cat &amp; Mouse</text>
-
-    <rect x="414" y="178" width="122" height="52" rx="6" fill="var(--bg-elevated)" stroke="var(--border-subtle)"/>
-    <text x="475" y="199" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text-primary)">{L | R} · a+*b</text>
-    <text x="475" y="216" text-anchor="middle" font-size="10" fill="var(--text-secondary)">06-超现实数 &amp; 温度</text>
-
-    <rect x="548" y="178" width="118" height="52" rx="6" fill="var(--bg-elevated)" stroke="var(--border-subtle)"/>
-    <text x="607" y="199" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text-primary)">混合纳什均衡</text>
-    <text x="607" y="216" text-anchor="middle" font-size="10" fill="var(--text-secondary)">08-Simplex LP</text>
-  `, "图 0.1：按状态结构与操作对称性快速定位算法竞赛博弈模型与对应章节", "博弈论模型分类决策树"),
-
   // 用奇偶层抵消与策略窃取解释两类先手策略。
   staircaseAndChomp: () => wrapFigure(`
     <!-- 树上阶梯尼姆的奇偶层 -->
-    <text x="165" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">树上阶梯 Nim：奇偶层配对抵消</text>
+    <text x="165" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">阶梯 Nim 只异或奇数层</text>
     <line x1="20" y1="62" x2="310" y2="62" stroke="var(--border-subtle)" stroke-dasharray="4 4"/>
     <line x1="20" y1="125" x2="310" y2="125" stroke="var(--border-subtle)" stroke-dasharray="4 4"/>
     <line x1="20" y1="190" x2="310" y2="190" stroke="var(--border-subtle)" stroke-dasharray="4 4"/>
-    <text x="16" y="56" font-size="10" fill="var(--text-secondary)">d=0 根(弃置池)</text>
-    <text x="16" y="119" font-size="10" font-weight="700" fill="var(--accent)">d=1 奇层(有效)</text>
-    <text x="16" y="184" font-size="10" fill="var(--text-secondary)">d=2 偶层(缓冲)</text>
+    <text x="16" y="56" font-size="10" fill="var(--text-secondary)">根，深度 0</text>
+    <text x="16" y="119" font-size="10" font-weight="700" fill="var(--accent)">奇数层，参与异或</text>
+    <text x="16" y="184" font-size="10" fill="var(--text-secondary)">偶数层，不计入</text>
 
     <line x1="195" y1="62" x2="155" y2="125" stroke="var(--text-secondary)" stroke-width="2"/>
     <line x1="195" y1="62" x2="255" y2="125" stroke="var(--text-secondary)" stroke-width="2"/>
@@ -101,8 +62,8 @@ export const DIAGRAMS = {
     <!-- 相邻两层的抵消操作 -->
     <path d="M 118 182 Q 108 152 136 131" fill="none" stroke="var(--draw)" stroke-width="2" marker-end="url(#arrow-draw)"/>
     <path d="M 160 112 Q 162 86 182 70" fill="none" stroke="var(--win)" stroke-width="2" marker-end="url(#arrow-win)"/>
-    <text x="72" y="158" font-size="10" fill="var(--draw)" font-weight="700">对手移k</text>
-    <text x="225" y="70" font-size="10" fill="var(--win)" font-weight="700">再移 k 抵消</text>
+    <text x="72" y="158" font-size="10" fill="var(--draw)" font-weight="700">对方移 k 颗</text>
+    <text x="225" y="70" font-size="10" fill="var(--win)" font-weight="700">再移 k 颗</text>
 
     <circle cx="195" cy="62" r="14" fill="var(--bg-elevated)" stroke="var(--text-secondary)" stroke-width="2"/>
     <text x="195" y="66" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text-primary)">0</text>
@@ -117,10 +78,10 @@ export const DIAGRAMS = {
     <circle cx="255" cy="190" r="13" fill="var(--bg-surface)" stroke="var(--border-subtle)" stroke-width="2"/>
     <text x="255" y="194" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">b₃</text>
 
-    <line x1="340" y1="15" x2="340" y2="235" stroke="var(--border-subtle)" stroke-width="1.2"/>
+    <!-- 分栏 -->
 
     <!-- 巧克力棋盘上的策略窃取 -->
-    <text x="510" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">Chomp! 策略窃取（反证法几何）</text>
+    <text x="510" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">Chomp 可以直接走对方的回应</text>
     <g transform="translate(385, 45)">
       <!-- 五列四行的棋盘 -->
       <rect x="0" y="0" width="240" height="144" rx="4" fill="var(--bg-elevated)" stroke="var(--border-subtle)" stroke-width="1.5"/>
@@ -129,30 +90,30 @@ export const DIAGRAMS = {
       <text x="24" y="22" text-anchor="middle" font-size="11" font-weight="700" fill="var(--lose)">☠(1,1)</text>
       <!-- 从给定位置起吃掉右下方矩形 -->
       <rect x="96" y="36" width="144" height="108" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8" opacity="0.85"/>
-      <text x="168" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent)">直接窃取 (x₀,y₀)</text>
-      <text x="168" y="105" text-anchor="middle" font-size="10" fill="var(--accent)">剩余区域完全相同！</text>
+      <text x="168" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent)">直接选 (x₀,y₀)</text>
+      <text x="168" y="105" text-anchor="middle" font-size="10" fill="var(--accent)">留下相同的棋盘</text>
       <!-- 右下角 (n,m) -->
       <rect x="192" y="108" width="48" height="36" fill="var(--draw-bg)" stroke="var(--draw)" stroke-width="1.8"/>
       <text x="216" y="130" text-anchor="middle" font-size="10" font-weight="700" fill="var(--draw)">(n,m)</text>
     </g>
-    <text x="510" y="213" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">若先吃右下角 (n,m) 后对手有必胜招 (x₀,y₀)，</text>
-    <text x="510" y="230" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">因 (x₀,y₀) 吃掉范围已包含 (n,m)，先手直接开局抢走即可！</text>
-  `, "图 1.1：左为树上阶梯 Nim 的奇偶层抵消机制；右为 Chomp! 策略窃取（Strategy Stealing）反证示意图", "树上阶梯 Nim 与 Chomp 策略窃取图解"),
+    <text x="510" y="213" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">假设先吃右下角，对方选 (x₀,y₀) 能赢。</text>
+    <text x="510" y="230" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">从原局面直接选这一格，也会吃掉右下角。</text>
+  `, "图 1.1　阶梯 Nim 让奇数层复原，Chomp 直接走对方的回应。", "树上阶梯 Nim 与 Chomp 策略窃取图解"),
 
   // 对比威佐夫必败点和斐波那契取石的分解。
   wythoffAndFib: () => wrapFigure(`
     <!-- 平面上的威佐夫必败点 -->
-    <text x="165" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">Wythoff 平面 P-态与 Beatty 射线</text>
+    <text x="165" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">Wythoff 的必败点与两条参考线</text>
     <line x1="45" y1="205" x2="295" y2="205" stroke="var(--text-secondary)" stroke-width="1.5" marker-end="url(#arrow-muted)"/>
     <line x1="45" y1="205" x2="45" y2="38" stroke="var(--text-secondary)" stroke-width="1.5" marker-end="url(#arrow-muted)"/>
     <text x="300" y="209" font-size="11" fill="var(--text-secondary)">a</text>
     <text x="41" y="34" font-size="11" fill="var(--text-secondary)">b</text>
 
     <!-- 表示两个斜率的射线 -->
-    <line x1="45" y1="205" x2="180" y2="42" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="5 3"/>
-    <line x1="45" y1="205" x2="280" y2="115" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="5 3"/>
-    <text x="172" y="56" font-size="10.5" fill="var(--accent)" font-weight="700">y = φ·x</text>
-    <text x="242" y="112" font-size="10.5" fill="var(--accent)" font-weight="700">y = x/φ</text>
+    <line x1="45" y1="205" x2="145" y2="43.2" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="5 3"/>
+    <line x1="45" y1="205" x2="280" y2="59.76" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="5 3"/>
+    <text x="156" y="48" font-size="10.5" fill="var(--accent)" font-weight="700">b = φa</text>
+    <text x="234" y="104" font-size="10.5" fill="var(--accent)" font-weight="700">b = a/φ</text>
 
     <!-- 必败点及其关于对角线的对称点 -->
     <circle cx="45" cy="205" r="4.5" fill="var(--lose)"/>
@@ -165,14 +126,14 @@ export const DIAGRAMS = {
 
     <!-- 从胜态 (4,5) 走向败态 -->
     <circle cx="125" cy="105" r="5" fill="var(--win)"/>
-    <text x="134" y="102" font-size="10" font-weight="700" fill="var(--win)">N=(4,5)</text>
+    <text x="134" y="102" font-size="10" font-weight="700" fill="var(--win)">(4,5)</text>
     <line x1="125" y1="105" x2="108" y2="105" stroke="var(--win)" stroke-width="1.8" marker-end="url(#arrow-win)"/>
 
-    <line x1="340" y1="15" x2="340" y2="235" stroke="var(--border-subtle)" stroke-width="1.2"/>
+    <!-- 分栏 -->
 
     <!-- 斐波那契数的不相邻分解 -->
-    <text x="510" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">Fibonacci Nim：Zeckendorf 隔离块</text>
-    <text x="510" y="48" text-anchor="middle" font-size="11" fill="var(--text-secondary)">例：n = 12 = F₅(8) + F₃(3) + F₁(1)</text>
+    <text x="510" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">Fibonacci Nim 取最小项</text>
+    <text x="510" y="48" text-anchor="middle" font-size="11" fill="var(--text-secondary)">12 = 8 + 3 + 1</text>
 
     <rect x="370" y="70" width="160" height="38" rx="6" fill="var(--bg-elevated)" stroke="var(--text-secondary)" stroke-width="1.5"/>
     <text x="450" y="94" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">F₅ = 8 颗</text>
@@ -184,17 +145,17 @@ export const DIAGRAMS = {
     <text x="639" y="94" text-anchor="middle" font-size="12" font-weight="700" fill="var(--win)">1</text>
 
     <path d="M 639 114 L 639 144" stroke="var(--win)" stroke-width="2" marker-end="url(#arrow-win)"/>
-    <text x="615" y="160" text-anchor="middle" font-size="11" font-weight="700" fill="var(--win)">先手拿走最小块 F₁=1</text>
+    <text x="615" y="160" text-anchor="middle" font-size="11" font-weight="700" fill="var(--win)">先取 1 颗</text>
 
     <rect x="380" y="175" width="265" height="46" rx="8" fill="var(--bg-surface)" stroke="var(--border-subtle)"/>
-    <text x="512" y="195" text-anchor="middle" font-size="11" fill="var(--text-primary)">由于下标不相邻：F₃ = 3 &gt; 2 × F₁</text>
-    <text x="512" y="212" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">对手下一步最多取 2 颗，无法跨块清空 F₃！</text>
-  `, "图 2.1：左为 Wythoff P-态沿 Beatty 互补射线的分布；右为 Fibonacci Nim 中 Zeckendorf 块隔离原理", "Wythoff 平面与 Fibonacci Zeckendorf 分解图解"),
+    <text x="512" y="195" text-anchor="middle" font-size="11" fill="var(--text-primary)">余下 11 = 8 + 3，最小项为 3</text>
+    <text x="512" y="212" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">对手最多取 2 颗，够不到 3 颗。</text>
+  `, "图 2.1　两堆等量取可以走到必败点。斐波那契取石看分解的最小项。", "Wythoff 平面与 Fibonacci Zeckendorf 分解图解"),
 
   // 用交错路和残量网络判断必经点。
   bipartiteMaxFlow: () => wrapFigure(`
     <!-- 二分图上的交错路 -->
-    <text x="165" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">经典二分图博弈：最大匹配必经点</text>
+    <text x="165" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">每个最大匹配都覆盖起点 s</text>
     <circle cx="80" cy="75" r="16" fill="var(--win-bg)" stroke="var(--win)" stroke-width="2.2"/>
     <text x="80" y="79" text-anchor="middle" font-size="12" font-weight="700" fill="var(--win)">s</text>
     <circle cx="80" cy="145" r="15" fill="var(--bg-surface)" stroke="var(--text-secondary)" stroke-width="1.8"/>
@@ -217,12 +178,12 @@ export const DIAGRAMS = {
     <line x1="225" y1="154" x2="95" y2="200" stroke="var(--text-secondary)" stroke-width="1.6" stroke-dasharray="5 3"/>
 
     <text x="160" y="66" text-anchor="middle" font-size="10" font-weight="700" fill="var(--win)">先手走匹配边 M</text>
-    <text x="165" y="238" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">实线=匹配边(先手必有)，虚线=非匹配边(后手)</text>
+    <text x="165" y="238" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">沿实线回应，走过的边不能再走</text>
 
-    <line x1="340" y1="15" x2="340" y2="235" stroke="var(--border-subtle)" stroke-width="1.2"/>
+    <!-- 分栏 -->
 
     <!-- 路径游戏流网络的残量图 -->
-    <text x="510" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">GraphPathGame：流网络与残余可达性</text>
+    <text x="510" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">有容量时检查残量网络</text>
     <circle cx="385" cy="130" r="17" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
     <text x="385" y="134" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent)">S</text>
 
@@ -249,14 +210,14 @@ export const DIAGRAMS = {
     <line x1="580" y1="88" x2="630" y2="120" stroke="var(--text-secondary)" stroke-width="1.8" marker-end="url(#arrow-muted)"/>
     <line x1="580" y1="168" x2="630" y2="140" stroke="var(--text-secondary)" stroke-width="1.8" marker-end="url(#arrow-muted)"/>
 
-    <text x="515" y="218" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">残余网络中 S 可达的 L₁ 可被绕过（必败）；</text>
-    <text x="515" y="234" text-anchor="middle" font-size="10.5" fill="var(--win)">不可达的 L₂ 在所有最大流中必饱和（先手必胜）</text>
-  `, "图 3.1：左为经典二分图最大匹配交错路；右为多重容量 GraphPathGame 残余网络可达性判定", "二分图博弈与最大流残余网络图解"),
+    <text x="515" y="218" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">从 S 可达 L₁，有最大流未用满它的容量</text>
+    <text x="515" y="234" text-anchor="middle" font-size="10.5" fill="var(--win)">从 S 到不了 L₂，所有最大流都用满它的容量</text>
+  `, "图 3.1　判断起点能否被绕过，分别看最大匹配和残量网络。", "二分图博弈与最大流残余网络图解"),
 
   // 说明翻转棋盘四角与尼姆数乘积的关系。
   turningCorners: () => wrapFigure(`
     <!-- 翻转矩形四角 -->
-    <text x="165" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">Turning Corners：矩形四角同时翻转</text>
+    <text x="165" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">选定右下角，翻转矩形的四个角</text>
     <g transform="translate(55, 42)">
       <!-- 五列四行的网格 -->
       <rect x="0" y="0" width="220" height="160" fill="var(--bg-elevated)" stroke="var(--border-subtle)"/>
@@ -281,12 +242,12 @@ export const DIAGRAMS = {
       <circle cx="198" cy="140" r="14" fill="var(--win-bg)" stroke="var(--win)" stroke-width="2.2"/>
       <text x="198" y="144" text-anchor="middle" font-size="10" font-weight="700" fill="var(--win)">H(x,y)</text>
     </g>
-    <text x="165" y="226" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">要求右下角 (x,y) 必须从 H → T，等价 g(x,y) = x ⊗ y</text>
+    <text x="165" y="226" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">右下角必须正面朝上，单枚贡献为 x ⊗ y</text>
 
-    <line x1="340" y1="15" x2="340" y2="235" stroke="var(--border-subtle)" stroke-width="1.2"/>
+    <!-- 分栏 -->
 
     <!-- 按字节拆分的尼姆乘法表 -->
-    <text x="510" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">hitonanode 64-bit 字节分块 O(1) 乘法</text>
+    <text x="510" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">把两个 64 位数按字节拆开</text>
     <rect x="355" y="48" width="312" height="32" rx="5" fill="var(--accent-soft)" stroke="var(--accent)"/>
     <text x="511" y="68" text-anchor="middle" font-size="9.8" font-family="var(--font-mono)" fill="var(--accent)">x = x₇|x₆|x₅|x₄|x₃|x₂|x₁|x₀ (8×8 bit)</text>
 
@@ -295,19 +256,19 @@ export const DIAGRAMS = {
 
     <rect x="366" y="116" width="288" height="54" rx="8" fill="var(--bg-elevated)" stroke="var(--border-subtle)"/>
     <text x="510" y="138" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text-primary)">x ⊗ y = ⨁_{d,e &lt; 8} precalc[d][e][ small[x_d][y_e] ]</text>
-    <text x="510" y="157" text-anchor="middle" font-size="10" fill="var(--text-secondary)">small[256][256] 与 precalc[8][8][256] 均在编译/启动期算好</text>
+    <text x="510" y="157" text-anchor="middle" font-size="10" fill="var(--text-secondary)">首次使用时建立字节乘积表与各位置的贡献表</text>
 
     <rect x="385" y="185" width="250" height="40" rx="6" fill="var(--win-bg)" stroke="var(--win)"/>
-    <text x="510" y="203" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--win)">费马 2-幂 Fₙ = 2^(2ⁿ) 降阶</text>
-    <text x="510" y="218" text-anchor="middle" font-size="10" fill="var(--text-secondary)">x &lt; Fₙ ⇒ x⊗Fₙ = x·Fₙ ； Fₙ⊗Fₙ = 3/2 Fₙ</text>
-  `, "图 4.1：Turning Corners 二维矩形翻转对应 Nim 积定义，及 64 位字节拆表加速结构", "Turning Corners 与 Nimber 乘法图解"),
+    <text x="510" y="203" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--win)">利用 2 的幂分块，令 Fₙ = 2^(2ⁿ)</text>
+    <text x="510" y="218" text-anchor="middle" font-size="10" fill="var(--text-secondary)">x &lt; Fₙ 时 x⊗Fₙ = x·Fₙ，且 Fₙ⊗Fₙ = 3Fₙ/2</text>
+  `, "图 4.1　翻转一次贡献四个角的异或。尼姆乘法可以分块查表。", "Turning Corners 与 Nimber 乘法图解"),
 
   // 演示有环绿色砍枝图怎样化简为独立石堆。
   hackenbushFusion: () => wrapFigure(`
     <!-- 含奇环和偶环的有根图 -->
-    <text x="115" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">① 原图（含 3-环与 4-环）</text>
+    <text x="115" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">① 底部两点都接地</text>
     <line x1="35" y1="205" x2="195" y2="205" stroke="var(--text-secondary)" stroke-width="3.5" stroke-dasharray="6 3"/>
-    <text x="115" y="225" text-anchor="middle" font-size="10" fill="var(--text-secondary)">Ground (根)</text>
+    <text x="115" y="225" text-anchor="middle" font-size="10" fill="var(--text-secondary)">同一地面</text>
     <!-- 地面上的四边形 -->
     <line x1="75" y1="205" x2="75" y2="145" stroke="var(--win)" stroke-width="3"/>
     <line x1="155" y1="205" x2="155" y2="145" stroke="var(--win)" stroke-width="3"/>
@@ -324,27 +285,23 @@ export const DIAGRAMS = {
     <circle cx="115" cy="85" r="5" fill="var(--bg-surface)" stroke="var(--text-primary)" stroke-width="2"/>
     <circle cx="115" cy="48" r="5" fill="var(--bg-surface)" stroke="var(--text-primary)" stroke-width="2"/>
 
-    <!-- 从原图到缩点图 -->
-    <line x1="208" y1="130" x2="244" y2="130" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow-accent)"/>
-    <text x="226" y="118" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent)">Fusion</text>
-
+    <!-- 分栏 -->
     <!-- 融合边双连通分量 -->
-    <text x="345" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">② Tarjan 边双缩点变自环</text>
+    <text x="345" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">② 把环缩成一个点，保留桥</text>
     <line x1="265" y1="205" x2="425" y2="205" stroke="var(--text-secondary)" stroke-width="3.5" stroke-dasharray="6 3"/>
     <circle cx="345" cy="205" r="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
-    <text x="345" y="225" text-anchor="middle" font-size="10" fill="var(--accent)">5条内部边(奇)</text>
+    <text x="345" y="225" text-anchor="middle" font-size="10" fill="var(--accent)">1 个自环和 1 条桥</text>
     <!-- 分量内部五条边化为一个自环 -->
     <path d="M 339 199 C 288 155 342 150 344 197" fill="none" stroke="var(--win)" stroke-width="2.5"/>
     <line x1="345" y1="197" x2="345" y2="120" stroke="var(--win)" stroke-width="3"/>
     <circle cx="345" cy="120" r="5" fill="var(--bg-surface)" stroke="var(--text-primary)" stroke-width="2"/>
-    <text x="394" y="168" font-size="10" fill="var(--win)" font-weight="700">奇数边=1叶</text>
+    <text x="345" y="80" text-anchor="middle" font-size="11" fill="var(--win)" font-weight="700">5 条内部边变成 5 个自环，抵消 2 对</text>
 
-    <!-- 从缩点图到等价石堆 -->
-    <line x1="440" y1="130" x2="476" y2="130" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow-accent)"/>
-    <text x="458" y="118" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent)">Colon</text>
-
+    <!-- 分栏 -->
     <!-- 独立石堆的异或和 -->
-    <text x="575" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">③ 等价竹竿 XOR 求和</text>
+    <text x="575" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">③ 两根树枝做异或</text>
+    <text x="575" y="78" text-anchor="middle" font-size="11" fill="var(--text-primary)">自环相当于一条可单独砍的边。</text>
+    <text x="575" y="97" text-anchor="middle" font-size="11" fill="var(--text-primary)">砍掉其中一条，对手就砍另一条。</text>
     <line x1="495" y1="205" x2="655" y2="205" stroke="var(--text-secondary)" stroke-width="3.5" stroke-dasharray="6 3"/>
     <line x1="545" y1="205" x2="545" y2="155" stroke="var(--win)" stroke-width="3.5"/>
     <text x="545" y="142" text-anchor="middle" font-size="11" font-weight="700" fill="var(--win)">1</text>
@@ -353,12 +310,12 @@ export const DIAGRAMS = {
     <circle cx="545" cy="205" r="5" fill="var(--text-primary)"/>
     <circle cx="605" cy="205" r="5" fill="var(--text-primary)"/>
     <text x="575" y="225" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent)">SG = 1 ⊕ 1 = 0</text>
-  `, "图 5.1：一般含环 Green Hackenbush 经 Fusion 边双缩环（内部边奇偶决定 1/0 自环）与 Colon 树形化简流程", "Green Hackenbush Fusion 缩环图解"),
+  `, "图 5.1　同一地面上的五条非桥边贡献 1，再与顶端的桥抵消。", "Green Hackenbush Fusion 缩环图解"),
 
   // 根据左右选项构造超现实数，并标出热博弈的均值和温度。
   surrealTree: () => wrapFigure(`
     <!-- 超现实数的生成树 -->
-    <text x="175" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">超现实数生日树（Simplicity Rule 几何）</text>
+    <text x="175" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">在开区间里找最早出现的数</text>
     <!-- 父子连线 -->
     <line x1="175" y1="52" x2="95" y2="105" stroke="var(--text-secondary)" stroke-width="1.6"/>
     <line x1="175" y1="52" x2="255" y2="105" stroke="var(--text-secondary)" stroke-width="1.6"/>
@@ -367,9 +324,9 @@ export const DIAGRAMS = {
     <line x1="255" y1="105" x2="215" y2="160" stroke="var(--text-secondary)" stroke-width="1.5"/>
     <line x1="255" y1="105" x2="295" y2="160" stroke="var(--text-secondary)" stroke-width="1.5"/>
     <!-- 出生日期 -->
-    <text x="14" y="56" font-size="9.5" fill="var(--text-secondary)">Day 0</text>
-    <text x="14" y="109" font-size="9.5" fill="var(--text-secondary)">Day 1</text>
-    <text x="14" y="164" font-size="9.5" fill="var(--text-secondary)">Day 2</text>
+    <text x="14" y="56" font-size="9.5" fill="var(--text-secondary)">第 0 层</text>
+    <text x="14" y="109" font-size="9.5" fill="var(--text-secondary)">第 1 层</text>
+    <text x="14" y="164" font-size="9.5" fill="var(--text-secondary)">第 2 层</text>
 
     <!-- 标注各点数值 -->
     <circle cx="175" cy="52" r="16" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
@@ -389,19 +346,19 @@ export const DIAGRAMS = {
     <circle cx="295" cy="160" r="15" fill="var(--bg-surface)" stroke="var(--win)"/>
     <text x="295" y="164" text-anchor="middle" font-size="10.5" fill="var(--win)">2</text>
 
-    <text x="175" y="205" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">{L | R} 取严格落在 (L, R) 中层级最浅（生日最早）的节点</text>
-    <text x="175" y="222" text-anchor="middle" font-size="10.5" fill="var(--accent)">例如 {0 | 1} = ½ ，{-1 | 1} = 0</text>
+    <text x="175" y="205" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">左界严格小于右界时，从浅到深选中间的数</text>
+    <text x="175" y="222" text-anchor="middle" font-size="10.5" fill="var(--accent)">{0 | 1} = ½，{-1 | 1} = 0</text>
 
-    <line x1="345" y1="15" x2="345" y2="235" stroke="var(--border-subtle)" stroke-width="1.2"/>
+    <!-- 分栏 -->
 
     <!-- 热博弈的左右选择 -->
-    <text x="515" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">热博弈 Switch {x | y} (x ≥ y) 与温度</text>
+    <text x="515" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">开关 {x | y} 的均值和温度（x ≥ y）</text>
     <!-- 数轴 -->
     <line x1="380" y1="130" x2="650" y2="130" stroke="var(--text-secondary)" stroke-width="2"/>
     <circle cx="435" cy="130" r="5" fill="var(--lose)"/>
-    <text x="435" y="152" text-anchor="middle" font-size="11" font-weight="700" fill="var(--lose)">y (Right 走)</text>
+    <text x="435" y="152" text-anchor="middle" font-size="11" font-weight="700" fill="var(--lose)">y（右方走）</text>
     <circle cx="595" cy="130" r="5" fill="var(--win)"/>
-    <text x="595" y="152" text-anchor="middle" font-size="11" font-weight="700" fill="var(--win)">x (Left 走)</text>
+    <text x="595" y="152" text-anchor="middle" font-size="11" font-weight="700" fill="var(--win)">x（左方走）</text>
     <circle cx="515" cy="130" r="5" fill="var(--draw)"/>
     <text x="515" y="152" text-anchor="middle" font-size="11" font-weight="700" fill="var(--draw)">均值 u=(x+y)/2</text>
 
@@ -412,19 +369,19 @@ export const DIAGRAMS = {
     <text x="555" y="78" text-anchor="middle" font-size="11" font-weight="700" fill="var(--draw)">温度 v = (x-y)/2</text>
 
     <rect x="380" y="176" width="270" height="46" rx="6" fill="var(--bg-elevated)" stroke="var(--border-subtle)"/>
-    <text x="515" y="196" text-anchor="middle" font-size="10.5" fill="var(--text-primary)">先抢者多得 2v 相对优势，故多个开关并存时</text>
-    <text x="515" y="213" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--accent)">按温度 v 从大到小交替抢占（Thermography）</text>
-  `, "图 6.1：左为 Conway 超现实数生日树及 Simplicity Rule；右为 Switch 热博弈的均值与温度区间", "超现实数生日树与开关温度图解"),
+    <text x="515" y="196" text-anchor="middle" font-size="10.5" fill="var(--text-primary)">左方先走和右方先走，结果相差 2v。</text>
+    <text x="515" y="213" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--accent)">多个独立的数值开关可按温度从高到低抢。</text>
+  `, "图 6.1　分数看两界之间的最简值，开关看两种先手的结果差。", "超现实数生日树与开关温度图解"),
 
   // 把鼠、猫和回合组合成状态，展示胜、负、平三种逆推规则。
   catMouseRetrograde: () => wrapFigure(`
     <!-- 按轮到谁行动分层 -->
-    <text x="165" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">状态乘积图展开 (t=0 鼠层 ⇄ t=1 猫层)</text>
+    <text x="165" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">状态为（鼠的位置，猫的位置，行动方）</text>
 
     <rect x="30" y="42" width="115" height="175" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-dasharray="4 3"/>
-    <text x="87" y="60" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent)">t=0 Mouse 回合</text>
+    <text x="87" y="60" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent)">t = 0　鼠走</text>
     <rect x="185" y="42" width="115" height="175" rx="8" fill="var(--draw-bg)" stroke="var(--draw)" stroke-dasharray="4 3"/>
-    <text x="242" y="60" text-anchor="middle" font-size="11" font-weight="700" fill="var(--draw)">t=1 Cat 回合</text>
+    <text x="242" y="60" text-anchor="middle" font-size="11" font-weight="700" fill="var(--draw)">t = 1　猫走</text>
 
     <!-- 各层中的代表状态 -->
     <circle cx="87" cy="95" r="19" fill="var(--win-bg)" stroke="var(--win)" stroke-width="2"/>
@@ -432,12 +389,12 @@ export const DIAGRAMS = {
     <circle cx="87" cy="148" r="19" fill="var(--bg-surface)" stroke="var(--text-secondary)" stroke-width="1.8"/>
     <text x="87" y="152" text-anchor="middle" font-size="9.5" fill="var(--text-primary)">(m,c,0)</text>
     <circle cx="87" cy="196" r="19" fill="var(--lose-bg)" stroke="var(--lose)" stroke-width="2"/>
-    <text x="87" y="200" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--lose)">(c,c,0)</text>
+    <text x="87" y="200" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--lose)">(m′,m′,0)</text>
 
     <circle cx="242" cy="95" r="19" fill="var(--lose-bg)" stroke="var(--lose)" stroke-width="2"/>
     <text x="242" y="99" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--lose)">(0,c,1)</text>
     <circle cx="242" cy="148" r="19" fill="var(--bg-surface)" stroke="var(--text-secondary)" stroke-width="1.8"/>
-    <text x="242" y="152" text-anchor="middle" font-size="9.5" fill="var(--text-primary)">(m',c,1)</text>
+    <text x="242" y="152" text-anchor="middle" font-size="9.5" fill="var(--text-primary)">(m′,c,1)</text>
     <circle cx="242" cy="196" r="19" fill="var(--win-bg)" stroke="var(--win)" stroke-width="2"/>
     <text x="242" y="200" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--win)">(c,c,1)</text>
 
@@ -445,34 +402,34 @@ export const DIAGRAMS = {
     <line x1="106" y1="150" x2="222" y2="150" stroke="var(--text-secondary)" stroke-width="1.6" marker-end="url(#arrow-muted)"/>
     <line x1="222" y1="156" x2="106" y2="190" stroke="var(--lose)" stroke-width="1.8" marker-end="url(#arrow-lose)"/>
 
-    <text x="165" y="236" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">每走一步切换 t∈{0,1}，绿=当前必胜，红=当前必败</text>
+    <text x="165" y="236" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">每步切换行动方。绿色表示当前方赢，红色表示输。</text>
 
-    <line x1="340" y1="15" x2="340" y2="235" stroke="var(--border-subtle)" stroke-width="1.2"/>
+    <!-- 分栏 -->
 
     <!-- 按胜负平三类逆推 -->
-    <text x="510" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">三色逆推传播与平局环自然收敛</text>
+    <text x="510" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">从已知胜负的局面反推前驱</text>
 
     <!-- 存在一个败态后继即可获胜 -->
     <circle cx="400" cy="76" r="19" fill="var(--win-bg)" stroke="var(--win)" stroke-width="2"/>
-    <text x="400" y="80" text-anchor="middle" font-size="10" font-weight="700" fill="var(--win)">p Win</text>
+    <text x="400" y="80" text-anchor="middle" font-size="10" font-weight="700" fill="var(--win)">p 胜</text>
     <circle cx="495" cy="76" r="19" fill="var(--lose-bg)" stroke="var(--lose)" stroke-width="2"/>
-    <text x="495" y="80" text-anchor="middle" font-size="10" font-weight="700" fill="var(--lose)">v Lose</text>
+    <text x="495" y="80" text-anchor="middle" font-size="10" font-weight="700" fill="var(--lose)">v 负</text>
     <line x1="419" y1="76" x2="473" y2="76" stroke="var(--text-secondary)" stroke-width="1.6" marker-end="url(#arrow-muted)"/>
     <path d="M 477 59 Q 448 42 419 59" fill="none" stroke="var(--win)" stroke-width="2" stroke-dasharray="4 2" marker-end="url(#arrow-win)"/>
-    <text x="595" y="73" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--win)">任一后继 Lose</text>
-    <text x="595" y="88" text-anchor="middle" font-size="10" fill="var(--text-secondary)">立刻短路定性 Win</text>
+    <text x="595" y="73" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--win)">有一个后继为负</text>
+    <text x="595" y="88" text-anchor="middle" font-size="10" fill="var(--text-secondary)">当前局面就赢</text>
 
     <!-- 全部后继皆为胜态时当前局面必败 -->
     <circle cx="400" cy="145" r="19" fill="var(--lose-bg)" stroke="var(--lose)" stroke-width="2"/>
-    <text x="400" y="149" text-anchor="middle" font-size="10" font-weight="700" fill="var(--lose)">p Lose</text>
+    <text x="400" y="149" text-anchor="middle" font-size="10" font-weight="700" fill="var(--lose)">p 负</text>
     <circle cx="495" cy="126" r="14" fill="var(--win-bg)" stroke="var(--win)" stroke-width="1.8"/>
-    <text x="495" y="130" text-anchor="middle" font-size="9.5" fill="var(--win)">Win</text>
+    <text x="495" y="130" text-anchor="middle" font-size="9.5" fill="var(--win)">胜</text>
     <circle cx="495" cy="164" r="14" fill="var(--win-bg)" stroke="var(--win)" stroke-width="1.8"/>
-    <text x="495" y="168" text-anchor="middle" font-size="9.5" fill="var(--win)">Win</text>
+    <text x="495" y="168" text-anchor="middle" font-size="9.5" fill="var(--win)">胜</text>
     <line x1="419" y1="139" x2="479" y2="128" stroke="var(--text-secondary)" stroke-width="1.5" marker-end="url(#arrow-muted)"/>
     <line x1="419" y1="151" x2="479" y2="162" stroke="var(--text-secondary)" stroke-width="1.5" marker-end="url(#arrow-muted)"/>
-    <text x="595" y="141" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--lose)">outdeg[p] 减至 0</text>
-    <text x="595" y="156" text-anchor="middle" font-size="10" fill="var(--text-secondary)">全部出边皆败 ⇒ Lose</text>
+    <text x="595" y="141" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--lose)">所有后继都为胜</text>
+    <text x="595" y="156" text-anchor="middle" font-size="10" fill="var(--text-secondary)">剩余计数归零，判负</text>
 
     <!-- 未能确定胜负的局面为平局 -->
     <circle cx="410" cy="206" r="15" fill="var(--draw-bg)" stroke="var(--draw)" stroke-width="2"/>
@@ -481,42 +438,40 @@ export const DIAGRAMS = {
     <text x="485" y="210" text-anchor="middle" font-size="10" font-weight="700" fill="var(--draw)">D₂</text>
     <path d="M 425 198 Q 447 186 470 198" fill="none" stroke="var(--draw)" stroke-width="1.8" marker-end="url(#arrow-draw)"/>
     <path d="M 470 214 Q 447 226 425 214" fill="none" stroke="var(--draw)" stroke-width="1.8" marker-end="url(#arrow-draw)"/>
-    <text x="595" y="203" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--draw)">队列空后残余环</text>
-    <text x="595" y="218" text-anchor="middle" font-size="10" fill="var(--text-secondary)">出度永不清零 ⇒ DRAW</text>
-  `, "图 7.1：左为双人交替的乘积状态图展开；右为三色逆推短路定胜、全灭定败与平局环收敛机制", "猫鼠追逐乘积图与三色逆推图解"),
+    <text x="595" y="203" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--draw)">队列已空</text>
+    <text x="595" y="218" text-anchor="middle" font-size="10" fill="var(--text-secondary)">仍能互相走回，判平</text>
+  `, "图 7.1　猫鼠位置相同，轮到谁走仍影响胜负标记。逆推时沿边的反方向传播。", "猫鼠追逐乘积图与三色逆推图解"),
 
   // 在两行矩阵博弈中找出下包络最高点。
   zeroSumEnvelope: () => wrapFigure(`
-    <text x="340" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">2 × n 矩阵博弈的几何包络线求解（Indifference 交点即最优混合策略）</text>
-
-    <!-- 两种纯策略对应的坐标轴 -->
-    <line x1="120" y1="195" x2="560" y2="195" stroke="var(--text-secondary)" stroke-width="1.8"/>
-    <line x1="160" y1="45" x2="160" y2="210" stroke="var(--text-secondary)" stroke-width="1.6"/>
-    <line x1="500" y1="45" x2="500" y2="210" stroke="var(--text-secondary)" stroke-width="1.6"/>
-    <text x="160" y="226" text-anchor="middle" font-size="11" fill="var(--text-secondary)">p₁ = 0 (纯策略 II)</text>
-    <text x="500" y="226" text-anchor="middle" font-size="11" fill="var(--text-secondary)">p₁ = 1 (纯策略 I)</text>
-
-    <!-- 对手三种列策略的期望收益 -->
-    <line x1="160" y1="65" x2="500" y2="175" stroke="var(--lose)" stroke-width="2"/>
-    <text x="510" y="179" font-size="10.5" fill="var(--lose)">列 j₁ 收益</text>
-
-    <line x1="160" y1="175" x2="500" y2="65" stroke="var(--accent)" stroke-width="2"/>
-    <text x="510" y="69" font-size="10.5" fill="var(--accent)">列 j₂ 收益</text>
-
-    <line x1="160" y1="102" x2="500" y2="92" stroke="var(--text-secondary)" stroke-width="1.6" stroke-dasharray="5 3"/>
-    <text x="510" y="96" font-size="10.5" fill="var(--text-secondary)">列 j₃（不影响下包络）</text>
-
-    <!-- 标出下包络及最优交点 -->
-    <polyline points="160,175 330,120 500,175" fill="none" stroke="var(--win)" stroke-width="3.6"/>
-    <circle cx="330" cy="120" r="6" fill="var(--win)" stroke="var(--bg-surface)" stroke-width="2"/>
-    <line x1="330" y1="126" x2="330" y2="195" stroke="var(--win)" stroke-dasharray="4 3" stroke-width="1.6"/>
-    <text x="330" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--win)">下包络最高点 V*</text>
-    <text x="330" y="211" text-anchor="middle" font-size="11" font-weight="700" fill="var(--win)">p₁* = ½</text>
-  `, "图 8.1：行玩家混合概率 p₁ 确定时，对手总选各列直线的最小下包络线；极大化下包络线即得纳什均衡", "零和矩阵博弈下包络线几何图解"),
+    <!-- p 为选择第一行的概率，纵轴是行方在指定列下的期望收益。 -->
+    <g font-size="13" font-weight="650" text-anchor="middle">
+      <text x="72" y="20" fill="var(--accent)">第一列　2p − 1</text>
+      <text x="201" y="20" fill="var(--lose)">第二列　1 − 2p</text>
+      <text x="319" y="20" fill="var(--text-secondary)">虚线　0.5</text>
+    </g>
+    <path d="M40 36 V166 M340 36 V166 M40 98 H340" stroke="var(--border-subtle)" fill="none"/>
+    <g font-size="13" fill="var(--text-secondary)" text-anchor="end">
+      <text x="30" y="41">+1</text>
+      <text x="30" y="103">0</text>
+      <text x="30" y="165">−1</text>
+    </g>
+    <g font-size="13" text-anchor="middle">
+      <text x="40" y="184" fill="var(--text-secondary)">p = 0</text>
+      <text x="190" y="184" font-weight="700" fill="var(--win)">p = ½</text>
+      <text x="340" y="184" fill="var(--text-secondary)">p = 1</text>
+    </g>
+    <line x1="40" y1="36" x2="340" y2="160" stroke="var(--lose)" stroke-width="2"/>
+    <line x1="40" y1="160" x2="340" y2="36" stroke="var(--accent)" stroke-width="2"/>
+    <line x1="40" y1="67" x2="340" y2="67" stroke="var(--text-secondary)" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <line x1="190" y1="98" x2="190" y2="166" stroke="var(--win)" stroke-dasharray="4 3"/>
+    <polyline points="40,160 190,98 340,160" fill="none" stroke="var(--win)" stroke-width="4"/>
+    <circle data-payoff cx="265" cy="129" r="6" fill="white" stroke="var(--win)" stroke-width="3"/>
+  `, "图 8.1　圆点是当前概率下的保证收益。粗线的最高点在 p = ½，此时收益为 0。", "行方的保证收益取各列期望收益的最小值", "0 0 380 196"),
 
   // 用温度图解释冷却和避免先走数值局面的原则。
   thermographDiagram: () => wrapFigure(`
-    <text x="165" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">Thermograph：随温度 t 冷却的左右停靠点</text>
+    <text x="165" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">开关降温时，两边的值逐渐靠拢</text>
     <!-- 温度图的价值轴和温度轴 -->
     <line x1="45" y1="205" x2="295" y2="205" stroke="var(--text-secondary)" stroke-width="1.5" marker-end="url(#arrow-muted)"/>
     <line x1="170" y1="215" x2="170" y2="54" stroke="var(--text-secondary)" stroke-width="1.3" stroke-dasharray="3 3"/>
@@ -527,7 +482,7 @@ export const DIAGRAMS = {
     <!-- 冻结后的竖直线 -->
     <line x1="170" y1="100" x2="170" y2="56" stroke="var(--draw)" stroke-width="3"/>
     <circle cx="170" cy="100" r="4.5" fill="var(--draw)"/>
-    <text x="228" y="96" font-size="10" font-weight="700" fill="var(--draw)">熔点 t = (x-y)/2</text>
+    <text x="228" y="96" font-size="10" font-weight="700" fill="var(--draw)">相遇时 t = (x−y)/2</text>
 
     <!-- 随温度变化的左右边界 -->
     <line x1="170" y1="100" x2="255" y2="205" stroke="var(--win)" stroke-width="2.5"/>
@@ -537,35 +492,35 @@ export const DIAGRAMS = {
     <text x="234" y="148" font-size="9.5" fill="var(--win)">x - t</text>
     <text x="104" y="148" font-size="9.5" fill="var(--lose)">y + t</text>
 
-    <line x1="340" y1="15" x2="340" y2="235" stroke="var(--border-subtle)" stroke-width="1.2"/>
+    <!-- 分栏 -->
 
     <!-- 避数原则和正则化简 -->
-    <text x="510" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">避数定理（Number Avoidance）与正则化简</text>
+    <text x="510" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">非数分量与纯数分量相加</text>
     <rect x="365" y="48" width="135" height="68" rx="8" fill="var(--draw-bg)" stroke="var(--draw)" stroke-width="1.8"/>
-    <text x="432" y="74" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--draw)">Hot 分量 G</text>
+    <text x="432" y="74" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--draw)">非数分量 G</text>
     <text x="432" y="92" text-anchor="middle" font-size="10" fill="var(--text-secondary)">如 Switch {2 | -1}</text>
-    <text x="432" y="106" text-anchor="middle" font-size="10" font-weight="700" fill="var(--win)">✓ 优先在此落子！</text>
+    <text x="432" y="106" text-anchor="middle" font-size="10" font-weight="700" fill="var(--win)">可先考虑这里</text>
 
     <text x="513" y="86" text-anchor="middle" font-size="16" font-weight="700" fill="var(--text-primary)">+</text>
 
     <rect x="526" y="48" width="135" height="68" rx="8" fill="var(--bg-elevated)" stroke="var(--border-subtle)" stroke-width="1.5"/>
     <text x="593" y="74" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text-primary)">纯数字 x</text>
     <text x="593" y="92" text-anchor="middle" font-size="10" fill="var(--text-secondary)">如 ½ 或 2</text>
-    <text x="593" y="106" text-anchor="middle" font-size="10" fill="var(--lose)">✕ 绝不先动纯数字</text>
+    <text x="593" y="106" text-anchor="middle" font-size="10" fill="var(--lose)">可以暂缓</text>
 
     <rect x="365" y="136" width="296" height="86" rx="8" fill="var(--bg-surface)" stroke="var(--border-subtle)"/>
-    <text x="513" y="158" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent)">正则形式化简两步法 (Canonical Form)</text>
-    <text x="513" y="179" text-anchor="middle" font-size="10.2" fill="var(--text-primary)">1. 删支配项：Left 选项中若 A ≤ B，删去劣选 A</text>
-    <text x="513" y="198" text-anchor="middle" font-size="10.2" fill="var(--text-primary)">2. 绕过可逆步：若 GL 走后对手可立即反制回 ≤ G，直接替换</text>
-  `, "图 6.2：左为热博弈 Thermograph 温度冷却三角形；右为避数定理与正则形式化简规则", "Thermograph 与避数定理图解"),
+    <text x="513" y="158" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent)">正则形式的两类化简</text>
+    <text x="513" y="179" text-anchor="middle" font-size="10.2" fill="var(--text-primary)">删支配项。左方有 A ≤ B 两个选项，保留 B。</text>
+    <text x="513" y="198" text-anchor="middle" font-size="10.2" fill="var(--text-primary)">绕过可逆步。若右方能回到 H ≤ G，改列 H 的左选项。</text>
+  `, "图 6.2　降温帮助比较抢先走的价值，删支配项和绕过可逆步可缩小局面。", "Thermograph 与避数定理图解"),
 
   // 说明带权局面逆推和弦图的角点消去。
   weightedAndChordal: () => wrapFigure(`
-    <text x="165" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">带权图 Min-Max Dijkstra 逆推差异</text>
+    <text x="165" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">带权图按代价从小到大确定状态</text>
     <circle cx="70" cy="85" r="18" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
     <text x="70" y="89" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--accent)">Min u</text>
     <circle cx="220" cy="65" r="17" fill="var(--win-bg)" stroke="var(--win)" stroke-width="2"/>
-    <text x="220" y="69" text-anchor="middle" font-size="10" font-weight="700" fill="var(--win)">Sink 0</text>
+    <text x="220" y="69" text-anchor="middle" font-size="10" font-weight="700" fill="var(--win)">终点 0</text>
     <circle cx="220" cy="145" r="17" fill="var(--draw-bg)" stroke="var(--draw)" stroke-width="2"/>
     <text x="220" y="149" text-anchor="middle" font-size="10" font-weight="700" fill="var(--draw)">v</text>
 
@@ -575,13 +530,13 @@ export const DIAGRAMS = {
     <text x="132" y="138" text-anchor="middle" font-size="10" font-weight="700" fill="var(--win)">w=2, dp[v]=3</text>
 
     <rect x="28" y="182" width="275" height="44" rx="6" fill="var(--bg-elevated)" stroke="var(--border-subtle)"/>
-    <text x="165" y="201" text-anchor="middle" font-size="10.2" fill="var(--text-primary)">虽然 0 先出队入栈，但 Min 不能直接锁定 100！</text>
-    <text x="165" y="217" text-anchor="middle" font-size="10.2" font-weight="700" fill="var(--win)">需按 dp 最小堆弹出：v(3) 先定 ⇒ u 选 2+3=5</text>
+    <text x="165" y="201" text-anchor="middle" font-size="10.2" fill="var(--text-primary)">首先发现直达终点的边，总代价为 100。</text>
+    <text x="165" y="217" text-anchor="middle" font-size="10.2" font-weight="700" fill="var(--win)">再确定 v 的值为 3，经 v 只要 2 + 3 = 5。</text>
 
-    <line x1="340" y1="15" x2="340" y2="235" stroke="var(--border-subtle)" stroke-width="1.2"/>
+    <!-- 分栏 -->
 
     <!-- 弦图的角点消去 -->
-    <text x="510" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">Cops &amp; Robbers：弦图角落退缩 c(G)=1</text>
+    <text x="510" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">连通弦图上一名警察就能抓到小偷</text>
     <!-- 三角形及其角点 -->
     <line x1="415" y1="130" x2="495" y2="75" stroke="var(--text-secondary)" stroke-width="2"/>
     <line x1="415" y1="130" x2="495" y2="165" stroke="var(--text-secondary)" stroke-width="2"/>
@@ -599,66 +554,67 @@ export const DIAGRAMS = {
     <text x="585" y="124" text-anchor="middle" font-size="10" fill="var(--text-primary)">z</text>
 
     <rect x="365" y="190" width="290" height="38" rx="6" fill="var(--bg-elevated)" stroke="var(--border-subtle)"/>
-    <text x="510" y="207" text-anchor="middle" font-size="10.2" font-weight="700" fill="var(--accent)">N[vᵢ] ⊆ N[u] ⇒ 角落点 vᵢ 被 u 严格支配</text>
-    <text x="510" y="222" text-anchor="middle" font-size="10" fill="var(--text-secondary)">警察只需在归纳图抓住影子，再一步吃掉角落点！</text>
-  `, "图 7.2：左为带权 Min-Max Dijkstra 避免劣边锁定；右为弦图角落支配退缩（Cop Number = 1）", "带权 Dijkstra 逆推与弦图退缩图解"),
+    <text x="510" y="207" text-anchor="middle" font-size="10.2" font-weight="700" fill="var(--accent)">N[vᵢ] ⊆ N[u]，可以先删去角点 vᵢ</text>
+    <text x="510" y="222" text-anchor="middle" font-size="10" fill="var(--text-secondary)">小偷若在 vᵢ，就暂时把他看成在 u。</text>
+  `, "图 7.2　带权逆推要比较路径代价。追逃问题可以利用闭邻域包含关系。", "带权 Dijkstra 逆推与弦图退缩图解"),
 
   // 对比多堆取石、棋子越过规则与连点成框的控制权。
   mooreWelterDots: () => wrapFigure(`
     <!-- 逐位统计各堆的二进制数 -->
-    <text x="115" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">① Moore Nimₖ (k=2)</text>
+    <text x="115" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">① Moore Nim，k = 2</text>
     <rect x="26" y="42" width="180" height="145" rx="6" fill="var(--bg-elevated)" stroke="var(--border-subtle)"/>
-    <text x="116" y="64" text-anchor="middle" font-size="11" font-family="var(--font-mono)" fill="var(--text-primary)">堆1: 5 = 1 0 1</text>
-    <text x="116" y="86" text-anchor="middle" font-size="11" font-family="var(--font-mono)" fill="var(--text-primary)">堆2: 5 = 1 0 1</text>
-    <text x="116" y="108" text-anchor="middle" font-size="11" font-family="var(--font-mono)" fill="var(--text-primary)">堆3: 5 = 1 0 1</text>
+    <text x="116" y="64" text-anchor="middle" font-size="11" font-family="var(--font-mono)" fill="var(--text-primary)">第 1 堆　5 = 1 0 1</text>
+    <text x="116" y="86" text-anchor="middle" font-size="11" font-family="var(--font-mono)" fill="var(--text-primary)">第 2 堆　5 = 1 0 1</text>
+    <text x="116" y="108" text-anchor="middle" font-size="11" font-family="var(--font-mono)" fill="var(--text-primary)">第 3 堆　5 = 1 0 1</text>
     <line x1="42" y1="120" x2="190" y2="120" stroke="var(--border-subtle)"/>
-    <text x="116" y="140" text-anchor="middle" font-size="11" font-family="var(--font-mono)" font-weight="700" fill="var(--win)">列和:    3 0 3</text>
-    <text x="116" y="162" text-anchor="middle" font-size="10.5" fill="var(--win)">每位 ≡ 0 (mod k+1)</text>
-    <text x="116" y="178" text-anchor="middle" font-size="10" fill="var(--text-secondary)">一次改至多k位无法破坏</text>
-    <text x="115" y="212" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">k=1 时即普通异或</text>
+    <text x="116" y="140" text-anchor="middle" font-size="11" font-family="var(--font-mono)" font-weight="700" fill="var(--win)">各列之和　3 0 3</text>
+    <text x="116" y="162" text-anchor="middle" font-size="10.5" fill="var(--win)">各列都是 3 的倍数</text>
+    <text x="116" y="178" text-anchor="middle" font-size="10" fill="var(--text-secondary)">动 1 或 2 堆必破坏平衡</text>
+    <text x="115" y="212" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">看变化的最高位即可</text>
 
-    <line x1="226" y1="15" x2="226" y2="235" stroke="var(--border-subtle)" stroke-width="1.2"/>
+    <!-- 分栏 -->
 
     <!-- 银元游戏与威尔特游戏 -->
-    <text x="340" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">② 滑子 vs 跳子 (Welter)</text>
+    <text x="340" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">② 能否越过别的棋子</text>
     <g transform="translate(245, 52)">
       <rect x="0" y="0" width="38" height="34" fill="var(--bg-surface)" stroke="var(--border-subtle)"/>
       <rect x="38" y="0" width="38" height="34" fill="var(--accent-soft)" stroke="var(--accent)"/>
-      <rect x="76" y="0" width="38" height="34" fill="var(--bg-surface)" stroke="var(--border-subtle)"/>
-      <rect x="114" y="0" width="38" height="34" fill="var(--win-bg)" stroke="var(--win)"/>
+      <rect x="76" y="0" width="38" height="34" fill="var(--win-bg)" stroke="var(--win)"/>
+      <rect x="114" y="0" width="38" height="34" fill="var(--bg-surface)" stroke="var(--border-subtle)"/>
       <rect x="152" y="0" width="38" height="34" fill="var(--bg-surface)" stroke="var(--border-subtle)"/>
       <text x="19" y="22" text-anchor="middle" font-size="10" fill="var(--text-secondary)">0</text>
       <circle cx="57" cy="17" r="10" fill="var(--accent)"/>
       <text x="57" y="21" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">1</text>
-      <text x="95" y="22" text-anchor="middle" font-size="10" fill="var(--text-secondary)">2</text>
-      <circle cx="133" cy="17" r="10" fill="var(--win)"/>
-      <text x="133" y="21" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">3</text>
+      <circle cx="95" cy="17" r="10" fill="var(--win)"/>
+      <text x="95" y="21" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">2</text>
+      <text x="133" y="22" text-anchor="middle" font-size="10" fill="var(--text-secondary)">3</text>
       <text x="171" y="22" text-anchor="middle" font-size="10" fill="var(--text-secondary)">4</text>
     </g>
-    <text x="340" y="114" text-anchor="middle" font-size="10.2" fill="var(--accent)">不可跨过 (Silver Dollar): 间距梯 Nim</text>
-    <text x="340" y="132" text-anchor="middle" font-size="10.2" fill="var(--win)">可越过 (Welter): [a|b] = (a⊕b) - 1</text>
+    <text x="340" y="114" text-anchor="middle" font-size="10.2" fill="var(--accent)">不能越过，两个棋子间没有空格，值为 0</text>
+    <text x="340" y="132" text-anchor="middle" font-size="10.2" fill="var(--win)">能越过，值为 (1⊕2) − 1 = 2</text>
     <rect x="242" y="150" width="196" height="58" rx="6" fill="var(--bg-elevated)" stroke="var(--border-subtle)"/>
-    <text x="340" y="170" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text-primary)">Conway 配对定理 (Mating)</text>
-    <text x="340" y="187" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">按最高共同低位配对两枚硬币，</text>
-    <text x="340" y="201" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">化简各对后直接 XOR 累加！</text>
+    <text x="340" y="170" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text-primary)">Welter 的配对次序</text>
+    <text x="340" y="187" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">每次选末尾相同位数最多的一对，</text>
+    <text x="340" y="201" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">落单的一枚直接用坐标。</text>
 
-    <line x1="454" y1="15" x2="454" y2="235" stroke="var(--border-subtle)" stroke-width="1.2"/>
+    <!-- 分栏 -->
 
     <!-- 连点成框的让格策略 -->
-    <text x="568" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">③ 点格棋 Double-Cross</text>
+    <text x="568" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">③ 点格棋让出最后两格</text>
     <g transform="translate(476, 52)">
       <!-- 相连的三个方格 -->
       <rect x="0" y="0" width="180" height="54" fill="var(--bg-elevated)" stroke="var(--text-secondary)" stroke-width="2"/>
-      <line x1="60" y1="0" x2="60" y2="54" stroke="var(--border-subtle)" stroke-dasharray="4 3" stroke-width="2"/>
-      <line x1="120" y1="0" x2="120" y2="54" stroke="var(--lose)" stroke-width="3"/>
-      <text x="30" y="32" text-anchor="middle" font-size="11" font-weight="700" fill="var(--win)">拿走+1</text>
-      <text x="90" y="32" text-anchor="middle" font-size="11" font-weight="700" fill="var(--draw)">留2格!</text>
-      <text x="150" y="32" text-anchor="middle" font-size="11" font-weight="700" fill="var(--draw)">留2格!</text>
+      <line x1="60" y1="0" x2="60" y2="54" stroke="var(--text-secondary)" stroke-width="2"/>
+      <line x1="120" y1="0" x2="120" y2="54" stroke="var(--border-subtle)" stroke-dasharray="4 3" stroke-width="2"/>
+      <line x1="180" y1="0" x2="180" y2="54" stroke="var(--lose)" stroke-width="4"/>
+      <text x="30" y="32" text-anchor="middle" font-size="11" font-weight="700" fill="var(--win)">已拿到</text>
+      <text x="90" y="32" text-anchor="middle" font-size="11" font-weight="700" fill="var(--draw)">留给对方</text>
+      <text x="150" y="32" text-anchor="middle" font-size="11" font-weight="700" fill="var(--draw)">留给对方</text>
     </g>
-    <text x="568" y="135" text-anchor="middle" font-size="10.2" font-weight="700" fill="var(--lose)">切红边=一箭双雕(弃2分保控制权)</text>
-    <text x="568" y="158" text-anchor="middle" font-size="10" fill="var(--text-secondary)">被迫丢分的同时把下一条长链的</text>
-    <text x="568" y="175" text-anchor="middle" font-size="10" fill="var(--text-secondary)">首切权交给对手 ⇒ 归约为 Nimstring！</text>
-  `, "图 9.1：Moore Nim_k 模 (k+1) 平衡、Silver Dollar vs Welter 跳子配对定理、及点格棋 Double-Cross 控制权转移", "Moore Nim_k、Welter 与点格棋图解"),
+    <text x="568" y="135" text-anchor="middle" font-size="10.2" font-weight="700" fill="var(--lose)">画右侧红边，留下中间的虚线</text>
+    <text x="568" y="158" text-anchor="middle" font-size="10" fill="var(--text-secondary)">对方若补虚线就会同时拿两格，</text>
+    <text x="568" y="175" text-anchor="middle" font-size="10" fill="var(--text-secondary)">还得先打开下一条链。</text>
+  `, "图 9.1　限制动几堆、允许越子、得分后连走，三种规则需要分别判断。", "Moore Nim_k、Welter 与点格棋图解"),
 
   // 对比尼姆数运算和独立游戏的异或计数。
   nimberLogAndFwt: () => wrapFigure(`
@@ -710,7 +666,7 @@ export const DIAGRAMS = {
   // 展示随机转移的方程与非零和博弈的逆向归纳。
   stochasticKuhn: () => wrapFigure(`
     <!-- 有环随机游戏的状态方程 -->
-    <text x="165" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">有环随机博弈：概率转移线性方程组</text>
+    <text x="165" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">把循环转移写成胜率方程</text>
     <circle cx="90" cy="118" r="22" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
     <text x="90" y="122" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent)">p₀</text>
     <circle cx="220" cy="118" r="22" fill="var(--draw-bg)" stroke="var(--draw)" stroke-width="2"/>
@@ -726,12 +682,12 @@ export const DIAGRAMS = {
     <line x1="220" y1="140" x2="220" y2="174" stroke="var(--lose)" stroke-width="2" marker-end="url(#arrow-lose)"/>
     <text x="220" y="188" text-anchor="middle" font-size="10" font-weight="700" fill="var(--lose)">0.5 → LOSE(0)</text>
 
-    <text x="165" y="220" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--accent)">高斯消元：p₀=0.5+0.5p₁, p₁=0.5p₀ ⇒ p₀=⅔</text>
+    <text x="165" y="220" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--accent)">p₀ = 0.5 + 0.5p₁，p₁ = 0.5p₀，解得 p₀ = ⅔</text>
 
-    <line x1="340" y1="15" x2="340" y2="235" stroke="var(--border-subtle)" stroke-width="1.2"/>
+    <!-- 分栏 -->
 
     <!-- 非零和游戏的逆向归纳 -->
-    <text x="510" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">非零和扩展式 Kuhn 博弈树逆向归纳</text>
+    <text x="510" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">非零和博弈树从叶子向上选</text>
     <circle cx="510" cy="54" r="16" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
     <text x="510" y="58" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent)">A选</text>
 
@@ -753,13 +709,13 @@ export const DIAGRAMS = {
     <text x="545" y="198" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--win)">(4, 3)</text>
     <text x="635" y="198" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">(2, 0)</text>
 
-    <text x="510" y="226" text-anchor="middle" font-size="10.2" fill="var(--text-secondary)">B 最大化第2分量分别选 (1,5) 与 (4,3)；故 A 选右分支得 (4,3)！</text>
-  `, "图 11.1：左为有环随机博弈高斯消元求解；右为非零和博弈树（双方各自最大化向量分量 (u₁, u₂)）", "随机博弈与非零和博弈树图解"),
+    <text x="510" y="226" text-anchor="middle" font-size="10.2" fill="var(--text-secondary)">B 看第二项，留下 (1,5) 和 (4,3)。A 看第一项，选后者。</text>
+  `, "图 11.1　随机转移要按概率加权，轮流决策要看行动者自己的收益。", "随机博弈与非零和博弈树图解"),
 
   // 展示对称应对与自适应对手如何影响可行集合。
   mirrorAndAdversary: () => wrapFigure(`
     <!-- 对称模仿 -->
-    <text x="165" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">对称模仿策略（中心 / 图同构配对）</text>
+    <text x="165" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">先占中心，再按中心对称回应</text>
     <rect x="75" y="48" width="180" height="140" rx="10" fill="var(--bg-elevated)" stroke="var(--border-subtle)" stroke-width="1.6"/>
     <line x1="120" y1="88" x2="210" y2="148" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3"/>
     <circle cx="165" cy="118" r="18" fill="var(--win-bg)" stroke="var(--win)" stroke-width="2.2"/>
@@ -768,36 +724,36 @@ export const DIAGRAMS = {
     <text x="110" y="86" text-anchor="middle" font-size="10" font-weight="700" fill="var(--lose)">B</text>
     <circle cx="220" cy="154" r="13" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8"/>
     <text x="220" y="158" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent)">A</text>
-    <text x="165" y="212" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">先手占正中，后手下 B 必对称存在空闲位置 A！</text>
-    <text x="165" y="229" text-anchor="middle" font-size="10" fill="var(--win)">无需算任何 SG 值，直接 O(1) 获胜</text>
+    <text x="165" y="212" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">先取唯一的不动点。对方取 B 时，回应 A。</text>
+    <text x="165" y="229" text-anchor="middle" font-size="10" fill="var(--win)">要证明对称点仍空着，且回应始终合法。</text>
 
-    <line x1="340" y1="15" x2="340" y2="235" stroke="var(--border-subtle)" stroke-width="1.2"/>
+    <!-- 分栏 -->
 
     <!-- 自适应对手的分支选择 -->
-    <text x="510" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">自适应交互对抗：候选空间 S 的极小极大</text>
+    <text x="510" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-primary)">选择问题时看最大的剩余分支</text>
     <rect x="368" y="48" width="284" height="36" rx="6" fill="var(--bg-elevated)" stroke="var(--border-subtle)"/>
-    <text x="510" y="70" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text-primary)">当前可行解空间 |S|</text>
+    <text x="510" y="70" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text-primary)">当前候选数 |S|</text>
 
     <line x1="465" y1="84" x2="430" y2="118" stroke="var(--win)" stroke-width="2" marker-end="url(#arrow-win)"/>
     <line x1="555" y1="84" x2="590" y2="118" stroke="var(--lose)" stroke-width="2" marker-end="url(#arrow-lose)"/>
 
     <rect x="362" y="122" width="136" height="44" rx="6" fill="var(--win-bg)" stroke="var(--win)"/>
-    <text x="430" y="141" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--win)">回答 YES ⇒ |S₁|</text>
-    <text x="430" y="157" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">较小的分支</text>
+    <text x="430" y="141" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--win)">答是，剩 |S₁| 个</text>
+    <text x="430" y="157" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">较小分支</text>
 
     <rect x="522" y="122" width="136" height="44" rx="6" fill="var(--lose-bg)" stroke="var(--lose)"/>
-    <text x="590" y="141" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--lose)">回答 NO ⇒ |S₂|</text>
-    <text x="590" y="157" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">自适应对手选 max(|S₁|,|S₂|)</text>
+    <text x="590" y="141" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--lose)">答否，剩 |S₂| 个</text>
+    <text x="590" y="157" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">较大分支</text>
 
     <rect x="368" y="182" width="284" height="42" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/>
-    <text x="510" y="200" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--accent)">询问者目标：选查询 Q 最小化 max(|S₁|, |S₂|)</text>
-    <text x="510" y="216" text-anchor="middle" font-size="10" fill="var(--text-secondary)">势能 Φ = log |S| 每步保证稳定收缩</text>
-  `, "图 12.1：左为中心对称模仿必胜构造；右为交互题自适应评测机的势能压缩对抗模型", "对称模仿与自适应交互对抗图解"),
+    <text x="510" y="200" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--accent)">在可问的问题中，最小化 max(|S₁|, |S₂|)</text>
+    <text x="510" y="216" text-anchor="middle" font-size="10" fill="var(--text-secondary)">若每步都能平分，候选数就能逐步减半。</text>
+  `, "图 12.1　对称回应要检查合法性，交互询问要看最坏的回答。", "对称模仿与自适应交互对抗图解"),
 
   // 从多分量温度图选择着法，区分温度和原子权重。
   coolingAndAtomic: () => wrapFigure(`
     <!-- 多分量的温度图 -->
-    <text x="165" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">多分量热图宽度 W_i(t) 与 Thermostrat</text>
+    <text x="165" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">从温度图读出两个分量还在争什么</text>
     <line x1="40" y1="192" x2="305" y2="192" stroke="var(--text-secondary)" stroke-width="1.4"/>
     <line x1="170" y1="45" x2="170" y2="198" stroke="var(--border-subtle)" stroke-width="1.2" stroke-dasharray="3 3"/>
     <!-- 热博弈的三角形区域 -->
@@ -807,33 +763,33 @@ export const DIAGRAMS = {
     <path d="M 118 192 L 155 128 L 155 46" fill="none" stroke="var(--win)" stroke-width="2"/>
     <!-- 环境温度所在的水平线 -->
     <line x1="56" y1="128" x2="288" y2="128" stroke="var(--lose)" stroke-width="1.8" stroke-dasharray="5 3"/>
-    <text x="285" y="122" text-anchor="end" font-size="10" font-weight="700" fill="var(--lose)">环境温度 T</text>
-    <text x="170" y="210" text-anchor="middle" font-size="10" fill="var(--text-secondary)">左壁 L(t) vs 右壁 R(t)，W(t)=max W_i(t)</text>
-    <text x="170" y="228" text-anchor="middle" font-size="10.2" font-weight="700" fill="var(--accent)">误差 ≤ max t(G_i)，优先抢最宽热点！</text>
+    <text x="285" y="122" text-anchor="end" font-size="10" font-weight="700" fill="var(--lose)">温度 T</text>
+    <text x="170" y="210" text-anchor="middle" font-size="10" fill="var(--text-secondary)">在同一高度观察每对左右墙的间距。</text>
+    <text x="170" y="228" text-anchor="middle" font-size="10.2" font-weight="700" fill="var(--accent)">先考虑间距较大的分量，仍要验证走法。</text>
 
-    <line x1="340" y1="15" x2="340" y2="235" stroke="var(--border-subtle)" stroke-width="1.2"/>
+    <!-- 分栏 -->
 
     <!-- 原子权重 -->
-    <text x="510" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">All-Small 原子权（Uppitiness）与远程星</text>
+    <text x="510" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">全小博弈的原子权</text>
     <rect x="366" y="46" width="288" height="44" rx="7" fill="var(--win-bg)" stroke="var(--win)" stroke-width="1.5"/>
-    <text x="510" y="65" text-anchor="middle" font-size="11" font-weight="700" fill="var(--win)">aw(↑) = 1，aw(*) = 0，aw(↓) = -1，aw(↓↓) = -2</text>
-    <text x="510" y="81" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">G₀ = { aw(G^L) - 2 | aw(G^R) + 2 }（±2 冷却偏置）</text>
+    <text x="510" y="65" text-anchor="middle" font-size="11" font-weight="700" fill="var(--win)">aw(↑) = 1，aw(*) = 0，aw(↓) = −1</text>
+    <text x="510" y="81" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">先把左选项的权减 2，右选项的权加 2。</text>
 
     <line x1="510" y1="90" x2="510" y2="120" stroke="var(--text-secondary)" stroke-width="1.6" marker-end="url(#arrow-muted)"/>
 
     <rect x="366" y="122" width="288" height="46" rx="7" fill="var(--draw-bg)" stroke="var(--draw)" stroke-width="1.5"/>
-    <text x="510" y="142" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--draw)">整数偏心检查：对比远程星 ★ = *M</text>
-    <text x="510" y="158" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">若 g &gt; ★ 取最大 &lt; R+2；若 g &lt; ★ 取最小 &gt; L-2</text>
+    <text x="510" y="142" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--draw)">遇到整数时还要与远程星比较</text>
+    <text x="510" y="158" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">远程星取足够大的单堆 Nim。</text>
 
     <rect x="366" y="182" width="288" height="42" rx="7" fill="var(--accent-soft)" stroke="var(--accent)"/>
-    <text x="510" y="200" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--accent)">aw(G) ≥ 2 ⇒ G &gt; 0 必胜；aw(G) ≥ 1 ⇒ g + ★ ≥ 0</text>
-    <text x="510" y="216" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">全小博弈彻底摆脱 Nim 杂音的精确上/下界度量</text>
-  `, "图 13.1：左为多分量热图复合宽度与 Thermostrat 策略；右为 All-Small 博弈原子权偏移与远程星判定", "Thermostrat 与原子权图解"),
+    <text x="510" y="200" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--accent)">均值同为 0，胜负仍有区别</text>
+    <text x="510" y="216" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">星号 * 是先手胜，↑ 是左方胜。</text>
+  `, "图 13.1　温度图比较先走的价值，原子权帮助区分均值相同的全小博弈。", "Thermostrat 与原子权图解"),
 
   // 展示有环局面的广义 SG 值与反常商的构造。
   smithLoopyAndQuotient: () => wrapFigure(`
     <!-- 有环游戏的广义 SG 值 -->
-    <text x="165" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">Smith 有环广义 SG：∞(S) 与求和规则</text>
+    <text x="165" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">Smith 广义 SG 中的无限值</text>
     <circle cx="95" cy="95" r="20" fill="var(--draw-bg)" stroke="var(--draw)" stroke-width="2"/>
     <text x="95" y="99" text-anchor="middle" font-size="11" font-weight="700" fill="var(--draw)">∞({0})</text>
     <circle cx="220" cy="95" r="20" fill="var(--draw-bg)" stroke="var(--draw)" stroke-width="2"/>
@@ -846,46 +802,46 @@ export const DIAGRAMS = {
     <line x1="108" y1="112" x2="146" y2="160" stroke="var(--win)" stroke-width="1.8" marker-end="url(#arrow-win)"/>
     <line x1="208" y1="112" x2="170" y2="160" stroke="var(--win)" stroke-width="1.8" marker-end="url(#arrow-win)"/>
 
-    <text x="165" y="213" text-anchor="middle" font-size="10.2" font-weight="700" fill="var(--accent)">∞(S) + *k = 胜 iff k ∈ S，否则平局</text>
-    <text x="165" y="230" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">∞(S₁) + ∞(S₂) 恒平局（谁进有限 k∈S 对手必胜）</text>
+    <text x="165" y="213" text-anchor="middle" font-size="10.2" font-weight="700" fill="var(--accent)">∞(S) 与 *k 求和，k ∈ S 时先手胜，否则平局</text>
+    <text x="165" y="230" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">两个无限值相加是平局，双方都能避免失败。</text>
 
-    <line x1="340" y1="15" x2="340" y2="235" stroke="var(--border-subtle)" stroke-width="1.2"/>
+    <!-- 分栏 -->
 
     <!-- 八进制规则与反常商 -->
-    <text x="510" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">Octal 八进制掩码 &amp; Misère 商幺半群</text>
+    <text x="510" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">从八进制规则到反常商</text>
     <rect x="366" y="46" width="288" height="58" rx="7" fill="var(--bg-elevated)" stroke="var(--border-subtle)"/>
-    <text x="510" y="65" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent)">八进制编码 d₀ . d₁ d₂ d₃ ...</text>
-    <text x="510" y="83" text-anchor="middle" font-size="10" fill="var(--text-secondary)">d_k 第 j 位 = 取走 k 颗后允许分裂成 j 非空堆</text>
-    <text x="510" y="97" text-anchor="middle" font-size="9.5" fill="var(--win)">例：0.137 (Dawson 周期34) · 0.77 (Kayles 周期12)</text>
+    <text x="510" y="65" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent)">规则 d₀ . d₁ d₂ d₃ …</text>
+    <text x="510" y="83" text-anchor="middle" font-size="10" fill="var(--text-secondary)">dₖ 的第 j 位表示取 k 颗后可留下 j 个非空堆。</text>
+    <text x="510" y="97" text-anchor="middle" font-size="9.5" fill="var(--win)">例　0.77 表示 Kayles，允许取 1 或 2 颗。</text>
 
     <rect x="366" y="120" width="288" height="104" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
-    <text x="510" y="140" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent)">Plambeck–Siegel Misère 商结构 Q(G)</text>
+    <text x="510" y="140" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent)">在同一类游戏中定义等价关系</text>
     <text x="510" y="160" text-anchor="middle" font-size="10" fill="var(--text-primary)">X ≡ Y  ⟺  ∀ 上下文 Z，o⁻(X + Z) = o⁻(Y + Z)</text>
-    <text x="510" y="180" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">把无限分裂反常局面压缩成有限可交换幺半群 + 必败核 P</text>
-    <text x="510" y="200" text-anchor="middle" font-size="9.8" fill="var(--lose)">彻底解决 Take-and-Break 中 SJ 定理失效难题</text>
-  `, "图 14.1：左为 Smith 有环广义 SG 与无限平局态求和规律；右为 Octal 编码及 Plambeck–Siegel 反常商同态", "Smith 广义 SG 与 Misere 商图解"),
+    <text x="510" y="180" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">把等价的局面归为一类，记录哪些类必败。</text>
+    <text x="510" y="200" text-anchor="middle" font-size="9.8" fill="var(--lose)">只有类数有限时，才能用有限表表示整个商。</text>
+  `, "图 14.1　无限对局和反常终局是两种规则，局面求和的方法也不同。", "Smith 广义 SG 与 Misere 商图解"),
 
   // 对比随机零和博弈的价值迭代和扑克的信息集。
   fergusonShapleyBehavioral: () => wrapFigure(`
     <!-- 随机博弈的压缩映射 -->
-    <text x="165" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">Shapley 随机博弈 Bellman 压缩算子</text>
+    <text x="165" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">逐状态求解零和矩阵博弈</text>
     <rect x="42" y="48" width="246" height="44" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-    <text x="165" y="67" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent)">状态 k 局部收益阵 M_k(v)</text>
+    <text x="165" y="67" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent)">状态 k 的收益矩阵 Mₖ(v)</text>
     <text x="165" y="83" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">m_ij = r_ij^(k) + ∑ P_ij^(k)(ℓ) · v_ℓ</text>
 
     <line x1="165" y1="92" x2="165" y2="120" stroke="var(--win)" stroke-width="2" marker-end="url(#arrow-win)"/>
 
     <rect x="42" y="122" width="246" height="44" rx="7" fill="var(--win-bg)" stroke="var(--win)" stroke-width="1.5"/>
-    <text x="165" y="141" text-anchor="middle" font-size="11" font-weight="700" fill="var(--win)">值迭代 v_k^(t+1) ← Val(M_k(v^(t)))</text>
-    <text x="165" y="157" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">停机概率 s &gt; 0 ⇒ 压缩因子 (1 - s) &lt; 1</text>
+    <text x="165" y="141" text-anchor="middle" font-size="11" font-weight="700" fill="var(--win)">用各矩阵的博弈值更新每个状态的值</text>
+    <text x="165" y="157" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">若停机概率至少为 s &gt; 0，压缩系数至多为 1 − s。</text>
 
-    <text x="165" y="192" text-anchor="middle" font-size="10.2" fill="var(--text-primary)">Banach 不动点定理保证唯一稳态最优策略 (p*, q*)</text>
-    <text x="165" y="212" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">亦涵盖 2×n 下包络与 Brown–Robinson 虚拟对弈</text>
+    <text x="165" y="192" text-anchor="middle" font-size="10.2" fill="var(--text-primary)">迭代收敛到唯一的价值向量。</text>
+    <text x="165" y="212" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">达到该价值的策略可能有多组。</text>
 
-    <line x1="340" y1="15" x2="340" y2="235" stroke="var(--border-subtle)" stroke-width="1.2"/>
+    <!-- 分栏 -->
 
     <!-- 扑克中的信息集 -->
-    <text x="510" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">不完全信息 Kuhn 树与信息集 (Poker)</text>
+    <text x="510" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">同一个信息集只能用一份行为策略</text>
     <circle cx="510" cy="48" r="14" fill="var(--draw-bg)" stroke="var(--draw)" stroke-width="1.8"/>
     <text x="510" y="52" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--draw)">自然</text>
     <line x1="498" y1="59" x2="430" y2="96" stroke="var(--text-secondary)" stroke-width="1.5"/>
@@ -907,31 +863,31 @@ export const DIAGRAMS = {
     <text x="430" y="168" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--lose)">P2</text>
     <circle cx="590" cy="164" r="12" fill="var(--lose-bg)" stroke="var(--lose)"/>
     <text x="590" y="168" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--lose)">P2</text>
-    <text x="510" y="168" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--lose)">P2 同一信息集 (不知手牌)</text>
+    <text x="510" y="168" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--lose)">P2 看不到 P1 的牌</text>
 
-    <text x="510" y="206" text-anchor="middle" font-size="10" fill="var(--text-secondary)">P1 差牌按概率诈唬（Bluff），P2 用行为策略混选跟/弃</text>
-    <text x="510" y="224" text-anchor="middle" font-size="9.8" fill="var(--accent)">完美记忆 ⇒ 行为策略与全局混合策略严格等价</text>
-  `, "图 15.1：左为 Shapley 随机博弈压缩不动点；右为扑克终局的 Kuhn 树共享信息集与行为策略", "随机博弈与信息集行为策略图解"),
+    <text x="510" y="206" text-anchor="middle" font-size="10" fill="var(--text-secondary)">P2 必须在两个节点按相同概率跟注。</text>
+    <text x="510" y="224" text-anchor="middle" font-size="9.8" fill="var(--accent)">完美记忆下，行为策略与混合策略可实现相同结果分布。</text>
+  `, "图 15.1　正的停机概率下界保证价值收敛，信息集限制玩家能依据什么行动。", "随机博弈与信息集行为策略图解"),
 
   // 用收益三角形说明联盟核心，并展示两棵边不交生成树。
   nashCoalitionShapley: () => wrapFigure(`
     <!-- 联盟核心与核仁 -->
-    <text x="165" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">多人联盟博弈：分配单纯形、核心与核仁</text>
+    <text x="165" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">三人分配中，哪些方案属于核心</text>
     <polygon points="165,48 68,188 262,188" fill="var(--bg-elevated)" stroke="var(--border-subtle)" stroke-width="1.8"/>
     <!-- 分配单纯形内的核心 -->
     <polygon points="165,92 118,162 212,162" fill="var(--win-bg)" stroke="var(--win)" stroke-width="2"/>
     <circle cx="165" cy="138" r="5.5" fill="var(--accent)"/>
     <text x="165" y="127" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent)">核仁</text>
-    <text x="165" y="156" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--win)">核（Core）</text>
+    <text x="165" y="156" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--win)">核心</text>
     <text x="165" y="42" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">v({1})</text>
     <text x="64" y="202" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">v({2})</text>
     <text x="266" y="202" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">v({3})</text>
-    <text x="165" y="224" text-anchor="middle" font-size="10" fill="var(--text-primary)">∀S: x(S) ≥ v(S)；Nucleolus 字典序极小化最大不满</text>
+    <text x="165" y="224" text-anchor="middle" font-size="10" fill="var(--text-primary)">核心中的分配对每个联盟 S 都满足 x(S) ≥ v(S)。</text>
 
-    <line x1="340" y1="15" x2="340" y2="235" stroke="var(--border-subtle)" stroke-width="1.2"/>
+    <!-- 分栏 -->
 
     <!-- 香农开关游戏 -->
-    <text x="510" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">Shannon 开关博弈：双边不交生成树 (K₄)</text>
+    <text x="510" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">K₄ 上的两棵边不相交的生成树</text>
     <!-- 完全图中的两棵生成树 -->
     <circle cx="430" cy="76" r="14" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
     <text x="430" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent)">s</text>
@@ -951,17 +907,17 @@ export const DIAGRAMS = {
     <line x1="441" y1="86" x2="579" y2="158" stroke="var(--win)" stroke-width="2.2" stroke-dasharray="5 3"/>
     <line x1="441" y1="158" x2="579" y2="86" stroke="var(--win)" stroke-width="2.2" stroke-dasharray="5 3"/>
 
-    <text x="510" y="204" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent)">实线 T₁ 与虚线 T₂ 边不交 ⇒ 后手 Short 必胜</text>
-    <text x="510" y="224" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">Edmonds 拟阵交增广对偶检测 2-树连通块 (Clump)</text>
-  `, "图 16.1：左为三人博弈核心多面体与唯一核仁；右为 Lehman 定理下的双生成树边不交分解", "核心核仁与 Shannon 开关图解"),
+    <text x="510" y="204" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent)">两棵树不共用边，有利于后走的接通方。</text>
+    <text x="510" y="224" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">删去一条边，总有一棵树保持连通。</text>
+  `, "图 16.1　核心要求没有联盟愿意单独离开。开关博弈可以用两棵树保障连通。", "核心核仁与 Shannon 开关图解"),
 
   // 展示字典树的异或标记和轮廓线动态规划。
   cpAdvancedVisuals: () => wrapFigure(`
     <!-- 二进制字典树的异或标记 -->
-    <text x="165" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">01-Trie 全局异或 Tag + O(log V) MEX</text>
+    <text x="165" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">用二进制字典树找 mex</text>
     <circle cx="165" cy="52" r="14" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8"/>
     <text x="165" y="56" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent)">根</text>
-    <text x="195" y="56" font-size="9.5" font-weight="700" fill="var(--lose)">异或标记交换左右子树</text>
+    <text x="195" y="56" font-size="9.5" font-weight="700" fill="var(--lose)">异或这一位为 1，就换左右子树</text>
 
     <line x1="154" y1="62" x2="105" y2="104" stroke="var(--win)" stroke-width="2"/>
     <line x1="176" y1="62" x2="225" y2="104" stroke="var(--text-secondary)" stroke-width="1.6"/>
@@ -970,14 +926,14 @@ export const DIAGRAMS = {
     <rect x="185" y="104" width="80" height="34" rx="6" fill="var(--lose-bg)" stroke="var(--lose)"/>
     <text x="225" y="125" text-anchor="middle" font-size="10" font-weight="700" fill="var(--lose)">右侧找 mex</text>
 
-    <text x="165" y="166" text-anchor="middle" font-size="10" fill="var(--text-primary)">子树 SG 合并时兄弟异或和整体下传 lazy 标记</text>
-    <text x="165" y="185" text-anchor="middle" font-size="9.8" fill="var(--accent)">左满进右、左缺进左：直接得出全局 mex</text>
-    <text x="165" y="216" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">P6665 [清华集训2016] · 复杂度 O(n log V)</text>
+    <text x="165" y="166" text-anchor="middle" font-size="10" fill="var(--text-primary)">合并前，给整棵子树打上异或标记。</text>
+    <text x="165" y="185" text-anchor="middle" font-size="9.8" fill="var(--accent)">若左边已满就走右边，否则走左边。</text>
+    <text x="165" y="216" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">沿一条根到叶的路径即可找出缺失值。</text>
 
-    <line x1="340" y1="15" x2="340" y2="235" stroke="var(--border-subtle)" stroke-width="1.2"/>
+    <!-- 分栏 -->
 
     <!-- 用轮廓线位掩码表示棋局 -->
-    <text x="510" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">轮廓线 Minimax DP：阶梯位掩码 01 → 10</text>
+    <text x="510" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">轮廓线 DP 用相邻两位表示一步</text>
     <!-- 矩形网格 -->
     <rect x="420" y="50" width="44" height="34" fill="var(--win-bg)" stroke="var(--border-subtle)"/>
     <rect x="464" y="50" width="44" height="34" fill="var(--win-bg)" stroke="var(--border-subtle)"/>
@@ -993,52 +949,52 @@ export const DIAGRAMS = {
     <!-- 自左下角到右上角描出轮廓边界 -->
     <polyline points="420,152 420,118 464,118 464,84 508,84 508,50 552,50"
               fill="none" stroke="var(--lose)" stroke-width="3"/>
-    <text x="510" y="176" text-anchor="middle" font-size="10.2" font-weight="700" fill="var(--lose)">轮廓位串 = 0(上) 1(右) 0(上) 1(右) 0(上) 1(右)</text>
-    <text x="510" y="196" text-anchor="middle" font-size="9.8" fill="var(--text-primary)">填入 (1,1) 即把凹角 "01" 翻转为 "10"（状态数 C(n+m,n)）</text>
-    <text x="510" y="216" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">同期亦适 AGC002E Young 图表行走不变量</text>
-  `, "图 17.1：左为 01-Trie 全局异或懒标记合并求 mex；右为阶梯轮廓线状压 Minimax（一双木棋 / Young 图）", "竞赛高阶 01-Trie 与轮廓线 DP 图解"),
+    <text x="510" y="176" text-anchor="middle" font-size="10.2" font-weight="700" fill="var(--lose)">轮廓从 010101 开始，0 向上，1 向右。</text>
+    <text x="510" y="196" text-anchor="middle" font-size="9.8" fill="var(--text-primary)">填一个凹角，就把相邻的 01 换成 10。</text>
+    <text x="510" y="216" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">路径总数为 C(n+m,n)，要先估算状态数。</text>
+  `, "图 17.1　找 mex 只沿一条路径下降，轮廓线转移只交换相邻两位。", "竞赛高阶 01-Trie 与轮廓线 DP 图解"),
 
   // 对比序列式线性规划与含环非公平游戏的状态转移。
   sequenceAndLoopyPartizan: () => wrapFigure(`
     <!-- 序列形式的线性规划变量 -->
-    <text x="165" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">Sequence-Form LP：多项式行为策略矩阵</text>
+    <text x="165" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">序列式用行动序列表示策略</text>
     <rect x="34" y="46" width="262" height="44" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-    <text x="165" y="65" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--accent)">序列变量 x(σ) ≥ 0 代替纯策略指数枚举</text>
-    <text x="165" y="81" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">实现计划约束：E x = e，F y = f（大小 O(叶子数)）</text>
+    <text x="165" y="65" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--accent)">用 x(σ) 表示本方行动序列的实现权重</text>
+    <text x="165" y="81" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">同一信息集各选项的权重和等于前缀权重。</text>
 
     <line x1="165" y1="90" x2="165" y2="116" stroke="var(--win)" stroke-width="2" marker-end="url(#arrow-win)"/>
 
     <rect x="34" y="118" width="262" height="46" rx="7" fill="var(--win-bg)" stroke="var(--win)" stroke-width="1.5"/>
-    <text x="165" y="137" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--win)">行为概率 β(I, a) = x(σ·a) / x(σ)</text>
-    <text x="165" y="153" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">免指数展开即解扑克多轮信息集 + Everett 零停机递归</text>
+    <text x="165" y="137" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--win)">若 x(σ) &gt; 0，则 β(I,a) = x(σa) / x(σ)</text>
+    <text x="165" y="153" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">若前缀权重为 0，不可直接做除法。</text>
 
     <rect x="34" y="180" width="262" height="42" rx="7" fill="var(--draw-bg)" stroke="var(--draw)" stroke-width="1.3"/>
-    <text x="165" y="198" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--draw)">Lemke–Howson 互补枢轴追踪 Nash</text>
-    <text x="165" y="214" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">突破 m,n ≤ 12 支撑枚举上限，支持任意维双矩阵</text>
+    <text x="165" y="198" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--draw)">Lemke–Howson 沿互补路径找一个均衡</text>
+    <text x="165" y="214" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">检查枢轴是否成功，再验证双方的最佳回应。</text>
 
-    <line x1="340" y1="15" x2="340" y2="235" stroke="var(--border-subtle)" stroke-width="1.2"/>
+    <!-- 分栏 -->
 
     <!-- 有环非公平博弈的交替行动 -->
-    <text x="510" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">有环不平等博弈：Sides / Stoppers 与围棋劫争</text>
+    <text x="510" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">有环不平等博弈要说明无限对局的规则</text>
     <circle cx="435" cy="108" r="24" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
     <text x="435" y="112" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--accent)">a={1|b}</text>
     <circle cx="585" cy="108" r="24" fill="var(--lose-bg)" stroke="var(--lose)" stroke-width="2"/>
     <text x="585" y="112" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--lose)">b={a|0}</text>
 
     <path d="M 458 95 Q 510 70 562 95" fill="none" stroke="var(--lose)" stroke-width="2" marker-end="url(#arrow-lose)"/>
-    <text x="510" y="76" text-anchor="middle" font-size="9.5" fill="var(--lose)">Right 走 a → b</text>
+    <text x="510" y="76" text-anchor="middle" font-size="9.5" fill="var(--lose)">右方走 a → b</text>
     <path d="M 562 121 Q 510 146 458 121" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow-accent)"/>
-    <text x="510" y="150" text-anchor="middle" font-size="9.5" fill="var(--accent)">Left 走 b → a</text>
+    <text x="510" y="150" text-anchor="middle" font-size="9.5" fill="var(--accent)">左方走 b → a</text>
 
-    <text x="510" y="182" text-anchor="middle" font-size="10.2" font-weight="700" fill="var(--text-primary)">交替上/下不动点逼近：on / off / over / dud</text>
-    <text x="510" y="202" text-anchor="middle" font-size="9.8" fill="var(--win)">on = {on | } &gt; 所有数字 · off = { | off} &lt; 所有数字</text>
-    <text x="510" y="220" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">dud = {dud | dud} 永不停机，严格定阶复合 Ko 劫争和</text>
-  `, "图 18.1：左为多项式级 Sequence-Form 行为策略与 Lemke–Howson；右为有环不平等博弈 Sides/Stoppers 环流", "Sequence Form 与有环不平等博弈图解"),
+    <text x="510" y="182" text-anchor="middle" font-size="10.2" font-weight="700" fill="var(--text-primary)">右方在 a、左方在 b 都能保留循环。</text>
+    <text x="510" y="202" text-anchor="middle" font-size="9.8" fill="var(--win)">若循环算平局，两人都可选择不退出。</text>
+    <text x="510" y="220" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">改变无限对局的判定，结果也会改变。</text>
+  `, "图 18.1　序列式按行动前缀分配权重。有环对局要先约定一直走下去的结果。", "Sequence Form 与有环不平等博弈图解"),
 
   // 说明混色砍枝和乘积游戏的反向构造。
   mixedHackenbushAndTartan: () => wrapFigure(`
     <!-- 三色混合砍枝 -->
-    <text x="165" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">Blue-Red-Green 三色 Hackenbush 缩图</text>
+    <text x="165" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">混色砍边先区分谁能动哪条边</text>
     <line x1="65" y1="186" x2="265" y2="186" stroke="var(--text-secondary)" stroke-width="3"/>
     <!-- 左侧的红蓝链 -->
     <line x1="115" y1="186" x2="115" y2="136" stroke="var(--accent)" stroke-width="3"/>
@@ -1054,60 +1010,60 @@ export const DIAGRAMS = {
     <line x1="215" y1="136" x2="190" y2="90" stroke="var(--accent)" stroke-width="2.5"/>
     <line x1="215" y1="136" x2="240" y2="90" stroke="var(--lose)" stroke-width="2.5"/>
     <circle cx="215" cy="136" r="5" fill="var(--text-primary)"/>
-    <text x="215" y="70" text-anchor="middle" font-size="10.2" font-weight="700" fill="var(--win)">绿(E): ↓+*</text>
-    <text x="165" y="218" text-anchor="middle" font-size="10" fill="var(--text-secondary)">砍边后清除不连地悬空块，自动映射到 PartizanArena</text>
+    <text x="215" y="70" text-anchor="middle" font-size="10.2" font-weight="700" fill="var(--win)">绿色底边双方可砍</text>
+    <text x="165" y="218" text-anchor="middle" font-size="10" fill="var(--text-secondary)">每次砍边后都要删去与地面断开的部分。</text>
 
-    <line x1="340" y1="15" x2="340" y2="235" stroke="var(--border-subtle)" stroke-width="1.2"/>
+    <!-- 分栏 -->
 
     <!-- 乘积游戏的三步反推 -->
-    <text x="510" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">Tartan 乘积 G₁ × G₂ 必胜翻转矩形反推</text>
+    <text x="510" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">矩形翻转怎样把总异或 X 变成 0</text>
     <rect x="372" y="48" width="276" height="38" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/>
-    <text x="510" y="71" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--accent)">1. 求 u₁&lt;v₁, u₂&lt;v₂ 使 (u₁⊗u₂)⊕(u₁⊗v₂)⊕(v₁⊗u₂) = u</text>
+    <text x="510" y="71" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--accent)">1. 选择正面朝上的右下角 (x,y)。</text>
     <line x1="510" y1="86" x2="510" y2="108" stroke="var(--text-secondary)" stroke-width="1.5" marker-end="url(#arrow-muted)"/>
     <rect x="372" y="110" width="276" height="38" rx="6" fill="var(--draw-bg)" stroke="var(--draw)"/>
-    <text x="510" y="133" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--draw)">2. 在一维 G₁, G₂ 分别找步 M₁ (v₁→u₁), M₂ (v₂→u₂)</text>
+    <text x="510" y="133" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--draw)">2. 枚举左上角 (a,b)，要求 a&lt;x 且 b&lt;y。</text>
     <line x1="510" y1="148" x2="510" y2="170" stroke="var(--win)" stroke-width="1.8" marker-end="url(#arrow-win)"/>
     <rect x="372" y="172" width="276" height="44" rx="6" fill="var(--win-bg)" stroke="var(--win)"/>
-    <text x="510" y="191" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--win)">3. 笛卡尔积翻转 M₁ × M₂ ⇒ 精确击中目标 u！</text>
-    <text x="510" y="207" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">Ferguson I.5.4 (Mock Turtles × Ruler 百格瞬解)</text>
-  `, "图 19.1：左为混合三色 Hackenbush 任意根图缩减；右为 Tartan 乘积游戏三步构造必胜翻转集合", "混合 Hackenbush 与 Tartan 逆构造图解"),
+    <text x="510" y="191" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--win)">3. 检查四角的尼姆积之异或是否等于 X。</text>
+    <text x="510" y="207" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">相等时一次翻转就能让总异或归零。</text>
+  `, "图 19.1　砍边看行动权限，矩形翻转看四个角的贡献。", "混合 Hackenbush 与 Tartan 逆构造图解"),
 
   // 比较局面计数、占位策略与剪枝搜索。
   dpOfGamesAndMakerBreaker: () => wrapFigure(`
     <!-- 按博弈值统计局面 -->
-    <text x="165" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">DP of Games：以内层博弈值为状态计数</text>
+    <text x="165" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">边递推胜负，边统计字符串个数</text>
     <rect x="42" y="48" width="246" height="40" rx="6" fill="var(--bg-elevated)" stroke="var(--border-subtle)"/>
-    <text x="165" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text-primary)">通配棋盘模板：A B ? . ? B A</text>
+    <text x="165" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text-primary)">每次在前面加一个字符 A、B 或空格</text>
 
     <line x1="165" y1="88" x2="165" y2="112" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arrow-accent)"/>
 
     <rect x="42" y="114" width="246" height="48" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/>
-    <text x="165" y="134" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--accent)">外层状态：dp[列 i][累计 (a + *b)] += 方案</text>
-    <text x="165" y="151" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">按 ? ∈ {A, B, .} 累加各列 NumberAndStar 值</text>
+    <text x="165" y="134" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--accent)">记录之后两个位置的胜负和字符信息</text>
+    <text x="165" y="151" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">相同状态的方案数相加</text>
 
     <rect x="42" y="178" width="246" height="42" rx="6" fill="var(--win-bg)" stroke="var(--win)"/>
-    <text x="165" y="196" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--win)">终态统计 ∑ {dp[N][v] | v 满足 Left 胜}</text>
-    <text x="165" y="212" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">杜瑜皓 OI 集训队论文 P3 经典范式</text>
+    <text x="165" y="196" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--win)">加满 N 个字符后只计左方先走能赢的状态</text>
+    <text x="165" y="212" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">N = 1 时，A 和空格都符合，共 2 种。</text>
 
-    <line x1="340" y1="15" x2="340" y2="235" stroke="var(--border-subtle)" stroke-width="1.2"/>
+    <!-- 分栏 -->
 
     <!-- 占位势能与搜索剪枝 -->
-    <text x="510" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">Maker–Breaker 势能 &amp; Zobrist Alpha-Beta</text>
+    <text x="510" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">占点游戏的防守与对抗搜索</text>
     <rect x="368" y="48" width="284" height="72" rx="7" fill="var(--draw-bg)" stroke="var(--draw)"/>
-    <text x="510" y="68" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--draw)">Erdős–Selfridge 势能：Φ = ∑ 2^(-|未染 A|)</text>
-    <text x="510" y="88" text-anchor="middle" font-size="9.8" fill="var(--text-primary)">若初始 Φ &lt; 1/2 ⇒ Breaker 后手必破坏一切赢集</text>
-    <text x="510" y="106" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">每步贪心挑使 ∑(含x的剩余边权) 最大的 x 染黑！</text>
+    <text x="510" y="68" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--draw)">未防住的集合还缺 r 点时，计入 2⁻ʳ</text>
+    <text x="510" y="88" text-anchor="middle" font-size="9.8" fill="var(--text-primary)">若总和小于 1/2，后手一定能防住。</text>
+    <text x="510" y="106" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">每步选能消去最多权重的空点。</text>
 
     <rect x="368" y="136" width="284" height="84" rx="7" fill="var(--win-bg)" stroke="var(--win)"/>
-    <text x="510" y="156" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--win)">通用对抗引擎：Alpha-Beta + Zobrist TT</text>
-    <text x="510" y="176" text-anchor="middle" font-size="9.8" fill="var(--text-primary)">64-bit Zobrist 哈希 + EXACT / LOWER / UPPER 截断</text>
-    <text x="510" y="194" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">叠加迭代加深（IDDFS）秒级逼近极大极小最优解</text>
-  `, "图 20.1：左为 DP of Games 博弈值状态计数框架；右为 Erdős–Selfridge 在线构造势能与置换表 Alpha-Beta", "DP of Games 与势能 Alpha-Beta 图解"),
+    <text x="510" y="156" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--win)">Alpha-Beta 搜索与置换表</text>
+    <text x="510" y="176" text-anchor="middle" font-size="9.8" fill="var(--text-primary)">区分精确值、下界、上界，按窗口剪枝。</text>
+    <text x="510" y="194" text-anchor="middle" font-size="9.8" fill="var(--text-secondary)">限时搜索保留上一次完整搜完的结果。</text>
+  `, "图 20.1　计数时合并等价状态，防守时比较剩余权重，搜索时保留上下界。", "DP of Games 与势能 Alpha-Beta 图解"),
 
   // 展示稀疏红蓝树的求值和带括号字符串的序数结构。
   treeHackenbushAndOrdinal: () => wrapFigure(`
     <!-- 稀疏红蓝树上的合并 -->
-    <text x="165" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">O(N log² N) 蓝红树上超现实数归并</text>
+    <text x="165" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">从叶子向地面合并蓝红树</text>
     <line x1="65" y1="212" x2="265" y2="212" stroke="var(--text-secondary)" stroke-width="3"/>
     <line x1="165" y1="212" x2="165" y2="160" stroke="var(--accent)" stroke-width="3.2"/>
     <line x1="165" y1="160" x2="110" y2="110" stroke="var(--lose)" stroke-width="3"/>
@@ -1121,31 +1077,31 @@ export const DIAGRAMS = {
     <text x="72" y="138" text-anchor="middle" font-size="10" font-weight="700" fill="var(--lose)">f_R(+1)=-1/2</text>
     <text x="230" y="138" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent)">+1</text>
     <rect x="34" y="166" width="114" height="36" rx="5" fill="var(--accent-soft)" stroke="var(--accent)"/>
-    <text x="91" y="181" text-anchor="middle" font-size="9.2" font-weight="700" fill="var(--accent)">offset 惰性平移 O(1)</text>
-    <text x="91" y="195" text-anchor="middle" font-size="8.8" fill="var(--text-secondary)">pos/neg 启发式进位</text>
-    <text x="165" y="232" text-anchor="middle" font-size="10" font-weight="700" fill="var(--win)">总和 +1/2 ⇒ offset-=k 零高精度溢出</text>
+    <text x="91" y="181" text-anchor="middle" font-size="9.2" font-weight="700" fill="var(--accent)">用偏移量整体移位</text>
+    <text x="91" y="195" text-anchor="middle" font-size="8.8" fill="var(--text-secondary)">相加时处理进位</text>
+    <text x="165" y="232" text-anchor="middle" font-size="10" font-weight="700" fill="var(--win)">地面上的两支相加，−1/2 + 1 = 1/2</text>
 
-    <line x1="340" y1="15" x2="340" y2="235" stroke="var(--border-subtle)" stroke-width="1.2"/>
+    <!-- 分栏 -->
 
     <!-- 带括号串的序数比较 -->
-    <text x="510" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">超限括号串 u(v)w 与不平等分治</text>
+    <text x="510" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">长链、切蛋糕与纸带游戏</text>
     <rect x="364" y="40" width="292" height="54" rx="6" fill="var(--win-bg)" stroke="var(--win)"/>
-    <text x="510" y="59" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--win)">三阶字典序：ω 系数 ≻ 有理常项 ≻ (1/ω) 后缀</text>
-    <text x="510" y="79" text-anchor="middle" font-size="9.6" fill="var(--text-primary)">全同前缀 uv^∞ → ±ω + tail(w)；否则等比求精确 BigFrac</text>
+    <text x="510" y="59" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--win)">无限重复串 u(v)w</text>
+    <text x="510" y="79" text-anchor="middle" font-size="9.6" fill="var(--text-primary)">先比较 ω 的系数，再比较常数项与微小项。</text>
 
     <rect x="364" y="106" width="292" height="54" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/>
-    <text x="510" y="125" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--accent)">Cutcake O(1)：k = ⌊log₂ min(h,w)⌋</text>
-    <text x="510" y="145" text-anchor="middle" font-size="9.6" fill="var(--text-primary)">h ≤ w → -(⌊w/2^k⌋-1)；h &gt; w → +(⌊h/2^k⌋-1)</text>
+    <text x="510" y="125" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--accent)">切蛋糕，令 s 为不超过短边的最大二次幂</text>
+    <text x="510" y="145" text-anchor="middle" font-size="9.6" fill="var(--text-primary)">长边能放 k 段时，优势大小为 k − 1。</text>
 
     <rect x="364" y="172" width="292" height="56" rx="6" fill="var(--draw-bg)" stroke="var(--draw)"/>
-    <text x="510" y="191" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--draw)">纸带双格 Col (Du 2018 P17)</text>
-    <text x="510" y="211" text-anchor="middle" font-size="9.5" fill="var(--text-primary)">R5R = {R3L+L0R, R2L+L1R | R1R+R2R} = {*,0|1} = +1/2</text>
-  `, "图 21.1：左为支持 N=10⁵ 的稀疏 dyadic 惰性平移归并树；右为超限括号 Hackenbush 三阶序、Cutcake 与纸带双格 Col", "树上超现实数与超限 Hackenbush 图解"),
+    <text x="510" y="191" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--draw)">纸带放置要保留两端颜色</text>
+    <text x="510" y="211" text-anchor="middle" font-size="9.5" fill="var(--text-primary)">同样长的一段，边界不同，允许的走法可能不同。</text>
+  `, "图 21.1　树枝的精确值、矩形的短边、纸带的边界，分别决定能否合并。", "树上超现实数与超限 Hackenbush 图解"),
 
   // 展示决斗时机、相关均衡、议价和硬币模式的非传递性。
   duelsCorrelatedVotingLayer: () => wrapFigure(`
     <!-- 决斗、相关均衡和议价 -->
-    <text x="165" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">Timing Duel 决斗阈值与相关均衡 CE</text>
+    <text x="165" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">决斗的行动时机与相关均衡</text>
     <!-- 命中率曲线 -->
     <line x1="48" y1="126" x2="178" y2="126" stroke="var(--text-secondary)" stroke-width="1.5"/>
     <line x1="48" y1="126" x2="48" y2="46" stroke="var(--text-secondary)" stroke-width="1.5"/>
@@ -1154,28 +1110,28 @@ export const DIAGRAMS = {
     <circle cx="122" cy="86" r="4" fill="var(--win)"/>
     <line x1="122" y1="86" x2="122" y2="126" stroke="var(--win)" stroke-dasharray="3,3" stroke-width="1.4"/>
     <text x="113" y="141" text-anchor="middle" font-size="9.2" font-weight="700" fill="var(--win)">p₁(t*)+p₂(t*)=1</text>
-    <text x="113" y="42" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">有声决斗最优开枪 t*</text>
+    <text x="113" y="42" text-anchor="middle" font-size="9.5" fill="var(--text-secondary)">有声决斗的临界点</text>
 
     <!-- 比较相关均衡与纳什均衡 -->
     <rect x="192" y="44" width="132" height="92" rx="6" fill="var(--win-bg)" stroke="var(--win)"/>
-    <text x="258" y="63" text-anchor="middle" font-size="10.2" font-weight="700" fill="var(--win)">相关均衡 LP</text>
-    <text x="258" y="82" text-anchor="middle" font-size="9.2" fill="var(--text-primary)">Chicken CE 收益</text>
-    <text x="258" y="99" text-anchor="middle" font-size="9.8" font-weight="700" fill="var(--win)">5.25 + 5.25 = 10.5</text>
-    <text x="258" y="118" text-anchor="middle" font-size="8.8" fill="var(--text-secondary)">优于混合 Nash 9.33</text>
+    <text x="258" y="63" text-anchor="middle" font-size="10.2" font-weight="700" fill="var(--win)">相关均衡</text>
+    <text x="258" y="82" text-anchor="middle" font-size="9.2" fill="var(--text-primary)">用联合分布发建议</text>
+    <text x="258" y="99" text-anchor="middle" font-size="9.8" font-weight="700" fill="var(--win)">逐一验证偏离收益</text>
+    <text x="258" y="118" text-anchor="middle" font-size="8.8" fill="var(--text-secondary)">双方都不愿改变动作</text>
 
     <!-- 议价与投票权力 -->
     <rect x="34" y="152" width="290" height="74" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/>
-    <text x="179" y="171" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--accent)">议价解 &amp; 演化稳定 &amp; 匹配</text>
-    <text x="179" y="191" text-anchor="middle" font-size="9.4" fill="var(--text-primary)">Nash: max (u₁-d₁)^α (u₂-d₂)^(1-α) · Rubinstein: (1-δ₂)/(1-δ₁δ₂)</text>
-    <text x="179" y="210" text-anchor="middle" font-size="9.4" fill="var(--text-secondary)">ESS 切空间负定 Cholesky · Shapley–Shubik DP · TTC Core</text>
+    <text x="179" y="171" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--accent)">纳什议价先扣除谈崩时的保底收益</text>
+    <text x="179" y="191" text-anchor="middle" font-size="9.4" fill="var(--text-primary)">等权时最大化 (u₁−d₁)(u₂−d₂)</text>
+    <text x="179" y="210" text-anchor="middle" font-size="9.4" fill="var(--text-secondary)">分 1，保底 0.8 和 0.01，得到 0.895 和 0.105。</text>
 
-    <line x1="340" y1="15" x2="340" y2="235" stroke="var(--border-subtle)" stroke-width="1.2"/>
+    <!-- 分栏 -->
 
     <!-- 硬币模式、竞价与士兵势能 -->
-    <text x="510" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">Penney 非传递硬币环、Richman 与士兵上界</text>
+    <text x="510" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">抛硬币时，哪个模式先出现</text>
     <!-- 四个模式组成非传递环 -->
     <rect x="374" y="48" width="84" height="32" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/>
-    <text x="416" y="68" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--accent)">HHT</text>
+    <text x="416" y="68" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--accent)">HHT (2/3)</text>
     <rect x="562" y="48" width="84" height="32" rx="6" fill="var(--win-bg)" stroke="var(--win)"/>
     <text x="604" y="68" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--win)">THH (3/4)</text>
     <rect x="562" y="108" width="84" height="32" rx="6" fill="var(--draw-bg)" stroke="var(--draw)"/>
@@ -1186,76 +1142,76 @@ export const DIAGRAMS = {
     <line x1="604" y1="106" x2="604" y2="84" stroke="var(--win)" stroke-width="1.8" marker-end="url(#arrow-win)"/>
     <line x1="460" y1="124" x2="558" y2="124" stroke="var(--win)" stroke-width="1.8" marker-end="url(#arrow-win)"/>
     <line x1="416" y1="82" x2="416" y2="104" stroke="var(--win)" stroke-width="1.8" marker-end="url(#arrow-win)"/>
-    <text x="510" y="98" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text-secondary)">Conway 领数非传递反制</text>
+    <text x="510" y="98" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text-secondary)">沿箭头有优势</text>
 
     <rect x="364" y="156" width="292" height="70" rx="6" fill="var(--win-bg)" stroke="var(--win)"/>
-    <text x="510" y="175" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--win)">Richman 竞价 R(u)=(min_L + max_R)/2</text>
-    <text x="510" y="194" text-anchor="middle" font-size="9.4" fill="var(--text-primary)">Conway's Soldiers：黄金比势能 ∑ φ^(-d) ≤ 1 证明 y=5 不可达</text>
-    <text x="510" y="212" text-anchor="middle" font-size="9.2" fill="var(--text-secondary)">总预算 1 竞拍走步权，严格介于纯随机与组合博弈之间</text>
-  `, "图 22.1：左为 Ferguson 有声/静默决斗阈值、相关均衡 LP 与议价/ESS；右为 Penney 非传递硬币环、Richman 竞价与黄金比势能", "Ferguson 博弈论与 Winning Ways 经典图解"),
+    <text x="510" y="175" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--win)">对阵的胜率取决于前后缀重叠</text>
+    <text x="510" y="194" text-anchor="middle" font-size="9.4" fill="var(--text-primary)">括号内是该模式先于箭头终点出现的概率。</text>
+    <text x="510" y="212" text-anchor="middle" font-size="9.2" fill="var(--text-secondary)">例如 THH 先于 HHT 出现的概率是 3/4。</text>
+  `, "图 22.1　沿箭头的每组对局，箭尾模式先出现的概率都超过一半。", "Ferguson 博弈论与 Winning Ways 经典图解"),
 
   // 归纳补图博弈、说谎者问题和多警察追捕的关键状态。
   omnibusComplementUlamCops: () => wrapFigure(`
     <!-- 补图和分层异或 -->
-    <text x="165" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">补图 DAG · 层级异或 · Nimber 矩阵</text>
+    <text x="165" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">按规则选择合适的异或模型</text>
     <rect x="32" y="40" width="276" height="54" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/>
-    <text x="170" y="59" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--accent)">NC 15916 补图 DAG：O(N+M) global_mex</text>
-    <text x="170" y="79" text-anchor="middle" font-size="9.4" fill="var(--text-primary)">只需对比 global_mex 与禁边集 bad[g]==total[g]</text>
+    <text x="170" y="59" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--accent)">补图有向无环图</text>
+    <text x="170" y="79" text-anchor="middle" font-size="9.4" fill="var(--text-primary)">只检查所有来源都被禁掉的值与全局 mex。</text>
 
     <rect x="32" y="106" width="276" height="54" rx="6" fill="var(--win-bg)" stroke="var(--win)"/>
-    <text x="170" y="125" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--win)">CF1149E：按 color(u)=mex 分层求 X_c</text>
-    <text x="170" y="145" text-anchor="middle" font-size="9.4" fill="var(--text-primary)">挑最高非零层最高位点下降并顺带异或修平后继</text>
+    <text x="170" y="125" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--win)">CF 1149E 按 SG 值分层</text>
+    <text x="170" y="145" text-anchor="middle" font-size="9.4" fill="var(--text-primary)">先确定最高非零层，再逐层消去贡献。</text>
 
     <rect x="32" y="172" width="276" height="56" rx="6" fill="var(--draw-bg)" stroke="var(--draw)"/>
-    <text x="170" y="191" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--draw)">HDU 6173 / GDOI2022 / AGC017D</text>
-    <text x="170" y="211" text-anchor="middle" font-size="9.4" fill="var(--text-primary)">lowbit⊗lowbit 扫描线 · F_{2^64} 行列式 · 换根全树 SG</text>
+    <text x="170" y="191" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--draw)">矩形、行列式与树上删边</text>
+    <text x="170" y="211" text-anchor="middle" font-size="9.4" fill="var(--text-primary)">分别用尼姆积、尼姆数消元和树形 SG。</text>
 
-    <line x1="340" y1="15" x2="340" y2="235" stroke="var(--border-subtle)" stroke-width="1.2"/>
+    <!-- 分栏 -->
 
     <!-- 自适应问答和多警察追捕 -->
-    <text x="510" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">Spencer k-谎言二分 &amp; 一般图多警察追逃</text>
+    <text x="510" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">允许说谎的询问与多警察追逃</text>
     <rect x="364" y="42" width="292" height="78" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/>
-    <text x="510" y="61" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--accent)">Ulam–Rényi Spencer 筹码势能界</text>
+    <text x="510" y="61" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--accent)">剩余 q 问最多容纳 2^q 种回答串</text>
     <text x="510" y="81" text-anchor="middle" font-size="9.6" fill="var(--text-primary)">Φ(q) = ∑ c[b]·∑_{j≤b} C(q,j) ≤ 2^q</text>
-    <text x="510" y="100" text-anchor="middle" font-size="9.4" fill="var(--text-secondary)">对称平衡分配 YES/NO 令双分支 ≤ 2^(q-1)，全自动防小 N 奇偶坑</text>
+    <text x="510" y="100" text-anchor="middle" font-size="9.4" fill="var(--text-secondary)">先看总权重，再分别检查两条分支的容量。</text>
 
     <rect x="364" y="134" width="292" height="94" rx="6" fill="var(--win-bg)" stroke="var(--win)"/>
-    <text x="510" y="153" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--win)">k-Cops &amp; Robber 分层同步 Retrograde BFS</text>
-    <text x="510" y="173" text-anchor="middle" font-size="9.4" fill="var(--text-primary)">轮次 d 同步展开防 0/1 环干扰，精确给出最少抓捕步数</text>
-    <text x="510" y="192" text-anchor="middle" font-size="9.4" fill="var(--win)">树图 c=1 · 圈图 C_5 c=2 · Petersen 围长5正则图 c=3</text>
-    <text x="510" y="212" text-anchor="middle" font-size="9.2" fill="var(--text-secondary)">统一覆盖 CF1527B2 回文不变量 (4094 全串穷举校验)</text>
-  `, "图 23.1：左为补图 DAG、层级 XOR 构造、矩形 lowbit 与 Nimber 消元；右为 Spencer k-谎言筹码平衡与 k-警察追逃", "竞赛代数、谎言搜索与图追逃综合图解"),
+    <text x="510" y="153" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--win)">追逃问题按警察行动次数计轮</text>
+    <text x="510" y="173" text-anchor="middle" font-size="9.4" fill="var(--text-primary)">把警察位置、逃犯位置和轮到谁合在一起。</text>
+    <text x="510" y="192" text-anchor="middle" font-size="9.4" fill="var(--win)">警察行动多记一轮，逃犯行动不增加轮数。</text>
+    <text x="510" y="212" text-anchor="middle" font-size="9.2" fill="var(--text-secondary)">无法保证抓到时，接口返回 −1。</text>
+  `, "图 23.1　补图只维护被禁的后继。带谎言的搜索与追逃都要把剩余机会记清楚。", "竞赛代数、谎言搜索与图追逃综合图解"),
 
   // 对比复合博弈、棋盘翻转和多人合作的求解方式。
   epilogueCompoundAndBoards: () => wrapFigure(`
     <!-- 复合游戏与微小数 -->
-    <text x="170" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">ONAG 复合和 &amp; 微小数 (+_x / -_x)</text>
+    <text x="170" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">独立游戏也可以同时行动</text>
     <rect x="24" y="38" width="292" height="84" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/>
-    <text x="170" y="57" text-anchor="middle" font-size="10.4" font-weight="700" fill="var(--accent)">Remoteness R(G) vs Suspense S(G)</text>
-    <text x="170" y="76" text-anchor="middle" font-size="8.8" fill="var(--text-primary)">Conjunctive: min(R₁, R₂) 奇胜 · Continued: max(S₁, S₂) 奇胜</text>
-    <text x="170" y="95" text-anchor="middle" font-size="9.0" fill="var(--text-primary)">Selective: 子集多选 ≡ 存在单分量 Rᵢ 为奇</text>
-    <text x="170" y="113" text-anchor="middle" font-size="8.8" fill="var(--text-secondary)">单次逆拓扑同时导出 Normal 与 Misere 四张不变量表</text>
+    <text x="170" y="57" text-anchor="middle" font-size="10.4" font-weight="700" fill="var(--accent)">正常玩法下，先检查何时结束</text>
+    <text x="170" y="76" text-anchor="middle" font-size="8.8" fill="var(--text-primary)">任一分量结束即停，取最小 Remoteness。</text>
+    <text x="170" y="95" text-anchor="middle" font-size="9.0" fill="var(--text-primary)">所有分量都结束才停，取最大 Suspense。</text>
+    <text x="170" y="113" text-anchor="middle" font-size="8.8" fill="var(--text-secondary)">任选非空子集行动时，有单局必胜即可。</text>
 
     <rect x="24" y="136" width="292" height="92" rx="6" fill="var(--win-bg)" stroke="var(--win)"/>
-    <text x="170" y="156" text-anchor="middle" font-size="10.4" font-weight="700" fill="var(--win)">Tiny +_x = {0 | {0 | -x}} 非阿基米德序</text>
-    <text x="170" y="176" text-anchor="middle" font-size="9.1" fill="var(--text-primary)">0 &lt; x &lt; y ⇒ k·(+_y) ≪ +_x ≪ ↑ ≪ 2^(-n)</text>
-    <text x="170" y="195" text-anchor="middle" font-size="9.0" fill="var(--text-secondary)">线性组合 ∑ cᵢ (+_{xᵢ}) 胜负 = 最小索引净系数正负</text>
-    <text x="170" y="214" text-anchor="middle" font-size="8.8" fill="var(--win)">PartizanArena 实测：+_1 - 2·(+_2) ∈ L，+_{1/2} - 3·(+_1) ∈ L</text>
+    <text x="170" y="156" text-anchor="middle" font-size="10.4" font-weight="700" fill="var(--win)">Tiny 与 Miny 互为负局面</text>
+    <text x="170" y="176" text-anchor="middle" font-size="9.1" fill="var(--text-primary)">同一参数下，正负系数相消。</text>
+    <text x="170" y="195" text-anchor="middle" font-size="9.0" fill="var(--text-secondary)">按参数升序，找第一个不为零的净系数。</text>
+    <text x="170" y="214" text-anchor="middle" font-size="8.8" fill="var(--win)">净系数为正则左方赢，为负则右方赢。</text>
 
-    <line x1="340" y1="15" x2="340" y2="235" stroke="var(--border-subtle)" stroke-width="1.2"/>
+    <!-- 分栏 -->
 
     <!-- 硬币棋盘与合作博弈 -->
-    <text x="510" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">WW3 硬币棋盘 &amp; Ferguson TU/NTU</text>
+    <text x="510" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">棋盘贡献与合作分配</text>
     <rect x="364" y="38" width="292" height="84" rx="6" fill="var(--draw-bg)" stroke="var(--draw)"/>
-    <text x="510" y="57" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--draw)">Mock Turtles · Acrostic · 棋盘经典</text>
-    <text x="510" y="76" text-anchor="middle" font-size="9.3" fill="var(--text-primary)">Mock Turtles: Odious(2n, 2n+1) · Acrostic: r ⊕ c</text>
-    <text x="510" y="95" text-anchor="middle" font-size="9.3" fill="var(--text-primary)">Fox &amp; Geese 6×6 极小极大 · Magic 15 ≡ 井字棋和局</text>
-    <text x="510" y="113" text-anchor="middle" font-size="9.0" fill="var(--text-secondary)">Lewthwaite n×n：偶盘先手胜；奇盘 (r+c) 偶则完美匹配后手胜</text>
+    <text x="510" y="57" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--draw)">同样在棋盘上翻转，单枚贡献不同</text>
+    <text x="510" y="76" text-anchor="middle" font-size="9.3" fill="var(--text-primary)">Acrostic Twins 用行号与列号的异或。</text>
+    <text x="510" y="95" text-anchor="middle" font-size="9.3" fill="var(--text-primary)">翻矩形的四个角时，用行列的尼姆积。</text>
+    <text x="510" y="113" text-anchor="middle" font-size="9.0" fill="var(--text-secondary)">多枚正面的贡献再按位异或。</text>
 
     <rect x="364" y="136" width="292" height="92" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/>
-    <text x="510" y="156" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--accent)">Latin 方 · TU 与 Shapley λ-Transfer NTU</text>
-    <text x="510" y="176" text-anchor="middle" font-size="9.3" fill="var(--text-primary)">Latin 方 v = avg(行)；TU φ* = ((σ+δ)/2, (σ-δ)/2)</text>
-    <text x="510" y="195" text-anchor="middle" font-size="9.3" fill="var(--text-primary)">帕累托斜边 + 顶点二分定位 λ* ⇒ φ(λ*) ∈ conv(S)</text>
-    <text x="510" y="214" text-anchor="middle" font-size="9.0" fill="var(--text-secondary)">All-In 扑克终局 (100,10,0.1)：(10,90) 跃升至 (65/6, 535/6)</text>
-  `, "图 24.1：左为 ONAG 三大复合和与微小数非阿基米德序；右为 WW 卷三硬币棋盘与 Ferguson TU/NTU λ-Transfer 终局", "原著补遗终章全景图解")
+    <text x="510" y="156" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--accent)">可转移收益的两人分配</text>
+    <text x="510" y="176" text-anchor="middle" font-size="9.3" fill="var(--text-primary)">先求最大总收益 σ 和收益差的博弈值 δ。</text>
+    <text x="510" y="195" text-anchor="middle" font-size="9.3" fill="var(--text-primary)">双方分别分得 (σ + δ)/2 和 (σ − δ)/2。</text>
+    <text x="510" y="214" text-anchor="middle" font-size="9.0" fill="var(--text-secondary)">无法转移收益时还要检查分配是否可行。</text>
+  `, "图 24.1　先规定允许同时动几个分量，再选择判断胜负的量。", "原著补遗终章全景图解")
 };

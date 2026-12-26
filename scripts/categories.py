@@ -10,7 +10,7 @@ def js_array(path, name):
     return json.loads(re.sub(r',\s*]',']',literal))
 
 
-def categorize(topics, items, dp_rows, comb, overview):
+def categorize(topics, items, dp_rows, comb):
     sections = {}
     def assign(key, category, band='', rating=''):
         group = key.split('/')[0]
@@ -73,12 +73,10 @@ def categorize(topics, items, dp_rows, comb, overview):
     for file in geo['examples']:
         assign('geometry/example-'+file[:-4],'例题与实战')
 
-    bands=['','基础核心','中高阶进阶','原著与前沿']
-    for name,content in re.findall(r'<section class="cat-group".*?<h2>(.*?) <small>.*?</h2>(.*?)</section>',overview,re.S):
-        for slug,tier,low,high in re.findall(r'class="cat-row" href="#([^"]+)" data-group="\d+" data-tier="(\d+)" data-cf-min="(\d+)" data-cf-max="(\d+)"',content):
-            assign('game/'+slug,name,bands[int(tier)],low+'–'+high)
-    for slug in ['overview','problem-index']:
-        assign('game/'+slug,'导论与题单')
+    # 目录与难度由数据定义，正文只负责讲解。
+    for name, lessons in json.loads((topics/'game/categories.json').read_text()).items():
+        for slug, band, rating in lessons:
+            assign('game/'+slug, name, band, rating)
     for key, row in supplements(topics):
         assign(key,row['category'])
     expected={key for key in items if not key.startswith(('lab/','article/'))}

@@ -85,7 +85,6 @@ def build_library(out, topics, items, paths, notes, dp_rows):
     chapters = game_chapters(topics)
     for row in chapters:
         key = 'game/' + row['id']
-        html = re.sub(r'<h1\b.*?</h1>', '', row['html'], flags=re.S)
         files = row['files']
         source = next(iter(files), '')
         for ref, label in files.items():
@@ -94,7 +93,7 @@ def build_library(out, topics, items, paths, notes, dp_rows):
         # 一节博弈课可以包含几种独立模型，只展示调用示例实际声明的文件。
         if len(files) > 1:
             items[key]['files'] = [(label, paths[ref]) for ref, label in files.items()]
-        put(key,source,lead=row['summary'],html=html if row['num'] else '',order=row['num'])
+        put(key,source,lead=row['summary'],html=row['html'],order=row['num'])
 
     for key, row in supplements(topics):
         source = row['source']
@@ -126,4 +125,4 @@ def build_library(out, topics, items, paths, notes, dp_rows):
         assert set(lesson_set)==expected,expected-set(lesson_set)
         write_json(data/(group+'.json'),lesson_set)
     print(len(records),'reader records,',len(paths),'public templates')
-    return categorize(topics, items, dp_rows, comb, next(c['html'] for c in chapters if c['id']=='overview'))
+    return categorize(topics, items, dp_rows, comb)

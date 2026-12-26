@@ -3,12 +3,12 @@
     "id": "nimber_quadratic",
     "source": "game/nimber",
     "title": "尼姆数二次方程",
-    "category": "I. 公平组合游戏 · Nimber 域与 SG 代数",
+    "category": "取石、SG 函数与尼姆数",
     "cost": "固定 64 位，首次使用时建表",
-    "idea": "a 为零时取唯一平方根。否则把未知量写成 a 乘 y，再由 y²+y=b/a² 求解。",
-    "lead": "已知尼姆数 a 和 b，求 x²+a·x=b 的所有不同根。",
-    "note": "运算在完整的 64 位尼姆数域内进行。无解返回空向量，有两个根时它们的异或为 a。",
-    "example": "using N=cp::Nimber64; auto roots=N::solve_quadratic(5,0);\nassert(roots.size()==2 && roots[0]+roots[1]==N(5));\nassert(N::solve_quadratic(0,1).size()==1);",
+    "idea": "这里的加法是异或，乘法是尼姆乘法。b = 0 时，左边可以写成 x·(x + a)。两个因子分别为零，对应 x = 0 和 x = a。代入 5 时，5 + 5 = 0，所以第二个解也成立。\n\n一般情形先看 a 是否为零。为零时只需求 b 的唯一平方根。否则令 x = a·y，两边同时除以 a²，得到 y² + y = b/a²。求出 y 之后再乘回 a。",
+    "lead": "求 x² + a·x = b 的所有不同尼姆数解。例如 a = 5、b = 0 时，0 和 5 为什么都能代入？",
+    "note": "solve_quadratic(a, b) 返回所有不同的根，运算范围为 64 位尼姆数。无解时向量为空。两个根的异或为 a，可以用来检查答案。不要先用普通整数乘法计算 a²。",
+    "example": "using N = cp::Nimber64;\nauto roots = N::solve_quadratic(5, 0);\nassert(roots.size() == 2);\nassert(roots[0] + roots[1] == N(5));\nfor (N x : roots) assert(x * x + N(5) * x == N(0));\n\n// a = 0 时，方程 x² = 1 只有一个不同的根。\nauto one = N::solve_quadratic(0, 1);\nassert(one.size() == 1 && one[0] == N(1));",
     "related": [
       "game/nimber-field"
     ],

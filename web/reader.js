@@ -14,7 +14,7 @@ const cache=new Map();
 let generation=0;
 function load(file){
   if(!cache.has(file)){
-    cache.set(file,fetch('library/'+file+'?v=api17').then(response=>{
+    cache.set(file,fetch('library/'+file+'?v=api18').then(response=>{
       if(!response.ok)throw Error('无法读取 '+file);
       return file.endsWith('.json')?response.json():response.text();
     }).catch(e=>{cache.delete(file);throw e}));
@@ -72,12 +72,13 @@ function taskLinks(tasks,group){
 }
 const {entries:headerNames,headers}=window.algoCP;
 function headerPath(source){return headerNames[source]||source}
-function codePanel(source){
+function codePanel(source,game=false){
   const path=headerPath(source),info=headers[path];
   const deps=info?.direct.length?'<div class="includes"><details><summary>依赖 '+info.count+' 个文件 · 最深 '+info.depth+' 层</summary>'+
     info.direct.map(name=>'<a href="#/header/'+esc(name)+'">'+esc(name)+'</a>').join('')+
     '<a href="templates.zip" download>下载完整模板包 ↓</a></details></div>':'';
-  return '<section class="source"><div class="sourcebar"><strong>'+esc(path)+'</strong><button id="copy" disabled>复制</button><a href="THIRD_PARTY_NOTICES.md" target="_blank">许可</a><a download="'+esc(path.split('/').pop())+'" href="library/'+esc(path)+'">下载</a></div>'+deps+'<pre tabindex="0">正在加载代码…</pre></section>';
+  const back=game?'<button type="button" class="back-lesson">返回讲解 ↑</button>':'';
+  return '<section class="source"><div class="sourcebar"><strong>'+esc(path)+'</strong>'+back+'<button id="copy" disabled>复制</button><a href="THIRD_PARTY_NOTICES.md" target="_blank">许可</a><a download="'+esc(path.split('/').pop())+'" href="library/'+esc(path)+'">下载</a></div>'+deps+'<pre tabindex="0">正在加载代码…</pre></section>';
 }
 async function fillCode(source,token){
   const pre=$('.source pre');
@@ -86,7 +87,7 @@ async function fillCode(source,token){
     const code=await load(headerPath(source));
     if(!active())return;
     pre.textContent=code;
-    import('./game/js/utils.js?v=api17').then(({highlightCpp})=>{
+    import('./game/js/utils.js?v=api18').then(({highlightCpp})=>{
       if(!active())return;
       const rich=document.createElement('code');
       rich.innerHTML=highlightCpp(code);
@@ -99,7 +100,7 @@ async function fillCode(source,token){
     };
   }catch(e){pre.textContent=e.message}
 }
-function mountSource({source,files},token){
+function mountSource({source,files,game},token){
   if(!files)return fillCode(source,token);
   const controls=document.createElement('div');
   controls.className='source-files';
@@ -113,7 +114,7 @@ function mountSource({source,files},token){
       if(button.getAttribute('aria-pressed')==='true')return;
       buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
       const panel=$('.source');
-      panel.outerHTML=codePanel(path);
+      panel.outerHTML=codePanel(path,game);
       $('.source').prepend(controls);
       fillCode(path,token);
     };
@@ -317,8 +318,8 @@ function panels(row){
 }
 async function mountExperiment(key,item){
   const [group,slug]=key.split('/');
-  const box=workspace.querySelector('.demo');
-  if(!['ds','dp','comb','string','greedy'].includes(group))return;
+  const box=workspace.querySelector(group==='game'?'[data-game-example]':'.demo');
+  if(!box||!['ds','dp','comb','string','greedy','game'].includes(group))return;
   const demo=await import('./experiments/'+group+'.js?v=1');
   if(!box.isConnected)return;
   demo.mount(box,group==='dp'?item.source?.split('/').pop():slug,esc,link);
@@ -357,6 +358,55 @@ function bindReference(rows){
   });
   input.oninput=apply;apply();
 }
+// 同一专题内切换章节时沿用阅读偏好。窄屏的源码一直排在正文下方。
+let wideReading=false;
+function gameReadingTools(source){
+  const reading=$('.reading'),tools=$('.game-tools');
+  const headings=[...reading.querySelectorAll('.paper h2')];
+  if(headings.length>1){
+    const select=document.createElement('select');
+    select.setAttribute('aria-label','跳到本页小节');
+    select.add(new Option('本页目录',''));
+    headings.forEach((heading,i)=>{
+      // 公式的可见文本、MathML 和 TeX 注释只保留一份。
+      const title=heading.cloneNode(true);
+      title.querySelectorAll('.katex-mathml').forEach(node=>node.remove());
+      const label=title.textContent.trim().replace(/^\d+\.\d+\s+/,'');
+      select.add(new Option((i+1)+' · '+label,i));
+      heading.tabIndex=-1;
+    });
+    select.onchange=()=>{
+      if(!select.value)return;
+      const target=headings[Number(select.value)];
+      select.selectedIndex=0;
+      target.focus({preventScroll:true});
+      target.scrollIntoView({block:'start'});
+    };
+    tools.append(select);
+  }
+  if(!source)return;
+  // 窄屏上的源码在全文之后。切换文件会替换整个代码面板，返回位置留在文章这边。
+  let origin=tools.querySelector('.jump-code');
+  reading.addEventListener('click',e=>{
+    const jump=e.target.closest('.jump-code,[data-cpp]');
+    if(jump)origin=jump;
+    if(e.target.closest('.back-lesson')){
+      origin.focus({preventScroll:true});
+      origin.scrollIntoView({block:'center'});
+    }
+  });
+  const toggle=document.createElement('button');
+  toggle.className='toggle-source';
+  function show(visible){
+    wideReading=!visible;
+    reading.classList.toggle('wide-reading',wideReading);
+    toggle.textContent=visible?'收起源码':'展开源码';
+    toggle.setAttribute('aria-expanded',String(visible));
+  }
+  show(!wideReading);
+  toggle.onclick=()=>show(wideReading);
+  tools.append(toggle);
+}
 function lesson(key,row,token){
   const group=groupOf(key),item=items[key],source=item.exampleFile||item.source;
   const section=(title,value)=>value?'<h2>'+title+'</h2><p>'+esc(value)+'</p>':'';
@@ -364,11 +414,11 @@ function lesson(key,row,token){
   const previous=sequence[index-1],next=sequence[index+1];
   const hull=key==='geometry/convex_hull';
   const km=key==='graph/kuhn_munkres';
-  const overview=key==='game/overview'?Object.entries(sections.game).filter(([name])=>name!==item.category).map(([name,ids])=>
-    '<h2>'+esc(name)+'</h2><div class="chips">'+ids.map(id=>link(id)).join('')+'</div>').join(''):'';
-  const content='<h1>'+esc(item.title)+'</h1>'+badge(item)+'<div class="marks"></div>'+
+  const game=group==='game';
+  const tools=badge(item)+'<div class="marks"></div>';
+  const content='<h1>'+esc(item.title)+'</h1>'+(game?'<div class="game-tools">'+tools+'</div>':tools)+
     (row.cost||row.mathCost?'<div class="cost">'+(row.mathCost||esc(row.cost))+'</div>':'')+
-    '<p class="lead">'+esc(row.lead)+'</p>'+overview+(km?kmGuide(row):section('思路与推导',row.idea))+
+    '<p class="lead">'+esc(row.lead)+'</p>'+(km?kmGuide(row):section('思路与推导',row.idea))+
     (row.formula?'<div class="math">'+row.formula+'</div>':'')+
     referenceSheet(row.reference,key)+section('证明与分析',row.proof)+section('接口与用法',row.details?.join('\n\n'))+
     (hull?'<h2>点击添加散点，观察凸包</h2><svg id="hull" viewBox="0 0 360 230"></svg><button id="reset">重置点集</button>':'')+
@@ -381,7 +431,7 @@ function lesson(key,row,token){
     (row.wiki?'<p><a href="https://oi-wiki.org/'+(row.wiki.includes('/')?'':'math/number-theory/')+esc(row.wiki)+'/" target="_blank" rel="noopener">延伸阅读 · OI Wiki ↗</a></p>':'')+related(key)+
     '<div class="next">'+(previous?link(previous,'← '+items[previous].title):'')+(next?link(next,items[next].title+' →'):'')+'</div>';
   workspace.innerHTML='<div class="reading-top">'+crumb(group,'',item.category)+extension(group,key)+'</div>'+
-    '<div class="reading '+(source?'with-code':key==='game/problem-index'?'problem-page':'')+'">'+directory(group,key)+'<article class="paper">'+content+'</article>'+(source?codePanel(source):'')+'</div>';
+    '<div class="reading '+(game?'game-reader ':'')+(source?'with-code':key==='game/problem-index'?'problem-page':'')+'">'+directory(group,key)+'<article class="paper">'+content+'</article>'+(source?codePanel(source,game):'')+'</div>';
   bindReference(row.reference);bindMarks(key);bindDirectory(group,key);
   mountExperiment(key,item);
   for(const button of workspace.querySelectorAll('[data-sample]')){
@@ -397,13 +447,13 @@ function lesson(key,row,token){
     updateKmDemo();
   }
   if(source){
-    mountSource({source,files:item.files},token);
+    mountSource({source,files:item.files,game},token);
     const jump=document.createElement('button');
     jump.className='jump-code';jump.textContent='查看代码 ↓';
     jump.onclick=()=>$('.source').scrollIntoView();
     $('.marks').after(jump);
   }
-  if(key==='game/problem-index')import('./game/js/lab-play-problems.js').then(mod=>{
+  if(key==='game/problem-index')import('./game/js/lab-play-problems.js?v=api18').then(mod=>{
     if(token===generation)mod.initProblemMatrix();
   });
   if(row.html){
@@ -413,7 +463,7 @@ function lesson(key,row,token){
       if(!zoom)continue;
       figure.querySelector('.diagram-svg').onclick=zoom.onclick=()=>showDiagram(figure);
     }
-    for(const a of chapter.querySelectorAll('a[href^="#"]')){
+    for(const a of chapter.querySelectorAll('a[href^="#"]:not([href^="#/"])')){
       const id='game/'+a.getAttribute('href').slice(1);
       if(items[id])a.href=items[id].url;
       else a.onclick=e=>{e.preventDefault();document.getElementById(a.hash.slice(1))?.scrollIntoView()};
@@ -426,6 +476,12 @@ function lesson(key,row,token){
       b.onclick=()=>{
         if(tab>=0)$('.source-files').children[tab].click();
         else if(target!==source){location.hash='/code/'+target;return}
+        // 从宽版讲解打开模板时，保留当前示例在视口中的位置。
+        if(wideReading && matchMedia('(min-width:1121px)').matches){
+          const y=b.getBoundingClientRect().top;
+          $('.toggle-source').click();
+          window.scrollBy(0,b.getBoundingClientRect().top-y);
+        }
         const panel=$('.source');
         if(getComputedStyle(panel).position!=='sticky')panel.scrollIntoView({block:'start'});
         panel.querySelector('pre').focus({preventScroll:true});
@@ -437,6 +493,7 @@ function lesson(key,row,token){
     };
     window.renderMathInElement?.(chapter,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});
   }
+  if(game)gameReadingTools(source);
 }
 function tool(group,title,path,key){
   document.title=title+' · Algo CP';

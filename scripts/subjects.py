@@ -54,6 +54,17 @@ def regroup(items, sections):
     aliases = {'#/misc/category/'+quote(name,safe=''):'#/ds/category/'+quote('莫队',safe='')
                for name in ('离线算法', '离线算法与莫队')}
     aliases['#/comb/category/'+quote('格路径与经典数列',safe='')]='#/comb/category/'+quote('经典数列与恒等式',safe='')
+    # 章节的地址没有改变，旧分类书签直接落到新的学习分组。
+    for old, new in [
+        ('导论与题单', '导读与题单'),
+        ('I. 公平组合游戏 · Nimber 域与 SG 代数', '取石、SG 函数与尼姆数'),
+        ('II. 猫鼠追逐与有环图逆推专题', '图上博弈与追逃'),
+        ('III. 不平等博弈与超现实数', '不平等博弈与超现实数'),
+        ('IV. 零和 · 一般和 · 合作理论与随机博弈', '矩阵、随机与合作博弈'),
+        ('V. 竞赛实战模型 · 原著补遗终章', '竞赛建模与搜索'),
+    ]:
+        assert new in sections['game']
+        aliases['#/game/category/'+quote(old, safe='')] = '#/game/category/'+quote(new, safe='')
     return aliases | {
         '#/comb/category/'+quote(name,safe=''):'#/poly'
         for name in ('多项式与生成函数','高阶卷积与复合','递推与插值')

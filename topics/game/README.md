@@ -2,8 +2,17 @@
 
 [专题讲解](https://darrenhp.github.io/algo-cp/#/game) · [博弈实验室](https://darrenhp.github.io/algo-cp/#/lab/game) · [真题索引](https://darrenhp.github.io/algo-cp/#/game/problem-index)
 
-### 导论与谱系
-- **00. 博弈论谱系与进阶路线**：全景分类决策树与 OI Wiki / hitonanode / maspypy / Codeforces / ONAG 文献对照。
+## 从一道取石题开始
+
+[入门与选题指南](https://darrenhp.github.io/algo-cp/#/game/overview) 用 4 颗石子解释终局规则怎样影响胜负，再按题目的走法、状态和计分方式选择模型。
+[真题索引](https://darrenhp.github.io/algo-cp/#/game/problem-index) 可以按平台、专题和题号筛选，直接查看相关讲解和模板。
+
+- [SG 函数](https://darrenhp.github.io/algo-cp/#/game/sg-algebra) 可以切换取石与拆堆规则，观察一步后继和 mex。
+- [图上逆推](https://darrenhp.github.io/algo-cp/#/game/cat-and-mouse) 可以逐步出队，观察胜、负、平怎样确定。
+- [零和矩阵](https://darrenhp.github.io/algo-cp/#/game/zero-sum-lp) 可以调整混合概率，比较对手选择不同列时的收益。
+
+主讲解的分类、顺序和难度由 `categories.json` 维护。章节和示例在 `js/chapters-*.js`，图示在 `js/diagrams.js`，交互例子在 `js/experiments.js`，模板源码在 `../../include/game/`。
+构建站点后用 `scripts/test_site.cjs` 检查阅读页交互与排版，用 `scripts/test_lessons.py` 检查 C++ 示例。
 
 ### I. ICG · SG 代数与图路径
 - **01. 公平组合游戏与 SG 代数进阶**：阶梯 Nim 与树上推广、Take-and-Break 分裂（HNOI2007）、Anti-Nim（SJ 定理）、Strategy Stealing（Chomp!）。

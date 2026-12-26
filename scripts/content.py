@@ -18,6 +18,7 @@ def build_experiments(topics, out):
     dest = out/'experiments'
     dest.mkdir()
     (dest/'ds.js').write_text(source(topics/'ds/web', 'experiments'))
+    (dest/'game.js').write_text(source(topics/'game/js', 'experiments'))
     (dest/'greedy.js').write_text(source(topics/'greedy/web', 'lab')+'\nexport {mount};\n')
     for group, names, init in [
         ('dp', 'partition fit penalty', """

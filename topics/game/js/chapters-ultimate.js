@@ -5,92 +5,26 @@ export const ULTIMATE_CHAPTERS = [
   {
     id: "sequence-lemke-everett",
     num: "18",
-    title: "序列型完美回忆博弈、Lemke–Howson、Everett 递归与连续扑克",
-    badge: "Ferguson I–IV 终极数学核",
-    summary: "Koller–Megiddo–von Stengel 序列型（Sequence Form）多阶段扩展树线性规划、Lemke–Howson 双矩阵互补枢轴求 Nash、可逆/对角/三角/对称轨道矩阵速算、Everett 零停止递归博弈与 Uniform[0,1] 连续扑克。",
+    title: "信息集与序列式线性规划",
+    summary: "玩家看到对方下注，却看不到对方拿了什么牌。要写出一个真正能执行的策略，必须让他在无法区分的两个节点上做出相同的随机选择。",
     keywords: ["Sequence Form", "Realization Plan", "Lemke-Howson", "Everett", "递归博弈", "连续扑克", "la relance", "对称群约简", "Ferguson"],
-    html: example => `
-      <div class="chapter-meta">
-        <span class="badge level-adv">终极 DLC · Ferguson Part II &amp; III 完整代数解析</span>
-        <span class="badge">模板 <code>game/sequence_lemke_recursive.hpp</code></span>
-      </div>
-      <h1 id="main-heading" tabindex="-1">序列型完美回忆博弈、Lemke–Howson、Everett 递归与连续扑克</h1>
-      <p>
-        当博弈树从单步信息集扩展到多回合序贯决策（如完整 Kuhn 扑克、Check–Raise–Fold 多轮加注树），直接枚举纯策略会引起指数级组合爆炸（$|\\Sigma_i| = \\prod_{h \\in H_i} |A_h|$）；面对非对称高维双矩阵博弈时，常规支撑集枚举也将因 $2^{m+n}$ 失效。本章补全 <em>Thomas S. Ferguson《Game Theory》</em> 的全部高阶求解引擎：<strong>序列型实现计划线性规划、Lemke–Howson 互补枢轴算法、四类矩阵特解、Everett 无贴现递归博弈</strong>以及<strong>连续 $[0,1]$ 扑克阈值模型</strong>。
-      </p>
+    html: example => String.raw`
+      <h2>从完整计划到行动序列</h2>
+      <p>假设对手拿到强牌或弱牌后都可能下注。你看到下注才决定跟还是弃。这两个决策节点属于同一个<strong>信息集</strong>，共享一组动作概率。即使程序内部知道真实手牌，也不能让策略偷看。</p>
+      <p>若一名玩家有 10 个信息集，每处有两种选择，预先写好所有应答就有 $2^{10}$ 种纯策略。序列式只给空序列和每个信息集的每个动作建变量，这里是 $1+10\times2=21$ 个。适用的关键是<strong>完美回忆</strong>，同一信息集内，玩家记得自己此前获得的信息和做过的选择。</p>
+      <p>令 $x(\sigma)$ 表示沿自身行动序列 $\sigma$ 走下来的概率乘积，不含发牌和对方行动的概率。空序列的值为 1。若到达信息集 $h$ 之前的自身序列为 $\sigma$，就有</p>
+      $$\sum_{a\in A(h)}x(h,a)=x(\sigma).$$
+      <details class="checkpoint"><summary>父序列权重是 0.6，跟和弃的权重是 0.15 和 0.45。实际怎样随机？</summary>
+        <p>跟的条件概率是 $0.15/0.6=0.25$，弃的概率是 0.75。只有父序列权重为正时才能做这个除法。若它为 0，该信息集在当前计划下不会被自己走到，可以另选一份合法分布。</p>
+      </details>
 
-      ${DIAGRAMS.sequenceAndLoopyPartizan()}
-
-      <h2>18.1 序列型扩展博弈与完美回忆（Sequence Form &amp; Perfect Recall）</h2>
-      <div class="callout theorem">
-        <div class="callout-title">Koller–Megiddo–von Stengel 实现计划等价定理</div>
-        <p>
-          设玩家在满足<strong>完美回忆（Perfect Recall）</strong>的扩展博弈树上行动：任何信息集 $h$ 的历史父动作序列 $\\sigma_{\\text{par}(h)}$ 唯一确定。定义每个序列 $\\sigma = (h, a)$ 的<strong>实现概率</strong> $x(\\sigma) = \\prod_{(h',a') \\preceq \\sigma} b_1(h', a')$（空序列 $x(\\emptyset)=1$），则可行实现计划 $x \\ge 0$ 由极其稀疏的网络流守恒方程刻画：
-          $$E x = e,\\qquad F y = f,\\qquad e=(1,0,\\dots,0)^\\top$$
-          每经过信息集 $h$ 只需一条等式 $\\sum_{a \\in A_h} x(h, a) - x(\\operatorname{par}(h)) = 0$。于是零和极大极小值化为紧凑的原对偶线性规划：
-          $$\\min_{y \\ge 0,\\, p}\\ e^\\top p \\quad \\text{s.t. } E^\\top p - A_{\\text{seq}} y \\ge 0,\\ F y = f$$
-          规模仅线性于博弈树节点数，求解后直接用 $b(h, a) = x(h, a) / x(\\operatorname{par}(h))$ 还原两方全部行为策略！
-        </p>
-      </div>
-
-      <h2>18.2 互补枢轴：Lemke–Howson 一般双矩阵 Nash 算法</h2>
-      <p>
-        不同于时间复杂度 $O(\\binom{m+n}{n})$ 的支撑集枚举，<strong>Lemke–Howson 算法</strong>直接在双矩阵 $(A, B)$ 的最佳反应多面体 $P \\times Q$ 上沿互补条件 $x_i (r_i) = 0$、$y_j (s_j) = 0$（松弛对偶不等式）游走：
-      </p>
-      <ul>
-        <li>选定初始放弃标签 $k_0 \\in \\{0, \\dots, m+n-1\\}$ 离开全零顶点，开启几乎互补路径（Almost-Completely Labeled Path）；</li>
-        <li>每步用带<strong>字典序微扰（Lexicographic Ratio Test）</strong>的单纯形转轴替换重复标签，确保即使在高度退化对称博弈中也严格有限步停止；</li>
-        <li>若某标签启动恰好碰壁，自动在 $k_0 = 0 \\dots m+n-1$ 间重选起点，最终必精确返回一组混合策略 Nash 均衡 $(p^*, q^*)$。</li>
-      </ul>
-
-      <h2>18.3 特殊零和矩阵的闭式解与对称群约简</h2>
-      <div class="table-wrap">
-        <table>
-          <caption>表 18.1：Ferguson Part II.2–II.3 特型零和矩阵速算表</caption>
-        <thead>
-          <tr>
-            <th scope="col">矩阵特征</th>
-            <th scope="col">充要结构 / 闭式公式</th>
-            <th scope="col">复杂度与退化兜底</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>全混合可逆方阵 ($A$ 非奇异)</td>
-            <td>$V = (\\mathbf{1}^\\top A^{-1} \\mathbf{1})^{-1}$，$p^\\top = V\\mathbf{1}^\\top A^{-1}$，$q = V A^{-1}\\mathbf{1}$</td>
-            <td>$O(n^3)$；若 $p, q$ 出现负分量回退 Simplex</td>
-          </tr>
-          <tr>
-            <td>对角矩阵 $A = \\operatorname{diag}(d_0, \\dots, d_{n-1})$</td>
-            <td>若全同号：$V = (\\sum 1/d_i)^{-1}$，$p_i = q_i = V/d_i$；异号或含 $0$ 则 Saddle = $0$</td>
-            <td>严格 $O(n)$ 闭式解</td>
-          </tr>
-          <tr>
-            <td>上 / 下三角矩阵 $A$</td>
-            <td>前后向替代解 $A^\\top p = V\\mathbf{1}$ 与 $A q = V\\mathbf{1}$ 检验非负支持集</td>
-            <td>$O(n^2)$ 快速解析</td>
-          </tr>
-          <tr>
-            <td>群对称轨道 $(G \\curvearrowright R \\times C)$</td>
-            <td>将行列对称轨道平均坍缩为小矩阵 $\\bar{A}_{uv}$，求解后再等权拉升至不变混合策略</td>
-            <td>指数降维 $+\\ O(|O_1|^2 |O_2|)$</td>
-          </tr>
-        </tbody>
-        </table>
-      </div>
-
-      <h2>18.4 Everett 无贴现递归博弈与 Continuous Uniform[0,1] 扑克</h2>
-      <ul>
-        <li><strong>Everett Recursive Matrix Games（Ferguson II.6.3）</strong>：当状态转移概率之和 $\\sum_{s'} P_{k,i,j,s'} \\le 1$ 且无限循环停滞收益严格为 $0$（<strong>无压缩因子 $\\beta &lt; 1$</strong>）时，标准值迭代可能震荡或收敛到错误不动点。正确做法是将值向量分解为正部 $w \\ge 0$ 与负部 $u \\le 0$ 交替求极值不动点 $w = \\max(0, T(w+u))$、$u = \\min(0, T(w+u))$，辅以线性跳步 $(I-P)v = r$ 与 Hoffman–Karp 高贴现同伦抽出驻定 $\\varepsilon$-最优混合策略 $(p^\\varepsilon, q^\\varepsilon)$。</li>
-        <li><strong>连续扑克模型（Ferguson II.7.5）</strong>：手牌 $X, Y \\sim \\operatorname{Uniform}[0,1]$、底池 $2$、加注额 $\\beta &gt; 0$：
-          <ul>
-            <li><em>la relance</em>（P1 弃牌或下注 $\\beta$）：P2 跟注阈值 $b = \\frac{\\beta}{\\beta+2}$，P1 诈唬区间 $[0, b - b^2]$、价值区间 $[b, 1]$，博弈值 $V = -b^2$。</li>
-            <li><em>Check-or-Bet Poker</em>（P1 可选择过牌摊牌）：$a = \\frac{\\beta}{(\\beta+1)(\\beta+4)}$，$b = \\frac{\\beta(\\beta+3)}{(\\beta+1)(\\beta+4)}$，$c = \\frac{1+b}{2}$，博弈值 $V = a$。</li>
-            <li>一般无闭式连加注树（如 <em>Check–Raise–Fold</em>）：离散化为 $N$ 个手牌区间，由 <code>ContinuousPokerDiscretized</code> 构建序列型树并验证最劣可剥削度（Exploitability）趋近 $0$！</li>
-          </ul>
-        </li>
-      </ul>
-
+      <h2>把零和游戏树交给求解器</h2>
+      <p>把行方的流量等式写成 $Ex=e$，列方写成 $Fy=f$。按双方到达叶子的最后行动序列，把叶子收益乘上沿途机会概率，累加到矩阵 $A$ 中。给定列方计划 $y$ 后，行方求 $\max_x x^\top Ay$。把这个内层规划对偶化就可以一次求解。</p>
+      $$\begin{aligned}
+      &amp;\min_{y,p}\ e^\top p\\
+      &amp;E^\top p\ge Ay,\quad Fy=f,\quad y\ge0.
+      \end{aligned}$$
+      <p>这里 $p$ 是行方等式约束对应的对偶变量，不是策略概率，可以为负。模板会从实现计划中恢复行为策略。节点、信息集和动作都从 0 编号。同一玩家的同一信息集要使用相同的动作顺序。下面先建两个终局，最后才建根，因此不能默认 0 是根。</p>
       ${example("从游戏树求最优行为策略", {sequence_lemke_recursive: "序列式博弈"}, `
 cp::SequenceFormGame game;
 int a = game.add_terminal(3), b = game.add_terminal(7);
@@ -99,97 +33,41 @@ int root = game.add_decision(true, 0, {a, b});
 auto sol = game.solve(root);
 assert(std::abs(sol.value - 7) < 1e-9);
 assert(sol.behavioral_p1[0][1] > 1 - 1e-9);`)}
+      <p>变量数量随行动序列数增长，但矩阵仍可能很大。只想在小树上核对结果时，可与<a href="#ferguson-zero-sum-complete">枚举纯策略的版本</a>比较。</p>
+
+      <h2>同一框架里哪些步骤可以简化</h2>
+      <ul>
+        <li><strong>对角矩阵。</strong>正对角线之外都是 0 时，给每个动作分配与对角元倒数成比例的概率，使对手各动作收益相同。对角元为 2 和 1 时，概率为 $1/3,2/3$。</li>
+        <li><strong>非奇异方阵或三角阵。</strong>可以先解所有动作等收益的线性方程，再检查概率和最优性。不满足时回到通用矩阵求解器。矩阵可逆本身不能保证所有动作都应使用。</li>
+        <li><strong>行列有对称性。</strong>先证明置换保持收益，再按轨道压缩。压缩后把每条轨道的总概率平分回原动作。不能只按相同的行和分组。</li>
+      </ul>
+      ${DIAGRAMS.sequenceAndLoopyPartizan()}
+      <h2>一般和均衡与不保证停止的游戏</h2>
+      <p>双矩阵中的两方各有自己的目标，不能继续用一方收益的线性规划。Lemke–Howson 方法利用互补条件，若某个动作有正概率，它就必须是最佳应答。算法通过换基交替恢复两边的条件，尝试找到一组均衡。</p>
+      <aside class="lesson-note"><code>lemke_howson_nash</code> 的数值路径可能失败，回退结果未必满足原双矩阵的均衡条件。先分别算双方当前收益，再枚举单方改成任一纯动作能增加多少。最大增益超过允许误差时，不应接受该候选。</aside>
+      <p>Everett 递归博弈中，只有停止时才结算，永不停止的收益为 0。<code>EverettRecursiveGame</code> 的即时收益应包含终止概率的权重。允许某些动作对以概率 1 继续时，普通值迭代不再自动收缩。接口有迭代上限，返回的是候选策略。</p>
+
+      <h2>用一个参数区分两种下注规则</h2>
+      <p>两人牌力独立且在 $[0,1]$ 上均匀分布。按模板的收益约定，下注额取 2。若第一人只能弃牌或下注，<code>solve_uniform_poker_check_bet</code> 给出的跟注阈值是 $2/(2+2)=1/2$，第一人的博弈值为 $-1/4$。</p>
+      <p>若改成不下注也可以直接比牌，<code>solve_uniform_poker_check_or_bet</code> 得到的值是 $2/(3\times6)=1/9$。两种规则的保底收益不同。多轮加注时可用 <code>ContinuousPokerDiscretized</code> 划分牌力区间，再用 <code>max_exploitability</code> 检查离散模型内的单边改进空间。</p>
+      <p class="lesson-ref">延伸阅读　<a href="https://www.cambridge.org/core/books/abs/game-theory/behavior-strategies-and-kuhns-theorem/8CF3A6CC31B4607E24CB286D0E82ABB3">行为策略与 Kuhn 定理</a>，以及<a href="https://ai.stanford.edu/~koller/Papers/Koller%2BMegiddo%3AGEB92.pdf">扩展式博弈的计算表示</a>。</p>
     `
   },
 
   {
     id: "mixed-hackenbush-tartan-loopy",
     num: "19",
-    title: "混合 Hackenbush、过热算子、Tartan 翻币、Col/Snort 与有环 Sidling/Sylver",
-    badge: "Winning Ways 全卷核心遗珠",
-    summary: "Blue-Red-Green 混合 Hackenbush 与 Berlekamp 字符串法则、Conway 过热（Overheating）、地图着色 Col 与阻隔放置 Snort、n 维 Tartan 多维翻币、Fixed Loopy Sidling 不动点、Sylver Coinage Frobenius 残洞 DP、Misère Welter 算盘策略、Epstein 方阵取石、Brussels Sprouts 欧拉定数与经典 Hare and Hounds。",
+    title: "混色砍枝、图染色与有环博弈",
+    summary: "蓝边只能由左方砍，红边只能由右方砍，绿边双方都能砍。先比较两条边并排与上下相接的区别，再决定用分数、完整局面还是图上逆推。",
     keywords: ["Mixed Hackenbush", "Berlekamp", "Overheating", "Col", "Snort", "Tartan", "Turning Corners", "Sidling", "Sylver Coinage", "Misere Welter", "Abacus", "Epstein", "Brussels Sprouts", "Hare and Hounds"],
-    html: example => `
-      <div class="chapter-meta">
-        <span class="badge level-adv">终极 DLC · Winning Ways Vol. 1–4 完全覆盖</span>
-        <span class="badge">模板 <code>game/loopy_partizan_tartan_hackenbush.hpp</code></span>
-      </div>
-      <h1 id="main-heading" tabindex="-1">混合 Hackenbush、过热算子、Tartan 翻币、Col/Snort 与有环 Sidling/Sylver</h1>
-      <p>
-        本专题将 <em>Winning Ways for Your Mathematical Plays</em> 全四卷中最具威力的理论宝石全面代码化——从可任意混色带环的 <strong>Blue–Red–Green Hackenbush</strong>，到热力变换中的<strong>过热（Overheating）</strong>、图上对偶游戏 <strong>Col / Snort</strong>、一般 $d$ 维 <strong>Tartan 翻币乘积</strong>、有环不平等博弈的 <strong>Sidling 上下界不动点</strong>，以及第 15–22 章的 <strong>Sylver Coinage、反常算盘 Welter、Epstein、Brussels Sprouts 与军棋狼追羊（Hare and Hounds）</strong>。
-      </p>
-
-      ${DIAGRAMS.mixedHackenbushAndTartan()}
-
-      <h2>19.1 混合 Hackenbush、Berlekamp 串法则与 Conway Overheating</h2>
-      <ul>
-        <li><strong>Blue–Red–Green 完整图求解</strong>：<code>MixedHackenbush</code> 支持蓝边（仅 Left）、红边（仅 Right）与绿边（双方均可砍），每一步先清理未接地的浮空子图，再按非接地节点连通分量拆分为不相交和 $H_1 + \\dots + H_k$，直接送入 <code>PartizanArena</code> 计算精确正则博弈值（含二进分数、$*$、$\\uparrow$ 等复杂超现实组合）。</li>
-        <li><strong>Berlekamp 蓝红绳（<code>L/R String Rule</code>）$O(|s|)$ 直算公式</strong>：对扎根于地面的单链蓝红序列 $s_0 s_1 \\dots s_{n-1}$，设首段同色长度为 $k$、符号为 $\\sigma_0 \\in \\{+1,-1\\}$。若全串同色则值为 $\\sigma_0 k$；否则首个异色转换处 $s_k$ 充当二进制小数点：
-          $$v(s) = \\sigma_0 (k - 1 + \\tfrac{1}{2}) + \\sum_{i = k+1}^{n-1} \\operatorname{sgn}(s_i) \\cdot 2^{-(i - k + 1)}$$</li>
-        <li><strong>过热算子 $\\int_s^X G$（Conway Overheating）</strong>：与有条件保留数字的 Heating 不同，Overheating 将整型数值映射为 $n \\cdot s$（保证线性可加性 $\\int_s^X (A+B) = \\int_s^X A + \\int_s^X B$），对非整型博弈无条件递归扩张：
-          $$\\int_s^X G = \\left\\{ X + \\int_s^X G^L \\;\\middle|\\; -X + \\int_s^X G^R \\right\\}$$
-          例如以 $X=1, s=2$ 过热：$* \\mapsto \\pm 1$，$\\frac{1}{2} \\mapsto 1 + *$，$\\uparrow \\mapsto \\{1 \\mid 0, -2\\}$。</li>
-      </ul>
-
-      <h2>19.2 地图博弈 Col &amp; Snort 与多维 Tartan 翻币定理</h2>
-      <ul>
-        <li><strong>Col vs Snort（位掩码 <code>(can_L, can_R)</code> 精密剪枝）</strong>：两者都在无向图上交替染蓝/红空点，但物理规则完全对立。用一对 $30$-bit 掩码即可无损表示任意局面的剩余合法位置（连通分量自然独立求和）：
-          <ul>
-            <li><strong>Col</strong>（相邻不能同色）：己方染 $u$ 后只清除邻居的己方合法位；Conway 定理证明 Col 所有局面全为冷数或其与 $*$ 之和（温度极小）。</li>
-            <li><strong>Snort</strong>（相邻不能异色）：己方染 $u$ 后清除邻居的<strong>对方合法位</strong>，等价于强领地圈地，轻易诞生高温开关如 $K_3 \\to \\pm 2$。</li>
-          </ul>
-        </li>
-        <li><strong>Tartan 定理与 Turning Corners</strong>：$d$ 维网格上以 $1$-格 $(x_1,\\dots,x_d)$ 为最大角点翻转整个长方体 $2^d$ 个角点的硬币翻转博弈，其单个正面格子的 SG 值严格等于所有 $0$-基坐标的 <strong>Nimber 域连乘</strong>：
-          $$g(x_1,\\dots,x_d) = x_1 \\otimes x_2 \\otimes \\dots \\otimes x_d \\in \\mathbb{F}_{2^{64}}$$
-          若二维 Turning Corners 总和 $X \\neq 0$，利用分配律 $(r_1 \\oplus r_0) \\otimes (c_1 \\oplus c_0) = X$ 并结合逆元 $d_c = X \\otimes (r_1 \\oplus r_0)^{-1}$ 即可高速定位必胜 $4$-角矩形。</li>
-      </ul>
-
-      <h2>19.3 有环固定博弈 Sidling、Sylver、Misère Welter、Epstein、Brussels 与军棋追逃</h2>
-      <div class="table-wrap">
-        <table>
-          <caption>表 19.1：Winning Ways 卷 3–4 经典非标准与反常/拓扑/追逃模型</caption>
-        <thead>
-          <tr>
-            <th scope="col">课题 / 模型</th>
-            <th scope="col">核心定理 / 求解引擎</th>
-            <th scope="col">复杂度 / 输出验证</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>有环 Partizan 与 Sidling 定理</td>
-            <td>分平局退化 <code>solve_draw_loopy</code>（最小不动点抓有限必胜）与 <code>solve_sidling</code>（On-side 最大不动点 / Off-side 最小不动点 + 图直和 $G_1+G_2$）</td>
-            <td>$O(|V|(|L|+|R|))$；精准区分 <code>on/off/dud/{0|dud}</code></td>
-          </tr>
-          <tr>
-            <td>Sylver Coinage（非负线性组合闭洞）</td>
-            <td>一旦出现互质对 $(a, b)$，同余最短路算全部分母洞集 $H \\subset [2, F]$，状压闭包 DP 找出逼对手说出 $1$ 的必胜数</td>
-            <td>互质剩余洞 $|H| \\le 62$ 状态压缩实测</td>
-          </tr>
-          <tr>
-            <td>Misère Welter 算盘（Abacus）策略</td>
-            <td>所有 $a_i &lt; 2k$ 且在互补对 $\\{x, 2k-1-x\\}$ 各占一席的局面为温顺 <strong>Fickle Abacus</strong>；非 Abacus 局面按正常 64-bit 低位同余剪枝反演取零，唯即将落入 Abacus 时改走 <code>Abacus(1)</code></td>
-            <td>正常 $O(64 k^2)$，反常 <code>C(10,4)</code> 对拍全对</td>
-          </tr>
-          <tr>
-            <td>Epstein 平方加减（Put-or-Take-a-Square）</td>
-            <td>每次须加或减 $\\lfloor\\sqrt{n}\\rfloor^2$；三值有界逆推识别 $P=\\{0,5,20,29,45,80,\\dots\\}$ 与绝对闭环平局 $\\{2,3,7,8,12,\\dots\\}$</td>
-            <td>三值有界逆推 $+\\ $溢出反可达判定</td>
-          </tr>
-          <tr>
-            <td>Brussels Sprouts 拓扑图论定数</td>
-            <td>由球面欧拉公式 $V - E + F = 2$，无论如何连线，含 $n$ 个十字的游戏<strong>恒在恰好 $5n - 2$ 步结束</strong>；Normal $n$ 奇胜、Misère $n$ 偶胜</td>
-            <td>严格 $O(1)$</td>
-          </tr>
-          <tr>
-            <td>Hare and Hounds 军棋追逃（$11$ 点盘）</td>
-            <td>$165 \\times 11 \\times 2$ 全状态空间精确倒推 BFS：三猎犬先手必能有限步围困狡兔，输出最优步数与每步走法</td>
-            <td>精确全状态空间 $2640$ 有效节点逆推</td>
-          </tr>
-        </tbody>
-        </table>
-      </div>
-
+    html: example => String.raw`
+      <h2>同样是一蓝一红，连接方式很重要</h2>
+      <p>蓝、红两条边分别连到地面时，两边独立，贡献是 $1+(-1)=0$。谁先砍，另一方都能砍掉剩下的一条。把红边接在蓝边上方就不同了。左方砍底边能直接清空，右方砍顶边却会留下一条蓝边。所以这根链的值是 $\{0\mid1\}=1/2$。</p>
+      <p><code>berlekamp_lr_string</code> 按<strong>从地面到顶端</strong>的顺序读红蓝串。首段同色有 $k$ 条，若全串同色就给出带正负号的整数 $k$。否则从带符号的 $k-1/2$ 开始，首次变色之后的下一条边权重为 $1/4$，其后每条减半，蓝加红减。</p>
+      <details class="checkpoint"><summary>把 LR 改成 LRL，值会变成多少？</summary>
+        <p>在 $1/2$ 上加 $1/4$，得到 $3/4$。也可列后继检查。左方可以得到 0 或 $1/2$，右方只能得到 1。最简数落在 $1/2$ 和 1 之间。</p>
+      </details>
+      <p>连成一般图或加入绿边时，可让 <code>MixedHackenbush</code> 枚举合法删边，清除悬空部分，再交给 <code>PartizanArena</code> 求标准形。下面三条边分别接地，蓝红互相抵消，剩下的绿边就是星号。</p>
       ${example("化简混色砍枝局面", {loopy_partizan_tartan_hackenbush: "混色砍枝", partizan_thermograph: "规范形与温度图"}, `
 cp::PartizanArena arena;
 cp::MixedHackenbush g(4, {0});
@@ -198,65 +76,50 @@ g.add_edge(0, 2, 'L');
 g.add_edge(0, 3, 'R');
 // 左右各一条专用边抵消，剩下双方均可砍的绿色边。
 assert(arena.equiv(g.to_game(arena), arena.STAR));`)}
+      <aside class="lesson-note">位掩码最多表示 60 条边，枚举子局面的开销可能是指数级。全绿图优先看<a href="#green-hackenbush">缩环算法</a>，只有红蓝的树优先看<a href="#du-surreal-trees-cutcake">稀疏二进制表示</a>。短串公式要求中间分母能放入 <code>long long</code>。</aside>
+
+      <h2>两种染色游戏，只差一次掩码更新</h2>
+      <p>给图上的空点分别涂蓝、红。用两个集合记录左方和右方仍能落子的点。无论谁走，已经占用的点都要从两个集合删掉。区别在于哪些邻居也要删掉。</p>
+      <ul>
+        <li><strong>Col 禁止同色相邻。</strong>左方落子后，只从左方集合中删掉邻居。两个点之间只有一条边时，右方可以在另一点回应。</li>
+        <li><strong>Snort 禁止异色相邻。</strong>左方落子后，从右方集合中删掉邻居。同样的一条边，右方这次已经无路可走。</li>
+      </ul>
+      <p><code>solve_col_or_snort</code> 的顶点从 0 开始，最多 30 个。可分别缓存互不相邻的连通块，再用游戏加法合并。若轮到某方时它没有合法位置，就立即按规则判断结果。</p>
+
+      <h2>翻转矩形与过热变换</h2>
+      <p>多维翻币遵循另一种组合规则。选择各坐标轴的翻转集合后，翻转它们的笛卡尔积。单枚正面的贡献按各维做尼姆连乘，多枚之间再异或。<code>turning_corners_sg</code> 按 0 基行列统计奇数格，具体推导见<a href="#nimber-field">四角翻转</a>。</p>
+      ${DIAGRAMS.mixedHackenbushAndTartan()}
+      <p>混色游戏使用局面加法，矩形翻转的坐标贡献使用尼姆乘法。要从非零异或 $X$ 找到必胜矩形，必须使翻转的四个角的贡献异或恰好为 $X$，并确认右下角原本朝上。</p>
+      <p>另一种变换 <code>overheat(arena,g,X,s)</code> 把整数局面 $n$ 替换为 $n$ 份 $s$ 的和，再递归变换非整数局面的选项。左步额外加 $X$，右步额外减 $X$。例如 $X=1$ 时，星号变成 $\{1\mid-1\}$。这里的参数是局面编号，要先在同一个 arena 中构造。</p>
+
+      <h2>允许循环时先约定无限对局的结果</h2>
+      <p>如果左方和右方的走法不同，状态仍需加上行动方。<code>LoopyPartizanSolver</code> 的 <code>solve_draw_loopy</code> 将无限对局判和。也可以分别假定无限对局判左胜、右胜，比较两种边界。合并两图时每次只走一边，展开状态编号为 $u\,n_2+v$。</p>
+      <dl class="model-guide">
+        <dt>Sylver Coinage 与反常 Welter</dt>
+        <dd>前者只处理已报数非空、最大公约数为 1 且不小于 2 的缺口至多 62 个的情形。后者需区分无路可走的胜负，并检查镜像占位条件。普通移币的推导见<a href="#moore-welter-misere">跳子游戏</a>。</dd>
+        <dt>Epstein 加减平方数</dt>
+        <dd>模板在有上界的区间内迭代，最多 40 轮。未决状态会区分能否沿未决路径走出边界。截断图里的分类不自动证明无限图的答案。</dd>
+        <dt>Brussels Sprouts 与 Hare and Hounds</dt>
+        <dd>前者从 $n\ge1$ 个十字开始，标准平面规则下总步数固定为 $5n-2$，正常玩法看奇偶即可。后者按 11 个顶点的棋盘与行动方展开状态，再从终局逆推。</dd>
+      </dl>
     `
   },
 
   {
     id: "cp-ultimate-dp-positional",
     num: "20",
-    title: "DP 套博弈与计数、Maker–Breaker 势能法、数据结构 Nim 与 Alpha–Beta 搜索",
-    badge: "现代高阶算法竞赛前沿",
-    summary: "DP-of-Games 博弈自动机压缩计数与矩阵快速幂加速、Erdős–Selfridge 势能与不交配对 Maker–Breaker 位置博弈、ACL 风格全位掩码懒标记线段树 Nim O(log N) 找必胜步、个体/共享 Pass Nim 精确分类，以及带 Zobrist 置换表与迭代加深的泛化 Alpha–Beta 搜索。",
+    title: "博弈计数、占点策略与区间 Nim",
+    summary: "已经知道一局怎样判胜负，题目又要求统计所有初始局面、支持在线修改，或者直接输出下一步。先找出完成这些操作真正需要保留的信息。",
     keywords: ["DP套博弈", "DP of Games", "Maker-Breaker", "Erdos-Selfridge", "势能法", "线段树 Nim", "Lazy SegTree", "Pass Nim", "Alpha-Beta", "Zobrist"],
-    html: example => `
-      <div class="chapter-meta">
-        <span class="badge level-adv">终极 DLC · CF / AtCoder / 洛谷前沿工具箱</span>
-        <span class="badge">模板 <code>game/cp_ultimate_ext.hpp</code></span>
-      </div>
-      <h1 id="main-heading" tabindex="-1">DP 套博弈与计数、Maker–Breaker 势能法、数据结构 Nim 与 Alpha–Beta 搜索</h1>
-      <p>
-        面对近年 Codeforces Div1、AtCoder Grand Contest (AGC) 与全国省选的顶级博弈压轴题，胜负判定往往只是外层计数、图结构位置抢占或在线区间动态修改的冰山一角。本章汇集四大高阶实战工程范式：<strong>DP 套博弈状态自动机压缩计数</strong>、<strong>Erdős–Selfridge 位置博弈势能法</strong>、<strong>数据结构维护 Nim 异或与 $O(\\log N)$ 检索</strong>（以及两类允许空过 Pass Nim 结论），与通用<strong>极大极小 Alpha–Beta 迭代加深搜索器</strong>。
-      </p>
-
-      ${DIAGRAMS.dpOfGamesAndMakerBreaker()}
-
-      <h2>20.1 DP 套博弈（DP of Games）：自动机最小化 + 矩阵快速幂计数</h2>
-      <p>
-        当题面要求“统计有多少个长度为 $N$ 的合法序列/棋盘，使得两玩家在上进行最优博弈后先手必胜（如 <code>dp_of_games_ab_dot</code>：串字符取自 $\\{\\text{A}, \\text{B}, .\\}$ 的不平等 $1\\text{-or-}2$ 步切分游戏）”时：
-      </p>
-      <ol>
-        <li>先把内层博弈的最优胜负递推（例如 $(w_L[i], w_R[i])$）抽象成一个只依赖窗口上下文的有限转移状态 $s$；</li>
-        <li>用 <code>DPofGamesCounter</code> 从边界状态做 BFS，只展开真正可达的有效内层 DP 状态集合 $Q$（在 <code>ab_dot</code> 中全空间实际极小、远小于表面组合）；</li>
-        <li>小 $N$ 直接执行 $O(N |Q| \\Sigma)$ 线性 DP，超大 $N \\le 10^{18}$ 自动构造 $|Q| \\times |Q|$ 转移矩阵用 $O(|Q|^3 \\log N)$ 快速幂一举求出。</li>
-      </ol>
-
-      <h2>20.2 位置博弈与 Maker–Breaker：Erdős–Selfridge 势能法 &amp; 完美配对</h2>
-      <div class="callout theorem">
-        <div class="callout-title">Erdős–Selfridge 势能不减防线与在线构造</div>
-        <p>
-          给定超图 $(V, \\mathcal{F})$，Maker 企图占满某一条超边 $S \\in \\mathcal{F}$，Breaker 企图破坏所有超边。定义动态势能函数：
-          $$\\Phi(\\mathcal{F}; M, B) = \\sum_{S \\in \\mathcal{F},\\, S \\cap B = \\emptyset} 2^{-|S \\setminus M|}$$
-          若先手为 Maker 且初始 $\\Phi &lt; \\tfrac{1}{2}$（或先手为 Breaker 且 $\\Phi &lt; 1$），则每回合 Breaker 只需贪心抢占使<strong>贡献权重 $\\sum_{S \\ni v} 2^{-|S \\setminus M|}$ 最大</strong>的空闲点 $v$，即可在数学上锁死 $\\Phi$ 永不升至 $1$（任何超边都不会被占满），<code>choose_breaker_move</code> 以多项式时间输出必定逼和的必不败走法。若多条超边能分配到互不重叠的私人点对（<code>find_disjoint_pairing</code>），Breaker 只需对称跟从配对点更是无条件稳胜。
-        </p>
-      </div>
-
-      <h2>20.3 动态区间 Nim 线段树（ACL 风格）与两类 Pass Nim 精确分类</h2>
-      <ul>
-        <li><strong>区间 XOR 修改 + $O(\\log N)$ 必胜步定位（<code>SegTreeNim</code>）</strong>：普通线段树只能区间异或求和；我们在每个节点额外维护两个 $64$-bit 状态掩码 <code>some_1</code>（区间内该 bit 至少存在一次 $1$）和 <code>some_0</code>（至少存在一次 $0$）。打下懒标记 $v$ 时只需两行位运算切换：$s'_1 = (s_1 \\mathbin{\\&} \\sim v) \\mid (s_0 \\mathbin{\\&} v)$、$s'_0 = (s_0 \\mathbin{\\&} \\sim v) \\mid (s_1 \\mathbin{\\&} v)$。当查询区间 $[l, r)$ 异或和 $X \\neq 0$ 时，沿着 <code>some_1</code> 包含 $\\operatorname{msb}(X)$ 的节点直接树上二分下潜，严格 $O(\\log N)$ 找出可合法减少石子的真实下标。</li>
-        <li><strong>允许空过（Pass Nim）完全剖析</strong>：
-          <ul>
-            <li><strong>各自拥有独立 Pass（<code>individual_pass_wins(heaps, p1, p2)</code>）</strong>：若仅剩 $1$ 个非空堆，直接拿光使空局（空局禁 Pass）必胜；当 $\\ge 2$ 非空堆且非空时，若 $p_1 \\neq p_2$ 则 <strong>Pass 更多的一方无条件必胜</strong>（多一跳主动权）；当 $p_1 = p_2$ 时精确退化为普通 $\\bigoplus a_i \\neq 0$！</li>
-            <li><strong>全局共享唯一次 Pass（<code>shared_pass_wins</code>）</strong>：Pass 未用且棋盘非空时，一旦 $\\bigoplus a_i = 0$ 立即交出 Pass 迫使对手无 Pass 面对零异或必胜；故此时除全零外的“假 $0$-异或态”反而成了必胜禁区，两堆的 $\\mathcal{P}$ 点精准表现为连续奇偶对 $(1,2),(3,4),(5,6),\\dots$，三堆以上可记忆化求解。</li>
-          </ul>
-        </li>
-      </ul>
-
-      <h2>20.4 通用 Negamax Alpha–Beta + Zobrist 置换表 + 迭代加深框架</h2>
-      <p>
-        对于分支大、状态多而难以获得显式代数公式的交互题 / 小棋盘博弈（如井字棋变形、有限步对抗搜索），<code>AlphaBetaSearcher&lt;Game&gt;</code> 通过编译期泛型约束接入任意棋类，内置 $2^k$ 槽位 Zobrist TT（区分 <code>EXACT / LOWER / UPPER</code> 三界）、Hash Move 优先排序及毫秒级时间截止的迭代加深（Iterative Deepening），可在几万节点内秒算 $3\\times 3$ 井字棋全盘精确和棋值 $0$ 与强制堵杀着法。
-      </p>
-
-      ${example("还原必胜操作与判定矩形游戏", {cp_ultimate_ext: "区间尼姆", advanced_search_cfr: "矩形博弈与搜索"}, `
+    html: example => String.raw`
+      <h2>在区间里找出能赢的一步</h2>
+      <p>区间中有 3、4、5 三堆石子，异或和为 $X=2$。要把总异或变为 0，只需把某个堆 $a$ 改成 $a\oplus X$。但只能减少，不能增加，所以要找一堆在 $X$ 的最高有效位上也为 1 的石子。这里选 3，改成 $3\oplus2=1$，得到 $1\oplus4\oplus5=0$。</p>
+      <p>在 <code>SegTreeNim</code> 中，节点记录区间长度、总异或，以及每一位是否出现过 0 和 1。后两项用来定位能减小的堆。整段都异或同一个值 $v$ 时，只对 $v$ 中为 1 的位交换“出现过 0”和“出现过 1”的标记。只有区间长度是奇数时，总异或才跟着异或 $v$。</p>
+      <details class="checkpoint"><summary>整段有 4 堆，异或和不变，为什么还要更新标记？</summary>
+        <p>例如把 $[1,2,4,8]$ 全部异或 8，最高位上为 1 的位置从最后一堆变成了前三堆。即使总异或不变，寻找合法首步和查询更小区间时也需要新信息。</p>
+      </details>
+      <p>所有区间使用 0 基半开区间 $[l,r)$。<code>find_winning_move</code> 返回堆下标和<strong>操作后的大小</strong>，不会修改树。无解返回 $(-1,0)$。若要继续模拟，再调用单点赋值。固定字长时，修改、查询和查找一步均为 $O(\log n)$。</p>
+      ${example("还原必胜操作与判定矩形游戏", {cp_ultimate_ext: "区间尼姆与计数", advanced_search_cfr: "矩形博弈与搜索"}, `
 cp::SegTreeNim tree({5, 9, 12, 3, 7, 15});
 tree.range_xor(1, 5, 6); // 对 0 基半开区间 [1,5) 整体异或 6。
 auto [i, value] = tree.find_winning_move(0, 6);
@@ -265,6 +128,45 @@ assert((tree.range_xor_sum(0, 6) ^ tree.point_get(i) ^ value) == 0);
 
 // 矩形切分游戏，两块对称子局面相互抵消。
 assert(!cp::cf138d_first_wins({"LL"}));`)}
+
+      <h2>能跳过一回合时，谁拥有机会</h2>
+      <p>两种规则都约定空局面不能跳过。先把零堆去掉，只剩一堆时可以直接取完。</p>
+      <ul>
+        <li><strong>双方各有次数。</strong>至少两堆时，若次数不同，有更多次的一方占优。次数相同时，回到普通 Nim 的异或判据。调用 <code>individual_pass_wins</code> 时把当前行动方的次数放在前面。</li>
+        <li><strong>双方共享一次机会。</strong>若当前非空且异或已经为 0，就跳过，让对方面对普通 Nim 的必败局面。有两堆并且机会尚在时，排序后的必败对是 $(1,2),(3,4),\ldots$。更多堆由 <code>shared_pass_wins</code> 做记忆化搜索，适合小局面。</li>
+      </ul>
+
+      <h2>把胜负递推变成计数状态</h2>
+      <p>设长度为 $N$ 的串由 A、B 和空格组成。每步前进一格或两格，左方路径上只能经过 A 或空格，右方只能经过 B 或空格。长度 1 时，A 和空格都允许左方先走获胜，所以答案为 2。</p>
+      <p>对一个确定的串，从终点向前递推，分别询问左右方先走时能否获胜。因为最多走两格，只需保留之后两个位置的胜负和判断跨两格所需的字符信息。把相同的记录合并成一个状态，新加一个字符就对应一次转移。</p>
+      <p>外层只统计每种状态有多少个串，不再逐个枚举。<code>DPofGamesCounter</code> 在有 $q$ 个可达状态、字母表大小为 $s$ 时逐步递推需要 $O(Nqs)$。若 $q$ 很小而 $N$ 很大，构造计数矩阵后可用 $O(q^3\log N)$ 的快速幂。</p>
+      ${DIAGRAMS.dpOfGamesAndMakerBreaker()}
+
+      <p>用长度 2 的全部 9 个串检查状态。用点号表示空格。左方先走能赢的串为 <code>AA</code>、<code>A.</code>、<code>.A</code>、<code>..</code>，因为可以一步走完。<code>AB</code> 和 <code>BA</code> 则是谁先走谁输。例如在 <code>AB</code> 上，左方先走只能走一格，右方走完最后一格。换右方先走，连第一格也过不去。</p>
+      ${example("区分左方先走能赢和左方总能赢", {cp_ultimate_ext: "区间尼姆与计数"}, `
+auto c = cp::dp_of_games_ab_dot(2);
+assert(c.left_wins_first == 4 && c.right_wins_first == 4);
+assert(c.p_positions == 2);       // AB 和 BA
+assert(c.l_strictly_better == 3); // 排除双方先走都能赢的 ..`)}
+
+      <h2>用势能证明占点游戏可以防住</h2>
+      <p>Maker 只要占满任意一个目标集合就赢。Breaker 只需在每个集合里占到至少一点。对尚未被防住的集合，若还缺 $r$ 个点，就计入势能 $2^{-r}$。占满时会出现一项 1，所以只要势能一直小于 1 就安全。</p>
+      <p>防守方每轮选一个能删去最多总权重的空点。下一步进攻方落子会让相关项翻倍，增量不会超过刚删去的权重。若进攻方先走，第一手最多让初始势能翻倍。于是初始势能严格小于 $1/2$ 就足以保证防守成功。若防守方先走，阈值为 1。</p>
+      <aside class="lesson-note">这是充分条件。比如只有一个两点目标，势能为 $1/4$，防守方照着占另一点就能防住。有两个互不相交的两点目标时势能恰为 $1/2$，仍能通过配对回应防住。<code>MakerBreakerSolver</code> 的精确搜索最多支持 18 个点。</aside>
+
+      <p>配对法在每个目标集合里各选一对点，不同目标选的点互不重叠。进攻方占到一对中的一个点，就占另一个点。这样每组总有一点不会被进攻方占到。<code>find_disjoint_pairing</code> 最多搜索 16 组，找不到配对时仍可能存在其他防法。</p>
+      ${example("势能刚好等于界时，尝试配对防守", {cp_ultimate_ext: "区间尼姆与计数"}, `
+cp::MakerBreakerSolver game(4, {{0, 1}, {2, 3}});
+assert(!game.breaker_guaranteed_by_erdos_selfridge(true));
+auto [ok, pairs] = game.find_disjoint_pairing();
+assert(ok && pairs.size() == 2);
+
+// 0 基编号。进攻方刚占了 0，防守方尚未落子。
+assert(game.choose_breaker_move(1ULL << 0, 0) == 1);`)}
+
+      <h2>没有闭式时，用搜索验证小局面</h2>
+      <p><code>AlphaBetaSearcher</code> 要求从当前行动方的视角估值，换手后分数取反。状态要包含行动方、剩余跳过次数等会影响后继的信息。置换表中的值分精确值、下界和上界，剪枝得到的界不能一律当成精确分数。</p>
+      <p>限时迭代加深会保留最后完整搜索的一层。读取走法前先检查 <code>has_move</code>。若搜索还没有到达所有终局，结果取决于估值函数，适合用小规模全搜索作对照。</p>
     `
   },
 
@@ -273,6 +175,7 @@ assert(!cp::cf138d_first_wins({"LL"}));`)}
     num: "26",
     title: "博弈论真题索引",
     summary: "按平台、专题、题号或关键词筛选题目。点击章节查看推导，点击文件名查看模板。",
-    html: renderProblemMatrixHtml
+    keywords: ["真题", "题单", "例题", "题号"],
+    html: (_, titles) => renderProblemMatrixHtml(titles)
   }
 ];

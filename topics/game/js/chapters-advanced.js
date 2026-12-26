@@ -4,107 +4,39 @@ export const ADVANCED_CHAPTERS = [
   {
     id: "surreal-partizan",
     num: "06",
-    title: "不平等博弈与超现实数（Partizan & Surreal）",
-    badge: "高阶巅峰 · Conway 理论",
-    summary: "深度整合杜瑜皓集训队讲义、ONAG、hitonanode::DyadicRational 与 maspypy::Number_And_Star：从 Simplicity Rule 到 Switches 温度与 ω 序数。",
+    title: "走法不对称时怎样给局面赋值",
+    summary: "一列两个空格，左方只能竖放骨牌，右方只能横放。这个局面谁先走都是左方赢。只给它贴上“先手必胜”或“先手必败”的标签，都会丢失信息。",
     keywords: ["超现实数", "Surreal", "不平等博弈", "Partizan", "DyadicRational", "NumberAndStar", "Switch", "温度", "Gift Horses", "杜瑜皓", "ABC229H"],
-    html: example => `
-      <div class="chapter-meta">
-        <span class="badge level-adv">高阶 · 集训队 / AGC 压轴</span>
-        <span class="badge">参考：杜瑜皓讲义 · hitonanode · maspypy · ONAG</span>
-      </div>
-      <h1 id="main-heading" tabindex="-1">不平等博弈（Partizan）与超现实数</h1>
-      <p>
-        当两位玩家（Left 与 Right）在同一个局面下拥有的合法操作集合不同时（例如 Blue-Red Hackenbush 中 Left 只能删蓝边、Right 只能删红边；或棋盘中 A 只能竖切、B 只能横切），SG 函数彻底失效。我们需要 Conway 创立的<strong>组合博弈论（CGT）</strong>与<strong>超现实数（Surreal Numbers）</strong>。
-      </p>
-
-      <h2>6.1 结局类（Outcome Classes）与递归构造 $\\{G^L \\mid G^R\\}$</h2>
-      <p>
-        任一局部局面记为 $G = \\{G^L \\mid G^R\\}$，其中 $G^L$ 为 Left 走一步后的局面集，$G^R$ 为 Right 走一步后的局面集。所有有限不平等博弈按谁先手必胜可分为四类：
-      </p>
-      <div class="table-wrap">
-        <table>
-          <caption>表 6.1：不平等博弈的四种结局类（Normal Play）</caption>
-        <thead>
-          <tr>
-            <th scope="col">结局类</th>
-            <th scope="col">胜负含义</th>
-            <th scope="col">与 $0$ 的偏序关系</th>
-            <th scope="col">典型代表</th>
-          </tr>
-        </thead>
+    html: example => String.raw`
+      <h2>把两种先手分别算一遍</h2>
+      <p>设不能行动的一方输。把左方可以走到的局面列在竖线左边，右方的列在右边，写成 $G=\{G^L\mid G^R\}$。双方都无路可走的局面是 $0=\{\mid\}$。开头那一列只有左方能走，走完变成 0，记作 $\{0\mid\}=1$。</p>
+      <p><code>outcome()</code> 返回两个布尔值。第一个假设左方先走，问左方能否赢。第二个假设右方先走，问右方能否赢。</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>左先 / 右先</th><th>结局</th><th>例子</th></tr></thead>
         <tbody>
-          <tr>
-            <td>$\\mathscr{L}$（Positive）</td>
-            <td>无论谁先手，<strong>Left 必胜</strong></td>
-            <td>$G &gt; 0$</td>
-            <td>$\\{0 \\mid \\} = 1,\\ \\{0 \\mid 1\\} = \\frac{1}{2}$</td>
-          </tr>
-          <tr>
-            <td>$\\mathscr{R}$（Negative）</td>
-            <td>无论谁先手，<strong>Right 必胜</strong></td>
-            <td>$G &lt; 0$</td>
-            <td>$\\{\\mid 0\\} = -1$</td>
-          </tr>
-          <tr>
-            <td>$\\mathscr{P}$（Zero）</td>
-            <td><strong>后手必胜</strong>（谁先动谁输）</td>
-            <td>$G = 0$</td>
-            <td>$\\{\\mid\\} = 0,\\ \\{-1 \\mid 1\\} = 0$</td>
-          </tr>
-          <tr>
-            <td>$\\mathscr{N}$（Fuzzy）</td>
-            <td><strong>先手必胜</strong>（与 $0$ 不可比）</td>
-            <td>$G \\parallel 0$</td>
-            <td>$* = \\{0 \\mid 0\\},\\ \\{1 \\mid -1\\} = \\pm 1$</td>
-          </tr>
+          <tr><td>是 / 否</td><td>左方赢（L）</td><td>$1=\{0\mid\}$</td></tr>
+          <tr><td>否 / 是</td><td>右方赢（R）</td><td>$-1=\{\mid0\}$</td></tr>
+          <tr><td>否 / 否</td><td>后手赢（P）</td><td>$0=\{\mid\}$</td></tr>
+          <tr><td>是 / 是</td><td>先手赢（N）</td><td>$*=\{0\mid0\}$</td></tr>
         </tbody>
-        </table>
-      </div>
-      <p>
-        游戏的加法保持同构：$G + H = \\{G^L + H,\\ G + H^L \\mid G^R + H,\\ G + H^R\\}$；负游戏 $-G = \\{-G^R \\mid -G^L\\}$；且 $G \\ge H \\iff G - H \\ge 0$（Right 先手在 $G-H$ 中必败）。
-      </p>
+      </table></div>
+      <p>把两个游戏相加，表示每回合选其中一个走一步。交换左右双方的权限得到负游戏 $-G$。比较 $G$ 和 $H$ 时，可以看 $G+(-H)$ 的结局。若左方总赢则 $G>H$，若后手赢则等价，若先手赢则两者不可比。</p>
 
-      <h2>6.2 Simplicity Rule 与 <code>DyadicRational</code></h2>
-      <div class="callout theorem">
-        <div class="callout-title">Simplicity Rule（最简超现实数定理）</div>
-        <p>
-          若 $G^L$ 与 $G^R$ 均为超现实数且满足 $\\max G^L &lt; \\min G^R$（即不存在模糊反转），则 $G = \\{L \\mid R\\}$ 等于严格夹在区间 $(L, R)$ 之间<strong>生日最早（分母为最小的 $2$ 的幂，若有整数则为绝对值最小的整数）</strong>的二进有理数！
-        </p>
-      </div>
+      <h2>什么时候可以当作分数相加</h2>
+      <p>假设每个后继已经是一个数，左方能选的最大数严格小于右方能选的最小数。此时可取两者之间最简单的二进有理数，即形如 $a/2^b$ 的数。这里考虑的都是有限步游戏。</p>
+      <ol>
+        <li>先在开区间里找整数。若有多个，取最接近 0 的一个。例如 $\{-3\mid2\}=0$。</li>
+        <li>找不到整数，依次尝试分母 2、4、8 等等，直到碰到区间内的数。例如 $\{0\mid1\}=1/2$，而 $\{0\mid1/2\}=1/4$。</li>
+      </ol>
       ${DIAGRAMS.surrealTree()}
-      <p>
-        例如：$\\{0 \\mid 1\\} = \\frac{1}{2}$，$\\{\\frac{1}{4} \\mid \\frac{3}{4}\\} = \\frac{1}{2}$，$\\{1 \\mid 3\\} = 2$，$\\{-3 \\mid 2\\} = 0$。
-        <strong>hitonanode</strong>（<code>number/dyadic_rational.hpp</code>）和 <strong>maspypy</strong>（<code>game/dyadic_rational.hpp</code>）均使用整数部分 <code>integ</code> 与定点小数分子 <code>frac / 2^M</code> 精确表示二进有理数，并在 $O(1)$ 或位运算级别直接求出 $\\text{simplest}(l, r)$！
-        典型应用题：<strong>AtCoder ABC229 H - Advance or Eat</strong>（棋盘每列独立，且不存在先手必胜态 $\\mathscr{N}$，故每列的值严格为二进有理数，直接相加判正负）。
-      </p>
+      <p><code>DyadicRational::simplest(l,r)</code> 默认取开区间。它用整数和定长二进制小数表示数值，适合精度能装进类型的局面。使用更深的树时要先估计分母位数，不能把有限精度的哨兵当作真正的无穷大。</p>
+      <details class="checkpoint"><summary>左边能走到 1/4，右边能走到 3/4，为什么取 1/2？</summary>
+        <p>开区间里没有整数，分母为 2 时就能放下 1/2。取最简数也可能与取平均数不同，例如把右界改成 1，答案仍然是 1/2。</p>
+      </details>
 
-      <h2>6.3 <code>NumberAndStar</code> 与 Switches 温度理论</h2>
-      <p>
-        当 $L = R$ 时（例如带有绿边的混合 Hackenbush 或 <code>Cherries</code> / <code>Push</code> 棋盘），情况扩展为 $a + *b$（其中 $a$ 为二进有理数，$*b$ 为 Nimber）：
-        <code>maspypy::Number_And_Star</code> 统一处理了 $x_L &lt; x_R$（退化为最简数，注意若 $L_m=0$ 需允许取边界 $x_L$ 邻域！）与 $x_L = x_R,\\ L_m = R_m$（得 $x_L + *L_m$）两类核心情形。
-      </p>
-      <p>
-        若出现 $x_L &gt; x_R$（双方抢着先走都能获得巨大收益），则产生<strong>开关游戏（Switch）</strong> $G = \\{x \\mid y\\}\\ (x \\ge y)$，记为：
-        $$\\{x \\mid y\\} = u + \\{v \\mid -v\\} = u \\pm v, \\qquad u = \\frac{x+y}{2},\\quad t(G) = v = \\frac{x-y}{2}$$
-        其中 $t(G)$ 称为<strong>温度（Temperature）</strong>。多个开关并存时，双方最优策略是<strong>按温度从高到低交替抢占最热的 Switch</strong>（Thermography 理论）！
-      </p>
-      ${DIAGRAMS.thermographDiagram()}
-      <div class="callout insight">
-        <div class="callout-title">避数定理（Number Avoidance Theorem）与正则化简</div>
-        <p>
-          1. <strong>避数定理</strong>：当局面 $G + x$ 中既包含非数字的热博弈分量 $G$ 又包含纯数字分量 $x$ 时，如果存在能动 $G$ 的合法必胜走法，最优玩家<strong>绝不会先动纯数字 $x$</strong>。<br>
-          2. <strong>正则形式（Canonical Form）</strong>：任何有限不平等博弈均可通过「删去被更优选项支配的劣选项」与「绕过可被对手立即反制的可逆步（Reversible Moves）」唯一化简为最简代表元。
-        </p>
-      </div>
-      <p>杜瑜皓论文中给出的经典模型包括：</p>
-      <ul>
-        <li><strong>Dominoes（棋盘多米诺）</strong>：Left 只能竖放，Right 只能横放。$2 \\times 2$ 盘面为 $\\{1 \\mid -1\\} = \\pm 1$，$2 \\times 3$ 盘面为 $\\{2 \\mid -\\frac{1}{2}\\}$。</li>
-        <li><strong>无穷小量（Infinitesimals）$\\uparrow = \\{0 \\mid *\\}$</strong>：满足 $\\forall n \\ge 1,\\ 0 &lt; \\uparrow &lt; \\frac{1}{2^n}$，但 $\\uparrow + \\uparrow + *$ 中 Left 依然优势；判断跳蛤（Toads-and-Frogs）子集和胜负时常需比较整数项、$\\uparrow$ 个数与 $*$ 奇偶性。</li>
-        <li><strong>Gift Horses Principle（赠马原则）</strong>：若 $H &lt; G$ 或 $H \\parallel G$，把 $H$ 加入 $G^L$ 不会改变 $G$ 的博弈等价类（用于化简复杂递归式，如 $2\\uparrow + * = \\{0 \\mid \\uparrow\\} = \\{\\uparrow \\mid \\uparrow\\}$）。</li>
-        <li><strong>无限序数 $\\omega$ 与 $1/\\omega$</strong>：对于允许无限展开括号的 01 串 Hackenbush（例如无限条连续蓝边代表 $\\omega$，括号内的周期串求和为有限二进/分数项，括号后缀相当于 $O(1/\\omega)$ 无穷小量），通过按 $(\\omega\\text{ 系数},\\ 1\\text{ 系数},\\ 1/\\omega\\text{ 系数})$ 字典序比较即可判定全局胜负！</li>
-      </ul>
-
+      <h2>星号和普通分数怎样混合</h2>
+      <p>局面 $*=\{0\mid0\}$ 的左右边界相等，双方谁先走都能赢。两份 $*$ 放在一起，第一人走掉一份，第二人走掉另一份，所以 $*+*=0$。一般地，尼姆分量 $*b$ 按异或合并，数值部分按普通加法合并。</p>
+      <p><code>NumberAndStar</code> 表示 $a+*b$。例如两份 $1/2+*$ 相加，分数得到 1，星号相消，所以无论谁先走都是左方赢。</p>
       ${example("合并两个非公平局面", {partizan_solver: "数值与星号", dyadic_rational: "二进有理数"}, `
 // 两个相同的星号相消，数值部分为 1/2 + 1/2。
 using D = cp::DyadicRational<long long>;
@@ -114,135 +46,53 @@ auto sum = g + g;
 assert(sum.a == D(1) && sum.b == 0);
 auto [left, right] = sum.outcome();
 assert(left && !right);`)}
+      <aside class="lesson-note">遇到左右后继时，先检查 <code>from_options</code> 返回的成功标志。仅凭同一种结局不能断定两个局面等价，也不能把任意游戏强行写成一个数加星号。</aside>
+
+      <h2>如果双方都想抢先走</h2>
+      <p>在 $2\times2$ 的空棋盘上，左方只竖放，右方只横放。左方抢先放，就给自己再留一列，右方无处可放。右方抢先的情况对称。这正是开关 $\{1\mid-1\}$。它和星号都属于先手赢，却有不同的交换价值。</p>
+      ${DIAGRAMS.thermographDiagram()}
+      <p>对开关 $\{x\mid y\}$ 且 $x>y$，两端的平均值是均值，差的一半是温度。若想比较多个抢先机会，继续读<a href="#thermography-canonical">降温与正则化简</a>。更复杂的无穷小量如 $\uparrow=\{0\mid *\}$ 也超出了普通分数的范围。</p>
+      <p class="lesson-ref">延伸阅读　杜瑜皓的组合博弈讲义与 John Conway《On Numbers and Games》。二进有理数的表示参考 hitonanode 与 maspypy。</p>
     `
   },
 
   {
     id: "cat-and-mouse",
     num: "07",
-    title: "专题：猫鼠追逐与有环图逆推（Cat & Mouse）",
-    badge: "专题深度解析 · maspypy",
-    summary: "针对带环图的双人追逐与图博弈：乘积状态图构建、三色逆推分析（Retrograde BFS）、平局环自然收敛、胜者最短与败者最长回合数（end_turn）、带权 Min-Max Dijkstra 及图论退缩（Cops & Robbers）。",
+    title: "猫鼠追逐与有环图逆推",
+    summary: "同样是鼠在 1、猫在 2，轮到鼠走可能一步进洞，轮到猫走可能一步抓住鼠。把行动方也记进状态，才能分清谁赢，以及什么时候会平局。",
     keywords: ["猫鼠追逐", "Cat and Mouse", "maspypy", "Graph_Game", "逆推", "Retrograde Analysis", "平局", "环", "ABC261", "ABC209", "Cops and Robbers", "end_turn"],
-    html: example => `
-      <div class="chapter-meta">
-        <span class="badge level-adv">专题 · 图上追逐与有环博弈</span>
-        <span class="badge">参考：maspypy::graph_game.hpp · LeetCode 913 · ABC261 Ex · ABC209 E</span>
-      </div>
-      <h1 id="main-heading" tabindex="-1">专题：猫鼠追逐与有环图逆推分析</h1>
-      <p>
-        经典 SG 定理要求状态转移图必须是 <strong>DAG（无环）</strong>。一旦博弈允许棋子兜圈子、或者追逐者（Cat）与逃逸者（Mouse）在一般无向/有向图上博弈，状态图必然包含大量有向环——此时传统的递归记忆化搜索不仅可能死循环，还会因“在环上兜圈到底算谁赢还是平局”而产生逻辑错误。
-      </p>
+    html: example => String.raw`
+      <h2>一个位置要拆成两个状态</h2>
+      <p>看一条无向路径 $0$—$1$—$2$。0 是洞，猫不能进洞。用 $(m,c,t)$ 分别记录鼠的位置、猫的位置和轮到谁，$t=0$ 表示鼠走，$t=1$ 表示猫走。</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>起点</th><th>可以获胜的一步</th><th>赢家</th></tr></thead>
+        <tbody><tr><td>$(1,2,0)$</td><td>鼠走到 0，抵达洞口</td><td>鼠</td></tr>
+        <tr><td>$(1,2,1)$</td><td>猫走到 1，与鼠重合</td><td>猫</td></tr></tbody>
+      </table></div>
+      <p>建立局面图时，每条边代表一次合法操作，走完必须交换行动方。鼠进洞或两者相遇都要立即结束。<strong>逆推时的胜负永远相对于当前行动方。</strong>例如鼠刚进洞，虽然鼠已获胜，轮到猫的状态却要记作负。</p>
 
-      <h2>7.1 状态乘积图（Product State Graph）建模</h2>
-      <p>
-        以经典的猫鼠追逐（如 LeetCode 913 / 网格或一般图追捕）为例，任何单点信息都不足以描述局面，必须将博弈映射到<strong>乘积状态图</strong>上：
-      </p>
-      $$\\text{State} = (m,\\ c,\\ t), \\qquad m \\in V_{\\text{mouse}},\\quad c \\in V_{\\text{cat}},\\quad t \\in \\{0\\text{ (Mouse)},\\ 1\\text{ (Cat)}\\}$$
-      <p>
-        状态总数 $S = 2N^2$，转移边数 $E_{\\text{state}} = O(NM)$：
-      </p>
-      <ul>
-        <li>若 $t = 0$（Mouse 回合），$(m, c, 0) \\to (m', c, 1)$（枚举 $m$ 的邻边；若有停留规则可加自环 $(m,c,0) \\to (m,c,1)$）；</li>
-        <li>若 $t = 1$（Cat 回合），$(m, c, 1) \\to (m, c', 0)$（若规则禁止猫进鼠洞 $0$，则过滤掉 $c'=0$）。</li>
-      </ul>
-      <p>
-        <strong>显式终局（Terminal States）</strong>：
-      </p>
-      <ul>
-        <li>$m = \\text{hole}$：老鼠逃脱成功（对于 $(hole, c, 0)$ 为 <code>Win</code>，对于 $(hole, c, 1)$ 为 <code>Lose</code>）；</li>
-        <li>$c = m\\ (m \\neq \\text{hole})$：猫抓到老鼠（对于 $(m, m, 1)$ 为 <code>Win</code>，对于 $(m, m, 0)$ 为 <code>Lose</code>）。</li>
-      </ul>
-
-      <h2>7.2 三色逆推（Retrograde Analysis）与环的收敛机制</h2>
-      <p>
-        观察 <code>maspypy/library/game/graph_game.hpp</code> 的通用架构：只要把任意双人交替游戏写成“当前回合玩家无法移动或落入显式败局则输”的一般有向图 $G$，就可以通过<strong>反向拓扑式 BFS</strong> 严格分离 <code>Win</code>、<code>Lose</code> 与 <code>Draw</code>：
-      </p>
-      <div class="callout theorem">
-        <div class="callout-title">Retrograde BFS 三条铁律</div>
-        <ol>
-          <li><strong>出度初始化</strong>：为每个非终局状态 $u$ 记录未确定后继数 <code>outdeg[u]</code> $= |\\text{adj}[u]|$；初始全标为 <code>Draw</code>。</li>
-          <li><strong>必胜短路传播（Existential Rule）</strong>：只要从队头弹出一个 <code>Lose</code> 状态 $v$，其所有尚未定性的前驱 $p$（通过反向边 $v \\to_{\\text{rev}} p$）只需一步走到 $v$ 即可让对手必败，因此 $p$ <strong>立刻锁定为 <code>Win</code> 并入队</strong>！</li>
-          <li><strong>必败全灭传播（Universal Rule）</strong>：当弹出一个 <code>Win</code> 状态 $v$ 时，它对其前驱 $p$ 而言是一条“送人头”的边，将 <code>outdeg[p]--</code>；只有当 <code>outdeg[p] == 0</code>（即 $p$ 的<strong>全部出边</strong>都通向对手必胜态）时，$p$ 才被迫锁定为 <code>Lose</code> 并入队！</li>
-        </ol>
-      </div>
-      <p>
-        <strong>为什么环会自动收敛为 Draw？</strong><br>
-        如果双方都能在某个环上维持平衡（自己都有一条不走向对手必胜态的出边），那么该环上节点的 <code>outdeg</code> 永远无法清零，也等不到一个 <code>Lose</code> 后继让它短路。BFS 队列清空后，所有残余节点天然就是数学严格意义下的 <strong>Draw（平局）</strong>！
-      </p>
+      <h2>有环时从终点反向推</h2>
+      <p>直接递归遇到一个环，暂时只能说明找到了重复状态。只要有人能从环上走向一个对手必败的出口，就可能强制结束游戏。</p>
+      <p>先把胜负已经确定的终局放进队列。对每个未定点记录还有多少条出边<strong>尚未证实会让对手赢</strong>，初值是出度。弹出一个点时，沿反向边更新它的每个未定前驱。</p>
+      <ol>
+        <li><strong>弹出负态。</strong>前驱可以一步把这个负态交给对方，立刻确定为胜，入队。</li>
+        <li><strong>弹出胜态。</strong>前驱少了一种可行的选择，计数减 1。减到 0 才能确定它是负态，入队。</li>
+      </ol>
+      <p>试试下面的小图。A 与 B 可以互走，C 与 D 也可以互走，但只有 A 能直接走到终点 T。</p>
+      <div class="game-demo" data-game-example="retrograde"></div>
+      <details class="checkpoint"><summary>C 明明也有通向 A 的出口，为什么仍是平局？</summary>
+        <p>A 是轮到的人能赢的点，走到 A 等于把胜利送给对方。C 可以选择 D，D 又可以回 C。队列清空时，每个未定点至少有一个未定后继，而且没有已知的负态后继。双方都能避免输，谁都不能强迫对方输。</p>
+      </details>
       ${DIAGRAMS.catMouseRetrograde()}
+      <p>若局面图有 $S$ 个点、$E$ 条边，每个点只会入队一次，每条反向边至多扫一次，时间和空间都是 $O(S+E)$。原图有 $n$ 个点、$m$ 条边时，猫鼠图分配 $2n^2$ 个状态，转移数为 $O(nm)$，总开销为 $O(n^2+nm)$。</p>
 
-      <h2>7.3 <code>maspypy::Graph_Game</code> 的精髓：<code>end_turn</code> 与 <code>best_strategy</code></h2>
-      <p>
-        在 <code>maspypy/library/game/graph_game.hpp</code> 中，不仅计算 <code>win / lose</code>，还计算了极其有用的两个数组：
-      </p>
+      <h2>读出赢家、步数和下一步</h2>
       <ul>
-        <li><code>end_turn[v]</code>：假设<strong>胜者希望尽快结束游戏（最小化回合数），败者希望尽量拖延游戏（最大化回合数）</strong>，从状态 $v$ 出发的博弈总步数；</li>
-        <li><code>best_strategy[v]</code>：在最优对弈下当前玩家应走到的下一个节点。</li>
+        <li><code>CatAndMouseGame::result</code> 返回固定身份的赢家。0 为平局，1 为鼠胜，2 为猫胜。先判胜负，再用 <code>turns_to_end</code> 查询还需几步。</li>
+        <li><code>GraphGame::outcome</code> 记录当前玩家视角的胜、负、平。<code>solve(forced)</code> 的输入中，<code>Draw</code> 表示待判定，输出时才表示平局。</li>
+        <li>胜方会尽快结束，败方会尽量拖延。队列按步数推进，因此胜态取最早确认的负后继，负态等到最后一个胜后继。<code>end_turn</code> 记录步数，<code>best_strategy</code> 记录后继编号，终局和平局的后继为 −1。</li>
       </ul>
-      <div class="callout insight">
-        <div class="callout-title">为什么普通队列 BFS 就能算对 unweighted 的 <code>end_turn</code>？</div>
-        <p>
-          设 $v$ 为 <code>Win</code> 点，它被<strong>第一个</strong>出队的 <code>Lose</code> 后继 $u$ 触发，且在单步权值均为 $1$ 的图上，所有终局在第 $0$ 层入队：每个 <code>Lose</code> 节点 $u$ 只有等到它<strong>最大</strong> <code>end_turn</code> 的 <code>Win</code> 后继出队后，<code>outdeg[u]</code> 才会清零入队。因此所有被定性的状态在队列中按 <code>end_turn</code> <strong>天然单调不降</strong>出队！
-          于是第一个触发 <code>Win</code> 的后继一定是 <code>end_turn</code> 最小的，而 <code>Lose</code> 点在入队时遍历一次所有出边取 <code>max(end_turn[to] + 1)</code> 即可得到最大拖延步数！
-        </p>
-      </div>
-      <p>
-        <strong>常见陷阱（为什么要写两套代码）</strong>：<br>
-        如果边权<strong>不再是 $1$</strong>（例如 <strong>AtCoder ABC261 Ex - Game on Graph</strong>：每条有向边带非负权 $w$，先手最小化总权、后手最大化总权且若能无限循环则输出 <code>INFINITY</code>），单调队列性质失效！此时必须把 <code>queue</code> 换成<strong>优先队列（Min-Max Dijkstra）</strong>：对 <code>Min</code> 节点一旦找到更小候选值就松弛入堆，对 <code>Max</code> 节点则只在 <code>--rem_out == 0</code> 时以所有出边最大值入堆（详见下面第二份代码 <code>WeightedGraphGame</code>）。
-      </p>
-      ${DIAGRAMS.weightedAndChordal()}
-
-      <h2>7.4 经典猫鼠 / 追逐与图博弈题单</h2>
-      <div class="table-wrap">
-        <table>
-          <caption>表 7.1：猫鼠追逐与有环图博弈高阶代表题</caption>
-        <thead>
-          <tr>
-            <th scope="col">题目 / 来源</th>
-            <th scope="col">状态与特殊规则</th>
-            <th scope="col">核心技巧</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>LeetCode 913 / 1728</strong> (Cat and Mouse I &amp; II)</td>
-            <td>图 / 网格跳跃，食物点与最大步数/无限环</td>
-            <td>$2N^2$ 或 $2(HW)^2$ 乘积图 + 三色逆推</td>
-          </tr>
-          <tr>
-            <td><strong>AtCoder ABC209 E</strong> (Shiritori)</td>
-            <td>单词接龙有向图（可能含自环与环）</td>
-            <td>状态压成前后 $3$ 字符点，直接套用 <code>GraphGame</code></td>
-          </tr>
-          <tr>
-            <td><strong>AtCoder ABC261 Ex</strong> (Game on Graph)</td>
-            <td>带边权有向图，Min vs Max（平局记为 $\\infty$）</td>
-            <td><code>WeightedGraphGame</code>（Min-Max Dijkstra 逆推）</td>
-          </tr>
-          <tr>
-            <td><strong>CF 917B / CF 786A</strong> (Berzerk)</td>
-            <td>环形位移，允许周期步数列表</td>
-            <td>$2N$ 状态逆推，利用 <code>win/lose/loop</code> 三色 BFS</td>
-          </tr>
-          <tr>
-            <td><strong>Cops and Robbers（图论警察抓小偷）</strong></td>
-            <td>$k$ 只猫与 $1$ 只鼠，判定 Cop Number $c(G)$</td>
-            <td>状态 $O(N^{k+1})$ 逆推；弦图（Chordal Graph）因存在单调退缩（Retract / Pitfall）必有 $c(G)=1$</td>
-          </tr>
-        </tbody>
-        </table>
-      </div>
-
-      <h2>7.5 从算法逆推到纯图论：Cops &amp; Robbers 的弦图结构</h2>
-      <p>
-        当 $N$ 大到无法建立 $N^2$ 乘积图时（例如 $N = 10^5$ 的树或弦图上的猫鼠追逐），必须挖掘图的结构性质：
-      </p>
-      <ul>
-        <li><strong>树上的猫鼠追逐</strong>：若双方交替移动且猫不能穿过鼠洞，先对比 <code>dist(mouse, v)</code> 与 <code>dist(cat, v)</code>；若追求最优步数，常用换根 / 直径 / 最近公共祖先（LCA）确定鼠能抵达的最深逃亡节点（如 CF815C / CF954 / 经典树上捉迷藏）。</li>
-        <li><strong>Win-Cop 图与 Retract（弦图 $c(G)=1$）</strong>：图 $G$ 上 $1$ 只警察必能抓住 $1$ 个小偷 $\\iff$ 图 $G$ 是可拆解图（Dismantlable Graph）：存在一个顶点消去序 $v_1,\\dots,v_n$，使得在子图 $G[\\{v_i,\\dots,v_n\\}]$ 中总是存在一个“角落点（Corner）”$v_i$，其闭邻域被另一个点 $u$ 的闭邻域包含（$N[v_i] \\subseteq N[u]$）。所有<strong>弦图（Chordal Graphs）</strong>均满足该性质，故必有 $c(G)=1$！</li>
-      </ul>
-
       ${example("区分一步必胜和无限循环", {cat_mouse_game: "猫鼠追逐", graph_game: "一般图博弈"}, `
 // 洞口是 0，鼠在 1，猫在 2，轮到鼠先走。
 cp::CatAndMouseGame game(3, {{1}, {0, 2}, {1}});
@@ -255,7 +105,17 @@ cycle.add_edge(0, 1);
 cycle.add_edge(1, 0);
 cycle.solve();
 assert(cycle.outcome[0] == cp::GraphGame::Outcome::Draw);`)}
+      <aside class="lesson-note">上面的逆推约定无限对弈算平局。若题目规定超过若干步就判某方赢，必须计入剩余步数，或证明比较最优结束步数已经足够。若允许原地不动，也要显式加一条交换行动方的边。</aside>
 
+      <h2>带权边上的最小化与最大化</h2>
+      <p>现在双方仍轮流选边，但都按同一笔总费用计分。最小化方想让总费用尽可能低，最大化方想抬高代价，无限行走按无穷大计。设边权非负，终点两种值均为 0。</p>
+      $$\begin{aligned}
+      L(u)&amp;=\min_{u\to v}\{w(u,v)+H(v)\},\\
+      H(u)&amp;=\max_{u\to v}\{w(u,v)+L(v)\}.
+      \end{aligned}$$
+      <p>这里先发现的候选未必最小。比如一条边直达终点要花 100，另一条边花 2，后继还要花 3，正确答案是 5。用小根堆按代价确认最小化状态。最大化状态要等所有后继都有有限保证，才可以取最大值。</p>
+      ${DIAGRAMS.weightedAndChordal()}
+      <p>下面从 0 出发。最小化方先走时可以花 10 直接结束，主动绕圈只会增加费用。若最大化方先走，可以一直选 $0\to1$，迫使对方走 $1\to0$，因此返回 <code>INF</code>。</p>
       ${example("判断谁能迫使游戏结束", {weighted_graph_game: "带权图博弈"}, `
 cp::WeightedGraphGame g(3);
 g.add_edge(0, 1, 5);
@@ -265,55 +125,55 @@ auto dp = g.solve();
 // 从 0 出发，最小化方能直达终点，最大化方则能让双方永远绕圈。
 assert(g.min_val(dp, 0) == 10);
 assert(g.max_val(dp, 0) == g.INF);`)}
+
+      <h2>遇到相近题型怎样换状态</h2>
+      <ul>
+        <li><a href="https://leetcode.com/problems/cat-and-mouse/">LeetCode 913</a> 用位置对和行动方。网格版 1728 另有食物点、跳跃、停留和步数规则。</li>
+        <li><a href="https://atcoder.jp/contests/abc209/tasks/abc209_e">ABC209 E</a> 把单词压成从前三个字符到后三个字符的一条边，查询写完单词后对方所处的局面。</li>
+        <li><a href="https://atcoder.jp/contests/abc261/tasks/abc261_h">ABC261 Ex</a> 用带权逆推。CF 786A 把环上位置和行动方配对，CF 917B 还要记住上一步的字母下界。</li>
+      </ul>
+      <p>经典警察抓小偷允许等待，双方知道彼此位置，警察先选起点。在连通弦图上，可逐次消去闭邻域被另一点包含的点直到只剩一个点，所以一名警察就够了。这条结构结论依赖具体规则，不能直接移到带鼠洞的版本。</p>
+      <p class="lesson-ref">延伸阅读　maspypy 的 Graph Game 模板与<a href="https://math.ryerson.ca/~abonato/papers/BonatoYangAugust28_final1.pdf#page=27">图上追逃综述</a>。还可以在<a href="#/lab/game">博弈实验室</a>切换猫鼠位置。</p>
     `
   },
 
   {
     id: "zero-sum-lp",
     num: "08",
-    title: "零和矩阵博弈、混合策略与线性规划",
-    badge: "非组合博弈 · Minimax",
-    summary: "当双方同时行动（非完全序贯信息）时：Von Neumann Minimax 定理、严格支配消去、单纯形法 / 对偶 LP 求解最优混合策略。",
+    title: "零和矩阵博弈与混合策略",
+    summary: "两人同时亮出正面或反面。一样时行玩家赢 1 分，不同则输 1 分。假如对方知道你偏爱正面，能利用这一点吗？",
     keywords: ["零和博弈", "Minimax", "混合策略", "Nash均衡", "线性规划", "Simplex", "Ferguson", "同时博弈"],
-    html: example => `
-      <div class="chapter-meta">
-        <span class="badge level-adv">矩阵博弈 × 优化</span>
-        <span class="badge">参考：OI Wiki 零和 · Ferguson Part II</span>
-      </div>
-      <h1 id="main-heading" tabindex="-1">零和矩阵博弈、混合策略与线性规划</h1>
-      <p>
-        区别于轮流公开决策的组合博弈，若两位玩家<strong>同时决策</strong>（如剪刀石头布、离散扑克下注、攻防分配），纯策略下往往不存在鞍点（Saddle Point），必须引入随机化的<strong>混合策略（Mixed Strategy）</strong>。
-      </p>
+    html: example => String.raw`
+      <h2>把规则写成一张收益表</h2>
+      <p>表里只写行玩家的收益。列玩家得到相反数，因此行方想让表里的数尽量大，列方想让它尽量小。</p>
+      <div class="table-wrap"><table class="numeric">
+        <thead><tr><th>行方选择</th><th>列方正面</th><th>列方反面</th></tr></thead>
+        <tbody><tr><td>正面</td><td>+1</td><td>−1</td></tr>
+        <tr><td>反面</td><td>−1</td><td>+1</td></tr></tbody>
+      </table></div>
+      <p>若你每次都出正面，了解这个习惯的对手总能选反面。于是先问一个更有用的问题。<strong>怎样分配出正面的概率，才能让最坏情况下的期望收益尽可能高？</strong>对方知道你的概率，但在自己决定前看不到你这一次的选择。</p>
 
-      <h2>8.1 Von Neumann Minimax 定理与支配原则</h2>
-      <p>
-        设行玩家（I）有 $m$ 个策略、列玩家（II）有 $n$ 个策略，收益矩阵为 $A \\in \\mathbb{R}^{m\\times n}$（I 希望最大化期望收益 $\\mathbf{p}^\\top A \\mathbf{q}$，II 希望最小化它）。
-      </p>
-      <div class="callout theorem">
-        <div class="callout-title">Minimax 定理（von Neumann, 1928）</div>
-        <p>
-          在紧凸策略单纯形 $\\Delta_m, \\Delta_n$ 上，极大极小值与极小极大值严格相等（即必存在混合策略纳什均衡）：
-          $$V = \\max_{\\mathbf{p} \\in \\Delta_m} \\min_{\\mathbf{q} \\in \\Delta_n} \\mathbf{p}^\\top A \\mathbf{q} = \\min_{\\mathbf{q} \\in \\Delta_n} \\max_{\\mathbf{p} \\in \\Delta_m} \\mathbf{p}^\\top A \\mathbf{q}$$
-        </p>
-      </div>
-      <p>
-        <strong>快速降维技巧（竞赛常见）</strong>：
-      </p>
+      <h2>哪一种概率最难被利用</h2>
+      <p>设选第一行的概率为 $p$。如果对手固定选第一列，行方期望收益为 $p-(1-p)=2p-1$。如果对手选第二列，则为 $1-2p$。对手能挑其中较小的一个，试着拖动滑块观察变化。</p>
+      <div class="game-demo" data-game-example="matrix"></div>
       ${DIAGRAMS.zeroSumEnvelope()}
-      <ul>
-        <li><strong>严格/弱支配策略消去</strong>：若行 $i$ 处处不优于另一行（或凸组合）$i'$，则可直接删除行 $i$；迭代消去后常可退化为 $2 \\times 2$ 或对角矩阵。</li>
-        <li><strong>$2 \\times 2$ 解析公式</strong>：若无鞍点，最优混合策略必定使对手两个纯策略收益无差异（Indifference Principle）：
-          $$p_1 = \\frac{a_{22}-a_{21}}{a_{11}+a_{22}-a_{12}-a_{21}}, \\qquad V = \\frac{a_{11}a_{22}-a_{12}a_{21}}{a_{11}+a_{22}-a_{12}-a_{21}}$$
-        </li>
-      </ul>
+      <p>取 $p=0.75$ 时，两列分别给出 $0.5$ 和 $-0.5$，行方只能保证 $-0.5$。取 $p=0.5$ 时，两列都给出 0。对手将两列等概率混合也能把行方的收益压到 0，所以 0 就是博弈值。</p>
+      <details class="checkpoint"><summary>为什么只检查对手的纯策略就够了？</summary>
+        <p>固定行方概率后，对手按任一概率混合，行方的收益都是各列收益的加权平均。平均数不可能小于其中的最小值，而选最差的那一列就能达到这个下界。</p>
+      </details>
+      <p>图中的虚线表示额外加一列，无论行方怎么选，都得到 0.5 分。这条线在每个概率下都高于最低的那条线，所以不会降低行方的保证收益。对 $2\times n$ 矩阵，每列都是一条直线，逐点取最小值得到下包络。最大值可能在交点，也可能在端点，不能只解任意两条直线的交点。</p>
 
-      <h2>8.2 归约为标准线性规划（Simplex）</h2>
-      <p>
-        先给矩阵所有元素加上足够大的常数 $C$ 使 $A' = A + C &gt; 0$（从而保证博弈值 $V' &gt; 0$，最优策略不变）。令 $x_i = p_i / V'$，则行玩家的极大极小问题等价于标准线性规划：
-        $$\\min \\sum_{i=1}^m x_i \\qquad \\text{s.t.} \\quad (A')^\\top \\mathbf{x} \\ge \\mathbf{1},\\quad \\mathbf{x} \\ge \\mathbf{0}$$
-        其对偶规划恰好给出列玩家的最优混合策略 $\\mathbf{q} = V' \\mathbf{y}$！在算法竞赛中，当 $m,n \\le 100$ 时可用单纯形法直接求解；当一边维度极小（如 $m=2$）时可直接三分或求上凸包交点（如 <strong>Codeforces / ICPC 混合策略压轴题</strong>）。
-      </p>
+      <h2>从两条直线推广到线性规划</h2>
+      <p>设 $A_{ij}$ 是第 $i$ 行、第 $j$ 列的收益，$p_i$ 为行方选择第 $i$ 行的概率。为保证至少得到 $v$，对每一列都要有一条约束。</p>
+      $$\begin{aligned}
+      &amp;\max v\\
+      &amp;\sum_i p_i A_{ij}\ge v \quad(\text{每一列 }j)\\
+      &amp;\sum_i p_i=1,\qquad p_i\ge0.
+      \end{aligned}$$
+      <p>列方的对偶问题是让每行收益的共同上界尽量低。有限零和博弈的极小极大定理保证二者最优值相同。只求值时，可以先删掉在每一列都不比另一行好的行，列方的比较方向相反。若要枚举所有最优策略，要小心弱支配或重复策略。</p>
 
+      <h2>把不等式对到模板参数</h2>
+      <p>下面先直接求值，再用通用求解器重建同一个问题。求解器要求变量非负，所以把所有收益加 1。令 $u=v+1$，两条限制就变成 $u-2p\le0$ 和 $u+2p\le2$。变量顺序为 $(u,p)$，最大化目标的系数为 $(1,0)$。最后记得把平移的 1 减回去。</p>
       ${example("求零和矩阵的博弈值", {matrix_game_simplex: "矩阵博弈", lp_simplex: "线性规划"}, `
 // 行方选一行，列方选一列，匹配时行方获胜。最优策略是各以一半概率选择。
 assert(std::abs(cp::solve_zero_sum_matrix_game({{1, -1}, {-1, 1}})) < 1e-9);
@@ -325,6 +185,8 @@ lp.add_constraint({1, -2}, LP::Sense::LE, 0);
 lp.add_constraint({1, 2}, LP::Sense::LE, 2);
 auto ans = lp.solve({1, 0}, true);
 assert(ans.feasible && std::abs(ans.x[1] - 0.5) < 1e-9);`)}
+      <p>需要两位玩家各自的概率向量时，继续看<a href="#ferguson-zero-sum-complete">最优策略与误差检验</a>。如果两人都有各自的收益表，则要用<a href="#nash-coalitional-solitaire">双矩阵均衡</a>。</p>
+      <p class="lesson-ref">延伸阅读　Thomas S. Ferguson，《Game Theory》第二部分，矩阵博弈与线性规划。</p>
     `
   }
 ];

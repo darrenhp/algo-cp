@@ -4,55 +4,32 @@ export const EXTENDED_CHAPTERS = [
   {
     id: "moore-welter-misere",
     num: "09",
-    title: "Moore Nimₖ、Welter、点格棋与一般 Misère",
-    badge: "进阶专题 · ONAG / Winning Ways",
-    summary: "突破单堆异或限制：Moore's Nim_k 的 (k+1) 进制平衡、Silver Dollar vs Welter 跳子配对定理、点格棋 Double-Cross 与一般反常博弈商幺半群。",
+    title: "多堆取石、跳子与反常规则",
+    summary: "一次可以动两堆，或者允许棋子越过邻居，原来的异或公式还成立吗？先看哪条规则改变了可达局面，再选判据。",
     keywords: ["Moore Nim", "Welter", "Silver Dollar", "点格棋", "Dots and Boxes", "Nimstring", "Misere Quotient", "Double Cross"],
-    html: example => `
-      <div class="chapter-meta">
-        <span class="badge level-adv">高阶专题 · 经典博弈论深化</span>
-        <span class="badge">参考：ONAG Ch.12–13 · Winning Ways Vol.3 Ch.15–16</span>
-      </div>
-      <h1 id="main-heading" tabindex="-1">Moore's $\\text{Nim}_k$、Welter、点格棋与一般 Misère</h1>
-      <p>
-        标准 Nim 每次只能动<strong>一堆</strong>。当规则允许“一次同时修改多堆”“硬币在轨道上互斥移动不能叠加”或“允许分裂的反常规则”时，单纯的二元异或不再直接生效，需要更丰富的组合代数不变量。
-      </p>
+    html: example => String.raw`
+      <h2>一次最多动 k 堆</h2>
+      <p>Moore Nim 每次选 1 到 $k$ 个非空堆，在选中的每堆各取任意正数颗，最后无法操作者输。把所有堆的大小按二进制竖着写。<strong>每一列中 1 的个数都能被 $k+1$ 整除，恰好是必败局面。</strong>当 $k=1$ 时，这就等价于普通异或为 0。</p>
+      <p>例如 $k=2$，三堆都是 5，写成三行 101，列和是 3、0、3，先手必败。改成 5、5、4，最低位只有两个 1。先手可以把两堆 5 各取 1 颗，得到 4、4、4。</p>
+      <details class="derivation"><summary>能否从任意不平衡的局面一步恢复平衡？</summary>
+        <p>先看反方向。一次合法操作中，最高发生变化的那一位只会从 1 变 0。恰有 1 到 $k$ 个 1 被消掉，因此不可能从一个平衡局面直接走到另一个。</p>
+        <p>再从高位往低位构造。已经在更高位减小的 $s$ 堆，其低位可以自由写。先把这 $s$ 堆的当前位清零，统计其余堆的 1 的个数，记除以 $k+1$ 的余数为 $r$。</p>
+        <ul>
+          <li>若 $r=0$，这一位已满足条件。</li>
+          <li>若 $r+s\ge k+1$，在自由的堆里填回 $k+1-r$ 个 1。</li>
+          <li>否则，新选 $r$ 堆，把它们这一位的 1 清掉。此时总共只选了 $s+r\le k$ 堆，它们的更低位都可自由写。</li>
+        </ul>
+        <p>原来不平衡就一定会至少选一堆。每个选中的堆首次被改动时都减小了，所以整步合法。</p>
+      </details>
+      <aside class="lesson-note"><code>is_moore_nim_k_losing</code> 返回必败与否。逐位余数不能直接当成 SG 值与别的游戏异或。题目若要求<strong>恰好</strong>动 $k$ 堆，合法操作已经改变。</aside>
 
-      <h2>9.1 Moore's $\\text{Nim}_k$（一次最多动 $k$ 堆）</h2>
-      <div class="callout theorem">
-        <div class="callout-title">Moore 定理（1910）</div>
-        <p>
-          有 $n$ 堆石子，每回合允许选择<strong>至多 $k$ 个不同的堆</strong>并各自取走任意正整数颗石子（至少动 $1$ 堆，$k=1$ 即普通 Nim）。该局为 $\\mathscr{P}$ 态（先手必败）当且仅当：将各堆石子数写成二进制后，<strong>对每一个二进制位 $b \\ge 0$，第 $b$ 位为 $1$ 的堆数之和都能被 $(k+1)$ 整除</strong>。
-        </p>
-      </div>
-      <p>
-        <strong>证明直觉</strong>：从 $\\mathscr{P}$ 态出发最多同时改 $k$ 堆，故对最高被改变的二进制位 $b$，至多有 $k$ 个堆在该位发生变化，不可能保持模 $(k+1)$ 余 $0$；反过来从非 $\\mathscr{P}$ 态出发，从最高不满足整除的位 $b_{\\max}$ 开始贪心挑选要修改的堆集合（数量一定 $\\le k$），低位在已选中的堆内自由调整以恢复全部模 $(k+1)$ 平衡。
-      </p>
-
-      <h2>9.2 轨上硬币互斥：Silver Dollar vs Welter's Game</h2>
-      <p>
-        一维格子 $0, 1, 2, \\dots$ 上有 $n$ 枚互异硬币，每格至多放 $1$ 枚，每次选一枚硬币向左移动，不能落入已有硬币的格子：
-      </p>
+      <h2>同样两枚棋子，能否越过对方</h2>
+      <p>格子从 0 开始编号，每次把一枚棋子移到左边的空格。两枚棋子在 1、2 时，先看两条规则各允许哪些走法。</p>
       <ul>
-        <li><strong>不可越过邻居（Silver Dollar Game）</strong>：相邻两枚硬币间距形成阶梯，右端硬币左移等价向下一级阶梯推石子！因此其 SG 值等于<strong>从最右侧硬币开始两两配对的间距异或和</strong>：$(p_{n-1}-p_{n-2}-1) \\oplus (p_{n-3}-p_{n-4}-1) \\oplus \\dots$。</li>
-        <li><strong>可以越过邻居（Welter's Game）</strong>：因为允许跳跃，直接把两枚硬币按 <strong>Conway 配对定理（Mating Theorem）</strong>配对——优先把最低不同二进制位（$\\operatorname{ctz}(x_i \\oplus x_j)$）最大的一对配对，每对 $[a \\mid b] = (a \\oplus b) - 1$，再全部异或即得全局精确 SG 值！（已在本站 C++23 中通过 5 枚硬币全状态暴力 DP 对拍验证）。</li>
+        <li><strong>不能越过。</strong>只有 $1\to0$。对方接着走 $2\to1$，先手就输了。一般情形把坐标升序排列，从最右端两两配对，异或每对中间的空格数。若最左边落单，再异或它左侧的空格数。这就是 Silver Dollar 的阶梯 Nim 化简。</li>
+        <li><strong>可以越过。</strong>还能走 $2\to0$，一步留下终局 $(0,1)$。Welter 游戏中，这一对贡献 $(1\oplus2)-1=2$。多枚棋子时，每次挑出二进制末尾连续相同位数最多的一对，异或该对的贡献并移走它们。最后落单的一枚按原坐标计。</li>
       </ul>
-
-      ${DIAGRAMS.mooreWelterDots()}
-
-      <h2>9.3 点格棋（Dots-and-Boxes）与 Nimstring</h2>
-      <p>
-        在点格棋中谁围成方格就得 $1$ 分并<strong>继续行动</strong>（看似不是正常规则的组合游戏）。然而在高手残局中，一旦棋盘退化为若干条“只差两条边即可连环吃掉的长链”，控制权（Control）决定一切：
-      </p>
-      <p>
-        若你被迫开启一条长链（至少 $3$ 格），对手可以一直吃到还剩最后两格时，使用 <strong>Double-Cross（留两格故意给你吃）</strong>从而自己拿到下一条长链的首切权！利用 <strong>Nimstring</strong> 对偶图化简，除掉让出两分的终结成本外，整局谁掌控最后一条长链完全等价于图的 SG 值计算。
-      </p>
-
-      <h2>9.4 超越 SJ 定理：一般 Misère Quotient</h2>
-      <p>
-        第 01 章的 SJ 定理仅在“所有操作均只作用于单堆、不改变堆数”时成立。若规则允许分裂（Take-and-Break，如 Dawson's Kayles / Grundy's Game 的反常版），两个各自有特定 SG 值的分量组合后行为不再仅由 SG 值决定。Plambeck 与 Siegel 证明：可将合法移动封闭集抽象成一个<strong>可交换半群商结构 $\\mathcal{Q}(G)$（Misère Quotient）</strong>以及对应的“二元指示集合（Indistinguishability Kernel）”，在算法竞赛中通常表现为对小堆打表观察有限状态机商同态。
-      </p>
-
+      <p>模板要求位置互异。银元游戏先排序，时间 $O(n\log n)$。跳子版本每轮扫描所有未配对的点对，时间 $O(n^3)$。</p>
       ${example("判定多堆取石与棋子移动的胜负", {moore_nim: "多堆取石"}, `
 // 一次至多改变两堆，相同三堆的逐位计数都能被 3 整除。
 assert(cp::is_moore_nim_k_losing({5, 5, 5}, 2));
@@ -61,6 +38,18 @@ assert(!cp::is_moore_nim_k_losing({5, 5, 4}, 2));
 // 同样的起始位置，允许越过棋子与否会改变 SG 值。
 assert(cp::welter_grundy({1, 2}) == 2);
 assert(cp::silver_dollar_grundy({1, 2}) == 0);`)}
+      <details class="checkpoint"><summary>棋子在 0 和 2 时，两种走法还会给出不同结果吗？</summary>
+        <p>都只能把 2 移到 1。空隙是 1，而 $(0\oplus2)-1$ 也是 1。这个例子只能验证两种实现的共同部分，测试越过规则还要保留前面的 $(1,2)$。</p>
+      </details>
+
+      <h2>得分后还能继续走</h2>
+      <p>点格棋每次画一条边，围成方格就得分并继续。只看谁走了最后一步无法确定分差。长链残局中，吃完最后一格可能迫使自己先打开下一条链，让对方连吃。</p>
+      <p>例如对手已经打开一条 5 格长链，另有一条未开的 7 格长链。你全吃前 5 格后要打开下一条，对方得到 7 格。若你只吃 3 格并用双交叉让出最后 2 格，对方吃完就得打开下一条，你拿到 7 格，总分变成 10 比 2。若只有最后一条链，全吃就好。</p>
+      ${DIAGRAMS.mooreWelterDots()}
+      <p>这解释了为什么要把“谁先打开下一条链”纳入状态。Nimstring 有不同的终局约定。关于分差和控制权的取舍，可查阅 <a href="https://web.ma.utexas.edu/users/allcock/research/dots.pdf">Daniel Allcock 的长链与环残局分析</a>。</p>
+
+      <h2>改成最后一步输</h2>
+      <p>普通反常 Nim 可以单独处理全是单石堆的边界，但一般游戏即使每次只动一堆，普通 SG 值也可能不足以决定结果。先看<a href="#sg-algebra">反常规则的反例</a>。若想把局面合并，还要验证它们与每一种允许的外部局面相加后，胜负是否一致，这就引出<a href="#smith-octal-nimstring">反常商</a>。</p>
     `
   },
 
@@ -73,11 +62,6 @@ assert(cp::silver_dollar_grundy({1, 2}) == 0);`)}
     summary: "maspypy::nimber_log 求解 𝔽₂₆₄× 离散对数、SG 序列最终周期自动探测（Octal Games）与 FWT 异或卷积 / 线性基博弈方案计数。",
     keywords: ["nimber_log", "Pohlig-Hellman", "BSGS", "FWT", "异或卷积", "线性基", "SG周期", "Octal Games", "博弈计数"],
     html: example => `
-      <div class="chapter-meta">
-        <span class="badge level-adv">高阶代数 × 计数融合</span>
-        <span class="badge">参考：maspypy/nt/nimber/nimber_log.hpp · Winning Ways Ch.4</span>
-      </div>
-      <h1 id="main-heading" tabindex="-1">Nimber 离散对数、SG 周期与 FWT 博弈计数</h1>
 
       <h2>10.1 $\\mathbb{F}_{2^{64}}^\\times$ 上的离散对数（<code>nimber_log</code>）</h2>
       <p>
@@ -91,20 +75,11 @@ assert(cp::silver_dollar_grundy({1, 2}) == 0);`)}
 
       ${DIAGRAMS.nimberLogAndFwt()}
 
-      <h2>10.2 FWT 异或卷积与线性基博弈计数</h2>
-      <p>
-        近几年区域赛与 AtCoder/CF 极高频把“博弈论”当成“计数题的外壳”：题目不问谁赢，而是问“有多少种初始局面的选法/修改方式使得总 SG 值为 $0$ 或非 $0$”：
-      </p>
-      <ul>
-        <li><strong>FWT 异或卷积</strong>：若游戏由 $k$ 个子位置构成，每个位置的 SG 值分布多项式为 $P_i(x)$，用快速沃尔什变换（Walsh–Hadamard）在 $O(V \\log V)$ 内求点值乘积，逆变换后的 $C[0]$ 即先手必败方案数！若所有位置对称（$k$ 堆各自独立选 $0 \\dots M$），甚至只需对单个阵列做 FWT 后直接点值求 $k$ 次幂！</li>
-        <li><strong>XOR 线性基</strong>：若给出一组石子堆 $a_1,\\dots,a_n$，问选出非空子集使得先手必败的方案数，等价于计数异或和为 $0$ 的子集数 $= 2^{n - r} - 1$（$r$ 为线性基秩）；若要求必选某些堆或先手第一步方案计数，只需按高位逐一枚举。</li>
-      </ul>
-
-      <h2>10.3 Take-and-Break 的最终周期性（Octal Games）</h2>
-      <p>
-        对任意有限集合减法游戏或部分 Take-and-Break（八进制博弈 Octal Games，如 <strong>Dawson's Kayles</strong>），当 $n$ 超过阈值 $\\mu$ 后，SG 序列往往严格呈现<strong>周期 $\\lambda$</strong>（或算术周期 $g(n+\\lambda) = g(n) + d$）。在 $N \\le 10^{18}$ 的题目中，先算出前数千项，再用后缀匹配/KMP 探测 $(\\mu, \\lambda)$ 后直接 $O(1)$ 取模求 $g(N)$。
-      </p>
-
+      <h2>用异或卷积统计必败局面</h2>
+      <p>已知两组独立游戏的 SG 值。第一组可以选 0 或 1，第二组可以选 0 或 2，每个值各有一种选法。从每组选一个，两者的异或为 0、2、1、3，各出现一次。其中只有 $(0,0)$ 让先手必败。</p>
+      <p>把每个值出现的次数记为 $a_i$ 和 $b_i$。总值为 $t$ 的方案数是</p>
+      $$c_t=\\sum_i a_i b_{i\\oplus t}.$$
+      <p>如果只合并两组且只问必败数，直接计算 $\\sum_i a_i b_i$ 就行。要同时求出所有 $c_t$，可将两组频数补零到同一个二次幂长度 $V$，分别做异或变换、对应项相乘，再逆变换。时间从 $O(V^2)$ 降到 $O(V\\log V)$。</p>
       ${example("统计两个独立局面的异或结果", {game_counting: "博弈计数"}, `
 // a、b 分别记录各个 SG 值出现的次数，下标从 0 开始。
 std::vector<long long> a{1, 1, 0, 0}, b{1, 0, 1, 0};
@@ -113,122 +88,88 @@ cp::fwt_xor(b, false);
 for (int i = 0; i < 4; ++i) a[i] = a[i] * b[i] % 998244353;
 cp::fwt_xor(a, true);
 assert((a == std::vector<long long>{1, 1, 1, 1}));`)}
+      <p>若有 $k$ 个位置，且每个位置都从相同的频数表独立选择，只需对变换结果逐项取 $k$ 次幂，再做一次逆变换。这统计的是位置有区别的选法。模板默认模数为 998244353。</p>
+      <details class="checkpoint"><summary>若改成从原有的 n 堆中任选非空子集，怎样数必败方案？</summary>
+        <p>每堆只有选和不选两种选择。把单堆 SG 值当作二进制向量，若线性基的秩为 $r$，每个可达的异或值都有 $2^{n-r}$ 种选法。零值还包含空集，所以答案为 $2^{n-r}-1$。例如 1、2、3 三个值中只有全选这一种非空选法的异或为 0。</p>
+      </details>
+
+      <h2>打表猜到的周期能否直接外推</h2>
+      <p>每次只能取 1 或 2 颗的游戏，后一个 SG 值只看前两个值。表中出现两次相同的有序数对后，未来的递推过程必定相同。一般的有限减法集也有这个性质，只需记住长度等于最大合法取量的窗口，并确保两处都已进入同一套递推规则。</p>
+      <aside class="lesson-note"><code>detect_sg_period</code> 只检查给定样本的尾部，返回 0 基起点和周期长度。未找到时长度为 0。若允许把一堆分成任意两堆，下一项可能用到很早的值，不能仅凭尾部重复几次就对大下标取模。</aside>
     `
   },
 
   {
     id: "stochastic-nonzerosum",
     num: "11",
-    title: "随机期望博弈、非零和双矩阵与树形对抗 DP",
-    badge: "概率 × 非零和 · Ferguson II–III",
-    summary: "含概率转移或环状期望博弈的高斯消元与值迭代、Kuhn 扩展式博弈树逆向归纳、非零和双矩阵策略均衡以及连续扑克无差异原理。",
+    title: "随机转移的胜率与非零和决策",
+    summary: "同一张状态图上，有些边靠掷硬币决定，有些边由玩家选择。前者要做加权平均，后者要按行动者的目标选择后继。",
     keywords: ["随机博弈", "概率博弈", "期望", "高斯消元", "非零和", "双矩阵", "Kuhn", "Ferguson", "Poker", "Stackelberg"],
-    html: example => `
-      <div class="chapter-meta">
-        <span class="badge level-adv">概率博弈 × 非零和建模</span>
-        <span class="badge">参考：Thomas S. Ferguson Part II Ch.6–7 &amp; Part III</span>
-      </div>
-      <h1 id="main-heading" tabindex="-1">随机期望博弈、非零和双矩阵与树形对抗 DP</h1>
-
-      <h2>11.1 有环随机博弈：高斯消元与 Bellman Minimax 值迭代</h2>
-      <p>
-        当博弈引入随机事件（掷骰、等概率转移或随机先手权）且状态图存在环时，期望步数或胜率不再是整数 $0/1$，而是满足图上的线性/极小极大方程组：
-      </p>
-      <ul>
-        <li><strong>纯随机或固定策略下的期望/胜率</strong>：每个状态列出 $p_u = c_u + \\sum_v P(u\\to v)\\, p_v$，直接用部分主元<strong>高斯消元</strong>求解；若局部转移依赖节点拓扑（如分层 DAG + 层内有环），只需层内消元、层间 DP。</li>
-        <li><strong>Shapley 随机博弈（每节点有可控决策）</strong>：若节点 $s$ 双方可同时选混合策略 $(p, q)$，则值函数满足不动点方程 $v(s) = \\operatorname{Val}(M_s(v))$，可用<strong>值迭代（Value Iteration）</strong>或二分博弈值配合 Minimax LP 收敛求解。</li>
-      </ul>
-
+    html: example => String.raw`
+      <h2>两次投币可能回到原点</h2>
+      <p>在状态 0 投一枚公平硬币。正面直接赢，反面转到状态 1。在状态 1 再投，正面直接输，反面回到状态 0。能回到起点，所以不能把先前算到一半的值当作答案。</p>
+      <p>令 $p_0,p_1$ 都表示<strong>同一个人</strong>最终获胜的概率。先按下一次投币的结果分类。</p>
+      $$\begin{aligned}
+      p_0&amp;=\tfrac12+\tfrac12p_1,\\
+      p_1&amp;=\tfrac12\cdot0+\tfrac12p_0.
+      \end{aligned}$$
+      <p>把第二式代进第一式得到 $p_0=1/2+p_0/4$，所以 $p_0=2/3$，$p_1=1/3$。也可以把两次投币看作一轮。每轮有 $1/2$ 直接胜、$1/4$ 直接负、$1/4$ 重来，排除重来后胜负之比是 2 比 1。</p>
       ${DIAGRAMS.stochasticKuhn()}
-
-      <h2>11.2 非零和扩展式博弈（Bimatrix &amp; Kuhn 树）</h2>
-      <p>
-        在零和博弈中 $u_1 + u_2 = 0$，但近年 ICPC / CCPC 常出现“玩家 A 与玩家 B 各自拥有独立得分矩阵 $(A, B)$，且都在合理策略下最大化自己的期望得分”（非零和博弈）：
-      </p>
-      <ul>
-        <li><strong>序贯树形非零和（Subgame Perfect Equilibrium）</strong>：绝对不能把对方得分取反当零和！而必须在博弈树上自底向上维护<strong>二元组收益 $(u_1, u_2)$</strong>：轮到 A 选时在所有子节点中取 $u_1$ 最大者，轮到 B 选时取 $u_2$ 最大者（并严格按照题目约定的平局破缺规则，例如“得分相同时偏爱更快结束/字典序小”）。</li>
-        <li><strong>连续扑克模型（<code>Uniform[0,1]</code> Poker）</strong>：双方手牌 $x, y \\sim U(0,1)$ 独立抽取，先手可选择弃牌（Fold）或加注（Bet $\\beta$）。根据<strong>无差异原理（Indifference Principle）</strong>，后手选择阈值 $b$（仅当 $y &gt; b$ 时跟注），恰使先手在边缘弱牌 $x &lt; b$ 时加注虚张声势（Bluff）与弃牌期望相同：$2b - \\beta(1-b) = 0 \\implies b = \\frac{\\beta}{\\beta+2}$！</li>
-      </ul>
-
+      <h2>怎样把转移写成矩阵</h2>
+      <p>固定双方策略后，把所有非终止状态之间的转移概率填入 $P$，一步进入胜利终点的概率填入 $b$。把未知量移到等号左边，就得到 $(I-P)p=b$。上面两行分别是 $(1,-0.5)$ 和 $(-0.5,1)$。</p>
       ${example("解两个相互转移状态的胜率", {stochastic_game: "随机博弈"}, `
 // 状态 0 一半直接胜，一半转到 1。状态 1 一半直接负，一半转回 0。
 auto p = cp::solve_linear_system({{1, -0.5}, {-0.5, 1}}, {0.5, 0});
 assert(std::abs(p[0] - 2.0 / 3) < 1e-9);
 assert(std::abs(p[1] - 1.0 / 3) < 1e-9);`)}
+      <p>求期望步数时，每个非终止状态先加 1 步，右端换成全 1 向量。若有 $n$ 个未知量，普通稠密消元需要 $O(n^3)$ 时间和 $O(n^2)$ 空间。有向无环图可以直接按逆拓扑序计算，有局部环时可先缩强连通分量，逐块求解。</p>
+      <details class="checkpoint"><summary>若状态 1 永远回到自己，消元得到空向量说明什么？</summary>
+        <p>第二行只剩 $p_1=p_1$，没有唯一解。若问题问最终到达胜利终点的概率，状态 1 永远到不了，应该先把它当作概率为 0 的边界。若问题问结束步数的期望，从状态 1 出发就无穷大。<code>solve_square_linear</code> 可以显式检查求解是否成功。</p>
+      </details>
+
+      <h2>转移由人选择时，先看谁在优化</h2>
+      <p>若双方得分不互为相反数，就在每个节点保存一对收益 $(u_A,u_B)$。以图中右侧的树为例，B 在左分支会选 $(1,5)$ 而放弃 $(9,1)$，因为 $5>1$。在右分支 B 会选 $(4,3)$。A 回到根只比较自己能得到的 1 和 4，所以选右分支。</p>
+      <aside class="lesson-note">若 B 在两个叶子所得相同，而 A 的分数不同，需要依题意规定如何打破平局。只返回一个随意挑选的分支，可能改变上层决策。</aside>
+      <p>树形逆推还要求行动者能分辨当前节点。若两人同时选择，用<a href="#zero-sum-lp">零和矩阵</a>或<a href="#nash-coalitional-solitaire">双矩阵均衡</a>。若转移同时包含双方策略和随机跳转，继续看<a href="#ferguson-zero-sum-complete">随机博弈的值迭代</a>。看不到对方手牌时，还需用<a href="#sequence-lemke-everett">信息集</a>限制策略。</p>
+      <p class="lesson-ref">延伸阅读　Thomas S. Ferguson，《Game Theory》第二、三部分。</p>
     `
   },
 
   {
     id: "constructive-modeling",
     num: "12",
-    title: "去博弈化构造：对称模仿、不变量与交互对抗",
-    badge: "CF / AGC 高频思维方法论",
-    summary: "大多数中高分 Codeforces / AtCoder 博弈题不用 SG 函数！掌握对称配对模仿、单调势能不变量、区间博弈 DP 优化与自适应交互对抗。",
+    title: "对称策略、不变量与交互对抗",
+    summary: "当局面多到无法枚举，先找两件事。对手每走一步，你能不能给出合法回应？所有对局是否都要走相同奇偶性的步数？",
     keywords: ["构造博弈", "对称模仿", "Mirror", "不变量", "势能", "自适应交互", "Adversary", "区间博弈DP"],
-    html: example => `
-      <div class="chapter-meta">
-        <span class="badge level-adv">高分段实战方法论</span>
-        <span class="badge">参考：AGC045 A · CF Div1 博弈构造 · maspypy 竞赛笔记</span>
-      </div>
-      <h1 id="main-heading" tabindex="-1">去博弈化构造：对称模仿、不变量与交互对抗</h1>
-      <p>
-        在 Codeforces Div.1 或 AtCoder ARC/AGC 中，很多博弈题的 SG 状态空间是指数级的，无法计算 SG 值。破局关键在于“<strong>去博弈化（De-gamification）</strong>”——用结构对称、守恒不变量或信息势能直接锁定必胜者。
-      </p>
-
-      <h2>12.1 对称模仿与配对策略（Mirror / Tweedledum–Tweedledee）</h2>
-      <ul>
-        <li><strong>几何中心对称</strong>：在网格/圆桌/对称图形上放互不相交图形，先手占据中心位置（若允许），此后无论后手在 $p$ 处操作，先手都在中心对称点 $\\bar{p}$ 执行同构操作，保证自己永远有路可走。</li>
-        <li><strong>二分图 / 局部配对</strong>：把全局棋盘划分为两两互不相交的 $2$ 元组配对 $(x_i, y_i)$，若每次对手破坏一个未受损配对中的一员，你立刻响应另一员，从而强制把“主动权奇偶”固定在自己手里（如梯子配对、<strong>AGC / CF 经典偶步模仿题</strong>）。</li>
-      </ul>
-
+    html: () => String.raw`
+      <h2>先证明镜像回应一定合法</h2>
+      <p>桌上 7 个位置排成一列，双方轮流占用一个空位，不能行动者负。先手占第 4 个，剩下的位置正好配成 $(1,7)$、$(2,6)$、$(3,5)$。对方占第 2 个，你就占第 6 个。</p>
+      <p>归纳条件是<strong>每次轮到对方时，每一对都同时为空或同时已占</strong>。对方只能打开一个空对，另一位置一定还空着。回应之后条件恢复。位置有限，最后一定是对方先无路可走。</p>
+      <details class="checkpoint"><summary>改成每次可以占相邻两格，偶数长度的棋盘还能直接镜像吗？</summary>
+        <p>不一定。长度 6 时，对方占第 3、4 格，这一步与自己的镜像完全重合。要先排除不动点，还要证明对方的操作不会占掉或封锁你的回应位置。</p>
+      </details>
       ${DIAGRAMS.mirrorAndAdversary()}
 
-      <h2>12.2 不变量与单调势能法（Invariant &amp; Monovariant）</h2>
-      <p>
-        当你怀疑题目结论只跟几个极简单的统计量有关时，立刻从<strong>终局形态</strong>倒推不变量（正如 maspy 在 AGC045 感想中所言：“从最后一步往回推，先看最后一步谁能决定胜负”）：
-      </p>
-      <div class="table-wrap">
-        <table>
-          <caption>表 12.1：竞赛常见博弈不变量与势能速查</caption>
-        <thead>
-          <tr>
-            <th scope="col">游戏操作特征</th>
-            <th scope="col">优先检查的不变量 / 势能</th>
-            <th scope="col">典型效应</th>
-          </tr>
-        </thead>
+      <h2>用奇偶性预先算出最后一步</h2>
+      <p>每轮选择一个长度大于 1 的纸条，把它切成两段正整数长度的纸条。总长 $n$ 不变，纸条数量每步恰好增加 1，最后一定有 $n$ 段。从一段开始就会切 $n-1$ 次，与每次切在哪里无关。</p>
+      <p>这里需要区分两个量。总长是<strong>不变量</strong>，限制了终局。离终局还差的段数是<strong>势能</strong>，每次恰好减 1，才能进一步确定步数。若势能只是严格下降，只能据此说明会结束。</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>题面中的操作</th><th>可以利用的性质</th></tr></thead>
         <tbody>
-          <tr>
-            <td>每次把一个大数拆分或合并两数</td>
-            <td>总操作次数 / 连通块数 $\\pm$ 边数</td>
-            <td>总步数恒定 $\\implies$ <strong>只取决于总步数奇偶</strong>，双方策略毫无影响！</td>
-          </tr>
-          <tr>
-            <td>交换相邻元素 / 消去逆序对</td>
-            <td>逆序对数奇偶性 / 置换环数奇偶性</td>
-            <td>每次操作奇偶必翻转，终点状态决定胜负</td>
-          </tr>
-          <tr>
-            <td>棋子在网格上每步曼哈顿移动 $1$ 格</td>
-            <td>黑白染色（$x+y$ 奇偶）或曼哈顿距离奇偶</td>
-            <td>决定谁在有限无回步棋盘中能抢到最后一步</td>
-          </tr>
-          <tr>
-            <td>数列两端取数 / 删减</td>
-            <td>奇偶下标和差 / 前缀最小值 / 区间凸包</td>
-            <td>利用 $\\sum_{\\text{odd}} a_i$ vs $\\sum_{\\text{even}} a_i$ 构造不败下界</td>
-          </tr>
+          <tr><td>交换相邻逆序对</td><td>元素互异时，逆序数恰减 1。完全有序时结束，总步数等于初始逆序数。</td></tr>
+          <tr><td>网格上走一步</td><td>若只能上下左右走，格子颜色每次翻转。还要确定终点颜色和游戏一定结束。</td></tr>
+          <tr><td>从偶数长数组的两端取数</td><td>先手能一直取原下标为某一种奇偶性的数，至少保证得到两类下标和中较大的那个。</td></tr>
         </tbody>
-        </table>
-      </div>
+      </table></div>
+      <details class="derivation"><summary>为什么先手能包下原数组中所有偶数下标？</summary>
+        <p>下标从 0 开始。先手行动前区间长度总是偶数，两端一奇一偶。先手取偶数端后，两端就都是奇数。无论后手选哪一端，都不会拿走偶数下标。这个策略给出的是保底分数，若要求最优分数还需比较其他策略。</p>
+      </details>
 
-      <h2>12.3 自适应交互对抗（Adaptive Adversary）</h2>
-      <p>
-        在交互式问题（Interactive Problems）中，如果评测机是<strong>自适应（Adaptive）</strong>的——即隐藏答案并不在开局固定，而是在满足历史所有回答的前提下动态挑最难猜的那条路径——这就等价于你与评测机进行一场<strong>零和信息博弈</strong>：
-      </p>
-      <p>
-        每次询问 $Q$ 将当前仍合法的候选答案集合 $S$ 划分为 $S_1, S_2, \\dots, S_k$，评测机一定会返回使得 $\\max_i |S_i|$ 最大的那个分支。你的最优策略是构造 $Q$ 以<strong>极小化最坏分支基数 $\\max_i |S_i|$</strong>（信息熵势能 $\\Phi = \\log |S|$ 单调加速收缩），并在设计反例测试时用同样思路验证询问次数下界 $\\lceil \\log_k |S_0| \\rceil$！
-      </p>
+      <h2>交互题怎样考虑最坏回答</h2>
+      <p>猜一个 1 到 8 的整数，每次问“是否不大于某个数”。先问是否不大于 4，两个答案都只剩 4 个候选。继续平分，每次都能缩小一半，3 问一定够。反过来，两问的回答串至多有 4 种，无法区分 8 个数。</p>
+      <p>若当前候选集为 $S$，一次问题的不同回答把它分成 $S_1,\ldots,S_k$。对手可以选择任何与历史一致的非空分支。要最小化最坏询问次数，真正比较的是各分支<strong>还需要问几次</strong>。</p>
+      $$D(S)=1+\min_Q\max_{i:S_i\ne\varnothing}D(S_i).$$
+      <p>单个候选时 $D=0$。若合法问题可以任意平分，比较分支大小就够了。若问题受限，较小的分支也可能更难区分。允许回答中出现谎言时，要额外记录每个候选与历史的矛盾次数，见<a href="#cp-omnibus-complement-ulam">带谎言的搜索</a>。</p>
     `
   }
 ];

@@ -23,10 +23,11 @@ import {renderChapter} from './utils.js';
 const chapters=[];
 for(const file of fs.readdirSync('.').filter(f=>f.startsWith('chapters-')).sort()){
   for(const group of Object.values(await import('./'+file))){
-    for(const c of group)chapters.push(renderChapter(c));
+    chapters.push(...group);
   }
 }
-console.log(JSON.stringify(chapters));
+const titles = Object.fromEntries(chapters.map(c=>[c.id,c.title]));
+console.log(JSON.stringify(chapters.map(c=>renderChapter(c,titles))));
 """))
 
 

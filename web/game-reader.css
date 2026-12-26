@@ -1,0 +1,155 @@
+/* 博弈讲解沿用站点的目录和源码栏，正文留出完整的一列。 */
+@media (min-width:1121px) {
+  #workspace:has(.game-reader){width:min(1880px,96%)}
+  .game-reader.with-code{grid-template-columns:clamp(192px,16vw,254px) minmax(0,1fr) minmax(327px,34%)}
+  .game-reader.with-code.wide-reading{grid-template-columns:clamp(215px,18vw,260px) minmax(0,860px)}
+  .game-reader.wide-reading .source{display:none}
+}
+.game-reader .paper{padding:clamp(18px,2vw,32px);line-height:1.85}
+#workspace .game-reader h1{font-size:clamp(23px,2vw,32px);text-wrap:balance;letter-spacing:-.02em;margin-bottom:12px}
+.game-reader .game-tools{display:flex;align-items:center;flex-wrap:wrap;gap:6px;line-height:1.4}
+.game-reader .back-lesson{display:none}
+.game-reader .game-tools .level{margin:0 auto 0 0;font-size:12px}
+.game-reader .game-tools :is(select,button){
+  font:500 13px/1.4 system-ui;padding:6px 9px;border-radius:7px;color:#14614e;
+  border:1px solid #d1e2d9;margin:0;min-height:33px
+}
+.game-tools select{width:6.7em}
+.game-tools .marks{gap:6px}
+.game-reader .paper .lead{margin:20px 0;padding:12px 16px;color:#193e34;line-height:1.75;border-radius:0 8px 8px 0}
+.game-reader .chapter{color:#243e37}
+.game-reader .chapter p{white-space:normal;margin:10px 0;color:inherit}
+.game-reader .chapter :is(ul,ol){padding-left:1.55em;margin:10px 0}
+.game-reader .chapter li{padding-left:.12em;margin:7px 0}
+.game-reader .chapter li::marker{color:#08745b;font-weight:650}
+.game-reader .chapter a{color:#06614f;text-decoration:underline;text-decoration-color:#99c8b6;text-underline-offset:3px}
+.game-reader .chapter a:hover{text-decoration-color:currentColor}
+#workspace .game-reader .chapter h2{
+  margin:30px 0 12px;padding-top:20px;border-top:1px solid #deebe4;
+  line-height:1.5;color:#123d32;font-size:1.25rem;scroll-margin-top:var(--topic-offset);text-wrap:balance
+}
+#workspace .game-reader .chapter>h2:first-child{margin-top:0;padding-top:0;border:0}
+.game-reader .chapter h3{color:#204b40;font-size:1.06em;line-height:1.55;margin:20px 0 8px}
+.game-reader .chapter h2:focus{outline:none}
+.game-reader .chapter h2:focus-visible{text-decoration:underline;text-decoration-color:#88bfae;text-underline-offset:5px}
+.game-reader .chapter :not(pre)>code{font:500 .89em/1.55 ui-monospace,monospace;color:#165644;background:#f0f5f3;border-radius:4px;padding:.1em .26em}
+.game-reader .chapter pre{padding:15px 17px;font:13px/1.7 ui-monospace,monospace;tab-size:4}
+.game-reader .chapter pre code{font:inherit}
+.game-reader .chapter .code-header strong{font-size:14px;color:#163f34}
+.game-reader .chapter .code-block{scroll-margin-top:var(--topic-offset)}
+/* 多栏图原坐标为 680 × 250。每个分图占一行时，放大倍数等于原栏数。 */
+.game-reader .diagram-scroll{container-type:inline-size}
+.diagram-svg .divider-horizontal{display:none}
+@container (max-width:610px){
+  .diagram-scroll .diagram-svg{margin-inline:auto}
+  .diagram-scroll .divider-horizontal{display:inline}
+  .diagram-scroll .divider-vertical{display:none}
+  .diagram-scroll [data-panels="2"]{aspect-ratio:680 / 1000;max-width:460px}
+  [data-panels="2"] .drawing-panel:first-of-type{transform:scale(2)}
+  [data-panels="2"] .drawing-panel:nth-of-type(2){transform:translate(-680px,500px) scale(2)}
+  .diagram-scroll [data-panels="3"]{aspect-ratio:680 / 2250;max-width:280px}
+  [data-panels="3"] .drawing-panel:first-of-type{transform:scale(3)}
+  [data-panels="3"] .drawing-panel:nth-of-type(2){transform:translate(-680px,750px) scale(3)}
+  [data-panels="3"] .drawing-panel:nth-of-type(3){transform:translate(-1360px,1500px) scale(3)}
+}
+/* 限定 KaTeX 绝对定位的无障碍文本，避免宽表格里的 MathML 撑开整个页面。 */
+.game-reader .table-wrap,.game-reader .katex-display{position:relative}
+/* 行内公式跟随文字基线。长公式在自身区域内从最左边开始滚动。 */
+.game-reader .katex{font-size:1.08em;overflow-wrap:normal}
+.game-reader .katex-display{margin:14px 0;padding:4px 0;overflow:auto}
+.game-reader .katex-display>.katex{min-width:100%;width:max-content}
+.game-reader .chapter .table-wrap{max-width:100%;overflow:auto;margin:16px 0;border:1px solid #d6e5dd;border-radius:10px}
+.game-reader .table-wrap table,.game-reader .pm-table-wrap table{display:table;width:100%;border-collapse:collapse;font-size:14px;line-height:1.6;overflow:visible}
+.game-reader .table-wrap :is(th,td),.game-reader .pm-table-wrap :is(th,td){padding:9px 12px;vertical-align:top;text-align:left}
+.game-reader .table-wrap th,.game-reader .pm-table-wrap th{background:#edf6f1;color:#244c40;font-weight:650}
+.game-reader .table-wrap td:first-child{color:#1e5142;font-weight:550}
+.game-reader .table-wrap tbody tr:last-child td{border-bottom:0}
+.game-reader .table-wrap .numeric :is(th,td){white-space:nowrap;text-align:center;font-variant-numeric:tabular-nums}
+.game-reader .lesson-note,.game-reader .derivation,.game-reader .checkpoint{
+  margin:18px 0;padding:12px 16px;border-radius:9px;font-size:.95em;line-height:1.75
+}
+.game-reader .lesson-note{background:#fff7e8;color:#64451d;border-left:3px solid #b57520}
+.game-reader .derivation{border:1px solid #d6e5dd;background:#f8faf9}
+.game-reader .checkpoint{border:1px solid #cae3d9;background:#f0f8f5}
+.game-reader .chapter summary{cursor:pointer;font-weight:600;color:#125847}
+.game-reader .chapter summary::marker{color:#35876f;font-size:.85em}
+.game-reader .chapter details[open] summary{margin-bottom:8px}
+.game-reader .chapter details>:last-child{margin-bottom:0}
+.game-reader .chapter .lesson-ref{margin-top:22px;font-size:14px;color:#50685f}
+.game-reader .model-guide{margin:10px 0}
+.game-reader .model-guide dt{margin:18px 0 4px;color:#153e32;font-weight:650}
+.game-reader .model-guide dd{margin:0}
+.game-reader .game-demo{
+  margin:18px 0;padding:14px 16px;border:1px solid #c8dfd4;border-radius:12px;
+  background:#f6faf8;font-size:14px;color:#244d40;line-height:1.65
+}
+.game-reader .game-demo:empty{display:none}
+.game-reader .game-demo label{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-weight:600;font-size:14px}
+.game-reader .game-demo select{color:#104f40;font:inherit;font-weight:450;padding:5px 10px;flex:0 1 auto}
+.game-reader .game-demo output{display:block;font-variant-numeric:tabular-nums}
+.game-reader .game-demo output span{display:block;color:#3c564e;margin-bottom:4px}
+.game-reader .game-demo output strong{color:#124f41}
+.game-demo .sg-cells{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:12px 0}
+.game-demo .sg-cells button{padding:7px 0;display:grid;gap:4px;justify-items:center;color:#356053;line-height:1.5;font-size:13px}
+.game-demo .sg-cells strong{font-size:17px;color:#16392f}
+.game-demo .sg-cells button[aria-pressed=true]{background:#09694f;border-color:#09694f;color:white}
+.game-demo .sg-cells button[aria-pressed=true] strong{color:inherit}
+#workspace .game-demo input[type=range]{width:100%;accent-color:#08745b;padding:0;cursor:pointer}
+.game-demo .matrix-payoffs{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.game-demo .matrix-payoffs span{flex:1 0 auto;text-align:center;padding:6px;background:white;border:1px solid #d6e5dd;border-radius:8px}
+@media(max-width:1120px){
+  .game-reader .game-tools .toggle-source{display:none}
+  .game-reader .sourcebar{flex-wrap:wrap;gap:6px}
+  .game-reader .back-lesson{display:inline-block;margin-right:auto}
+}
+@media(max-width:620px){
+  .game-reader .sourcebar strong{flex-basis:100%}
+  .game-reader .sourcebar button,.game-reader .sourcebar a{padding:6px 8px}
+}
+@media(max-width:760px){
+  .game-reader .paper{padding:18px 16px}
+  .game-reader .game-tools .level{order:1}
+  .game-reader .game-tools :is(select,button){padding:6px 8px;min-height:36px}
+  .game-reader .paper .lead{margin:15px 0 20px;padding:10px 12px}
+  .game-reader .chapter pre{padding:13px 12px}
+  .game-reader .chapter .code-header strong{flex:1;min-width:110px}
+  .game-reader .chapter .game-demo{padding:12px}
+  .game-demo .sg-cells{gap:4px}
+  .game-demo .sg-cells button{font-size:12px}
+  .game-reader .chapter :is(ul,ol){padding-left:1.35em}
+  .game-reader .chapter .table-wrap :is(td,th){padding:8px}
+  .game-reader .pm-table-wrap{max-block-size:none;border:none}
+  .game-reader .pm-table-wrap table,.game-reader .pm-table-wrap tbody{display:block;min-inline-size:0}
+  .game-reader .pm-table-wrap thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .game-reader .pm-table-wrap tr{display:block;border-top:1px solid #cee1d6;padding:12px 0}
+  .game-reader .pm-table-wrap td{display:block;border:none;padding:4px 0}
+  .game-reader .pm-meta-stack,.game-reader .pm-actions-cell{flex-flow:row wrap;gap:5px}
+  .game-reader .pm-actions-cell button{font-size:12px}
+  .game-reader .pm-problem-id,.game-reader .pm-problem-name{display:inline}
+  .game-reader .lab-controls .control-pair{flex:1 1 100%}
+  .game-reader .control-pair :is(input,select){min-width:0;flex:1}
+}
+@media(max-width:360px){
+  .game-reader .katex-display>.katex{font-size:1em}
+  .game-reader .game-tools .marks{flex-basis:100%}
+  .game-reader .game-tools :is(button,select){flex:1}
+  .game-reader .chapter .table-wrap :is(td,th){padding:8px 5px}
+}
+@media(max-width:410px){
+  .game-reader .game-tools .level{display:none}
+  .game-reader .game-tools :is(select,button){font-size:12px;padding:6px}
+  .game-reader .game-tools,.game-reader .game-tools .marks{gap:4px}
+  .game-reader .game-demo .sg-cells{gap:3px}
+  .game-reader .game-demo .sg-cells button{font-size:11px}
+  .game-reader .chapter .game-demo{padding:10px 8px}
+}
+.game-demo label span{color:#426256;font-weight:400;font-size:13px}
+.game-demo .queue-nodes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.game-demo .queue-nodes div{display:grid;text-align:center;background:white;border:1px solid #d6e5dd;border-radius:7px;padding:6px 0}
+.game-demo .queue-nodes small{font-size:12px}
+.game-demo [data-outcome="胜"]{color:var(--win)}
+.game-demo [data-outcome="负"]{color:var(--lose)}
+.game-demo [data-outcome="平"]{color:var(--draw)}
+.game-demo .queue-controls{display:flex;gap:6px;align-items:center;margin:12px 0;flex-wrap:wrap}
+.game-demo .queue-controls button:disabled{color:#50655d;cursor:default;background:#eef2f1}
+.game-demo .queue-controls b{margin-left:auto}

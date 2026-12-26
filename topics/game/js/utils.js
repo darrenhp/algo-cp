@@ -36,7 +36,7 @@ export function highlightCpp(code) {
 }
 
 // 将每段调用示例与所需模板一并登记，用于正文、源码页签和 C++23 回归测试。
-export function renderChapter({id, title, summary, html, num, templates = {}}) {
+export function renderChapter({id, title, summary, html, num, keywords = [], templates = {}}, titles) {
   const examples = [], files = {};
   for (const [name, label] of Object.entries(templates)) files['game/' + name] = label;
   // 依赖按传入顺序显示，第一项是示例的主模板。
@@ -58,6 +58,6 @@ export function renderChapter({id, title, summary, html, num, templates = {}}) {
       <div class="example-files">所需模板 ${buttons.join(' ')}</div>
     </div>`;
   }
-  const body = html(example);
-  return {id, title, summary, html: body, num: Number(num), examples, files};
+  const body = html(example, titles);
+  return {id, title, summary, html: body, keywords, num: Number(num), examples, files};
 }

@@ -4,208 +4,76 @@ export const ICG_CHAPTERS = [
   {
     id: "overview",
     num: "00",
-    title: "博弈论谱系与进阶路线",
-    badge: "导论 · 全景地图",
-    summary: "从经典 ICG 到 Nimber 域、超现实数、二分图最大流与有环图逆推（猫鼠追逐）的中高阶算法竞赛博弈体系。",
-    keywords: ["OI Wiki", "hitonanode", "maspypy", "Ferguson", "Conway", "杜瑜皓", "谱系"],
-    html: () => `
-      <div class="catalog-layout">
-        <aside class="catalog-aside" aria-label="专题分类筛选">
-          <h3>知识分类</h3>
-          <button type="button" class="active" data-cat="-1">全部专题<span>24</span></button>
-          <button type="button" class="cat-btn" data-cat="0">I. ICG 与代数不变量<span>8</span></button>
-          <button type="button" class="cat-btn" data-cat="1">II. 猫鼠与有环追逃<span>1</span></button>
-          <button type="button" class="cat-btn" data-cat="2">III. 超现实与不平等<span>4</span></button>
-          <button type="button" class="cat-btn" data-cat="3">IV. 零和 · 均衡与合作<span>6</span></button>
-          <button type="button" class="cat-btn" data-cat="4">V. 竞赛实战与终章<span>5</span></button>
-          <hr>
-          <h3>实战与代码</h3>
-          <a class="aside-link" href="#problem-index">高阶真题矩阵 (90)<span>26</span></a>
-        </aside>
+    title: "博弈论入门与选题指南",
+    summary: "同样是两个人轮流取石子，改一句规则，解法就可能变了。先看谁能走、能走到哪里、怎样才算赢，再决定状态里要记什么。",
+    keywords: ["入门", "博弈论", "建模", "选型", "学习路线"],
+    html: () => String.raw`
+      <h2>试着改一道取石题</h2>
+      <p>桌上有 4 颗石子，每回合取 1 或 2 颗，取到最后一颗的人赢。假如你先手，应该取几颗？</p>
+      <p>从少往多看。剩 1 颗或 2 颗时可以一次取完。剩 3 颗时，无论取多少，都会给对方一次取完的机会。所以<strong>只取 1 颗，留给对方 3 颗</strong>。对方取 1 颗就回取 2 颗，反过来也一样。</p>
+      <details class="checkpoint"><summary>改成取到最后一颗的人输。4 颗时还有必胜走法吗？</summary>
+        <p>没有。剩 1 颗时轮到谁谁输。剩 2 颗或 3 颗时可以给对方留 1 颗。回到 4 颗，无论怎么走，对方都可以留 1 颗给你。改变终局的胜负，就得重新推前面的状态。</p>
+      </details>
+      <p>再改成两堆，每回合只能选一堆取。只知道每一堆单独玩时的胜负还不够。比如两堆各有 1 颗时先手输，两堆分别有 1 和 2 颗时先手赢。这正是 <a href="#sg-algebra">SG 函数</a>要解决的问题。</p>
 
-        <div class="catalog-main">
-          <div class="catalog-filters">
-            <label class="cat-search-box">
-              <span aria-hidden="true">⌕</span>
-              <input type="search" id="cat-search" aria-label="过滤专题" placeholder="搜索专题、定理、模板或题号…" autocomplete="off">
-            </label>
-            <label class="cat-select-box">
-              <select id="cat-cf" aria-label="按 CF 分数段筛选">
-                <option value="all">全部 CF 分数</option>
-                <option value="1300-2000">CF *1300–*2000</option>
-                <option value="2000-2500">CF *2000–*2500</option>
-                <option value="2500-2900">CF *2500–*2900</option>
-                <option value="3000-3500">CF *3000+</option>
-              </select>
-            </label>
-            <label class="cat-select-box">
-              <select id="cat-tier" aria-label="按进阶层级筛选">
-                <option value="0">全部层级</option>
-                <option value="1">基础核心</option>
-                <option value="2">中高阶进阶</option>
-                <option value="3">原著 / 前沿完全体</option>
-              </select>
-            </label>
-            <span class="cat-count-pill" id="cat-count" aria-live="polite">显示 24 / 24 篇</span>
-            <button type="button" class="cat-reset-btn" id="cat-reset" hidden>重置筛选</button>
-          </div>
+      <h2>按题目规则选方法</h2>
+      <dl class="model-guide">
+        <dt>双方走法相同，每步只动一个独立部分</dt>
+        <dd>游戏一定结束且无路可走者负时，先算单个局面的 <a href="#sg-algebra">mex 与异或</a>。两堆可以一起取时看 <a href="#classic-models">Wythoff</a>，一次可以动多堆时看 <a href="#moore-welter-misere">Moore Nim</a>。</dd>
+        <dt>棋子沿图移动，或者可以删边</dt>
+        <dd>点只能使用一次时看 <a href="#bipartite-path">路径与匹配</a>。砍断后悬空部分消失时看 <a href="#green-hackenbush">树上删边</a>。允许重复局面、无限对弈算平局时看 <a href="#cat-and-mouse">胜负逆推</a>。</dd>
+        <dt>两个人允许做的事不同</dt>
+        <dd>例如一人只能横切，一人只能竖切。先分开记录<a href="#surreal-partizan">左右两方的后继</a>，再看 <a href="#du-surreal-trees-cutcake">Cutcake 与树上模型</a>。</dd>
+        <dt>同时选择，或结果带有随机性</dt>
+        <dd>一方所得等于另一方所失时，从<a href="#zero-sum-lp">零和收益矩阵</a>开始。随机跳转看<a href="#stochastic-nonzerosum">条件期望</a>。玩家收益各自计算时看<a href="#nash-coalitional-solitaire">纳什均衡与合作</a>。</dd>
+        <dt>局面太大，枚举不完</dt>
+        <dd>先找<a href="#constructive-modeling">对称性与不变量</a>。还要统计方案、维护区间或搜索下一步时，再看<a href="#cp-ultimate-dp-positional">计数与动态维护</a>。</dd>
+      </dl>
 
-          <div id="cat-results">
-            ${[
-              {
-                title: "I. 公平组合游戏 · Nimber 域与 SG 代数",
-                items: [
-                  ["sg-algebra", "01. 公平组合游戏与 SG 代数进阶", "take_break_sg.hpp", "SG / Anti-Nim / Octal", 1400, 2300, 1, "基础核心"],
-                  ["classic-models", "02. Wythoff、Beatty 序列与 Fibonacci Nim", "wythoff_fibonacci.hpp", "O(1) / O(log N)", 1300, 1900, 1, "基础核心"],
-                  ["bipartite-path", "03. 二分图博弈与多重路径博弈", "graph_path_game.hpp", "Dinic O(M√N)", 1900, 2700, 2, "中高阶"],
-                  ["nimber-field", "04. 翻硬币游戏与 Nimber 域 F(2^64)", "nimber.hpp", "O(1) Nim 积", 2100, 2800, 2, "中高阶"],
-                  ["green-hackenbush", "05. 删边博弈：Green Hackenbush 与缩环", "green_hackenbush.hpp", "Fusion O(V+E)", 1900, 2500, 2, "中高阶"],
-                  ["moore-welter-misere", "09. Moore Nim_k、Welter、点格棋与一般 Misère", "moore_nim.hpp", "(k+1) 进制", 1600, 2400, 2, "中高阶"],
-                  ["algebraic-counting", "10. Nimber 离散对数、SG 周期与 FWT 计数", "nimber_log.hpp", "BSGS + FWT", 2200, 2800, 2, "中高阶"],
-                  ["smith-octal-nimstring", "14. 广义无偏：Smith 有环、八进制与 Misère 商", "misere_loopy_octal.hpp", "Smith / 商幺半群", 2400, 3000, 3, "原著拓展"]
-                ]
-              },
-              {
-                title: "II. 猫鼠追逐与有环图逆推专题",
-                items: [
-                  ["cat-and-mouse", "07. 专题：猫鼠追逐与有环图逆推 (Cat & Mouse)", "cat_mouse_game.hpp", "O(NM) 三色 BFS", 1600, 2400, 2, "中高阶"]
-                ]
-              },
-              {
-                title: "III. 不平等博弈与超现实数",
-                items: [
-                  ["surreal-partizan", "06. 不平等博弈与超现实数 (Partizan & Surreal)", "partizan_solver.hpp", "O(1) Dyadic", 2200, 2800, 2, "中高阶"],
-                  ["thermography-canonical", "13. 热图、降温与原子权：Partizan 正则全书", "partizan_thermograph.hpp", "Thermostrat", 2600, 3300, 3, "原著拓展"],
-                  ["mixed-hackenbush-tartan-loopy", "19. 混合 Hackenbush、过热算子、Tartan 与 Sidling", "loopy_partizan_tartan_hackenbush.hpp", "BRG / d 维积", 2600, 3400, 3, "原著拓展"],
-                  ["du-surreal-trees-cutcake", "21. 万级树上超现实数、超限括号串、Cutcake 与 Col", "surreal_tree_duels_bargaining.hpp", "O(N log^2 N)", 2700, 3500, 3, "原著拓展"]
-                ]
-              },
-              {
-                title: "IV. 零和 · 一般和 · 合作理论与随机博弈",
-                items: [
-                  ["zero-sum-lp", "08. 零和矩阵博弈、混合策略与线性规划", "matrix_game_simplex.hpp", "Dual Simplex", 2100, 2700, 2, "中高阶"],
-                  ["stochastic-nonzerosum", "11. 随机期望博弈、非零和双矩阵与树形对抗 DP", "stochastic_game.hpp", "O(N^3) Gauss", 1900, 2600, 2, "中高阶"],
-                  ["ferguson-zero-sum-complete", "15. 完全矩阵、行为策略与随机递归博弈 (Ferguson II)", "zero_sum_complete.hpp", "Kuhn / Shapley", 2400, 3000, 3, "原著拓展"],
-                  ["nash-coalitional-solitaire", "16. 一般和均衡、寡头、Core / Shapley 与谜题", "general_sum_coalitional.hpp", "O(n2^n) / DLX", 2400, 3100, 3, "原著拓展"],
-                  ["sequence-lemke-everett", "18. 序列型 LP、Lemke–Howson、Everett 递归与扑克", "sequence_lemke_recursive.hpp", "Sequence LP", 2600, 3200, 3, "原著拓展"],
-                  ["ferguson-duels-bargaining-penney", "22. Timing 决斗、Blotto、CE 相关均衡、议价与 Penney", "surreal_tree_duels_bargaining.hpp", "决斗 / 领数", 2500, 3200, 3, "原著拓展"]
-                ]
-              },
-              {
-                title: "V. 竞赛实战模型 · 原著补遗终章",
-                items: [
-                  ["constructive-modeling", "12. 去博弈化构造：对称模仿、不变量与交互对抗", "cp_matrix_solutions.hpp", "构造 / 不变量", 1700, 2600, 1, "基础核心"],
-                  ["cp-contest-advanced", "17. CF / AtCoder / 洛谷竞赛高阶实战模型全录", "cp_advanced_games.hpp", "Trie / 轮廓线", 1900, 2900, 2, "中高阶"],
-                  ["cp-ultimate-dp-positional", "20. DP 套博弈计数、Maker–Breaker 势能与数据结构 Nim", "cp_ultimate_ext.hpp", "DFA / SegTree", 2400, 3200, 3, "原著拓展"],
-                  ["cp-omnibus-complement-ulam", "23. 补图 DAG、层级 XOR、Nimber 消元与 Spencer 谎言 / k-Cops", "cp_omnibus_algebra_search.hpp", "O(N+M) / BFS", 1600, 2800, 3, "原著拓展"],
-                  ["onag-ww-ferguson-epilogue", "24. ONAG 复合微小数 · WW3 硬币棋盘 · Ferguson 终局", "onag_ww_ferguson_epilogue.hpp", "Remoteness / NTU", 2600, 3400, 3, "原著拓展"]
-                ]
-              }
-            ].map((grp, gi) => `
-              <section class="cat-group" data-group="${gi}">
-                <h2>${grp.title} <small>${grp.items.length}</small></h2>
-                <div class="rows">
-                  ${grp.items.map(([id, label, file, time, cfMin, cfMax, tier, tierText]) => {
-                    const cfCls = cfMax <= 2300 ? "c1" : cfMax <= 2800 ? "c2" : cfMax <= 3100 ? "c3" : "c4";
-                    return `
-                    <a class="cat-row" href="#${id}" data-group="${gi}" data-tier="${tier}" data-cf-min="${cfMin}" data-cf-max="${cfMax}">
-                      <b>${label}</b>
-                      <code>${file}</code>
-                      <span class="cat-time">${time}</span>
-                      <span class="cf-pill ${cfCls}" title="参考 Codeforces 分数区间">CF *${cfMin}–*${cfMax}</span>
-                      <span class="tier-pill l${tier}">${tierText}</span>
-                    </a>
-                  `;
-                  }).join("")}
-                </div>
-              </section>
-            `).join("")}
-            <div class="cat-empty" id="cat-empty" hidden>未找到匹配的博弈专题，请调整分类或清空搜索词。</div>
-          </div>
-        </div>
-      </div>
+      <h2>写代码之前，先验三个小局面</h2>
+      <ol>
+        <li><strong>空局面。</strong>没有合法操作时，轮到的人赢、输，还是平局？</li>
+        <li><strong>只剩一步。</strong>操作之后轮到谁？有些题完成一次得分后还可以继续走。</li>
+        <li><strong>两个相同的子局面。</strong>对手能否照搬你的操作？如果一步会同时影响两边，就要重新检查独立性。</li>
+      </ol>
+      <p>可以到<a href="#/lab/game">博弈实验室</a>试走几步，再去<a href="#problem-index">真题索引</a>按题号或模型找题。</p>
     `
   },
 
   {
     id: "sg-algebra",
     num: "01",
-    title: "公平组合游戏与 SG 代数进阶",
-    badge: "ICG 核心 · SG 定理",
-    summary: "超越基础 Nim：阶梯 Nim 的奇偶同构、Anti-Nim SJ 定理严格证明、Take-and-Break 分裂与 Strategy Stealing。",
-    keywords: ["SG定理", "mex", "阶梯Nim", "Anti-Nim", "SJ定理", "Take-and-Break", "Lasker", "HNOI2007", "Strategy Stealing", "Chomp"],
-    html: example => `
-      <div class="chapter-meta">
-        <span class="badge level-adv">中高阶 · 必备底座</span>
-        <span class="badge">参考：OI Wiki · gameTheory1 · Ferguson Ch.1–4</span>
-      </div>
-      <h1 id="main-heading" tabindex="-1">公平组合游戏（ICG）与 SG 代数进阶</h1>
-      <p>
-        对于任意有限有向无环图（DAG）上的公平组合游戏，定义状态 $x$ 的 Sprague–Grundy 值为
-        $$g(x) = \\operatorname{mex}\\{g(y) \\mid y \\in F(x)\\}$$
-        其中 $F(x)$ 为 $x$ 的一步后继状态集合。正常规则（Normal Play，无路可走者负）下，$x$ 为 $\\mathscr{P}$ 态当且仅当 $g(x)=0$。
-      </p>
+    title: "从取石子到 SG 函数与 Nim",
+    summary: "两堆石子分别有 4 颗和 5 颗。每次选一堆取 1 颗或 2 颗，取到最后一颗的人赢。先手该动哪一堆？先算一堆，再学会把两堆合起来。",
+    keywords: ["SG 定理", "Sprague-Grundy", "mex", "Nim", "阶梯 Nim", "Anti-Nim", "SJ 定理", "Take-and-Break", "Lasker", "HNOI2007", "Strategy Stealing", "Chomp"],
+    html: example => String.raw`
+      <h2>从空堆往回推</h2>
+      <p>每个局面都站在<strong>轮到走的人</strong>这一边看。没有石子时无路可走，记为必败。如果能走到一个必败局面，当前就必胜。只有当所有走法都会把必胜局面交给对方时，当前才必败。</p>
+      <p>这样能算出单堆的胜负，但两堆单独都能赢，合起来未必能赢。我们给每个局面多记一个数。把下一步能到达的所有局面的数列出来，从 0 开始找第一个没出现的整数，称为 <strong>mex</strong>。算出的数叫 Sprague–Grundy 值，简称 SG 值。</p>
+      <div class="game-demo" data-game-example="sg"></div>
+      <p>按开头每次取 1 或 2 颗的规则，空堆没有后继，空集的 mex 是 0。只有 1 颗时只能走到 0，所以 $g(1)=1$。有 2 颗时能走到 0 和 1，所以 $g(2)=2$。有 3 颗时后继的值是 1 和 2，恰好缺了 0，于是 $g(3)=0$。</p>
+      <p>把局面记作 $x$，合法操作记作 $x\to y$。将刚才的计算压缩成一行，就是</p>
+      $$g(x)=\operatorname{mex}\{g(y)\mid x\to y\}.$$
+      <p>若 $g(x)=0$，就没有一步能走到 0。若 $g(x)>0$，至少有一步能走到 0。对照上面的胜负递推，<strong>SG 为 0 当且仅当当前玩家必败</strong>。</p>
 
-      <h2>1.1 Sprague–Grundy 定理的代数视角</h2>
-      <p>
-        把每个单游戏等价成一颗石子数为 $g(x)$ 的 Nim 堆后，游戏的<strong>析取和（Disjunctive Sum）</strong> $G = G_1 + G_2 + \\dots + G_n$ 满足
-        $$g(x_1,\\dots,x_n) = \\bigoplus_{i=1}^n g_i(x_i)$$
-        在集合运算层面，这本质上等价于：所有终局 $\\mathscr{P}$ 态构成集合上关于 $\\oplus$ 的<strong>核（Kernel）</strong>——任何 $g(x) > 0$ 的状态取最高二进制位 $k$ 对应的堆 $x_i$，必存在后继 $x_i' \\in F(x_i)$ 使得 $g_i(x_i') = g_i(x_i) \\oplus g(x) &lt; g_i(x_i)$；而任意移动都会改变某一个分量的 $g_i$，从而破坏 $\\bigoplus g_i = 0$。
-      </p>
+      <h2>合并两堆，找到必胜的一步</h2>
+      <p>现在回到开头。两堆的 SG 值分别为 1 和 2。每次只动一个独立子局面时，SG 定理告诉我们，总值是按位异或 $1\oplus2=3$。先手要把这个值变成 0。</p>
+      <ol>
+        <li>保留第一堆的值 1，第二堆也得变成 1，才能互相抵消。</li>
+        <li>从第二堆取 1 颗，得到 $(4,4)$。两堆的 SG 值都是 1，总值变成 0。</li>
+        <li>这里还可以直接验证。以后对方从哪一堆取，你都从另一堆取同样多，最后两堆会在你走完时一起变空。</li>
+      </ol>
+      <details class="derivation"><summary>为什么异或对任意个独立子局面都成立？</summary>
+        <p>设各分量的值为 $g_i$，异或为 $X$。为了证明总局面的 mex 是 $X$，只要证明一步不能得到 $X$，而所有小于 $X$ 的非负数都能得到。</p>
+        <p>一次操作只改变一个 $g_i$，由 mex 的定义，它不能变到原值，所以异或一定变化。再任选 $0\le t&lt;X$，看 $X$ 与 $t$ 不同的最高位。这一位上 $X$ 是 1，必有一个 $g_i$ 也为 1。令 $g_i'=g_i\oplus X\oplus t$，则 $g_i'&lt;g_i$。由 mex 的定义，一定能走到这个值，总异或恰为 $t$。</p>
+        <p>从空局面起按后继先于前驱的顺序归纳即可。取 $t=0$ 就得到了找必胜走法的方法。</p>
+      </details>
+      <aside class="lesson-note"><strong>使用条件</strong>　两人轮流行动，在同一局面下走法相同，游戏一定结束，无路可走者负。合并时每步只操作一个独立分量。允许一直绕圈时，改看<a href="#cat-and-mouse">有环图逆推</a>。</aside>
 
-      <h2>1.2 阶梯 Nim 及其树/DAG 推广（Staircase Nim）</h2>
-      <div class="callout theorem">
-        <div class="callout-title">定理（Staircase Nim 与树上阶梯博弈）</div>
-        <p>
-          设有一棵以 $0$ 为根的有根树（链即为经典阶梯），节点 $u$ 上有 $a_u$ 颗石子。每次玩家可以选择一个非根节点 $u$ 并将 $k \\ge 1$ 颗石子移动到其父节点 $fa(u)$。
-          记 $d(u)$ 为 $u$ 到根的距离（深度）。则该游戏<strong>等价于仅取所有奇数深度节点上的石子做 Nim</strong>：
-          $$\\mathscr{P}\\text{-state} \\iff \\bigoplus_{d(u) \\equiv 1 \\pmod 2} a_u = 0$$
-        </p>
-      </div>
-      <p>
-        <strong>核心直觉（配对模仿策略）</strong>：若对手移动偶数层石子到奇数层，则胜者立刻把同一批石子再向下移动一层到偶数层（因为总能移向根方向，直到入根 $0$），使所有奇数层石子分布保持完全不变。因此偶数层成为“透明缓冲区”。
-      </p>
-      ${DIAGRAMS.staircaseAndChomp()}
-      <p>
-        <strong>高阶变体（倍增跳跃 / 取 $k$ 个单位）</strong>：若从 $i$ 移动到 $i-1$ 时每次最多移动 $c$ 个，只需将每堆奇数层石子对 $(c+1)$ 取模即可；若可以在 DAG 上移向任意后继，需用拓扑序先做基础 SG，再看是否构成“石子数量不减反降的配对”。典型例题：<strong>[HNOI2007] 分裂游戏</strong>、<strong>POJ 1704 Georgia and Bob</strong>（差分构造阶梯）、<strong>CF1458C / 树上移石子</strong>。
-      </p>
-
-      <h2>1.3 Take-and-Break 与分裂游戏</h2>
-      <p>
-        当一步操作允许“把一个状态分裂为多个独立子游戏之和”（如 Lasker's Nim 允许将堆 $n$ 拆成 $(a, b)$，且 $a+b=n, a,b \\ge 1$），后继状态不再是单一节点而是子游戏的和，因此转移公式变为：
-        $$g(n) = \\operatorname{mex}\\Big( \\{g(n') \\mid n' \\in \\text{take}(n)\\} \\cup \\{g(a) \\oplus g(b) \\mid (a,b) \\in \\text{split}(n)\\} \\Big)$$
-      </p>
-      <ul>
-        <li><strong>Lasker's Nim</strong>：可取走任意个，或分裂为两非空堆。打表可得周期为 $4$ 的规律：$g(4k+1)=4k+1,\\ g(4k+2)=4k+2,\\ g(4k+3)=4k+4,\\ g(4k+4)=4k+3$（仅对 $k \\ge 0$ 错位）。</li>
-        <li><strong>[HNOI2007] 分裂游戏</strong>：瓶子 $i$ 中取 $1$ 粒并在 $j,k\\ (i &lt; j \\le k)$ 各放 $1$ 粒。因为每个豆子彼此独立，把第 $i$ 个瓶子中的一颗豆子视为独立子游戏 $G_i$，操作等价于 $G_i \\to G_j + G_k$，故 $sg(i) = \\operatorname{mex}_{i &lt; j \\le k}\\{sg(j) \\oplus sg(k)\\}$。</li>
-      </ul>
-
-      <h2>1.4 反常博弈（Misère Play）与 SJ 定理</h2>
-      <p>
-        在 Misère 规则下，<strong>最后无法操作者胜</strong>。由于 $\\mathscr{P}/\\mathscr{N}$ 终态反转，SG 定理一般不再直接成立（例如单堆 $1$ 在正常和反常下均为某种单值，但多个游戏组合时不能直接异或）。然而对于“每个后继状态全在单堆内部”的普通组合游戏，<strong>SJ 定理（Sha / Jia, 2007 论文总结）</strong>给出了完整的充要条件：
-      </p>
-      <div class="callout insight">
-        <div class="callout-title">SJ 定理（Anti-SG 必胜充要条件）</div>
-        <p>
-          对于任意反常组合游戏（各个独立子游戏 $G_i$ 的 SG 值为 $g_i$，且任意单步仅作用于某个 $G_i$）：先手必胜当且仅当满足以下两条之一：
-        </p>
-        <ol>
-          <li>所有子游戏的 $g_i \\le 1$，且 $g_i = 1$ 的子游戏个数为<strong>偶数</strong>（即 $\\bigoplus g_i = 0$ 且全 $\\le 1$）；</li>
-          <li>至少存在一个子游戏满足 $g_i &gt; 1$，且总异或和 $\\bigoplus_{i=1}^n g_i \\neq 0$。</li>
-        </ol>
-      </div>
-      <p>
-        <strong>注意陷阱</strong>：一旦某个子游戏允许<strong>分裂</strong>（如 Multi-SG，一步产生两个子游戏），SJ 定理的“孤立性”假设可能被打破，通常需要专门处理边界（如 HDU 2509 苹果段需区分是否允许拆成全 $1$，或计算 Ferguson 的 Misère Quotient）。
-      </p>
-
-      <h2>1.5 Strategy Stealing（策略窃取）与偏序集 Chomp!</h2>
-      <p>
-        在 $n \\times m$ 矩形饼干游戏 <strong>Chomp!</strong> 中，$(1,1)$ 有毒，吃掉 $(x,y)$ 会连带吃掉所有 $i \\ge x, j \\ge y$。当 $(n,m) \\neq (1,1)$ 时<strong>先手必胜</strong>，其存在性证明极其优雅（非构造性）：
-      </p>
-      <p>
-        假设先手必败，那么考虑先手第一步吃掉最右下角 $(n,m)$ 仅一步，后手必有必胜回应 $(x_0, y_0)$。但吃掉 $(x_0, y_0)$ 后留下的盘面，与先手直接开局吃掉 $(x_0, y_0)$ 留下的盘面<strong>完全相同</strong>！于是先手可以直接“窃取”这个 $(x_0, y_0)$ 作为第一步，矛盾！该论证可推广到任意含唯一最大元且存在最小元的有限偏序集 $(S, \\le)$。
-      </p>
-
+      <h2>允许拆堆时，先异或再取 mex</h2>
+      <p>普通 Nim 可以从一堆中取走任意正数颗，因此 $g(n)=n$。Lasker’s Nim 又多了一种操作，可把一堆拆成两堆非空的石子。<strong>同一步产生的两堆要一起算，而不同走法是备选项。</strong></p>
+      <p>例如 3 颗时，直接取石能得到的值是 0、1、2。拆成 1 和 2 还能得到 $1\oplus2=3$。所以 $g(3)=4$。轮到 4 颗时，直接取石能得到 0、1、2、4，拆成两堆只多出 5 和 0，因此 $g(4)=3$。</p>
+      <p><code>compute_take_break_sg</code> 返回下标 $0$ 到 $n$ 的表。第一个回调返回取完后<strong>剩余</strong>的堆大小，第二个回调返回拆出的数对。所有新堆都要小于原堆。下面枚举的走法总数为 $O(n^2)$，表与标记数组占 $O(n)$ 空间。</p>
       ${example("从合法走法生成 SG 表", {take_break_sg: "取石与拆分"}, `
 // 取走正数颗，返回所有可能的剩余堆大小。
 auto take = [](int n) {
@@ -219,67 +87,75 @@ auto split = [](int n) {
 };
 auto sg = cp::compute_take_break_sg(8, take, split);
 assert(sg[3] == 4 && sg[4] == 3);`)}
+      <p>在 HNOI 2007《分裂游戏》中，一颗豆子从瓶 $i$ 消失，在 $i&lt;j\le k$ 的两个位置各生成一颗。可以从最后一个瓶子向前算，每种走法贡献 $g(j)\oplus g(k)$。同一个瓶子里有偶数颗豆子时，它们的贡献全部抵消。</p>
+
+      <h2>反常 Nim 的最后一步</h2>
+      <p>改成取走最后一颗的人输，空局面就变成必胜。对<strong>普通 Nim 的取法</strong>，可以分三种情况处理。</p>
+      <ul>
+        <li>每个非空堆都只有 1 颗时，每步只能拿 1 颗。非空堆数为奇数时先手输，为偶数时先手赢。</li>
+        <li>恰有一个大堆时，把它取空或留 1 颗，给对方留下奇数个单石堆。</li>
+        <li>至少有两个大堆时，仍按异或判断。将非零异或变成 0 后，不可能只剩一个大堆，因为它的最高位无法被单石堆抵消。异或为 0 时，任意一步又会打破这个条件。</li>
+      </ul>
+      <details class="checkpoint"><summary>能把任意游戏的普通 SG 值传给反常 Nim 判定吗？</summary>
+        <p>先看三个局面。终点 $T$ 无路可走，$A$ 只能走到 $T$，$B$ 可以走到 $A$ 或 $T$。再加一个只能走到 $B$ 的起点 $C$。按普通规则算，$T,A,B,C$ 的 SG 值依次为 $0,1,2,0$。</p>
+        <p>按反常规则，$T$ 直接赢，$A$ 输，$B$ 可以走到 $A$ 而赢，$C$ 被迫交出 $B$ 而输。$T$ 和 $C$ 的普通 SG 值相同，反常胜负却相反。<code>anti_icg_first_wins</code> 只能用于普通反常 Nim 或另有证明满足同一判据的模型。</p>
+      </details>
+
+      <h2>两种不必枚举整张图的证明</h2>
+      <h3>阶梯 Nim 只看奇数层</h3>
+      <p>树根深度为 0，每步把某个非根节点上的任意正数颗石子移到父节点。只异或奇数深度的石子数。若异或非零，按 Nim 的办法从一个奇数层节点向上移，使异或归零。</p>
+      <p>归零后，若对方从奇数层移出石子，就按普通 Nim 回应。若从偶数层移到奇数层，就将这批石子再上移一层，恢复奇数层的原状。石子的深度总和严格下降，回应不可能无限继续。</p>
+      <h3>Chomp 的策略窃取</h3>
+      <p>矩形巧克力的左上格有毒。每步选一格，吃掉它以及它右下方的整块矩形，吃到毒格的人输。只要初始不止一格，先手可以先试想只吃掉右下角。</p>
+      <p>如果这个开局会输，对方就有一个必胜回应。可这个回应必然连右下角一起吃掉，先手完全可以从原局面直接走这一步。这证明先手有必胜策略，但还没给出任意矩形的具体首步。</p>
+      ${DIAGRAMS.staircaseAndChomp()}
+      <p class="lesson-ref">延伸阅读　<a href="https://oi-wiki.org/math/game-theory/impartial-game/">OI Wiki · 公平组合游戏</a>　<a href="https://cp-algorithms.com/game_theory/sprague-grundy-nim.html">Sprague–Grundy 定理与 Nim</a></p>
     `
   },
 
   {
     id: "classic-models",
     num: "02",
-    title: "Wythoff、Beatty 序列与 Fibonacci Nim",
-    badge: "数论博弈 · 黄金分割",
-    summary: "Zeckendorf 唯一表示下的动态限制博弈、Rayleigh 定理与 Beatty 互补序列对 Wythoff P-态的刻画，以及 k-Wythoff 推广。",
+    title: "两堆等量取与斐波那契取石",
+    summary: "Wythoff 允许一次动两堆，Fibonacci Nim 限制下一步能取多少。前者要找一对数的规律，后者要把取石上限也记入状态。",
     keywords: ["Wythoff", "Beatty", "Rayleigh", "Fibonacci Nim", "Zeckendorf", "k-Wythoff", "黄金分割"],
-    html: example => `
-      <div class="chapter-meta">
-        <span class="badge level-adv">数论与构造博弈</span>
-        <span class="badge">参考：gameTheory2 · Ferguson Ch.2</span>
-      </div>
-      <h1 id="main-heading" tabindex="-1">Wythoff、Beatty 序列与 Fibonacci Nim</h1>
+    html: example => String.raw`
+      <h2>Wythoff 的必败点怎样排出来</h2>
+      <p>每次可以从一堆任取正数颗，或从两堆各取相同的正数颗，无路可走者负。把较小的一堆放在前面。$(1,2)$ 为什么必败？若只动一堆，对方得到一个空堆或两个相等的堆，一步就能清空。两堆各取 1 颗也会让对方取完。</p>
+      <p>用 $m$ 表示两堆的差。等量取会保持这个差，所以同一条对角线上至多有一个必败点。单独取一堆会保留另一堆的大小，所以不同必败点也不能共用同一个堆大小。</p>
+      <div class="table-wrap"><table class="numeric">
+        <thead><tr><th>差 $m$</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead>
+        <tbody><tr><td>小堆 $a_m$</td><td>0</td><td>1</td><td>3</td><td>4</td><td>6</td></tr>
+        <tr><td>大堆 $b_m$</td><td>0</td><td>2</td><td>5</td><td>7</td><td>10</td></tr></tbody>
+      </table></div>
+      <p>每次让 $a_m$ 取前面两行都未出现的最小非负整数，令 $b_m=a_m+m$。例如差为 2 时，0、1、2 已被用过，所以填入 $(3,5)$。</p>
+      <details class="derivation"><summary>怎样保证其他局面一定能走进这张表？</summary>
+        <p>设当前是 $(a,b)$，差为 $m$。若 $a>a_m$，两边同时减少 $a-a_m$ 即可。若 $a&lt;a_m$，则 $a$ 早已在某对 $(a_i,b_i)$ 里出现过，且 $i&lt;m$。</p>
+        <p>若 $a=a_i$，把 $b$ 减到 $b_i$。若 $a=b_i$，把 $b$ 减到 $a_i$，再交换顺序即可。两种情况都只动一堆。这就同时证明了表内互不可达和表外一定可达。</p>
+      </details>
+      <p>Beatty 互补定理给出闭式。取 $\varphi=(1+\sqrt5)/2$，由于 $1/\varphi+1/\varphi^2=1$，正整数在这两列中恰好各出现一次，且两列的差正好是 $m$。</p>
+      $$a_m=\lfloor m\varphi\rfloor,\qquad b_m=a_m+m.$$
+      <details class="checkpoint"><summary>从图中的 (4,5) 出发，有哪一步能赢？</summary>
+        <p>把 4 减到 3，得到 $(3,5)$。也可以从两堆各取 3 颗，得到 $(1,2)$。必胜走法可能有多种。</p>
+      </details>
 
-      <h2>2.1 Fibonacci Nim 与 Zeckendorf 定理</h2>
-      <p>
-        初始有 $n$ 颗石子，先手第一次可取 $1 \\dots n-1$ 颗，之后每次可取 $1 \\dots 2 \\cdot \\text{last}$ 颗，无法取者负。
-      </p>
-      <div class="callout theorem">
-        <div class="callout-title">Zeckendorf 定理与 Fibonacci Nim 结论</div>
-        <p>
-          任一正整数 $n$ 可唯一表示为若干<strong>不相邻</strong>的 Fibonacci 数之和（$F_1=1, F_2=2, F_k = F_{k-1}+F_{k-2}$）：
-          $$n = F_{i_1} + F_{i_2} + \\dots + F_{i_k} \\quad (i_1 &gt; i_2 + 1 &gt; \\dots)$$
-          <strong>定理（Whinihan, 1963）</strong>：先手必败当且仅当 $n$ 本身是 Fibonacci 数；若 $n$ 非 Fibonacci 数，先手第一步取最小项 $F_{i_k}$ 即可必胜。
-        </p>
-      </div>
-      <p>
-        <strong>证明关键</strong>：若取走 $F_{i_k}$，下一次对手最多取 $2 F_{i_k}$。由于不相邻性，$i_{k-1} \\ge i_k + 2$，而 $F_{i_k+2} = F_{i_k+1} + F_{i_k} &gt; 2 F_{i_k}$。所以对手无法一次拿光下一项 $F_{i_{k-1}}$！而且不论对手从 $F_{i_{k-1}}$ 中取多少（记为 $y$），剩余部分 $F_{i_{k-1}} - y$ 仍能被先手在相同规则下继续消耗直至率先清空该段，从而把整个博弈按“最小 Fibonacci 块”逐段收割。
-      </p>
+      <h2>大整数判定和 K 阶规则</h2>
+      <p>保留单堆取法，另允许同时从两堆各取正数颗，取量之差的绝对值小于 $K$。普通规则就是 $K=1$。此时必败点的差为 $Km$，小堆是 $\lfloor m\alpha\rfloor$，其中</p>
+      $$\alpha=1+\frac{\sqrt{K^2+4}-K}{2}.$$
+      <p>直接用浮点数下取整，在大数接近整数边界时会出错。先排除差不能被 $K$ 整除的情况，再设 $m=(b-a)/K$，$x=a-m$，$y=b-m$。因为 $m(\alpha-1)$ 是方程 $t(t+Km)=m^2$ 的非负根，检查相邻两个整数就够了。</p>
+      $$x\ge0,\quad xy\le m^2&lt;(x+1)(y+1).$$
+      <p>模板用 <code>__int128</code> 计算乘积。两个 <code>is_*_losing</code> 函数返回真都表示<strong>先手必败</strong>，空局面 $(0,0)$ 也包含在内。</p>
 
-      <h2>2.2 Wythoff 博弈与 Beatty 互补划分</h2>
-      <p>
-        两堆石子 $(a, b)$，每次可从一堆取任意正整数颗，或从两堆同时取<strong>相同</strong>正整数颗。设对称化的 $\\mathscr{P}$ 态按 $a_k \\le b_k$ 排序为 $(a_0,b_0)=(0,0),(1,2),(3,5),(4,7),(6,10),\\dots$：
-        $$a_k = \\operatorname{mex}\\{a_i, b_i \\mid i &lt; k\\}, \\qquad b_k = a_k + k$$
-      </p>
-      <div class="callout theorem">
-        <div class="callout-title">Rayleigh 定理（Beatty 序列互补定理）</div>
-        <p>
-          设正无理数 $\\alpha, \\beta &gt; 1$ 满足 $\\frac{1}{\\alpha} + \\frac{1}{\\beta} = 1$，定义 Beatty 序列 $B_\\alpha = \\{\\lfloor k\\alpha \\rfloor \\mid k \\ge 1\\}$ 与 $B_\\beta = \\{\\lfloor k\\beta \\rfloor \\mid k \\ge 1\\}$。则 $B_\\alpha$ 与 $B_\\beta$ 构成正整数集 $\\mathbb{Z}^+$ 的一个<strong>不重不漏划分</strong>。
-        </p>
-      </div>
-      <p>
-        取 $\\alpha = \\phi = \\frac{1+\\sqrt{5}}{2}$ 与 $\\beta = \\phi^2 = \\phi + 1$，因 $\\frac{1}{\\phi} + \\frac{1}{\\phi^2} = 1$ 且 $\\lfloor k\\phi^2 \\rfloor - \\lfloor k\\phi \\rfloor = k$，由数学归纳法即证 $(a_k, b_k) = (\\lfloor k\\phi \\rfloor, \\lfloor k\\phi^2 \\rfloor)$！
-      </p>
+      <h2>Fibonacci Nim 先找最小的一项</h2>
+      <p>只有一堆。先手第一次不能取完，以后每次最多取上一次取量的两倍。设 $z(n)$ 为把 $n$ 拆成互不相邻的斐波那契数之后的最小项，数列从 1、2、3、5、8 开始。每次减去不超过剩余数的最大一项，就能得到这份 Zeckendorf 分解。</p>
+      <p>例如 $12=8+3+1$，先取 1 颗。剩下 11 颗，对方最多取 2 颗，达不到 $z(11)=3$。如果对方取 2 颗，你就从 $9=8+1$ 中取 1 颗，留给对方 8 颗和上限 2。</p>
       ${DIAGRAMS.wythoffAndFib()}
-      <p>
-        <strong>大整数判定</strong>　直接计算 $\\lfloor k\\phi\\rfloor$ 可能受浮点误差影响。普通版调用 K 阶版并令 $K=1$，全程使用整数比较。
-      </p>
-
-      <h2>2.3 进阶推广：$k$-Wythoff 博弈</h2>
-      <p>
-        若允许从两堆分别取 $x, y$ 个且满足 $|x - y| &lt; k$（即允许两堆取石子数之差不超过 $k-1$；原版 Wythoff 为 $k=1$），此时 $\\mathscr{P}$ 态满足 $b_m = a_m + k \\cdot m$，依然对应一对满足 $\\frac{1}{\\alpha} + \\frac{1}{\\beta} = 1$ 且 $\\beta - \\alpha = k$ 的无理数 Beatty 序列：
-        $$\\alpha = \\frac{2 - k + \\sqrt{k^2 + 4}}{2}, \\qquad \\beta = \\alpha + k$$
-        设 $0\\le a\\le b$。若 $b-a$ 不能被 $k$ 整除，则先手必胜。否则取 $m=(b-a)/k$，$x=a-m$，$y=b-m$。由 $a=\\lfloor m\\alpha\\rfloor$ 得到等价的必败判据
-        $$x\\ge 0,\\qquad xy\\le m^2 &lt; (x+1)(y+1).$$
-        两个乘积都能用 <code>__int128</code> 精确表示。空局面 $(0,0)$ 也满足条件。
-      </p>
-
+      <details class="derivation"><summary>为什么取量上限小于最小项时一定会输？</summary>
+        <p>按剩余石子数归纳。如果允许取 $z(n)$ 颗，就取这一项。要么直接结束，要么下一项与它至少隔一个下标，因此大于它的两倍，轮到对方时上限不够。</p>
+        <p>反过来，若取了 $t&lt;z(n)=F_j$，只需证明 $z(n-t)\le 2t$，对方就能使用上面的策略。大项不受影响，只需考虑 $F_j-t$。$j=2$ 时直接验证。若 $j\ge3$ 且 $t\ge F_{j-2}$，余量至多 $F_{j-1}\le2t$。</p>
+        <p>否则 $F_j-t=F_{j-1}+(F_{j-2}-t)$，括号内的最大项至多为 $F_{j-3}$。两部分可以直接拼接，最小项在括号内，递归减小 $j$ 即可。</p>
+      </details>
+      <p>首步上限是 $n-1$。当 $n$ 本身是斐波那契数时，唯一的分解项取不了。<code>fibonacci_nim_winning_move</code> 这时返回 0，其他正数局面返回最小必胜首取量。时间 $O(\log n)$，额外空间 $O(1)$。</p>
       ${example("判定必败局面与必胜首步", {wythoff_fibonacci: "两堆取石与斐波那契"}, `
 // 普通规则包含空局面。K 阶规则允许两堆的取量之差小于 K。
 assert(cp::is_wythoff_losing(0, 0));
@@ -295,57 +171,37 @@ assert(cp::fibonacci_nim_winning_move(13) == 0);`)}
   {
     id: "bipartite-path",
     num: "03",
-    title: "二分图博弈与多重路径博弈",
-    badge: "图匹配 · 最大流残余网络",
-    summary: "经典二分图不能重走博弈的最大匹配必经点定理，以及 maspypy 的多重访问容量（Graph Path Game）最大流建模。",
+    title: "二分图路径博弈与最大匹配",
+    summary: "棋子每步走到一个没去过的相邻点，无路可走者负。若起点可以任选，怎样一次找出所有能让先手赢的点？",
     keywords: ["二分图博弈", "最大匹配", "König", "残余网络", "maspypy", "graph_path_game", "CCPC长春"],
-    html: example => `
-      <div class="chapter-meta">
-        <span class="badge level-adv">图论 × 博弈论核心交汇</span>
-        <span class="badge">参考：maspypy::graph_path_game · gameTheory2</span>
-      </div>
-      <h1 id="main-heading" tabindex="-1">二分图博弈与多重路径博弈（Graph Path Game）</h1>
+    html: example => String.raw`
+      <h2>先走一遍三点路径</h2>
+      <p>把三个点连成 $0$—$1$—$2$，起点也算访问过。若从中点 1 出发，第一步走到任一端点，对方就被堵死。从 0 出发则只能走到 1，对方走到 2 后获胜。从 2 出发同理。</p>
+      <p>这条路径的最大匹配有两种，选 $(0,1)$ 或选 $(1,2)$。恰好只有中点被两种匹配都覆盖。只查看算法随手找到的一个最大匹配，会把某个端点也误判为必胜。</p>
 
-      <h2>3.1 经典二分图博弈（每点限访问一次）</h2>
-      <p>
-        给定二分图 $G=(V,E)$ 与起始点 $s$。Alice 与 Bob 轮流把棋子沿着边移动到<strong>尚未访问过</strong>的相邻节点，无法移动者负。
-      </p>
-      <div class="callout theorem">
-        <div class="callout-title">定理（二分图最大匹配必经点准则）</div>
-        <p>
-          先手必胜 $\\iff$ <strong>起点 $s$ 包含在 $G$ 的每一个最大匹配中</strong>（即删去 $s$ 后，最大匹配数严格减 $1$：$\\nu(G \\setminus \\{s\\}) = \\nu(G) - 1$）。
-        </p>
-      </div>
-      <p>
-        <strong>构造性证明（交错路陷阱）</strong>：
-      </p>
-      <ul>
-        <li>若 $s$ 在所有最大匹配中：任取一个最大匹配 $M$，$s$ 必被匹配。先手第一步沿匹配边走到 $t = M(s)$。此后每次后手只能走非匹配边到达某个点 $u$；由于 $M$ 是最大匹配，且已走路径恰是一条 $M$-交错路，不可能出现从起点出发的未匹配增广路，故 $u$ 必定仍有匹配边供先手继续沿 $M$ 走下去，最终先手必胜！</li>
-        <li>若存在不含 $s$ 的最大匹配 $M$：先手第一步若能走，必走到某个已在 $M$ 中的点 $v$（否则 $(s,v)$ 可扩充 $M$），之后后手只需始终沿 $M$ 走匹配边，角色互换后后手必胜。</li>
-      </ul>
-
-      <h2>3.2 进阶推广：<code>maspypy::graph_path_game</code>（多重顶点容量）</h2>
-      <p>
-        如果每个顶点 $v$ 最多允许被访问 $A_v \\ge 1$ 次（在二分图上从任意起点出发交替行走，每次消耗目标点 $1$ 次访问额度），怎样一次性求出<strong>所有</strong>先手必胜的起点 $s$？
-      </p>
-      <p>
-        在 <code>maspypy/library/game/graph_path_game.hpp</code> 中，这一问题被优雅地归约为<strong>最大流（b-匹配）+ 残余网络可达性</strong>：
-      </p>
+      <h2>把必胜条件变成删点判定</h2>
+      <p>记 $\nu(G)$ 为最大匹配的边数。<strong>先手从 $s$ 出发必胜，当且仅当每个最大匹配都覆盖 $s$。</strong>等价地，删去 $s$ 后匹配数下降 1。</p>
       <ol>
-        <li>将二分图二染色为左右部 $L, R$，建立源点 $S$、汇点 $T$：连边 $S \\xrightarrow{A_u} u\\ (u\\in L)$、$v \\xrightarrow{A_v} T\\ (v\\in R)$，以及原图边 $u \\xrightarrow{\\infty} v$。</li>
-        <li>跑一遍 Dinic 最大流。记最终流网络对应的残余网络为 $H$。</li>
-        <li>结论：左侧点 $u \\in L$ 存在某个最大流方案<strong>未满流</strong>（即可被绕过）$\\iff$ 在残余网络 $H$ 中 $u$ 可以从源点 $S$ 到达！同理，右侧点 $v \\in R$ 可被绕过 $\\iff$ 在 $H$ 中 $v$ 可以到达汇点 $T$。</li>
-        <li>凡是<strong>无法绕过</strong>的点（$u \\notin \\text{Reach}_H(S)$ 或 $v \\notin \\text{Reach}_{H^{\\text{rev}}}(T)$），正是先手必胜的起点集合！</li>
+        <li><strong>存在没覆盖 $s$ 的最大匹配。</strong>先手走一步，后手就沿匹配边回应。若某次先手抵达一个未匹配点，走过的路径就连接了两个未匹配点，匹配边和非匹配边交替出现。把路径上的边反选，匹配数会增加 1，与最大性矛盾。</li>
+        <li><strong>所有最大匹配都覆盖 $s$。</strong>任选一个最大匹配，先手沿匹配边 $(s,t)$ 走到 $t$。此后不能返回 $s$，相当于把 $s$ 从图里删掉。去掉这条边后的匹配仍是剩余图的最大匹配，而且没有覆盖 $t$。对方恰好面对上一种必败局面。</li>
       </ol>
+      <p>配对回应不会走回旧点。除起点外，已经走完的每一对都恰好是匹配中的一条边，新到的点不可能再与这批点匹配。</p>
+      <aside class="lesson-note">上面的证明对一般无向图也成立。下面的网络流实现要求图能二染色。若允许回到已访问的点，又没有访问次数限制，应先看<a href="#cat-and-mouse">有环图逆推</a>。</aside>
 
-      <div class="callout insight">
-        <div class="callout-title">复杂度与实战意义</div>
-        <p>
-          相比对每个起点 $s$ 暴力删点重跑匹配（$O(N \\cdot M\\sqrt{N})$），一次 Dinic 加上两次 BFS 遍历残余网络即可在 $O(M\\sqrt{N})$ 内判定全部 $N$ 个点是否为必胜起点。常见应用场景：网格黑白染色棋盘（如马走日、多米诺移动）、密码锁状态翻转（<strong>2020 CCPC 长春 H</strong>）。
-        </p>
-      </div>
+      <h2>用一次最大流处理所有起点</h2>
+      <p>点 $u$ 最多可访问 $c_u$ 次时，可以想象把它拆成 $c_u$ 个副本，原来相邻的点之间连上所有副本对。访问一次就用掉一个副本。某个起点必胜，等价于它的所有副本在每个最大匹配里都被用满。</p>
+      <p>不必真的拆点。把二分图分成左右两部，源点连左部、右部连汇点，容量均为对应点的访问上限。每条原边从左连到右，容量取左端上限即可，因为这就是该端最多能送出的流量。</p>
       ${DIAGRAMS.bipartiteMaxFlow()}
-
+      <p>最大流结束后，在残量网络中做两次遍历。</p>
+      <ul>
+        <li>从源点沿残量边正向走。能到达的左点可以在某个最大流里留出一个名额。</li>
+        <li>从汇点沿残量边反向走。能到达的右点同样可以留出名额。</li>
+      </ul>
+      <details class="derivation"><summary>为什么能到达就可以换出一个名额？</summary>
+        <p>看左点 $u$。若源点到 $u$ 的边没满，已经有空位。否则，沿一条残量路径从源点走到 $u$，再沿 $u$ 到源点的反向边返回。给这个环增广 1 单位，不改变总流量，却让 $u$ 少用一个名额。</p>
+        <p>反过来，两个等值整数流的差能分解为残量环。若另一个最大流让 $u$ 少用一个名额，必有一个环经过这条返回源点的反向边，去掉它就是所需路径。右部对称。</p>
+      </details>
+      <p><code>winning_starts(cap)</code> 按 0 基编号升序返回容量为正且不能留出名额的点。总开销是一次最大流加 $O(V+E)$ 的遍历。只有单位容量匹配网络才直接使用常见的 $O(E\sqrt V)$ 匹配复杂度估计。</p>
       ${example("找出所有必胜起点", {graph_path_game: "二分图路径"}, `
 // 编号从 0 开始，三点的访问容量都为 1。
 cp::GraphPathGame g(3);
@@ -353,68 +209,48 @@ g.add_edge(0, 1);
 g.add_edge(1, 2);
 auto starts = g.winning_starts({1, 1, 1});
 assert(starts == std::vector<int>{1}); // 两种最大匹配都经过中点。`)}
+      <details class="checkpoint"><summary>把中点的访问上限改成 2，哪些起点必胜？</summary>
+        <p>三个点都必胜。中点拆成两个副本后，两端可以各匹配一个副本，四个点全部被用满。实际从 0 走，路径为 0、1、2、1，恰好是先手走最后一步。</p>
+      </details>
+      <p class="lesson-ref">延伸阅读　<a href="https://oi-wiki.org/math/game-theory/impartial-game/">OI Wiki · 二分图博弈</a>　<a href="https://maspypy.github.io/library/game/graph_path_game.hpp">maspypy · Graph Path Game</a></p>
     `
   },
 
   {
     id: "nimber-field",
     num: "04",
-    title: "翻硬币游戏与 Nimber 域 𝔽₂₆₄",
-    badge: "高阶代数 · 有限域",
-    summary: "从一维翻硬币的线性独立性到二维 Turning Corners 的 Tartan 定理，构建 64-bit Nimber 域乘法、逆元、离散对数与二次方程求根。",
+    title: "翻硬币与尼姆乘法",
+    summary: "一个矩形操作同时翻转四个角。能不能只给每个格子算一个数，最后把所有正面格子的贡献异或起来？先从一排硬币开始。",
     keywords: ["Nim积", "Nimber", "Tartan", "Turning Corners", "Fermat 2-power", "hitonanode", "maspypy", "HDU 6173"],
-    html: example => `
-      <div class="chapter-meta">
-        <span class="badge level-adv">高阶代数 · 竞赛必会大招</span>
-        <span class="badge">参考：hitonanode/nimber · maspypy/nt/nimber · gameTheory3</span>
-      </div>
-      <h1 id="main-heading" tabindex="-1">翻硬币游戏与 Nimber 域 $\\mathbb{F}_{2^{64}}$</h1>
+    html: example => String.raw`
+      <h2>先算只有一枚正面的局面</h2>
+      <p>位置从 0 开始。每步选一枚正面硬币 $x$，把它翻成反面，同时翻转一枚位置更小的硬币 $a$。左边那枚原来朝哪一面都可以。若只有位置 $x$ 朝上，一步之后就只有 $a$ 朝上。于是 $g(0)=0$，而 $g(x)$ 是 $0$ 到 $x-1$ 的 mex，恰好等于 $x$。</p>
+      <p>若 1、2、3 三枚都朝上，总贡献为 $1\oplus2\oplus3=0$。翻 3 和 1 时，两枚都变成反面，只剩 2。原来的总值也恰好异或了 $3\oplus1$。这说明就算一次翻掉了两个正面，按位异或仍然能记录变化。</p>
+      <details class="derivation"><summary>多个正面为什么可以这样合并？</summary>
+        <p>把所有正面的单点值异或成 $X$。翻转一组位置，会把这些位置的值各异或一次，与原来朝哪面无关。每次操作的最高位置必须朝上，能连带翻转的较低位置只由它决定。</p>
+        <p>单点 mex 保证一步不会保持 $X$。要得到任意 $t&lt;X$，按<a href="#sg-algebra">异或的最高位证明</a>选出一枚正面，让连带翻转的位置贡献目标单点值即可。若规则还要求较低位置必须朝上，这一步就可能不合法。</p>
+      </details>
 
-      <h2>4.1 一维翻硬币与子状态异或独立性</h2>
-      <p>
-        一排硬币（正面 <code>H</code> / 反面 <code>T</code>），每次可翻转若干枚硬币，要求<strong>最右边的被翻硬币必须由 <code>H</code> 翻到 <code>T</code></strong>，且允许同翻的其余硬币集合只取决于最右位置。
-      </p>
-      <p>
-        <strong>核心性质</strong>：若当前处于 <code>H</code> 的硬币下标为 $x_1, x_2, \\dots, x_k$，则整局游戏的 SG 值等于各个单独在 $x_i$ 位置放一枚 <code>H</code> 的游戏 SG 值异或和：
-        $$g(x_1, \\dots, x_k) = \\bigoplus_{i=1}^k g(x_i)$$
-        原因在于两次翻转同一枚硬币相当于抵消（$\\mathbb{F}_2$ 线性性），单次把 $x_i$ 的 <code>H</code> 变为 $S$ 的 <code>H/T</code> 反转，恰好对应把单点 $x_i$ 转移到集合 $S$ 的析取和！
-      </p>
-
-      <h2>4.2 二维翻硬币：Turning Corners 与 Tartan 定理</h2>
-      <p>
-        二维棋盘上，每次选 $(x,y)$（必须为 <code>H</code>）作为矩形右下角并翻转四个顶点 $(a,b),(a,y),(x,b),(x,y)\\ (0 \\le a &lt; x, 0 \\le b &lt; y)$。其 SG 递推为：
-        $$g(x,y) = \\operatorname{mex}\\{g(x,b) \\oplus g(a,y) \\oplus g(a,b) \\mid 0 \\le a &lt; x,\\ 0 \\le b &lt; y\\}$$
-        这就是著名的 <strong>Nim 乘法（Nim Product）$x \\otimes y$</strong>！
-      </p>
-      <div class="callout theorem">
-        <div class="callout-title">Tartan 定理与 Conway Nimber 域 $(\\mathbb{F}_{2^{2^n}}, \\oplus, \\otimes)$</div>
-        <p>
-          1. 若两个一维翻硬币游戏 $G_1, G_2$ 的直积游戏 $G_1 \\times G_2$ 每次同时执行 $G_1$ 的合法翻转集 $S_1$ 与 $G_2$ 的合法翻转集 $S_2$ 的笛卡尔积 $S_1 \\times S_2$，则 $g_{G_1 \\times G_2}(x,y) = g_1(x) \\otimes g_2(y)$。<br>
-          2. 对任意非负整数，在 $(\\oplus, \\otimes)$ 下构成特征 $2$ 的代数闭域（称为 On2）；任意截断到 $P_{F_n} = [0, 2^{2^n})$ 都同构于有限域 $\\mathbb{F}_{2^{2^n}}$！
-        </p>
-      </div>
+      <h2>从四角翻转推到尼姆积</h2>
+      <p>二维棋盘上，选一个正面格 $(x,y)$ 做矩形右下角。再选 $a&lt;x$、$b&lt;y$ 作为左上角坐标，四个角全部翻面。单个正面的一次后继由其余三个角组成，把这三个角的 SG 值异或，记为 $s_{a,b}$。对所有选法取 mex，就得到了尼姆乘法的递推。</p>
+      $$\begin{aligned}
+      s_{a,b}&amp;=g(a,b)\oplus g(a,y)\oplus g(x,b),\\
+      g(x,y)&amp;=\operatorname{mex}\{s_{a,b}\mid a&lt;x,\ b&lt;y\}\\
+      &amp;=x\otimes y.
+      \end{aligned}$$
+      <p>坐标从 0 开始，所以边界格不能作为右下角，值都为 0。沿着第一行或第一列往外推，得到 $1\otimes y=y$。再看 $(2,2)$ 的四个选择。</p>
+      <div class="table-wrap"><table class="numeric">
+        <thead><tr><th>左上角</th><th>三个角的异或</th><th>结果</th></tr></thead>
+        <tbody><tr><td>$(0,0)$</td><td>$0\oplus0\oplus0$</td><td>0</td></tr>
+        <tr><td>$(0,1)$</td><td>$0\oplus0\oplus2$</td><td>2</td></tr>
+        <tr><td>$(1,0)$</td><td>$0\oplus2\oplus0$</td><td>2</td></tr>
+        <tr><td>$(1,1)$</td><td>$1\oplus2\oplus2$</td><td>1</td></tr></tbody>
+      </table></div>
+      <p>后继值中最小的缺失数是 3，所以 $2\otimes2=3$。多枚正面时，先对每枚的两个坐标做尼姆乘法，再把结果异或。若两个一维翻转规则分别选出位置集合，二维操作翻转它们的笛卡尔积，这种分解称为 Tartan 乘积。</p>
       ${DIAGRAMS.turningCorners()}
-
-      <h2>4.3 费马 $2$-幂法则与 $O(1)$ 快速计算</h2>
-      <p>
-        记费马 $2$-幂 $F_n = 2^{2^n}$ ($2, 4, 16, 256, 65536, \\dots$)，$\\otimes$ 满足分配律、结合律，以及两条构造核心：
-      </p>
-      <ul>
-        <li>若 $x &lt; F_n$，则 $x \\otimes F_n = x \\cdot F_n$（普通整数乘法！）；</li>
-        <li>自乘降阶：$F_n \\otimes F_n = \\frac{3}{2} F_n = F_n \\oplus \\frac{F_n}{2}$。</li>
-      </ul>
-      <p>
-        <strong>工程实现的两大巅峰</strong>：
-      </p>
-      <ul>
-        <li><strong><code>hitonanode</code> 字节分块法</strong>：将 $64$ 位整数拆成 $8$ 个 $8$-bit 块，$x = \\bigoplus_{i=0}^7 2^{8i} \\otimes x_i$，预处理 $256 \\times 256$ 小表与 $8 \\times 8 \\times 256$ 的基块乘积表，每次乘法仅需 $64$ 次查表异或！</li>
-        <li><strong><code>maspypy</code> $2^{16}$ 原根指数对数表 + Karatsuba 分治</strong>：预处理 $\\mathbb{F}_{2^{16}}$ 上原根 $10279$ 的 $\\exp/\\log$ 表，$32$-bit 与 $64$-bit 乘法做 $3$ 次半宽乘法递归，甚至还支持 <code>nimber_log</code>（Pohlig–Hellman + BSGS 求离散对数）与 <code>solve_quadratic</code>（利用特征 $2$ 下 $f(x)=x^2+x$ 线性映射与异或基在 $O(1)$ 查表解出 $x^2+x=a$）！</li>
-      </ul>
-
-      <p>
-        <strong>经典实战题</strong>：<strong>HDU 6173 Boring Game</strong>（$M$ 个矩形区域的硬币初始为正面，每次翻转以 $(x,y)$ 为右下角的子矩形；二维前缀异或差分转化为 Turning Corners 后，求各矩形的区间 Nim 积贡献和）；<strong>Library Checker: Nim Product</strong>。
-      </p>
-
+      <h2>在 C++ 里区分和与积</h2>
+      <p><code>cp::Nimber64</code> 用 64 位无符号整数编码尼姆数。加减都是异或，乘法遵守分配律。实现把每个因子拆成 8 个字节，首次使用时建表，之后至多组合 64 对字节贡献。<code>val()</code> 取出编码。</p>
+      <p>可用 $F=2^{2^k}$ 验算小表。若 $0\le x&lt;F$，则 $x\otimes F=xF$，而 $F\otimes F=F\oplus(F/2)$。例如 $4\otimes4=6$。</p>
       ${example("合并尼姆游戏的和与积", {nimber: "尼姆数"}, `
 using N = cp::Nimber64;
 N a(2), b(3);
@@ -422,57 +258,39 @@ N a(2), b(3);
 assert((a + b).val() == 1);
 assert((a * a).val() == 3);
 assert((a * b).val() == 1);`)}
+      <details class="checkpoint"><summary>只有 (2,2) 与 (1,3) 两枚朝上，先手能赢吗？</summary>
+        <p>两个单点值都是 3，异或为 0，先手必败。直接用普通乘法会算成 $4\oplus3$，结论恰好相反。</p>
+      </details>
+      <p class="lesson-ref">相关实现　hitonanode 的字节分块思路与 maspypy 的尼姆数模板。求根可继续读<a href="#nimber_quadratic">尼姆数二次方程</a>。</p>
     `
   },
 
   {
     id: "green-hackenbush",
     num: "05",
-    title: "删边博弈：Green Hackenbush 与缩环",
-    badge: "树上博弈 · Fusion 原则",
-    summary: "从竹竿定理与树上 Colon Principle，到一般无向含环图的 Fusion Principle 与 Tarjan 边双缩点线性算法。",
+    title: "绿色砍枝博弈与缩环",
+    summary: "在一张无向图上，每次删一条边，再移除所有与地面断开的部分。先手能不能赢？先把一根树枝看成一堆石子，再处理图中的环。",
     keywords: ["Green Hackenbush", "Colon", "Fusion", "树上删边", "AGC017", "Tarjan", "边双连通分量"],
-    html: example => `
-      <div class="chapter-meta">
-        <span class="badge level-adv">图论删边 · 树与一般图</span>
-        <span class="badge">参考：Ferguson Ch.6 · gameTheory1 · 洛谷专栏</span>
-      </div>
-      <h1 id="main-heading" tabindex="-1">删边博弈：Green Hackenbush 与缩环原理</h1>
-      <p>
-        给定一张含一个“地面”节点（Ground）的图，所有边均为绿色。每次玩家任选一条边删除，并移除所有不再与地面连通的部分，无法操作者输。
-      </p>
-
-      <h2>5.1 竹竿定理与 Colon Principle（树上删边）</h2>
-      <ul>
-        <li><strong>竹竿（链）</strong>：长为 $k$ 的链等价于大小为 $k$ 的 Nim 堆（因为删去第 $i$ 条边后，地面上方只剩长为 $i-1$ 的链）。</li>
-        <li><strong>Colon Principle</strong>：在树上将某个顶点 $u$ 挂载的所有子树分别用等价长度（SG 值）的竹竿替换，整棵树的 SG 值不变！归纳即得树上经典公式（<strong>AGC017 D / HDU 3094</strong>）：
-          $$g(u) = \\bigoplus_{v \\in \\text{child}(u)} \\big(g(v) + 1\\big)$$
-        </li>
-      </ul>
-
-      <h2>5.2 Fusion Principle（一般有向/无向含环图缩环）</h2>
-      <p>
-        当图中出现环（甚至多个点同时接地，接地节点统一合并为一个超级地面节点 $0$）时，Colon 原则无法直接套用。这时需要 Conway–Berlekamp–Guy 的神级定理：
-      </p>
-      <div class="callout theorem">
-        <div class="callout-title">Fusion Principle（融合/缩环定理）</div>
-        <p>
-          图上<strong>任意一个环（或边双连通分量）中的所有顶点可以融合缩成一个单点</strong>，原环中的每一条边都变成附着在这个单点上的自环；而每一个自环的 SG 值恰好为 $1$（相当于一根单独挂在该点上的长为 $1$ 的悬挂边），且不改变整张图的 SG 值！
-        </p>
-      </div>
-      <p>
-        由于两个自环的 SG 值为 $1 \\oplus 1 = 0$，缩完所有边双连通分量（2-ECC / Bridge-Block Tree）后：
-      </p>
+    html: example => String.raw`
+      <h2>一根树枝为什么等价于一堆石子</h2>
+      <p>从地面向上排成一条长为 3 的链。砍底边会整条消失，砍中间剩 1 条边，砍顶边剩 2 条边。能到达的长度正好是 0、1、2，所以这根链与 3 颗石子的 Nim 堆等价。长度为 $k$ 时同理。</p>
+      <p>同一节点上分出的几根树枝彼此独立，贡献要异或。如果整棵子树下方还接着一条边，砍这条边会清空整棵子树。竹竿替换原理（Colon Principle）允许先把子树换成等值的链，然后把链长加 1。</p>
+      $$g(u)=\bigoplus_{v\ \text{是}\ u\ \text{的孩子}}(g(v)+1).$$
+      <p>这里的 $g(u)$ 不含 $u$ 连到父亲的那条边。叶子的值为 0。比如根节点有两根长为 1 的树枝，它们的值是 $1\oplus1=0$。若在分叉处下面再接一条边通往地面，整棵树的值就变成 $0+1=1$。</p>
+      <details class="derivation"><summary>为什么可以直接给子树的值加 1？</summary>
+        <p>设原游戏的值为 $s$。给它加一条统一的底边后，可以砍底边走到 0，也可以在原游戏中行动。按边数归纳，后一类后继的值都比原先多 1。原先的后继包含 0 到 $s-1$，且缺少 $s$。现在加上砍底边，恰好包含 0 到 $s$，且缺少 $s+1$。</p>
+      </details>
+      <h2>有环时，先找出桥</h2>
+      <p>三角形的一角接地，砍掉一条边后，剩下的边可能仍与地面连通。此时直接做树形递推会重复计算同一条边。绿色砍枝博弈的融合原理（Fusion Principle）允许把同一环上的顶点合并，保留所有边，环内边因此变成自环。</p>
       <ol>
-        <li>含有<strong>偶数条内部边</strong>的边双分量，其自环贡献异或和为 $0$（等价于无自环）；</li>
-        <li>含有<strong>奇数条内部边</strong>的边双分量，等价于在该缩点上多挂一条长度为 $1$ 的叶边（初始贡献 $1$）；</li>
-        <li>整张图退化为以 Ground 所在边双分量为根的一棵树，直接跑一遍树上 Colon Principle 即可！</li>
+        <li>若有多个接地点，把它们看作同一个根。只遍历能从根到达的部分。</li>
+        <li>沿桥切开图，缩起每个边双连通分量。每条分量内部边变成一个可以单独删掉的自环，值为 1。所有自环异或后，只需保留内部边数的奇偶性。</li>
+        <li>桥连接各分量形成一棵树。每个节点从自身的奇偶值开始，逐一异或孩子的值加 1。</li>
       </ol>
-      <p>
-        总时间复杂度仅 $O(V + E)$！这一结论极其适合结合例题思考：例如<strong>正方形</strong>（$4$-环 $\\implies 0$）、<strong>三角形</strong>（$3$-环 $\\implies 1$）、<strong>带屋顶和烟囱的房子</strong>等经典图（Ferguson Fig 6.5）。
-      </p>
       ${DIAGRAMS.hackenbushFusion()}
-
+      <p>图中的两只“脚”接在同一地面上。屋身和屋顶共有 5 条内部边，缩点后贡献 1。屋顶上竖起的那一条边是桥，又贡献 1，所以整局的值为 $1\oplus1=0$。</p>
+      <h2>核对实现的边界</h2>
+      <p><code>GreenHackenbush</code> 的顶点从 0 开始，<code>grundy()</code> 默认以 0 接地，多个接地点用 <code>grundy(grounds)</code>。允许重边和自环。找桥时只跳过进入当前点的那条边，不能把所有连向父节点的边都跳过。时间和空间均为 $O(V+E)$。</p>
       ${example("求带环绿色砍枝游戏的 SG 值", {green_hackenbush: "绿色砍枝"}, `
 // 0 为地面，三条边形成一个奇环。
 cp::GreenHackenbush g(3);
@@ -480,6 +298,11 @@ g.add_edge(0, 1);
 g.add_edge(1, 2);
 g.add_edge(2, 0);
 assert(g.grundy() == 1);`)}
+      <details class="checkpoint"><summary>只有两个点，地面和另一个点之间有两条平行边，结果是什么？</summary>
+        <p>任意删一条，另一条都还接地。先手只能留下最后一条给对方，所以先手必败。两条边在同一个分量内，偶数条边的贡献为 0。</p>
+      </details>
+      <aside class="lesson-note">这里每条边双方都能删除。若左右玩家只能删各自颜色的边，需改用<a href="#mixed-hackenbush-tartan-loopy">混色砍枝博弈</a>的规则。</aside>
+      <p class="lesson-ref">延伸阅读　Thomas S. Ferguson，《Game Theory》第一部分第 6 节，绿色砍枝博弈。</p>
     `
   }
 ];

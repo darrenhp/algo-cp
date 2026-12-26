@@ -46,6 +46,127 @@ async function checkGameReader(page) {
   assert(await page.evaluate(()=>location.hash===algoCP.items['game/cat-and-mouse'].url));
 }
 
+// 在真实阅读页验证公式、插图和锚点。打开折叠内容，避免漏掉推导里的溢出。
+async function checkGameLessons(page) {
+  const saved=page.viewportSize();
+  const visit=async slug=>{
+    const key='game/'+slug;
+    await page.evaluate(k=>location.hash=algoCP.items[k].url,key);
+    await page.waitForFunction(k=>document.querySelector('.game-reader .paper h1')?.textContent===algoCP.items[k].title,key);
+  };
+  const slugs=await page.evaluate(()=>Object.keys(algoCP.items).filter(k=>k.startsWith('game/')).map(k=>k.slice(5)));
+  for(const width of [1121,320]){
+    await page.setViewportSize({width,height:840});
+    for(const slug of slugs){
+      await visit(slug);
+      const issues=await page.locator('.paper').evaluate(async paper=>{
+        const all=s=>[...paper.querySelectorAll(s)];
+        all('.chapter details').forEach(d=>d.open=true);
+        await document.fonts.ready;
+        const issues=[];
+        if(document.documentElement.scrollWidth>innerWidth)issues.push('页面横向溢出');
+        if(all('h1').length!==1||all('.chapter .card').length)issues.push('重复标题或旧目录卡片');
+        if(all('.katex-error,.katex [style*="#cc0000"]').length)issues.push('公式渲染错误');
+        if(all('.katex span').some(el=>getComputedStyle(el).float!=='none'))issues.push('公式被浮动样式覆盖');
+        const walker=document.createTreeWalker(paper,NodeFilter.SHOW_TEXT);
+        for(let node;node=walker.nextNode();){
+          if(!node.parentElement.closest('pre,code,.katex,svg')&&/[$]|\\[a-z]/.test(node.data))
+            issues.push('未渲染的公式 '+node.data.slice(0,30));
+        }
+        const urls=new Set(Object.values(algoCP.items).map(item=>item.url));
+        for(const a of all('.chapter a[href^="#"]')){
+          if(!urls.has(a.hash))issues.push('无效章节 '+a.hash);
+          if(a.matches('.pm-chapter-link')&&!a.textContent.includes(algoCP.items[a.hash.slice(2)]?.title))
+            issues.push('题单标题未同步 '+a.hash);
+        }
+        for(const button of all('.chapter [data-cpp]')){
+          if(!algoCP.headers[button.dataset.cpp]||!button.onclick)issues.push('模板跳转失效 '+button.dataset.cpp);
+        }
+        for(const svg of all('.diagram-scroll .diagram-svg')){
+          const box=svg.getBoundingClientRect();
+          if(+svg.dataset.panels>1&&box.width<500&&box.height<=box.width)
+            issues.push('窄栏插图未换行');
+          for(const label of svg.querySelectorAll('text')){
+            const r=label.getBoundingClientRect();
+            if(r.left<box.left-1||r.right>box.right+1||r.top<box.top-1||r.bottom>box.bottom+1)
+              issues.push('图中文字越界 '+label.textContent);
+          }
+        }
+        return issues;
+      });
+      assert.deepEqual(issues,[],slug+' @ '+width+'px '+issues.join('、'));
+    }
+  }
+  await page.setViewportSize({width:1440,height:900});
+  await visit('sg-algebra');
+  const cells=page.locator('.sg-cells button');
+  await cells.first().waitFor();
+  const values=()=>cells.locator('strong').allTextContents();
+  assert.deepEqual(await values(),['0','1','2','0','1','2','0']);
+  const rule=page.locator('.game-demo select');
+  await rule.selectOption('3');
+  assert.deepEqual(await values(),['0','1','0','1','0','1','0']);
+  await rule.selectOption('split');
+  await cells.nth(3).click();
+  assert.match(await page.locator('.game-demo output').textContent(),/mex \{0, 1, 2, 3\} = 4/);
+  await cells.first().click();
+  assert.match(await page.locator('.game-demo output').textContent(),/空堆.*必败/);
+  await page.locator('.game-tools select').selectOption('1');
+  assert(await page.locator('.chapter h2').nth(1).evaluate(el=>document.activeElement===el&&el.getBoundingClientRect().top>=0));
+  await page.locator('.toggle-source').click();
+  assert(await page.locator('.source').isHidden());
+  await page.locator('.chapter .example-files [data-cpp]').first().click();
+  assert(await page.locator('.source').isVisible());
+  await visit('cat-and-mouse');
+  const next=page.locator('.queue-controls button').last();
+  for(let i=0;i<3;i++)await next.click();
+  assert.deepEqual(await page.locator('.queue-nodes strong').allTextContents(),['负','胜','负','平','平']);
+  assert(await next.isDisabled());
+  await page.locator('.queue-controls button').first().click();
+  assert.deepEqual(await page.locator('.queue-nodes strong').allTextContents(),['负','待定','待定','待定','待定']);
+  await page.setViewportSize({width:390,height:844});
+  const trigger=page.locator('.example-files [data-cpp="game/weighted_graph_game.hpp"]');
+  await trigger.click();
+  await page.locator('.source-files button').first().click();
+  await page.locator('.back-lesson').click();
+  assert(await trigger.evaluate(el=>el===document.activeElement&&el.getBoundingClientRect().bottom<innerHeight));
+  await visit('zero-sum-lp');
+  const output=page.locator('.game-demo output');
+  await output.waitFor();
+  assert.match(await output.textContent(),/-0\.50/);
+  await page.locator('.game-demo input').evaluate(el=>{el.value=50;el.dispatchEvent(new Event('input'))});
+  assert.match(await output.textContent(),/保证收益 0\.00/);
+  assert(await page.locator('[data-payoff]').evaluate(dot=>{
+    const top=dot.parentElement.querySelector('polyline').points[1];
+    return dot.cx.baseVal.value===top.x && dot.cy.baseVal.value===top.y;
+  }));
+  await visit('problem-index');
+  await page.locator('#pm-search').fill('CF455B');
+  const rows=page.locator('#pm-tbody tr[data-platform]:visible');
+  assert.equal(await rows.count(),1);
+  await rows.locator('.pm-chapter-link').click();
+  await page.waitForFunction(()=>location.hash==='#/game/cp-contest-advanced');
+  await page.goBack();
+  await page.waitForFunction(()=>document.querySelector('#pm-search')?.value==='CF455B');
+  assert.equal(await rows.count(),1);
+  await rows.locator('[data-cpp]').click();
+  await page.waitForFunction(()=>document.querySelector('.sourcebar strong')?.textContent==='game/cp_advanced_games.hpp');
+  await page.goBack();
+  await page.waitForFunction(()=>document.querySelector('#pm-search')?.value==='CF455B');
+  await page.locator('[data-pm-platform=AtCoder]').click();
+  assert(await page.locator('#pm-empty').isVisible());
+  await page.locator('#pm-reset').click();
+  assert.equal(await rows.count(),await page.locator('#pm-tbody tr[data-platform]').count());
+  await page.setViewportSize(saved);
+  await page.evaluate(()=>location.hash='#/game/category/'+encodeURIComponent('II. 猫鼠追逐与有环图逆推专题'));
+  await page.waitForFunction(()=>document.title.startsWith('图上博弈与追逃 · 博弈论'));
+  await page.evaluate(()=>location.hash='#/game');
+  await page.waitForFunction(()=>document.title.startsWith('博弈论 · '));
+  await page.locator('.filters input').fill('ABC255 G');
+  await page.locator('#buckets a[href="#/game/cp-omnibus-complement-ulam"]').waitFor();
+  await page.locator('#clear-filters').click();
+}
+
 (async()=>{
   const browser=await chromium.launch({channel:'chrome'});
   try {
@@ -86,6 +207,7 @@ async function checkGameReader(page) {
         document.title.includes(Object.values(algoCP.items).find(i=>i.url===hash).title),url);
     }
     await checkGameReader(page);
+    await checkGameLessons(page);
     const counts=await page.evaluate(async()=>{
       const counts={};
       for(const group of ['ds','dp','comb','greedy','string']){

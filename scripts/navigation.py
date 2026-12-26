@@ -30,7 +30,7 @@ def build_navigation(out, topics, dp_rows, catalog, notes, manifest):
         add(f'string/{i}', title, f'string/#map/{i}', alias+' '+file+' '+problems)
     for chapter in game_chapters(topics):
         key = chapter['id']
-        add('game/'+key, chapter['title'], 'game/#'+key, key)
+        add('game/'+key, chapter['title'], 'game/#'+key, ' '.join([key, *chapter['keywords']]))
     geometry_names=dict(line.split('|') for line in (topics/'geometry/titles.txt').read_text().splitlines())
     for group,file,desc,_,_ in catalog:
         if group=='geometry' and file[:-4] in geometry_names:
