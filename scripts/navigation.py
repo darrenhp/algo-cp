@@ -1,6 +1,6 @@
 """Generate one searchable lesson index and mount the shared site navigation."""
 import json
-from supplements import supplements
+from supplements import game_chapters, supplements
 from subjects import regroup
 import re
 from urllib.parse import unquote, quote
@@ -28,9 +28,9 @@ def build_navigation(out, topics, dp_rows, catalog, notes, manifest):
     for i,line in enumerate(strings):
         _,title,alias,_,file,problems = line.split('|')[:6]
         add(f'string/{i}', title, f'string/#map/{i}', alias+' '+file+' '+problems)
-    for file in sorted((topics/'game/js').glob('chapters-*.js')):
-        for key,title in re.findall(r'id:\s*"([^"]+)",\s*num:\s*"[^"]+",\s*title:\s*"([^"]+)"',file.read_text()):
-            add('game/'+key,title,'game/#'+key,key)
+    for chapter in game_chapters(topics):
+        key = chapter['id']
+        add('game/'+key, chapter['title'], 'game/#'+key, key)
     geometry_names=dict(line.split('|') for line in (topics/'geometry/titles.txt').read_text().splitlines())
     for group,file,desc,_,_ in catalog:
         if group=='geometry' and file[:-4] in geometry_names:

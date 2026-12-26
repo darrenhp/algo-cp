@@ -887,7 +887,7 @@ int main() {
         LinearProgram lp(2);
         lp.add_constraint({1.0, 1.0}, LinearProgram::Sense::LE, 4.0);
         lp.add_constraint({2.0, 1.0}, LinearProgram::Sense::LE, 6.0);
-        auto lpr = lp.solve({3.0, 2.0}, /*maximize=*/true);
+        auto lpr = lp.solve({3.0, 2.0}, /* 求最大值 */true);
         assert(lpr.feasible && lpr.bounded && std::abs(lpr.objective - 10.0) < 1e-7);
         assert(std::abs(lpr.x[0] - 2.0) < 1e-7 && std::abs(lpr.x[1] - 2.0) < 1e-7);
 

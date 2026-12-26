@@ -1,9 +1,8 @@
 from content import enrich
 """Convert topic source formats to a single reader record per lesson."""
 import json
-from supplements import supplements
+from supplements import game_chapters, supplements
 import re
-import subprocess
 from pathlib import Path
 from categories import categorize
 
@@ -83,24 +82,18 @@ def build_library(out, topics, items, paths, notes, dp_rows):
             source=topics/'geometry'/('verify/codeforces' if contest else 'examples')/file
             lead=''.join(re.findall(r'^// (.*)$',source.read_text().split('#include')[0],re.M))
             put(key,lead=lead,tasks=file[:-4] if contest else '',note='示例已展开本地依赖，可以独立编译。关联模板提供便于复用的头文件。')
-    chapters = subprocess.check_output(['node','--input-type=module','-'],cwd=topics/'game/js',text=True,input="""
-import fs from 'node:fs';
-const chapters=[];
-for(const file of fs.readdirSync('.').filter(f=>f.startsWith('chapters-'))){
-  for(const group of Object.values(await import('./'+file))){
-    for(const c of group)chapters.push({id:c.id,summary:c.summary,html:c.html(),num:Number(c.num)});
-  }
-}
-console.log(JSON.stringify(chapters));
-""")
-    chapters = json.loads(chapters)
+    chapters = game_chapters(topics)
     for row in chapters:
-        key='game/'+row['id']
-        files=re.findall(r'cpp/(\w+)\.hpp',row['html'])
-        source=next(('game/'+s for s in files if 'game/'+s in paths),'')
-        html=re.sub(r'<h1\b.*?</h1>','',row['html'],flags=re.S)
-        if row['id']=='problem-index':
-            source=''
+        key = 'game/' + row['id']
+        html = re.sub(r'<h1\b.*?</h1>', '', row['html'], flags=re.S)
+        files = row['files']
+        source = next(iter(files), '')
+        for ref, label in files.items():
+            assert ref in paths, (key, ref)
+            items[key]['keywords'] += ' ' + ref + ' ' + label
+        # 一节博弈课可以包含几种独立模型，只展示调用示例实际声明的文件。
+        if len(files) > 1:
+            items[key]['files'] = [(label, paths[ref]) for ref, label in files.items()]
         put(key,source,lead=row['summary'],html=html if row['num'] else '',order=row['num'])
 
     for key, row in supplements(topics):

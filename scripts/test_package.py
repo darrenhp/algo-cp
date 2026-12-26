@@ -7,7 +7,7 @@ import re
 import subprocess
 import tempfile
 from zipfile import ZipFile
-from supplements import supplements
+from supplements import game_examples, supplements
 
 out = Path(__file__).resolve().parents[1]/'dist'
 index = json.loads((out/'site-index.js').read_text().split('=',1)[1].rstrip(';'))
@@ -40,6 +40,12 @@ with tempfile.TemporaryDirectory() as tmp:
         row = groups[group][key]
         source = index['entries'][index['items'][key]['source']]
         files = [source, *row.get('exampleDeps', [])]
+        includes = ''.join(f'#include "{f}"\n' for f in files)
+        examples[key] = includes + 'int main() {\n' + row['example'] + '\n}\n'
+
+    # 博弈章节含多个独立的调用示例，每段只引入自身声明的模板。
+    for key, row in game_examples(out.parent/'topics'):
+        files = [index['entries'][src] for src in [row['source'], *row['example_deps']]]
         includes = ''.join(f'#include "{f}"\n' for f in files)
         examples[key] = includes + 'int main() {\n' + row['example'] + '\n}\n'
 

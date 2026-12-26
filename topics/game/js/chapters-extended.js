@@ -1,4 +1,3 @@
-import { renderCodeBlock } from "./utils.js";
 import { DIAGRAMS } from "./diagrams.js";
 
 export const EXTENDED_CHAPTERS = [
@@ -9,7 +8,7 @@ export const EXTENDED_CHAPTERS = [
     badge: "进阶专题 · ONAG / Winning Ways",
     summary: "突破单堆异或限制：Moore's Nim_k 的 (k+1) 进制平衡、Silver Dollar vs Welter 跳子配对定理、点格棋 Double-Cross 与一般反常博弈商幺半群。",
     keywords: ["Moore Nim", "Welter", "Silver Dollar", "点格棋", "Dots and Boxes", "Nimstring", "Misere Quotient", "Double Cross"],
-    html: () => `
+    html: example => `
       <div class="chapter-meta">
         <span class="badge level-adv">高阶专题 · 经典博弈论深化</span>
         <span class="badge">参考：ONAG Ch.12–13 · Winning Ways Vol.3 Ch.15–16</span>
@@ -54,72 +53,26 @@ export const EXTENDED_CHAPTERS = [
         第 01 章的 SJ 定理仅在“所有操作均只作用于单堆、不改变堆数”时成立。若规则允许分裂（Take-and-Break，如 Dawson's Kayles / Grundy's Game 的反常版），两个各自有特定 SG 值的分量组合后行为不再仅由 SG 值决定。Plambeck 与 Siegel 证明：可将合法移动封闭集抽象成一个<strong>可交换半群商结构 $\\mathcal{Q}(G)$（Misère Quotient）</strong>以及对应的“二元指示集合（Indistinguishability Kernel）”，在算法竞赛中通常表现为对小堆打表观察有限状态机商同态。
       </p>
 
-      ${renderCodeBlock("cpp/moore_nim.hpp (Moore's Nim_k, Welter's Game, Silver Dollar)", `
-#pragma once
-#include <algorithm>
-#include <cassert>
-#include <vector>
+      ${example("判定多堆取石与棋子移动的胜负", {moore_nim: "多堆取石"}, `
+// 一次至多改变两堆，相同三堆的逐位计数都能被 3 整除。
+assert(cp::is_moore_nim_k_losing({5, 5, 5}, 2));
+assert(!cp::is_moore_nim_k_losing({5, 5, 4}, 2));
 
-namespace cp {
-
-inline bool is_moore_nim_k_losing(const std::vector<unsigned long long> &piles, int k) {
-    assert(k >= 1);
-    for (int bit = 0; bit < 64; ++bit) {
-        int cnt = 0;
-        for (auto x : piles) if ((x >> bit) & 1ULL) ++cnt;
-        if (cnt % (k + 1) != 0) return false;
-    }
-    return true;
-}
-
-// Welter's Game (jumping allowed): Conway's Mating Theorem
-inline unsigned long long welter_grundy(const std::vector<unsigned long long> &pos) {
-    int n = static_cast<int>(pos.size());
-    std::vector<bool> used(n, false);
-    unsigned long long res = 0;
-    while (true) {
-        int bi = -1, bj = -1, btz = -1;
-        for (int i = 0; i < n; ++i) if (!used[i]) {
-            for (int j = i + 1; j < n; ++j) if (!used[j]) {
-                unsigned long long d = pos[i] ^ pos[j];
-                if (d == 0) continue;
-                int tz = __builtin_ctzll(d);
-                if (tz > btz) { btz = tz; bi = i; bj = j; }
-            }
-        }
-        if (bi == -1) break;
-        used[bi] = used[bj] = true;
-        res ^= ((pos[bi] ^ pos[bj]) - 1ULL);
-    }
-    for (int i = 0; i < n; ++i) if (!used[i]) res ^= pos[i];
-    return res;
-}
-
-// Silver Dollar Game (no jumping): Staircase Nim on right-paired gaps
-inline unsigned long long silver_dollar_grundy(std::vector<unsigned long long> pos) {
-    std::sort(pos.begin(), pos.end());
-    int n = static_cast<int>(pos.size());
-    unsigned long long ans = 0;
-    for (int i = n - 1; i >= 0; i -= 2) {
-        unsigned long long left_bound = (i == 0) ? 0ULL : (pos[i - 1] + 1ULL);
-        ans ^= (pos[i] - left_bound);
-    }
-    return ans;
-}
-
-} // namespace cp
-      `)}
+// 同样的起始位置，允许越过棋子与否会改变 SG 值。
+assert(cp::welter_grundy({1, 2}) == 2);
+assert(cp::silver_dollar_grundy({1, 2}) == 0);`)}
     `
   },
 
   {
     id: "algebraic-counting",
+    templates: {nimber_log: "尼姆数"},
     num: "10",
     title: "Nimber 离散对数、SG 周期与 FWT 计数",
     badge: "代数求解 × 博弈计数",
     summary: "maspypy::nimber_log 求解 𝔽₂₆₄× 离散对数、SG 序列最终周期自动探测（Octal Games）与 FWT 异或卷积 / 线性基博弈方案计数。",
     keywords: ["nimber_log", "Pohlig-Hellman", "BSGS", "FWT", "异或卷积", "线性基", "SG周期", "Octal Games", "博弈计数"],
-    html: () => `
+    html: example => `
       <div class="chapter-meta">
         <span class="badge level-adv">高阶代数 × 计数融合</span>
         <span class="badge">参考：maspypy/nt/nimber/nimber_log.hpp · Winning Ways Ch.4</span>
@@ -152,58 +105,14 @@ inline unsigned long long silver_dollar_grundy(std::vector<unsigned long long> p
         对任意有限集合减法游戏或部分 Take-and-Break（八进制博弈 Octal Games，如 <strong>Dawson's Kayles</strong>），当 $n$ 超过阈值 $\\mu$ 后，SG 序列往往严格呈现<strong>周期 $\\lambda$</strong>（或算术周期 $g(n+\\lambda) = g(n) + d$）。在 $N \\le 10^{18}$ 的题目中，先算出前数千项，再用后缀匹配/KMP 探测 $(\\mu, \\lambda)$ 后直接 $O(1)$ 取模求 $g(N)$。
       </p>
 
-      ${renderCodeBlock("cpp/nimber_log.hpp & cpp/game_counting.hpp (ACL / maspypy style)", `
-// 完整 NimberLog 见仓库 cpp/nimber_log.hpp，此处展示核心 FWT 博弈计数与 SG 周期探测：
-#pragma once
-#include <algorithm>
-#include <cassert>
-#include <utility>
-#include <vector>
-
-namespace cp {
-
-template <long long MOD = 998244353LL>
-inline void fwt_xor(std::vector<long long> &a, bool invert) {
-    int n = static_cast<int>(a.size());
-    assert((n & (n - 1)) == 0);
-    for (int len = 1; len < n; len <<= 1) {
-        for (int i = 0; i < n; i += (len << 1)) {
-            for (int j = 0; j < len; ++j) {
-                long long u = a[i + j], v = a[i + j + len];
-                a[i + j] = (u + v) % MOD;
-                a[i + j + len] = (u - v + MOD) % MOD;
-            }
-        }
-    }
-    if (invert) {
-        auto mod_pow = [](long long base, long long exp) {
-            long long res = 1;
-            for (base %= MOD; exp > 0; exp >>= 1, base = base * base % MOD)
-                if (exp & 1) res = res * base % MOD;
-            return res;
-        };
-        long long inv_n = mod_pow(n, MOD - 2);
-        for (auto &x : a) x = x * inv_n % MOD;
-    }
-}
-
-inline std::pair<int, int> detect_sg_period(const std::vector<int> &seq) {
-    int n = static_cast<int>(seq.size());
-    int check_len = std::max(8, n / 4);
-    for (int period = 1; period <= n / 2; ++period) {
-        bool ok = true;
-        for (int i = n - 1; i >= n - check_len - period && i - period >= 0; --i) if (seq[i] != seq[i - period]) { ok = false; break; }
-        if (ok) {
-            int mu = n - period;
-            while (mu > 0 && seq[mu - 1] == seq[mu - 1 + period]) --mu;
-            return {mu, period};
-        }
-    }
-    return {n, 0};
-}
-
-} // namespace cp
-      `)}
+      ${example("统计两个独立局面的异或结果", {game_counting: "博弈计数"}, `
+// a、b 分别记录各个 SG 值出现的次数，下标从 0 开始。
+std::vector<long long> a{1, 1, 0, 0}, b{1, 0, 1, 0};
+cp::fwt_xor(a, false);
+cp::fwt_xor(b, false);
+for (int i = 0; i < 4; ++i) a[i] = a[i] * b[i] % 998244353;
+cp::fwt_xor(a, true);
+assert((a == std::vector<long long>{1, 1, 1, 1}));`)}
     `
   },
 
@@ -214,7 +123,7 @@ inline std::pair<int, int> detect_sg_period(const std::vector<int> &seq) {
     badge: "概率 × 非零和 · Ferguson II–III",
     summary: "含概率转移或环状期望博弈的高斯消元与值迭代、Kuhn 扩展式博弈树逆向归纳、非零和双矩阵策略均衡以及连续扑克无差异原理。",
     keywords: ["随机博弈", "概率博弈", "期望", "高斯消元", "非零和", "双矩阵", "Kuhn", "Ferguson", "Poker", "Stackelberg"],
-    html: () => `
+    html: example => `
       <div class="chapter-meta">
         <span class="badge level-adv">概率博弈 × 非零和建模</span>
         <span class="badge">参考：Thomas S. Ferguson Part II Ch.6–7 &amp; Part III</span>
@@ -241,41 +150,11 @@ inline std::pair<int, int> detect_sg_period(const std::vector<int> &seq) {
         <li><strong>连续扑克模型（<code>Uniform[0,1]</code> Poker）</strong>：双方手牌 $x, y \\sim U(0,1)$ 独立抽取，先手可选择弃牌（Fold）或加注（Bet $\\beta$）。根据<strong>无差异原理（Indifference Principle）</strong>，后手选择阈值 $b$（仅当 $y &gt; b$ 时跟注），恰使先手在边缘弱牌 $x &lt; b$ 时加注虚张声势（Bluff）与弃牌期望相同：$2b - \\beta(1-b) = 0 \\implies b = \\frac{\\beta}{\\beta+2}$！</li>
       </ul>
 
-      ${renderCodeBlock("cpp/stochastic_game.hpp (Gaussian Elimination for Cyclic Stochastic Games)", `
-#pragma once
-#include <algorithm>
-#include <cassert>
-#include <cmath>
-#include <vector>
-
-namespace cp {
-
-inline std::vector<double> solve_linear_system(std::vector<std::vector<double>> A,
-                                               std::vector<double> b) {
-    int n = static_cast<int>(A.size());
-    assert(static_cast<int>(b.size()) == n);
-    for (int col = 0; col < n; ++col) {
-        int piv = col;
-        for (int row = col + 1; row < n; ++row) {
-            if (std::abs(A[row][col]) > std::abs(A[piv][col])) piv = row;
-        }
-        std::swap(A[col], A[piv]);
-        std::swap(b[col], b[piv]);
-        double diag = A[col][col];
-        if (std::abs(diag) < 1e-12) continue;
-        for (int j = col; j < n; ++j) A[col][j] /= diag;
-        b[col] /= diag;
-        for (int row = 0; row < n; ++row) if (row != col && std::abs(A[row][col]) >= 1e-12) {
-            double f = A[row][col];
-            for (int j = col; j < n; ++j) A[row][j] -= f * A[col][j];
-            b[row] -= f * b[col];
-        }
-    }
-    return b;
-}
-
-} // namespace cp
-      `)}
+      ${example("解两个相互转移状态的胜率", {stochastic_game: "随机博弈"}, `
+// 状态 0 一半直接胜，一半转到 1。状态 1 一半直接负，一半转回 0。
+auto p = cp::solve_linear_system({{1, -0.5}, {-0.5, 1}}, {0.5, 0});
+assert(std::abs(p[0] - 2.0 / 3) < 1e-9);
+assert(std::abs(p[1] - 1.0 / 3) < 1e-9);`)}
     `
   },
 
@@ -286,7 +165,7 @@ inline std::vector<double> solve_linear_system(std::vector<std::vector<double>> 
     badge: "CF / AGC 高频思维方法论",
     summary: "大多数中高分 Codeforces / AtCoder 博弈题不用 SG 函数！掌握对称配对模仿、单调势能不变量、区间博弈 DP 优化与自适应交互对抗。",
     keywords: ["构造博弈", "对称模仿", "Mirror", "不变量", "势能", "自适应交互", "Adversary", "区间博弈DP"],
-    html: () => `
+    html: example => `
       <div class="chapter-meta">
         <span class="badge level-adv">高分段实战方法论</span>
         <span class="badge">参考：AGC045 A · CF Div1 博弈构造 · maspypy 竞赛笔记</span>

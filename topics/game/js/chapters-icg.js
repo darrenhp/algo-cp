@@ -1,4 +1,3 @@
-import { renderCodeBlock } from "./utils.js";
 import { DIAGRAMS } from "./diagrams.js";
 
 export const ICG_CHAPTERS = [
@@ -135,7 +134,7 @@ export const ICG_CHAPTERS = [
     badge: "ICG 核心 · SG 定理",
     summary: "超越基础 Nim：阶梯 Nim 的奇偶同构、Anti-Nim SJ 定理严格证明、Take-and-Break 分裂与 Strategy Stealing。",
     keywords: ["SG定理", "mex", "阶梯Nim", "Anti-Nim", "SJ定理", "Take-and-Break", "Lasker", "HNOI2007", "Strategy Stealing", "Chomp"],
-    html: () => `
+    html: example => `
       <div class="chapter-meta">
         <span class="badge level-adv">中高阶 · 必备底座</span>
         <span class="badge">参考：OI Wiki · gameTheory1 · Ferguson Ch.1–4</span>
@@ -207,45 +206,19 @@ export const ICG_CHAPTERS = [
         假设先手必败，那么考虑先手第一步吃掉最右下角 $(n,m)$ 仅一步，后手必有必胜回应 $(x_0, y_0)$。但吃掉 $(x_0, y_0)$ 后留下的盘面，与先手直接开局吃掉 $(x_0, y_0)$ 留下的盘面<strong>完全相同</strong>！于是先手可以直接“窃取”这个 $(x_0, y_0)$ 作为第一步，矛盾！该论证可推广到任意含唯一最大元且存在最小元的有限偏序集 $(S, \\le)$。
       </p>
 
-      ${renderCodeBlock("cpp/take_break_sg.hpp (ACL / hitonanode style)", `
-#pragma once
-#include <algorithm>
-#include <vector>
-
-namespace cp {
-
-// Compute SG values for general 1-pile Take-and-Break games (e.g. Lasker's Nim / Grundy's Game)
-// split_rule(n) returns pairs (a, b) reachable in one split; take_rule(n) returns single heaps.
-template <class TakeRule, class SplitRule>
-std::vector<int> compute_take_break_sg(int max_n, TakeRule take_rule, SplitRule split_rule) {
-    std::vector<int> sg(max_n + 1, 0);
-    std::vector<int> seen(max_n * 2 + 16, -1);
-    for (int n = 1; n <= max_n; ++n) {
-        for (int nxt : take_rule(n)) if (sg[nxt] < static_cast<int>(seen.size())) seen[sg[nxt]] = n;
-        for (auto [a, b] : split_rule(n)) {
-            int x = sg[a] ^ sg[b];
-            if (x < static_cast<int>(seen.size())) seen[x] = n;
-        }
-        int mex = 0;
-        while (mex < static_cast<int>(seen.size()) && seen[mex] == n) ++mex;
-        sg[n] = mex;
-    }
-    return sg;
-}
-
-// SJ Theorem for Anti-ICG (Misere Play on independent subgames with SG values g)
-inline bool anti_icg_first_wins(const std::vector<int> &g) {
-    int xor_sum = 0;
-    bool has_gt1 = false;
-    for (int v : g) {
-        xor_sum ^= v;
-        if (v > 1) has_gt1 = true;
-    }
-    return has_gt1 ? (xor_sum != 0) : (xor_sum == 0);
-}
-
-} // namespace cp
-      `)}
+      ${example("从合法走法生成 SG 表", {take_break_sg: "取石与拆分"}, `
+// 取走正数颗，返回所有可能的剩余堆大小。
+auto take = [](int n) {
+    return std::views::iota(0, n);
+};
+// 也允许把整堆分成两堆，每种大小组合只保留一次。
+auto split = [](int n) {
+    std::vector<std::pair<int, int>> moves;
+    for (int x = 1; x <= n / 2; ++x) moves.emplace_back(x, n - x);
+    return moves;
+};
+auto sg = cp::compute_take_break_sg(8, take, split);
+assert(sg[3] == 4 && sg[4] == 3);`)}
     `
   },
 
@@ -256,7 +229,7 @@ inline bool anti_icg_first_wins(const std::vector<int> &g) {
     badge: "数论博弈 · 黄金分割",
     summary: "Zeckendorf 唯一表示下的动态限制博弈、Rayleigh 定理与 Beatty 互补序列对 Wythoff P-态的刻画，以及 k-Wythoff 推广。",
     keywords: ["Wythoff", "Beatty", "Rayleigh", "Fibonacci Nim", "Zeckendorf", "k-Wythoff", "黄金分割"],
-    html: () => `
+    html: example => `
       <div class="chapter-meta">
         <span class="badge level-adv">数论与构造博弈</span>
         <span class="badge">参考：gameTheory2 · Ferguson Ch.2</span>
@@ -295,77 +268,27 @@ inline bool anti_icg_first_wins(const std::vector<int> &g) {
       </p>
       ${DIAGRAMS.wythoffAndFib()}
       <p>
-        <strong>精度提醒（竞赛防坑）</strong>：当 $n \\le 10^{18}$ 时，<code>double</code>（53 bit 尾数）求 $\\lfloor k\\phi \\rfloor$ 会出现浮点精度误差！工程上应使用 <code>long double</code>（或 <code>__int128</code> 配合精确有理逼近 / <code>sqrtl</code> 并检查相邻 $k\\pm 1$）。
+        <strong>大整数判定</strong>　直接计算 $\\lfloor k\\phi\\rfloor$ 可能受浮点误差影响。普通版调用 K 阶版并令 $K=1$，全程使用整数比较。
       </p>
 
       <h2>2.3 进阶推广：$k$-Wythoff 博弈</h2>
       <p>
         若允许从两堆分别取 $x, y$ 个且满足 $|x - y| &lt; k$（即允许两堆取石子数之差不超过 $k-1$；原版 Wythoff 为 $k=1$），此时 $\\mathscr{P}$ 态满足 $b_m = a_m + k \\cdot m$，依然对应一对满足 $\\frac{1}{\\alpha} + \\frac{1}{\\beta} = 1$ 且 $\\beta - \\alpha = k$ 的无理数 Beatty 序列：
         $$\\alpha = \\frac{2 - k + \\sqrt{k^2 + 4}}{2}, \\qquad \\beta = \\alpha + k$$
-        特别注意：$k \\ge 2$ 时需要解 $\\frac{1}{\\alpha} + \\frac{1}{\\alpha+k} = 1 \\implies \\alpha^2 + (k-2)\\alpha - k = 0$。
+        设 $0\\le a\\le b$。若 $b-a$ 不能被 $k$ 整除，则先手必胜。否则取 $m=(b-a)/k$，$x=a-m$，$y=b-m$。由 $a=\\lfloor m\\alpha\\rfloor$ 得到等价的必败判据
+        $$x\\ge 0,\\qquad xy\\le m^2 &lt; (x+1)(y+1).$$
+        两个乘积都能用 <code>__int128</code> 精确表示。空局面 $(0,0)$ 也满足条件。
       </p>
 
-      ${renderCodeBlock("cpp/wythoff_fibonacci.hpp (ACL / hitonanode style)", `
-#pragma once
-#include <cmath>
-#include <cstdint>
-#include <utility>
+      ${example("判定必败局面与必胜首步", {wythoff_fibonacci: "两堆取石与斐波那契"}, `
+// 普通规则包含空局面。K 阶规则允许两堆的取量之差小于 K。
+assert(cp::is_wythoff_losing(0, 0));
+assert(cp::is_wythoff_losing(3, 5));
+assert(cp::is_k_wythoff_losing(1, 4, 3));
 
-namespace cp {
-
-// Precision-safe Wythoff P-state check for 64-bit integers.
-// Checks (min(a,b), max(a,b)) == (floor(k * phi), floor(k * phi^2)) where k = |a - b|.
-inline bool is_wythoff_losing(long long a, long long b) {
-    if (a > b) std::swap(a, b);
-    long long k = b - a;
-    // Exact check using continued fraction / high-precision long double + local neighborhood
-    static const long double PHI = (1.0L + std::sqrt(5.0L)) / 2.0L;
-    long long expected_a = static_cast<long long>(PHI * static_cast<long double>(k));
-    // Guard against 1-ULP rounding near boundaries for 10^18 inputs
-    for (long long dk = -1; dk <= 1; ++dk) if (expected_a + dk == a) {
-        // Verify: a < k * phi < a + 1  <=>  (2a - k)^2 < 5 k^2 < (2a + 2 - k)^2
-        __int128 lhs = static_cast<__int128>(2) * a - k;
-        __int128 rhs = static_cast<__int128>(2) * a + 2 - k;
-        __int128 five_k2 = static_cast<__int128>(5) * k * k;
-        if ((lhs < 0 || lhs * lhs < five_k2) && rhs > 0 && five_k2 < rhs * rhs) return true;
-    }
-    return false;
-}
-
-// k-Wythoff: simultaneous removal allowed when |dx - dy| < K
-inline bool is_k_wythoff_losing(long long a, long long b, long long K) {
-    if (a > b) std::swap(a, b);
-    if ((b - a) % K != 0) return false;
-    long long m = (b - a) / K;
-    long double alpha = (2.0L - K + std::sqrt(static_cast<long double>(K) * K + 4.0L)) * 0.5L;
-    long long expected_a = static_cast<long long>(alpha * static_cast<long double>(m));
-    return expected_a == a;
-}
-
-// Fibonacci Nim: returns smallest winning first move, or 0 if losing (n is Fibonacci)
-inline long long fibonacci_nim_winning_move(long long n) {
-    long long f1 = 1, f2 = 2;
-    while (f2 <= n) {
-        long long nxt = f1 + f2;
-        f1 = f2;
-        f2 = nxt;
-    }
-    long long last_taken = 0;
-    long long orig = n;
-    while (n > 0) {
-        if (f1 <= n) {
-            n -= f1;
-            last_taken = f1;
-        }
-        long long prev = f2 - f1;
-        f2 = f1;
-        f1 = prev;
-    }
-    return (last_taken == orig) ? 0 : last_taken;
-}
-
-} // namespace cp
-      `)}
+// 12 = 8 + 3 + 1，最小必胜首步取 1。13 本身是斐波那契数。
+assert(cp::fibonacci_nim_winning_move(12) == 1);
+assert(cp::fibonacci_nim_winning_move(13) == 0);`)}
     `
   },
 
@@ -376,7 +299,7 @@ inline long long fibonacci_nim_winning_move(long long n) {
     badge: "图匹配 · 最大流残余网络",
     summary: "经典二分图不能重走博弈的最大匹配必经点定理，以及 maspypy 的多重访问容量（Graph Path Game）最大流建模。",
     keywords: ["二分图博弈", "最大匹配", "König", "残余网络", "maspypy", "graph_path_game", "CCPC长春"],
-    html: () => `
+    html: example => `
       <div class="chapter-meta">
         <span class="badge level-adv">图论 × 博弈论核心交汇</span>
         <span class="badge">参考：maspypy::graph_path_game · gameTheory2</span>
@@ -423,13 +346,13 @@ inline long long fibonacci_nim_winning_move(long long n) {
       </div>
       ${DIAGRAMS.bipartiteMaxFlow()}
 
-      ${renderCodeBlock("cpp/graph_path_game.hpp", `
-#include "graph_path_game.hpp"
+      ${example("找出所有必胜起点", {graph_path_game: "二分图路径"}, `
+// 编号从 0 开始，三点的访问容量都为 1。
 cp::GraphPathGame g(3);
 g.add_edge(0, 1);
 g.add_edge(1, 2);
-auto wins = g.winning_starts({1, 1, 1}); // 只有中点必胜
-      `)}
+auto starts = g.winning_starts({1, 1, 1});
+assert(starts == std::vector<int>{1}); // 两种最大匹配都经过中点。`)}
     `
   },
 
@@ -440,7 +363,7 @@ auto wins = g.winning_starts({1, 1, 1}); // 只有中点必胜
     badge: "高阶代数 · 有限域",
     summary: "从一维翻硬币的线性独立性到二维 Turning Corners 的 Tartan 定理，构建 64-bit Nimber 域乘法、逆元、离散对数与二次方程求根。",
     keywords: ["Nim积", "Nimber", "Tartan", "Turning Corners", "Fermat 2-power", "hitonanode", "maspypy", "HDU 6173"],
-    html: () => `
+    html: example => `
       <div class="chapter-meta">
         <span class="badge level-adv">高阶代数 · 竞赛必会大招</span>
         <span class="badge">参考：hitonanode/nimber · maspypy/nt/nimber · gameTheory3</span>
@@ -492,72 +415,13 @@ auto wins = g.winning_starts({1, 1, 1}); // 只有中点必胜
         <strong>经典实战题</strong>：<strong>HDU 6173 Boring Game</strong>（$M$ 个矩形区域的硬币初始为正面，每次翻转以 $(x,y)$ 为右下角的子矩形；二维前缀异或差分转化为 Turning Corners 后，求各矩形的区间 Nim 积贡献和）；<strong>Library Checker: Nim Product</strong>。
       </p>
 
-      ${renderCodeBlock("cpp/nimber.hpp (hitonanode / ACL style, 含 x^2+x=a 求解)", `
-#pragma once
-#include <array>
-#include <iostream>
-#include <vector>
-
-namespace cp {
-
-struct Nimber64 {
-    using ull = unsigned long long;
-    ull v;
-
-    constexpr Nimber64(ull val = 0) noexcept : v(val) {}
-    constexpr ull val() const noexcept { return v; }
-    explicit constexpr operator bool() const noexcept { return v != 0; }
-
-    constexpr Nimber64 operator+(const Nimber64 &rhs) const noexcept { return Nimber64(v ^ rhs.v); }
-    constexpr Nimber64 operator-(const Nimber64 &rhs) const noexcept { return Nimber64(v ^ rhs.v); }
-    constexpr Nimber64 operator-() const noexcept { return *this; }
-    constexpr Nimber64 &operator+=(const Nimber64 &rhs) noexcept { return v ^= rhs.v, *this; }
-    constexpr Nimber64 &operator-=(const Nimber64 &rhs) noexcept { return v ^= rhs.v, *this; }
-
-    friend constexpr bool operator==(const Nimber64 &a, const Nimber64 &b) noexcept { return a.v == b.v; }
-    friend constexpr bool operator!=(const Nimber64 &a, const Nimber64 &b) noexcept { return a.v != b.v; }
-
-    Nimber64 operator*(const Nimber64 &rhs) const noexcept {
-        ull ret = 0;
-        const auto &tbl = tables();
-        for (int d = 0; d < 8; ++d) {
-            const unsigned a = (v >> (d * 8)) & 255;
-            if (!a) continue;
-            for (int e = 0; e < 8; ++e) {
-                const unsigned b = (rhs.v >> (e * 8)) & 255;
-                if (!b) continue;
-                ret ^= tbl.precalc[d][e][tbl.small_table[a][b]];
-            }
-        }
-        return Nimber64(ret);
-    }
-    Nimber64 &operator*=(const Nimber64 &rhs) noexcept { return *this = *this * rhs; }
-
-    Nimber64 pow(ull e) const noexcept {
-        Nimber64 res(1), base(*this);
-        while (e > 0) {
-            if (e & 1) res *= base;
-            base *= base;
-            e >>= 1;
-        }
-        return res;
-    }
-    Nimber64 inv() const noexcept { return pow(~0ULL - 1); }
-    Nimber64 sqrt() const noexcept { return pow(1ULL << 63); }
-
-    // Solve x^2 + x = a over GF(2^64). Exists iff trace(a) == 0 (top bit == 0).
-    static std::vector<Nimber64> solve_quadratic_monic(Nimber64 a) {
-        if ((a.v >> 63) & 1) return {};
-        const auto &q = quad_table();
-        ull x = q[0][a.v & 65535] ^ q[1][(a.v >> 16) & 65535] ^
-                q[2][(a.v >> 32) & 65535] ^ q[3][(a.v >> 48) & 65535];
-        return {Nimber64(x), Nimber64(x ^ 1)};
-    }
-    // ... (internal precalculation tables; see cpp/nimber.hpp)
-};
-
-} // namespace cp
-      `)}
+      ${example("合并尼姆游戏的和与积", {nimber: "尼姆数"}, `
+using N = cp::Nimber64;
+N a(2), b(3);
+// 和游戏对应异或，积游戏使用尼姆乘法。
+assert((a + b).val() == 1);
+assert((a * a).val() == 3);
+assert((a * b).val() == 1);`)}
     `
   },
 
@@ -568,7 +432,7 @@ struct Nimber64 {
     badge: "树上博弈 · Fusion 原则",
     summary: "从竹竿定理与树上 Colon Principle，到一般无向含环图的 Fusion Principle 与 Tarjan 边双缩点线性算法。",
     keywords: ["Green Hackenbush", "Colon", "Fusion", "树上删边", "AGC017", "Tarjan", "边双连通分量"],
-    html: () => `
+    html: example => `
       <div class="chapter-meta">
         <span class="badge level-adv">图论删边 · 树与一般图</span>
         <span class="badge">参考：Ferguson Ch.6 · gameTheory1 · 洛谷专栏</span>
@@ -609,79 +473,13 @@ struct Nimber64 {
       </p>
       ${DIAGRAMS.hackenbushFusion()}
 
-      ${renderCodeBlock("cpp/green_hackenbush.hpp (Tarjan BCC + Colon Principle)", `
-#pragma once
-#include <algorithm>
-#include <cassert>
-#include <utility>
-#include <vector>
-
-namespace cp {
-
-struct GreenHackenbush {
-    int n;
-    struct RawEdge { int u, v; };
-    std::vector<RawEdge> edges;
-
-    explicit GreenHackenbush(int n_ = 0) : n(n_) {}
-    void add_edge(int u, int v) {
-        assert(0 <= u && u < n && 0 <= v && v < n);
-        edges.push_back({u, v});
-    }
-
-    int grundy(int ground = 0) const {
-        int m = static_cast<int>(edges.size());
-        std::vector<std::vector<std::pair<int, int>>> g(n);
-        for (int i = 0; i < m; ++i) {
-            g[edges[i].u].push_back({edges[i].v, i});
-            g[edges[i].v].push_back({edges[i].u, i});
-        }
-        std::vector<int> tin(n, -1), low(n, -1), comp(n, -1), stk;
-        int timer = 0, comp_cnt = 0;
-        auto dfs = [&](this auto &&self, int u, int peid) -> void {
-            tin[u] = low[u] = timer++;
-            stk.push_back(u);
-            for (auto [v, eid] : g[u]) if (eid != peid) {
-                if (tin[v] != -1) low[u] = std::min(low[u], tin[v]);
-                else {
-                    self(v, eid);
-                    low[u] = std::min(low[u], low[v]);
-                }
-            }
-            if (low[u] == tin[u]) {
-                while (true) {
-                    int w = stk.back();
-                    stk.pop_back();
-                    comp[w] = comp_cnt;
-                    if (w == u) break;
-                }
-                ++comp_cnt;
-            }
-        };
-        dfs(ground, -1);
-
-        std::vector<int> loop_parity(comp_cnt, 0);
-        std::vector<std::vector<int>> tree(comp_cnt);
-        for (const auto &e : edges) {
-            int cu = comp[e.u], cv = comp[e.v];
-            if (cu == -1 || cv == -1) continue;
-            if (cu == cv) loop_parity[cu] ^= 1;
-            else {
-                tree[cu].push_back(cv);
-                tree[cv].push_back(cu);
-            }
-        }
-        auto calc = [&](this auto &&self, int u, int p) -> int {
-            int res = loop_parity[u];
-            for (int v : tree[u]) if (v != p) res ^= (self(v, u) + 1);
-            return res;
-        };
-        return calc(comp[ground], -1);
-    }
-};
-
-} // namespace cp
-      `)}
+      ${example("求带环绿色砍枝游戏的 SG 值", {green_hackenbush: "绿色砍枝"}, `
+// 0 为地面，三条边形成一个奇环。
+cp::GreenHackenbush g(3);
+g.add_edge(0, 1);
+g.add_edge(1, 2);
+g.add_edge(2, 0);
+assert(g.grundy() == 1);`)}
     `
   }
 ];

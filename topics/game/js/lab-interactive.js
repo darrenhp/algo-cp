@@ -656,7 +656,7 @@ function initHackenbushLab() {
   }
 
   function renderHB() {
-    const colorMap = { L: "#2563eb", R: "#dc2626", G: "#059669" };
+    const colorMap = { L: "var(--accent)", R: "var(--lose)", G: "var(--win)" };
     const labelMap = { L: "蓝(L)", R: "红(R)", G: "绿(L/R)" };
     const groundLine = `<line x1="40" y1="215" x2="440" y2="215" stroke="var(--text-secondary)" stroke-width="4" stroke-dasharray="8 4" />`;
 

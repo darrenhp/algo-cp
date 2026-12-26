@@ -3,10 +3,10 @@ import os
 import subprocess
 import tempfile
 from pathlib import Path
-from supplements import supplements
+from supplements import game_examples, supplements
 
 root = Path(__file__).resolve().parents[1]
-rows = list(supplements(root/'topics'))
+rows = [*supplements(root/'topics'), *game_examples(root/'topics')]
 sources = dict.fromkeys([src for _,row in rows for src in (row['source'], *row.get('example_deps', []))] + [
     'ds/treap','string/dynamic_hash','string/rolling_hash','ds/segtree','ds/lazy_segtree','ds/xor_basis','ds/partial_unionfind','ds/weighted_dsu',
     'graph/strongly_connected_components','graph/hld','graph/boruvka'])

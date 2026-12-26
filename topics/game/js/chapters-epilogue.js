@@ -1,4 +1,3 @@
-import { renderCodeBlock } from "./utils.js";
 import { DIAGRAMS } from "./diagrams.js";
 
 export const EPILOGUE_CHAPTERS = [
@@ -29,7 +28,7 @@ export const EPILOGUE_CHAPTERS = [
       "Shapley Lambda Transfer",
       "All-In Endgame"
     ],
-    html: () => `
+    html: example => `
       <div class="chapter-meta">
         <span class="badge level-adv">理论完备终章 · ONAG · WW3 · Ferguson</span>
         <span class="badge">参考：ONAG Ch.14–15 · WW Vol.3 Ch.14, 19–22 · Ferguson Part II §2.5 &amp; III §4.2–4.4</span>
@@ -124,23 +123,14 @@ export const EPILOGUE_CHAPTERS = [
         </ol>
       </section>
 
-      ${renderCodeBlock("cpp/onag_ww_ferguson_epilogue.hpp（ONAG 复合微小数、WW3 棋盘与 Ferguson NTU 节选）", `struct CompoundGameEngine {
-    // 一次逆拓扑同时计算 Normal/Misere Remoteness 与 Normal/Misere Suspense
-    void build();
-    bool conjunctive_normal_wins(const std::vector<int> &comps) const;
-    bool continued_normal_wins(const std::vector<int> &comps) const;
-    bool selective_normal_wins(const std::vector<int> &comps) const;
-};
-
-inline unsigned long long mock_turtles_sg(unsigned long long n) {
-    // Winning Ways Vol.3 Ch.14: Odious number in {2n, 2n+1}
-    return ((std::popcount(2ULL * n) & 1) ? 2ULL * n : 2ULL * n + 1ULL);
-}
-
-inline AllInEndgameSolution ferguson_all_in_endgame(double pot_A, double bet_B, double win_prob_p);`)}
-      <p>
-        <button type="button" class="code-modal-trigger" data-cpp="cpp/onag_ww_ferguson_epilogue.hpp">查看完整 C++23 实现（onag_ww_ferguson_epilogue.hpp）</button>
-      </p>
+      ${example("比较正常与反常规则的终局距离", {onag_ww_ferguson_epilogue: "复合博弈"}, `
+cp::CompoundGameEngine g(4);
+// 0 → 1 直接终止，0 → 2 → 3 则多走一步。
+g.add_edge(0, 1);
+g.add_edge(0, 2);
+g.add_edge(2, 3);
+g.build();
+assert(g.rem_norm[0] == 1 && g.rem_mis[0] == 2);`)}
     `
   }
 ];

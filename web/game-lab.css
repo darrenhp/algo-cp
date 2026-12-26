@@ -1,7 +1,13 @@
-.game-room,.problem-page{
-  --bg-surface:white;--bg-elevated:#f3f7f4;--bg-hero:#eaf4ee;--text-primary:#173b33;--text-secondary:#516960;
+.game-room,.problem-page,.chapter{
+  --bg-surface:#fff;--bg-elevated:#f3f7f8;--bg-hero:#eaf4ee;--text-primary:#142e37;--text-secondary:#405763;
   --border-subtle:#d4e3da;--accent:#08745b;--accent-soft:#dcf1e5;--accent-ink:#104e3e;--radius-sm:8px;--radius-md:12px;
-  --font-mono:ui-monospace,monospace;--win:#007954;--win-bg:#d4f4de;--lose:#b83926;--lose-bg:#fce3dc;--draw:#96610e;--draw-bg:#fff2ca
+  --font-mono:ui-monospace,monospace;
+  --win:#00603d;--win-bg:#dcf5e6;--lose:#a12623;--lose-bg:#ffe5e1;--draw:#834500;--draw-bg:#fff0c7
+}
+/* 胜、负、平分别用绿、红、琥珀色，普通强调用蓝色，与胜态区分。 */
+.chapter .diagram-svg,.game-room svg,.problem-page svg{
+  --accent:#144eaa;--accent-soft:#e5eeff;--border-subtle:#74868c;
+  background:var(--bg-surface);color:var(--text-primary)
 }
 .game-room{font:14px/1.55 system-ui;color:var(--text-primary);padding-bottom:10px}
 .game-room [hidden],.problem-page [hidden]{display:none!important}

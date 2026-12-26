@@ -1,4 +1,3 @@
-import { renderCodeBlock } from "./utils.js";
 import { DIAGRAMS } from "./diagrams.js";
 import { renderProblemMatrixHtml } from "./lab-play-problems.js";
 
@@ -10,10 +9,10 @@ export const ULTIMATE_CHAPTERS = [
     badge: "Ferguson I–IV 终极数学核",
     summary: "Koller–Megiddo–von Stengel 序列型（Sequence Form）多阶段扩展树线性规划、Lemke–Howson 双矩阵互补枢轴求 Nash、可逆/对角/三角/对称轨道矩阵速算、Everett 零停止递归博弈与 Uniform[0,1] 连续扑克。",
     keywords: ["Sequence Form", "Realization Plan", "Lemke-Howson", "Everett", "递归博弈", "连续扑克", "la relance", "对称群约简", "Ferguson"],
-    html: () => `
+    html: example => `
       <div class="chapter-meta">
         <span class="badge level-adv">终极 DLC · Ferguson Part II &amp; III 完整代数解析</span>
-        <span class="badge">对应模板：<code>cpp/sequence_lemke_recursive.hpp</code></span>
+        <span class="badge">模板 <code>game/sequence_lemke_recursive.hpp</code></span>
       </div>
       <h1 id="main-heading" tabindex="-1">序列型完美回忆博弈、Lemke–Howson、Everett 递归与连续扑克</h1>
       <p>
@@ -92,21 +91,14 @@ export const ULTIMATE_CHAPTERS = [
         </li>
       </ul>
 
-      ${renderCodeBlock("cpp/sequence_lemke_recursive.hpp（核心接口：SequenceForm · Lemke-Howson · Everett · Poker）", `#pragma once
-#include "zero_sum_complete.hpp"
-#include "general_sum_coalitional.hpp"
-
-namespace cp {
-// 1. SequenceFormGame: add_terminal / add_chance / add_decision -> solve(root)
-// 2. lemke_howson_nash(A, B): complementary pivoting with lex perturbation across 0..m+n-1
-// 3. solve_nonsingular_matrix_game / solve_diagonal_matrix_game / solve_triangular_game
-// 4. reduce_by_symmetry_orbits / solve_by_symmetry_orbits
-// 5. EverettRecursiveGame::solve(eps = 1e-4) -> EverettSolution { values, eps_optimal_p, eps_optimal_q }
-// 6. solve_uniform_poker_check_bet(beta) / solve_uniform_poker_check_or_bet(beta) / ContinuousPokerDiscretized
-}`)}
-      <p>
-        <button type="button" class="code-modal-trigger" data-cpp="cpp/sequence_lemke_recursive.hpp">查看完整 C++23 实现（sequence_lemke_recursive.hpp）</button>
-      </p>
+      ${example("从游戏树求最优行为策略", {sequence_lemke_recursive: "序列式博弈"}, `
+cp::SequenceFormGame game;
+int a = game.add_terminal(3), b = game.add_terminal(7);
+// 玩家一在编号为 0 的信息集选择一个分支。传入实际根编号。
+int root = game.add_decision(true, 0, {a, b});
+auto sol = game.solve(root);
+assert(std::abs(sol.value - 7) < 1e-9);
+assert(sol.behavioral_p1[0][1] > 1 - 1e-9);`)}
     `
   },
 
@@ -117,10 +109,10 @@ namespace cp {
     badge: "Winning Ways 全卷核心遗珠",
     summary: "Blue-Red-Green 混合 Hackenbush 与 Berlekamp 字符串法则、Conway 过热（Overheating）、地图着色 Col 与阻隔放置 Snort、n 维 Tartan 多维翻币、Fixed Loopy Sidling 不动点、Sylver Coinage Frobenius 残洞 DP、Misère Welter 算盘策略、Epstein 方阵取石、Brussels Sprouts 欧拉定数与经典 Hare and Hounds。",
     keywords: ["Mixed Hackenbush", "Berlekamp", "Overheating", "Col", "Snort", "Tartan", "Turning Corners", "Sidling", "Sylver Coinage", "Misere Welter", "Abacus", "Epstein", "Brussels Sprouts", "Hare and Hounds"],
-    html: () => `
+    html: example => `
       <div class="chapter-meta">
         <span class="badge level-adv">终极 DLC · Winning Ways Vol. 1–4 完全覆盖</span>
-        <span class="badge">对应模板：<code>cpp/loopy_partizan_tartan_hackenbush.hpp</code></span>
+        <span class="badge">模板 <code>game/loopy_partizan_tartan_hackenbush.hpp</code></span>
       </div>
       <h1 id="main-heading" tabindex="-1">混合 Hackenbush、过热算子、Tartan 翻币、Col/Snort 与有环 Sidling/Sylver</h1>
       <p>
@@ -198,23 +190,14 @@ namespace cp {
         </table>
       </div>
 
-      ${renderCodeBlock("cpp/loopy_partizan_tartan_hackenbush.hpp（核心骨架：MixedHackenbush · Sidling · Welter · HareAndHounds）", `#pragma once
-#include "nimber.hpp"
-#include "partizan_thermograph.hpp"
-
-namespace cp {
-// 1. MixedHackenbush & berlekamp_lr_string(s)
-// 2. overheat(arena, g, X, s): Conway Overheating maintaining integer linearity
-// 3. build_col_game / build_snort_game via dual (can_L, can_R) bitmasks & component split
-// 4. tartan_nim_value(coords), turning_corners_sg, turning_corners_winning_move
-// 5. LoopyPartizanSolver::solve_draw_loopy / solve_sidling / solve_sum_draw_loopy
-// 6. SylverCoinageSolver::solve_from_moves(moves)
-// 7. welter_function, welter_find_move_to (62-bit LSB pruning), welter_winning_move(pos, misere)
-// 8. epstein_put_take_square, brussels_sprouts_first_wins, HareAndHoundsSolver
-}`)}
-      <p>
-        <button type="button" class="code-modal-trigger" data-cpp="cpp/loopy_partizan_tartan_hackenbush.hpp">查看完整 C++23 实现（loopy_partizan_tartan_hackenbush.hpp）</button>
-      </p>
+      ${example("化简混色砍枝局面", {loopy_partizan_tartan_hackenbush: "混色砍枝", partizan_thermograph: "规范形与温度图"}, `
+cp::PartizanArena arena;
+cp::MixedHackenbush g(4, {0});
+g.add_edge(0, 1, 'G');
+g.add_edge(0, 2, 'L');
+g.add_edge(0, 3, 'R');
+// 左右各一条专用边抵消，剩下双方均可砍的绿色边。
+assert(arena.equiv(g.to_game(arena), arena.STAR));`)}
     `
   },
 
@@ -225,10 +208,10 @@ namespace cp {
     badge: "现代高阶算法竞赛前沿",
     summary: "DP-of-Games 博弈自动机压缩计数与矩阵快速幂加速、Erdős–Selfridge 势能与不交配对 Maker–Breaker 位置博弈、ACL 风格全位掩码懒标记线段树 Nim O(log N) 找必胜步、个体/共享 Pass Nim 精确分类，以及带 Zobrist 置换表与迭代加深的泛化 Alpha–Beta 搜索。",
     keywords: ["DP套博弈", "DP of Games", "Maker-Breaker", "Erdos-Selfridge", "势能法", "线段树 Nim", "Lazy SegTree", "Pass Nim", "Alpha-Beta", "Zobrist"],
-    html: () => `
+    html: example => `
       <div class="chapter-meta">
         <span class="badge level-adv">终极 DLC · CF / AtCoder / 洛谷前沿工具箱</span>
-        <span class="badge">对应模板：<code>cpp/cp_ultimate_ext.hpp</code></span>
+        <span class="badge">模板 <code>game/cp_ultimate_ext.hpp</code></span>
       </div>
       <h1 id="main-heading" tabindex="-1">DP 套博弈与计数、Maker–Breaker 势能法、数据结构 Nim 与 Alpha–Beta 搜索</h1>
       <p>
@@ -273,20 +256,15 @@ namespace cp {
         对于分支大、状态多而难以获得显式代数公式的交互题 / 小棋盘博弈（如井字棋变形、有限步对抗搜索），<code>AlphaBetaSearcher&lt;Game&gt;</code> 通过编译期泛型约束接入任意棋类，内置 $2^k$ 槽位 Zobrist TT（区分 <code>EXACT / LOWER / UPPER</code> 三界）、Hash Move 优先排序及毫秒级时间截止的迭代加深（Iterative Deepening），可在几万节点内秒算 $3\\times 3$ 井字棋全盘精确和棋值 $0$ 与强制堵杀着法。
       </p>
 
-      ${renderCodeBlock("cpp/cp_ultimate_ext.hpp（核心框架：DPofGamesCounter · MakerBreakerSolver · SegTreeNim · AlphaBetaSearcher）", `#pragma once
-#include "partizan_solver.hpp"
-#include "take_break_sg.hpp"
+      ${example("还原必胜操作与判定矩形游戏", {cp_ultimate_ext: "区间尼姆", advanced_search_cfr: "矩形博弈与搜索"}, `
+cp::SegTreeNim tree({5, 9, 12, 3, 7, 15});
+tree.range_xor(1, 5, 6); // 对 0 基半开区间 [1,5) 整体异或 6。
+auto [i, value] = tree.find_winning_move(0, 6);
+assert(i >= 0 && value < tree.point_get(i));
+assert((tree.range_xor_sum(0, 6) ^ tree.point_get(i) ^ value) == 0);
 
-namespace cp {
-// 1. DPofGamesCounter::count_linear / count_matrix + dp_of_games_ab_dot(N, mod)
-// 2. MakerBreakerSolver: erdos_selfridge_potential, choose_breaker_move, find_disjoint_pairing, maker_wins_exact
-// 3. SegTreeNim: O(log N) range_xor / range_xor_sum / find_winning_move via (some_1, some_0) masks
-// 4. PassNimSolver::individual_pass_wins & shared_pass_wins
-// 5. AlphaBetaSearcher<Game>: Negamax + Zobrist TT (EXACT/LOWER/UPPER) + PV Ordering + ID
-}`)}
-      <p>
-        <button type="button" class="code-modal-trigger" data-cpp="cpp/cp_ultimate_ext.hpp">查看完整 C++23 实现（cp_ultimate_ext.hpp）</button>
-      </p>
+// 矩形切分游戏，两块对称子局面相互抵消。
+assert(!cp::cf138d_first_wins({"LL"}));`)}
     `
   },
 

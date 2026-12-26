@@ -1,6 +1,51 @@
 // 运行前从 dist 启动静态服务。可选参数为站点根地址。
 const {chromium}=require('playwright-core');
 const assert=require('node:assert/strict');
+
+// 检查博弈讲解中 SVG 的实际颜色、图示缩放和同页模板切换。
+async function checkGameReader(page) {
+  await page.evaluate(()=>location.hash=algoCP.items['game/cat-and-mouse'].url);
+  const first=page.locator('.diagram-figure').first();
+  await first.waitFor();
+  const checks=await first.evaluate(figure=>{
+    const svg=figure.querySelector('svg');
+    // 由浏览器解析后的 sRGB 值计算相对亮度。
+    function luminance(color){
+      const [r,g,b]=color.match(/[\d.]+/g).map(n=>+n/255)
+        .map(c=>c<=0.04045?c/12.92:((c+0.055)/1.055)**2.4);
+      return 0.2126*r+0.7152*g+0.0722*b;
+    }
+    return ['win','lose','draw','accent'].map(state=>{
+      const label=svg.querySelector('text[fill="var(--'+state+')"]');
+      const shape=svg.querySelector('[fill="var(--'+state+'-bg)"]') ||
+                  svg.querySelector('[fill="var(--'+state+'-soft)"]');
+      const ink=getComputedStyle(label).fill, bg=getComputedStyle(shape).fill;
+      return {state,ink,ratio:(luminance(bg)+0.05)/(luminance(ink)+0.05)};
+    });
+  });
+  assert.equal(new Set(checks.map(c=>c.ink)).size,4);
+  for(const {state,ratio} of checks)assert(ratio>=4.5,state+' contrast '+ratio);
+  await first.locator('[data-zoom]').click();
+  const dialog=first.locator('dialog[open]');
+  await dialog.waitFor();
+  await dialog.locator('[data-plus]').click();
+  assert(await dialog.locator('.diagram-view').evaluate(v=>v.scrollWidth>v.clientWidth));
+  await dialog.locator('[data-fit]').click();
+  assert(await dialog.locator('.diagram-view').evaluate(v=>v.scrollWidth===v.clientWidth));
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({state:'detached'});
+  await page.locator('.example-files [data-cpp="game/weighted_graph_game.hpp"]').click();
+  await page.waitForFunction(()=>document.querySelector('.sourcebar strong')?.textContent==='game/weighted_graph_game.hpp'
+    && document.querySelector('#copy:enabled'));
+  assert.match(await page.locator('.source pre').textContent(), /最大化方先走/);
+  // 页签和依赖清单占用高度后，滚动到末尾仍要能看到最后一行。
+  assert(await page.locator('.source').evaluate(box=>{
+    const pre=box.querySelector('pre');
+    return pre.clientHeight>0 && pre.getBoundingClientRect().bottom<=box.getBoundingClientRect().bottom;
+  }));
+  assert(await page.evaluate(()=>location.hash===algoCP.items['game/cat-and-mouse'].url));
+}
+
 (async()=>{
   const browser=await chromium.launch({channel:'chrome'});
   try {
@@ -40,6 +85,7 @@ const assert=require('node:assert/strict');
         document.querySelector('.mobile-toc')?.textContent.includes('莫队') &&
         document.title.includes(Object.values(algoCP.items).find(i=>i.url===hash).title),url);
     }
+    await checkGameReader(page);
     const counts=await page.evaluate(async()=>{
       const counts={};
       for(const group of ['ds','dp','comb','greedy','string']){

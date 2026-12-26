@@ -14,7 +14,7 @@ const cache=new Map();
 let generation=0;
 function load(file){
   if(!cache.has(file)){
-    cache.set(file,fetch('library/'+file+'?v=api16').then(response=>{
+    cache.set(file,fetch('library/'+file+'?v=api17').then(response=>{
       if(!response.ok)throw Error('无法读取 '+file);
       return file.endsWith('.json')?response.json():response.text();
     }).catch(e=>{cache.delete(file);throw e}));
@@ -86,7 +86,7 @@ async function fillCode(source,token){
     const code=await load(headerPath(source));
     if(!active())return;
     pre.textContent=code;
-    import('./game/js/utils.js').then(({highlightCpp})=>{
+    import('./game/js/utils.js?v=api17').then(({highlightCpp})=>{
       if(!active())return;
       const rich=document.createElement('code');
       rich.innerHTML=highlightCpp(code);
@@ -121,6 +121,43 @@ function mountSource({source,files},token){
     return button;
   });
   buttons[0].click();
+}
+// 放大矢量图。保留原图的阅读位置，窄屏可以横向滚动或缩放到窗口宽度。
+function showDiagram(figure){
+  const svg=figure.querySelector('svg');
+  const dialog=document.createElement('dialog');
+  dialog.className='diagram-dialog';
+  dialog.setAttribute('aria-label',svg.getAttribute('aria-label'));
+  dialog.innerHTML='<div class="diagram-actions"><button type="button" data-fit>适应宽度</button>'+
+    '<button type="button" data-minus aria-label="缩小图示">−</button>'+
+    '<button type="button" data-plus aria-label="继续放大">＋</button>'+
+    '<button type="button" data-close autofocus>关闭</button></div>'+
+    '<div class="diagram-view" tabindex="0"></div>';
+  const view=dialog.querySelector('.diagram-view');
+  // 复制静态 SVG 时给箭头及其引用换一组 ID，避免与正文重名。
+  view.innerHTML=svg.outerHTML.replaceAll('arrow-', 'zoom-arrow-');
+  const image=view.firstElementChild;
+  const minus=dialog.querySelector('[data-minus]'),plus=dialog.querySelector('[data-plus]');
+  // 按视窗中心缩放，边界处保留可见的图像范围。
+  function resize(width){
+    const center=(view.scrollLeft+view.clientWidth/2)/image.getBoundingClientRect().width;
+    width=Math.max(view.clientWidth,Math.min(3000,width));
+    image.style.width=width+'px';
+    view.scrollLeft=center*width-view.clientWidth/2;
+    minus.disabled=width<=view.clientWidth;
+    plus.disabled=width>=3000;
+  }
+  dialog.querySelector('[data-fit]').onclick=()=>resize(view.clientWidth);
+  minus.onclick=()=>resize(image.clientWidth/1.3);
+  plus.onclick=()=>resize(image.clientWidth*1.3);
+  dialog.querySelector('[data-close]').onclick=()=>dialog.close();
+  dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
+  dialog.onclose=()=>dialog.remove();
+  figure.append(dialog);
+  dialog.showModal();
+  // 手机竖屏打开双栏图时，先完整显示左半幅。
+  resize(Math.max(view.clientWidth,Math.min(1020,view.clientWidth*2)));
+  view.scrollLeft=0;
 }
 function crumb(group,title,category=''){
   return '<div class="crumbs"><a href="#/">算法库</a> / <a href="#/'+group+'">'+groups[group]+'</a>'+
@@ -371,14 +408,28 @@ function lesson(key,row,token){
   });
   if(row.html){
     const chapter=$('.chapter');
+    for(const figure of chapter.querySelectorAll('.diagram-figure')){
+      const zoom=figure.querySelector('[data-zoom]');
+      if(!zoom)continue;
+      figure.querySelector('.diagram-svg').onclick=zoom.onclick=()=>showDiagram(figure);
+    }
     for(const a of chapter.querySelectorAll('a[href^="#"]')){
       const id='game/'+a.getAttribute('href').slice(1);
       if(items[id])a.href=items[id].url;
       else a.onclick=e=>{e.preventDefault();document.getElementById(a.hash.slice(1))?.scrollIntoView()};
     }
+    // 同章有多个模板时直接切换源码，窄屏滚动到代码区，保留当前讲解和目录。
     for(const b of chapter.querySelectorAll('[data-cpp]')){
       const target='game/'+b.dataset.cpp.split('/').pop().replace(/\.hpp$/,'');
-      if(sources.has(target))b.onclick=()=>{location.hash='/code/'+target};
+      if(!sources.has(target))continue;
+      const tab=item.files?.findIndex(([,path])=>path===headerPath(target))??-1;
+      b.onclick=()=>{
+        if(tab>=0)$('.source-files').children[tab].click();
+        else if(target!==source){location.hash='/code/'+target;return}
+        const panel=$('.source');
+        if(getComputedStyle(panel).position!=='sticky')panel.scrollIntoView({block:'start'});
+        panel.querySelector('pre').focus({preventScroll:true});
+      };
     }
     for(const b of chapter.querySelectorAll('[data-copy]'))b.onclick=async()=>{
       const code=b.closest('.code-block').querySelector('code');

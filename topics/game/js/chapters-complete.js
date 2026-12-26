@@ -1,4 +1,3 @@
-import { renderCodeBlock } from "./utils.js";
 import { DIAGRAMS } from "./diagrams.js";
 
 export const COMPLETE_CHAPTERS = [
@@ -9,7 +8,7 @@ export const COMPLETE_CHAPTERS = [
     badge: "Winning Ways I–II 完全体",
     summary: "一般不平等博弈的正则形式化简（劣选项与可逆步）、Thermograph 热图轨迹与 Thermostrat、Heating/Cooling 算子、Snort/Domineering 以及 All-Small 原子权（Atomic Weight）。",
     keywords: ["Thermography", "Cooling", "Heating", "Thermostrat", "Atomic Weight", "All-Small", "Domineering", "Toads-and-Frogs", "可逆步"],
-    html: () => `
+    html: example => `
       <div class="chapter-meta">
         <span class="badge level-adv">完全体 · Winning Ways Vol. 1–2</span>
         <span class="badge">参考：WW Ch. 1–6, 8, 9–10 · ONAG Part I</span>
@@ -52,47 +51,14 @@ export const COMPLETE_CHAPTERS = [
         若按单纯规则算出的值为<strong>整数</strong>，还需与一个不在 $g$ 子局面中出现的<strong>远程星 $\\bigstar = *M$</strong> 比较偏心性（Eccentric Cases）：若 $g &gt; \\bigstar$，取严格不 $\\ge$ 所有 $\\operatorname{aw}(G^R)+2$ 的最大整数（如 $\\uparrow = \\{0\\mid *\\}$ 算出 $1$）；若 $g &lt; \\bigstar$，取严格不 $\\le$ 所有 $\\operatorname{aw}(G^L)-2$ 的最小整数。
       </p>
 
-      ${renderCodeBlock("cpp/partizan_thermograph.hpp (核心片段：正则化简、Thermograph 冻结温度与原子权)", `
-// 1. Conway 偏序 G <= H 记忆化判定
-bool PartizanArena::leq(int g, int h) {
-    if (g == h) return true;
-    auto key = std::make_pair(g, h);
-    if (auto it = leq_cache.find(key); it != leq_cache.end()) return it->second;
-    for (int gl : nodes[g].L) if (leq(h, gl)) return leq_cache[key] = false;
-    for (int hr : nodes[h].R) if (leq(hr, g)) return leq_cache[key] = false;
-    return leq_cache[key] = true;
-}
-
-// 2. Thermograph、Cooling、Heating 与 Atomic Weight（以精确有理数 Rational 求解，完整实现见弹窗）
-int PartizanArena::cool(int g, Rational t) {
-    g = canonicalize(g);
-    if (as_number(g).first) return g;
-    auto tg = thermograph(g);
-    if (t > tg.temperature) return from_rational_dyadic(tg.mean);
-    int t_game = from_rational_dyadic(t);
-    std::vector<int> L, R; for (int gl : nodes[g].L) L.push_back(sub(cool(gl, t), t_game));
-    for (int gr : nodes[g].R) R.push_back(add(cool(gr, t), t_game));
-    return make_canonical(std::move(L), std::move(R));
-}
-
-int PartizanArena::atomic_weight(int g) {
-    g = canonicalize(g);
-    if (g == ZERO) return ZERO;
-    int far_star = nimber(remote_m_absent_from(g));
-    int two = integer(2);
-    std::vector<int> a_m2, d_p2; for (int gl : nodes[g].L) a_m2.push_back(sub(atomic_weight(gl), two));
-    for (int gr : nodes[g].R) d_p2.push_back(add(atomic_weight(gr), two));
-    int g0 = make_canonical(a_m2, d_p2);
-    if (!as_integer(g0).first) return g0;
-    if (gt(g, far_star)) return largest_int_not_geq_all(d_p2);
-    if (lt(g, far_star)) return least_int_not_leq_all(a_m2);
-    return g0;
-}
-      `)}
-      <p>
-        查看完整可编译模板：
-        <button type="button" class="code-modal-trigger" data-cpp="cpp/partizan_thermograph.hpp">弹窗查看 cpp/partizan_thermograph.hpp 完整源码</button>
-      </p>
+      ${example("求局面的均值和温度", {partizan_thermograph: "规范形与温度图"}, `
+cp::PartizanArena a;
+// 先构造 {1 | -1}，把它作为右方的选择。
+int right = a.make_canonical({a.integer(1)}, {a.integer(-1)});
+int game = a.make_canonical({a.integer(2)}, {right});
+auto t = a.thermograph(game);
+assert(t.mean == cp::Rational(1));
+assert(t.temperature == cp::Rational(1));`)}
     `
   },
 
@@ -103,7 +69,7 @@ int PartizanArena::atomic_weight(int g) {
     badge: "Winning Ways + Ferguson I 完全体",
     summary: "覆盖 Take-and-Break 八进制/十六进制算术周期、C.A.B. Smith 有环图广义 SG 定理与和游戏合成、Plambeck-Siegel 反常商幺半群以及完整 Nimstring 点格棋求解。",
     keywords: ["Octal", "Arithmetic Period", "Smith", "Loopy", "Misere Quotient", "Nimstring", "Dots and Boxes", "Dawson", "Kayles"],
-    html: () => `
+    html: example => `
       <div class="chapter-meta">
         <span class="badge level-adv">完全体 · ICG 深水区</span>
         <span class="badge">参考：WW Ch. 4, 11–16 · Ferguson I.3.4</span>
@@ -135,41 +101,18 @@ int PartizanArena::atomic_weight(int g) {
         利用边对偶映射把棋盘变成若干带“通向地面弦”的硬币节点图，捕捉任意硬币的最后一条弦即可获得连续出手权。在长链较多的高手残局中适用 Double-Cross 奇偶制御律；在小残局上直接按连击状态拓展回溯即可算出<strong>精确分差</strong>与 <strong>Nimstring 正常 SG 值</strong>。
       </p>
 
-      ${renderCodeBlock("cpp/misere_loopy_octal.hpp (核心片段：Smith 有环 SG 与 Octal 算术周期探测)", `
-// 1. SmithLoopySG: 按 mex m = 0, 1, 2... 逐层求可逃逸核不动点（sg[u] = -1 表示 infinity）
-void SmithLoopySG::solve() {
-    sg.assign(n, -1);
-    std::vector<std::vector<int>> radj(n); for (int u = 0; u < n; ++u) for (int v : adj[u]) radj[v].push_back(u);
-    for (int m = 0;; ++m) {
-        std::vector<bool> has_all(n, false), in_final(n, false), escaped(n, false);
-        std::vector<int> rem_unassigned(n, 0);
-        for (int u = 0; u < n; ++u) if (sg[u] == -1) {
-            std::vector<bool> seen(m, false); int cnt = 0;
-            for (int v : adj[u]) if (sg[v] >= 0 && sg[v] < m && !seen[sg[v]]) { seen[sg[v]] = true; ++cnt; }
-            else if (sg[v] == -1) ++rem_unassigned[u];
-            if (cnt == m) has_all[u] = true;
-        }
-        std::queue<int> q;
-        for (int u = 0; u < n; ++u) if (sg[u] == -1 && has_all[u] && rem_unassigned[u] == 0) {
-            in_final[u] = true; q.push(u);
-        }
-        int added = 0;
-        while (!q.empty()) {
-            int u = q.front(); q.pop(); sg[u] = m; ++added;
-            for (int p : radj[u]) if (sg[p] == -1 && !in_final[p] && !escaped[p]) {
-                escaped[p] = true;
-                for (int pp : radj[p]) if (sg[pp] == -1 && !in_final[pp] && !escaped[pp]) {
-                    if (--rem_unassigned[pp] == 0 && has_all[pp]) { in_final[pp] = true; q.push(pp); }
-                }
-            }
-        }
-        if (added == 0) break;
-    }
-}
-      `)}
-      <p>
-        <button type="button" class="code-modal-trigger" data-cpp="cpp/misere_loopy_octal.hpp">弹窗查看 cpp/misere_loopy_octal.hpp 完整源码</button>
-      </p>
+      ${example("比较有限局面和有环局面", {misere_loopy_octal: "有环博弈与周期"}, `
+auto sg = cp::OctalGameSolver::compute_sg("0.77", 140);
+assert(cp::OctalGameSolver::detect_arithmetic_period(sg).period == 12);
+
+// 0 和 1 既可互达，也可直接终止。-1 表示没有有限 SG 值。
+cp::SmithLoopySG g(3);
+g.add_edge(0, 1);
+g.add_edge(1, 0);
+g.add_edge(0, 2);
+g.add_edge(1, 2);
+g.solve();
+assert(g.sg[2] == 0 && g.sg[0] == -1);`)}
     `
   },
 
@@ -180,7 +123,7 @@ void SmithLoopySG::solve() {
     badge: "Ferguson Part II + App. 2 完全体",
     summary: "涵盖原对偶混合策略向量 (p*, q*) 抽取、2×n 下包络 O(n log n)、Brown-Robinson 虚拟对弈、不完全信息 Kuhn 树行为策略、Shapley 随机博弈 Bellman 压缩及 Concave-Convex 连续博弈。",
     keywords: ["Simplex", "Mixed Strategy", "2xn Envelope", "Fictitious Play", "Kuhn Tree", "Behavioral Strategy", "Shapley Stochastic", "Concave-Convex"],
-    html: () => `
+    html: example => `
       <div class="chapter-meta">
         <span class="badge level-adv">完全体 · 连续与随机零和</span>
         <span class="badge">参考：Ferguson Part II Ch. 2–7 &amp; Appendix 2</span>
@@ -205,35 +148,16 @@ void SmithLoopySG::solve() {
         <li><strong>Concave–Convex 连续核函数（II.7.3）</strong>：若收益核 $A(x,y)$ 在紧区间上关于 $x$ 严格凹、关于 $y$ 严格凸，由 Sion 极小极大定理双方均存在<strong>纯策略最优解</strong>，可用内外双层三分直接锁定鞍点。</li>
       </ul>
 
-      ${renderCodeBlock("cpp/zero_sum_complete.hpp (核心片段：Shapley 随机收缩迭代与 Brown–Robinson Fictitious Play)", `
-// 1. Shapley 随机零和博弈 Bellman 收缩迭代 (v_k <- Val(M_k(v)))
-std::pair<std::vector<double>, std::vector<MatrixGameSolution>>
-ShapleyStochasticGame::solve(double tol, int max_iter) const {
-    std::vector<double> v(n_states, 0.0), nv(n_states, 0.0);
-    std::vector<MatrixGameSolution> sols(n_states);
-    for (int it = 0; it < max_iter; ++it) {
-        double max_diff = 0.0;
-        for (int k = 0; k < n_states; ++k) {
-            const auto &st = states[k];
-            std::vector<std::vector<double>> mat(st.m, std::vector<double>(st.n, 0.0));
-            for (int i = 0; i < st.m; ++i)
-                for (int j = 0; j < st.n; ++j) {
-                    mat[i][j] = st.reward[i][j];
-                    for (int nxt = 0; nxt < n_states; ++nxt) mat[i][j] += st.trans[i][j][nxt] * v[nxt];
-                }
-            sols[k] = solve_matrix_game_full(mat);
-            nv[k] = sols[k].value;
-            max_diff = std::max(max_diff, std::abs(nv[k] - v[k]));
-        }
-        v = nv;
-        if (max_diff < tol) break;
-    }
-    return {v, sols};
-}
-      `)}
-      <p>
-        <button type="button" class="code-modal-trigger" data-cpp="cpp/zero_sum_complete.hpp">弹窗查看 cpp/zero_sum_complete.hpp 完整源码</button>
-      </p>
+      ${example("比较一次收益与重复收益", {zero_sum_complete: "随机零和博弈"}, `
+// 只有一个状态和一对行动，每次得 1 分，以 1/2 的概率继续。
+cp::ShapleyStochasticGame g(1);
+g.set_state(0, {{1}}, {{{0.5}}});
+auto [value, strategy] = g.solve();
+assert(std::abs(value[0] - 2.0) < 1e-7);
+
+// 对照一次性的零和博弈。
+auto once = cp::solve_matrix_game_full({{1}});
+assert(std::abs(once.value - 1) < 1e-9);`)}
     `
   },
 
@@ -244,7 +168,7 @@ ShapleyStochasticGame::solve(double tol, int max_iter) const {
     badge: "Ferguson III–IV + Winning Ways III–IV 完全体",
     summary: "涵盖双矩阵严格劣策略迭代消去 IESDS、纯/混合 Nash 均衡、Cournot/Bertrand/Stackelberg 寡头、TU/NTU 谈判、Core/Shapley Value/Nucleolus，以及 Shannon Switching、Peg Solitaire、DLX 与 Game of Life。",
     keywords: ["Nash Equilibrium", "IESDS", "Cournot", "Stackelberg", "Core", "Shapley Value", "Nucleolus", "Shannon Switching", "Peg Solitaire", "DLX", "Game of Life"],
-    html: () => `
+    html: example => `
       <div class="chapter-meta">
         <span class="badge level-adv">完全体 · 非合作/合作与谜题代数</span>
         <span class="badge">参考：Ferguson III–IV, App. 1 &amp; 3 · WW Vol. 3 Ch. 17–22 &amp; Vol. 4</span>
@@ -280,31 +204,16 @@ ShapleyStochasticGame::solve(double tol, int max_iter) const {
         <li><strong>Soma 方块多联骨牌精确覆盖（DLX, WW Vol. 4 Ch. 24）&amp; Conway 生命游戏（WW Vol. 4 Ch. 25）</strong>：附带 Knuth Dancing Links 通用精确覆盖框架及生命游戏振荡器/飞船周期判环器。</li>
       </ul>
 
-      ${renderCodeBlock("cpp/general_sum_coalitional.hpp & cpp/puzzles_solitaire.hpp (核心片段：Shapley 值与极限核心/开关博弈)", `
-// 1. O(n * 2^n) 计算多人联盟博弈 Shapley Value
-std::vector<double> CoalitionalGame::shapley_value() const {
-    std::vector<double> fact(n + 1, 1.0), phi(n, 0.0); for (int i = 1; i <= n; ++i) fact[i] = fact[i - 1] * i;
-    int full = (1 << n) - 1;
-    // 全体联盟没有可加入的玩家，跳过它以免访问负数阶乘。
-    for (int mask = 0; mask < full; ++mask) {
-        int sz = std::popcount(static_cast<unsigned>(mask));
-        double w = fact[sz] * fact[n - 1 - sz] / fact[n];
-        for (int i = 0; i < n; ++i)
-            if (!((mask >> i) & 1)) phi[i] += w * (v[mask | (1 << i)] - v[mask]);
-    }
-    return phi;
-}
+      ${example("检查联盟分配与独立跳棋", {general_sum_coalitional: "合作博弈", puzzles_solitaire: "单人谜题"}, `
+// 掩码的第 i 位表示编号从 0 开始的玩家 i。只有三人合作时才能获得 1。
+cp::CoalitionalGame g(3);
+g.v[7] = 1;
+auto share = g.shapley_value();
+assert(std::abs(share[0] - 1.0 / 3) < 1e-9);
 
-// 2. Core 非空性与最小超额分配（归约到矩阵博弈）+ ShannonSwitchingGame / PegSolitaireSolver / DLX
-//    auto [in_core, pt] = cg.least_core_or_nucleolus_init();
-//    ShannonSwitchingGame sh(n); sh.short_wins_second(s, t); sh.short_wins_first(s, t);
-//    PegSolitaireSolver peg(cells); peg.solve(start_mask, goal_mask);
-      `)}
-      <p>
-        <button type="button" class="code-modal-trigger" data-cpp="cpp/general_sum_coalitional.hpp">弹窗查看 cpp/general_sum_coalitional.hpp</button>
-        &nbsp;
-        <button type="button" class="code-modal-trigger" data-cpp="cpp/puzzles_solitaire.hpp">弹窗查看 cpp/puzzles_solitaire.hpp</button>
-      </p>
+// 棋盘有三个位置，0 号位置的棋子跳过 1 号位置，最后只有位置 2 有棋子。
+cp::PegSolitaireSolver board({{0, 0}, {0, 1}, {0, 2}});
+assert(board.solve(0b011, 0b100).size() == 1);`)}
     `
   },
 
@@ -315,14 +224,14 @@ std::vector<double> CoalitionalGame::shapley_value() const {
     badge: "Codeforces · AtCoder · 洛谷/NOI 专题",
     summary: "补齐全部三大 OJ 高分博弈模型：Every-SG、CF455B 双状态串联、01-Trie 全局异或 MEX、AGC048D 阈值区间 DP、P3210 单调栈消峰、P4363 轮廓线 DP、Mousetrap 堵边捉鼠、AGC014D 匹配染色、AGC045A 线性基、P2490 数位 DP 计数与多人对抗。",
     keywords: ["Every-SG", "01Trie", "P6665", "AGC048D", "P3210", "P4363", "Mousetrap", "CF1404B", "CF455B", "AGC045A", "AGC014D", "AGC002E", "P1290", "P2490"],
-    html: () => `
+    html: example => `
       <div class="chapter-meta">
         <span class="badge level-adv">完全体 · 竞赛真题大满贯</span>
         <span class="badge">参考：Codeforces Div.1 · AtCoder AGC/ARC · 省选 / 集训队</span>
       </div>
       <h1 id="main-heading" tabindex="-1">CF / AtCoder / 洛谷竞赛高阶实战模型全录</h1>
       <p>
-        把教材理论搬到限时评测赛场时，出题人最常把博弈论与<strong>数据结构、树形 DP、区间消去、状压与数位 DP</strong>深度耦合。本专题集中梳理各大 OJ 中高频考察却容易遗漏的 14 种高阶实战模型，并全部配套即插即用 C++23 模板（<button type="button" class="code-modal-trigger" data-cpp="cpp/cp_advanced_games.hpp">cpp/cp_advanced_games.hpp</button>）。
+        把教材理论搬到限时评测赛场时，出题人最常把博弈论与<strong>数据结构、树形 DP、区间消去、状压与数位 DP</strong>深度耦合。本专题集中梳理各大 OJ 中高频考察却容易遗漏的 14 种高阶实战模型，并全部配套即插即用 C++23 模板（<button type="button" class="template-link" data-cpp="game/cp_advanced_games.hpp">game/cp_advanced_games.hpp</button>）。
       </p>
 
       ${DIAGRAMS.cpAdvancedVisuals()}
@@ -360,35 +269,16 @@ std::vector<double> CoalitionalGame::shapley_value() const {
         <li><strong>多人向量归纳（$K$-Player Tuple DAG）</strong>：多人非零和树/DAG 自底向上维护 $K$ 维收益向量，当前行动者从子节点选自己分量最大者即可。</li>
       </ul>
 
-      ${renderCodeBlock("cpp/cp_advanced_games.hpp (核心片段：01-Trie 全局 MEX · AGC048D 阈值 DP · P4363 轮廓线)", `
-// 1. 01-Trie 全局异或 MEX (避免 vector 扩容引用失效，insert/merge 均返回新根 ID)
-int global_mex(int u, int bit = MAX_BITS - 1) {
-    if (u == -1 || bit < 0) return 0;
-    push_down(u, bit);
-    int left_full = 1 << bit;
-    int c0 = (pool[u].ch[0] != -1) ? pool[pool[u].ch[0]].cnt : 0;
-    if (c0 < left_full) return global_mex(pool[u].ch[0], bit - 1);
-    return left_full + global_mex(pool[u].ch[1], bit - 1);
-}
+      ${example("整体异或后查询最小缺失值", {cp_advanced_games: "竞赛博弈"}, `
+cp::XorTrieSG<4> trie;
+int root = -1;
+for (int x : {0, 1, 3}) root = trie.insert(root, x);
+assert(trie.global_mex(root) == 2);
+trie.apply_xor(root, 2); // 变成 {2, 3, 1}。
+assert(trie.global_mex(root) == 0);
 
-// 2. AGC048D Pocky Game 阈值对调区间 DP
-inline bool pocky_game_first_wins(const std::vector<long long> &a) {
-    int n = static_cast<int>(a.size());
-    std::vector<std::vector<long long>> f(n, std::vector<long long>(n, 1)), g = f;
-    for (int len = 2; len <= n; ++len) {
-        for (int l = 0; l + len - 1 < n; ++l) {
-            int r = l + len - 1;
-            f[l][r] = (a[r] < g[l][r - 1]) ? 1 : f[l + 1][r] + (a[r] - g[l][r - 1] + 1);
-            g[l][r] = (a[l] < f[l + 1][r]) ? 1 : g[l][r - 1] + (a[l] - f[l + 1][r] + 1);
-        }
-    }
-    return a[0] >= f[0][n - 1];
-}
-// 其余 12 个模型（Every-SG, CF455B, P3210, P4363, Mousetrap, AGC045A, P2490 等）完整模板见下方弹窗
-      `)}
-      <p>
-        <button type="button" class="code-modal-trigger" data-cpp="cpp/cp_advanced_games.hpp">弹窗查看 cpp/cp_advanced_games.hpp 完整 450+ 行源码</button>
-      </p>
+// 两堆等高时，后手可以对称应对。
+assert(!cp::pocky_game_first_wins({2, 2}));`)}
     `
   }
 ];
