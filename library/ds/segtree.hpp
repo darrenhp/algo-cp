@@ -1,4 +1,5 @@
 #pragma once
+#include "detail/flat_segment_boundary.hpp"
 #include "detail/prod_runs.hpp"
 
 // 下标从 0 开始，区间 [l,r) 左闭右开。
@@ -74,29 +75,7 @@ template <class S, auto op, auto e> struct SegTreeBase {
         return max_right(l, f, std::move(init));
     }
     template <class F> int max_right(int l, F f, S init = e()) const {
-        assert(0 <= l && l <= _n);
-        assert(f(init));
-        if (l == _n) return _n;
-        l += size;
-        do {
-            while (l % 2 == 0)
-                l >>= 1;
-            S next = op(init, d[l]);
-            if (!f(next)) {
-                while (l < size) {
-                    l = (2 * l);
-                    next = op(init, d[l]);
-                    if (f(next)) {
-                        init = std::move(next);
-                        l++;
-                    }
-                }
-                return l - size;
-            }
-            init = std::move(next);
-            l++;
-        } while ((l & -l) != l);
-        return _n;
+        return boundary<false>(l, _n, f, std::move(init));
     }
 
     // 固定 r，求使 f(op(prod(l,r),init)) 成立的最小 l∈[0,r]。
@@ -105,29 +84,7 @@ template <class S, auto op, auto e> struct SegTreeBase {
         return min_left(r, f, std::move(init));
     }
     template <class F> int min_left(int r, F f, S init = e()) const {
-        assert(0 <= r && r <= _n);
-        assert(f(init));
-        if (r == 0) return 0;
-        r += size;
-        do {
-            r--;
-            while (r > 1 && (r % 2))
-                r >>= 1;
-            S next = op(d[r], init);
-            if (!f(next)) {
-                while (r < size) {
-                    r = (2 * r + 1);
-                    next = op(d[r], init);
-                    if (f(next)) {
-                        init = std::move(next);
-                        r--;
-                    }
-                }
-                return r + 1 - size;
-            }
-            init = std::move(next);
-        } while ((r & -r) != r);
-        return 0;
+        return boundary<true>(0, r, f, std::move(init));
     }
 
     // 返回 {value,from,to}，闭区间包含两端。proj 默认取整个聚合值，也可用成员指针。
@@ -153,6 +110,15 @@ template <class S, auto op, auto e> struct SegTreeBase {
   private:
     int _n, size, log;
     std::vector<S> d;
+
+    template <bool, class Tree, class Proj>
+    friend auto detail::prod_runs(Tree &, int, int, int, int, Proj);
+
+    // 从指定区间 [l,r) 的一端开始二分，初值包含已算好的部分。
+    template <bool Left> int boundary(int l, int r, auto &pred, S acc) const {
+        assert(0 <= l && l <= r && r <= _n && pred(acc));
+        return detail::flat_segment_boundary<Left, op>(d, l, r, pred, std::move(acc), [](int) {});
+    }
 
     void update(int k) { d[k] = op(d[2 * k], d[2 * k + 1]); }
 };

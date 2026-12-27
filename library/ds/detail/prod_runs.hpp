@@ -9,7 +9,7 @@ template <class T> struct ProdRun {
 };
 
 namespace detail {
-// 按扩展顺序合并等值段。要求投影值一旦改变就不再变回，k 段共 O(k log n)。
+// 在指定端点范围内按扩展顺序合并等值段。投影值改变后不能变回，k 段共 O(k log n)。
 template <bool Left, class Tree, class Proj>
 auto prod_runs(Tree &tree, [[maybe_unused]] int n, int fixed, int from, int to, Proj proj) {
     using S = decltype(tree.prod(0, 0));
@@ -18,23 +18,18 @@ auto prod_runs(Tree &tree, [[maybe_unused]] int n, int fixed, int from, int to, 
     assert(0 <= fixed && fixed <= n);
     assert(from > to || (0 <= from && to <= n && (Left ? to <= fixed : fixed <= from)));
     while (from <= to) {
-        const S cur = Left ? tree.prod(to, fixed) : tree.prod(fixed, from);
-        T value = std::invoke(proj, cur);
-        if (from == to) {
-            runs.push_back({std::move(value), from, to});
-            break;
-        }
-        // 用已算出的 cur 作为初值，只在新增部分上二分，起点一定通过判定。
+        S cur = Left ? tree.prod(to, fixed) : tree.prod(fixed, from);
+        T value = std::invoke(proj, std::as_const(cur));
+        // 仅在 [from,to) 内试拼新块。范围外即使再次出现 value，也不能影响本段的边界。
         auto same = [&](const S &next) { return std::invoke(proj, next) == value; };
+        int end = from == to ? from : tree.template boundary<Left>(from, to, same, std::move(cur));
         if constexpr (Left) {
-            int lo = std::max(from, tree.min_left(to, same, cur));
-            runs.push_back({std::move(value), lo, to});
-            to = lo - 1;
+            runs.push_back({std::move(value), end, to});
+            to = end - 1;
         } else {
-            int hi = std::min(to, tree.max_right(from, same, cur));
-            runs.push_back({std::move(value), from, hi});
-            if (hi == to) break;
-            from = hi + 1;
+            runs.push_back({std::move(value), from, end});
+            if (end == to) break;
+            from = end + 1;
         }
     }
     return runs;
