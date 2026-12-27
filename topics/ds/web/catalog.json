@@ -59,21 +59,34 @@
     "title": "稀疏表",
     "name": "Sparse Table · RMQ",
     "rating": 1600,
-    "cost": "O(1) 查询",
+    "cost": "查询 O(1) · 二分 O(log n)",
     "category": "range",
     "origin": "hitonanode/cplib-cpp/sparse_table/sparse_table.hpp",
-    "desc": "静态最值、GCD 与按位运算。",
-    "idea": "预处理每个起点长度为二次幂的块。取不超过区间长度的最大块长，从两端各取一块便能覆盖全部位置。",
-    "note": "下标从 0 开始，prod(l,r) 查询 [l,r)，空段返回 M::e()。min、max、gcd 分别用 MinSparseTable、MaxSparseTable、GcdSparseTable。GCD 输入非负。自定义 M::op 需要结合且幂等。",
-    "tip": "求和会重复计算交叠部分。若运算只有结合律，改看猫树。",
-    "example": "std::vector<int> a{4, 2, 7};\ncp::MinSparseTable<int> mn(a);\ncp::MaxSparseTable<int> mx(a);\ncp::GcdSparseTable<int> g(a);\nassert(mn.prod(1, 3) == 2 && mx.prod(1, 3) == 7);\nassert(g.prod(0, 2) == 2 && g.prod(2, 2) == 0);\ncp::SparseTable<cp::MinMonoid<int>> t(a);\nassert(t.prod(0, 3) == 2);",
+    "desc": "静态区间最值、GCD 与按位与或。可以固定一端二分，也可以一次列出所有等值段。",
+    "idea": "预处理每个起点长度为二次幂的块。查询时取首尾两个等长块覆盖 [l,r)，重叠元素由幂等性消去。二分时从大到小尝试拼接整块。以区间 GCD 为例，右端点从 1 移到 5 时依次得到 12、6、6、3、3，合并后只需处理三段。",
+    "note": "下标从 0 开始。prod(l,r) 查 [l,r)，空段返回 M::e()。max_right(l,f) 求满足 f 的最大 r，min_left(r,f) 求最小 l。二分的第三个参数是初值，默认为单位元。初值须满足 f，扩展时只能由真变假。right_runs(l) 和 left_runs(r) 从长度 1 开始，按扩展顺序返回 {value,from,to}，移动端点取闭区间 [from,to]。也可显式指定端点范围，k 段共 O(k log n)。",
+    "tip": "GCD 输入非负。分段要求值改变后不会再变回。自定义合并需结合且幂等，求和会重复计算重叠部分，可改用猫树。需要修改时，线段树支持相同的二分和分段接口。",
+    "example": "std::vector<int> a{12, 18, 6, 9, 3};\ncp::GcdSparseTable<int> B(a);\nassert(B.prod(0, 2) == 6 && B.prod(2, 2) == 0);\nassert(B.max_right(0, [](int g) { return g % 6 == 0; }) == 3);\nassert(B.min_left(4, [](int g) { return g % 9 == 0; }) == 3);\n\n// 固定 l = 0，r 递增。依次得到 {12,1,1}、{6,2,3}、{3,4,5}。\nauto D = B.right_runs(0);\nassert(D.size() == 3 && D[1].from == 2 && D[1].to == 3);\nint i = 0, j = 2, n = B.size();\n// 仅求从 j 开始的第一段时，传入已有区间的 GCD 作为初值。\nint g = B.prod(i, j);\nint k = B.max_right(j, [g](int x) { return x == g; }, g);\nassert(k == 3);\nfor (auto [x, from, to] : B.right_runs(i, j, n)) {\n    // 对所有 r ∈ [from,to]，B.prod(i,r) 都等于 x。\n    assert(B.prod(i, from) == x && B.prod(i, to) == x);\n}\n// 固定 r = 4，l 递减。依次得到 {9,3,3}、{3,0,2}。\nauto L = B.left_runs(4);\nassert(L.back().value == 3 && L.back().from == 0);\n\ncp::MinSparseTable<int> mn(a);\ncp::MaxSparseTable<int> mx(a);\nassert(mn.prod(0, 3) == 6 && mx.prod(0, 3) == 18);",
     "problem": "staticrmq",
     "api": {
       "entry": "cp::SparseTable",
       "calls": [
-        "prod"
+        "size",
+        "prod",
+        "max_right",
+        "min_left",
+        "right_runs",
+        "left_runs"
       ]
-    }
+    },
+    "aliases": [
+      "MinSparseTable",
+      "MaxSparseTable",
+      "GcdSparseTable",
+      "等值分段",
+      "区间 GCD 分段",
+      "稀疏表二分"
+    ]
   },
   {
     "id": "disjoint_sparse_table",
@@ -135,20 +148,34 @@
     "cost": "O(log n)",
     "category": "segment",
     "origin": "hitonanode/cplib-cpp/segmenttree/acl_segtree.hpp",
-    "desc": "单点赋值，区间聚合与首个失败位置。",
-    "idea": "迭代查询维护左右两个累积量，右侧新块总是前插。二分先跳过满足条件的整块，再在第一个失败的块中向下走。",
-    "note": "prod 查 [l,r)。谓词在单位元上为真，扩展区间时只能从真变假。 有 vector<M::S> 时直接写 cp::SegTree<M> t(a)。引入 monoid.hpp 后，可用 auto t = cp::make_segtree<cp::MinMaxMonoid<int>>(a) 把整数变成 {x,x}。单参数形式调用 M::leaf，也可以传入第二个参数指定转换。支持数组、views::filter 和单遍输入流。",
-    "tip": "寻找首个大于 x 的数时维护最大值，谓词取最大值不超过 x。若返回 n，整个后缀均合法。",
-    "example": "cp::SegTreeBase<int, [](int a, int b) { return (a > b ? a : b); },\n            []() {\n                return -1;\n            }>\n    s(std::vector<int>{2, 7, 3});\ns.set(0, 1);\nassert(s.max_right(0, [](int v) { return v <= 3; }) == 1);",
+    "desc": "单点赋值后，查询区间聚合值、二分满足条件的边界，或枚举连续等值段。",
+    "idea": "迭代查询维护左右两个累积量，右侧新块总是前插。二分跳过满足条件的整块，再在第一个失败的块中向下走。枚举 GCD 等值段时，每次只对新增部分做一次树上二分，k 段共 O(k log n)。",
+    "note": "下标从 0 开始。prod(l,r) 查 [l,r)。max_right 固定 l，min_left 固定 r，第三个参数可传初值，默认是单位元。谓词对初值为真，扩展时只能由真变假。right_runs(l) 和 left_runs(r) 默认只枚举非空段，返回 {value,from,to}，移动端点在闭区间 [from,to] 内。值改变后不能再变回，适用于最值、GCD、按位与或。异或与含负数的区间和通常不满足。",
+    "tip": "已有 vector<M::S> 时直接构造 SegTree<M>。要把每个 x 变成 {x,x}，可用 make_segtree<MinMaxMonoid<int>>(a)。默认调用 M::leaf，第二个参数可传自定义转换函数，支持数组、过滤视图和单遍输入流。",
+    "example": "std::vector<int> a{12, 18, 6, 9, 3};\ncp::SegTree<cp::GcdMonoid<int>> t(a);\nt.set(1, 12);  // 现在是 12、12、6、9、3\nauto d = t.right_runs(0);\nassert(d.front().value == 12 && d.front().to == 2);\nauto l = t.left_runs(4, 1, 3);  // l 从 3 递减到 1\nassert(l.back().value == 3 && l.back().from == 1);\n\n// 找到首个大于 15 的元素，若没有则返回 n。\ncp::SegTree<cp::MaxMonoid<int>> mx(a);\nassert(mx.max_right(0, [](int x) { return x <= 15; }) == 1);",
     "problem": "point_add_range_sum,cses/1143",
     "api": {
       "entry": "cp::SegTreeBase",
       "calls": [
         "set",
+        "get",
+        "prod",
+        "all_prod",
         "max_right",
+        "min_left",
+        "right_runs",
+        "left_runs",
         "make_segtree"
       ]
-    }
+    },
+    "example_deps": [
+      "ds/monoid"
+    ],
+    "aliases": [
+      "SegTree",
+      "等值分段",
+      "区间 GCD 分段"
+    ]
   },
   {
     "id": "affine_sum",
@@ -1042,11 +1069,11 @@
     "cost": "O(log n)",
     "category": "segment",
     "origin": "hitonanode/cplib-cpp/segmenttree/acl_lazysegtree.hpp",
-    "desc": "自行定义区间信息和标记，支持区间修改、查询与双向二分。",
+    "desc": "支持区间修改、查询、双向二分，也可以按指定字段枚举连续等值段。",
     "idea": "op 合并相邻段，e 返回空段。mapping(f,s) 把修改作用到整段摘要上，必须与合并相容。若只存和，区间加法无法得知要加多少次，所以示例把长度一起存入 S。",
-    "note": "prod 和 apply 用 [l,r)。composition(f,g) 先执行 g 再执行 f，id 返回恒等标记。二分谓词对 e() 成立且随扩展单调。 cp::make_lazy_segtree<A>(a) 构造 cp::LazySegTree<A>，按顺序调用 A::leaf，也可指定转换函数。用 views::filter 过滤后，下标按保留元素从 0 重新编号。",
-    "tip": "用覆盖和加法测试顺序。先覆盖为 3 再加 2 得到 5，反过来得到 3。构造 n 个零值叶子时要传 n 个 {0,1}，直接传 n 会初始化为空段。",
-    "example": "struct S {\n    long long sum, len;\n};\nusing Tree = cp::LazySegTreeBase<S, [](S a, S b) { return S{a.sum + b.sum, a.len + b.len}; },\n                              []() { return S{0, 0}; }, long long,\n                              [](long long d, S x) { return S{x.sum + d * x.len, x.len}; },\n                              [](long long f, long long g) { return f + g; },\n                              []() {\n                                  return 0LL;\n                              }>;\nTree t(std::vector<S>(4, {0, 1}));\nt.apply(1, 4, 3);\nassert(t.prod(0, 3).sum == 6);\nassert(t.max_right(0, [](S x) { return x.sum <= 4; }) == 2);\nassert(t.min_left(4, [](S x) { return x.sum <= 4; }) == 3);",
+    "note": "下标从 0 开始。prod 和 apply 用 [l,r)。composition(f,g) 先执行 g 再执行 f，id 返回恒等标记。二分谓词对初值成立且随扩展单调。初值默认为 e()，可用第三个参数指定。right_runs(l,proj) 和 left_runs(r,proj) 按 proj 提取的值分段，默认比较整个 S。每段 {value,from,to} 包含两端，要求提取的值改变后不再变回。k 段共 O(k log n)。",
+    "tip": "用覆盖和加法测试顺序。先覆盖为 3 再加 2 得到 5，反过来得到 3。make_lazy_segtree<A>(a) 按顺序调用 A::leaf，也可指定转换函数。过滤后的位置从 0 重新编号。构造 n 个零值叶子时用 n 个 {0,1}，直接传 n 会初始化为空段。",
+    "example": "struct S {\n    long long sum, len;\n};\nusing Tree = cp::LazySegTreeBase<S, [](S a, S b) { return S{a.sum + b.sum, a.len + b.len}; },\n                              []() { return S{0, 0}; }, long long,\n                              [](long long d, S x) { return S{x.sum + d * x.len, x.len}; },\n                              [](long long f, long long g) { return f + g; },\n                              []() {\n                                  return 0LL;\n                              }>;\nTree t(std::vector<S>(4, {0, 1}));\nt.apply(1, 4, 3);\nassert(t.prod(0, 3).sum == 6);\nassert(t.max_right(0, [](S x) { return x.sum <= 4; }) == 2);\nassert(t.min_left(4, [](S x) { return x.sum <= 4; }) == 3);\n\n// 数组为 0、3、3、3。只比较 sum，忽略每次都会变化的 len。\nauto d = t.left_runs(4, &S::sum);\nauto [sum, from, to] = d.back();\nassert(sum == 9 && from == 0 && to == 1);",
     "problem": "luogu/P3372,range_affine_range_sum,at/practice2/practice2_l",
     "api": {
       "entry": "cp::LazySegTreeBase",
@@ -1055,9 +1082,15 @@
         "prod",
         "max_right",
         "min_left",
-        "make_lazy_segtree"
+        "make_lazy_segtree",
+        "right_runs",
+        "left_runs"
       ]
-    }
+    },
+    "aliases": [
+      "LazySegTree",
+      "等值分段"
+    ]
   },
   {
     "id": "binary_lifting",

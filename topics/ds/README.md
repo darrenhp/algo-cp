@@ -89,18 +89,21 @@ int main() {
 
 | 操作 | 写法 | 需要注意 |
 | --- | --- | --- |
-| 单点修改、区间二分 | `cp::SegTree<M>` | `M::op(left,right)` 从左到右 |
-| [猫树（不交稀疏表，DST）](https://darrenhp.github.io/algo-cp/ds/#disjoint_sparse_table) | `cp::DisjointSparseTable<M>` | O(n log n) 预处理，O(1) 查询 |
+| [静态最值、GCD、按位与或](https://darrenhp.github.io/algo-cp/#/ds/sparse_table) | `cp::SparseTable<M>` | 合并需结合且幂等，O(1) 查询，O(log n) 二分 |
+| [单点修改、区间二分](https://darrenhp.github.io/algo-cp/#/ds/segtree) | `cp::SegTree<M>` | `M::op(left,right)` 从左到右 |
+| [猫树（不交稀疏表，DST）](https://darrenhp.github.io/algo-cp/#/ds/disjoint_sparse_table) | `cp::DisjointSparseTable<M>` | O(n log n) 预处理，O(1) 查询 |
 | 静态区间聚合，含空段 | `cp::SqrtTree<M>` | O(n log log n) 预处理，O(1) 查询，注意常数开销 |
 | 历史序列切分与拼接 | `cp::WeightBalancedTree<M>` | 根编号 0 表示空树，历史节点不回收 |
 | 矩形点权在线更新 | `cp::DynamicSegTree2D<M>` | 无需预登记修改坐标，M 必须可交换 |
 | 固定顺序滑动窗口 | `cp::Swag<M>` | 均摊 O(1) 入队出队 |
 | 整段改为相同函数 | `cp::RangeAssignProd<M>` | 段首总数按操作数摊还，单次覆盖可能删除许多段 |
 | 可交换前缀聚合 | `cp::MonoidBIT<M>` | 不能直接用于有序函数复合 |
-| 区间作用 | `cp::LazySegTree<A>` | `A::composition(f,g)` 先执行 g |
+| [区间作用](https://darrenhp.github.io/algo-cp/#/ds/lazy_segtree) | `cp::LazySegTree<A>` | `A::composition(f,g)` 先执行 g |
 | 区间作用与撤销 | `cp::RollbackLazySegTree<A>` | 查询不写历史，支持 `snapshot()` 与 `rollback(s)` |
 
-规则 M 提供 `S / op / e`。可用 `ReverseMonoid<M>` 翻转顺序，或用 `ProductMonoid<L,R>` 同时保存两套信息。作用规则 A 还提供 `F / mapping / composition / id`。[加乘覆盖与翻转逆序对](https://darrenhp.github.io/algo-cp/ds/#actions) 都用 `A::leaf(x)` 生成叶子。初始化 n 个零时要区分空段和单个零。
+稀疏表、线段树和懒线段树都支持 `max_right`、`min_left`。若固定一端后查询值一旦变化就不会变回，可用 `right_runs(l)` 或 `left_runs(r)` 枚举等值段。查询区间是 `[l,r)`，每段的移动端点范围是 `[from,to]`。参见[二分和等值分段示例](../../docs/api-review.md#固定一端做二分和等值分段)。
+
+规则 M 提供 `S / op / e`。可用 `ReverseMonoid<M>` 翻转顺序，或用 `ProductMonoid<L,R>` 同时保存两套信息。作用规则 A 还提供 `F / mapping / composition / id`。[加乘覆盖与翻转逆序对](https://darrenhp.github.io/algo-cp/#/ds/actions) 都用 `A::leaf(x)` 生成叶子。初始化 n 个零时要区分空段和单个零。
 
 对照 [单点修改](examples/point_set_range_composite.cpp) 和 [区间覆盖](examples/range_set_range_composite.cpp)，两份程序的查询完全相同。再看 [成段连边](examples/range_parallel_unionfind.cpp)，每次通过保留根与被并根的回调更新外部贡献。
 

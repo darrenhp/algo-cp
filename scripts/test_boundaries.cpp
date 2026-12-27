@@ -20,6 +20,9 @@
 #include "graph/flow/line_flow.hpp"
 #include "graph/flow/b-flow.hpp"
 #include "ds/actions.hpp"
+#include "ds/sparse_table.hpp"
+#include "ds/segtree.hpp"
+#include "ds/lazy_segtree.hpp"
 #include "ds/dynamic_segtree.hpp"
 #include "ds/dynamic_lazy_segtree.hpp"
 #include "ds/persistent_lazy_segtree.hpp"
@@ -38,7 +41,119 @@ struct IncreasingAffine : AffineSumAction<> {
     static long long mapping(F f, long long x) { return f.a * x + f.b; }
 };
 
+// 只保留首尾元素，结合且幂等，但交换合并顺序会改变结果。
+struct FirstLast {
+    using S = pair<int, int>;
+    static S e() { return {-1, -1}; }
+    static S op(S x, S y) {
+        if (x == e()) return y;
+        if (y == e()) return x;
+        return {x.first, y.second};
+    }
+};
+
+// 逐个移动端点，独立验证分段顺序、闭区间截断和是否计入空段。
+template <class Tree, class Query, class Proj = identity>
+void check_runs(Tree &t, int n, int p, Query query, Proj proj = {}) {
+    auto brute = [&](int from, int to, bool left) {
+        vector<ProdRun<int>> runs;
+        for (int i = from; i <= to; ++i) {
+            int v = left ? query(i, p) : query(p, i);
+            if (!runs.empty() && runs.back().value == v)
+                runs.back().to = i;
+            else
+                runs.push_back({v, i, i});
+        }
+        if (left) ranges::reverse(runs);
+        return runs;
+    };
+    assert(t.right_runs(p, proj) == brute(p + 1, n, false));
+    assert(t.left_runs(p, proj) == brute(0, p - 1, true));
+    for (int from = p; from <= n; ++from)
+        for (int to = from; to <= n; ++to)
+            assert(t.right_runs(p, from, to, proj) == brute(from, to, false));
+    for (int to = p; to >= 0; --to)
+        for (int from = 0; from <= to; ++from)
+            assert(t.left_runs(p, from, to, proj) == brute(from, to, true));
+}
+
+bool equal_six(int g) { return g == 6; }
+
+void test_prod_runs() {
+    {
+        vector<int> a{12, 18, 6, 9, 3};
+        const GcdSparseTable<int> st(a);
+        const SegTree<GcdMonoid<int>> tree(a);
+        // 判定对单位元不成立，传入已经算好的 [0,2) 作为初值。
+        assert(st.max_right<equal_six>(2, st.prod(0, 2)) == 3);
+        assert(tree.max_right<equal_six>(2, tree.prod(0, 2)) == 3);
+        assert(st.min_left<equal_six>(2, st.prod(2, 3)) == 0);
+        assert(tree.min_left<equal_six>(2, tree.prod(2, 3)) == 0);
+        assert((tree.right_runs(0, 2, 4) == vector<ProdRun<int>>{{6, 2, 3}, {3, 4, 4}}));
+        assert((st.left_runs(4) == vector<ProdRun<int>>{{9, 3, 3}, {3, 0, 2}}));
+        assert(st.right_runs(2, 4, 3).empty() && tree.left_runs(4, 1, 0).empty());
+        // 和的合并不幂等，已有区间若重复合并，下面的段界会偏移。
+        SegTree<SumMonoid<int>> sum(vector<int>{0, 0, 5, 0, 0, 2});
+        assert((sum.right_runs(0) == vector<ProdRun<int>>{{0, 1, 2}, {5, 3, 5}, {7, 6, 6}}));
+        assert((sum.left_runs(6) == vector<ProdRun<int>>{{2, 3, 5}, {7, 0, 2}}));
+    }
+    mt19937 rng(125);
+    for (int n = 0; n <= 14; ++n) {
+        vector<int> a(n);
+        SegTree<GcdMonoid<int>> seg(a);
+        using A = AddMinCountAction<int>;
+        // 空段的 min 字段是 0，保持实值为正，显式计入空段时也不会变回 0。
+        vector<int> b(n, 1);
+        auto lazy = make_lazy_segtree<A>(b);
+        for (int rep = 0; rep < 12; ++rep) {
+            if (n && rep) {
+                int i = rng() % n, x = rng() % 10;
+                seg.set(i, a[i] = 6 * x);
+                int r = i + 1 + rng() % (n - i);
+                lazy.apply(i, r, x);
+                for (int j = i; j < r; ++j) b[j] += x;
+            }
+            const GcdSparseTable<int> st(a);
+            auto g = [&](int l, int r) {
+                return accumulate(a.begin() + l, a.begin() + r, 0, gcd<int, int>);
+            };
+            auto mn = [&](int l, int r) {
+                return l == r ? 0 : *min_element(b.begin() + l, b.begin() + r);
+            };
+            for (int p = 0; p <= n; ++p) {
+                check_runs(st, n, p, g);
+                check_runs(as_const(seg), n, p, g);
+                check_runs(lazy, n, p, mn, &A::S::min);
+                auto ok = [](int v) { return v % 12 == 0; };
+                int l = p, r = p;
+                while (r < n && ok(g(p, r + 1))) ++r;
+                while (l && ok(g(l - 1, p))) --l;
+                assert(st.max_right(p, ok) == r && st.min_left(p, ok) == l);
+            }
+        }
+        vector<FirstLast::S> items;
+        for (int i = 0; i < n; ++i) items.emplace_back(i, i);
+        const SparseTable<FirstLast> st(items);
+        const SegTree<FirstLast> seg2(items);
+        for (int p = 0; p <= n; ++p) {
+            auto last = [](int l, int r) { return l == r ? -1 : (r - 1) / 3; };
+            auto first = [](int l, int r) { return l == r ? -1 : l / 3; };
+            auto by_first = [](auto v) { return v.first == -1 ? -1 : v.first / 3; };
+            auto by_last = [](auto v) { return v.second == -1 ? -1 : v.second / 3; };
+            check_runs(st, n, p, first, by_first);
+            check_runs(st, n, p, last, by_last);
+            check_runs(seg2, n, p, first, by_first);
+            check_runs(seg2, n, p, last, by_last);
+            for (int i = p; i <= n; ++i)
+                assert(st.max_right(p, [i](auto v) { return v.second < i; }) == i);
+            for (int i = 0; i <= p; ++i)
+                assert(st.min_left(p, [i](auto v) { return v.first < 0 || v.first >= i; }) == i);
+        }
+    }
+}
+
 int main() {
+    test_prod_runs();
     mt19937 rng(207);
     auto pick = [&](int n) { return int(rng() % n); };
     using A = AffineSumAction<>;

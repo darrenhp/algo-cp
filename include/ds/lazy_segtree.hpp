@@ -1,4 +1,5 @@
 #pragma once
+#include "detail/prod_runs.hpp"
 #include <algorithm>
 #include <bit>
 #include <cassert>
@@ -12,7 +13,7 @@ namespace cp {
 
 // 通用懒线段树 · O(log n)
 // 参考并致谢 hitonanode/cplib-cpp/segmenttree/acl_lazysegtree.hpp
-// prod 和 apply 用 [l,r)。composition(f,g) 先执行 g 再执行 f，id 返回恒等标记。二分谓词对 e() 成立且随扩展单调。
+// prod 和 apply 用 [l,r)。composition(f,g) 先执行 g 再执行 f，id 返回恒等标记。二分谓词对初值成立且随扩展单调。
 // cp::LazySegTree<A> 可直接传入含 S、F、op、e、mapping、composition、id 的作用规则。
 // struct S {
 // long long sum, len;
@@ -137,66 +138,92 @@ struct LazySegTreeBase {
         }
     }
 
-    template <bool (*g)(S)> int max_right(int l) {
-        return max_right(l, [](S x) { return g(x); });
+    // 固定 l，求使 g(op(init,prod(l,r))) 成立的最大 r∈[l,n]。
+    // 初值 init 默认为单位元，g(init) 须为真，扩展时只能由真变假。
+    template <bool (*g)(S)> int max_right(int l, S init = e()) {
+        return max_right(l, g, std::move(init));
     }
-    template <class G> int max_right(int l, G g) {
+    template <class G> int max_right(int l, G g, S init = e()) {
         assert(0 <= l && l <= _n);
-        assert(g(e()));
+        assert(g(init));
         if (l == _n) return _n;
         l += size;
         for (int i = log; i >= 1; i--)
             push(l >> i);
-        S sm = e();
         do {
             while (l % 2 == 0)
                 l >>= 1;
-            if (!g(op(sm, d[l]))) {
+            S next = op(init, d[l]);
+            if (!g(next)) {
                 while (l < size) {
                     push(l);
                     l = (2 * l);
-                    if (g(op(sm, d[l]))) {
-                        sm = op(sm, d[l]);
+                    next = op(init, d[l]);
+                    if (g(next)) {
+                        init = std::move(next);
                         l++;
                     }
                 }
                 return l - size;
             }
-            sm = op(sm, d[l]);
+            init = std::move(next);
             l++;
         } while ((l & -l) != l);
         return _n;
     }
 
-    template <bool (*g)(S)> int min_left(int r) {
-        return min_left(r, [](S x) { return g(x); });
+    // 固定 r，求使 g(op(prod(l,r),init)) 成立的最小 l∈[0,r]。
+    // 初值 init 默认为单位元，g(init) 须为真，扩展时只能由真变假。
+    template <bool (*g)(S)> int min_left(int r, S init = e()) {
+        return min_left(r, g, std::move(init));
     }
-    template <class G> int min_left(int r, G g) {
+    template <class G> int min_left(int r, G g, S init = e()) {
         assert(0 <= r && r <= _n);
-        assert(g(e()));
+        assert(g(init));
         if (r == 0) return 0;
         r += size;
         for (int i = log; i >= 1; i--)
             push((r - 1) >> i);
-        S sm = e();
         do {
             r--;
             while (r > 1 && (r % 2))
                 r >>= 1;
-            if (!g(op(d[r], sm))) {
+            S next = op(d[r], init);
+            if (!g(next)) {
                 while (r < size) {
                     push(r);
                     r = (2 * r + 1);
-                    if (g(op(d[r], sm))) {
-                        sm = op(d[r], sm);
+                    next = op(d[r], init);
+                    if (g(next)) {
+                        init = std::move(next);
                         r--;
                     }
                 }
                 return r + 1 - size;
             }
-            sm = op(d[r], sm);
+            init = std::move(next);
         } while ((r & -r) != r);
         return 0;
+    }
+
+    // 返回 {value,from,to}，闭区间包含两端。proj 默认取整个聚合值，也可用成员指针。
+    // 固定 l，按 r 递增合并 [from,to] 中 proj(prod(l,r)) 相同的端点，允许 from=l。
+    template <class Proj = std::identity>
+    auto right_runs(int l, int from, int to, Proj proj = {}) {
+        return detail::prod_runs<false>(*this, _n, l, from, to, std::move(proj));
+    }
+    // 默认枚举非空段 r∈[l+1,n]。值改变后不能再变回，如 GCD、最值、按位与或。k 段 O(k log n)。
+    template <class Proj = std::identity> auto right_runs(int l, Proj proj = {}) {
+        return right_runs(l, l + 1, _n, std::move(proj));
+    }
+    // 固定 r，按 l 递减合并 [from,to] 中 proj(prod(l,r)) 相同的端点，允许 to=r。
+    template <class Proj = std::identity>
+    auto left_runs(int r, int from, int to, Proj proj = {}) {
+        return detail::prod_runs<true>(*this, _n, r, from, to, std::move(proj));
+    }
+    // 默认枚举非空段 l∈[0,r-1]。同样要求值不回返，返回的每段仍满足 from<=to。
+    template <class Proj = std::identity> auto left_runs(int r, Proj proj = {}) {
+        return left_runs(r, 0, r - 1, std::move(proj));
     }
 
   protected:

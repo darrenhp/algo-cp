@@ -32,7 +32,8 @@ def build_library(out, topics, items, paths, notes, dp_rows):
         key = 'ds/'+row['id']
         items[key]['keywords'] += ' '+' '.join([row['api'].get('entry','')]+row['api']['calls']+row.get('aliases', []))
         put(key,key,lead=row['desc'],idea=row['idea'],tip=row['tip'],note=row['note'],
-            cost=row['cost'],example=row['example'],tasks=row['problem'])
+            cost=row['cost'],example=row['example'],tasks=row['problem'],
+            exampleDeps=[paths[d] for d in row.get('example_deps', [])])
 
     api = {slug:' '.join([entry,calls]) for slug,entry,calls,*_ in rows('graph/web/api.txt')}
     ideas = {key:(idea,tip) for key,idea,tip in rows('graph/web/ideas.txt')}

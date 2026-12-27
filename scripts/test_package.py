@@ -7,7 +7,7 @@ import re
 import subprocess
 import tempfile
 from zipfile import ZipFile
-from supplements import game_examples, supplements
+from supplements import ds_examples, game_examples, supplements
 
 out = Path(__file__).resolve().parents[1]/'dist'
 index = json.loads((out/'site-index.js').read_text().split('=',1)[1].rstrip(';'))
@@ -33,7 +33,7 @@ with tempfile.TemporaryDirectory() as tmp:
     # 按网页给出的依赖单独编译每个可运行示例，避免从别的示例意外引入类型。
     examples = {}
     groups = {}
-    for key, _ in supplements(out.parent/'topics'):
+    for key, _ in [*supplements(out.parent/'topics'), *ds_examples(out.parent/'topics')]:
         group = key.split('/')[0]
         if group not in groups:
             groups[group] = json.loads((out/'library'/(group+'.json')).read_text())

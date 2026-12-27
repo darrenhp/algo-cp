@@ -84,6 +84,10 @@ def build_navigation(out, topics, dp_rows, catalog, notes, manifest):
     connect('graph/tree_mo','graph/tree_mo_updates')
     connect('ds/mo','graph/tree_mo')
     connect('ds/affine_sum','ds/actions')
+    connect('ds/sparse_table','ds/segtree')
+    connect('ds/sparse_table','ds/lazy_segtree')
+    connect('ds/segtree','ds/lazy_segtree')
+    connect('ds/segtree','ds/monoid')
     for peer in ('ds/monoid','ds/segtree','ds/treap','string/8','string/26'):
         connect('ds/string_hash_monoid',peer)
     connect('ds/max_subarray','ds/monoid')

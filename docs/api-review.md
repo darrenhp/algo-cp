@@ -16,6 +16,42 @@
 
 例如插入 3 和 5 后，非空结果依次为 3、5、6。再插入 6，三者异或为 0，非空结果变成 0、3、5、6。
 
+## 固定一端做二分和等值分段
+
+[稀疏表](../include/ds/sparse_table.hpp)、[线段树](../include/ds/segtree.hpp)和[懒线段树](../include/ds/lazy_segtree.hpp)共用下面的接口。查询区间始终是从 0 开始的 `[l,r)`。右端点可以取到 n。
+
+| 需求 | 固定 l，向右扩展 | 固定 r，向左扩展 |
+|---|---|---|
+| 找到最后一个满足条件的端点 | `max_right(l, f)` 返回最大 r | `min_left(r, f)` 返回最小 l |
+| 枚举非空区间的等值段 | `right_runs(l)` 从 l+1 到 n | `left_runs(r)` 从 r−1 到 0 |
+| 只枚举指定的端点 | `right_runs(l, from, to)` 从 from 到 to | `left_runs(r, from, to)` 从 to 到 from |
+
+二分的第三个参数 `init` 默认为单位元。向右时判定 `f(op(init, prod(l,r)))`，向左时判定 `f(op(prod(l,r), init))`。要求 `f(init)` 为真，扩展时只能由真变假。若第一个元素就不满足条件，返回固定端点。也可以把函数指针作为模板参数，例如 `max_right<check>(l)`。
+
+分段接口按扩展顺序返回 `vector<ProdRun<T>>`，每个 `{value, from, to}` 里的 **[from,to] 含两端**，代表 `to - from + 1` 个查询。指定 `from > to`、调用 `right_runs(n)` 或 `left_runs(0)` 都得到空列表。显式写 `right_runs(l,l,n)` 或 `left_runs(r,0,r)` 才计入空区间。
+
+```cpp
+std::vector<int> a{12, 18, 6, 9, 3};
+cp::GcdSparseTable<int> B(a);
+int i = 0, j = 2, n = B.size();
+int x = B.prod(i, j);
+int k = B.max_right(j, [x](int g) { return g == x; }, x);
+assert(k == 3);  // 只求第一段的末端
+auto D = B.right_runs(i, j, n);  // {6,2,3}, {3,4,5}
+auto L = B.left_runs(4, 1, 3);   // {9,3,3}, {3,1,2}
+long long total = 0;
+for (auto [g, from, to] : D) total += 1LL * g * (to - from + 1);
+assert(total == 18);
+
+cp::SegTree<cp::GcdMonoid<int>> t(a);
+t.set(1, 12);
+auto runs = t.right_runs(0);    // {12,1,2}, {6,3,3}, {3,4,5}
+```
+
+若节点含多个字段，最后一个参数可以传成员指针或函数。例如 `t.right_runs(l, &S::min)` 只比较最小值，忽略出现次数。也可写 `t.left_runs(r, from, to, &S::min)`。投影值须支持相等比较，沿扩展方向一旦改变就不能变回。最值、非负整数的 GCD、按位与和按位或满足这个条件。异或、含负数的区间和往往会回到旧值。
+
+每段先查询当前区间，再二分新增部分能延伸多远。这样空的新增部分一定通过判定，向左时仍按原顺序合并。一次二分 O(log n)，输出 k 段共 O(k log n) 时间、O(k) 结果空间。严格递增数组的前缀最大值可以产生 n 段。
+
 ## 无解、越界和可选值
 
 对照修改前的 62 个含 `optional<` 的头文件，目前 47 个仍有该类型。这个数量包括内部缓存、回调和懒标记。接口约定按可用值域选择。

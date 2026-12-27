@@ -35,3 +35,10 @@ def game_examples(topics):
     for chapter in game_chapters(topics):
         for i, row in enumerate(chapter['examples'], 1):
             yield f"game/{chapter['id']}/{i}", row
+
+
+def ds_examples(topics):
+    """数据结构目录的示例与补充课程共用编译检查。"""
+    for row in json.loads((topics/'ds/web/catalog.json').read_text()):
+        key = 'ds/'+row['id']
+        yield key, dict(source=key, example=row['example'], example_deps=row.get('example_deps', []))

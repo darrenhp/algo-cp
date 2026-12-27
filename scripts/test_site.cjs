@@ -2,6 +2,32 @@
 const {chromium}=require('playwright-core');
 const assert=require('node:assert/strict');
 
+// 同一组 GCD 数据分别验证左右端点、单点修改和窄屏显示。
+async function checkProdRuns(page){
+  const viewport=page.viewportSize();
+  const groups=()=>page.locator('#runs-groups b').allTextContents();
+  await page.evaluate(()=>location.hash='#/ds/sparse_table');
+  await page.locator('#runs-output').waitFor();
+  assert.deepEqual(await groups(),['{12, 1, 1}','{6, 2, 3}','{3, 4, 5}']);
+  await page.locator('#runs-left').click();
+  assert.deepEqual(await groups(),['{9, 3, 3}','{3, 0, 2}']);
+  await page.locator('#runs-l').fill('3');
+  assert.equal(await page.locator('#runs-groups .chosen b').textContent(),'{9, 3, 3}');
+  await page.setViewportSize({width:390,height:844});
+  await page.evaluate(()=>location.hash='#/ds/segtree');
+  await page.locator('#runs-change').click();
+  assert.deepEqual(await groups(),['{12, 1, 2}','{6, 3, 3}','{3, 4, 5}']);
+  assert.equal(await page.locator('.example-deps a').textContent(),'ds/monoid.hpp');
+  await page.locator('#runs-r').fill('1');
+  assert.equal(await page.locator('#runs-array .chosen').count(),1);
+  assert.match(await page.locator('#runs-output').textContent(),/prod\(0, 1\) = 12/);
+  assert(await page.locator('.demo').evaluate(el=>el.scrollWidth<=el.clientWidth &&
+    [...el.querySelectorAll('.chosen small')].every(s=>getComputedStyle(s).color===getComputedStyle(s.parentNode).color)));
+  await page.locator('#runs-change').click();
+  assert.equal(await page.locator('#runs-groups .chosen b').textContent(),'{12, 1, 1}');
+  await page.setViewportSize(viewport);
+}
+
 // 检查博弈讲解中 SVG 的实际颜色、图示缩放和同页模板切换。
 async function checkGameReader(page) {
   await page.evaluate(()=>location.hash=algoCP.items['game/cat-and-mouse'].url);
@@ -206,12 +232,13 @@ async function checkGameLessons(page) {
         document.querySelector('.mobile-toc')?.textContent.includes('莫队') &&
         document.title.includes(Object.values(algoCP.items).find(i=>i.url===hash).title),url);
     }
+    await checkProdRuns(page);
     await checkGameReader(page);
     await checkGameLessons(page);
     const counts=await page.evaluate(async()=>{
       const counts={};
       for(const group of ['ds','dp','comb','greedy','string']){
-        const {mount}=await import('./experiments/'+group+'.js?v=1');
+        const {mount}=await import('./experiments/'+group+'.js?v=2');
         counts[group]=0;
         for(const [key,item] of Object.entries(algoCP.items)){
           if(!key.startsWith(group+'/'))continue;
