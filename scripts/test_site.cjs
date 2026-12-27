@@ -104,6 +104,18 @@ async function checkGameReader(page) {
 // 在真实阅读页验证公式、插图和锚点。打开折叠内容，避免漏掉推导里的溢出。
 async function checkGameLessons(page) {
   const saved=page.viewportSize();
+  // 首次进入题库时暂缓筛选脚本，避免搜索框已经可输入，随后初始化却覆盖用户输入。
+  let release;
+  const hold=new Promise(resolve=>{release=resolve});
+  const moduleURL='**/game/js/lab-play-problems.js*';
+  await page.route(moduleURL,async route=>{await hold;await route.continue()},{times:1});
+  try {
+    await Promise.all([page.waitForRequest(moduleURL),page.evaluate(()=>location.hash='#/game/problem-index')]);
+    assert.equal(await page.locator('#pm-search:enabled').count(),0);
+  } finally { release() }
+  await page.locator('#pm-search').fill('CF455B');
+  assert.equal(await page.locator('#pm-tbody tr[data-platform]:visible').count(),1);
+  await page.locator('#pm-reset').click();
   const visit=async slug=>{
     const key='game/'+slug;
     await page.evaluate(k=>location.hash=algoCP.items[k].url,key);
@@ -226,10 +238,11 @@ async function checkGameLessons(page) {
   const browser=await chromium.launch({channel:'chrome'});
   try {
     const page=await browser.newPage({viewport:{width:1920,height:1080}});
-    page.setDefaultTimeout(9000);
+    const site=process.argv[2]||'http://127.0.0.1:8000/';
+    page.setDefaultTimeout(site.startsWith('https://')?30000:9000);
     const errors=[];
     page.on('pageerror',e=>errors.push(e.message));
-    await page.goto((process.argv[2]||'http://127.0.0.1:8000/')+'?test='+Date.now()+'#/ds/string_hash_monoid');
+    await page.goto(site+'?test='+Date.now()+'#/ds/string_hash_monoid');
     await page.locator('#copy:enabled').waitFor();
     assert.match(await page.locator('.source pre').textContent(), /struct StringHashMonoid/);
     await page.locator('.attachment summary').first().click();

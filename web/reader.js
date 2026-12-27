@@ -316,13 +316,17 @@ function panels(row){
     (p.code?'<button type="button" data-sample>复制示例</button><pre>'+esc(p.code)+'</pre>':'')+
     (p.cases||[]).map(sample).join('')+'</details>').join('');
 }
-async function mountExperiment(key,item){
+function loadExperiment(group){
+  if(!['ds','dp','comb','string','greedy','game'].includes(group))return;
+  return import('./experiments/'+group+'.js?v=3').catch(error=>{
+    console.warn('无法加载专题演示',error);
+    return null;
+  });
+}
+function mountExperiment(key,item,demo){
   const [group,slug]=key.split('/');
   const box=workspace.querySelector(group==='game'?'[data-game-example]':'.demo');
-  if(!box||!['ds','dp','comb','string','greedy','game'].includes(group))return;
-  const demo=await import('./experiments/'+group+'.js?v=3');
-  if(!box.isConnected)return;
-  demo.mount(box,group==='dp'?item.source?.split('/').pop():slug,esc,link);
+  if(box)demo.mount(box,group==='dp'?item.source?.split('/').pop():slug,esc,link);
 }
 function referenceSheet(rows,key){
   if(!rows?.length)return '';
@@ -433,7 +437,6 @@ function lesson(key,row,token){
   workspace.innerHTML='<div class="reading-top">'+crumb(group,'',item.category)+extension(group,key)+'</div>'+
     '<div class="reading '+(game?'game-reader ':'')+(source?'with-code':key==='game/problem-index'?'problem-page':'')+'">'+directory(group,key)+'<article class="paper">'+content+'</article>'+(source?codePanel(source,game):'')+'</div>';
   bindReference(row.reference);bindMarks(key);bindDirectory(group,key);
-  mountExperiment(key,item);
   for(const button of workspace.querySelectorAll('[data-sample]')){
     button.onclick=async()=>{
       const code=button.nextElementSibling;
@@ -453,9 +456,6 @@ function lesson(key,row,token){
     jump.onclick=()=>$('.source').scrollIntoView();
     $('.marks').after(jump);
   }
-  if(key==='game/problem-index')import('./game/js/lab-play-problems.js?v=api18').then(mod=>{
-    if(token===generation)mod.initProblemMatrix();
-  });
   if(row.html){
     const chapter=$('.chapter');
     for(const figure of chapter.querySelectorAll('.diagram-figure')){
@@ -555,8 +555,18 @@ async function route(){
     if(group==='article')return tool(group,item.title,item.article);
     document.title=item.title+' · Algo CP';
     workspace.textContent='正在加载讲解…';
-    const data=await load(key.split('/')[0]+'.json');
-    if(token===generation)lesson(key,data[key],token);
+    const subject=key.split('/')[0];
+    // 演示与讲解并行下载。题库的筛选脚本必须在搜索框首次可输入时就绪。
+    const pendingDemo=loadExperiment(subject);
+    const [data,matrix]=await Promise.all([
+      load(subject+'.json'),
+      key==='game/problem-index'?import('./game/js/lab-play-problems.js?v=api18'):null
+    ]);
+    if(token!==generation)return;
+    lesson(key,data[key],token);
+    matrix?.initProblemMatrix();
+    const demo=await pendingDemo;
+    if(demo&&token===generation)mountExperiment(key,item,demo);
   }catch(e){
     if(token===generation)workspace.innerHTML='<p>'+esc(e.message)+'　<a href="#/">返回首页</a></p>';
   }
