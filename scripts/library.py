@@ -1,7 +1,7 @@
 from content import enrich
 """Convert topic source formats to a single reader record per lesson."""
 import json
-from supplements import game_chapters, supplements
+from supplements import ds_catalog, game_chapters, supplements
 import re
 from pathlib import Path
 from categories import categorize
@@ -28,9 +28,9 @@ def build_library(out, topics, items, paths, notes, dp_rows):
     def rows(relative):
         return [line.split('|') for line in (topics/relative).read_text().splitlines() if line.strip()]
 
-    for row in json.loads((topics/'ds/web/catalog.json').read_text()):
+    for row in ds_catalog(topics):
         key = 'ds/'+row['id']
-        items[key]['keywords'] += ' '+' '.join([row['api'].get('entry','')]+row['api']['calls']+row.get('aliases', []))
+        items[key]['keywords'] += ' '+' '.join(row['search_terms'])
         put(key,key,lead=row['desc'],idea=row['idea'],tip=row['tip'],note=row['note'],
             cost=row['cost'],example=row['example'],tasks=row['problem'],
             exampleDeps=[paths[d] for d in row.get('example_deps', [])])

@@ -1,6 +1,6 @@
 """Generate one searchable lesson index and mount the shared site navigation."""
 import json
-from supplements import game_chapters, supplements
+from supplements import ds_catalog, game_chapters, supplements
 from subjects import regroup
 import re
 from urllib.parse import unquote, quote
@@ -13,7 +13,7 @@ def build_navigation(out, topics, dp_rows, catalog, notes, manifest):
     def add(key, title, url, keywords=''):
         items[key] = dict(title=title, url=url, keywords=keywords, related=[])
 
-    for row in json.loads((topics/'ds/web/catalog.json').read_text()):
+    for row in ds_catalog(topics):
         key = row['id']
         add('ds/'+key, row['title'], 'ds/#'+key, row['name']+' '+key)
     for i, line in enumerate((topics/'graph/web/catalog.txt').read_text().splitlines(),1):

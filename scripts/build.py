@@ -6,6 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 from navigation import build_navigation
+from supplements import ds_catalog
 from dependencies import package
 from lab import build_lab
 from zipfile import ZipFile, ZIP_DEFLATED
@@ -46,6 +47,7 @@ for line in (geo/'MODULES.md').read_text().splitlines():
     if cells and re.fullmatch('[a-z0-9_]+', cells[0]):
         notes.setdefault(cells[0],[]).append(' · '.join(cells[1:]))
 catalog = []
+ds_terms = {row['id']: row['search_terms'] for row in ds_catalog(topics)}
 with ZipFile(out/'templates.zip','w',ZIP_DEFLATED) as archive:
     archive.write(ROOT/'snippets/main.cpp','main.cpp')
     source = ROOT/'include'
@@ -70,6 +72,8 @@ with ZipFile(out/'templates.zip','w',ZIP_DEFLATED) as archive:
             text = src.read_text()
             description = next((s.strip()[2:].strip() for s in text.splitlines()[:30] if s.strip().startswith('//') and '致谢' not in s and re.search('[一-龥]',s)), '')
             symbols = re.findall(r'\b(?:struct|class|using)\s+([A-Za-z_]\w{2,})',text)
+            if key == 'ds':
+                symbols.extend(ds_terms.get(src.stem, ()))
             catalog.append([key,name,description,' '.join(sorted(set(symbols))),folder])
         if key=='geometry':
             for path in [*root.glob('examples/*.cpp'), *root.glob('verify/codeforces/*.cpp')]:

@@ -267,7 +267,15 @@ async function checkGameLessons(page) {
     await page.locator('.ref-tabs button').getByText('整除',{exact:true}).click();
     assert(await cards.count()>=3);
     await page.evaluate(()=>location.hash='');
-    await page.locator('#home input[type=search]').fill('cp::AreaOfUnionOfRectangles');
+    const homeSearch=page.locator('#home input[type=search]');
+    for(const term of ['right_runs','left_runs','等值分段']){
+      await homeSearch.fill(term);
+      for(const name of ['sparse_table','segtree','lazy_segtree']){
+        await page.locator('#related a[href="#/ds/'+name+'"]').waitFor();
+        assert.equal(await page.locator('#list a[href="#/code/ds/'+name+'"]').count(),1);
+      }
+    }
+    await homeSearch.fill('cp::AreaOfUnionOfRectangles');
     await page.locator('#related a[href="#/ds/rectangle_union"]').waitFor();
     assert.equal(await page.locator('#list a[href="#/code/ds/rectangle_union"]').count(),1);
     assert.deepEqual(errors,[]);

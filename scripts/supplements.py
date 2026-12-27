@@ -37,8 +37,18 @@ def game_examples(topics):
             yield f"game/{chapter['id']}/{i}", row
 
 
+@cache
+def ds_catalog(topics):
+    """课程与模板索引共用接口名称，避免按方法名只能搜到课程。"""
+    rows = json.loads((topics/'ds/web/catalog.json').read_text())
+    for row in rows:
+        api = row['api']
+        row['search_terms'] = [api.get('entry', ''), *api['calls'], *row.get('aliases', [])]
+    return rows
+
+
 def ds_examples(topics):
     """数据结构目录的示例与补充课程共用编译检查。"""
-    for row in json.loads((topics/'ds/web/catalog.json').read_text()):
+    for row in ds_catalog(topics):
         key = 'ds/'+row['id']
         yield key, dict(source=key, example=row['example'], example_deps=row.get('example_deps', []))
