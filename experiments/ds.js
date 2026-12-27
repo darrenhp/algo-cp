@@ -359,7 +359,75 @@ function catTreeLab() {
   left.oninput = right.oninput = update;
   update();
 }
+function prodRunsLab() {
+  const a = [12, 18, 6, 9, 3];
+  const lo = $("#runs-l"), hi = $("#runs-r"), change = $("#runs-change");
+  const directions = [$("#runs-right"), $("#runs-left")];
+  let left = false;
+  function gcd(x, y) {
+    while (y) [x, y] = [y, x % y];
+    return x;
+  }
+  function update() {
+    const l = +lo.value, r = +hi.value;
+    const fixed = left ? r : l, moving = left ? l : r;
+    const step = left ? -1 : 1, end = left ? 0 : a.length;
+    const groups = [];
+    let g = 0;
+    for (let i = fixed; i !== end; i += step) {
+      g = gcd(g, a[left ? i - 1 : i]);
+      const last = groups.at(-1), p = i + step;
+      if (!last || last.value !== g) groups.push({value: g, from: p, to: p});
+      else if (left) last.from = p;
+      else last.to = p;
+    }
+    directions.forEach((b, i) => b.setAttribute("aria-pressed", i === Number(left)));
+    $("#runs-l-text").textContent = (left ? "移动" : "固定") + " l = " + l;
+    $("#runs-r-text").textContent = (left ? "固定" : "移动") + " r = " + r;
+    $("#runs-array").innerHTML = a.map((v, i) =>
+      '<span class="' + (l <= i && i < r ? 'chosen' : '') + '"><small>a[' + i + ']</small><b>' + v + '</b></span>'
+    ).join("");
+    const active = groups.find(t => t.from <= moving && moving <= t.to);
+    const name = left ? "left_runs" : "right_runs";
+    $("#runs-call").textContent = name + "(" + fixed + ") → " + groups.length + " 段";
+    $("#runs-groups").innerHTML = groups.map(t =>
+      '<span class="' + (t === active ? 'chosen' : '') + '"><b>{' + t.value + ', ' + t.from + ', ' + t.to +
+      '}</b><small>' + (left ? 'l' : 'r') + ' ∈ [' + t.from + ', ' + t.to + ']</small></span>'
+    ).join("");
+    $("#runs-output").textContent = "prod(" + l + ", " + r + ") = " + active.value + "，这一段有 " +
+      (active.to - active.from + 1) + " 个端点。";
+  }
+  directions.forEach((b, i) => b.onclick = () => { left = i === 1; update(); });
+  lo.oninput = hi.oninput = event => {
+    if (+lo.value >= +hi.value) {
+      if (event.target === lo) hi.value = +lo.value + 1;
+      else lo.value = +hi.value - 1;
+    }
+    update();
+  };
+  if (change) change.onclick = () => {
+    a[1] = a[1] === 18 ? 12 : 18;
+    change.textContent = a[1] === 18 ? "执行 set(1, 12)" : "还原 set(1, 18)";
+    update();
+  };
+  update();
+}
 function experiment(x) {
+  if (x.id === "sparse_table" || x.id === "segtree")
+    return `<div class="prod-runs"><h2>哪些端点得到相同的 GCD？</h2>
+    <div class="actions">
+      <button type="button" id="runs-right">向右扩展</button>
+      <button type="button" id="runs-left">向左扩展</button>
+      ${x.id === "segtree" ? '<button type="button" id="runs-change">执行 set(1, 12)</button>' : ""}
+    </div>
+    <label><span id="runs-l-text"></span><input id="runs-l" type="range" min="0" max="4" value="0"></label>
+    <label><span id="runs-r-text"></span><input id="runs-r" type="range" min="1" max="5" value="4"></label>
+    <div class="cells" id="runs-array"></div>
+    <div id="runs-output" aria-live="polite"></div>
+    <strong id="runs-call"></strong>
+    <div class="cells" id="runs-groups"></div>
+    <small>上排标出查询区间 [l,r)，下排标出移动端点所在的分段 {值, from, to}。拖动滑块，观察 GCD 何时改变。</small>
+    </div>`;
   if (x.id === "disjoint_sparse_table")
     return `<h2>猫树怎样拆分查询区间</h2><div class="rank-lab">
     <p>拖动端点，把选中的字母按原顺序拼起来。观察 l 与 r−1 的最高不同位怎样决定分割点。</p>
@@ -427,6 +495,7 @@ function experiment(x) {
  <div id="lab-result" aria-live="polite"></div></div>`;
 }
   root.innerHTML = experiment(x);
+  if ($("#runs-array")) prodRunsLab();
   if ($("#dst-result")) catTreeLab();
   if ($("#xor-result")) xorLab();
   if ($("#matrix-result")) matrixLab();

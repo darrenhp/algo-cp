@@ -201,6 +201,17 @@ body:has(.diagram-dialog[open]){overflow:hidden}
 .demo button{cursor:pointer;max-width:100%;white-space:normal}
 .demo button:disabled{opacity:.5}
 .demo small{display:block}
+.prod-runs{font-variant-numeric:tabular-nums}
+#workspace .prod-runs h2{margin-top:0;line-height:1.4}
+.prod-runs small{color:inherit;font:inherit;font-size:13px;letter-spacing:0}
+.prod-runs>small{color:#405c52;font-size:14px;line-height:1.6}
+.prod-runs button{font:inherit;font-size:14px;color:#164639;background:#eff7f1;border:1px solid #92b7ad;border-radius:7px;padding:5px 11px}
+.prod-runs button:hover{border-color:#116354}
+.prod-runs label span{min-width:6em}
+.prod-runs .cells>span{flex:1;text-align:center;line-height:1.5;padding:7px 3px}
+.prod-runs #runs-groups>span{flex-basis:5em;font-size:14px}
+.prod-runs #runs-call{display:block;margin-top:14px}
+.prod-runs #runs-output,.prod-runs #runs-call{font-size:15px}
 .reference{margin:20px 0}
 .ref-search,.ref-tabs{display:flex;align-items:center;gap:8px}
 .ref-search input{flex:1;min-width:0;padding:9px 12px;border:1px solid #c3d9ce;border-radius:8px;font:inherit}
