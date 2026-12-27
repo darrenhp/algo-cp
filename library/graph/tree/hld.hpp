@@ -1,6 +1,7 @@
 #ifndef CPG_TREE_SUM
 #define CPG_TREE_SUM
 #include "../detail/tree_ranges.hpp"
+#include "../../ds/range_fenwick.hpp"
 // 重链剖分 · O(log² n)
 // 把路径拆成有序区间，支持路径与子树加和。
 // 顶点从 0 开始编号。点路径含两端，剖分后的连续区间为 [l,r)。
@@ -9,41 +10,13 @@ namespace detail {
 struct FenwickRanges {
     using S = long long;
     using F = S;
-    std::vector<S> b, c;
+    RangeFenwick<S> bit;
     static S identity() { return 0; }
     static S merge(S x, S y) { return x + y; }
-    void build(const std::vector<S> &a) {
-        int n = a.size();
-        b.assign(n + 1, 0);
-        c.assign(n + 1, 0);
-        for (int i = 1; i <= n; ++i) {
-            S d = a[i - 1] - (i == 1 ? 0 : a[i - 2]);
-            b[i] += d;
-            c[i] += d * (i - 1);
-            int j = i + (i & -i);
-            if (j <= n) {
-                b[j] += b[i];
-                c[j] += c[i];
-            }
-        }
-    }
-    void delta(int p, S x) {
-        for (int i = p + 1; i < (int)b.size(); i += i & -i) {
-            b[i] += x;
-            c[i] += x * p;
-        }
-    }
-    S pref(int p) const {
-        S ans = 0;
-        for (int i = p; i; i -= i & -i) ans += p * b[i] - c[i];
-        return ans;
-    }
-    void apply(int l, int r, F x) {
-        delta(l, x);
-        delta(r, -x);
-    }
-    S prod(int l, int r, bool) const { return pref(r) - pref(l); }
-    void set(int i, S x) { apply(i, i + 1, x - prod(i, i + 1, false)); }
+    void build(const std::vector<S> &a) { bit = RangeFenwick<S>(a); }
+    void apply(int l, int r, F x) { bit.add(l, r, x); }
+    S prod(int l, int r, bool) const { return r == l + 1 ? bit.get(l) : bit.sum(l, r); }
+    void set(int i, S x) { bit.set(i, x); }
 };
 }
 using TreeSum = TreeRanges<detail::FenwickRanges>;

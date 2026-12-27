@@ -412,9 +412,62 @@ function prodRunsLab() {
   };
   update();
 }
+function fenwickExtremaLab() {
+  const a = [4, 9, 2, 6, 0, -3, 7, 5];
+  const from = $("#fw-from"), to = $("#fw-to"), change = $("#fw-change");
+  function update() {
+    const l = +from.value, r = +to.value + 1;
+    $("#fw-from-text").textContent = "from = " + l;
+    $("#fw-to-text").textContent = "to = " + (r - 1);
+    $("#fw-array").innerHTML = a.map((v, i) =>
+      '<span class="' + (l <= i && i < r ? 'chosen' : '') + '"><small>a[' + i + ']</small><b>' + v + '</b></span>'
+    ).join("");
+    // 与 prod 使用相同的分块顺序，再按原数组的位置展示。
+    const blocks = [];
+    let i = l, j = r;
+    while (i < j && (j & (j - 1)) >= i) {
+      const k = j & (j - 1);
+      blocks.push([k, j]);
+      j = k;
+    }
+    while (i < j) {
+      const k = i + (i & -i);
+      blocks.push([i, k]);
+      i = k;
+    }
+    let mn = Infinity, mx = -Infinity;
+    $("#fw-blocks").innerHTML = blocks.sort(([x], [y]) => x - y).map(([x, y]) => {
+      const block = a.slice(x, y), low = Math.min(...block), high = Math.max(...block);
+      mn = Math.min(mn, low);
+      mx = Math.max(mx, high);
+      return '<span><small>[' + x + ', ' + y + ')</small><b>{' + low + ', ' + high + '}</b></span>';
+    }).join("");
+    $("#fw-call").textContent = "query(" + l + ", " + (r - 1) + ") = prod(" + l + ", " + r + ")";
+    $("#fw-answer").textContent = "最小值 " + mn + "，最大值 " + mx;
+    change.textContent = a[1] === 9 ? "执行 update(1, 1)" : "还原 update(1, 9)";
+  }
+  from.oninput = to.oninput = event => {
+    if (+from.value > +to.value) {
+      if (event.target === from) to.value = from.value;
+      else from.value = to.value;
+    }
+    update();
+  };
+  change.onclick = () => { a[1] = a[1] === 9 ? 1 : 9; update(); };
+  update();
+}
 function experiment(x) {
+  if (x.id === "fenwick_extrema")
+    return `<div class="range-demo"><h2>把最大值 9 改小，会发生什么？</h2>
+    <label><span id="fw-from-text"></span><input id="fw-from" type="range" min="0" max="7" value="1"></label>
+    <label><span id="fw-to-text"></span><input id="fw-to" type="range" min="0" max="7" value="3"></label>
+    <div class="cells" id="fw-array"></div>
+    <div class="actions"><button type="button" id="fw-change"></button><b id="fw-answer" aria-live="polite"></b></div>
+    <strong id="fw-call"></strong><div class="cells" id="fw-blocks"></div>
+    <small>每块显示 {最小值, 最大值}。拖动闭区间的端点，观察哪些块参与合并。</small>
+    </div>`;
   if (x.id === "sparse_table" || x.id === "segtree")
-    return `<div class="prod-runs"><h2>哪些端点得到相同的 GCD？</h2>
+    return `<div class="range-demo prod-runs"><h2>哪些端点得到相同的 GCD？</h2>
     <div class="actions">
       <button type="button" id="runs-right">向右扩展</button>
       <button type="button" id="runs-left">向左扩展</button>
@@ -495,6 +548,7 @@ function experiment(x) {
  <div id="lab-result" aria-live="polite"></div></div>`;
 }
   root.innerHTML = experiment(x);
+  if ($("#fw-array")) fenwickExtremaLab();
   if ($("#runs-array")) prodRunsLab();
   if ($("#dst-result")) catTreeLab();
   if ($("#xor-result")) xorLab();
