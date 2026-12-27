@@ -84,6 +84,8 @@ def build_navigation(out, topics, dp_rows, catalog, notes, manifest):
     connect('graph/tree_mo','graph/tree_mo_updates')
     connect('ds/mo','graph/tree_mo')
     connect('ds/affine_sum','ds/actions')
+    for peer in ('ds/fenwick','ds/actions','ds/affine_sum','ds/lazy_segtree','graph/hld'):
+        connect('ds/range_fenwick',peer)
     connect('ds/sparse_table','ds/segtree')
     connect('ds/sparse_table','ds/lazy_segtree')
     connect('ds/segtree','ds/lazy_segtree')
@@ -161,7 +163,8 @@ def build_navigation(out, topics, dp_rows, catalog, notes, manifest):
             ('重链剖分','graph/detail/heavy_light.hpp'),
             ('链编号','graph/detail/chain_layout.hpp'),
             ('路径与子树','graph/detail/tree_ranges.hpp'),
-            ('树状数组求和','graph/tree/hld.hpp'),
+            ('路径与子树求和','graph/tree/hld.hpp'),
+            ('区间加与求和','ds/range_fenwick.hpp'),
         ],
         'graph/strongly_connected_components': [
             ('静态与增量 SCC','graph/structure/strongly_connected_components.hpp'),
@@ -181,6 +184,8 @@ def build_navigation(out, topics, dp_rows, catalog, notes, manifest):
         assert entry in files and files <= reachable, (key, files - reachable)
         items[key]['files'] = tabs
     aliases = regroup(items, sections)
+    aliases['#/ds/range_bit'] = '#/ds/range_fenwick'
+    aliases['#/code/ds/range_bit'] = '#/code/ds/range_fenwick'
     for key,item in items.items():
         group,slug = key.split('/',1)
         if group == 'article':

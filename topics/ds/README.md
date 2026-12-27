@@ -97,7 +97,10 @@ int main() {
 | 矩形点权在线更新 | `cp::DynamicSegTree2D<M>` | 无需预登记修改坐标，M 必须可交换 |
 | 固定顺序滑动窗口 | `cp::Swag<M>` | 均摊 O(1) 入队出队 |
 | 整段改为相同函数 | `cp::RangeAssignProd<M>` | 段首总数按操作数摊还，单次覆盖可能删除许多段 |
-| 可交换前缀聚合 | `cp::MonoidBIT<M>` | 不能直接用于有序函数复合 |
+| [单点加、单点赋值、区间和](https://darrenhp.github.io/algo-cp/#/ds/fenwick) | `cp::Fenwick<T>` | `kth(k)` 的频数须非负，排名从 0 开始，越界返回 n |
+| 可交换前缀聚合 | `cp::MonoidBIT<M>` | `apply` 合并贡献，维护前缀最大值时只允许把单点改大 |
+| [单点任意赋值、区间最值](https://darrenhp.github.io/algo-cp/#/ds/fenwick_extrema) | `cp::FenwickMin<T>`、`cp::FenwickMax<T>`、`cp::FenwickMinMax<T>` | `query(from,to)` 含两端，`prod(l,r)` 查 [l,r)，两者都从 0 开始 |
+| [区间加、区间和](https://darrenhp.github.io/algo-cp/#/ds/range_fenwick) | `cp::RangeFenwick<T>` | `add(l,r,x)` 修改 [l,r)，也支持单点 `set` 和非负频数的 `kth` |
 | [区间作用](https://darrenhp.github.io/algo-cp/#/ds/lazy_segtree) | `cp::LazySegTree<A>` | `A::composition(f,g)` 先执行 g |
 | 区间作用与撤销 | `cp::RollbackLazySegTree<A>` | 查询不写历史，支持 `snapshot()` 与 `rollback(s)` |
 

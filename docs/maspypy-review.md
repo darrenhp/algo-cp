@@ -163,7 +163,7 @@
 | [`static_range_product_group.hpp`](https://maspypy.github.io/library/ds/static_range_product_group.hpp) | 相关 | [`ds/disjoint_sparse_table`](../include/ds/disjoint_sparse_table.hpp) |
 | [`sum_over_bit_positions.hpp`](https://maspypy.github.io/library/ds/sum_over_bit_positions.hpp) | 相关 | [`ds/dynamic_bitset`](../include/ds/dynamic_bitset.hpp) |
 | [`to_small_key.hpp`](https://maspypy.github.io/library/ds/to_small_key.hpp) | 相关 | [`ds/compress`](../include/ds/compress.hpp) |
-| [`fenwicktree/dual_fenwicktree.hpp`](https://maspypy.github.io/library/ds/fenwicktree/dual_fenwicktree.hpp) | 相关 | [`ds/range_bit`](../include/ds/range_bit.hpp) |
+| [`fenwicktree/dual_fenwicktree.hpp`](https://maspypy.github.io/library/ds/fenwicktree/dual_fenwicktree.hpp) | 相关 | [`ds/range_fenwick`](../include/ds/range_fenwick.hpp) |
 | [`fenwicktree/dual_fenwicktree_2d.hpp`](https://maspypy.github.io/library/ds/fenwicktree/dual_fenwicktree_2d.hpp) | 相关 | [`ds/bit2d`](../include/ds/bit2d.hpp) |
 | [`fenwicktree/fenwicktree_01.hpp`](https://maspypy.github.io/library/ds/fenwicktree/fenwicktree_01.hpp) | 相关 | [`ds/fenwick`](../include/ds/fenwick.hpp) |
 | [`fenwicktree/fenwicktree_2d.hpp`](https://maspypy.github.io/library/ds/fenwicktree/fenwicktree_2d.hpp) | 相关 | [`ds/bit2d`](../include/ds/bit2d.hpp) |
@@ -198,7 +198,7 @@
 | [`intervals.hpp`](https://maspypy.github.io/library/ds/intervals.hpp) | 已有 | [`ds/odt`](../include/ds/odt.hpp) |
 | [`meldable_heap.hpp`](https://maspypy.github.io/library/ds/meldable_heap.hpp) | 已有 | [`ds/meldable_heap`](../include/ds/meldable_heap.hpp) · 普通左偏堆流程相近，懒标记版本的语义不同 |
 | [`pbds.hpp`](https://maspypy.github.io/library/ds/pbds.hpp) | 已有 | [`ds/extra/pbds`](../include/ds/extra/pbds.hpp) |
-| [`range_add_range_sum.hpp`](https://maspypy.github.io/library/ds/range_add_range_sum.hpp) | 已有 | [`ds/range_bit`](../include/ds/range_bit.hpp) |
+| [`range_add_range_sum.hpp`](https://maspypy.github.io/library/ds/range_add_range_sum.hpp) | 已有 | [`ds/range_fenwick`](../include/ds/range_fenwick.hpp) |
 | [`rectangle_union.hpp`](https://maspypy.github.io/library/ds/rectangle_union.hpp) | 已有 | [`ds/rectangle_union`](../include/ds/rectangle_union.hpp) |
 | [`rollback_array.hpp`](https://maspypy.github.io/library/ds/rollback_array.hpp) | 已有 | [`ds/rollback_array`](../include/ds/rollback_array.hpp) |
 | [`sliding_window_aggregation.hpp`](https://maspypy.github.io/library/ds/sliding_window_aggregation.hpp) | 已有 | [`ds/swag`](../include/ds/swag.hpp) |
@@ -208,7 +208,7 @@
 | [`static_range_product.hpp`](https://maspypy.github.io/library/ds/static_range_product.hpp) | 已有 | [`ds/disjoint_sparse_table`](../include/ds/disjoint_sparse_table.hpp) |
 | [`fenwicktree/fenwicktree.hpp`](https://maspypy.github.io/library/ds/fenwicktree/fenwicktree.hpp) | 已有 | [`ds/fenwick`](../include/ds/fenwick.hpp) |
 | [`fenwicktree/fenwicktree_2d_dense.hpp`](https://maspypy.github.io/library/ds/fenwicktree/fenwicktree_2d_dense.hpp) | 已有 | [`ds/bit2d`](../include/ds/bit2d.hpp) |
-| [`fenwicktree/fenwicktree_range_add.hpp`](https://maspypy.github.io/library/ds/fenwicktree/fenwicktree_range_add.hpp) | 已有 | [`ds/range_bit`](../include/ds/range_bit.hpp) |
+| [`fenwicktree/fenwicktree_range_add.hpp`](https://maspypy.github.io/library/ds/fenwicktree/fenwicktree_range_add.hpp) | 已有 | [`ds/range_fenwick`](../include/ds/range_fenwick.hpp) |
 | [`kdtree/kdtree.hpp`](https://maspypy.github.io/library/ds/kdtree/kdtree.hpp) | 已有 | [`ds/kd_tree`](../include/ds/kd_tree.hpp) |
 | [`offline_query/mo.hpp`](https://maspypy.github.io/library/ds/offline_query/mo.hpp) | 已有 | [`ds/mo`](../include/ds/mo.hpp) · 普通、带修、回滚莫队均在数据结构的莫队分类 |
 | [`offline_query/mo_3d.hpp`](https://maspypy.github.io/library/ds/offline_query/mo_3d.hpp) | 已有 | [`ds/mo_updates`](../include/ds/mo_updates.hpp) · 普通、带修、回滚莫队均在数据结构的莫队分类 |

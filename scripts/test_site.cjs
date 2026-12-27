@@ -28,6 +28,35 @@ async function checkProdRuns(page){
   await page.setViewportSize(viewport);
 }
 
+// 比对树状数组的闭区间与半开区间，检查旧地址和树剖引用的源码。
+async function checkFenwick(page) {
+  const viewport=page.viewportSize();
+  await page.evaluate(()=>location.hash='#/ds/range_bit');
+  await page.waitForFunction(()=>location.hash==='#/ds/range_fenwick' &&
+    document.querySelector('.source pre')?.textContent.includes('class RangeFenwick'));
+  await page.evaluate(()=>location.hash='#/graph/hld');
+  await page.locator('.source-files button').getByText('区间加与求和',{exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('.sourcebar strong')?.textContent==='ds/range_fenwick.hpp' &&
+    document.querySelector('.source pre')?.textContent.includes('class RangeFenwick'));
+  await page.evaluate(()=>location.hash='#/ds/fenwick_extrema');
+  await page.locator('#fw-array').waitFor();
+  const answer=page.locator('#fw-answer');
+  assert.equal(await answer.textContent(),'最小值 2，最大值 9');
+  assert.equal(await page.locator('#fw-call').textContent(),'query(1, 3) = prod(1, 4)');
+  await page.locator('#fw-change').click();
+  assert.equal(await answer.textContent(),'最小值 1，最大值 6');
+  assert.deepEqual(await page.locator('#fw-blocks b').allTextContents(),['{1, 1}','{2, 6}']);
+  await page.setViewportSize({width:390,height:844});
+  await page.locator('#fw-from').fill('5');
+  assert.equal(await page.locator('#fw-array .chosen').count(),1);
+  assert.equal(await answer.textContent(),'最小值 -3，最大值 -3');
+  await page.locator('#fw-to').fill('7');
+  await page.locator('#fw-from').fill('0');
+  assert.equal(await page.locator('#fw-blocks b').textContent(),'{-3, 7}');
+  assert(await page.locator('.demo').evaluate(el=>el.scrollWidth<=el.clientWidth));
+  await page.setViewportSize(viewport);
+}
+
 // 检查博弈讲解中 SVG 的实际颜色、图示缩放和同页模板切换。
 async function checkGameReader(page) {
   await page.evaluate(()=>location.hash=algoCP.items['game/cat-and-mouse'].url);
@@ -233,12 +262,13 @@ async function checkGameLessons(page) {
         document.title.includes(Object.values(algoCP.items).find(i=>i.url===hash).title),url);
     }
     await checkProdRuns(page);
+    await checkFenwick(page);
     await checkGameReader(page);
     await checkGameLessons(page);
     const counts=await page.evaluate(async()=>{
       const counts={};
       for(const group of ['ds','dp','comb','greedy','string']){
-        const {mount}=await import('./experiments/'+group+'.js?v=2');
+        const {mount}=await import('./experiments/'+group+'.js?v=3');
         counts[group]=0;
         for(const [key,item] of Object.entries(algoCP.items)){
           if(!key.startsWith(group+'/'))continue;
@@ -268,6 +298,16 @@ async function checkGameLessons(page) {
     assert(await cards.count()>=3);
     await page.evaluate(()=>location.hash='');
     const homeSearch=page.locator('#home input[type=search]');
+    for(const [term,lesson,header] of [
+      ['cp::FenwickMax','fenwick_extrema','fenwick'],
+      ['FenwickMinMax','fenwick_extrema','fenwick'],
+      ['区间最小值','fenwick_extrema','fenwick'],
+      ['RangeBIT','range_fenwick','range_fenwick'],
+    ]){
+      await homeSearch.fill(term);
+      await page.locator('#related a[href="#/ds/'+lesson+'"]').waitFor();
+      assert.equal(await page.locator('#list a[href="#/code/ds/'+header+'"]').count(),1);
+    }
     for(const term of ['right_runs','left_runs','等值分段']){
       await homeSearch.fill(term);
       for(const name of ['sparse_table','segtree','lazy_segtree']){

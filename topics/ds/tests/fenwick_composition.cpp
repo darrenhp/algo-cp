@@ -1,7 +1,7 @@
 #include "tests/seed.hpp"
 #include <array>
 #include "ds/bit2d.hpp"
-#include "ds/range_bit.hpp"
+#include "ds/range_fenwick.hpp"
 #include "ds/range_tree.hpp"
 #include "ds/rectangle_add_sum.hpp"
 #include "ds/monoid.hpp"
@@ -19,7 +19,7 @@ void zero_position() {
     mx.apply(0, -7);
     assert(mx.prefix(0) == Max::e() && mx.prefix(1) == -7);
 
-    cp::RangeBIT<int> b(1);
+    cp::RangeFenwick<int> b(1);
     b.add(0, 1, 7);
     b.add(0, 0, 3);
     assert(b.sum(0) == 0 && b.sum(0, 1) == 7);

@@ -17,7 +17,7 @@
 #include "ds/odt.hpp"
 #include "ds/parallel_bs.hpp"
 #include "ds/persistent_trie.hpp"
-#include "ds/range_bit.hpp"
+#include "ds/range_fenwick.hpp"
 #include "ds/rollback_mo.hpp"
 #include "ds/top_k.hpp"
 #include "ds/treap.hpp"
@@ -78,7 +78,7 @@ void tags(int n) {
     AffineSum<> f(a);
     using B = RangeChminChmaxAddRangeSum<ll, (1LL << 60)>;
     B::SegTreeBase beats(vector<B::S>(n, B::leaf(0)));
-    RangeBIT<ll> bit(n);
+    RangeFenwick<ll> bit(n);
     SortedBlocks<ll> blocks(a);
     IntervalMap<ll> runs(n, 0);
     vector<ll> colors(n);

@@ -8,10 +8,13 @@
 #include "game/nimber.hpp"
 #include "dp/unimodal.hpp"
 #include "ds/actions.hpp"
+#include "ds/fenwick.hpp"
 #include "ds/lazy_segtree.hpp"
 #include "ds/monoid.hpp"
 #include "ds/prefix_sums.hpp"
+#include "ds/range_fenwick.hpp"
 #include "graph/structure/four_cycles.hpp"
+#include "graph/tree/hld.hpp"
 #include "number/lattice_count.hpp"
 #include "string/suffix_array.hpp"
 #include "string/trie_failure.hpp"
@@ -388,7 +391,100 @@ void check_factor_type_counts() {
     assert(total == bound && squares == 31622);
 }
 
+void check_fenwick() {
+    mt19937 rng(6741);
+    auto pick = [&](int n) { return int(rng() % n); };
+    for (int n = 0; n <= 45; ++n) {
+        vector<int> a(n);
+        for (int &x : a) x = pick(101) - 50;
+        cp::FenwickMin<int> lo(a);
+        cp::FenwickMax<int> hi(a);
+        cp::FenwickMinMax<int> both(a);
+        cp::Fenwick sum(a);
+        cp::RangeFenwick<long long> range(a);
+        auto check = [&](int l, int r) {
+            auto [u, v] = minmax_element(a.begin() + l, a.begin() + r);
+            int mn = l == r ? INT_MAX : *u, mx = l == r ? INT_MIN : *v;
+            assert(lo.prod(l, r) == mn && hi.prod(l, r) == mx);
+            assert(both.prod(l, r) == make_pair(mn, mx));
+            if (l < r) {
+                assert(lo.query(l, r - 1) == mn && hi.query(l, r - 1) == mx);
+                assert(both.query(l, r - 1) == make_pair(mn, mx));
+            }
+            int s = accumulate(a.begin() + l, a.begin() + r, 0);
+            assert(sum.sum(l, r) == s && range.sum(l, r) == s);
+        };
+        for (int l = 0; l <= n; ++l)
+            for (int r = l; r <= n; ++r) check(l, r);
+        for (int step = 0; step < 120; ++step) {
+            int l = pick(n + 1), r = l + pick(n - l + 1), x = pick(61) - 30;
+            range.add(l, r, x);
+            for (int i = l; i < r; ++i) {
+                a[i] += x;
+                lo.update(i, a[i]);
+                hi.set(i, a[i]);
+                both.update(i, a[i]);
+                sum.set(i, a[i]);
+            }
+            if (n) {
+                int i = pick(n);
+                if (step % 2) both.chmin(i, x);
+                else both.chmax(i, x);
+                a[i] = step % 2 ? min(a[i], x) : max(a[i], x);
+                assert(both.get(i) == a[i]);
+                lo.set(i, a[i]);
+                hi.update(i, a[i]);
+                range.set(i, a[i]);
+                sum.set(i, a[i]);
+                assert(sum.get(i) == a[i] && range.get(i) == a[i]);
+            }
+            check(l, r);
+            check(0, n);
+            auto over = ranges::find_if(a, [&](int y) { return y > x; });
+            assert(hi.max_right([&](int mx) { return mx <= x; }) == over - a.begin());
+            assert(both.prefix(r) == make_pair(lo.prefix(r), hi.prefix(r)));
+        }
+        range.reset();
+        for (int i = 0; i < n; ++i) range.add(i, n, i % 3);
+        int total = range.sum(n);
+        assert(range.kth(-1) == n && range.kth(total) == n);
+        for (int i = 0, x = 0, k = 0; i < n; ++i) {
+            x += i % 3;
+            for (int j = 0; j < x; ++j) assert(range.kth(k++) == i);
+        }
+    }
+    cp::FenwickMinMax<int> both(5);
+    both.update(2, -3);
+    assert(both.query(0, 4) == make_pair(-3, 0));
+    both.init(3, 7);
+    assert(both.prefix(3) == make_pair(7, 7));
+    // 赋值前后的值、查询结果都可表示，中途做差却可能越界。
+    cp::Fenwick<long long> point(vector<long long>{LLONG_MIN, 0, 0, 0});
+    point.set(0, LLONG_MAX);
+    assert(point.get(0) == LLONG_MAX);
+    point.set(0, LLONG_MIN);
+    assert(point.sum(0, 4) == LLONG_MIN);
+    cp::Fenwick<long long> cancel(vector<long long>{LLONG_MAX, 0, -LLONG_MAX, LLONG_MAX});
+    assert(cancel.get(3) == LLONG_MAX);
+    cp::RangeFenwick<long long> wide(vector<long long>{LLONG_MIN, LLONG_MAX, 0});
+    assert(wide.sum(2) == -1 && wide.get(1) == LLONG_MAX);
+    wide.reset();
+    wide.add(1, 2, LLONG_MIN);
+    wide.set(1, LLONG_MAX);
+    assert(wide.sum(3) == LLONG_MAX && wide.get(2) == 0);
+    cp::TreeSum tree(3);
+    tree.add(0, 1);
+    tree.add(1, 2);
+    tree.work({1, 2, 3});
+    tree.apply_path(0, 2, 5);
+    tree.set(1, -2);
+    assert(tree.prod_path(0, 2) == 12);
+    tree.work();
+    assert(tree.prod_path(0, 2) == 0);
+}
+
 int main() {
+    check_fenwick();
     check_factor_type_counts();
     check_denominators();
     check_sparse_updates();

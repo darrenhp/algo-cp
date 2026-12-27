@@ -515,7 +515,7 @@
 | [`bit_utils.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/util/bit_utils.hpp) | 单列 | — |
 | [`container_utils.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/util/container_utils.hpp) | 单列 | — |
 | [`coordinate_compressor.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/util/coordinate_compressor.hpp) | 有对应 | [`ds/compress`](../include/ds/compress.hpp) |
-| [`cumulative_sum.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/util/cumulative_sum.hpp) | 相关 | [`ds/range_bit`](../include/ds/range_bit.hpp) |
+| [`cumulative_sum.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/util/cumulative_sum.hpp) | 相关 | [`ds/range_fenwick`](../include/ds/range_fenwick.hpp) |
 | [`cumulative_sum_2d.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/util/cumulative_sum_2d.hpp) | 相关 | [`ds/bit2d`](../include/ds/bit2d.hpp) |
 | [`default_operator.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/util/default_operator.hpp) | 单列 | — |
 | [`default_vector.hpp`](https://suisen-cp.github.io/cp-library-cpp/library/util/default_vector.hpp) | 单列 | — |

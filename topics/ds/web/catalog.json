@@ -7,16 +7,18 @@
     "cost": "O(log n)",
     "category": "range",
     "origin": "CP DS",
-    "desc": "单点加，区间求和，按累计频数找第 k 小。",
+    "desc": "单点加或赋值，求任意区间的和，按累计频数找第 k 个元素。",
     "idea": "内部位置 i 覆盖以 i 结尾的 lowbit(i) 项。查询时清掉最低位，修改时跳向包含该点的父块。二分从高位到低位尝试跳过一整块，每次只读一个块和。",
-    "note": "下标和 k 从 0 开始。add(0,x) 更新首项，sum(0) 为空前缀，sum(0,1) 查询首项。kth 要求频数非负，越界返回 n。 传入数组可在线性时间建树，reset() 用 O(n) 时间恢复为单位元。 需要前缀最值等可交换运算时，使用 FenwickMonoid 或 MonoidBIT<M>。apply 合并单点贡献，prefix(r) 查询 [0,r)。",
-    "tip": "频数为 [0,2,0,1] 时，排名 0、1 都落在位置 1。只要有负频数，跳块判断就可能失效。",
-    "example": "cp::Fenwick<long long> f(4);\nf.add(0, 2);\nf.add(3, 1);\nassert(f.sum(0) == 0 && f.sum(0, 1) == 2);\nassert(f.kth(0) == 0 && f.kth(2) == 3 && f.kth(3) == 4);",
+    "note": "下标和 k 从 0 开始。add(i,x) 累加，set(i,x) 覆盖，get(i) 读单点。sum(r) 查 [0,r)，sum(l,r) 查 [l,r)。kth(k) 要求频数非负，越界返回 n。用数组建树和 reset() 清零均为 O(n)。",
+    "tip": "若只需单调取大与前缀最大值，可用 MonoidBIT<MaxMonoid<int>> 的 apply 和 prefix。若旧最大值也可能变小，或需要查任意区间，选同一文件里的 FenwickMax、FenwickMin 或 FenwickMinMax。",
+    "example": "cp::Fenwick<long long> f(4);\nf.add(1, 2);\nf.set(3, 1);  // 频数 [0, 2, 0, 1]\nassert(f.get(1) == 2 && f.sum(1, 4) == 3);\nassert(f.kth(0) == 1 && f.kth(2) == 3 && f.kth(3) == 4);",
     "problem": "point_add_range_sum,cf/1354/D,luogu/P1020,at/dp/dp_q",
     "api": {
       "entry": "cp::Fenwick",
       "calls": [
         "add",
+        "set",
+        "get",
         "sum",
         "kth",
         "size",
@@ -28,31 +30,48 @@
     },
     "aliases": [
       "fenwick_monoid",
-      "通用前缀树状数组"
+      "通用前缀树状数组",
+      "双向树状数组",
+      "区间最大值",
+      "区间最小值",
+      "chmin",
+      "chmax"
     ]
   },
   {
-    "id": "range_bit",
-    "title": "双树状数组",
-    "name": "Range Add · Range Sum",
+    "id": "range_fenwick",
+    "title": "双树状数组与区间加",
+    "name": "RangeFenwick · Range Add · Range Sum",
     "rating": 1800,
     "cost": "O(log n)",
     "category": "range",
     "origin": "CP DS",
-    "desc": "区间加和区间求和都只用两棵树。",
-    "idea": "令 d 为差分，前 r 项和中 d[i] 出现 r−i 次。拆成 r 倍的差分前缀和减去下标加权前缀和，两项都支持点改。",
-    "note": "从 0 开始，区间 [l,r)。乘积与累加均须落在 T 内。",
-    "tip": "右端点等于 n 时无需登记抵消事件。若还要区间最小值，这个线性拆分不够用。",
-    "example": "cp::RangeBIT<long long> t(5);\nt.add(1, 5, 3);\nt.add(2, 4, -1);\nassert(t.sum(0, 5) == 10);",
+    "desc": "区间加、单点赋值、区间求和与按频数找第 k 个元素。只复制一个文件即可使用。",
+    "idea": "记差分为 d，给 [l,r) 加 x，只要在 l 加 x，在 r 减 x。前 r 项和中 d[i] 出现 r−i 次，所以 sum(r) 等于 r 乘差分前缀和，再减去 i·d[i] 的前缀和。每个块把这两项放在一起，一次跳转即可同时累加。",
+    "note": "下标从 0 开始。add(l,r,x) 修改 [l,r)，add(i,x) 只改一个点。get(i) 读单点，set(i,x) 覆盖单点。sum(r) 查 [0,r)，sum(l,r) 查 [l,r)。数组建树与 reset() 清零均为 O(n)。各项非负时可用 kth(k)，k 从 0 开始，越界返回 n。",
+    "tip": "加法只改变两个差分点。整段乘法或赋值还会改动内部的差分，若修改后仍要求和，用 LazySegTree 配合 AffineSumAction<long long>。取模的题也可用 AffineSum<>。",
+    "example": "std::vector<int> a{1, 2, 3, 4};\ncp::RangeFenwick<long long> f(a);\nf.add(1, 4, 2);  // [1, 4, 5, 6]\nf.add(0, 3);\nf.set(2, 1);     // [4, 4, 1, 6]\nassert(f.get(2) == 1 && f.sum(1, 4) == 11);\nassert(f.sum(4) == 15 && f.kth(8) == 2);\nassert(f.max_right([](long long s) { return s <= 8; }) == 2);",
     "problem": "luogu/P3372",
     "api": {
-      "entry": "cp::RangeBIT",
+      "entry": "cp::RangeFenwick",
       "calls": [
         "add",
-        "sum"
+        "set",
+        "get",
+        "sum",
+        "size",
+        "reset",
+        "max_right",
+        "kth"
       ]
     },
-    "kind": "组合"
+    "aliases": [
+      "RangeBIT",
+      "range_bit",
+      "区间加",
+      "区间和",
+      "双树状数组"
+    ]
   },
   {
     "id": "sparse_table",
@@ -189,7 +208,7 @@
     "idea": "区间长度为 m，逐项执行 ax+b 后总和变成 aS+bm。旧标记 cx+d 后接新标记得到 acx+ad+b。每次下传都按时间顺序复合。 底层复用 LazySegTree<ModAffineSumAction<MOD>>。",
     "note": "apply(l,r,a,b) 作用于 [l,r)，默认模数 998244353，可通过模板参数指定其他模数。",
     "tip": "先加 3 再乘 2 得到 2x+6。用 a=0 表示覆盖，不能用零标记表示无操作。",
-    "example": "cp::AffineSum<> s({1, 2, 3});\ns.apply(0, 3, 1, 3);\ns.apply(1, 3, 2, 0);\nassert(s.sum(0, 2) == 14);",
+    "example": "cp::AffineSum<> s({1, 2, 3});\ns.apply(0, 3, 1, 3);\ns.apply(1, 3, 2, 0);\nassert(s.sum(0, 2) == 14);\ns.apply(0, 2, 0, 4);  // 把 [0,2) 赋为 4\nassert(s.sum(0, 3) == 20);",
     "problem": "range_affine_range_sum,luogu/P3373",
     "api": {
       "entry": "cp::AffineSum",
@@ -1807,7 +1826,7 @@
     "idea": "AffineSumAction 把覆盖 x 写为 0·v+x，加 x 写为 v+x。对区间和的常数项需要乘长度。FlipInversions 维护零、一和逆序对数，翻转后逆序对与顺序对互换。",
     "note": "用 A::leaf(x) 创建单个元素。A::e() 表示空段，长度是零，不能用它初始化 n 个零。整数仿射不取模，保证中间值可表示。 ModAffineSumAction<Mod> 将和与长度对 Mod 取余，输入系数使用 [0,Mod)。三种规则均提供全零初值 initial(l,r)。 AddMinCountAction 同时维护最小值与其出现次数。IndexedAffineAction::leaf(i,x) 需要绝对下标，progression(l,first,step) 从 l 开始叠加等差数列。选择有符号整数类型，确保下标和与中间乘积也可表示。 AffineMinMaxAction 对负乘数交换最值。AssignAction<M> 用幺半群幂实现覆盖，映射 O(log n)，放入普通懒线段树后每次操作上界 O(log² n)。 BitwiseBeatsAction 用于 Beats，按位与、或只在所有被改位都一致时整段生效。",
     "tip": "composition(f,g) 对应先 g 后 f。把赋值和加法的顺序互换，结果通常不同。普通区间复合的 op 则按从左到右执行。",
-    "example": "using A = cp::AffineSumAction<>;\nauto f = A::composition(A::add(2), A::assign(4));\nassert(A::mapping(f, A::leaf(1)).sum == 6);\nusing B = cp::FlipInversions;\nassert(B::op(B::leaf(1), B::leaf(0)).inv == 1);",
+    "example": "using A = cp::AffineSumAction<long long>;\nauto t = cp::make_lazy_segtree<A>(std::vector{1, 2, 3, 4});\nt.apply(0, 3, A::multiply(2));  // [2, 4, 6, 4]\nt.apply(1, 4, A::assign(5));    // [2, 5, 5, 5]\nt.apply(2, 4, A::add(1));       // [2, 5, 6, 6]\nassert(t.prod(0, 4).sum == 19);\n\nusing B = cp::FlipInversions;\nassert(B::op(B::leaf(1), B::leaf(0)).inv == 1);",
     "problem": "at/practice2/practice2_l,luogu/P3372",
     "api": {
       "entry": "cp::AffineSumAction",
@@ -1819,7 +1838,10 @@
         "id"
       ]
     },
-    "kind": "规则"
+    "kind": "规则",
+    "example_deps": [
+      "ds/lazy_segtree"
+    ]
   },
   {
     "id": "range_parallel_unionfind",
