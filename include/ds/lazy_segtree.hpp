@@ -1,4 +1,5 @@
 #pragma once
+#include "detail/flat_segment_boundary.hpp"
 #include "detail/prod_runs.hpp"
 #include <algorithm>
 #include <bit>
@@ -81,10 +82,7 @@ struct LazySegTreeBase {
         l += size;
         r += size;
 
-        for (int i = log; i >= 1; i--) {
-            if (((l >> i) << i) != l) push(l >> i);
-            if (((r >> i) << i) != r) push((r - 1) >> i);
-        }
+        push_range(l, r);
 
         S sml = e(), smr = e();
         while (l < r) {
@@ -115,10 +113,7 @@ struct LazySegTreeBase {
         l += size;
         r += size;
 
-        for (int i = log; i >= 1; i--) {
-            if (((l >> i) << i) != l) push(l >> i);
-            if (((r >> i) << i) != r) push((r - 1) >> i);
-        }
+        push_range(l, r);
 
         {
             int l2 = l, r2 = r;
@@ -144,32 +139,7 @@ struct LazySegTreeBase {
         return max_right(l, g, std::move(init));
     }
     template <class G> int max_right(int l, G g, S init = e()) {
-        assert(0 <= l && l <= _n);
-        assert(g(init));
-        if (l == _n) return _n;
-        l += size;
-        for (int i = log; i >= 1; i--)
-            push(l >> i);
-        do {
-            while (l % 2 == 0)
-                l >>= 1;
-            S next = op(init, d[l]);
-            if (!g(next)) {
-                while (l < size) {
-                    push(l);
-                    l = (2 * l);
-                    next = op(init, d[l]);
-                    if (g(next)) {
-                        init = std::move(next);
-                        l++;
-                    }
-                }
-                return l - size;
-            }
-            init = std::move(next);
-            l++;
-        } while ((l & -l) != l);
-        return _n;
+        return boundary<false>(l, _n, g, std::move(init));
     }
 
     // 固定 r，求使 g(op(prod(l,r),init)) 成立的最小 l∈[0,r]。
@@ -178,32 +148,7 @@ struct LazySegTreeBase {
         return min_left(r, g, std::move(init));
     }
     template <class G> int min_left(int r, G g, S init = e()) {
-        assert(0 <= r && r <= _n);
-        assert(g(init));
-        if (r == 0) return 0;
-        r += size;
-        for (int i = log; i >= 1; i--)
-            push((r - 1) >> i);
-        do {
-            r--;
-            while (r > 1 && (r % 2))
-                r >>= 1;
-            S next = op(d[r], init);
-            if (!g(next)) {
-                while (r < size) {
-                    push(r);
-                    r = (2 * r + 1);
-                    next = op(d[r], init);
-                    if (g(next)) {
-                        init = std::move(next);
-                        r--;
-                    }
-                }
-                return r + 1 - size;
-            }
-            init = std::move(next);
-        } while ((r & -r) != r);
-        return 0;
+        return boundary<true>(0, r, g, std::move(init));
     }
 
     // 返回 {value,from,to}，闭区间包含两端。proj 默认取整个聚合值，也可用成员指针。
@@ -230,6 +175,26 @@ struct LazySegTreeBase {
     int _n, size, log;
     std::vector<S> d;
     std::vector<F> lz;
+
+    template <bool, class Tree, class Proj>
+    friend auto detail::prod_runs(Tree &, int, int, int, int, Proj);
+
+    // 从指定区间 [l,r) 的一端开始二分，初值包含已算好的部分。
+    template <bool Left> int boundary(int l, int r, auto &pred, S acc) {
+        assert(0 <= l && l <= r && r <= _n && pred(acc));
+        if (l == r) return l;
+        push_range(size + l, size + r);
+        return detail::flat_segment_boundary<Left, op>(d, l, r, pred, std::move(acc),
+                                                       [this](int k) { push(k); });
+    }
+
+    // l 和 r 是叶节点层的下标，只下推跨越端点的祖先。
+    void push_range(int l, int r) {
+        for (int i = log; i >= 1; i--) {
+            if (((l >> i) << i) != l) push(l >> i);
+            if (((r >> i) << i) != r) push((r - 1) >> i);
+        }
+    }
 
     void update(int k) { d[k] = op(d[2 * k], d[2 * k + 1]); }
     virtual void all_apply(int k, F f) {

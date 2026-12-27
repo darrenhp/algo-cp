@@ -15,10 +15,13 @@ template <class M> class SparseTable {
     using S = typename M::S;
     std::vector<std::vector<S>> rows;
 
-    // 从大到小试拼整块，每层至多合并一次。向左时保持原数组的合并顺序。
-    template <bool Left> int boundary(int p, auto &pred, S acc) const {
-        assert(0 <= p && p <= size() && pred(acc));
-        int remaining = Left ? p : size() - p;
+    template <bool, class Tree, class Proj>
+    friend auto detail::prod_runs(Tree &, int, int, int, int, Proj);
+
+    // 只在 [l,r) 内从大到小试拼整块，每层至多合并一次。向左时保持原数组顺序。
+    template <bool Left> int boundary(int l, int r, auto &pred, S acc) const {
+        assert(0 <= l && l <= r && r <= size() && pred(acc));
+        int p = Left ? r : l, remaining = r - l;
         for (int h = std::bit_width(unsigned(remaining)); h-- > 0;) {
             int len = 1 << h;
             if (len > remaining) continue;
@@ -60,7 +63,7 @@ template <class M> class SparseTable {
         return max_right(l, pred, std::move(init));
     }
     template <class F> int max_right(int l, F pred, S init = M::e()) const {
-        return boundary<false>(l, pred, std::move(init));
+        return boundary<false>(l, size(), pred, std::move(init));
     }
     // 固定 r，求使 pred(op(prod(l,r),init)) 成立的最小 l∈[0,r]。
     // 初值 init 默认为单位元，pred(init) 须为真，扩展时只能由真变假。
@@ -68,7 +71,7 @@ template <class M> class SparseTable {
         return min_left(r, pred, std::move(init));
     }
     template <class F> int min_left(int r, F pred, S init = M::e()) const {
-        return boundary<true>(r, pred, std::move(init));
+        return boundary<true>(0, r, pred, std::move(init));
     }
 
     // 返回 {value,from,to}，闭区间包含两端。proj 默认取整个聚合值，也可用成员指针。

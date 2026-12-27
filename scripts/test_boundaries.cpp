@@ -81,6 +81,26 @@ bool equal_six(int g) { return g == 6; }
 
 void test_prod_runs() {
     {
+        // 范围内的查询值不回返，越过指定端点后才变回旧值。二分不能读到范围外。
+        const SegTree<SumMonoid<int>> a(vector<int>{4, 0, 7, -7}), b(vector<int>{-7, 7, 0, 4});
+        const vector<ProdRun<int>> right{{4, 1, 2}, {11, 3, 3}}, left{{4, 2, 3}, {11, 1, 1}};
+        assert(a.right_runs(0, 1, 3) == right);
+        assert(b.left_runs(4, 1, 3) == left);
+
+        using A = AffineSumAction<int>;
+        auto x = make_lazy_segtree<A>(vector<int>{4, 0, 8, -6});
+        auto y = make_lazy_segtree<A>(vector<int>{-6, 8, 0, 4});
+        x.apply(2, 4, A::add(-1));
+        y.apply(0, 2, A::add(-1));
+        assert(x.right_runs(0, 1, 3, &A::S::sum) == right);
+        assert(y.left_runs(4, 1, 3, &A::S::sum) == left);
+
+        const MinSparseTable<int> down({3, 2, 1}), up({1, 2, 3});
+        auto parity = [](int v) { return v & 1; };
+        assert((down.right_runs(0, 1, 2, parity) == vector<ProdRun<int>>{{1, 1, 1}, {0, 2, 2}}));
+        assert((up.left_runs(3, 1, 2, parity) == vector<ProdRun<int>>{{1, 2, 2}, {0, 1, 1}}));
+    }
+    {
         vector<int> a{12, 18, 6, 9, 3};
         const GcdSparseTable<int> st(a);
         const SegTree<GcdMonoid<int>> tree(a);
