@@ -1,4 +1,4 @@
-# 博弈论
+# 博弈
 
 [专题讲解](https://darrenhp.github.io/algo-cp/#/game) · [博弈实验室](https://darrenhp.github.io/algo-cp/#/lab/game) · [真题索引](https://darrenhp.github.io/algo-cp/#/game/problem-index)
 

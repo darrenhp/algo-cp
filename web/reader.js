@@ -1,8 +1,7 @@
 // All lesson types use the same route, saved state, directory and source panel.
 (()=>{
 const workspace=$('#workspace'),home=$('#home');
-const groups=Object.fromEntries(Object.entries(topics).map(([id,[name]])=>[id,name]));
-Object.assign(groups,{article:'专题文章',lab:'实验室'});
+const groups=topicNames;
 const groupOf=key=>items[key]?.subject||key.split('/')[0];
 const entries=Object.entries(items);
 const links=new Map(entries.map(([key,item])=>[item.url,key]));
@@ -14,7 +13,7 @@ const cache=new Map();
 let generation=0;
 function load(file){
   if(!cache.has(file)){
-    cache.set(file,fetch('library/'+file+'?v=api22').then(response=>{
+    cache.set(file,fetch('library/'+file+'?v=api24').then(response=>{
       if(!response.ok)throw Error('无法读取 '+file);
       return file.endsWith('.json')?response.json():response.text();
     }).catch(e=>{cache.delete(file);throw e}));
@@ -560,7 +559,7 @@ async function route(){
     const pendingDemo=loadExperiment(subject);
     const [data,matrix]=await Promise.all([
       load(subject+'.json'),
-      key==='game/problem-index'?import('./game/js/lab-play-problems.js?v=api18'):null
+      key==='game/problem-index'?import('./game/js/lab-play-problems.js?v=api24'):null
     ]);
     if(token!==generation)return;
     lesson(key,data[key],token);

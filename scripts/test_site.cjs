@@ -226,9 +226,13 @@ async function checkGameLessons(page) {
   assert.equal(await rows.count(),await page.locator('#pm-tbody tr[data-platform]').count());
   await page.setViewportSize(saved);
   await page.evaluate(()=>location.hash='#/game/category/'+encodeURIComponent('II. 猫鼠追逐与有环图逆推专题'));
-  await page.waitForFunction(()=>document.title.startsWith('图上博弈与追逃 · 博弈论'));
+  await page.waitForFunction(()=>document.title==='图上博弈与追逃 · 博弈 · Algo CP');
   await page.evaluate(()=>location.hash='#/game');
-  await page.waitForFunction(()=>document.title.startsWith('博弈论 · '));
+  await page.waitForFunction(()=>document.title==='博弈 · Algo CP');
+  assert.equal(await page.locator('.section-head h1').textContent(),'博弈');
+  assert.equal(await page.locator('algo-navigation .strip a[aria-current]').textContent(),'博弈');
+  await page.locator('.filters input').fill('博弈论真题索引');
+  await page.locator('#buckets a[href="#/game/problem-index"]').waitFor();
   await page.locator('.filters input').fill('ABC255 G');
   await page.locator('#buckets a[href="#/game/cp-omnibus-complement-ulam"]').waitFor();
   await page.locator('#clear-filters').click();
@@ -311,6 +315,20 @@ async function checkGameLessons(page) {
     assert(await cards.count()>=3);
     await page.evaluate(()=>location.hash='');
     const homeSearch=page.locator('#home input[type=search]');
+    assert.equal(await page.locator('#templates option[value="game"]').textContent(),'博弈');
+    for(const term of ['博弈','博弈论']){
+      await homeSearch.fill(term);
+      assert.equal(await page.locator('#cards a[href="#/game"] b').textContent(),'博弈');
+      assert(await page.locator('#list a[href^="#/code/game/"]').count()>0);
+    }
+    const nav=page.locator('algo-navigation');
+    await nav.locator('.find').click();
+    await nav.locator('dialog input').fill('博弈论入门');
+    await nav.locator('#results a[href="#/game/overview"]').click();
+    await page.locator('.game-reader .paper h1').waitFor();
+    assert.equal(await page.locator('.game-reader .paper h1').textContent(),'博弈入门与选题指南');
+    assert.equal(await page.locator('.crumbs a[href="#/game"]').textContent(),'博弈');
+    await page.evaluate(()=>location.hash='');
     for(const [term,lesson,header] of [
       ['cp::FenwickMax','fenwick_extrema','fenwick'],
       ['FenwickMinMax','fenwick_extrema','fenwick'],

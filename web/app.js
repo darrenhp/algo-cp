@@ -9,10 +9,13 @@ const topics = {
   linear:['线性代数','矩阵 · 消元 · 线性规划','M12 3H5V32H12M38 3H45V32H38M14 12H19M30 12H35M14 23H19M30 23H35'],
   probability:['概率论与期望','分布 · 期望 · 随机游走','M3 30C17 30 16 4 25 4S33 30 47 30M3 33H47M25 6V30'],
   greedy:['贪心','交换论证 · 反悔 · 收缩','M4 32V23H15V15H26V8H40M34 3L41 8L35 14'],
-  game:['博弈论','SG 函数 · 策略 · 交互沙盒','M5 6H45V30H5ZM18 6V30M32 6V30M5 18H45M5 6L18 18M32 18L45 30'],
+  game:['博弈','SG 函数 · 策略 · 交互沙盒','M5 6H45V30H5ZM18 6V30M32 6V30M5 18H45M5 6L18 18M32 18L45 30'],
   misc:['其他','搜索 · 随机化 · 离线算法','M5 6H17V18H5ZM31 6H43V18H31ZM5 24H17V34H5ZM31 24H43V34H31Z'],
   geometry:['计算几何','凸包 · 半平面交 · 三维几何','M4 25L13 6L32 3L48 18L34 33ZM13 6L34 33L32 3L4 25']
 };
+// 首页、导航与阅读页共用专题名称。
+const topicNames=Object.fromEntries(Object.entries(topics).map(([key,[name]])=>[key,name]));
+Object.assign(topicNames,{article:'专题文章',lab:'实验室'});
 const $=s=>document.querySelector(s);
 const {items,routes}=window.algoCP;
 $('#counts').textContent=Object.keys(topics).length+' 个专题 · '+catalog.length+' 份模板';
@@ -39,11 +42,11 @@ routes.forEach(([title],i)=>{
 drawRoute(0);
 const select=$('select'), input=$('input');
 for(const [key,[name]] of Object.entries(topics))select.add(new Option(name,key));
-for(const [key,name] of Object.entries({'rooted-tree':'图与树',array:'一维数组',geometry2d:'二维几何',geometry3d:'三维几何','number-theory':'数论',string:'字符串',game:'博弈',calculator:'计算器'})){
+for(const [key,name] of Object.entries({'rooted-tree':'图与树',array:'一维数组',geometry2d:'二维几何',geometry3d:'三维几何','number-theory':'数论',string:'字符串',game:topicNames.game,calculator:'计算器'})){
   const a=document.createElement('a');a.href='#/lab/'+key;a.textContent=name+' ↗';$('#links .tools').append(a);
 }
 select.value=new URLSearchParams(location.search).get('topic')||'';
-function normalize(s){return s.toLowerCase().replace(/[\s_-]/g,'')}
+function normalize(s){return s.toLowerCase().replace(/[\s_-]/g,'').replaceAll('博弈论','博弈')}
 // Include shared headers in every subject which actually teaches them.
 const subjectsByFile=new Map();
 for(const [group,buckets] of Object.entries(window.algoCP.sections)){

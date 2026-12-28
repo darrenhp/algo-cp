@@ -4,7 +4,7 @@ export const ICG_CHAPTERS = [
   {
     id: "overview",
     num: "00",
-    title: "博弈论入门与选题指南",
+    title: "博弈入门与选题指南",
     summary: "同样是两个人轮流取石子，改一句规则，解法就可能变了。先看谁能走、能走到哪里、怎样才算赢，再决定状态里要记什么。",
     keywords: ["入门", "博弈论", "建模", "选型", "学习路线"],
     html: () => String.raw`

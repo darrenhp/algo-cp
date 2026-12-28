@@ -173,7 +173,7 @@ assert(game.choose_breaker_move(1ULL << 0, 0) == 1);`)}
   {
     id: "problem-index",
     num: "26",
-    title: "博弈论真题索引",
+    title: "博弈真题索引",
     summary: "按平台、专题、题号或关键词筛选题目。点击章节查看推导，点击文件名查看模板。",
     keywords: ["真题", "题单", "例题", "题号"],
     html: (_, titles) => renderProblemMatrixHtml(titles)
