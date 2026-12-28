@@ -1,7 +1,7 @@
 // Isolate the shared controls from each reader's styles and keyboard shortcuts.
 (()=>{
   const {items,routes}=window.algoCP;
-  const names={ds:'数据结构',graph:'图论',dp:'动态规划',string:'字符串',number:'数论',comb:'组合数学',poly:'多项式与生成函数',linear:'线性代数',probability:'概率论与期望',greedy:'贪心',game:'博弈论',misc:'其他',geometry:'计算几何',article:'专题文章',lab:'实验室'};
+  const names=topicNames;
   function section(){
     const [,page,topic]=location.hash.split('/');
     return ['code','extra','header'].includes(page)?topic:page;
@@ -150,7 +150,7 @@
     a.href=item.url;a.className='result';
     a.append(tag,item.title);results.append(a);
   }
-  const norm=s=>s.toLowerCase().replace(/[\s_.:-]/g,'');
+  const norm=s=>normalize(s).replace(/[.:]/g,'');
   const entries=Object.entries(items).map(([key,item])=>[key,norm(item.title),norm([names[item.subject||key.split('/')[0]],item.keywords,key].join(' '))]);
   function render(){
     results.replaceChildren();

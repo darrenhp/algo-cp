@@ -2460,9 +2460,9 @@ export function renderProblemMatrixHtml(titles) {
         </span>
         <button type="button" class="btn" id="pm-reset">重置筛选</button>
       </div>
-      <div class="pm-table-wrap" role="region" aria-label="博弈论真题索引" tabindex="0">
+      <div class="pm-table-wrap" role="region" aria-label="博弈真题索引" tabindex="0">
         <table>
-          <caption class="visually-hidden">按平台、专题和关键词筛选博弈论真题</caption>
+          <caption class="visually-hidden">按平台、专题和关键词筛选博弈真题</caption>
           <thead>
             <tr>
               <th scope="col" style="inline-size:9.5rem;">题号与名称</th>
