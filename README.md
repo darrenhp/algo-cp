@@ -29,6 +29,8 @@ int main() {
 
 使用 Compro Snippets 时，可以把构建产物 `dist/library` 设为片段目录，扩展名选 `hpp`。网页复制和片段目录都省略了标准库头，保留 PBDS 头和项目内的相对 `#include`。标准库和断言由自己的起始模板提供。手工拼接时按依赖顺序插入代码，去掉已经插入的本地引用。按文件使用时保持相对路径。代码面板列出直接依赖、全部依赖数和最长引用链，入口自身为第 0 层。
 
+区间加、乘、赋值与求和、最值，搜索 [RangeSegTree](https://darrenhp.github.io/algo-cp/#/ds/range_segtree) 即可。只需一份 [range_segtree.hpp](include/ds/range_segtree.hpp)，用 `cp::RangeSegTree t(a)` 直接读数组。取模求和、区间二分和自定义标记的选法见[懒线段树](docs/api-review.md#懒线段树)。
+
 调用示例需要额外模板时，示例上方会列出可点击的头文件。例如[树上字符串与路径回文](https://darrenhp.github.io/algo-cp/#/string/path_hash)还需要 HLD 和线段树。只用字符串哈希幺半群时可以省去这两项。
 
 ## 工程结构

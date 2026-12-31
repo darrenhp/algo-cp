@@ -55,6 +55,28 @@ int main() {
 }
 ```
 
+## 区间加、乘、赋值与求和、最值
+
+在 Compro 搜索 [RangeSegTree](https://darrenhp.github.io/algo-cp/#/ds/range_segtree)，只用 [range_segtree.hpp](../../include/ds/range_segtree.hpp)。直接传原数组，或用 `t(n)` 建 n 个零、`t(n, x)` 建 n 个 x。题面从 1 开始的闭区间 `[L,R]` 对应从 0 开始的 `[L-1,R)`，见[完整读入与查询示例](examples/range_segtree.cpp)。
+
+```cpp
+#include "ds/range_segtree.hpp"
+
+int main() {
+    std::vector<int> a{1, 2, 3, 4};
+    cp::RangeSegTree t(a);  // 默认用 long long
+    t.add(1, 4, 2);     // [1, 4, 5, 6]
+    t.assign(0, 2, 3);  // [3, 3, 5, 6]
+    t.mul(2, 4, -1);    // [3, 3, -5, -6]
+    auto [s, mn, mx] = t.prod(0, 4);
+    assert(s == -5 && mn == -6 && mx == 3);
+    t.set(2, 0);
+    assert(t.get(2) == 0 && t.sum(0, 4) == 0);
+}
+```
+
+仅查一项时直接用 `t.sum(l,r)`、`t.min(l,r)` 或 `t.max(l,r)`。取模求和用同一份头文件的 `cp::RangeSegTree<long long, 998244353>`，已有模整数类型时也可以写 `cp::RangeSegTree<mint>`。取模版只维护和。
+
 ## 用视图建树
 
 `make_segtree` 和 `make_lazy_segtree` 接受输入范围，包括数组、过滤视图和只能读取一次的输入流。每个元素按顺序转换一次，建树完成后可以释放输入。筛选后的下标按保留元素重新编号。
@@ -67,7 +89,7 @@ int main() {
     using A = cp::AffineSumAction<>;
     auto odd = std::views::iota(1, 8) | std::views::filter([](int x) { return x % 2 == 1; });
     auto t = cp::make_lazy_segtree<A>(odd); // 1, 3, 5, 7
-    t.apply(1, 3, A::add(2));
+    t.add(1, 3, 2);
     assert(t.all_prod().sum == 20);
 }
 ```
@@ -101,12 +123,13 @@ int main() {
 | 可交换前缀聚合 | `cp::MonoidBIT<M>` | `apply` 合并贡献，维护前缀最大值时只允许把单点改大 |
 | [单点任意赋值、区间最值](https://darrenhp.github.io/algo-cp/#/ds/fenwick_extrema) | `cp::FenwickMin<T>`、`cp::FenwickMax<T>`、`cp::FenwickMinMax<T>` | `query(from,to)` 含两端，`prod(l,r)` 查 [l,r)，两者都从 0 开始 |
 | [区间加、区间和](https://darrenhp.github.io/algo-cp/#/ds/range_fenwick) | `cp::RangeFenwick<T>` | `add(l,r,x)` 修改 [l,r)，也支持单点 `set` 和非负频数的 `kth` |
-| [区间作用](https://darrenhp.github.io/algo-cp/#/ds/lazy_segtree) | `cp::LazySegTree<A>` | `A::composition(f,g)` 先执行 g |
+| [区间加、乘、赋值](https://darrenhp.github.io/algo-cp/#/ds/range_segtree) | `cp::RangeSegTree` | 和、最小值、最大值一次查询。取模时只维护和 |
+| [自定义区间作用与区间二分](https://darrenhp.github.io/algo-cp/#/ds/lazy_segtree) | `cp::LazySegTree<A>` | `A::composition(f,g)` 先执行 g |
 | 区间作用与撤销 | `cp::RollbackLazySegTree<A>` | 查询不写历史，支持 `snapshot()` 与 `rollback(s)` |
 
-稀疏表、线段树和懒线段树都支持 `max_right`、`min_left`。若固定一端后查询值一旦变化就不会变回，可用 `right_runs(l)` 或 `left_runs(r)` 枚举等值段。查询区间是 `[l,r)`，每段的移动端点范围是 `[from,to]`。参见[二分和等值分段示例](../../docs/api-review.md#固定一端做二分和等值分段)。
+稀疏表、`SegTree` 和 `LazySegTree` 都支持 `max_right`、`min_left`。若固定一端后查询值一旦变化就不会变回，可用 `right_runs(l)` 或 `left_runs(r)` 枚举等值段。查询区间是 `[l,r)`，每段的移动端点范围是 `[from,to]`。参见[二分和等值分段示例](../../docs/api-review.md#固定一端做二分和等值分段)。
 
-规则 M 提供 `S / op / e`。可用 `ReverseMonoid<M>` 翻转顺序，或用 `ProductMonoid<L,R>` 同时保存两套信息。作用规则 A 还提供 `F / mapping / composition / id`。[加乘覆盖与翻转逆序对](https://darrenhp.github.io/algo-cp/#/ds/actions) 都用 `A::leaf(x)` 生成叶子。初始化 n 个零时要区分空段和单个零。
+规则 M 提供 `S / op / e`。可用 `ReverseMonoid<M>` 翻转顺序，或用 `ProductMonoid<L,R>` 同时保存两套信息。作用规则 A 还提供 `F / mapping / composition / id`。使用[加乘覆盖与翻转逆序对](https://darrenhp.github.io/algo-cp/#/ds/actions)时，`cp::LazySegTree<A> t(a)` 自动把数组转为叶子，`t(n)` 建 n 个零。需要暂时排除全部位置时用 `t(n, A::e())`。
 
 对照 [单点修改](examples/point_set_range_composite.cpp) 和 [区间覆盖](examples/range_set_range_composite.cpp)，两份程序的查询完全相同。再看 [成段连边](examples/range_parallel_unionfind.cpp)，每次通过保留根与被并根的回调更新外部贡献。
 
@@ -253,13 +276,14 @@ int main() {
 
 ## 实战题解
 
-搜索「实战题解」可找到 43 个模板对应的 48 份完整程序。详情页可切换模板用法、源码和题解，查看自测输入输出，或下载已展开依赖的单文件 C++23 程序。也可直接搜索题号或模板名，例如 `CF1100F`、`lazy_segtree`、`LazySegTree`。
+在[数据结构](https://darrenhp.github.io/algo-cp/#/ds)里搜题号或模板名，例如 `cses/1735`、`RangeSegTree`、`LazySegTree`。讲解页的「例题与延伸阅读」可以展开完整程序和自测输入输出。
 
 | 原题 | 建模与实现 |
 | --- | --- |
 | [CF 438D](https://codeforces.com/problemset/problem/438/D) | [区间取模与势能分析](examples/range_mod.cpp) |
 | [ABC322 F](https://atcoder.jp/contests/abc322/tasks/abc322_f) | [二进制翻转与最长连续段](examples/binary_runs.cpp) |
 | [洛谷 P10463](https://www.luogu.com.cn/problem/P10463) | [差分与区间 GCD](examples/range_add_gcd.cpp) |
+| [CSES 1735](https://cses.fi/problemset/task/1735/) | [区间加、赋值与求和](examples/range_segtree.cpp) |
 | [CSES 1737](https://cses.fi/problemset/task/1737/) | [数组复制与路径复制](examples/persistent_segtree.cpp) |
 | [Library Checker](https://judge.yosupo.jp/problem/persistent_range_affine_range_sum) | [可持久化仿射与区间复制](examples/persistent_affine.cpp) |
 | [洛谷 P5787](https://www.luogu.com.cn/problem/P5787) | [按时间分治与回滚](examples/time_segment_tree.cpp) |
@@ -354,7 +378,7 @@ uv run --with tree-sitter==0.27.0 --with tree-sitter-cpp==0.23.4 python tools/ch
 CXX=clang++ python3 tools/stress.py --sanitize --seed 1000 --rounds 20 treap_composition branches
 ```
 
-测试会逐份编译运行网页示例，再将所有头文件放进同一翻译单元执行随机对拍。[扩展测试](tests/extensions.cpp) 还会单独检查终止状态、非交换聚合、双向二分、历史分支和重复元素。构建脚本还会展开实战题解的头文件，逐组比对 [96 组自测数据](examples/cases.json) 的标准输出。题解未提交在线评测。
+测试会逐份编译运行网页示例，再将所有头文件放进同一翻译单元执行随机对拍。[扩展测试](tests/extensions.cpp) 还会单独检查终止状态、非交换聚合、双向二分、历史分支和重复元素。[实战题解的自测数据](examples/cases.json) 包含每份程序的输入与预期输出。题解未提交在线评测。
 
 [进阶测试](tests/advanced.cpp) 用朴素数组检查版本隔离和区间变换，通过穷举染色检查时间分治的叶子状态。新增组合题解时，在文件开头连续包含所需的 snippets 头文件，第一份决定题解所在文章。构建时会按顺序展开所有头文件，测试与网页复制共用相同的程序内容。
 

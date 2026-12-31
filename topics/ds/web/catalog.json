@@ -197,24 +197,75 @@
     ]
   },
   {
+    "id": "range_segtree",
+    "title": "数值懒线段树",
+    "name": "RangeSegTree · Lazy Segment Tree",
+    "rating": 1800,
+    "cost": "建树 O(n)，修改与查询 O(log n)",
+    "category": "segment",
+    "origin": "CP DS",
+    "desc": "区间加、乘、赋值，查和、最小值和最大值。只复制 range_segtree.hpp，直接传入原数组。",
+    "idea": "三种修改都可以写成 x ← ax+b。加 d 用 (1,d)，乘 k 用 (k,0)，赋为 v 用 (0,v)。区间和变成 a·sum+b·len。乘负数会反转大小关系，所以要交换最小值与最大值。",
+    "note": "下标从 0 开始，区间 [l,r)。题面给出从 1 开始的闭区间 [L,R] 时，传 L−1 和 R。t(n) 建 n 个零，t(n,x) 建 n 个 x，t(a) 直接读 vector。默认用 long long，区间和与标记的中间乘积也须能表示。",
+    "tip": "只查一项就用 sum、min 或 max。三项都要时用 prod(l,r)，返回 {和, 最小值, 最大值}，空区间得到 {0, 类型最大值, 类型最小值}。取模求和用 RangeSegTree<long long, 998244353>，已有模整数类型时也可以用 RangeSegTree<mint>。取模后大小关系会改变，所以只维护和。自定义标记或区间二分用 LazySegTree。",
+    "example": "std::vector a{1, 2, 3, 4};\ncp::RangeSegTree t(a);\nt.add(1, 4, 2);\nt.assign(0, 2, 3);\nt.mul(2, 4, -1);\n\n// 现在是 [3, 3, -5, -6]\nauto [s, mn, mx] = t.prod(0, 4);\nassert(s == -5);\nassert(mn == -6 && mx == 3);\n\nt.set(2, 0);\nassert(t.get(2) == 0);\nassert(t.sum(0, 4) == 0);\nassert(t.min(1, 4) == -6);\nassert(t.max(0, 2) == 3);",
+    "problem": "luogu/P3372,cses/1735",
+    "api": {
+      "entry": "cp::RangeSegTree",
+      "calls": [
+        "add",
+        "mul",
+        "assign",
+        "affine",
+        "set",
+        "get",
+        "sum",
+        "min",
+        "max",
+        "prod",
+        "all_prod",
+        "size"
+      ]
+    },
+    "aliases": [
+      "单文件懒线段树",
+      "区间加",
+      "区间乘",
+      "区间赋值",
+      "区间覆盖",
+      "区间和",
+      "区间最值",
+      "区间最大值",
+      "区间最小值",
+      "lazy_segtree"
+    ]
+  },
+  {
     "id": "affine_sum",
-    "title": "区间仿射与求和",
+    "title": "区间仿射与取模求和",
     "name": "Lazy Segment Tree · Affine",
     "rating": 2000,
     "cost": "O(log n)",
     "category": "segment",
     "origin": "CP DS",
-    "desc": "一套懒标记同时表达加、乘、覆盖。",
-    "idea": "区间长度为 m，逐项执行 ax+b 后总和变成 aS+bm。旧标记 cx+d 后接新标记得到 acx+ad+b。每次下传都按时间顺序复合。 底层复用 LazySegTree<ModAffineSumAction<MOD>>。",
-    "note": "apply(l,r,a,b) 作用于 [l,r)，默认模数 998244353，可通过模板参数指定其他模数。",
+    "desc": "区间加、乘、赋值后，查询区间和对指定模数的余数。",
+    "idea": "区间长度为 m，逐项执行 ax+b 后总和变成 aS+bm。旧标记 cx+d 后接新标记得到 acx+ad+b，按时间顺序复合。AffineSum<Mod> 复用 RangeSegTree<long long, Mod>。手工复制时可以只取 range_segtree.hpp，直接用后者的 affine、add、mul、assign 和 sum。",
+    "note": "默认模数 998244353，也可用 AffineSum<1000000007> 指定。下标从 0 开始，区间 [l,r)。原数组和修改参数可以为负数。affine(l,r,a,b) 和 apply(l,r,a,b) 都对每项执行 x ← ax+b。",
     "tip": "先加 3 再乘 2 得到 2x+6。用 a=0 表示覆盖，不能用零标记表示无操作。",
-    "example": "cp::AffineSum<> s({1, 2, 3});\ns.apply(0, 3, 1, 3);\ns.apply(1, 3, 2, 0);\nassert(s.sum(0, 2) == 14);\ns.apply(0, 2, 0, 4);  // 把 [0,2) 赋为 4\nassert(s.sum(0, 3) == 20);",
+    "example": "std::vector a{1, 2, 3};\ncp::AffineSum<> t(a);\nt.add(0, 3, 3);\nt.mul(1, 3, 2);\nassert(t.sum(0, 2) == 14);\nt.assign(0, 2, 4);\nassert(t.sum(0, 3) == 20);\nt.affine(0, 2, 2, -1);\nassert(t.get(0) == 7);",
     "problem": "range_affine_range_sum,luogu/P3373",
     "api": {
       "entry": "cp::AffineSum",
       "calls": [
+        "add",
+        "mul",
+        "assign",
+        "set",
+        "get",
         "apply",
-        "sum"
+        "affine",
+        "sum",
+        "size"
       ]
     },
     "kind": "组合"
@@ -1088,17 +1139,25 @@
     "cost": "O(log n)",
     "category": "segment",
     "origin": "hitonanode/cplib-cpp/segmenttree/acl_lazysegtree.hpp",
-    "desc": "支持区间修改、查询、双向二分，也可以按指定字段枚举连续等值段。",
-    "idea": "op 合并相邻段，e 返回空段。mapping(f,s) 把修改作用到整段摘要上，必须与合并相容。若只存和，区间加法无法得知要加多少次，所以示例把长度一起存入 S。",
-    "note": "下标从 0 开始。prod 和 apply 用 [l,r)。composition(f,g) 先执行 g 再执行 f，id 返回恒等标记。二分谓词对初值成立且随扩展单调。初值默认为 e()，可用第三个参数指定。right_runs(l,proj) 和 left_runs(r,proj) 按 proj 提取的值分段，默认比较整个 S。每段 {value,from,to} 包含两端，要求提取的值在指定范围内改变后不再变回。k 段共 O(k log n)。",
-    "tip": "用覆盖和加法测试顺序。先覆盖为 3 再加 2 得到 5，反过来得到 3。make_lazy_segtree<A>(a) 按顺序调用 A::leaf，也可指定转换函数。过滤后的位置从 0 重新编号。构造 n 个零值叶子时用 n 个 {0,1}，直接传 n 会初始化为空段。",
-    "example": "struct S {\n    long long sum, len;\n};\nusing Tree = cp::LazySegTreeBase<S, [](S a, S b) { return S{a.sum + b.sum, a.len + b.len}; },\n                              []() { return S{0, 0}; }, long long,\n                              [](long long d, S x) { return S{x.sum + d * x.len, x.len}; },\n                              [](long long f, long long g) { return f + g; },\n                              []() {\n                                  return 0LL;\n                              }>;\nTree t(std::vector<S>(4, {0, 1}));\nt.apply(1, 4, 3);\nassert(t.prod(0, 3).sum == 6);\nassert(t.max_right(0, [](S x) { return x.sum <= 4; }) == 2);\nassert(t.min_left(4, [](S x) { return x.sum <= 4; }) == 3);\n\n// 数组为 0、3、3、3。只比较 sum，忽略每次都会变化的 len。\nauto d = t.left_runs(4, &S::sum);\nauto [sum, from, to] = d.back();\nassert(sum == 9 && from == 0 && to == 1);",
+    "desc": "支持自定义节点、懒标记和双向二分。常见的区间加乘赋值、和与最值，可以直接用单文件版 RangeSegTree。",
+    "idea": "只写一次规则 A，建树时直接传数组。已有节点原样使用，原值会通过 A::leaf(x) 或 A::leaf(i,x) 转换。完全覆盖时立即更新节点并合并标记，访问子区间时再下推。composition(f,g) 先执行旧标记 g，再执行新标记 f。",
+    "note": "下标从 0 开始，区间 [l,r)。t(n) 对每个位置调用 A::initial(i,i+1)，规则未提供 initial 时填 A::e()。t(n,x) 指定初值，t(n,A::e()) 显式留空。set(i,x) 接受原值或节点，get(i) 返回完整节点。规则支持时可直接用 add、mul、assign、sum，通用操作为 apply 与 prod。",
+    "tip": "max_right 和 min_left 的谓词在初值上须为真，扩展时只能从真变假。初值默认是单位元，可用第三个参数指定。right_runs 和 left_runs 按投影分段，每段 {value,from,to} 的端点含两端，要求投影值在指定范围内改变后不再变回。k 段共 O(k log n)。",
+    "example": "using A = cp::AffineSumAction<>;\ncp::LazySegTree<A> t(4);  // 四个 0\nt.add(1, 4, 3);\nassert(t.sum(0, 3) == 6);\nassert(t.max_right(0, [](auto x) { return x.sum <= 4; }) == 2);\nassert(t.min_left(4, [](auto x) { return x.sum <= 4; }) == 3);\n\n// 只比较 sum，忽略随区间长度变化的 len。\nauto d = t.left_runs(4, &A::S::sum);\nauto [sum, from, to] = d.back();\nassert(sum == 9 && from == 0 && to == 1);\n\ncp::LazySegTree<cp::FlipInversions> bits(std::vector{1, 0, 1, 0});\nbits.apply(0, 4, true);  // 翻转后变为 0、1、0、1\nassert(bits.prod(0, 4).inv == 1);",
     "problem": "luogu/P3372,range_affine_range_sum,at/practice2/practice2_l",
     "api": {
-      "entry": "cp::LazySegTreeBase",
+      "entry": "cp::LazySegTree",
       "calls": [
+        "set",
+        "get",
+        "add",
+        "mul",
+        "assign",
+        "sum",
         "apply",
         "prod",
+        "all_prod",
+        "size",
         "max_right",
         "min_left",
         "make_lazy_segtree",
@@ -1107,8 +1166,12 @@
       ]
     },
     "aliases": [
-      "LazySegTree",
-      "等值分段"
+      "LazySegTreeBase",
+      "等值分段",
+      "自定义懒标记"
+    ],
+    "example_deps": [
+      "ds/actions"
     ]
   },
   {
@@ -1824,9 +1887,9 @@
     "origin": "CP DS",
     "desc": "用一份作用规则驱动普通与可回滚懒线段树，涵盖区间加、乘、覆盖和二进制翻转。",
     "idea": "AffineSumAction 把覆盖 x 写为 0·v+x，加 x 写为 v+x。对区间和的常数项需要乘长度。FlipInversions 维护零、一和逆序对数，翻转后逆序对与顺序对互换。",
-    "note": "用 A::leaf(x) 创建单个元素。A::e() 表示空段，长度是零，不能用它初始化 n 个零。整数仿射不取模，保证中间值可表示。 ModAffineSumAction<Mod> 将和与长度对 Mod 取余，输入系数使用 [0,Mod)。三种规则均提供全零初值 initial(l,r)。 AddMinCountAction 同时维护最小值与其出现次数。IndexedAffineAction::leaf(i,x) 需要绝对下标，progression(l,first,step) 从 l 开始叠加等差数列。选择有符号整数类型，确保下标和与中间乘积也可表示。 AffineMinMaxAction 对负乘数交换最值。AssignAction<M> 用幺半群幂实现覆盖，映射 O(log n)，放入普通懒线段树后每次操作上界 O(log² n)。 BitwiseBeatsAction 用于 Beats，按位与、或只在所有被改位都一致时整段生效。",
+    "note": "LazySegTree<A> 可以直接传原数组，也可以传 A::leaf(x) 生成的节点数组。A::e() 表示空段，长度为零。整数仿射不取模，保证中间值可表示。 ModAffineSumAction<Mod> 将和与长度对 Mod 取余，叶子和命名操作自动取模，手写标记的系数使用 [0,Mod)。三种规则均提供全零初值 initial(l,r)。 AddMinCountAction 同时维护最小值与其出现次数。IndexedAffineAction::leaf(i,x) 需要绝对下标，progression(l,first,step) 从 l 开始叠加等差数列。选择有符号整数类型，确保下标和与中间乘积也可表示。 AffineMinMaxAction 对负乘数交换最值。AssignAction<M> 用幺半群幂实现覆盖，映射 O(log n)，放入普通懒线段树后每次操作上界 O(log² n)。 BitwiseBeatsAction 用于 Beats，按位与、或只在所有被改位都一致时整段生效。",
     "tip": "composition(f,g) 对应先 g 后 f。把赋值和加法的顺序互换，结果通常不同。普通区间复合的 op 则按从左到右执行。",
-    "example": "using A = cp::AffineSumAction<long long>;\nauto t = cp::make_lazy_segtree<A>(std::vector{1, 2, 3, 4});\nt.apply(0, 3, A::multiply(2));  // [2, 4, 6, 4]\nt.apply(1, 4, A::assign(5));    // [2, 5, 5, 5]\nt.apply(2, 4, A::add(1));       // [2, 5, 6, 6]\nassert(t.prod(0, 4).sum == 19);\n\nusing B = cp::FlipInversions;\nassert(B::op(B::leaf(1), B::leaf(0)).inv == 1);",
+    "example": "using A = cp::AffineSumAction<long long>;\ncp::LazySegTree<A> t(std::vector{1, 2, 3, 4});\nt.mul(0, 3, 2);  // [2, 4, 6, 4]\nt.assign(1, 4, 5);  // [2, 5, 5, 5]\nt.add(2, 4, 1);  // [2, 5, 6, 6]\nassert(t.sum(0, 4) == 19);\n\nusing B = cp::FlipInversions;\nassert(B::op(B::leaf(1), B::leaf(0)).inv == 1);",
     "problem": "at/practice2/practice2_l,luogu/P3372",
     "api": {
       "entry": "cp::AffineSumAction",

@@ -84,6 +84,9 @@ def build_navigation(out, topics, dp_rows, catalog, notes, manifest):
     connect('graph/tree_mo','graph/tree_mo_updates')
     connect('ds/mo','graph/tree_mo')
     connect('ds/affine_sum','ds/actions')
+    for peer in ('ds/lazy_segtree','ds/affine_sum','ds/range_fenwick','ds/range_stats','ds/beats'):
+        connect('ds/range_segtree',peer)
+    connect('ds/lazy_segtree','ds/actions')
     for peer in ('ds/fenwick','ds/actions','ds/affine_sum','ds/lazy_segtree','graph/hld'):
         connect('ds/range_fenwick',peer)
     connect('ds/sparse_table','ds/segtree')

@@ -6,12 +6,8 @@ int main() {
     std::cin.tie(nullptr);
     int n, q;
     std::cin >> n >> q;
-    std::vector<cp::FlipInversions::S> a(n);
-    for (auto &s : a) {
-        int x;
-        std::cin >> x;
-        s = cp::FlipInversions::leaf(x);
-    }
+    std::vector<int> a(n);
+    for (int &x : a) std::cin >> x;
     cp::LazySegTree<cp::FlipInversions> t(a);
     while (q--) {
         int type, l, r;

@@ -26,12 +26,12 @@ class SegTreeBeats : public cp::LazySegTreeBase<S, op, e, F, mapping, compositio
     using Base = cp::LazySegTreeBase<S, op, e, F, mapping, composition, id>;
 
   public:
-    using Base::LazySegTreeBase;
+    using Base::Base;
 
     // 对 0 基 [l,r) 作用 f。accept 在整段可直接处理时返回 true，否则细分，叶子必须接受。
     // 回调只观察本次操作，旧标记下传不触发。不要在回调中访问同一棵树。
     void apply_chunks(int l, int r, F f, auto &&accept) {
-        assert(0 <= l && l <= r && r <= Base::_n);
+        assert(0 <= l && l <= r && r <= Base::n);
         if (l == r) return;
         auto visit = [&](auto &&self, int k, int a, int b) -> void {
             if (r <= a || b <= l) return;
@@ -39,14 +39,14 @@ class SegTreeBeats : public cp::LazySegTreeBase<S, op, e, F, mapping, compositio
                 all_apply(k, f);
                 return;
             }
-            assert(k < Base::size);
+            assert(k < Base::base);
             Base::push(k);
             int m = a + (b - a) / 2;
             self(self, 2 * k, a, m);
             self(self, 2 * k + 1, m, b);
             Base::update(k);
         };
-        visit(visit, 1, 0, Base::size);
+        visit(visit, 1, 0, Base::base);
     }
 
   private:
@@ -57,10 +57,10 @@ class SegTreeBeats : public cp::LazySegTreeBase<S, op, e, F, mapping, compositio
         S next = mapping(tag, Base::d[k]);
         if (!next.fail) {
             Base::d[k] = next;
-            if (k < Base::size) Base::lz[k] = composition(tag, Base::lz[k]);
+            if (k < Base::base) Base::lz[k] = composition(tag, Base::lz[k]);
             return;
         }
-        assert(k < Base::size);
+        assert(k < Base::base);
         Base::push(k);
         all_apply(2 * k, f);
         all_apply(2 * k + 1, f);

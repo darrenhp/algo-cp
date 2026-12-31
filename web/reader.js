@@ -13,7 +13,7 @@ const cache=new Map();
 let generation=0;
 function load(file){
   if(!cache.has(file)){
-    cache.set(file,fetch('library/'+file+'?v=api24').then(response=>{
+    cache.set(file,fetch('library/'+file+'?v=api25').then(response=>{
       if(!response.ok)throw Error('无法读取 '+file);
       return file.endsWith('.json')?response.json():response.text();
     }).catch(e=>{cache.delete(file);throw e}));
@@ -253,6 +253,10 @@ function categoryPage(group,active){
   update();
 }
 function extension(group,key){
+  if(key==='ds/lazy_segtree'||key==='ds/affine_sum')
+    return '<a class="extra" href="#/ds/range_segtree">单文件数值版 ↗</a>';
+  if(key==='ds/range_segtree')
+    return '<div class="chips"><a class="extra" href="#/ds/lazy_segtree">自定义规则 ↗</a><a class="extra" href="#/ds/affine_sum">取模求和 ↗</a></div>';
   if(group==='game')return '<a class="extra" href="#/lab/game">博弈实验室 ↗</a>';
   if(group==='geometry'){
     const space=items[key]?.category==='空间几何';
@@ -317,7 +321,7 @@ function panels(row){
 }
 function loadExperiment(group){
   if(!['ds','dp','comb','string','greedy','game'].includes(group))return;
-  return import('./experiments/'+group+'.js?v=3').catch(error=>{
+  return import('./experiments/'+group+'.js?v=4').catch(error=>{
     console.warn('无法加载专题演示',error);
     return null;
   });

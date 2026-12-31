@@ -70,7 +70,7 @@ with ZipFile(out/'templates.zip','w',ZIP_DEFLATED) as archive:
             if name.startswith(('modules/','detail/')):
                 continue
             text = src.read_text()
-            description = next((s.strip()[2:].strip() for s in text.splitlines()[:30] if s.strip().startswith('//') and '致谢' not in s and re.search('[一-龥]',s)), '')
+            description = next((s.strip()[2:].strip().removeprefix('@brief ') for s in text.splitlines()[:30] if s.strip().startswith('//') and '致谢' not in s and re.search('[一-龥]',s)), '')
             symbols = re.findall(r'\b(?:struct|class|using)\s+([A-Za-z_]\w{2,})',text)
             if key == 'ds':
                 symbols.extend(ds_terms.get(src.stem, ()))

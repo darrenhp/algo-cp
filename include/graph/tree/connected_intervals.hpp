@@ -6,7 +6,7 @@
 namespace cp {
 inline long long connected_intervals(int n, const std::vector<std::pair<int, int>> &edges) {
     using A = AddMinCountAction<int>;
-    LazySegTree<A> t(n);
+    LazySegTree<A> t(n, A::e()); // 尚未启用的左端点不参与最小值及计数。
     std::vector<std::vector<int>> prev(n);
     for (auto [u, v] : edges)
         prev[std::max(u, v)].push_back(std::min(u, v));

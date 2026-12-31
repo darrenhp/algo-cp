@@ -1,4 +1,5 @@
 #include "comb/min25.hpp"
+#include "comb/modint.hpp"
 #include "comb/sieve.hpp"
 #include "number/integer_tools.hpp"
 #include "ds/range_tree.hpp"
@@ -8,12 +9,15 @@
 #include "game/nimber.hpp"
 #include "dp/unimodal.hpp"
 #include "ds/actions.hpp"
+#include "ds/affine_sum.hpp"
 #include "ds/fenwick.hpp"
 #include "ds/lazy_segtree.hpp"
 #include "ds/monoid.hpp"
 #include "ds/prefix_sums.hpp"
 #include "ds/range_fenwick.hpp"
+#include "ds/range_segtree.hpp"
 #include "graph/structure/four_cycles.hpp"
+#include "graph/tree/connected_intervals.hpp"
 #include "graph/tree/hld.hpp"
 #include "number/lattice_count.hpp"
 #include "string/suffix_array.hpp"
@@ -103,6 +107,64 @@ struct Join {
     static S e() { return {}; }
     static S op(S a, S b) { return a + b; }
 };
+template <class T> concept HasExtrema = requires(T t) { t.min(0, 1); t.max(0, 1); };
+void check_lazy_inputs() {
+    using A = cp::AffineSumAction<>;
+    cp::LazySegTree<A> zero(5), inactive(5, A::e());
+    zero.add(0, 5, 3);
+    assert(zero.size() == 5 && zero.sum(0, 5) == 15 && zero.all_prod().len == 5);
+    assert(inactive.all_prod().len == 0);
+    assert(cp::connected_intervals(4, {}) == 4);
+    assert(cp::connected_intervals(4, {{0, 1}, {1, 2}, {2, 3}}) == 10);
+
+    cp::RangeSegTree empty(0), single({42}), filled(4, 1);
+    static_assert(is_same_v<decltype(filled), cp::RangeSegTree<long long>>);
+    static_assert(HasExtrema<decltype(filled)>);
+    static_assert(!HasExtrema<cp::RangeSegTree<cp::mint>> && !HasExtrema<cp::AffineSum<>>);
+    empty.add(0, 0, 9);
+    assert(empty.sum(0, 0) == 0 && empty.min(0, 0) == LLONG_MAX && empty.max(0, 0) == LLONG_MIN);
+    assert(single.size() == 1 && single.get(0) == 42 && filled.sum(0, 4) == 4);
+    cp::RangeSegTree big(vector<int>{INT_MAX, INT_MAX});
+    assert(big.sum(0, 2) == 2LL * INT_MAX);
+    big.assign(0, 2, 0);
+    big.add(1, -7);
+    assert(big.min(0, 2) == -7 && big.max(0, 2) == 0);
+
+    vector<int> a{1, 2, 3, 4, 5};
+    cp::LazySegTree<A> t(a);
+    t.assign(0, 4, 0);
+    t.add(1, 4, 3);
+    t.mul(2, 5, -2);
+    t.set(1, 7);
+    t.set(4, A::leaf(-1));
+    assert(t.sum(0, 5) == -6 && t.get(1).len == 1 && t.get(4).sum == -1);
+    using Index = cp::IndexedAffineAction<>;
+    cp::LazySegTree<Index> indexed(a);
+    indexed.set(3, 10);
+    indexed.apply(1, 5, Index::progression(1, 7, 2));
+    assert(indexed.get(3).sum == 21 && indexed.sum(0, 5) == 61);
+    auto odds = cp::make_lazy_segtree<Index>(a | views::filter([](int x) { return x % 2; }));
+    odds.apply(0, 3, Index::progression(0, 1, 2));
+    assert(odds.sum(0, 3) == 18 && odds.get(2).index_sum == 2);
+    cp::LazySegTree<cp::FlipInversions> bits(vector<int>{1, 0, 1, 0});
+    bits.apply(0, 4, true);
+    assert(bits.prod(0, 4).inv == 1);
+    vector<long long> raw{-1, 1LL << 35, 3};
+    auto check_mod = [](auto mod) {
+        assert(mod.sum(0, 1) == 6 && mod.sum(1, 2) == (1LL << 35) % 7);
+        mod.assign(0, 3, -2);
+        mod.mul(1, 3, -3);
+        mod.add(0, 2, 4);
+        mod.set(2, -1);
+        assert(mod.sum(0, 1) == 2 && mod.sum(1, 2) == 3 && mod.sum(0, 3) == 4);
+    };
+    check_mod(cp::AffineSum<7>(raw));
+    check_mod(cp::RangeSegTree<cp::ModInt<7>>(raw));
+    check_mod(cp::LazySegTree<cp::ModAffineSumAction<7>>(raw));
+    cp::AffineSum<> f({1, 2, 3});
+    f.apply(1, 3, -1, 2);
+    assert(f.get(2) == 998244352 && f.sum(0, 3) == 0);
+}
 void check_ranges() {
     using A = cp::RangeStatsAction<>;
     using M = cp::TopTwoMonoid<int>;
@@ -110,16 +172,20 @@ void check_ranges() {
     for (int t = 0; t < 300; ++t) {
         int n = 1 + rnd(30);
         vector<long long> a(n);
-        auto st = cp::make_lazy_segtree<A>(a);
+        cp::LazySegTree<A> st(a);
+        cp::RangeSegTree numeric(a);
         for (int it = 0; it < 100; ++it) {
             int l = rnd(n), r = l + 1 + rnd(n - l);
             A::F f{rnd(3) - 1, rnd(9) - 4};
             st.apply(l, r, f);
+            numeric.affine(l, r, f.a, f.b);
             for (int i = l; i < r; ++i)
                 a[i] = a[i] * f.a + f.b;
             l = rnd(n);
             r = l + 1 + rnd(n - l);
             auto s = st.prod(l, r);
+            auto [sum, mn, mx] = numeric.prod(l, r);
+            assert(sum == s.sum && mn == s.lo && mx == s.hi);
             auto first = a.begin() + l, last = a.begin() + r;
             assert(s.sum == accumulate(first, last, 0LL) && s.sum == cp::PrefixSum<>(a).sum(l, r));
             assert(s.lo == *min_element(first, last) && s.argmin == min_element(first, last) - first);
@@ -484,6 +550,7 @@ void check_fenwick() {
 }
 
 int main() {
+    check_lazy_inputs();
     check_fenwick();
     check_factor_type_counts();
     check_denominators();

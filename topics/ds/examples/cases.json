@@ -1,4 +1,19 @@
 {
+  "range_segtree": {
+    "problem": "cses/1735",
+    "title": "CSES 1735 · 区间加、赋值与求和",
+    "idea": "用 RangeSegTree 直接读入原数组。题面的闭区间从 1 开始，左端减一，右端保持原值。操作 1 调 add，操作 2 调 assign，操作 3 调 sum。加法会累积在上一次赋值之上，后来的赋值会覆盖先前的修改。",
+    "cases": [
+      [
+        "4 6\n1 2 3 4\n3 1 4\n1 2 4 2\n2 1 2 3\n3 1 4\n1 4 4 8\n3 3 4\n",
+        "10\n17\n19\n"
+      ],
+      [
+        "1 5\n8\n1 1 1 5\n3 1 1\n2 1 1 2\n1 1 1 1\n3 1 1\n",
+        "13\n3\n"
+      ]
+    ]
+  },
   "lazy_segtree": {
     "problem": "at/practice2/practice2_l",
     "title": "AtCoder practice2 L · 翻转与逆序对",

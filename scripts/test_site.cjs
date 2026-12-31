@@ -57,6 +57,63 @@ async function checkFenwick(page) {
   await page.setViewportSize(viewport);
 }
 
+// 数值版只需复制一个文件，检查通用版和取模版能直接跳过去。
+async function checkLazySegTree(page) {
+  const viewport=page.viewportSize();
+  const jump=slug=>page.locator('.reading-top a[href="#/ds/'+slug+'"]');
+  const loaded=slug=>page.waitForFunction(name=>
+    document.querySelector('.sourcebar strong')?.textContent==='ds/'+name+'.hpp' &&
+    !!document.querySelector('#copy:enabled'),slug);
+  await page.evaluate(()=>location.hash='#/ds/lazy_segtree');
+  await loaded('lazy_segtree');
+  assert.equal(await page.locator('.example-deps a').textContent(),'ds/actions.hpp');
+  await jump('range_segtree').click();
+  await loaded('range_segtree');
+  const src=await page.locator('.source pre').textContent();
+  assert.match(src,/class RangeSegTree/);
+  assert.doesNotMatch(src,/#include|#pragma once/);
+  assert.equal(await page.evaluate(()=>algoCP.headers['ds/range_segtree.hpp'].count),0);
+  const sample=page.locator('.attachment').filter({hasText:'CSES 1735'});
+  await sample.locator('summary').click();
+  assert.match(await sample.locator('pre').first().textContent(),/cp::RangeSegTree t\(a\)/);
+  assert.equal(await sample.locator('pre').count(),5);
+  await sample.locator('summary').click();
+  const next=page.locator('#range-next'), back=page.locator('#range-back');
+  const check=async (a,covered,values)=>{
+    assert.deepEqual(await page.locator('#range-array b').allTextContents(),a.map(String));
+    assert.equal(await page.locator('#range-array .chosen').count(),covered);
+    assert.equal(await page.locator('#range-output').textContent(),'t.prod(0, 4) = {'+values+'}');
+  };
+  await next.waitFor();
+  assert(await back.isDisabled());
+  await check([1,2,3,4],0,'10, 1, 4');
+  await next.click();
+  await check([1,4,5,6],3,'16, 1, 6');
+  await page.setViewportSize({width:390,height:844});
+  assert(await page.locator('.paper pre').first().evaluate(el=>el.scrollWidth<=el.clientWidth));
+  await next.click();
+  await check([3,3,5,6],2,'17, 3, 6');
+  await next.click();
+  await check([3,3,-5,-6],2,'-5, -6, 3');
+  await next.click();
+  await check([3,3,0,-6],1,'0, -6, 3');
+  await back.click();
+  await check([3,3,-5,-6],2,'-5, -6, 3');
+  await next.click();
+  await next.click();
+  await check([1,2,3,4],0,'10, 1, 4');
+  assert(await page.locator('.demo').evaluate(el=>el.scrollWidth<=el.clientWidth &&
+    document.documentElement.scrollWidth<=innerWidth));
+  await jump('affine_sum').click();
+  await loaded('affine_sum');
+  assert.equal(await page.evaluate(()=>algoCP.headers['ds/affine_sum.hpp'].count),1);
+  await jump('range_segtree').click();
+  await loaded('range_segtree');
+  await jump('lazy_segtree').click();
+  await loaded('lazy_segtree');
+  await page.setViewportSize(viewport);
+}
+
 // 检查博弈讲解中 SVG 的实际颜色、图示缩放和同页模板切换。
 async function checkGameReader(page) {
   await page.evaluate(()=>location.hash=algoCP.items['game/cat-and-mouse'].url);
@@ -280,12 +337,13 @@ async function checkGameLessons(page) {
     }
     await checkProdRuns(page);
     await checkFenwick(page);
+    await checkLazySegTree(page);
     await checkGameReader(page);
     await checkGameLessons(page);
     const counts=await page.evaluate(async()=>{
       const counts={};
       for(const group of ['ds','dp','comb','greedy','string']){
-        const {mount}=await import('./experiments/'+group+'.js?v=3');
+        const {mount}=await import('./experiments/'+group+'.js?v=4');
         counts[group]=0;
         for(const [key,item] of Object.entries(algoCP.items)){
           if(!key.startsWith(group+'/'))continue;
@@ -334,6 +392,7 @@ async function checkGameLessons(page) {
       ['FenwickMinMax','fenwick_extrema','fenwick'],
       ['区间最小值','fenwick_extrema','fenwick'],
       ['RangeBIT','range_fenwick','range_fenwick'],
+      ['RangeSegTree','range_segtree','range_segtree'],
     ]){
       await homeSearch.fill(term);
       await page.locator('#related a[href="#/ds/'+lesson+'"]').waitFor();

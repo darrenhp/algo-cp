@@ -16,6 +16,19 @@
 
 例如插入 3 和 5 后，非空结果依次为 3、5、6。再插入 6，三者异或为 0，非空结果变成 0、3、5、6。
 
+## 懒线段树
+
+| 需要的操作 | 用数组 a 建树 | 查询 |
+|---|---|---|
+| [加、乘、赋值与和、最值](../include/ds/range_segtree.hpp) | `cp::RangeSegTree t(a)` | `sum(l,r)`、`min(l,r)`、`max(l,r)`，或 `auto [s,mn,mx] = t.prod(l,r)` |
+| 同一份文件，取模求和 | `cp::RangeSegTree<long long, 998244353> t(a)` 或 `cp::RangeSegTree<mint> t(a)` | `sum(l,r)`，取模后不维护最值 |
+| [默认模 998244353 的简写](../include/ds/affine_sum.hpp) | `cp::AffineSum<> t(a)` | `sum(l,r)`，可用 `apply(l,r,k,b)` 做仿射变换 |
+| [自定义规则、二分与等值分段](../include/ds/lazy_segtree.hpp) | `cp::LazySegTree<A> t(a)` | `get(i)`、`prod(l,r)` 返回完整节点。含 sum 字段时可用 `sum(l,r)` |
+
+下标从 0 开始，题面从 1 开始的闭区间 `[L,R]` 传 `L-1,R`。数值版用 `add(l,r,x)`、`mul(l,r,x)`、`assign(l,r,x)`，也可以用 `affine(l,r,k,b)` 一次完成乘 k 再加 b。单点用 `get(i)`、`set(i,x)`、`add(i,x)`。默认类型为 long long，确保区间和、标记和中间乘积可表示。
+
+通用版用 `apply(l,r,f)`。规则提供 `add`、`multiply`、`assign` 时可以直接调用树的 `add`、`mul`、`assign`。`t(n)` 优先调用 `A::initial(i,i+1)`，没有该函数时填 `A::e()`。`t(n,x)` 和 `set(i,x)` 都可传原值或节点。例如 `A = cp::AffineSumAction<>` 时，`t(n)` 建 n 个零，整段加 3 后和为 3n。`t(n,A::e())` 则建 n 个空节点，整段长度为零。
+
 ## 固定一端做二分和等值分段
 
 [稀疏表](../include/ds/sparse_table.hpp)、[线段树](../include/ds/segtree.hpp)和[懒线段树](../include/ds/lazy_segtree.hpp)共用下面的接口。查询区间始终是从 0 开始的 `[l,r)`。右端点可以取到 n。

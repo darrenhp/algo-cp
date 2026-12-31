@@ -1102,7 +1102,7 @@
     "idea": "乘负数交换两端的极值和位置，赋值后最左位置重置为零。合并右段的位置时加上左段长度。",
     "lead": "求和、最小值和最大值共用一个仿射标记。",
     "note": "argmin 和 argmax 相对查询左端，空段无有效位置。数值须有序并能容纳乘积与总和。",
-    "example": "using A=cp::RangeStatsAction<>;\nauto t=cp::make_lazy_segtree<A>(std::vector<int>{1,3,2});\nt.apply(1,3,A::multiply(-1)); auto s=t.prod(1,3);\nassert(s.sum==-5 && 1+s.argmax==2);",
+    "example": "using A=cp::RangeStatsAction<>;\ncp::LazySegTree<A> t(std::vector{1, 3, 2});\nt.mul(1, 3, -1); auto s=t.prod(1,3);\nassert(s.sum==-5 && 1+s.argmax==2);",
     "related": [
       "ds/actions",
       "ds/lazy_segtree"
