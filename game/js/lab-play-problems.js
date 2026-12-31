@@ -1981,7 +1981,7 @@ const PROBLEM_DB = [
     platform: "LeetCode / 其他",
     topic: "SG 代数与变形",
     level: "经典模板",
-    model: "标准 Anti-Nim 取最后石子必败：SJ 定理（SG≠0 且存在 >1 堆，或 SG=0 且全 ≤1）",
+    model: "反常 Nim（Anti-Nim，SJ 定理）。取最后一颗者输。有堆至少含 2 颗时，异或和非零则先手胜。否则单石堆数为偶数时先手胜。",
     chapterId: "sg-algebra",
     cpp: "game/cp_matrix_solutions.hpp"
   },
@@ -2161,8 +2161,8 @@ const PROBLEM_DB = [
     platform: "洛谷 / 国内OJ",
     topic: "SG 代数与变形",
     level: "省选模板",
-    model: "标准 Misère Nim 母题：SG ≠ 0 且存在 >1 堆或 SG = 0 且全 ≤ 1（anti_icg_first_wins）",
-    chapterId: "moore-welter-misere",
+    model: "反常 Nim（Misère Nim）。恰有一个大堆时异或和必非零，故 anti_icg_first_wins 只需区分有没有大堆。",
+    chapterId: "sg-algebra",
     cpp: "game/take_break_sg.hpp"
   },
   {

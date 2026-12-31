@@ -13,7 +13,7 @@ const cache=new Map();
 let generation=0;
 function load(file){
   if(!cache.has(file)){
-    cache.set(file,fetch('library/'+file+'?v=api25').then(response=>{
+    cache.set(file,fetch('library/'+file+'?v=api26').then(response=>{
       if(!response.ok)throw Error('无法读取 '+file);
       return file.endsWith('.json')?response.json():response.text();
     }).catch(e=>{cache.delete(file);throw e}));
@@ -633,7 +633,7 @@ async function route(){
     const pendingDemo=loadExperiment(subject);
     const [data,matrix]=await Promise.all([
       load(subject+'.json'),
-      key==='game/problem-index'?import('./game/js/lab-play-problems.js?v=api24'):null
+      key==='game/problem-index'?import('./game/js/lab-play-problems.js?v=api26'):null
     ]);
     if(token!==generation)return;
     lesson(key,data[key],token);

@@ -1,8 +1,9 @@
 #pragma once
 
-// 取石与拆分博弈。独立子局面的 SG 值按位异或。
+// 取石与拆分博弈的 SG 表、反常 Nim 判胜（anti_icg_first_wins）。
 namespace cp {
 
+// 正常玩法下，独立子局面的 SG 值按位异或。
 // 求堆大小 0 到 max_n 的 SG 表。take_rule(n) 枚举剩余堆大小，split_rule(n) 枚举两堆大小，均须小于 n。
 template <class TakeRule, class SplitRule>
 std::vector<int> compute_take_break_sg(int max_n, TakeRule take_rule, SplitRule split_rule) {
@@ -21,11 +22,19 @@ std::vector<int> compute_take_break_sg(int max_n, TakeRule take_rule, SplitRule 
     return sg;
 }
 
-// 按反常 Nim 的判据判断先手胜负，取走最后一颗者输。仅适用于满足该判据的游戏，不能任意套用正常玩法的 SG 值。
+// 反常 Nim 判先手胜负。每步从一堆取任意正数颗，取走最后一颗者输。
+// g 存各堆石子数，允许空堆。其他游戏的普通 SG 值不能直接套用这个判据。
+// 若堆大小改用 64 位，异或初值用 0LL，xor_sum 和下方的 v 也要用 64 位。
 inline bool anti_icg_first_wins(const std::vector<int> &g) {
     int xor_sum = std::ranges::fold_left(g, 0, std::bit_xor<>{});
-    // 只剩大小为 0 或 1 的堆时，改按单石堆数量的奇偶性判断。
+    // 大堆指至少有 2 颗的堆。设有 k 个单石堆，它们的异或和为 k % 2。
     bool has_gt1 = std::ranges::any_of(g, [](int v) { return v > 1; });
+    // 没有大堆时只剩 k 步，k 为偶数时先手胜，等价于 xor_sum == 0。
+    // 恰有一个大堆 x 时，x ^ (k % 2) 只可能改变最低位，必非零。
+    // k 为奇数就取空大堆，为偶数就留 1 颗，总能给对方留下奇数个单石堆。
+    // 至少两个大堆时按普通 Nim 判胜。一步只能改一堆，异或归零后仍至少有两个大堆。
+    // 异或和为 0 时，把任意一堆从 a 减到 b，异或和都会变成非零的 a ^ b。
+    // 所以后两种情况都用 xor_sum != 0，只需判断有没有大堆。
     return has_gt1 ? (xor_sum != 0) : (xor_sum == 0);
 }
 
