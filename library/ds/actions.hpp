@@ -25,7 +25,7 @@ template <class T = long long> struct AffineSumAction {
     static S mapping(F f, S s) { return {T(f.a * s.sum + f.b * s.len), s.len}; }
     static F composition(F f, F g) { return {f.a * g.a, f.a * g.b + f.b}; }
 };
-// 规范化到 [0,Mod)，传给 apply 的标记系数使用相同范围。
+// 叶子和命名操作会自动取模。手写标记时将系数规范到 [0,Mod)。
 template <int Mod = 998244353> struct ModAffineSumAction {
     static_assert(Mod > 1);
     struct S {
@@ -35,7 +35,11 @@ template <int Mod = 998244353> struct ModAffineSumAction {
         int a, b;
         bool operator==(const F &) const = default;
     };
-    static S leaf(int x) { return {x, 1}; }
+    static int norm(long long x) {
+        x %= Mod;
+        return int(x < 0 ? x + Mod : x);
+    }
+    static S leaf(long long x) { return {norm(x), 1}; }
     static S initial(long long l, long long r) {
         return {0, int((static_cast<unsigned long long>(r) - l) % Mod)};
     }
@@ -44,9 +48,9 @@ template <int Mod = 998244353> struct ModAffineSumAction {
         return {int((0LL + l.sum + r.sum) % Mod), int((0LL + l.len + r.len) % Mod)};
     }
     static F id() { return {1, 0}; }
-    static F add(int x) { return {1, x}; }
-    static F multiply(int x) { return {x, 0}; }
-    static F assign(int x) { return {0, x}; }
+    static F add(long long x) { return {1, norm(x)}; }
+    static F multiply(long long x) { return {norm(x), 0}; }
+    static F assign(long long x) { return {0, norm(x)}; }
     static S mapping(F f, S s) {
         return {int((1LL * f.a * s.sum + 1LL * f.b * s.len) % Mod), s.len};
     }
@@ -71,6 +75,7 @@ template <class T = long long> struct AddMinCountAction {
         return x.min < y.min ? x : y;
     }
     static F id() { return T{}; }
+    static F add(T x) { return x; }
     static F composition(F f, F g) { return f + g; }
     static S mapping(F f, S x) {
         if (x.count) x.min += f;
@@ -94,6 +99,9 @@ template <class T = long long> struct IndexedAffineAction {
     }
     static S op(S x, S y) { return {x.sum + y.sum, x.index_sum + y.index_sum, x.len + y.len}; }
     static F id() { return {1, 0, 0}; }
+    static F add(T x) { return {1, 0, x}; }
+    static F multiply(T x) { return {x, 0, 0}; }
+    static F assign(T x) { return {0, 0, x}; }
     static F progression(long long l, T first, T step) { return {1, step, first - step * T(l)}; }
     static F composition(F f, F g) {
         return {f.mul * g.mul, f.mul * g.slope + f.slope, f.mul * g.bias + f.bias};
@@ -115,6 +123,7 @@ template <class M> struct AssignAction {
     static S e() { return {M::e(), 0}; }
     static S op(S a, S b) { return {M::op(a.value, b.value), a.len + b.len}; }
     static F id() { return std::nullopt; }
+    static F assign(V x) { return x; }
     static F composition(F f, F g) { return f ? f : g; }
     static S mapping(F f, S s) {
         if (!f) return s;

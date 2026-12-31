@@ -61,7 +61,7 @@ template <class T = long long> class RetroHeap {
 
   public:
     explicit RetroHeap(int n)
-        : n(n), type(2 * n), val(2 * n), tree(2 * n), gap(std::vector<A::S>(2 * n + 1, A::leaf(0))) {
+        : n(n), type(2 * n), val(2 * n), tree(2 * n), gap(2 * n + 1) {
         for (int i = 0; i < n; i++)
             change(i, 3);
     }

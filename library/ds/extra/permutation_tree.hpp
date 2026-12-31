@@ -45,8 +45,7 @@ struct PermutationTree {
   public:
     explicit PermutationTree(const std::vector<int> &A) : root(-1) {
         assert(!A.empty());
-        LazySegTree<AddMinCountAction<int>> seg(
-            std::vector<AddMinCountAction<int>::S>(A.size(), {0, 1}));
+        LazySegTree<AddMinCountAction<int>> seg(int(A.size()));
 
         std::vector<int> hi{-1}, lo{-1};
         std::vector<int> st;

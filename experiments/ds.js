@@ -93,6 +93,33 @@ function rankLab() {
   for (const slider of [left, right, rank]) slider.oninput = update;
   update();
 }
+function rangeSegTreeLab() {
+  const steps = [
+    ["add(1, 4, 2)", 1, 4, 1, 2],
+    ["assign(0, 2, 3)", 0, 2, 0, 3],
+    ["mul(2, 4, -1)", 2, 4, -1, 0],
+    ["set(2, 0)", 2, 3, 0, 0],
+  ];
+  const back = $("#range-back"), next = $("#range-next");
+  let step = 0;
+  function update() {
+    const a = [1, 2, 3, 4];
+    for (const [, l, r, k, b] of steps.slice(0, step))
+      for (let i = l; i < r; ++i) a[i] = k * a[i] + b;
+    const [call, l, r] = steps[step - 1] ?? ["", 0, 0];
+    $("#range-call").textContent = step ? "第 " + step + " 步　t." + call : "初始数组";
+    $("#range-array").innerHTML = a.map((v, i) =>
+      '<span class="' + (l <= i && i < r ? 'chosen' : '') + '"><small>a[' + i + ']</small><b>' + v + '</b></span>'
+    ).join("");
+    const stats = [a.reduce((s, x) => s + x, 0), Math.min(...a), Math.max(...a)];
+    $("#range-output").textContent = "t.prod(0, 4) = {" + stats.join(", ") + "}";
+    back.disabled = step === 0;
+    next.textContent = step < steps.length ? "执行 t." + steps[step][0] : "回到初始数组";
+  }
+  back.onclick = () => { --step; update(); };
+  next.onclick = () => { step = (step + 1) % (steps.length + 1); update(); };
+  update();
+}
 function tagLab() {
   const ops = {
     add: [1, 3, "加 3"],
@@ -457,6 +484,17 @@ function fenwickExtremaLab() {
   update();
 }
 function experiment(x) {
+  if (x.id === "range_segtree")
+    return `<div class="range-demo"><h2>逐步执行区间修改</h2>
+    <div aria-live="polite">
+      <strong id="range-call"></strong><div class="cells" id="range-array"></div>
+      <b id="range-output"></b>
+    </div>
+    <small>高亮本步修改的位置。查询整个数组，依次返回和、最小值、最大值。</small>
+    <div class="actions">
+      <button type="button" id="range-back">上一步</button>
+      <button type="button" id="range-next"></button>
+    </div></div>`;
   if (x.id === "fenwick_extrema")
     return `<div class="range-demo"><h2>把最大值 9 改小，会发生什么？</h2>
     <label><span id="fw-from-text"></span><input id="fw-from" type="range" min="0" max="7" value="1"></label>
@@ -548,6 +586,7 @@ function experiment(x) {
  <div id="lab-result" aria-live="polite"></div></div>`;
 }
   root.innerHTML = experiment(x);
+  if ($("#range-array")) rangeSegTreeLab();
   if ($("#fw-array")) fenwickExtremaLab();
   if ($("#runs-array")) prodRunsLab();
   if ($("#dst-result")) catTreeLab();

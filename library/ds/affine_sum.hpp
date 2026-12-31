@@ -1,27 +1,17 @@
 #pragma once
-#include "lazy_segtree.hpp"
-#include "actions.hpp"
+#include "range_segtree.hpp"
 
-// 下标从 0 开始，区间 [l,r) 左闭右开。
 namespace cp {
-
-// 区间仿射与求和 · O(log n) · CP DS
-// apply(l,r,a,b) 作用于 [l,r)，默认模数 998244353，可通过模板参数指定其他模数。
-// cp::AffineSum<> s({1, 2, 3});
-// s.apply(0, 3, 1, 3);
-// s.apply(1, 3, 2, 0);
-// assert(s.sum(0, 2) == 14);
-template <int MOD = 998244353> class AffineSum {
-    using T = long long;
-    using A = ModAffineSumAction<MOD>;
-    LazySegTree<A> t;
-    static int norm(T x) { return int((x % MOD + MOD) % MOD); }
+// @brief AffineSum · 取模懒线段树 · 区间加乘赋值与求和
+// 下标从 0 开始，区间 [l,r)。默认模 998244353，初值和修改参数可以为负数。
+// cp::AffineSum<> t(std::vector{1, 2, 3});
+// t.add(0, 3, 3); t.mul(1, 3, 2); assert(t.sum(0, 2) == 14);
+template <int Mod = 998244353> class AffineSum : public RangeSegTree<long long, Mod> {
+    static_assert(Mod > 1);
 
   public:
-    explicit AffineSum(const std::vector<T> &v)
-        : t(make_lazy_segtree<A>(v, [](T x) { return A::leaf(norm(x)); })) {}
-    void apply(int l, int r, T a, T b) { t.apply(l, r, {norm(a), norm(b)}); }
-    T sum(int l, int r) { return t.prod(l, r).sum; }
+    using RangeSegTree<long long, Mod>::RangeSegTree;
+    // 对 [l,r) 内的每项执行 x ← a*x+b，与 affine(l,r,a,b) 等价。
+    void apply(int l, int r, long long a, long long b) { this->affine(l, r, a, b); }
 };
-
 }
