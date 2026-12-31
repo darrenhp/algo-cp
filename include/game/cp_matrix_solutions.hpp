@@ -474,11 +474,12 @@ inline bool hdu1730_northcott(const std::vector<std::pair<long long, long long>>
         std::bit_xor<>{}) != 0;
 }
 
-// HDU 2509 取走最后一颗石子者输，判断先手能否获胜。若每堆至多一颗，非空堆数为偶数时先手胜。
+// HDU 2509 反常 Nim。取走最后一颗石子者输，a 存各堆石子数。
 inline bool hdu2509_misere_nim(const std::vector<long long> &a) {
     long long xr = std::ranges::fold_left(a, 0LL, std::bit_xor<>{});
-    // 只要还有一堆超过一颗，就按普通尼姆的异或判据判断。
     bool gt1 = std::ranges::any_of(a, [](long long v) { return v > 1; });
+    // 没有大堆时，单石堆数为偶数才赢，等价于 xr == 0。
+    // 只有一个大堆时必胜，单石堆只能改变最低位，xr 必非零，故可与多个大堆共用判据。
     return gt1 ? (xr != 0) : (xr == 0);
 }
 
